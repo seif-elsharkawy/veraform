@@ -528,6 +528,39 @@ table.mbt td.nm{max-width:150px}
 .trbasis span{text-transform:uppercase;letter-spacing:.4px;font-size:10px;font-weight:700;color:#7d9098}
 .trnote{font-size:12px;color:#3d5a63;margin-top:4px;line-height:1.55}
 .trmath{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;margin-top:5px;opacity:.85}
+
+/* --- computed markers, role tags, mass-balance strip --- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.lockmark{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;vertical-align:-2px;margin-inline-start:4px;color:#7d9098;cursor:help}
+.lockmark svg{display:block}
+.mbhint{font-size:11px;color:#7d9098;font-weight:400;margin-inline-start:6px;letter-spacing:0}
+.rtag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:1px 5px;border-radius:4px;margin-inline-end:6px;vertical-align:1px;border:1px solid;white-space:nowrap}
+.r-api{background:#e7f4ef;color:#0f6b5c;border-color:#bfe0d5}
+.r-dil{background:#eef2fb;color:#2f4a86;border-color:#ccd7ef}
+.r-dis{background:#fdf3e0;color:#8a5a12;border-color:#efd8ae}
+.r-bin{background:#f0eefb;color:#4a3a86;border-color:#d8d1ef}
+.r-lub{background:#f4f1ea;color:#6b5a2a;border-color:#e2d9c4}
+.r-gli{background:#eef6f7;color:#2a6068;border-color:#cbe2e6}
+.r-coa{background:#f2f4f6;color:#4a5a63;border-color:#d9e1e5}
+.r-exc{background:#f4f6f7;color:#5c7078;border-color:#dde4e6}
+.mbstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:8px 0}
+.mbstrip.ok{background:#f6fbf9;border-color:#cfe8de}
+.mbstrip.bad{background:#fdf4f3;border-color:#f2c6c1}
+.mbc{flex:1 1 96px;min-width:88px;border-inline-end:1px solid var(--line);padding-inline-end:8px}
+.mbc:last-of-type{border-inline-end:0}
+.mbl{display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#7d9098;font-weight:700}
+.mbv{display:block;font-size:14.5px;font-weight:700;color:#12303a;line-height:1.25}
+.mbp{display:block;font-size:11px;color:#5c7078}
+.mbs{display:flex;flex-direction:column;justify-content:center;gap:4px;align-items:flex-end;margin-inline-start:auto}
+.rowtrace{border:1px solid var(--line);background:#fff;color:#4a6a75;border-radius:999px;width:17px;height:17px;font-size:10.5px;font-weight:700;line-height:1;cursor:pointer;padding:0;vertical-align:1px;margin-inline-end:6px}
+.rowtrace:hover{background:#eef4f6;border-color:#bcd0d8}
+.trstep.flash{background:#fffbe8;border-radius:8px;box-shadow:0 0 0 2px #f2e2a8}
+/* A numeric column head sits over its own values: the per-table th rules above
+   (table.mbt, .provt, .verst, .testt, .iid) set text-align:left and outrank the
+   generic th.num rule by source order, which left the head at the far edge of a
+   right-aligned column. This restates it last so the head and the values share
+   one alignment; no column, value or badge changes. */
+table th.num,table th.n{text-align:right}
 </style>
 </head>
 <body>
@@ -2364,6 +2397,60 @@ function warnGroups(res){
   return h;
 }
 function fmtMg(x,dec){ if(x==null||!isFinite(x)) return '-'; if(!dec||dec<=1) return fmt(x); var p=Math.pow(10,dec); return String(Math.round(x*p)/p); }
+
+/* --- computed markers and role tags ---------------------------------------
+   Every number the tool calculates rather than receives carries a lock, and
+   every formula row carries its role as a tag. The lock is not decoration: it
+   is how a reader knows, without trying, that the field cannot be typed into. */
+function lockMark(what){
+  return '<span class="lockmark" title="'+esc(what||'Computed by this tool from the inputs above. Not an input: you cannot type here.')+'">'
+    +'<svg viewBox="0 0 12 14" width="9" height="11" role="img" aria-label="computed"><path d="M3.1 6.2V4.3a2.9 2.9 0 0 1 5.8 0v1.9" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.1" y="6.1" width="9.8" height="6.9" rx="1.7" fill="currentColor"/></svg>'
+    +'</span>';
+}
+function roleTag(fn,kind){
+  if(kind==='api') return '<span class="rtag r-api">Active</span>';
+  var t=String(fn||'').toLowerCase(), out;
+  if(/diluent|filler/.test(t)) out=['r-dil','Diluent'];
+  else if(/disintegrant/.test(t)) out=['r-dis','Disintegrant'];
+  else if(/binder/.test(t)) out=['r-bin','Binder'];
+  else if(/lubricant/.test(t)) out=['r-lub','Lubricant'];
+  else if(/glidant|anti-tack|antiadhe/.test(t)) out=['r-gli','Glidant'];
+  else if(/plasticis/.test(t)) out=['r-coa','Plasticiser'];
+  else if(/enteric/.test(t)) out=['r-coa','Enteric polymer'];
+  else if(/coat|film/.test(t)) out=['r-coa','Coating'];
+  else if(/alkalin/.test(t)) out=['r-exc','Alkaliniser'];
+  else if(/wetting/.test(t)) out=['r-exc','Wetting agent'];
+  else if(/pellet/.test(t)) out=['r-exc','Pellet core'];
+  else if(/antioxid/.test(t)) out=['r-exc','Antioxidant'];
+  else out=['r-exc','Excipient'];
+  return '<span class="rtag '+out[0]+'">'+out[1]+'</span>';
+}
+function rowTrace(a,step){
+  if(!a||!a.id) return '';
+  return '<button type="button" class="rowtrace" data-trid="'+esc(a.id)+'" data-tstep="'+esc(step)+'" title="Open the calculation trace at this step" aria-label="Open the calculation trace at this step">i</button>';
+}
+/* the mass balance, on the main view, before anything is opened */
+function mbStrip(res,label,a){
+  var mb=res.mb; if(!mb) return '';
+  var api=0,exc=0,tot=0;
+  (res.rows||[]).forEach(function(r){
+    var m=(r.dispMg!=null?r.dispMg:r.mg)||0;
+    tot+=m; if(r.kind==='api') api+=m; else exc+=m;
+  });
+  var d=(res.mgDec==null?1:res.mgDec);
+  var pct=function(x){ return tot>0?(x/tot*100):null; };
+  var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
+  h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmt(mb.tw)+' mg'+lockMark('Computed: the stated '+label+'.')+'</span><span class="mbp">'+(mb.ok?'closes to the stated '+label:'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbs">'+(mb.ok?'<span class="okmark">adds up</span>':'<span class="badmark">short</span>')+rowTrace(a,'balance')+'</div>';
+  h+='</div>';
+  if(!mb.ok){
+    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against a stated '+label+' of '+fmt(mb.tw)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
+  }
+  return h;
+}
+
 function mbBlock(res,label){
   var mb=res.mb; if(!mb) return '';
   var sp=0,sm=0;
@@ -2390,7 +2477,7 @@ function dataFlagBlock(res){
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var src=rowSource(a||{});
-  var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w</th><th class="num">mg</th><th>Check</th></tr></thead><tbody>';
+  var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
@@ -2423,9 +2510,9 @@ function mbTable(res,label,a){
       else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
       else chk='<span class="badmark">outside the stored range</span>';
     } else chk=(r.kind==='api'?'<span class="muted">active</span>':'<span class="muted">-</span>');
-    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+esc(r.name)+'<div class="refsub">'+sub+'</div>'+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
-  h+='<tr class="totrow"><td class="nm">Total</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
+  h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
   h+='</tbody></table>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says whether any document states the range. No range in this build carries a per-row source, and none is implied.</p>';
   return h;
@@ -2538,8 +2625,9 @@ function tabletResultHTML(res,a,list){
   }
   h+=basisBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>'+
-     '<b>Formula for '+fmt(res.tw)+' mg per tablet</b><br>Tablet weight <b>'+fmt(res.tw)+' mg</b> \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+
-     (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>':'')+'</div>';
+     '<b>Formula for '+fmt(res.tw)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmt(res.tw)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+     (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
+  h+=mbStrip(res,'tablet weight',a);
   h+=mbBlock(res,'tablet weight');
   h+=mbTable(res,'tablet weight',a);
   h+='<div class="stack2">';
@@ -2573,9 +2661,10 @@ function capsuleResultHTML(res,a){
   }
   h+=basisBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.status)+'</span></div>';
-  h+='<b>Fill: '+fmt(res.fill)+' mg per capsule</b><br>API substance <b>'+fmt(res.apiMg)+' mg</b> \u00b7 drug loading in the fill <b>'+fmt(res.drug)+'%</b>'+
-     (res.volume!=null?' \u00b7 blend volume <b>'+fmt(res.volume)+' mL</b>':'')+
-     (res.size?' \u00b7 size <b>'+esc(res.size)+'</b>':'')+'</div>';
+  h+='<b>Fill: '+fmt(res.fill)+' mg per capsule'+lockMark('Computed: the fill weight you set, checked against the capsule.')+'</b><br>API substance <b>'+fmt(res.apiMg)+' mg</b>'+lockMark('Computed: label claim x salt or hydrate factor.')+' \u00b7 drug loading in the fill <b>'+fmt(res.drug)+'%</b>'+lockMark('Computed: API mass over fill weight.')+
+     (res.volume!=null?' \u00b7 blend volume <b>'+fmt(res.volume)+' mL</b>'+lockMark('Computed from the fill weight and the bulk density you measured.'):'')+
+     (res.size?' \u00b7 size <b>'+esc(res.size)+'</b>'+lockMark('Computed from the blend volume against the published capsule volumes.'):'')+'</div>';
+  h+=mbStrip(res,'fill weight',a);
   if(res.cap){
     h+='<table class="mbt"><thead><tr><th>Measure</th><th class="num">Value</th><th>Basis</th></tr></thead><tbody>';
     h+='<tr><td class="nm">Blend volume at the bulk density</td><td class="num">'+(res.volume==null?'-':fmt(res.volume)+' mL')+'</td><td>fill weight / (1000 x bulk density)</td></tr>';
@@ -4069,7 +4158,7 @@ function renderCard(){
       if(Math.abs(dp-f[2])>0.005||Math.abs(dm-f[3])>0.05)
         extra='<div class="sline"><span class="slab">recalculated</span><span class="sval">'+f2(dp)+'% &middot; '+fmt(dm)+' mg</span></div>';
     }
-    h+='<div class="sitem"><div class="sname">'+esc(f[0])+'</div>'
+    h+='<div class="sitem"><div class="sname">'+(typeof roleTag==='function'?roleTag(f[1],/active/i.test(f[1]||'')?'api':'exc'):'')+esc(f[0])+'</div>'
       +'<div class="sline"><span class="slab">% w/w stored</span><span class="sval">'+fmt(f[2])+'</span></div>'
       +'<div class="sline"><span class="slab">mg stored</span><span class="sval">'+fmt(f[3])+'</span></div>'+extra+'</div>';
   });
@@ -4961,7 +5050,7 @@ function bsDocHtml(a,N){
 
   /* 1. formula */
   h+='<div class="bssec"><h2>1. Formula, scaled to this batch</h2>';
-  h+='<table><thead><tr><th style="width:20px">#</th><th>Component</th><th>Function</th><th class="n">% w/w</th><th class="n">mg per '+unit+(coatMg>0?' (finished)':' (core)')+'</th><th class="n">g per batch</th>'+(route==='wg'||route==='dg'||route==='pellet'?'<th>Stage</th>':'')+'<th class="wcol">Weighed (g)</th></tr></thead><tbody>';
+  h+='<table><thead><tr><th class="n" style="width:20px">#</th><th>Component</th><th>Function</th><th class="n">% w/w</th><th class="n">mg per '+unit+(coatMg>0?' (finished)':' (core)')+'</th><th class="n">g per batch</th>'+(route==='wg'||route==='dg'||route==='pellet'?'<th>Stage</th>':'')+'<th class="wcol">Weighed (g)</th></tr></thead><tbody>';
   rows.forEach(function(r,i){
     h+='<tr'+(/^Active/.test(r.fn)?' class="act"':'')+'><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.fn)+'</td><td class="n">'+(r.pct!=null?(Math.round(r.pct*100)/100).toFixed(2):'-')+'</td><td class="n">'+fmt(r.mg)+'</td><td class="n">'+bsFmtG(gOf(i))+'</td>'+(route==='wg'||route==='dg'||route==='pellet'?'<td>'+esc(BS_STAGE_LBL[BS.stage[i]||'intra'])+'</td>':'')+'<td class="wcol">&nbsp;</td></tr>';
   });
@@ -5013,7 +5102,7 @@ function bsDocHtml(a,N){
   /* 3. steps */
   var steps=bsSteps({a:a,rows:rows,N:N,tw:tw,route:route,isCap:isCap,G:G,gOf:gOf,drugPct:drugPct,dry:dry,enteric:enteric,coatPct:coatPct,coatG:coatG,coreG:coreG,binderG:binderG,liquidG:liquidG,liqMode:liqMode,li:li,lij:lij,unit:unit,coreMg:coreMg,coatMg:coatMg,filmMg:filmMg,coatOptional:(coatPlan?coatPlan.optional:false),coatKind:(coatPlan?coatPlan.kind:'')});
   h+='<div class="bssec"><h2>3. Process steps, in order</h2>';
-  h+='<table class="bssteps"><thead><tr><th style="width:18px">#</th><th>Step</th><th>What to charge and the settings</th><th>In-process check</th><th>Target and acceptance</th><th class="wcol">Actual</th><th class="wini">Init.</th></tr></thead><tbody>';
+  h+='<table class="bssteps"><thead><tr><th class="n" style="width:18px">#</th><th>Step</th><th>What to charge and the settings</th><th>In-process check</th><th>Target and acceptance</th><th class="wcol">Actual</th><th class="wini">Init.</th></tr></thead><tbody>';
   steps.forEach(function(st,k){
     h+='<tr><td class="n">'+(k+1)+'</td><td><b>'+esc(st.t)+'</b></td><td>'+st.ch+'</td><td>'+st.chk+'</td><td>'+st.tg+'</td><td class="wcol">&nbsp;</td><td class="wini">&nbsp;</td></tr>';
   });
@@ -5345,6 +5434,19 @@ function readInputs(a){
   };
 }
 
+function stepKey(title){
+  var t=String(title||'').toLowerCase();
+  if(/label claim/.test(t)) return 'claim';
+  if(/salt|hydrate/.test(t)) return 'factor';
+  if(/overage/.test(t)) return 'overage';
+  if(/assay/.test(t)) return 'assay';
+  if(/water/.test(t)) return 'water';
+  if(/api mass/.test(t)) return 'api';
+  if(/against the stored/.test(t)) return 'stored';
+  if(/mass balance/.test(t)) return 'balance';
+  if(/what changes/.test(t)) return 'row';
+  return '';
+}
 function out(a){
   var inp=readInputs(a);
   var r=ENG.corrections(inp);
@@ -5373,7 +5475,7 @@ function out(a){
   h+='<div class="sec">The chain, step by step</div>';
   h+='<div class="trsteps">';
   r.steps.forEach(function(s){
-    h+='<div class="trstep"><div class="trsn">'+s.n+'</div><div class="trsb">'
+    h+='<div class="trstep" data-step="'+esc(stepKey(s.title))+'"><div class="trsn">'+s.n+'</div><div class="trsb">'
       +'<div class="trst">'+esc(s.title)+'</div>'
       +(s.eq?'<div class="treq">'+esc(s.eq)+'</div>':'')
       +((s.sub||s.res)?'<div class="trcalc">'+(s.sub?esc(s.sub):'')+(s.sub&&s.res?' <span class="arrow">&rarr;</span> ':'')+(s.res?'<b>'+esc(s.res)+'</b>':'')+'</div>':'')
@@ -5401,7 +5503,7 @@ function paint(a){
   if(box) box.innerHTML=out(a);
 }
 
-function open(id){
+function open(id,focus){
   var a=byId(id)||DATA[0];
   var r=rec(a.id);
   var h='';
@@ -5413,6 +5515,18 @@ function open(id){
   h+='<div id="trOut"></div>';
   openSheet('Calculation trace', h);
   paint(a);
+  if(focus){
+    setTimeout(function(){
+      var st=document.querySelector('#trOut [data-step="'+focus+'"]');
+      var sc=document.querySelector('.sheetIn');
+      if(st&&sc){
+        var top=st.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
+        sc.scrollTop=Math.max(0,top-70);
+        st.classList.add('flash');
+        setTimeout(function(){ st.classList.remove('flash'); },3000);
+      }
+    },90);
+  }
   var sel=document.getElementById('trRec');
   if(sel) sel.addEventListener('change',function(){ open(sel.value); });
   Array.prototype.forEach.call(document.querySelectorAll('#trInputs input, #trInputs select'),function(el){
@@ -5427,6 +5541,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(e){
     var t=e.target;
     if(t&&t.classList&&t.classList.contains('trgo')){ open(t.getAttribute('data-trid')); }
+    if(t&&t.classList&&t.classList.contains('rowtrace')){ open(t.getAttribute('data-trid'),t.getAttribute('data-tstep')); }
   });
 });
 })();
