@@ -502,6 +502,32 @@ table.mbt td.nm{max-width:150px}
 .srfind input{flex:1 1 200px;min-width:160px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px}
 .srfind .lf{cursor:pointer}
 .obadge.inc{color:#8c2b2b;background:#fdeeee;border-color:#f3cfcf}
+.trpick{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:12.5px}
+.trpick select{flex:1 1 auto;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px}
+.trgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.trf{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#5c7078;font-weight:600}
+.trf input,.trf select{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13.5px;color:#12303a;background:#fff}
+.trled{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.trled{grid-template-columns:1fr}}
+.trlcol{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.trlt{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#5c7078;font-weight:700;margin-bottom:6px}
+.trchip{border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:12px;line-height:1.5}
+.trchip.on{background:#e7f4ef;border:1px solid #bfe0d5;color:#0f6b5c}
+.trchip.off{background:#f4f6f7;border:1px solid #dde4e6;color:#5c7078}
+.trchip b{display:block;font-size:12.5px}
+.trchip i{display:block;font-style:normal;font-size:11.5px;opacity:.85}
+.trsteps{border-left:2px solid var(--line);margin-left:6px}
+.trstep{display:flex;gap:10px;padding:0 0 14px 12px;position:relative}
+.trsn{width:22px;height:22px;border-radius:50%;background:#12303a;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-left:-23px}
+.trsb{flex:1 1 auto}
+.trst{font-weight:700;font-size:13px}
+.treq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#5c7078;margin-top:2px}
+.trcalc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;margin-top:3px;color:#12303a}
+.trcalc .arrow{color:#9bb0b8}
+.trbasis{font-size:11.5px;color:#5c7078;margin-top:3px}
+.trbasis span{text-transform:uppercase;letter-spacing:.4px;font-size:10px;font-weight:700;color:#7d9098}
+.trnote{font-size:12px;color:#3d5a63;margin-top:4px;line-height:1.55}
+.trmath{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;margin-top:5px;opacity:.85}
 </style>
 </head>
 <body>
@@ -519,6 +545,7 @@ table.mbt td.nm{max-width:150px}
     <button type="button" class="tbtn" id="btnVer">In-house records</button>
     <button type="button" class="tbtn" id="btnSrc">Sources</button>
     <button type="button" class="tbtn" id="btnSrcRec">Source records</button>
+    <button type="button" class="tbtn" id="btnTrace">Calculation trace</button>
     <button type="button" class="tbtn" id="btnTest">Test cases</button>
   </div>
   <div class="lfilter" id="lfilter">
@@ -1572,6 +1599,283 @@ function capsule(inp){
   }
 }
 
+
+/* ======================================================================
+   CORRECTION LAYER
+   Every factor below is a multiplier on one number: the mass of API that goes
+   into the unit. The chain is
+       claim (base) x salt/hydrate factor x (1 + overage) / assay / (1 - water)
+   and because every step is a multiplier the order does not change the total.
+   What does change the total is applying a factor twice, so each factor is
+   either applied with a stated basis or skipped with the reason it was skipped,
+   and the ledger of both is returned for the screen to print.
+
+   in = {
+     claim, unit, factor, factorKind:'none'|'salt'|'hydrate'|'potency-unit',
+     assay:{value,basis:'as-is'|'dried'|'anhydrous'} | null,
+     moisture:{value,method:'LOD'|'KF'} | null,
+     overage: number|null,
+     tabletWeight: number|null,
+     storedApiMg: number|null,
+     storedLabel: string|null
+   }
+   ====================================================================== */
+function corrections(inp){
+  inp=inp||{};
+  var errors=[],warnings=[],steps=[],applied=[],skipped=[];
+  function err(code,title,detail,math){ errors.push({code:code,title:title,detail:detail,math:math||null}); }
+  function warn(code,title,detail,math){ warnings.push({code:code,title:title,detail:detail,math:math||null}); }
+  var step=0;
+  function A(title,eq,sub,res,note,basis,source){
+    steps.push({n:++step,title:title,eq:eq||null,sub:sub||null,res:res||null,note:note||null,
+                basis:basis||null,source:source||null});
+  }
+  var LIMIT_SRC='No document behind this limit: it is a rule of thumb, not an acceptance criterion. Your own SOP or the API monograph is what sets the real limit.';
+
+  /* ---- 0. the claim has to be a usable number in a usable unit ---- */
+  var rawClaim=inp.claim;
+  var claim=(rawClaim==null||rawClaim==='')?null:parseFloat(rawClaim);
+  if(claim==null||!isFinite(claim)){
+    err('claim','No result: the label claim is not a number',
+      (rawClaim==null||rawClaim==='')?'The label claim field is empty.':'The label claim entered is "'+String(rawClaim)+'".',
+      'claim > 0');
+    return finish(null);
+  }
+  if(claim<=0){
+    err('claim','No result: the label claim is zero or negative',
+      'A label claim of '+nf(claim,4)+' cannot be manufactured. The claim has to be greater than zero.','claim > 0');
+    return finish(null);
+  }
+  var uk=unitKind(inp.unit||'mg');
+  if(uk!=='mass'&&uk!=='iu'){
+    err('unit','No result: the label claim unit is not a mass or a potency unit',
+      'The unit entered is "'+String(inp.unit)+'". Only mg, g, ug and IU are accepted here.','unit in {mg, g, ug, IU}');
+    return finish(null);
+  }
+  var claimMg=(uk==='mass')?toMg(claim,inp.unit||'mg'):null;
+  if(uk==='mass'&&(claimMg==null||!isFinite(claimMg)||claimMg<=0)){
+    err('unit','No result: the label claim could not be converted to milligrams',
+      'The claim and its unit do not convert.','mg = claim x unit factor');
+    return finish(null);
+  }
+  A('Label claim',uk==='mass'?'claim (mg) = claim x unit factor':'claim (IU)',
+    uk==='mass'?(nf(claim,6)+' '+(inp.unit||'mg')+(uk==='mass'&&(inp.unit||'mg')!=='mg'?' x '+nf(claimMg/claim,6):'')):nf(claim,6)+' IU',
+    uk==='mass'?nf(claimMg,4)+' mg':nf(claim,4)+' IU',
+    uk==='mass'?'The claim is the amount of API the label promises, expressed as the base the label names.':null,
+    uk==='mass'?'base, as the label states it':'potency units',
+    'The label claim of the product');
+
+  /* ---- 1. salt / hydrate factor ---- */
+  var fac=(inp.factor==null||!isFinite(inp.factor)||inp.factor<=0)?1:inp.factor;
+  var fk=inp.factorKind||(fac===1?'none':'salt');
+  var afterFactor=claimMg;
+  if(uk==='iu'){
+    if(!(fac>0)||fac===1){
+      err('iu','No result: no conversion from IU to mass',
+        'A potency unit needs the mass that carries one IU. Without it the substance mass cannot be calculated.','mg = IU x mg-per-IU');
+      return finish(null);
+    }
+    afterFactor=claim*fac;
+    A('Potency unit to mass','mass (mg) = claim (IU) x mg per IU',
+      nf(claim,6)+' IU x '+nf(fac,6)+' mg/IU',nf(afterFactor,4)+' mg',
+      'The factor is the strength of the material that carries the dose, not a salt correction.',
+      'premix / material strength','The premix or material specification');
+    applied.push({name:'Potency unit to mass',value:nf(fac,6)+' mg/IU',why:'an IU claim is not a mass'});
+  } else if(fk==='none'||fac===1){
+    A('Salt / hydrate factor','mass (mg) = claim (mg) x factor',
+      nf(claimMg,4)+' mg x 1.000',nf(claimMg,4)+' mg',
+      'Not applied: the claim is already stated as the substance the formula weighs, so a factor here would count the counter-ion or the water twice.',
+      'base as stated on the label','The record\u2019s salt/base factor');
+    skipped.push({name:'Salt / hydrate factor',why:'the claim is already on the substance basis (factor 1.000)'});
+  } else {
+    afterFactor=claimMg*fac;
+    A('Salt / hydrate factor','mass (mg) = claim (mg) x factor',
+      nf(claimMg,4)+' mg x '+nf(fac,5),nf(afterFactor,4)+' mg',
+      (fk==='hydrate'
+        ?'Applied. This factor carries the water of crystallisation as well as the counter-ion, which is why a loss-on-drying figure on the same material must not be entered again below.'
+        :'Applied. The factor carries the counter-ion: the claim is the base, the material weighed is the salt.')
+      +(inp.storedApiMg&&Math.abs(claimMg-inp.storedApiMg)<0.05?' The claim you entered equals the stored substance mass, so the factor may already be inside it: check which basis the number is on.':''),
+      fk==='hydrate'?'substance, hydrated':'substance, salt',
+      'The record\u2019s salt/base factor');
+    applied.push({name:'Salt / hydrate factor',value:'x '+nf(fac,5),why:fk==='hydrate'?'hydrate: counter-ion and water of crystallisation':'salt: counter-ion'});
+    if(inp.storedApiMg&&Math.abs(claimMg-inp.storedApiMg)<0.05){
+      warn('twice-claim','The claim equals the stored substance mass',
+        'The stored row already carries '+nf(inp.storedApiMg,4)+' mg as the substance, and the claim you entered is the same number. With a factor of '+nf(fac,5)+' applied on top, the factor is being counted twice. Enter the label claim as the base, or set the factor to 1.000.',
+        'claim = stored substance mass');
+    }
+  }
+
+  /* ---- 2. overage ---- */
+  var ov=inp.overage;
+  var ovv=(ov==null||ov==='')?0:parseFloat(ov);
+  var afterOverage=afterFactor;
+  if(ovv==null||!isFinite(ovv)){
+    err('overage','No result: the overage is not a number','The overage entered is "'+String(ov)+'". Enter a percentage, or leave it empty for none.','overage >= 0');
+    return finish(null);
+  }
+  if(ovv<0){
+    err('overage','No result: the overage is negative','A negative overage removes drug from the label claim. If that is the intent, it is a deliberate underage and has to be stated as one; the field takes 0 or more.','overage >= 0');
+    return finish(null);
+  }
+  if(ovv>100){
+    err('overage','No result: the overage is above 100%','An overage of '+nf(ovv,4)+'% more than doubles the claim. That is not an overage, it is a different strength.','0 <= overage <= 100');
+    return finish(null);
+  }
+  if(ovv>0){
+    afterOverage=afterFactor*(1+ovv/100);
+    A('Overage','mass (mg) = mass x (1 + overage / 100)',
+      nf(afterFactor,4)+' mg x (1 + '+nf(ovv,4)+'/100)',nf(afterOverage,4)+' mg',
+      'Applied. An overage is a decision about the label claim and the shelf life, not a correction: it needs the reason and the number from your SOP, and it is the first thing a reviewer asks about.',
+      'label claim + overage','Your SOP. This tool sets no default overage.');
+    applied.push({name:'Overage',value:'+'+nf(ovv,4)+'%',why:'entered'});
+    if(ovv>20) warn('ov-big','The overage is large','An overage of '+nf(ovv,4)+'% is well outside what is usual for a solid oral product. '+LIMIT_SRC,'overage > 20%');
+  } else {
+    A('Overage','mass (mg) = mass x (1 + overage / 100)',nf(afterFactor,4)+' mg x 1.000',nf(afterOverage,4)+' mg',
+      'Not applied: no overage entered. Nothing is added for losses, and the label claim is the only thing being made.','label claim','Your SOP');
+    skipped.push({name:'Overage',why:'no overage entered'});
+  }
+
+  /* ---- 3. assay / potency ---- */
+  var as=inp.assay||null, av=null, abasis=null;
+  var afterAssay=afterOverage;
+  if(as&&as.value!=null&&as.value!==''){
+    av=parseFloat(as.value);
+    abasis=as.basis||'as-is';
+    if(av==null||!isFinite(av)){
+      err('assay','No result: the assay is not a number','The assay entered is "'+String(as.value)+'".','0 < assay <= 200');
+      return finish(null);
+    }
+    if(av<=0||av>200){
+      err('assay','No result: the assay is outside what a percentage can be',
+        'An assay of '+nf(av,4)+'% cannot describe an API content. Enter the assay as a percentage between 0 and 200.','0 < assay <= 200');
+      return finish(null);
+    }
+    afterAssay=afterOverage/(av/100);
+    A('Assay / potency','mass (mg) = mass / (assay / 100)',
+      nf(afterOverage,4)+' mg / ('+nf(av,4)+'/100)',nf(afterAssay,4)+' mg',
+      (abasis==='as-is'
+        ?'Applied on an as-is basis: the assay figure already includes whatever water the material holds, so the moisture step below is skipped.'
+        :'Applied on a '+(abasis==='dried'?'dried':'anhydrous')+'-basis figure: water is not inside this number, so it is corrected separately below.'),
+      abasis==='as-is'?'as-is':'on the '+abasis+' basis',
+      'The certificate of analysis for the lot');
+    applied.push({name:'Assay / potency',value:nf(av,4)+'% ('+abasis+')',why:'entered'});
+    if(av>110||av<90) warn('assay-range','The assay is outside 90-110%','An assay of '+nf(av,4)+'% is unusual for a lot that will be used. '+LIMIT_SRC,'90 <= assay <= 110');
+  } else {
+    A('Assay / potency','mass (mg) = mass / (assay / 100)',nf(afterOverage,4)+' mg / 1.000',nf(afterAssay,4)+' mg',
+      'Not applied: no assay entered. The calculation assumes the material is 100.0% API, which is an assumption and not a measurement.','assumed 100.0%','No source: nothing entered');
+    skipped.push({name:'Assay / potency',why:'no assay entered, so 100.0% is assumed'});
+  }
+
+  /* ---- 4. moisture ---- */
+  var mo=inp.moisture||null, mv=null, afterMoisture=afterAssay;
+  var moApplied=false;
+  if(mo&&mo.value!=null&&mo.value!==''){
+    mv=parseFloat(mo.value);
+    if(mv==null||!isFinite(mv)){
+      err('moisture','No result: the water content is not a number','The water content entered is "'+String(mo.value)+'".','0 <= water < 100');
+      return finish(null);
+    }
+    if(mv<0||mv>=100){
+      err('moisture','No result: the water content is outside 0-100%','A water content of '+nf(mv,4)+'% cannot describe a powder.','0 <= water < 100');
+      return finish(null);
+    }
+    var moSkip=null;
+    if(av!=null&&abasis==='as-is') moSkip='an as-is assay already contains this water';
+    if(moSkip){
+      A('Water content','mass (mg) = mass / (1 - water / 100)',
+        nf(afterAssay,4)+' mg / (1 - '+nf(mv,4)+'/100)',nf(afterAssay,4)+' mg',
+        'NOT applied. '+nf(mv,4)+'% water was entered, but the assay above is on an as-is basis, so that water is already inside the assay figure. Applying both would remove it twice and the tablet would be under-dosed.',
+        'not applied','The basis of the assay figure');
+      skipped.push({name:'Water content',why:'not applied: '+moSkip});
+      warn('twice-moisture','Water was not applied a second time',
+        'The assay is on an as-is basis and already includes the '+nf(mv,4)+'% water. If the assay was in fact measured on the dried basis, change the basis above and the water is applied instead.',
+        'as-is assay + water entered');
+    } else {
+      afterMoisture=afterAssay/(1-mv/100);
+      moApplied=true;
+      A('Water content','mass (mg) = mass / (1 - water / 100)',
+        nf(afterAssay,4)+' mg / (1 - '+nf(mv,4)+'/100)',nf(afterMoisture,4)+' mg',
+        (mo.method==='KF'?'Applied from a Karl Fischer figure.':'Applied from a loss-on-drying figure.')
+        +(av==null?' No assay was entered, so this assumes the dried material is 100.0% API.':''),
+        (mo.method==='KF'?'water by Karl Fischer':'water by loss on drying'),'The certificate of analysis for the lot');
+      applied.push({name:'Water content',value:nf(mv,4)+'% '+(mo.method||'LOD'),why:'entered'});
+      if(fk==='hydrate') warn('hydrate-lod','Water may be counted twice on a hydrate',
+        'The salt/hydrate factor of '+nf(fac,5)+' already carries the water of crystallisation for this material. A loss-on-drying figure measured on the same material includes that water again, so this correction can remove it twice. Enter only free moisture measured on the anhydrous substance, or use the assay on an as-is basis and leave this empty.',
+        'hydrate factor + water entered');
+      if(mv>20) warn('moist-range','The water content is high','A water content of '+nf(mv,4)+'% is high for a tablet API. '+LIMIT_SRC,'water > 20%');
+    }
+  } else {
+    A('Water content','mass (mg) = mass / (1 - water / 100)',nf(afterAssay,4)+' mg / 1.000',nf(afterMoisture,4)+' mg',
+      'Not applied: no water content entered. The calculation assumes the material is dry as weighed, which is an assumption and not a measurement.','assumed 0% water','No source: nothing entered');
+    skipped.push({name:'Water content',why:'no water content entered'});
+  }
+
+  var apiMg=afterMoisture;
+  if(!(apiMg>0)||!isFinite(apiMg)){
+    err('result','No result: the corrected API mass is not a positive number','The corrections applied give '+String(apiMg)+' mg. Nothing is shown.','0 < API mass');
+    return finish(null);
+  }
+  A('API mass to weigh','sum of the steps above',null,nf(apiMg,4)+' mg',
+    'This is the mass of the lot in hand that carries the label claim. It is a weighing instruction for this lot, not a change to the label claim.',
+    (abasis?('assay '+abasis):'assay assumed 100%')+', '+(moApplied?((mo.method||'LOD')+' '+nf(mv,4)+'%'):'water assumed 0%'),
+    'The steps above');
+
+  /* ---- 5. reconcile with the stored row ---- */
+  if(inp.storedApiMg!=null&&isFinite(inp.storedApiMg)&&inp.storedApiMg>0){
+    var d=apiMg-inp.storedApiMg;
+    A('Against the stored row','difference (mg) = corrected - stored',
+      nf(apiMg,4)+' - '+nf(inp.storedApiMg,4),nf(d,4)+' mg',
+      (Math.abs(d)<0.005
+        ?'The corrected mass equals the stored row, because no factor was entered that changes it.'
+        :'The stored row is '+nf(inp.storedApiMg,4)+' mg: label claim x salt factor only, with no assay, no water and no overage. This lot needs '+nf(d,4)+' mg '+(d>0?'more':'less')+' than that. The stored formula has not been changed here; the row below is what would have to change.'),
+      'stored row vs this lot','The record\u2019s stored formula');
+  }
+
+  /* ---- 6. mass balance ---- */
+  var bal=null;
+  var tw=(inp.tabletWeight==null||inp.tabletWeight==='')?null:parseFloat(inp.tabletWeight);
+  if(tw!=null&&isFinite(tw)){
+    if(tw<=0){ err('tw','No result: the tablet weight is zero or negative','A tablet weight of '+nf(tw,4)+' mg cannot be made.','tablet weight > 0'); return finish(apiMg); }
+    if(apiMg>tw){
+      err('tw','No result: the API alone is heavier than the tablet',
+        'The corrected API mass is '+nf(apiMg,4)+' mg and the tablet weight is '+nf(tw,4)+' mg. There is no room for an excipient, so no formula is shown. Either the tablet weight is too low for this claim or a correction has been applied the wrong way round.',
+        nf(apiMg,4)+' mg > '+nf(tw,4)+' mg');
+      return finish(apiMg);
+    }
+    var rest=tw-apiMg, load=apiMg/tw*100;
+    bal={apiMg:apiMg,tabletWeight:tw,excipientMg:rest,loadPct:load};
+    A('Mass balance','excipient (mg) = tablet weight - API mass; load (%) = 100 x API / weight',
+      nf(tw,4)+' - '+nf(apiMg,4),nf(rest,4)+' mg ('+nf(load,4)+'% load)',
+      'The excipients take the remainder at the same tablet weight. If the API mass rises, the filler falls by the same mass, and the tablet weight does not move.',
+      'tablet weight held','The tablet weight you set');
+    if(inp.storedApiMg!=null&&isFinite(inp.storedApiMg)&&inp.storedApiMg>0){
+      var dd=apiMg-inp.storedApiMg;
+      if(Math.abs(dd)>0.005){
+        A('What changes on the row','filler (mg) = stored filler - difference',
+          nf(inp.storedApiMg,4)+' mg API stored, '+nf(dd,4)+' mg difference',
+          'Filler '+(dd>0?'falls':'rises')+' by '+nf(Math.abs(dd),4)+' mg',
+          'Only a diluent row should absorb this. Moving it into the disintegrant or the lubricant would change the performance of the tablet, not just its mass.',
+          'same tablet weight','This tool\u2019s stored formula');
+      }
+    }
+    if(load>100) warn('load','The load is above 100%','The API is '+nf(load,4)+'% of the tablet.','load <= 100%');
+  } else {
+    A('Mass balance','excipient (mg) = tablet weight - API mass','no tablet weight entered',null,
+      'Not checked: no tablet weight was entered, so there is nothing to balance against.','not checked','-');
+    skipped.push({name:'Mass balance',why:'no tablet weight entered'});
+  }
+
+  return finish(apiMg);
+
+  function finish(v){
+    var ok=errors.length===0;
+    return {ok:ok,apiMg:(v==null?null:v),steps:steps,errors:errors,warnings:warnings,
+            applied:applied,skipped:skipped,balance:bal,
+            bad:errors.map(function(e){return e.title;}),warn:W_(warnings)};
+    function W_(w){ return (w||[]).map(function(x){return x.title;}); }
+  }
+}
+
 /* ======================================================================
    TEST CASES - the same cases the tool shows on screen, with the expected
    numbers worked out by hand and written down before the code was run.
@@ -1665,12 +1969,56 @@ function tests(){
   var t7=capsule({apis:[{name:'API G',dose:100,unit:'mg',factor:1}],fillWeight:200});
   add('Capsule without a density','no size is estimated from an assumed density',null,t7.size);
 
+  /* 9. the correction layer: assay, water, salt factor, overage.
+     Every expected number below was worked out by hand before the code ran. */
+  var cNeutral=corrections({claim:200,unit:'mg',factor:1,tabletWeight:360,storedApiMg:200});
+  add('Correction chain','no correction entered: the API mass is the claim, unchanged',200.000,cNeutral.apiMg,0.001,'mg');
+  var cSalt=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate'});
+  add('Correction chain','salt factor 1.146 on a 500 mg claim (500 x 1.146)',573.000,cSalt.apiMg,0.001,'mg');
+  var cAssay=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate',assay:{value:99,basis:'as-is'}});
+  add('Correction chain','assay 99.0% as-is: 573.000 / 0.99',578.7879,cAssay.apiMg,0.001,'mg');
+  var cBoth=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate',assay:{value:99,basis:'dried'},moisture:{value:1.5,method:'LOD'}});
+  add('Correction chain','dried assay 99.0% plus 1.5% water: 573.000 / 0.99 / 0.985',587.6019,cBoth.apiMg,0.001,'mg');
+  var cTwice=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate',assay:{value:99,basis:'as-is'},moisture:{value:1.5,method:'LOD'}});
+  add('Correction chain','as-is assay plus a water entry: water is not applied twice',578.7879,cTwice.apiMg,0.001,'mg');
+  add('Correction chain','the skipped water step is listed with its reason',1,cTwice.skipped.filter(function(s){return s.name==='Water content';}).length,0,'step');
+  add('Correction chain','the double-count warning is raised',1,cTwice.warnings.filter(function(w){return w.code==='twice-moisture';}).length,0,'warning');
+  var cOver=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate',assay:{value:99,basis:'dried'},moisture:{value:1.5,method:'LOD'},overage:5});
+  add('Correction chain','overage 5% on the corrected mass: 587.6019 x 1.05',616.982,cOver.apiMg,0.001,'mg');
+  add('Correction chain','a hydrate plus a water entry warns about the water of crystallisation',1,cOver.warnings.filter(function(w){return w.code==='hydrate-lod';}).length,0,'warning');
+  var cIU=corrections({claim:1000,unit:'IU',factor:0.01,factorKind:'potency-unit'});
+  add('Correction chain','an IU claim converts through the premix strength: 1000 x 0.01',10.000,cIU.apiMg,0.001,'mg');
+  add('Correction chain','0.5 g is the same claim as 500 mg',500.000,corrections({claim:0.5,unit:'g',factor:1}).apiMg,0.001,'mg');
+  var cDup=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate',storedApiMg:500});
+  add('Correction chain','a claim equal to the stored substance mass raises the double-application warning',1,cDup.warnings.filter(function(w){return w.code==='twice-claim';}).length,0,'warning');
+  var cBal=corrections({claim:500,unit:'mg',factor:1.146,factorKind:'hydrate',assay:{value:99,basis:'dried'},moisture:{value:1.5,method:'LOD'},tabletWeight:600});
+  add('Correction chain','mass balance at 600 mg: excipient mass 600 - 587.6019',12.3981,(cBal.balance?cBal.balance.excipientMg:null),0.001,'mg');
+  add('Correction chain','mass balance at 600 mg: API load 100 x 587.6019 / 600',97.9337,(cBal.balance?cBal.balance.loadPct:null),0.001,'%');
+  add('Correction chain','an assay of 0 is refused',false,corrections({claim:500,unit:'mg',factor:1,assay:{value:0}}).ok);
+  add('Correction chain','an assay of "abc" is refused',false,corrections({claim:500,unit:'mg',factor:1,assay:{value:'abc'}}).ok);
+  add('Correction chain','a water content of 100% is refused',false,corrections({claim:500,unit:'mg',factor:1,moisture:{value:100}}).ok);
+  add('Correction chain','a negative overage is refused',false,corrections({claim:500,unit:'mg',factor:1,overage:-1}).ok);
+  add('Correction chain','an empty claim is refused',false,corrections({claim:'',unit:'mg',factor:1}).ok);
+  add('Correction chain','a claim of zero is refused',false,corrections({claim:0,unit:'mg',factor:1}).ok);
+  add('Correction chain','IU with no conversion factor is refused',false,corrections({claim:5,unit:'IU',factor:1}).ok);
+  add('Correction chain','an API heavier than the tablet is refused',false,corrections({claim:600,unit:'mg',factor:1.146,factorKind:'hydrate',tabletWeight:600}).ok);
+  /* every built-in row, at neutral inputs, has to come back to its own stored API mass */
+  var recBad=[],recN=0;
+  var _D=(typeof DATA!=='undefined'&&DATA)?DATA:[];
+  _D.forEach(function(a){
+    var fk=(/trihydrate|dihydrate|monohydrate|hemihydrate|sesquihydrate|hyclate/i.test(a.formula[0][0])?'hydrate':((a.factor&&a.factor!==1)?'salt':'none'));
+    var r=corrections({claim:a.refDose,unit:a.doseUnit,factor:a.factor,factorKind:fk,storedApiMg:a.formula[0][3]});
+    recN++;
+    if(!r.ok||Math.abs(r.apiMg-a.formula[0][3])>0.051) recBad.push(a.id);
+  });
+  if(recN) add('Correction chain','every built-in row returns its own stored API mass at neutral inputs',recN+'/'+recN,(recN-recBad.length)+'/'+recN);
+
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
 }
 
 return {tablet:tablet,capsule:capsule,massBalance:massBalance,distribute:distribute,roundToSum:roundToSum,dispColumns:dispColumns,checkDisplay:checkDisplay,
-        toMg:toMg,unitKind:unitKind,nf:nf,ORIGIN:ORIGIN,CAPS:CAPS,
+        toMg:toMg,unitKind:unitKind,nf:nf,ORIGIN:ORIGIN,CAPS:CAPS,corrections:corrections,
         ciClass:ciClass,hrClass:hrClass,aorClass:aorClass,tests:tests,
         VERSION:'10.0'};
 })();
@@ -1830,6 +2178,7 @@ function basisBlock(a){
   if(window.SRCREC && window.SRCREC.get(a.id)){
     var _r=window.SRCREC.get(a.id), _d=window.SRCREC.derive(_r);
     h+='<div class="bd"><button type="button" class="mini srgo" data-srid="'+esc(a.id)+'">Open the source record</button>'
+      +' <button type="button" class="mini trgo" data-trid="'+esc(a.id)+'">Calculation trace</button>'
       +' <span class="small">'+esc(_d.badge)+' \u00b7 '+_d.checks.filter(function(c){return c.ok;}).length+' of '+_d.checks.length+' required fields present'
       +(window.SRCREC.get(a.id).verification?' \u00b7 '+(window.SRCREC.get(a.id).verification==='self-checked'?'self-checked':'not reviewed'):'')+'</span></div>';
   }
@@ -4942,6 +5291,145 @@ var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} },60); }
 if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
 rtabPass();
+
+</script>
+<script>
+/* ---------------------------------------------------------------------------
+   CALCULATION TRACE
+   The correction layer, shown as a chain rather than a number. Every factor is
+   either applied with a stated basis or skipped with the reason it was skipped,
+   and the ledger prints both, so a factor cannot be counted twice silently.
+   --------------------------------------------------------------------------- */
+(function(){
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nf(x,d){ if(x==null||!isFinite(x)) return '—'; var p=Math.pow(10,d==null?4:d); return String(Math.round(x*p)/p); }
+function rec(id){ return (window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(id):null; }
+function byId(id){ for(var i=0;i<DATA.length;i++) if(DATA[i].id===id) return DATA[i]; return null; }
+function fkOf(a){
+  var n=(a&&a.formula&&a.formula[0])?a.formula[0][0]:'';
+  if(/trihydrate|dihydrate|monohydrate|hemihydrate|sesquihydrate|hyclate/i.test(n)) return 'hydrate';
+  if(a&&a.factor&&a.factor!==1&&a.doseUnit!=='IU') return 'salt';
+  if(a&&a.doseUnit==='IU') return 'potency-unit';
+  return 'none';
+}
+
+var S=null;
+
+function inputBlock(a){
+  var isIU=a.doseUnit==='IU';
+  var units=['mg','g','ug'].map(function(u){return '<option value="'+u+'"'+(u===a.doseUnit?' selected':'')+'>'+u+'</option>';}).join('');
+  if(isIU) units='<option value="IU" selected>IU</option>'+units;
+  var h='<div class="trgrid">';
+  h+='<label class="trf"><span>Label claim</span><input id="trClaim" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(a.refDose))+'"></label>';
+  h+='<label class="trf"><span>Unit</span><select id="trUnit">'+units+'</select></label>';
+  h+='<label class="trf"><span>Salt / hydrate factor</span><input id="trFactor" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(a.factor==null?1:a.factor))+'"></label>';
+  h+='<label class="trf"><span>Tablet weight (mg)</span><input id="trTw" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(a.tw==null?'':a.tw))+'"></label>';
+  h+='<label class="trf"><span>Assay / potency (%)</span><input id="trAssay" type="text" inputmode="decimal" dir="ltr" placeholder="empty = 100.0%"></label>';
+  h+='<label class="trf"><span>Assay basis</span><select id="trBasis"><option value="as-is">as-is</option><option value="dried">dried</option><option value="anhydrous">anhydrous</option></select></label>';
+  h+='<label class="trf"><span>Water content (%)</span><input id="trMoist" type="text" inputmode="decimal" dir="ltr" placeholder="empty = 0%"></label>';
+  h+='<label class="trf"><span>Water method</span><select id="trMethod"><option value="LOD">loss on drying</option><option value="KF">Karl Fischer</option></select></label>';
+  h+='<label class="trf"><span>Overage (%)</span><input id="trOver" type="text" inputmode="decimal" dir="ltr" placeholder="empty = 0%"></label>';
+  h+='</div>';
+  h+='<div class="small" style="margin-top:6px">The factor and the tablet weight come from the record. The assay, the water content and the overage are empty until you enter them: an empty field is treated as an assumption, and the trace says so on the step rather than hiding it.</div>';
+  return h;
+}
+
+function readInputs(a){
+  function v(id){ var el=document.getElementById(id); return el?el.value:''; }
+  return {
+    claim:v('trClaim'), unit:v('trUnit'), factor:v('trFactor'), factorKind:fkOf(a),
+    tabletWeight:v('trTw'), storedApiMg:a.formula[0][3],
+    assay:{value:v('trAssay'), basis:v('trBasis')},
+    moisture:{value:v('trMoist'), method:v('trMethod')},
+    overage:v('trOver')
+  };
+}
+
+function out(a){
+  var inp=readInputs(a);
+  var r=ENG.corrections(inp);
+  var h='';
+  /* errors come first: if the input is wrong, nothing below is worth reading */
+  if(r.errors.length){
+    h+='<div class="sec">Nothing has been calculated</div>';
+    r.errors.forEach(function(e){
+      h+='<div class="msg bad"><b>'+esc(e.title)+'</b><br>'+esc(e.detail)+(e.math?'<div class="trmath">'+esc(e.math)+'</div>':'')+'</div>';
+    });
+    h+='<div class="small">No result is shown, because there is no defensible one to show. The previous result is not left on the screen.</div>';
+    return h;
+  }
+  /* the ledger: what was applied and what was not */
+  h+='<div class="sec">Which factors were applied</div>';
+  h+='<div class="trled">';
+  h+='<div class="trlcol"><div class="trlt">Applied</div>';
+  if(r.applied.length) h+=r.applied.map(function(x){return '<div class="trchip on"><b>'+esc(x.name)+'</b> '+esc(x.value)+'<i>'+esc(x.why)+'</i></div>';}).join('');
+  else h+='<div class="small">Nothing. The claim is used as it stands.</div>';
+  h+='</div>';
+  h+='<div class="trlcol"><div class="trlt">Not applied</div>';
+  if(r.skipped.length) h+=r.skipped.map(function(x){return '<div class="trchip off"><b>'+esc(x.name)+'</b><i>'+esc(x.why)+'</i></div>';}).join('');
+  else h+='<div class="small">Nothing was skipped.</div>';
+  h+='</div></div>';
+  /* the chain */
+  h+='<div class="sec">The chain, step by step</div>';
+  h+='<div class="trsteps">';
+  r.steps.forEach(function(s){
+    h+='<div class="trstep"><div class="trsn">'+s.n+'</div><div class="trsb">'
+      +'<div class="trst">'+esc(s.title)+'</div>'
+      +(s.eq?'<div class="treq">'+esc(s.eq)+'</div>':'')
+      +((s.sub||s.res)?'<div class="trcalc">'+(s.sub?esc(s.sub):'')+(s.sub&&s.res?' <span class="arrow">&rarr;</span> ':'')+(s.res?'<b>'+esc(s.res)+'</b>':'')+'</div>':'')
+      +(s.basis?'<div class="trbasis"><span>basis</span> '+esc(s.basis)+(s.source?' &middot; <span>source</span> '+esc(s.source):'')+'</div>':'')
+      +(s.note?'<div class="trnote">'+esc(s.note)+'</div>':'')
+      +'</div></div>';
+  });
+  h+='</div>';
+  if(r.warnings.length){
+    h+='<div class="sec">Warnings on this lot</div>';
+    r.warnings.forEach(function(w){
+      h+='<div class="msg warn"><b>'+esc(w.title)+'</b><br>'+esc(w.detail)+(w.math?'<div class="trmath">'+esc(w.math)+'</div>':'')+'</div>';
+    });
+  }
+  if(r.balance){
+    h+='<div class="sec">Mass balance</div>';
+    h+='<div class="msg ok"><b>'+nf(r.balance.apiMg,4)+' mg</b> API + <b>'+nf(r.balance.excipientMg,4)+' mg</b> excipients = <b>'+nf(r.balance.tabletWeight,4)+' mg</b> tablet &middot; API load <b>'+nf(r.balance.loadPct,4)+'%</b>. The remainder is '+nf(r.balance.excipientMg,4)+' mg, which has to fit the excipient rows of the formula.</div>';
+  }
+  h+='<div class="small" style="margin-top:10px">Every limit shown here is labelled either with its source or as a rule of thumb. This tool holds no acceptance criterion of its own: where a number would be a limit, it points at your SOP or the API monograph instead of inventing one.</div>';
+  return h;
+}
+
+function paint(a){
+  var box=document.getElementById('trOut');
+  if(box) box.innerHTML=out(a);
+}
+
+function open(id){
+  var a=byId(id)||DATA[0];
+  var r=rec(a.id);
+  var h='';
+  h+='<div class="srlead">A label claim is not a weighing instruction. This trace takes the claim through the salt or hydrate factor, any overage, the assay and the water content, and shows every step with the basis it is on. A factor that would be counted twice is refused and the reason is printed.</div>';
+  h+='<div class="trpick"><label for="trRec">Record</label><select id="trRec">'+DATA.map(function(x){
+    return '<option value="'+esc(x.id)+'"'+(x.id===a.id?' selected':'')+'>'+esc(x.name)+'</option>';
+  }).join('')+'</select></div>';
+  h+='<div id="trInputs">'+inputBlock(a)+'</div>';
+  h+='<div id="trOut"></div>';
+  openSheet('Calculation trace', h);
+  paint(a);
+  var sel=document.getElementById('trRec');
+  if(sel) sel.addEventListener('change',function(){ open(sel.value); });
+  Array.prototype.forEach.call(document.querySelectorAll('#trInputs input, #trInputs select'),function(el){
+    el.addEventListener('input',function(){ paint(a); });
+    el.addEventListener('change',function(){ paint(a); });
+  });
+}
+window.TRACE={open:open};
+document.addEventListener('DOMContentLoaded',function(){
+  var b=document.getElementById('btnTrace');
+  if(b) b.addEventListener('click',function(){ open(DATA[0].id); });
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t&&t.classList&&t.classList.contains('trgo')){ open(t.getAttribute('data-trid')); }
+  });
+});
+})();
 
 </script>
 <script>
