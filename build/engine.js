@@ -441,6 +441,11 @@ function tablet(inp){
        panel and in the data flags below. */
     var loE=lo,hiE=hi,refOut=false,rounding=false;
     var fromStored=(x.stored!==false);   /* a range recorded with a source, not typed in just now */
+    var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(x.rsrc||''));
+    /* a band with no published basis is shown but cannot constrain the record:
+       there is nothing to measure the row against, so the row keeps its own
+       figure and no above/below comparison is made */
+    if(x.record&&!citedBand&&ref!=null&&lo!=null&&hi!=null){ loE=Math.min(lo,ref); hiE=Math.max(hi,ref); }
     var zeroWidth=Math.abs(hi-lo)<1e-9;
     if(ref!=null && (ref<lo-1e-9 || ref>hi+1e-9)){
       var gap=(ref<lo?lo-ref:ref-hi);
@@ -451,10 +456,10 @@ function tablet(inp){
         /* a single stored value: it is held exactly as recorded. The reference
            composition differs only by the rounding of that record, so the row
            is not described as a range and no "points over" is claimed. */
-      } else if(fromStored){
+      } else if(fromStored&&citedBand){
         /* the recorded range cannot reproduce the recorded composition */
         refOut=true;
-        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap});
+        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap,cited:/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(x.rsrc||''))});
         /* the record's own figure is held, so the constraint set has to admit
            it; the band shown on the row is still the cited one, and the row is
            flagged. Nothing is moved, and the table is not refused for it. */
@@ -473,8 +478,8 @@ function tablet(inp){
     items.length?null:'No excipients were entered, so the formula is the API alone.');
   if(rangeFlags.length){
     dataFlags.push({code:'ref-out',title:'A level sits outside the band cited for its row',
-      detail:rangeFlags.map(function(f){ return f.name+': this row carries '+nf(f.ref,2)+'% w/w, and the band cited for it is '+nf(f.lo0,2)+' to '+nf(f.hi0,2)+'% w/w, so the level is '+nf(f.gap,2)+' percentage points outside it.'; }).join(' ')+
-      ' The band is a typical-use range from a guideline, not a limit, and a high-dose or low-dose tablet can legitimately sit outside it. The record figure is kept exactly as recorded; this is a comparison to read, not a defect to correct.',
+      detail:rangeFlags.map(function(f){ return f.name+': this row carries '+nf(f.ref,2)+'% w/w, and the band recorded for it is '+nf(f.lo0,2)+' to '+nf(f.hi0,2)+'% w/w, so the level is '+nf(f.gap,2)+' percentage points outside it.'; }).join(' ')+
+      ' '+(rangeFlags.some(function(f){return f.cited;})?'Where the band comes from a guideline it is a typical-use range, not a limit, and a high-dose or low-dose tablet can legitimately sit outside it. ':'')+'The record figure is kept exactly as recorded; this is a comparison to read, not a defect to correct.',
       math:rangeFlags.map(function(f){ return f.name+' ref '+nf(f.ref,2)+'% vs stored '+nf(f.lo0,2)+'-'+nf(f.hi0,2)+'%'; }).join('  |  ')});
   }
   var roundingFlags=items.filter(function(x){return x.rounding;});

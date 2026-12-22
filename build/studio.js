@@ -130,6 +130,7 @@ function basisBlock(a){
   var h='<div class="basisbox" data-basis="'+esc(b.cls)+'">'+basisBadge(a);
   h+='<div class="bt">'+esc(b.meta.what)+'</div>';
   if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
+  if(a&&a.changeNote) h+='<div class="bd" data-changenote="1" style="margin-top:4px"><b>What changed in this record, and why:</b> '+esc(a.changeNote)+'</div>';
   if(b.docs.length){
     h+='<div class="bd"><b>'+(b.cls==='starting'?'Excipient list from':'Document named')+':</b> ';
     h+=b.docs.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
@@ -223,7 +224,7 @@ function refExcipients(a){
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
     var lo=(r[5]==null?null:r[5]), hi=(r[6]==null?null:r[6]);
     var hold=(lo!=null&&hi!=null&&(ref<lo-1e-9||ref>hi+1e-9));
-    out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,coat:r[7]||0,rsrc:r[8]||'',refBand:r[9]||'',levelFrom:r[10]||'',note:r[4]||'',stored:!a.user});
+    out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,record:true,coat:r[7]||0,rsrc:r[8]||'',refBand:r[9]||'',levelFrom:r[10]||'',note:r[4]||'',stored:!a.user});
   });
   return out;
 }
@@ -418,6 +419,11 @@ function dataFlagBlock(res){
   h+='</div>';
   return h;
 }
+function bandLabel(r){
+  var rs=String(r.rsrc||'');
+  if(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(rs)) return 'the band this guideline gives for the use';
+  return 'the band recorded for this row, which has no guideline basis';
+}
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -441,7 +447,7 @@ function mbTable(res,label,a){
                  :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
-      sub='this row\'s level '+f2(r.refPct)+'% against the '+fmt(r.lo)+'-'+fmt(r.hi)+'% band this guideline gives for the use &middot; '+(r.refPct>r.hi?'above it':'below it');
+      sub='this row\'s level '+f2(r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
     } else if(r.lo!=null){
       var rl=fmt(r.lo), rh=fmt(r.hi);
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
@@ -451,12 +457,12 @@ function mbTable(res,label,a){
     var stat='';
     if(r.kind!=='api'){
       stat='<div class="refsub" style="margin-top:3px">'+
-        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-guideline-band':'below-guideline-band'):src.value)+'">value: '+esc(r.refOut?(r.refPct>r.hi?'above the guideline band':'below the guideline band'):src.value)+'</span>'+
+        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span>'+
         '<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></div>';
     }
     var chk='';
     if(r.refOut){
-      chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+' the guideline\'s typical band</span>';
+      chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline\'s typical band':' the band recorded for this row')+'</span>';
     } else if(zero){
       chk='<span class="okmark">held at the stored value</span>';
     } else if(r.lo!=null){
@@ -467,7 +473,7 @@ function mbTable(res,label,a){
     } else chk=(r.kind==='api'?'<span class="muted">active</span>':'<span class="muted">-</span>');
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     var bandNote='';
-    if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% band the guideline gives for this use':'')+'.</div>';
+    if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
     h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
