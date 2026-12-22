@@ -123,6 +123,22 @@ function proposalState(a){
   var u=unsourcedRows(a||{});
   return {allowed:u.length===0, rows:u};
 }
+/* Is the dose on screen different from the dose this record was written for?
+   Only ever asked of the record that is open: another record's refDose has no
+   bearing on the one being displayed. */
+function doseAdapted(a){
+  try{
+    if(!a||!window.S||S.id!==a.id) return false;
+    if(a.user) return false;
+    if(a.doseMode==='fixed') return false;
+    var ref=(typeof formDefaultDose==='function')?formDefaultDose(a,S.form||'tablet'):a.refDose;
+    var d=(S.dose==null?null:Number(S.dose));
+    if(ref==null||d==null||!isFinite(d)) return false;
+    return Math.abs(d-Number(ref))>1e-6;
+  }catch(e){ return false; }
+}
+var ADAPTED_META={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
+  what:'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'};
 function basisInfo(a){
   if(a&&a.user) return {cls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
   var e=(a&&BASIS_TABLE[a.id])?BASIS_TABLE[a.id]:null;
@@ -134,8 +150,13 @@ function basisInfo(a){
     var _dv=window.SRCREC.derive(_rec);
     cls = _dv.badge==='Published'?'published':(_dv.badge==='Starting range'?'starting':'incomplete');
   }
-  return {cls:cls,meta:BASIS_CLASS[cls]||BASIS_CLASS.unclassified,text:String((a&&a.basis)||''),
-          docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:''};
+  /* A published badge may only claim the document's figures while the numbers
+     beside it are the document's figures. At any other dose the percentages
+     have been refitted, so the badge says so. */
+  var _adapted=(cls==='published'&&doseAdapted(a));
+  if(_adapted) cls='adapted';
+  return {cls:cls,meta:(_adapted?ADAPTED_META:(BASIS_CLASS[cls]||BASIS_CLASS.unclassified)),text:String((a&&a.basis)||''),
+          docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:'',adapted:_adapted,doseAdapted:!!_adapted};
 }
 document.addEventListener('click',function(e){
   var t=e.target;
@@ -182,6 +203,9 @@ function basisBlock(a){
     h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s starting figures; each row says where its band comes from, and a row with no band from any document says that in so many words.</span></div>';
   } else if(b.cls==='adapted'){
     h+='<div class="bd"><span class="small">The percentages are therefore this tool\'s adaptation, not the source\'s printed formula. Where the source\'s own figures are available, the sentence says how they were changed.</span></div>';
+  }
+  if(b.doseAdapted){
+    h+='<div class="bd" data-dose-adapted="1" style="margin-top:4px"><b>At this dose:</b> the excipient system is the reference one, refitted to a different drug share. The tablet has not been tested.</div>';
   } else if(b.cls==='incomplete'){
     h+='<div class="bd"><span class="small">A required field is empty on this record. It is shown with the gap rather than filled in to look finished.</span></div>';
   }
@@ -250,7 +274,13 @@ function rowSource(a,row){
   var rsrc=(row&&row.rsrc)?String(row.rsrc):'';
   function range(){ return rsrc?{range:rsrc,rangeCls:'src'}:{range:'no source recorded',rangeCls:'none'}; }
   if(b.cls==='published'){ var p=range(); p.value='published formula'; p.valueCls='src'; return p; }
-  if(b.cls==='adapted'){ var d=range(); d.value='published formula, adapted by this tool'; d.valueCls='src'; return d; }
+  if(b.cls==='adapted'){
+    /* at an adapted dose the row's own range is a band, not a level the
+       document states: the document is still named, the claim about what it
+       says is not the same claim */
+    var d=range();
+    if(d.rangeCls==='src'){ d.range='the document\'s band, '+d.range; }
+    d.value='this tool\'s proportional refit inside the document\'s band'; d.valueCls='src'; d.adapted=true; return d; }
   if(b.cls==='user') return {value:'entered by you',valueCls:'src',range:'as entered',rangeCls:'none'};
   var t=range(); t.value='this tool\'s starting figure, no document states it'; t.valueCls='none'; return t;
 }
@@ -1035,7 +1065,8 @@ function mbTable(res,label,a){
   var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
-    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:String(r.rsrc),rangeCls:'src'}:srcAll;
+    var _adp=!!srcAll.adapted;
+    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?'the document\'s band, ':'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
     var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
     sp+=dp; sm+=dm;
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
@@ -1076,7 +1107,7 @@ function mbTable(res,label,a){
         (inA?_ins:_outs).push(al);
         var _ak=srcKind(al.src);
         stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
-          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
+          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span>'+
           '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
       });
       /* the references disagree about this row's figure: say so once, as a
