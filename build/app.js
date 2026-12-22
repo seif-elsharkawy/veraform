@@ -196,7 +196,11 @@ function renderControls(){
       renderCard();
     };
   }
-  bindNum(document.getElementById('dose'),function(v){S.dose=v; var active=document.getElementById('activeDose'); if(active) active.textContent=fmt(v)+' '+a.doseUnit; renderCard();},doseBad('activeDose',function(){return a.doseUnit;},'dose'),{signed:true});
+  bindNum(document.getElementById('dose'),function(v){S.dose=v; var active=document.getElementById('activeDose'); if(active) active.textContent=fmt(v)+' '+a.doseUnit; renderCard();
+    /* the published count is stated at each record's own dose, and the note
+       about the record on screen has to follow the dose it is shown at */
+    try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
+  },doseBad('activeDose',function(){return a.doseUnit;},'dose'),{signed:true});
   bindNum(document.getElementById('dose2'),function(v){S.dose2=v; var active=document.getElementById('activeDose2'); if(active) active.textContent=fmt(v)+' '+byId[S.api2].doseUnit; renderCard();},doseBad('activeDose2',function(){return byId[S.api2]?byId[S.api2].doseUnit:'';},'dose2'),{signed:true});
   bindNum(document.getElementById('dose3'),function(v){S.dose3=v; var active=document.getElementById('activeDose3'); if(active) active.textContent=fmt(v)+' '+byId[S.api3].doseUnit; renderCard();},doseBad('activeDose3',function(){return byId[S.api3]?byId[S.api3].doseUnit:'';},'dose3'),{signed:true});
   function addSlot(n){
@@ -1037,7 +1041,11 @@ function renderChips(list){
   var nAll=document.getElementById('lfAllN'), nPub=document.getElementById('lfPubN'), note=document.getElementById('lfNote');
   if(nAll) nAll.textContent=all;
   if(nPub) nPub.textContent=pub;
-  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document.'):(pub+' of '+all+' records rest on a published formula.'));
+  /* the count is at each record's own dose: a record displayed at an adapted
+     dose carries the adapted badge and is not claimed as published here */
+  var _openAdapted=(S.id&&byId[S.id]&&typeof doseAdapted==='function')?doseAdapted(byId[S.id]):false;
+  var _adNote=_openAdapted?' The record on screen is shown at a dose it was not written for, so its badge reads adapted by this tool, not published.':'';
+  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' records rest on a published formula, counted at each record\'s own dose.'))+_adNote;
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
