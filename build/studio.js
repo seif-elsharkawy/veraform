@@ -903,6 +903,36 @@ function cfPayload(a,e,uid){
     uid:uid, install:cfInstall()
   };
 }
+/* App Check: the page asks for an App Check token before a Firestore write and
+   sends it as X-Firebase-AppCheck. The SDK is imported lazily from gstatic, only
+   when a write is actually attempted, so it is never a dependency for saving
+   locally: with no network the import fails, no token is attached, and the
+   outbox keeps the entry exactly as it does today. Enforcement is off on the
+   project, so a write without the header still lands; when it is turned on, a
+   missing token simply means the write is refused and the entry says so. */
+var APPCHECK_SITE_KEY='6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';
+var APPCHECK_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+var AC_KEY='veraform.appcheck.v1';
+var _acLoading=null;
+function acCached(){ try{ var v=JSON.parse(localStorage.getItem(AC_KEY)||'null'); if(v&&v.token&&v.exp>Date.now()) return v.token; }catch(e){} return null; }
+function acSave(tok){ try{ localStorage.setItem(AC_KEY,JSON.stringify({token:tok,exp:Date.now()+45*60*1000})); }catch(e){} }
+function appCheckToken(){
+  var c=acCached(); if(c) return Promise.resolve(c);
+  if(_acLoading) return _acLoading;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false) return Promise.resolve(null);
+  _acLoading=Promise.all([import(APPCHECK_SDK+'firebase-app.js'),import(APPCHECK_SDK+'firebase-app-check.js')])
+    .then(function(mods){
+      var app=mods[0], ac=mods[1];
+      var theApp=(app.getApps&&app.getApps().length)?app.getApp():app.initializeApp({
+        apiKey:CLOUD.apiKey,authDomain:CLOUD.authDomain,projectId:CLOUD.projectId,
+        storageBucket:CLOUD.storageBucket,messagingSenderId:CLOUD.messagingSenderId,appId:CLOUD.appId});
+      var inst=ac.initializeAppCheck(theApp,{provider:new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:true});
+      return ac.getToken(inst).then(function(r){ if(r&&r.token){ acSave(r.token); return r.token; } return null; });
+    })
+    .catch(function(){ return null; })
+    .then(function(t){ _acLoading=null; return t; });
+  return _acLoading;
+}
 function cfOutbox(){ try{ var v=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
 function cfOutboxSave(v){ try{ localStorage.setItem(OUTBOX_KEY,JSON.stringify(v)); }catch(e){} }
 function cfQueue(docId,payload,entryId,recordId){
@@ -927,8 +957,11 @@ function cfSend(docId,payload){
     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
             '/databases/(default)/documents/'+encodeURIComponent(CLOUD.collection)+'?documentId='+encodeURIComponent(docId);
     var fields={}; Object.keys(payload).forEach(function(k){ fields[k]=cfVal(payload[k]); });
-    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.token},
-      body:JSON.stringify({fields:fields})});
+    return appCheckToken().then(function(act){
+      var headers={'Content-Type':'application/json','Authorization':'Bearer '+a.token};
+      if(act) headers['X-Firebase-AppCheck']=act;
+      return fetch(url,{method:'POST',headers:headers,body:JSON.stringify({fields:fields})});
+    });
   }).then(function(r){
     if(!r.ok) return r.text().then(function(t){ throw new Error('HTTP '+r.status+(t?': '+t.slice(0,160):'')); });
     return true;
