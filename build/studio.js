@@ -1081,6 +1081,22 @@ function docGapCard(a){
 
   h+='<div class="msg warn" data-no-trial="1" style="margin-top:10px"><b>No trial sheet for this record.</b> '+esc(d.noTrial||'')+'</div>';
 
+  /* Two suggestions, kept apart from the table and from every citation. They
+     carry no page number and no document, because neither is published: the
+     moment a suggestion sat beside a page-cited quotation it would be read as
+     one. */
+  var sg=d.suggest;
+  if(sg){
+    h+='<div class="sugbox" data-suggestion="1" style="margin-top:12px">';
+    h+='<div class="sugh">'+esc(sg.label||'Tool suggestion, not published')+'</div>';
+    ['close','measure'].forEach(function(k){
+      var b=sg[k]; if(!b) return;
+      h+='<div class="sug" data-sug="'+k+'"><div class="sugt">'+esc(b.t)+'</div><div class="sugd">'+esc(b.d)+'</div></div>';
+    });
+    h+='<div class="small" style="margin-top:6px">Nothing in this box is a document, a page or a figure. It is this tool saying where to look and what to do next.</div>';
+    h+='</div>';
+  }
+
   h+='<details><summary>Documents this card rests on</summary><div class="body"><ul class="why">';
   (d.refs||[]).forEach(function(r){
     h+='<li><b>'+esc(r.name)+'</b> \u2014 '+esc(r.note||'')+(r.flag?' <span class="rstat none" data-flag="'+esc(r.flag)+'">'+esc(r.flag)+'</span>':'')+'</li>';
