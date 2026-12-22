@@ -498,6 +498,25 @@ function gelCard(a){
     var k=srcKind(r[8]);
     var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>'+
       '<span class="rstat none">'+esc(String(r[8]||''))+'</span></div>';
+    /* a second published band for the same row: its own kind, its own citation,
+       and its own comparison. One reference never stands in for the other. */
+    var _ins=0,_nAll=1;
+    (r[11]||[]).forEach(function(al){
+      var ak=srcKind(al.src);
+      var inA=(pct>=al.lo-1e-9&&pct<=al.hi+1e-9); if(inA) _ins++;
+      _nAll++;
+      stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+ak+'" data-kind="'+ak+'">'+esc(KIND_LABEL[ak]||ak)+'</span>'+
+        '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
+        '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
+    });
+    if((r[11]||[]).length && r[5]!=null){
+      var _inP=(pct>=r[5]-1e-9&&pct<=r[6]+1e-9);
+      var _insTot=(_inP?1:0)+_ins;
+      if(_insTot>0 && _insTot<_nAll){
+        stat+='<div class="refsub" data-twobands="1" style="margin-top:3px">The '+_nAll+' cited bands for this excipient do not agree about this row\'s level, and it is inside '+
+          _insTot+' of them. That is a fact to read, not a defect: none of the bands has been merged into another, none has been widened, and nothing has been corrected.</div>';
+      }
+    }
     h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+stat+'</td>'+
       '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td></tr>';
   });
@@ -637,7 +656,8 @@ function mbTable(res,label,a){
       (r.alts||[]).forEach(function(al){
         var inA=(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9);
         (inA?_ins:_outs).push(al);
-        stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind guideline" data-kind="guideline">Guideline</span>'+
+        var _ak=srcKind(al.src);
+        stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
           '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
           '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
       });
