@@ -710,6 +710,7 @@ function trialVerdictHTML(res){
 function trialForm(a){
   var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
   var h='<div class="trialentry" data-trialentry="1">';
+  h+='<p class="tshare" data-sharenotice="1">This trial is saved on your device, and a copy is sent to the person who maintains this tool: the record, the batch, the readings and the verdict, not your notes.</p>';
   h+='<h3>Record your trial</h3>';
   h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
   h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
@@ -737,6 +738,12 @@ function trialForm(a){
       h+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
       h+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
       if(e.notes) h+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
+      var cs=e.cloud||'local';
+      var ctxt=(cs==='sent')?'Upload: sent to the maintainer':
+               (cs==='queued')?'Upload: queued, will retry':
+               (cs==='failed')?'Upload: failed, will retry'+(e.cloudError?' ('+e.cloudError.slice(0,80)+')':''):
+               (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
+      h+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
       if(e.result) h+=trialVerdictHTML(e.result);
       h+='</div>';
     });
@@ -775,8 +782,12 @@ function trialSaveClick(a){
      not become the batch the next trial is compared against */
   if(e.result.status==='incomplete') return {stored:false,html:trialVerdictHTML(e.result)};
   if(!e.n) e.n=list.length+1;
+  e.id='e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+  e.savedAtISO=new Date().toISOString();
+  e.cloud=cfConfigured()?'queued':'local';
   list.push(e);
   var ok=trialsSave(a.id,list);
+  if(cfConfigured()&&window.cfQueue){ try{ cfQueue(e.id,cfPayload(a,e,null),e.id,a.id); cfFlush(); }catch(err){} }
   return {stored:true,ok:ok,e:e};
 }
 function trialExport(a){
@@ -808,6 +819,120 @@ document.addEventListener('click',function(ev){
     if(a2) trialExport(a2);
   }
 });
+
+/* ---- cloud upload of a saved trial ---------------------------------------
+   Offline first: the entry is written to the device before anything else, and
+   the upload is a second step with its own visible state. The client talks to
+   Firestore over REST rather than loading an SDK, so this file stays a single
+   offline page: with no network, or with the project switched off, nothing here
+   runs and the tool behaves exactly as it did before.
+   What leaves the device is fixed by cfPayload: the record, the trial number,
+   the stamp, the batch, the readings, the verdict and the tool version. The
+   notes field is deliberately not in that list, and neither is anything that
+   names a person. */
+var CLOUD={
+  apiKey:'',                 /* paste the web API key here */
+  projectId:'',              /* paste the project id here */
+  collection:'trials'
+};
+var INSTALL_KEY='veraform.install.v1', AUTH_KEY='veraform.auth.v1', OUTBOX_KEY='veraform.outbox.v1';
+function cfConfigured(){ return !!(CLOUD.apiKey&&CLOUD.projectId); }
+function cfInstall(){
+  try{
+    var v=localStorage.getItem(INSTALL_KEY);
+    if(!v){ v='i-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10); localStorage.setItem(INSTALL_KEY,v); }
+    return v;
+  }catch(e){ return 'i-ephemeral'; }
+}
+function cfAuthRaw(){ try{ return JSON.parse(localStorage.getItem(AUTH_KEY)||'null'); }catch(e){ return null; } }
+function cfAuthSave(o){ try{ localStorage.setItem(AUTH_KEY,JSON.stringify(o)); }catch(e){} }
+function cfSignIn(){
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(CLOUD.apiKey),
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})})
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j&&j.error&&j.error.message||('HTTP '+r.status)); return j; }); })
+    .then(function(j){
+      var o={uid:j.localId,token:j.idToken,refresh:j.refreshToken,exp:Date.now()+(parseInt(j.expiresIn,10)||3600)*1000-60000};
+      cfAuthSave(o); return o;
+    });
+}
+function cfRefresh(a){
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(CLOUD.apiKey),
+    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)})
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j&&j.error&&j.error.message||('HTTP '+r.status)); return j; }); })
+    .then(function(j){ var o={uid:j.user_id,token:j.id_token,refresh:j.refresh_token||a.refresh,exp:Date.now()+(parseInt(j.expires_in,10)||3600)*1000-60000}; cfAuthSave(o); return o; });
+}
+function cfToken(){
+  var a=cfAuthRaw();
+  if(!a) return cfSignIn();
+  if(a.exp&&a.exp>Date.now()) return Promise.resolve(a);
+  return cfRefresh(a).catch(function(){ return cfSignIn(); });
+}
+function cfVal(v){
+  if(v===null||v===undefined) return {nullValue:null};
+  if(typeof v==='number') return (Math.floor(v)===v?{integerValue:String(v)}:{doubleValue:v});
+  if(typeof v==='boolean') return {booleanValue:v};
+  if(Array.isArray(v)) return {arrayValue:{values:v.map(cfVal)}};
+  if(typeof v==='object'){ var f={}; Object.keys(v).forEach(function(k){ f[k]=cfVal(v[k]); }); return {mapValue:{fields:f}}; }
+  return {stringValue:String(v)};
+}
+/* the exact list of what is sent. No notes, no name, no email, no company. */
+function cfPayload(a,e,uid){
+  return {
+    record:a.id, recordName:a.name, trialNo:e.n, savedAt:e.savedAt, savedAtISO:e.savedAtISO||null,
+    batch:(e.batch||[]).map(function(r){ return {name:r.name,pct:r.pct}; }),
+    gelFormed:e.gelFormed, ph:e.ph, viscosity:e.visc, spindle:e.spindle, speed:e.speed, temperature:e.temp,
+    appearance:e.appearance, separation:e.separation,
+    verdict:(e.result&&e.result.verdicts||[]).map(function(v){ return {state:v.state,text:v.text,basis:v.basis}; }),
+    nextTrial:(e.result&&e.result.next)?{to:e.result.next.to,basis:e.result.next.basis}:null,
+    toolVersion:(window.ENG&&ENG.VERSION)||'unknown',
+    uid:uid, install:cfInstall()
+  };
+}
+function cfOutbox(){ try{ var v=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function cfOutboxSave(v){ try{ localStorage.setItem(OUTBOX_KEY,JSON.stringify(v)); }catch(e){} }
+function cfQueue(docId,payload,entryId,recordId){
+  var q=cfOutbox(); q.push({docId:docId,payload:payload,entryId:entryId,recordId:recordId,attempts:0,lastError:null});
+  cfOutboxSave(q); return q.length;
+}
+function cfMark(recordId,entryId,state,extra){
+  var list=trialsFor(recordId);
+  list.forEach(function(x){ if(x.id===entryId){ x.cloud=state; x.cloudError=(extra&&extra.error)||null; x.cloudAt=(extra&&extra.at)||x.cloudAt||null; } });
+  trialsSave(recordId,list);
+}
+function cfSend(docId,payload){
+  return cfToken().then(function(a){
+    payload.uid=a.uid;
+    var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
+            '/databases/(default)/documents/'+encodeURIComponent(CLOUD.collection)+'?documentId='+encodeURIComponent(docId);
+    var fields={}; Object.keys(payload).forEach(function(k){ fields[k]=cfVal(payload[k]); });
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.token},
+      body:JSON.stringify({fields:fields})});
+  }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error('HTTP '+r.status+(t?': '+t.slice(0,160):'')); });
+    return true;
+  });
+}
+/* one pass over the outbox; safe to call at any time and as often as you like */
+function cfFlush(){
+  if(!cfConfigured()) return Promise.resolve({skipped:'not configured'});
+  if(typeof navigator!=='undefined'&&navigator.onLine===false) return Promise.resolve({skipped:'offline'});
+  var q=cfOutbox();
+  if(!q.length) return Promise.resolve({sent:0,left:0});
+  var sent=0, left=[];
+  return q.reduce(function(chain,item){
+    return chain.then(function(){
+      return cfSend(item.docId,item.payload).then(function(){
+        sent++; cfMark(item.recordId,item.entryId,'sent',{at:new Date().toISOString()});
+      }).catch(function(err){
+        item.attempts=(item.attempts||0)+1; item.lastError=String(err&&err.message||err); left.push(item);
+        cfMark(item.recordId,item.entryId,'failed',{error:item.lastError});
+      });
+    });
+  },Promise.resolve()).then(function(){ cfOutboxSave(left); return {sent:sent,left:left.length}; });
+}
+window.cfFlush=cfFlush; window.cfPayload=cfPayload; window.cfQueue=cfQueue; window.cfConfigured=cfConfigured;
+window.CLOUD=CLOUD;
 
 window.gelCard=gelCard;
 function dataFlagBlock(res){
@@ -1622,3 +1747,8 @@ document.addEventListener('click',function(e){
   var vd=t.getAttribute('data-verdel');
   if(vd){ if(confirm('Delete this saved version? The formula itself is not affected.')){ versDelete(vd); renderCard(); } return; }
 });
+
+try{
+  if(window.cfConfigured&&cfConfigured()){ setTimeout(function(){ try{ cfFlush(); }catch(e){} },1500); }
+  window.addEventListener('online',function(){ try{ if(window.cfConfigured&&cfConfigured()) cfFlush(); }catch(e){} });
+}catch(e){}
