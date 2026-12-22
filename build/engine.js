@@ -249,13 +249,13 @@ function allocColumns(rows,W,mgDec){
   while(guard<80){
     guard++;
     var cur=psum();
-    if(Math.abs(cur-100)<0.004) return true;
+    if(Math.abs(cur-100)<0.004) break;   /* closes here: the guard below still has to pass */
     var best=null, bestD=Math.abs(cur-100), a, b, step;
     for(a=0;a<free.length;a++){
       for(b=0;b<free.length;b++){
         if(a===b) continue;
         var ka=free[a], kb=free[b], ma=rows[ka].dispMg, mb=rows[kb].dispMg;
-        for(step=1;step<=4;step++){
+        for(step=1;step<=1;step++){
           var na=roundTo(ma-step/fMg,mgDec), nb=roundTo(mb+step/fMg,mgDec);
           if(na<0) continue;
           rows[ka].dispMg=na; rows[kb].dispMg=nb;
@@ -271,7 +271,15 @@ function allocColumns(rows,W,mgDec){
     rows[best[0]].dispMg=best[2]; rows[best[1]].dispMg=best[3];
     deriveAll();
   }
-  return Math.abs(psum()-100)<0.004;
+  if(Math.abs(psum()-100)>=0.004) return false;
+  /* A column that only closes by moving a row's mass off its own value is not
+     closed: the row would then print a composition the record does not state.
+     The budget is a tenth of a milligram, the coarsest unit the mass column is
+     ever shown at. Past that, the caller tries a finer precision instead. */
+  var dev=0;
+  for(i=0;i<free.length;i++) dev=Math.max(dev,Math.abs(rows[free[i]].dispMg-rows[free[i]].mg));
+  if(dev>0.1+1e-9) return false;
+  return true;
 }
 function fallbackPct(rows,W,mgDec){
   /* last resort only: the largest remainder, applied to the free excipient
@@ -409,6 +417,13 @@ function tablet(inp){
     if(hi==null) hi=(ref!=null?ref:lo);
     if(lo>hi){ var t=lo; lo=hi; hi=t; }
     if(lo<0) lo=0;
+    /* A coat level is recorded the way every source states it: a weight gain
+       on the plain tablet. The row is checked against the finished tablet's
+       own weight, so the gain is converted here: a gain of g% makes the coat
+       g/(100+g) of the finished tablet. The gain itself is kept for display,
+       so the row can show both numbers. */
+    var wgLo=null,wgHi=null;
+    if(x.coat){ wgLo=lo; wgHi=hi; lo=100*lo/(100+lo); hi=100*hi/(100+hi); }
     var r0=(ref==null?lo:ref);
     /* The stored range is used exactly as recorded. It is never widened to
        admit the reference value: a range that ends at the number it was
@@ -436,7 +451,7 @@ function tablet(inp){
          reference value is a legitimate choice and is not a data error */
     }
     items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,
-                coat:x.coat||0,note:x.note||'',fixed:Math.abs(hi-lo)<1e-9});
+                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',note:x.note||'',fixed:Math.abs(hi-lo)<1e-9});
     Smin+=loE; Smax+=hiE;
   });
   A('Excipient envelope','excipient minimum = sum of every stated minimum; maximum likewise',
@@ -549,11 +564,11 @@ function tablet(inp){
     rows.push({name:p.name,fn:'Active',pct:share,mg:p.sub,refPct:(i===0?(num(inp.refApiPct)||null):null),refMg:null,lo:null,hi:null,coat:0,kind:'api',origin:inp.origin||'theoretical'});
   });
   items.forEach(function(x,i){
-    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,bound:(function(){
+    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,bound:(function(){
       if(Math.abs(pctE[i]-x.lo)<1e-6) return 'min';
       if(Math.abs(pctE[i]-x.hi)<1e-6) return 'max';
       return null;
-    })(),note:x.note});
+    })(),note:x.note,rsrc:x.rsrc||''});
   });
   var outOfRange=[];
   items.forEach(function(x,i){
