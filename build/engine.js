@@ -1463,7 +1463,39 @@ function tests(){
     add('Trial engine','the stamp shows the offset it was taken at',true,/\([+-]\d{2}:\d{2} local\)$/.test(st));
   }
 
+  /* what leaves the device, and what the person is told about it */
+  if(_gel&&typeof window!=='undefined'&&window.cfPayload){
+    var _e={n:1,batch:[{name:'Aescin',pct:1}],savedAt:'2026-12-22 22:00 (+02:00 local)',savedAtISO:'2026-12-22T20:00:00Z',
+             gelFormed:'no',ph:5.2,visc:1200,spindle:'RV sp 6',speed:20,temp:25,appearance:'hazy',separation:'no',
+             notes:'a company name and a batch number that must not leave the device',
+             result:{verdicts:[{state:'survives',text:'x',basis:'doc'}],next:{to:'y',basis:'doc'}}};
+    var _p=window.cfPayload(_gel,_e,'uid-test');
+    add('Cloud upload','the notes field is never in the upload',false,Object.prototype.hasOwnProperty.call(_p,'notes'));
+    add('Cloud upload','the upload carries the uid, the install id and the tool version',true,
+        (_p.uid==='uid-test')&&!!_p.install&&!!_p.toolVersion);
+    add('Cloud upload','the upload carries the readings and the verdict',true,
+        (_p.ph===5.2)&&(_p.viscosity===1200)&&(_p.spindle==='RV sp 6')&&Array.isArray(_p.verdict)&&_p.verdict.length===1);
+    var _keys=Object.keys(_p).join(',');
+    add('Cloud upload','nothing identifying is in the upload',false,/name|email|company|user|author/i.test(_keys.replace('recordName','')));
+  }
+
+  /* the block at the top of the page: six statements, and it must not be
+     quietly dropped or shortened by a later edit */
+  if(typeof document!=='undefined'&&document.querySelector){
+    var _blk=document.querySelector('[data-rely]');
+    add('Before you rely on this','the block is present above the search box',true,!!_blk);
+    var _items=_blk?Array.prototype.slice.call(_blk.querySelectorAll('[data-rely-item]')):[];
+    add('Before you rely on this','it carries all six statements',6,_items.length);
+    var _txt=_items.map(function(x){return x.textContent;}).join(' ');
+    add('Before you rely on this','it keeps the six claims',true,
+        /not validated software/.test(_txt)&&/carries its basis/.test(_txt)&&/does not predict stability/.test(_txt)&&
+        /does not tell you the best formula/.test(_txt)&&/saved on your device/.test(_txt)&&/saved trial is final/.test(_txt));
+    var _q=document.getElementById('q');
+    add('Before you rely on this','it sits above the search box',true,!!(_blk&&_q&&(_blk.compareDocumentPosition(_q)&Node.DOCUMENT_POSITION_FOLLOWING)));
+  }
+
   /* 8. mass balance closure across the reference rows is checked in the app */
+  return out;
   return out;
 }
 
