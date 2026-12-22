@@ -1,0 +1,1115 @@
+/* ==========================================================================
+   API Formulation Tool v10 - scientific layer for the screens
+   Adapters from the stored rows to the engine, the mass-balance and audit
+   rendering, the provenance system, formula versions and the studio.
+   Loaded after engine.js and prov.js, before app.js.
+   ========================================================================== */
+
+/* ---------------- origin labels ---------------- */
+var ORIGIN_CLASS={reference:'ref',literature:'lit',user:'usr',theoretical:'theo'};
+function originBadge(o,extra){
+  var lbl=(ENG.ORIGIN[o]||ENG.ORIGIN.theoretical);
+  return '<span class="obadge '+ORIGIN_CLASS[o]+'">'+esc(lbl)+(extra?' \u00b7 '+esc(extra):'')+'</span>';
+}
+function f2(x){ return (x==null||!isFinite(x))?'-':(Math.round(x*100)/100).toFixed(2); }
+function originOfApi(a){ return a&&a.user?'user':'reference'; }
+
+/* ==========================================================================
+   WHAT KIND OF FORMULA A RECORD CARRIES
+   Every built-in record states its own basis in one sentence, and that
+   sentence is printed with the classification so a reader can check the class
+   against the record's own words. The class is not inferred from a source's
+   name and no source is invented here. Each entry quotes the phrase in the
+   record that puts it in its class; a test fails if the phrase is no longer in
+   the record's basis sentence.
+   ========================================================================== */
+var BASIS_CLASS={
+  published:{key:'published',label:'Published formula, used as stated',cls:'pub',
+    what:'The percentages in this row are the published formula\'s own figures, for the product and the tablet weight the sentence names.'},
+  adapted:{key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
+    what:'The formula comes from the document the sentence names, and this tool changed it in the way that sentence describes. The figures are not that document\'s figures as printed.'},
+  starting:{key:'starting',label:'Typical starting range, not a published formula',cls:'start',
+    what:'These percentages are a typical starting range written by this tool around the excipient list of the document the record cites. No document states these numbers as a quantitative formula.'},
+  unclassified:{key:'unclassified',label:'Formula basis not stated',cls:'un',
+    what:'The record does not say what kind of formula this is, and this tool will not guess.'},
+  incomplete:{key:'incomplete',label:'Citation incomplete',cls:'inc',
+    what:'The source record behind this row is missing a field it needs: a document, an edition, a page, a table or a link. The record cannot claim a published formula until that field is filled, so it does not.'},
+  user:{key:'user',label:'Your own entry',cls:'usr',
+    what:'These figures were entered by you, with the source you gave.'}
+};
+var BASIS_TABLE={
+  paracetamol:{cls:'adapted',quote:'scaled from the published 700 mg direct-compression prototype'},
+  metformin:{cls:'starting',quote:'percentages are a typical starting range'},
+  ibuprofen:{cls:'published',quote:'exactly as reported for a 200 mg / 360 mg tablet'},
+  diclofenac:{cls:'published',quote:'coating levels as tested in that study'},
+  metronidazole:{cls:'starting',quote:'percentages are a typical starting range'},
+  omeprazole:{cls:'adapted',quote:'Pellet and coating system from US 4,786,505'},
+  atorvastatin:{cls:'starting',quote:'percentages are a typical starting range'},
+  losartan:{cls:'published',quote:'exactly as declared per tablet'},
+  hctz:{cls:'starting',quote:'formula is a typical starting range'},
+  ciprofloxacin:{cls:'starting',quote:'percentages are a typical starting range'},
+  amoxicillin:{cls:'starting',quote:'percentages are a typical starting range'},
+  azithromycin:{cls:'starting',quote:'percentages are a typical starting range'},
+  berberine:{cls:'published',quote:'exactly as claimed for a 100 mg tablet'},
+  vitamind3:{cls:'published',quote:'Published direct-compression formula'},
+  amlodipine:{cls:'starting',quote:'percentages are a typical starting range'},
+  cefixime:{cls:'starting',quote:'not a published quantitative formula'},
+  cefuroxime:{cls:'starting',quote:'not a published quantitative formula'},
+  levofloxacin:{cls:'starting',quote:'not a published quantitative formula'},
+  clarithromycin:{cls:'starting',quote:'not a published quantitative formula'},
+  doxycycline:{cls:'starting',quote:'not a published quantitative one'},
+  bisoprolol:{cls:'starting',quote:'not a published quantitative formula'},
+  carvedilol:{cls:'starting',quote:'not a published quantitative formula'},
+  enalapril:{cls:'starting',quote:'not a published quantitative formula'},
+  valsartan:{cls:'starting',quote:'not a published quantitative formula'},
+  glimepiride:{cls:'starting',quote:'not a published quantitative formula'},
+  sitagliptin:{cls:'starting',quote:'not a published quantitative formula'},
+  empagliflozin:{cls:'starting',quote:'not a published quantitative formula'},
+  ketoprofen:{cls:'starting',quote:'not a published quantitative formula'},
+  celecoxib:{cls:'starting',quote:'not a published quantitative formula'},
+  esomeprazole:{cls:'starting',quote:'not a published quantitative formula'},
+  pantoprazole:{cls:'starting',quote:'not a published quantitative formula'},
+  rosuvastatin:{cls:'starting',quote:'not a published quantitative formula'},
+  simvastatin:{cls:'starting',quote:'not a published quantitative formula'},
+  cetirizine:{cls:'starting',quote:'not a published quantitative formula'},
+  desloratadine:{cls:'starting',quote:'not a published quantitative formula'}
+};
+/* the reference numbers inside a basis sentence count from 1; the stored
+   reference list counts from 0. Only a number that resolves to an entry in the
+   record's own list is used, and nothing is shown if it does not. */
+function basisDocs(a){
+  var t=String((a&&a.basis)||''), out=[], seen={}, m;
+  var re=/\bref\s*(\d+)/gi;
+  while((m=re.exec(t))){
+    var i=parseInt(m[1],10)-1;
+    if(i<0) continue;
+    var refs=(a.refs||[]);
+    if(refs.indexOf(i)<0) continue;
+    if(seen[i]) continue;
+    seen[i]=1;
+    var meta=(typeof PROV!=='undefined')?PROV.source(i):null;
+    out.push({i:i,name:meta?meta.name:('Reference '+(i+1)),url:meta?meta.url:'',status:meta?meta.status:''});
+  }
+  return out;
+}
+function citedRefs(a){
+  var out=[];
+  ((a&&a.refs)||[]).forEach(function(i){
+    var meta=(typeof PROV!=='undefined')?PROV.source(i):null;
+    if(meta) out.push({i:i,name:meta.name,url:meta.url,status:meta.status});
+  });
+  return out;
+}
+function basisInfo(a){
+  if(a&&a.user) return {cls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
+  var e=(a&&BASIS_TABLE[a.id])?BASIS_TABLE[a.id]:null;
+  var cls=e?e.cls:'unclassified';
+  /* the badge comes from the source record, not from this table: BASIS_TABLE
+     now only supplies the record's own words for the quote */
+  var _rec=(window.SRCREC&&a)?window.SRCREC.get(a.id):null;
+  if(_rec){
+    var _dv=window.SRCREC.derive(_rec);
+    cls = _dv.badge==='Published'?'published':(_dv.badge==='Starting range'?'starting':'incomplete');
+  }
+  return {cls:cls,meta:BASIS_CLASS[cls]||BASIS_CLASS.unclassified,text:String((a&&a.basis)||''),
+          docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:''};
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t&&t.classList&&t.classList.contains('srgo')&&window.SRCREC){
+    var id=t.getAttribute('data-srid'); if(id) window.SRCREC.open(id);
+  }
+});
+function basisBadge(a){
+  var b=basisInfo(a);
+  return '<span class="obadge '+b.meta.cls+'" data-basis="'+esc(b.cls)+'">'+esc(b.meta.label)+'</span>';
+}
+/* the panel that stands next to the formula, where the number is */
+function basisBlock(a){
+  var b=basisInfo(a);
+  var h='<div class="basisbox" data-basis="'+esc(b.cls)+'">'+basisBadge(a);
+  h+='<div class="bt">'+esc(b.meta.what)+'</div>';
+  if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
+  if(b.docs.length){
+    h+='<div class="bd"><b>'+(b.cls==='starting'?'Excipient list from':'Document named')+':</b> ';
+    h+=b.docs.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
+    h+='</div>';
+  } else if(b.cited&&b.cited.length){
+    h+='<div class="bd"><b>References this record cites:</b> ';
+    h+=b.cited.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
+    h+='</div><div class="bd"><span class="small">The basis sentence does not number which of them the figures came from, so the whole list is shown rather than one picked for it. None of them states these percentages as a formula.</span></div>';
+  } else if(!a.user){
+    h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
+  }
+  if(b.cls==='starting'){
+    h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s typical starting range, and every range is marked "no source recorded" on the row.</span></div>';
+  } else if(b.cls==='adapted'){
+    h+='<div class="bd"><span class="small">The percentages are therefore this tool\'s adaptation, not the source\'s printed formula. Where the source\'s own figures are available, the sentence says how they were changed.</span></div>';
+  } else if(b.cls==='incomplete'){
+    h+='<div class="bd"><span class="small">A required field is empty on this record. It is shown with the gap rather than filled in to look finished.</span></div>';
+  }
+  if(window.SRCREC && window.SRCREC.get(a.id)){
+    var _r=window.SRCREC.get(a.id), _d=window.SRCREC.derive(_r);
+    h+='<div class="bd"><button type="button" class="mini srgo" data-srid="'+esc(a.id)+'">Open the source record</button>'
+      +' <button type="button" class="mini trgo" data-trid="'+esc(a.id)+'">Calculation trace</button>'
+      +' <span class="small">'+esc(_d.badge)+' \u00b7 '+_d.checks.filter(function(c){return c.ok;}).length+' of '+_d.checks.length+' required fields present'
+      +(window.SRCREC.get(a.id).verification?' \u00b7 '+(window.SRCREC.get(a.id).verification==='self-checked'?'self-checked':'not reviewed'):'')+'</span></div>';
+  }
+  h+='</div>';
+  return h;
+}
+/* a stored value that sits outside the range recorded for its own row, found
+   from the record itself so it can be shown even when the formula is refused */
+function storedRangeMismatch(a){
+  var tw=(a&&a.tw)||0, out=[];
+  ((a&&a.formula)||[]).slice(1).forEach(function(r){
+    var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
+    var lo=r[5], hi=r[6];
+    if(lo==null||hi==null) return;
+    if(ref<lo-1e-9||ref>hi+1e-9) out.push({name:r[0],ref:ref,lo:lo,hi:hi});
+  });
+  return out;
+}
+function outOfRangeBlock(a){
+  var m=storedRangeMismatch(a);
+  if(!m.length) return '';
+  var h='<div class="wg bad"><div class="wgh">Stored value outside the range recorded for its own row</div>';
+  m.forEach(function(x){
+    h+='<div class="wgi"><div class="wgt">'+esc(x.name)+': stored '+f2(x.ref)+'% against a cited range of '+fmt(x.lo)+'-'+fmt(x.hi)+'%</div>'+
+       '<div class="wgd">The value sits outside its own cited range, so this row needs checking against its source: either the stored value or the range is wrong. Nothing has been adjusted to make the row fit.</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+/* A compact mark next to a record's name, wherever records are listed. Two
+   visual weights only: filled for a published formula, muted for a starting
+   range. It says where the formula comes from; it is not a certification and
+   nothing here was verified by this tool. */
+function markChip(a){
+  var b=basisInfo(a);
+  if(b.cls==='user') return '<i class="pmk usr">Your entry</i>';
+  if(b.cls==='published') return '<i class="pmk pub">Published</i>';
+  if(b.cls==='adapted') return '<i class="pmk pub">Published (adapted)</i>';
+  if(b.cls==='starting') return '<i class="pmk start">Starting range</i>';
+  return '<i class="pmk none">Basis not stated</i>';
+}
+function markText(a){
+  var b=basisInfo(a);
+  if(b.cls==='user') return 'your entry';
+  if(b.cls==='published') return 'published formula';
+  if(b.cls==='adapted') return 'published formula, adapted';
+  if(b.cls==='starting') return 'starting range';
+  return 'basis not stated';
+}
+function isPublished(a){ var c=basisInfo(a).cls; return c==='published'||c==='adapted'; }
+/* the status of one stored percentage and its range, stated at the row */
+function rowSource(a){
+  var b=basisInfo(a);
+  if(b.cls==='published') return {value:'published formula',valueCls:'src',range:'no source recorded',rangeCls:'none'};
+  if(b.cls==='adapted') return {value:'published formula, adapted by this tool',valueCls:'src',range:'no source recorded',rangeCls:'none'};
+  if(b.cls==='user') return {value:'entered by you',valueCls:'src',range:'as entered',rangeCls:'none'};
+  return {value:'typical starting range, no source recorded',valueCls:'none',range:'no source recorded',rangeCls:'none'};
+}
+
+/* ---------------- adapters: stored row -> engine input ---------------- */
+function refExcipients(a){
+  var tw=a.tw||0, out=[];
+  (a.formula||[]).slice(1).forEach(function(r){
+    /* the reference percentage is derived from the milligram amount, because
+       the stored percentages are rounded. The stored range is passed through
+       exactly as recorded and is never widened to admit the reference value. */
+    var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
+    out.push({name:r[0],role:r[1],ref:ref,lo:(r[5]==null?null:r[5]),hi:(r[6]==null?null:r[6]),coat:r[7]||0,note:r[4]||'',stored:!a.user});
+  });
+  return out;
+}
+function processOf(a){
+  var t=String(a.process||'').split(/[;.]/)[0].toLowerCase();
+  if(/roller|dry granul|compaction/.test(t)) return 'rc';
+  if(/granul/.test(t)) return 'wg';
+  if(/direct compression|\bdc\b|compression/.test(t)) return 'dc';
+  return 'other';
+}
+function apiFactor(a){ return (a&&a.factor!=null&&isFinite(a.factor)&&a.factor>0)?a.factor:1; }
+
+function engTabletInput(a,dose,list,over){
+  over=over||{};
+  var apis=[{name:(a.formula&&a.formula[0]?a.formula[0][0]:a.name),dose:dose,unit:a.doseUnit||'mg',factor:apiFactor(a)}];
+  (list||[]).forEach(function(o){
+    apis.push({name:o.name,dose:o.dose,unit:o.unit||'mg',factor:apiFactor(o.api)});
+  });
+  var combo=(list||[]).length>0;
+  var basis=over.basis||(combo?'min':'weight');
+  var target=(over.targetWeight!=null?over.targetWeight:(combo?null:a.tw));
+  return {
+    apis:apis,
+    excipients:(over.excipients||refExcipients(a)),
+    basis:basis,
+    targetWeight:target,
+    targetLoad:(over.targetLoad!=null?over.targetLoad:null),
+    loadMin:(over.loadMin!=null?over.loadMin:null),
+    loadMax:(over.loadMax!=null?over.loadMax:null),
+    process:over.process||processOf(a),
+    practical:{min:100,max:1300,comfortMax:1000},
+    ref:{dose:a.refDose,unit:a.doseUnit||'mg',factor:apiFactor(a),tw:a.tw},
+    origin:over.origin||'theoretical',
+    form:'tablet'
+  };
+}
+
+/* capsule densities the user measured, kept per API in this browser */
+var DENS_KEY='apiform.v10.density';
+var DENS={};
+try{ DENS=JSON.parse(localStorage.getItem(DENS_KEY)||'{}')||{}; }catch(e){ DENS={}; }
+function densSave(){ try{ localStorage.setItem(DENS_KEY,JSON.stringify(DENS)); }catch(e){} }
+function densOf(id){ return DENS[id]||{bulk:'',tapped:'',trueD:'',carr:'',hausner:'',aor:'',confirmed:null}; }
+
+function engCapsuleInput(a,dose,over){
+  over=over||{};
+  var c=a.capsule||{};
+  var d=densOf(a.id);
+  var fac=(c.factor!=null&&isFinite(c.factor)&&c.factor>0)?c.factor:apiFactor(a);
+  var apis=[{name:(c.formula&&c.formula[0]?c.formula[0][0]:a.name),dose:dose,unit:a.doseUnit||'mg',factor:fac}];
+  var refLoad=(c.refDose&&c.fill)?((c.refDose*fac)/c.fill):null;
+  var fill=null;
+  if(over.fillWeight!=null&&over.fillWeight!=='') fill=parseFloat(over.fillWeight);
+  else if(refLoad) fill=(dose*fac)/refLoad;
+  var formula=null;
+  if(c.formula&&c.formula.length){
+    formula=c.formula.map(function(r){ return {name:r[0],role:r[1],pct:r[2],mg:r[3]}; });
+  }
+  return {
+    apis:apis,
+    fillWeight:(fill==null||!isFinite(fill)?null:fill),
+    formula:formula,
+    bulk:numOr(over.bulk,d.bulk), tapped:numOr(over.tapped,d.tapped), trueD:numOr(over.trueD,d.trueD),
+    carr:numOr(over.carr,d.carr), hausner:numOr(over.hausner,d.hausner), aor:numOr(over.aor,d.aor),
+    size:over.size||'auto',
+    confirmed:(over.confirmed!==undefined?over.confirmed:(d.confirmed||null)),
+    ref:{dose:c.refDose,unit:a.doseUnit||'mg',factor:fac,fill:c.fill,size:c.size},
+    origin:over.origin||'theoretical'
+  };
+}
+function numOr(v,fallback){
+  if(v!==undefined&&v!==null&&v!==''){ var x=parseFloat(v); return isFinite(x)?x:null; }
+  if(fallback!==undefined&&fallback!==null&&fallback!==''){ var y=parseFloat(fallback); return isFinite(y)?y:null; }
+  return null;
+}
+
+/* ---------------- shared result blocks ---------------- */
+function warnGroups(res){
+  var h='';
+  /* an input that cannot be used is not a mathematical impossibility: it is
+     shown under its own heading, before the arithmetic findings */
+  var inputErrs=(res.errors||[]).filter(function(e){ return e.code==='dose'||e.code==='api'; });
+  var mathErrs=(res.errors||[]).filter(function(e){ return e.code!=='dose'&&e.code!=='api'; });
+  if(inputErrs.length){
+    h+='<div class="wg bad"><div class="wgh">Input not usable</div>';
+    inputErrs.forEach(function(e){
+      h+='<div class="wgi"><div class="wgt">'+esc(e.title)+'</div><div class="wgd">'+esc(e.detail)+'</div>'+(e.math?'<div class="wgm">'+esc(e.math)+'</div>':'')+'</div>';
+    });
+    h+='</div>';
+  }
+  mathErrs.forEach(function(e){
+    h+='<div class="wg bad"><div class="wgh">Mathematically impossible</div><div class="wgt">'+esc(e.title)+'</div><div class="wgd">'+esc(e.detail)+'</div>'+(e.math?'<div class="wgm">'+esc(e.math)+'</div>':'')+'</div>';
+  });
+  if((res.concerns||[]).length){
+    h+='<div class="wg q"><div class="wgh">Mathematically possible, scientifically questionable</div>';
+    res.concerns.forEach(function(c){
+      h+='<div class="wgi"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div>'+(c.math?'<div class="wgm">'+esc(c.math)+'</div>':'')+'</div>';
+    });
+    h+='</div>';
+  }
+  if((res.needs||[]).length){
+    h+='<div class="wg need"><div class="wgh">Needs experimental data</div>';
+    res.needs.forEach(function(c){
+      h+='<div class="wgi"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div></div>';
+    });
+    h+='</div>';
+  }
+  if((res.notes||[]).length){
+    h+='<div class="wg note"><div class="wgh">Notes on this result</div>';
+    res.notes.forEach(function(c){
+      h+='<div class="wgi"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function fmtMg(x,dec){ if(x==null||!isFinite(x)) return '-'; if(!dec||dec<=1) return fmt(x); var p=Math.pow(10,dec); return String(Math.round(x*p)/p); }
+
+/* --- computed markers and role tags ---------------------------------------
+   Every number the tool calculates rather than receives carries a lock, and
+   every formula row carries its role as a tag. The lock is not decoration: it
+   is how a reader knows, without trying, that the field cannot be typed into. */
+function lockMark(what){
+  return '<span class="lockmark" title="'+esc(what||'Computed by this tool from the inputs above. Not an input: you cannot type here.')+'">'
+    +'<svg viewBox="0 0 12 14" width="9" height="11" role="img" aria-label="computed"><path d="M3.1 6.2V4.3a2.9 2.9 0 0 1 5.8 0v1.9" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.1" y="6.1" width="9.8" height="6.9" rx="1.7" fill="currentColor"/></svg>'
+    +'</span>';
+}
+function roleTag(fn,kind){
+  if(kind==='api') return '<span class="rtag r-api">Active</span>';
+  var t=String(fn||'').toLowerCase(), out;
+  if(/diluent|filler/.test(t)) out=['r-dil','Diluent'];
+  else if(/disintegrant/.test(t)) out=['r-dis','Disintegrant'];
+  else if(/binder/.test(t)) out=['r-bin','Binder'];
+  else if(/lubricant/.test(t)) out=['r-lub','Lubricant'];
+  else if(/glidant|anti-tack|antiadhe/.test(t)) out=['r-gli','Glidant'];
+  else if(/plasticis/.test(t)) out=['r-coa','Plasticiser'];
+  else if(/enteric/.test(t)) out=['r-coa','Enteric polymer'];
+  else if(/coat|film/.test(t)) out=['r-coa','Coating'];
+  else if(/alkalin/.test(t)) out=['r-exc','Alkaliniser'];
+  else if(/wetting/.test(t)) out=['r-exc','Wetting agent'];
+  else if(/pellet/.test(t)) out=['r-exc','Pellet core'];
+  else if(/antioxid/.test(t)) out=['r-exc','Antioxidant'];
+  else out=['r-exc','Excipient'];
+  return '<span class="rtag '+out[0]+'">'+out[1]+'</span>';
+}
+function rowTrace(a,step){
+  if(!a||!a.id) return '';
+  return '<button type="button" class="rowtrace" data-trid="'+esc(a.id)+'" data-tstep="'+esc(step)+'" title="Open the calculation trace at this step" aria-label="Open the calculation trace at this step">i</button>';
+}
+/* the mass balance, on the main view, before anything is opened */
+function mbStrip(res,label,a){
+  var mb=res.mb; if(!mb) return '';
+  var api=0,exc=0,tot=0;
+  (res.rows||[]).forEach(function(r){
+    var m=(r.dispMg!=null?r.dispMg:r.mg)||0;
+    tot+=m; if(r.kind==='api') api+=m; else exc+=m;
+  });
+  var d=(res.mgDec==null?1:res.mgDec);
+  var pct=function(x){ return tot>0?(x/tot*100):null; };
+  var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
+  h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmt(mb.tw)+' mg'+lockMark('Computed: the stated '+label+'.')+'</span><span class="mbp">'+(mb.ok?'closes to the stated '+label:'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbs">'+(mb.ok?'<span class="okmark">adds up</span>':'<span class="badmark">short</span>')+rowTrace(a,'balance')+'</div>';
+  h+='</div>';
+  if(!mb.ok){
+    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against a stated '+label+' of '+fmt(mb.tw)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
+  }
+  return h;
+}
+
+function mbBlock(res,label){
+  var mb=res.mb; if(!mb) return '';
+  var sp=0,sm=0;
+  (res.rows||[]).forEach(function(r){ sp+=(r.dispPct!=null?r.dispPct:r.pct); sm+=(r.dispMg!=null?r.dispMg:r.mg); });
+  sp=Math.round(sp*100)/100; sm=Math.round(sm*Math.pow(10,res.mgDec||1))/Math.pow(10,res.mgDec||1);
+  var h;
+  if(mb.ok){
+    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, the stated '+label+' is '+fmt(mb.tw)+' mg, and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
+  } else {
+    h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against a stated '+label+' of '+fmt(mb.tw)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
+  }
+  return h;
+}
+function dataFlagBlock(res){
+  var f=res.dataFlags||[];
+  if(!f.length) return '';
+  var h='<div class="wg data"><div class="wgh">Data inconsistency in the stored rows</div>';
+  f.forEach(function(d){
+    h+='<div class="wgi"><div class="wgt">'+esc(d.title)+'</div><div class="wgd">'+esc(d.detail)+'</div>'+(d.math?'<div class="wgm">'+esc(d.math)+'</div>':'')+'</div>';
+  });
+  h+='</div>';
+  return h;
+}
+function mbTable(res,label,a){
+  var mb=res.mb; if(!mb) return '';
+  var src=rowSource(a||{});
+  var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
+  var sp=0,sm=0;
+  (res.rows||[]).forEach(function(r,i){
+    var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
+    sp+=dp; sm+=dm;
+    var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
+    var sub='';
+    if(r.refOut){
+      /* the stored value and the cited range, side by side, on the row */
+      sub='stored '+f2(r.refPct)+'% against the cited range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; outside it';
+    } else if(r.lo!=null){
+      var rl=fmt(r.lo), rh=fmt(r.hi);
+      sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
+    } else if(r.kind==='api'){ sub='active'; }
+    else { sub='no range stated'; }
+    if(r.refPct!=null&&!r.refOut) sub='reference '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
+    var stat='';
+    if(r.kind!=='api'){
+      stat='<div class="refsub" style="margin-top:3px">'+
+        '<span class="rstat '+(r.refOut?'warn':src.valueCls)+'" data-refsrc="'+esc(r.refOut?'outside-cited-range':src.value)+'">value: '+esc(r.refOut?'outside the cited range':src.value)+'</span>'+
+        '<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></div>';
+    }
+    var chk='';
+    if(r.refOut){
+      chk='<span class="badmark">stored value outside the cited range &mdash; check this row against its source</span>';
+    } else if(zero){
+      chk='<span class="okmark">held at the stored value</span>';
+    } else if(r.lo!=null){
+      var inR=(r.pct>=r.lo-1e-6&&r.pct<=r.hi+1e-6);
+      if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?' ('+r.bound+')':'')+'</span>';
+      else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
+      else chk='<span class="badmark">outside the stored range</span>';
+    } else chk=(r.kind==='api'?'<span class="muted">active</span>':'<span class="muted">-</span>');
+    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+  });
+  h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
+  h+='</tbody></table>';
+  h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says whether any document states the range. No range in this build carries a per-row source, and none is implied.</p>';
+  return h;
+}
+function auditBlock(res){
+  var a=res.audit||[]; if(!a.length) return '';
+  var h='<div class="audit">';
+  a.forEach(function(s){
+    h+='<div class="astep"><div class="asn">'+s.n+'</div><div class="asb"><div class="ast">'+esc(s.title)+'</div>';
+    if(s.eq) h+='<div class="aseq">'+esc(s.eq)+'</div>';
+    if(s.sub) h+='<div class="assub">'+esc(s.sub)+'</div>';
+    if(s.res) h+='<div class="asres">= '+esc(s.res)+'</div>';
+    if(s.note) h+='<div class="asnote">'+esc(s.note)+'</div>';
+    h+='</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function refCompareBlock(res){
+  var r=res.refCmp; if(!r) return '';
+  var h='<div class="refcmp">';
+  h+='<div class="rcrow"><span>Reference product</span><b>'+fmt(r.refDose)+' '+esc(r.refUnit)+' in '+fmt(r.refTw)+' mg ('+fmt(r.refLoad)+'% w/w)</b></div>';
+  h+='<div class="rcrow"><span>This formula</span><b>'+fmt(res.drug)+'% w/w</b></div>';
+  h+='<div class="rcrow"><span>Difference</span><b>'+(r.delta>0?'+':'')+fmt(r.delta)+' percentage points</b></div>';
+  h+='<div class="rcnote">The reference loading is shown for comparison. It is a property of the reference product at its own dose and its own tablet weight, so it was not used to choose the weight here. If it had been carried, this dose would need a '+fmt(r.twAtRefLoad)+' mg tablet.</div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---------------- provenance ---------------- */
+function srcType(name){ return PROV.classify(name); }
+function provRowsFor(a){
+  var rows=[];
+  function add(value,result,origin,status,srcId,date,notes,srcText){
+    rows.push({value:value,result:result,origin:origin,status:status,src:srcId,date:date,notes:notes,srcText:srcText||null});
+  }
+  if(a.user){
+    var s0=a.source||'';
+    var isUrl=/^https?:\/\//i.test(s0);
+    add('API dose for this formula',fmt(a.refDose)+' '+esc(a.doseUnit||'mg'),'user','User-Entered Data',null,null,'Entered by you. Confirm it against the label claim and the certificate of analysis.',s0);
+    add('Salt / base factor',esc(apiFactor(a)),'user','User-Entered Data',null,null,'Entered by you, not taken from a source.',s0);
+    add('Tablet weight of the reference composition',fmt(a.tw)+' mg','user','User-Entered Data',null,null,'Comes from the percentages you entered and the dose.',s0);
+    add('Composition',(a.formula||[]).length+' components','user','User-Entered Data',null,null,esc(a.basis||''),s0);
+    add('Tablet weight of this formula','calculated','theoretical','Calculated by this tool',null,null,'From the mass balance above.');
+    add('Drug loading of this formula','calculated','theoretical','Calculated by this tool',null,null,'100 x API substance / tablet weight.');
+    return rows;
+  }
+  /* the document the basis sentence names is the one the composition came
+     from; the record's first reference is used only when the sentence names
+     none, and the row says so. */
+  var bi=basisInfo(a);
+  var src0=(bi.docs&&bi.docs.length)?bi.docs[0].i:((a.refs&&a.refs.length)?a.refs[0]:null);
+  var meta=src0!=null?PROV.source(src0):null;
+  var st=meta?meta.status:'Unverified / Requires confirmation';
+  var org=(bi.cls==='starting')?'literature':'reference';
+  var nRows=Math.max(0,(a.formula||[]).length-1);
+  add('API dose for this formula',fmt(a.refDose)+' '+esc(a.doseUnit||'mg'),org,st,src0,meta?meta.date:null,'The label claim the stored formula was written for.');
+  add('Salt / base factor',esc(apiFactor(a)),'reference','Secondary Database',null,PROV.CHEM_DATE,'Stored with this row, and the number every calculation in this tool applies to the dose. Where the molecular weights in the chemical record do not reproduce it, the Chemical data panel says so on the row itself; the stored factor is the one used.');
+  add('Tablet weight of the stored formula',fmt(a.tw)+' mg',org,st,src0,meta?meta.date:null,'Stated or measured for the product the record describes, not calculated here.');
+  add('Stored composition',(a.formula||[]).length+' components',org,st,src0,meta?meta.date:null,a.basis||'');
+  add('Excipient percentages and their ranges',nRows+' rows',org,'Unverified / Requires confirmation',null,null,
+    bi.cls==='starting'
+      ? 'A typical starting range written by this tool around the excipient list of the document above. That document lists which excipients the product contains; it does not state these percentages, and none of the '+nRows+' ranges carries a per-row source.'
+      : 'The percentages are the published formula\'s own figures as the record states them. The ranges around them carry no per-row source in this build, so every row is marked "range: no source recorded".');
+  add('Tablet weight of this formula','calculated','theoretical','Calculated by this tool',null,null,'From the mass balance above: it is a consequence of the dose, the excipient ranges and the weight basis you chose.');
+  add('Drug loading of this formula','calculated','theoretical','Calculated by this tool',null,null,'100 x API substance / tablet weight. No reference loading was transferred.');
+  return rows;
+}
+function provTable(a){
+  var rows=provRowsFor(a);
+  var h='<table class="provt"><thead><tr><th>Value</th><th>Result</th><th>Origin</th><th>Data status</th><th>Source</th><th>Date</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var m=(r.src!=null)?PROV.source(r.src):null;
+    var srcCell=m?('<a href="'+esc(m.url)+'" target="_blank" rel="noopener">'+esc(m.name)+'</a>'):(r.srcText?esc(r.srcText):'<span class="muted">none recorded</span>');
+    h+='<tr><td class="nm">'+esc(r.value)+'</td><td>'+r.result+'</td><td>'+originBadge(r.origin)+'</td><td><span class="sstatus '+PROV.statusClass(r.status)+'">'+esc(r.status)+'</span></td><td>'+srcCell+'</td><td>'+(r.date?esc(r.date):'<span class="muted">not recorded</span>')+'</td></tr>';
+    if(r.notes) h+='<tr class="pnote"><td></td><td colspan="5">'+esc(r.notes)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<p class="small">'+esc(PROV.STATUS_NOTE)+'</p>';
+  return h;
+}
+
+/* ---------------- formula versions ---------------- */
+var VER_KEY10='apiform.v10.versions';
+var VERS=[];
+try{ VERS=JSON.parse(localStorage.getItem(VER_KEY10)||'[]')||[]; }catch(e){ VERS=[]; }
+function versSave(){ try{ localStorage.setItem(VER_KEY10,JSON.stringify(VERS)); }catch(e){} }
+function versFor(id){ return VERS.filter(function(v){return v.api===id;}); }
+function versAdd(rec){
+  rec.id='fver-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+  rec.ts=new Date().toISOString();
+  VERS.unshift(rec);
+  if(VERS.length>400) VERS=VERS.slice(0,400);
+  versSave();
+  return rec;
+}
+function versDelete(id){ VERS=VERS.filter(function(v){return v.id!==id;}); versSave(); }
+
+/* ---------------- tablet result, rendered ---------------- */
+function tabletResultHTML(res,a,list){
+  var h='';
+  h+=dataFlagBlock(res);
+  h+=warnGroups(res);
+  if(!res.ok){
+    if(res.interval) h+='<div class="interval"><b>Tablet weights these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
+      '<br><span class="small">Lower bound set by '+esc(res.interval.lbWhy)+'. Upper bound set by '+esc(res.interval.ubWhy||'nothing')+'.</span></div>';
+    h+=outOfRangeBlock(a);
+    h+='<div class="refuse">No formula is printed for this request. The arithmetic above says why, and every input is still editable in the studio.</div>';
+    return h;
+  }
+  h+=basisBlock(a);
+  h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>'+
+     '<b>Formula for '+fmt(res.tw)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmt(res.tw)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+     (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
+  h+=mbStrip(res,'tablet weight',a);
+  h+=mbBlock(res,'tablet weight');
+  h+=mbTable(res,'tablet weight',a);
+  h+='<div class="stack2">';
+  h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
+  h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
+  h+='<details><summary>Saved versions ('+versFor(a.id).length+')</summary><div class="body" id="verList">'+versListHTML(a.id)+'</div></details>';
+  h+='<details><summary>Sources and data status</summary><div class="body">'+provTable(a)+'</div></details>';
+  h+='</div>';
+  h+='<div class="studiobar"><button type="button" class="tbtn primary" data-studio="'+esc(a.id)+'">Formula studio</button><span class="small">Change the weight basis, the drug loading range or any excipient range, and watch the mass balance.</span></div>';
+  return h;
+}
+function versListHTML(id){
+  var vs=versFor(id);
+  if(!vs.length) return '<p class="small">Nothing saved yet. Saving a version keeps the inputs and the result together, so a formula you were working on can be recovered exactly.</p>';
+  var h='<table class="verst"><thead><tr><th>Saved</th><th>Origin</th><th class="num">Tablet</th><th class="num">Load</th><th>Note</th><th></th></tr></thead><tbody>';
+  vs.forEach(function(v){
+    h+='<tr><td>'+esc(v.ts.slice(0,16).replace('T',' '))+'</td><td>'+originBadge(v.origin)+'</td><td class="num">'+(v.tw==null?'-':fmt(v.tw)+' mg')+'</td><td class="num">'+(v.drug==null?'-':fmt(v.drug)+'%')+'</td><td>'+esc(v.note||'')+'</td><td><button type="button" class="mini" data-verload="'+esc(v.id)+'">Load</button> <button type="button" class="mini danger" data-verdel="'+esc(v.id)+'">Delete</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  return h;
+}
+
+/* ---------------- capsule result, rendered ---------------- */
+function capsuleResultHTML(res,a){
+  var h='';
+  h+=dataFlagBlock(res);
+  h+=warnGroups(res);
+  if(!res.ok){
+    h+='<div class="refuse">No capsule size is printed for this request. The arithmetic above says why.</div>';
+    return h;
+  }
+  h+=basisBlock(a);
+  h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.status)+'</span></div>';
+  h+='<b>Fill: '+fmt(res.fill)+' mg per capsule'+lockMark('Computed: the fill weight you set, checked against the capsule.')+'</b><br>API substance <b>'+fmt(res.apiMg)+' mg</b>'+lockMark('Computed: label claim x salt or hydrate factor.')+' \u00b7 drug loading in the fill <b>'+fmt(res.drug)+'%</b>'+lockMark('Computed: API mass over fill weight.')+
+     (res.volume!=null?' \u00b7 blend volume <b>'+fmt(res.volume)+' mL</b>'+lockMark('Computed from the fill weight and the bulk density you measured.'):'')+
+     (res.size?' \u00b7 size <b>'+esc(res.size)+'</b>'+lockMark('Computed from the blend volume against the published capsule volumes.'):'')+'</div>';
+  h+=mbStrip(res,'fill weight',a);
+  if(res.cap){
+    h+='<table class="mbt"><thead><tr><th>Measure</th><th class="num">Value</th><th>Basis</th></tr></thead><tbody>';
+    h+='<tr><td class="nm">Blend volume at the bulk density</td><td class="num">'+(res.volume==null?'-':fmt(res.volume)+' mL')+'</td><td>fill weight / (1000 x bulk density)</td></tr>';
+    h+='<tr><td class="nm">Capsule volume, published range</td><td class="num">'+res.cap.vLo+' - '+res.cap.vHi+' mL</td><td>manufacturers\u2019 figures, kept apart</td></tr>';
+    h+='<tr><td class="nm">Estimated capacity at the bulk density</td><td class="num">'+(res.cap.mgLo==null?'-':fmt(res.cap.mgLo)+' - '+fmt(res.cap.mgHi)+' mg')+'</td><td>estimated, not confirmed</td></tr>';
+    h+='<tr><td class="nm">Capacity at the tapped density</td><td class="num">'+(res.cap.tappedMgLo==null?'-':fmt(res.cap.tappedMgLo)+' - '+fmt(res.cap.tappedMgHi)+' mg')+'</td><td>if the machine tamps the blend towards its tapped density, it can fit more mass</td></tr>';
+    h+='<tr><td class="nm">Fill fraction of the capsule</td><td class="num">'+(res.cap.usedFraction==null?'-':fmt(Math.min(res.cap.usedFraction,res.cap.usedFractionHi))+' - '+fmt(Math.max(res.cap.usedFraction,res.cap.usedFractionHi))+'%')+'</td><td>blend volume / capsule volume, low volume to high volume</td></tr>';
+    h+='</tbody></table>';
+  }
+  if(!res.size&&a.capsule&&a.capsule.size){
+    h+='<div class="interval"><b>No size is estimated here.</b> The reference product uses size '+esc(a.capsule.size)+', which is a fact about that product from its source, not a calculation for your blend. Enter a measured bulk density in the capsule studio and the size follows from the volume.</div>';
+  }
+  if(res.bulk!=null){
+    h+='<div class="flowline">Bulk '+fmt(res.bulk)+' g/mL'+(res.tapped!=null?' \u00b7 tapped '+fmt(res.tapped)+' g/mL':'')+
+      (res.carr!=null?' \u00b7 Carr '+fmt(res.carr)+'% ('+esc(res.carrClass||'')+')':'')+
+      (res.hausner!=null?' \u00b7 Hausner '+fmt(res.hausner)+' ('+esc(res.hrClass||'')+')':'')+
+      (res.aorClass?' \u00b7 angle of repose class '+esc(res.aorClass):'')+'</div>';
+  }
+  if(res.rows&&res.rows.length) h+=mbTable(res,'fill weight',a);
+  h+='<div class="stack2">';
+  h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
+  h+='<details><summary>Saved versions ('+versFor(a.id).length+')</summary><div class="body" id="verList">'+versListHTML(a.id)+'</div></details>';
+  h+='<details><summary>Sources and data status</summary><div class="body">'+provTable(a)+'</div></details>';
+  h+='</div>';
+  h+='<div class="studiobar"><button type="button" class="tbtn primary" data-studio="'+esc(a.id)+'">Capsule studio</button><span class="small">Enter the bulk and tapped density you measured; the size follows from the blend volume, not from a fixed table.</span></div>';
+  return h;
+}
+
+/* ==========================================================================
+   THE STUDIO
+   ========================================================================== */
+var STU=null;
+
+function studioInit(a){
+  var list=(S.form==='tablet')?others():[];
+  var combo=list.length>0;
+  return {
+    api:a.id, kind:(S.form==='capsule'?'capsule':'tablet'),
+    origin:(a.user?'user':'reference'),
+    dose:(S.dose||a.refDose),
+    factor:apiFactor(a),
+    process:processOf(a),
+    basis:(combo?'min':'weight'),
+    targetWeight:(a.tw||''),
+    targetLoad:'',
+    loadMin:'', loadMax:'',
+    fillWeight:'',
+    exc:refExcipients(a).map(function(x){ return {name:x.name,role:x.role,ref:round2(x.ref),lo:(x.lo==null?'':round2(x.lo)),hi:(x.hi==null?'':round2(x.hi)),note:'',stored:x.stored}; }),
+    dens:densOf(a.id),
+    size:'auto',
+    note:''
+  };
+}
+function round2(x){ return (x==null||!isFinite(x))?'':Math.round(x*100)/100; }
+
+function openStudio(a,preload){
+  if(!a) return;
+  STU=preload||studioInit(a);
+  var h='';
+  h+='<p class="small" style="margin:0 0 10px">Everything below is an input. The result under it is recalculated from those inputs alone: no reference drug loading is carried across, and no value is filled in for you.</p>';
+  h+='<div class="sblock"><div class="sbt">1. What this formula is</div>';
+  h+='<div class="fld"><label>Origin of the composition</label><select data-k="origin">';
+  [['reference','Reference composition (a product, as published)'],['literature','Literature-based (a paper or a monograph)'],['user','User-defined (you wrote these percentages)'],['theoretical','Theoretical preliminary (a first pass)']].forEach(function(o){
+    h+='<option value="'+o[0]+'"'+(STU.origin===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';
+  });
+  h+='</select></div>';
+  h+='<div class="grid2"><div class="fld"><label>API dose <span class="hint">('+esc(a.doseUnit||'mg')+', as the label claim)</span></label><input data-k="dose" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(STU.dose))+'"></div>';
+  h+='<div class="fld"><label>Salt / base factor <span class="hint">(mg of substance per mg of base)</span></label><input data-k="factor" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(STU.factor))+'"></div></div>';
+  h+='<div class="fld"><label>Manufacturing process <span class="hint">(drives which warnings apply, nothing else)</span></label><select data-k="process">';
+  [['dc','Direct compression'],['wg','Wet granulation'],['rc','Dry granulation / roller compaction'],['other','Other']].forEach(function(o){
+    h+='<option value="'+o[0]+'"'+(STU.process===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  });
+  h+='</select></div></div>';
+
+  h+='<div class="sblock"><div class="sbt">2. Tablet weight</div>';
+  h+='<div class="fld"><label>Weight basis</label><select data-k="basis">';
+  [['weight','A target tablet weight (checked against every constraint)'],['min','The smallest tablet that keeps every excipient at or above its minimum'],['load','A target drug loading']].forEach(function(o){
+    h+='<option value="'+o[0]+'"'+(STU.basis===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  });
+  h+='</select></div>';
+  h+='<div class="grid2"><div class="fld"><label>Target tablet weight (mg)</label><input data-k="targetWeight" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(STU.targetWeight))+'"></div>';
+  h+='<div class="fld"><label>Target drug loading (% w/w)</label><input data-k="targetLoad" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(STU.targetLoad))+'"></div></div>';
+  h+='<div class="grid2"><div class="fld"><label>Drug loading floor (% w/w) <span class="hint">optional</span></label><input data-k="loadMin" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(STU.loadMin))+'"></div>';
+  h+='<div class="fld"><label>Drug loading ceiling (% w/w) <span class="hint">optional</span></label><input data-k="loadMax" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(STU.loadMax))+'"></div></div>';
+  h+='<p class="small" style="margin:0">A floor and a ceiling on the drug loading are constraints like any other: a weight that breaks them is refused, not adjusted.</p></div>';
+
+  h+='<div class="sblock"><div class="sbt">3. Excipients</div>';
+  h+='<p class="small" style="margin:0 0 8px">Percent w/w of the tablet. The reference column is the starting proportion; the minimum and maximum are the limits this excipient may be moved within. Leave a minimum and maximum empty to hold the reference percentage fixed.</p>';
+  h+='<div id="stExc"></div>';
+  h+='<button type="button" class="tbtn" data-exadd="1" style="margin:0 0 4px">+ Add excipient row</button></div>';
+
+  h+='<div id="stOut"></div>';
+  h+='<div class="sblock"><div class="sbt">4. Save</div>';
+  h+='<div class="fld"><label>Note for this version <span class="hint">optional</span></label><input data-k="note" autocomplete="off" value="'+esc(STU.note||'')+'" placeholder="e.g. trial batch T-2026-031, 800 mg target"></div>';
+  h+='<div class="studiobar"><button type="button" class="tbtn primary" id="stSave">Save this version</button><button type="button" class="tbtn" id="stClose">Close</button></div>';
+  h+='<div id="stMsg"></div></div>';
+
+  openSheet('Formula studio \u00b7 '+short(a),h);
+  renderStudioExc();
+  stRender();
+  wireStudio(a);
+}
+
+function renderStudioExc(){
+  var h='';
+  if(!STU.exc.length) h='<p class="small">No excipients: the formula is the API alone.</p>';
+  STU.exc.forEach(function(x,i){
+    h+='<div class="exc"><div class="excHead"><span>Excipient '+(i+1)+'</span><button type="button" class="xrow" data-exrm="'+i+'" aria-label="Remove">&times;</button></div>';
+    h+='<div class="grid2"><div class="fld" style="margin:0"><label>Ingredient</label><input data-ex="'+i+'" data-ek="name" autocomplete="off" value="'+esc(x.name)+'"></div>';
+    h+='<div class="fld" style="margin:0"><label>Function</label><input data-ex="'+i+'" data-ek="role" autocomplete="off" value="'+esc(x.role)+'"></div></div>';
+    h+='<div class="grid3"><div class="fld" style="margin:0"><label>Reference %</label><input data-ex="'+i+'" data-ek="ref" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(x.ref))+'"></div>';
+    h+='<div class="fld" style="margin:0"><label>min %</label><input data-ex="'+i+'" data-ek="lo" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(x.lo))+'"></div>';
+    h+='<div class="fld" style="margin:0"><label>max %</label><input data-ex="'+i+'" data-ek="hi" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(x.hi))+'"></div></div>';
+    h+='<div class="fld" style="margin:0"><label>Formulation-specific justification <span class="hint">optional, kept in the version record</span></label><input data-ex="'+i+'" data-ek="note" autocomplete="off" value="'+esc(x.note||'')+'" placeholder="why this level, in this product"></div>';
+    var rf=numOr(x.ref,null), rl=numOr(x.lo,null), rh=numOr(x.hi,null);
+    if(rf!=null&&((rl!=null&&rf<rl-1e-9)||(rh!=null&&rf>rh+1e-9))){
+      h+='<div class="refhint">The reference composition carries '+esc(String(x.ref))+'% w/w here, which sits outside the stored range '+esc(String(x.lo===''?'?':x.lo))+'-'+esc(String(x.hi===''?'?':x.hi))+'%. Nothing has been widened to admit it: check this row against its source.</div>';
+    }
+    h+='</div>';
+  });
+  var el=document.getElementById('stExc');
+  if(el) el.innerHTML=h;
+}
+
+function studioEngineInput(a){
+  var list=(S.form==='tablet')?others():[];
+  var exc=STU.exc.map(function(x){
+    return {name:x.name||'Excipient',role:x.role||'Excipient',ref:x.ref,lo:(x.lo===''?null:x.lo),hi:(x.hi===''?null:x.hi),note:x.note||'',stored:(x.stored!==false)};
+  });
+  return {
+    apis:[{name:(a.formula&&a.formula[0]?a.formula[0][0]:a.name),dose:numOr(STU.dose,null),unit:a.doseUnit||'mg',factor:numOr(STU.factor,1)}]
+      .concat(list.map(function(o){ return {name:o.name,dose:o.dose,unit:o.unit||'mg',factor:apiFactor(o.api)}; })),
+    excipients:exc,
+    basis:STU.basis,
+    targetWeight:(STU.basis==='weight'?numOr(STU.targetWeight,null):null),
+    targetLoad:(STU.basis==='load'?numOr(STU.targetLoad,null):null),
+    loadMin:numOr(STU.loadMin,null), loadMax:numOr(STU.loadMax,null),
+    process:STU.process,
+    practical:{min:100,max:1300,comfortMax:1000},
+    ref:{dose:a.refDose,unit:a.doseUnit||'mg',factor:apiFactor(a),tw:a.tw},
+    origin:STU.origin, form:'tablet'
+  };
+}
+
+function stRender(){
+  var a=byId[STU.api]; if(!a) return;
+  var el=document.getElementById('stOut'); if(!el) return;
+  var res=ENG.tablet(studioEngineInput(a));
+  var h='<div class="sblock out"><div class="sbt">Result</div>';
+  h+=dataFlagBlock(res);
+  h+=warnGroups(res);
+  if(!res.ok){
+    if(res.interval) h+='<div class="interval"><b>Tablet weights these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
+      '<br><span class="small">Lower bound set by '+esc(res.interval.lbWhy)+'. Upper bound set by '+esc(res.interval.ubWhy||'nothing limits it')+'.</span></div>';
+    h+='<div class="refuse">No formula is printed for this request. Change an input above: the tool will not adjust a number to make one appear.</div>';
+  } else {
+    h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.basis==='min'?'smallest feasible weight':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>';
+    h+='<b>'+fmt(res.tw)+' mg per tablet</b><br>Drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b> \u00b7 API substance <b>'+fmt(res.apiMg)+' mg</b> \u00b7 excipients <b>'+fmt(res.tw-res.apiMg)+' mg</b></div>';
+    h+=mbBlock(res,'tablet weight');
+    h+=mbTable(res,'tablet weight',a);
+    h+='<div class="interval"><b>Every tablet weight these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
+      '<br><span class="small">Lower bound: '+esc(res.interval.lbWhy)+'. Upper bound: '+esc(res.interval.ubWhy||'nothing limits it')+'.</span></div>';
+    h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
+    h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function wireStudio(a){
+  var sheet=document.getElementById('sheetBody');
+  if(!sheet) return;
+  sheet.addEventListener('input',function(ev){
+    var t=ev.target; if(!t||!t.getAttribute) return;
+    var k=t.getAttribute('data-k');
+    if(k){ STU[k]=t.value; stRender(); return; }
+    var ei=t.getAttribute('data-ex'), ek=t.getAttribute('data-ek');
+    if(ei!=null&&ek){
+      var i=parseInt(ei,10); if(isNaN(i)||!STU.exc[i]) return;
+      var v=t.value;
+      if(ek==='ref'||ek==='lo'||ek==='hi'){ var c=cleanNum(v); if(c!==v) t.value=c; v=c; }
+      STU.exc[i][ek]=v;
+      if(ek==='lo'||ek==='hi'||ek==='ref') STU.exc[i].stored=false;  /* now your own constraint, not recorded data */
+      stRender();
+    }
+  });
+  sheet.addEventListener('change',function(ev){
+    var t=ev.target; if(!t||!t.getAttribute) return;
+    var k=t.getAttribute('data-k');
+    if(k&&(t.tagName==='SELECT')){ STU[k]=t.value; stRender(); }
+  });
+  sheet.addEventListener('click',function(ev){
+    var t=ev.target; if(!t||!t.getAttribute) return;
+    if(t.getAttribute('data-exadd')){
+      STU.exc.push({name:'',role:'',ref:'',lo:'',hi:'',note:''});
+      renderStudioExc(); stRender(); return;
+    }
+    var rm=t.getAttribute('data-exrm');
+    if(rm!=null){ STU.exc.splice(parseInt(rm,10),1); renderStudioExc(); stRender(); return; }
+    if(t.id==='stSave'){
+      var res=ENG.tablet(studioEngineInput(a));
+      var rec={api:a.id,origin:STU.origin,basis:STU.basis,note:(STU.note||''),
+        inputs:{dose:STU.dose,factor:STU.factor,process:STU.process,targetWeight:STU.targetWeight,targetLoad:STU.targetLoad,loadMin:STU.loadMin,loadMax:STU.loadMax,exc:STU.exc.map(function(x){return {name:x.name,role:x.role,ref:x.ref,lo:x.lo,hi:x.hi,note:x.note,stored:x.stored};})},
+        tw:res.ok?res.tw:null,drug:res.ok?res.drug:null,
+        mb:res.mb?{sumMg:res.mb.sumMg,sumPct:res.mb.sumPct,ok:res.mb.ok}:null,
+        ok:res.ok,errors:(res.errors||[]).map(function(e){return e.title;}),concerns:(res.concerns||[]).length,needs:(res.needs||[]).length};
+      versAdd(rec);
+      document.getElementById('stMsg').innerHTML='<div class="msg ok">Version saved'+(res.ok?' at '+fmt(res.tw)+' mg, '+fmt(res.drug)+'% drug load':' (refused: no formula)')+'. It is listed on the card under Saved versions.</div>';
+      return;
+    }
+    if(t.id==='stClose'){ closeSheet(); renderCard(); return; }
+  });
+}
+
+/* ---------------- capsule studio ---------------- */
+function openCapsuleStudio(a){
+  var d=densOf(a.id);
+  var h='<p class="small" style="margin:0 0 10px">Capsule sizing from the blend you actually have. The size comes from the fill weight and the measured density, not from a fixed table of capacities.</p>';
+  h+='<div class="sblock"><div class="sbt">1. Fill</div>';
+  h+='<div class="grid2"><div class="fld"><label>API dose <span class="hint">('+esc(a.doseUnit||'mg')+')</span></label><input id="csDose" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(S.dose||a.refDose))+'"></div>';
+  h+='<div class="fld"><label>Fill weight per capsule (mg) <span class="hint">blank = from the reference fill</span></label><input id="csFill" type="text" inputmode="decimal" dir="ltr" value=""></div></div>';
+  h+='<div class="fld"><label>Capsule size <span class="hint">(auto = smallest that holds the blend)</span></label><select id="csSize"><option value="auto">Automatic</option>';
+  ENG.CAPS.forEach(function(c){ h+='<option value="'+c.size+'">Size '+c.size+'</option>'; });
+  h+='</select></div></div>';
+  h+='<div class="sblock"><div class="sbt">2. The blend, as you measured it</div>';
+  h+='<p class="small" style="margin:0 0 8px">Densities in g/mL, USP &lt;616&gt;. Leave a field empty if it has not been measured: the tool will say what it cannot estimate rather than assume a value.</p>';
+  h+='<div class="grid2"><div class="fld"><label>Bulk density (g/mL)</label><input id="csBulk" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(d.bulk||''))+'"></div>';
+  h+='<div class="fld"><label>Tapped density (g/mL)</label><input id="csTapped" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(d.tapped||''))+'"></div></div>';
+  h+='<div class="grid2"><div class="fld"><label>True density (g/mL) <span class="hint">optional</span></label><input id="csTrue" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(d.trueD||''))+'"></div>';
+  h+='<div class="fld"><label>Angle of repose (degrees)</label><input id="csAor" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(d.aor||''))+'"></div></div>';
+  h+='<div class="grid2"><div class="fld"><label>Carr index (%) <span class="hint">blank = from the densities</span></label><input id="csCarr" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(d.carr||''))+'"></div>';
+  h+='<div class="fld"><label>Hausner ratio <span class="hint">blank = from the densities</span></label><input id="csHausner" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(d.hausner||''))+'"></div></div></div>';
+  h+='<div class="sblock"><div class="sbt">3. A trial you have run</div>';
+  h+='<div class="grid3"><div class="fld"><label>Size filled</label><input id="csConfSize" autocomplete="off" dir="ltr" value="'+esc(d.confirmed&&d.confirmed.size?d.confirmed.size:'')+'"></div>';
+  h+='<div class="fld"><label>Mean fill (mg)</label><input id="csConfFill" type="text" inputmode="decimal" dir="ltr" value="'+esc(d.confirmed&&d.confirmed.fill?String(d.confirmed.fill):'')+'"></div>';
+  h+='<div class="fld"><label>Date</label><input id="csConfDate" type="date" value="'+esc(d.confirmed&&d.confirmed.date?d.confirmed.date:'')+'"></div></div>';
+  h+='<p class="small" style="margin:0">A recorded trial is the only thing that turns an estimated capacity into a confirmed one.</p></div>';
+  h+='<div id="csOut"></div>';
+  h+='<div class="studiobar"><button type="button" class="tbtn primary" id="csSave">Save these measurements</button><button type="button" class="tbtn" id="csClose">Close</button></div><div id="csMsg"></div>';
+  openSheet('Capsule studio \u00b7 '+short(a),h);
+  function read(){
+    var over={
+      fillWeight:document.getElementById('csFill').value,
+      size:document.getElementById('csSize').value,
+      bulk:document.getElementById('csBulk').value,tapped:document.getElementById('csTapped').value,
+      trueD:document.getElementById('csTrue').value,aor:document.getElementById('csAor').value,
+      carr:document.getElementById('csCarr').value,hausner:document.getElementById('csHausner').value
+    };
+    var cs=document.getElementById('csConfSize').value.trim(), cf=document.getElementById('csConfFill').value, cd=document.getElementById('csConfDate').value;
+    over.confirmed=(cs&&cf)?{size:cs,fill:parseFloat(cf),date:cd}:null;
+    var dose=parseFloat(cleanNum(document.getElementById('csDose').value))||a.refDose;
+    return {over:over,dose:dose};
+  }
+  function render(){
+    var r=read();
+    var res=ENG.capsule(engCapsuleInput(a,r.dose,r.over));
+    var el=document.getElementById('csOut');
+    el.innerHTML='<div class="sblock out"><div class="sbt">Result</div>'+capsuleResultHTML(res,a)+'</div>';
+  }
+  ['csDose','csFill','csBulk','csTapped','csTrue','csAor','csCarr','csHausner','csConfSize','csConfFill','csConfDate'].forEach(function(id){
+    var el=document.getElementById(id); if(el){ el.addEventListener('input',render); el.addEventListener('change',render); }
+  });
+  document.getElementById('csSize').addEventListener('change',render);
+  document.getElementById('csClose').onclick=function(){ closeSheet(); renderCard(); };
+  document.getElementById('csSave').onclick=function(){
+    var r=read();
+    DENS[a.id]={bulk:r.over.bulk,tapped:r.over.tapped,trueD:r.over.trueD,aor:r.over.aor,carr:r.over.carr,hausner:r.over.hausner,confirmed:r.over.confirmed};
+    densSave();
+    var res=ENG.capsule(engCapsuleInput(a,r.dose,r.over));
+    versAdd({api:a.id,origin:'user',basis:'capsule',note:'measured density',inputs:r.over,tw:res.fill,drug:res.drug,ok:res.ok,size:res.size,
+      mb:res.mb?{sumMg:res.mb.sumMg,sumPct:res.mb.sumPct,ok:res.mb.ok}:null,
+      errors:(res.errors||[]).map(function(e){return e.title;}),concerns:(res.concerns||[]).length,needs:(res.needs||[]).length});
+    document.getElementById('csMsg').innerHTML='<div class="msg ok">Saved. The card now uses these densities.</div>';
+  };
+  render();
+}
+
+/* ---------------- calculation test cases screen ---------------- */
+function openTests(){
+  var t=ENG.tests();
+  var passed=t.filter(function(c){return c.pass;}).length;
+  var h='';
+  h+='<p class="small" style="margin:0 0 10px">Each case has the expected number written down before the engine is run against it. A failing case is shown in red rather than hidden.</p>';
+  h+='<div class="msg '+(passed===t.length?'ok':'bad')+'">'+passed+' of '+t.length+' assertions pass.</div>';
+  t.forEach(function(c){
+    h+='<div class="tcase '+(c.pass?'p':'f')+'"><div class="tch"><b>'+esc(c.name)+'</b><span class="'+(c.pass?'okmark':'badmark')+'">'+(c.pass?'pass':'fail')+'</span></div>';
+    h+='<div class="twhat">'+esc(c.what)+'</div>';
+    h+='<div class="tvals">expected <b>'+esc(String(c.expected))+(c.unit?' '+esc(c.unit):'')+'</b> &middot; actual <b>'+esc(String(c.actual))+(c.unit?' '+esc(c.unit):'')+'</b></div></div>';
+  });
+  var n=0,closed=0,failed=[],refused=[];
+  DATA.forEach(function(a){
+    if(a.user) return;
+    var res=ENG.tablet(engTabletInput(a,a.refDose,[]));
+    n++;
+    if(res.ok&&res.mb&&res.mb.ok&&Math.abs(res.mb.sumMg-res.tw)<=1e-3) closed++;
+    else if(!res.ok) refused.push({id:a.id,why:(res.errors[0]?res.errors[0].title:'refused')});
+    else failed.push(a.id);
+  });
+  h+='<div class="sec">Mass balance across the built-in rows</div>';
+  h+='<p class="small" style="margin:0 0 8px">Every built-in API is recalculated at its own reference dose and reference tablet weight, and the mass balance is checked: components against tablet weight, percentages against 100. A row that refuses to produce a formula is counted separately from one that produces a formula which does not balance: refusing is the correct behaviour when the stored data cannot satisfy its own constraints.</p>';
+  h+='<div class="msg '+(failed.length?'bad':'ok')+'">'+closed+' of '+n+' produce a formula and every one of them closes its mass balance. '+refused.length+' produce no formula at their reference weight (the tool refuses rather than printing an unbalanced one). '+failed.length+' produce a formula that does not balance.</div>';
+  if(refused.length){
+    h+='<div class="msg warn"><b>Refused at their own reference weight:</b> '+refused.map(function(r){return esc(r.id)+' ('+esc(r.why)+')';}).join('; ')+'. The reason is stored data that contradicts itself, not the request: open the row and read the data note.</div>';
+  }
+  /* the displayed columns are asserted on every built-in row */
+  var dn=0,dv=[],fine=[];
+  DATA.forEach(function(a){
+    if(a.user) return;
+    var res=ENG.tablet(engTabletInput(a,a.refDose,[]));
+    if(res.ok){
+      dn++;
+      var bad=ENG.checkDisplay(res);
+      if(bad.length) dv.push({id:a.id,issues:bad});
+      if(res.mgDec>1) fine.push(a.id);
+    }
+    if(a.capsule){
+      var ci=engCapsuleInput(a,a.refDose,null);
+      if(ci.fillWeight){
+        var cr=ENG.capsule(ci);
+        if(cr.ok){ dn++; var cb=ENG.checkDisplay(cr); if(cb.length) dv.push({id:a.id+' (capsule)',issues:cb}); if(cr.mgDec>1) fine.push(a.id+' (capsule)'); }
+      }
+    }
+  });
+  h+='<div class="sec">The displayed percentage and mass columns</div>';
+  h+='<p class="small" style="margin:0 0 8px">On every formula the tool prints, each row\'s percentage has to be its own displayed mass over the stated weight, the percentages have to add up to 100.00, and the masses have to add up to the stated weight. The check is run here on every built-in row and capsule case, and it fails loudly rather than being rounded away. The API percentage is never moved to make the column close, and neither is a row held at a stored single value: the excipient masses absorb the remainder, and where the masses have to be shown to 0.01 mg to make the column close exactly, the table says so by printing them that way.</p>';
+  h+='<div class="msg '+(dv.length?'bad':'ok')+'">'+(dn-dv.length)+' of '+dn+' formulas satisfy the displayed-column check. '+dv.length+' do not.</div>';
+  if(dv.length){
+    dv.slice(0,10).forEach(function(d){
+      h+='<div class="msg bad"><b>'+esc(d.id)+'</b>: '+d.issues.slice(0,4).map(function(i){return esc(i.name)+' - '+esc(i.why);}).join('; ')+'</div>';
+    });
+  }
+  if(fine.length){
+    h+='<div class="msg warn">Masses shown to 0.01 mg because the percentages cannot add up to exactly 100.00 at 0.1 mg on these rows: '+fine.map(esc).join(', ')+'.</div>';
+  }
+  /* the factor printed on the card has to be the factor the calculation applies */
+  var fn=0,fv=[],mwDiff=[];
+  DATA.forEach(function(a){
+    var c=(typeof CHEM!=='undefined'&&CHEM&&CHEM.apis)?CHEM.apis[a.id]:null;
+    if(!c) return;
+    fn++;
+    var html=chemBlock(a);
+    var m=/data-factor="([^"]+)"/.exec(html);
+    var shown=(m?parseFloat(m[1]):null), applied=apiFactor(a);
+    if(shown==null||!isFinite(shown)||Math.abs(shown-applied)>1e-9) fv.push(a.id+' (shows '+shown+', applies '+applied+')');
+    if(c.basemw&&c.mw){
+      var r=parseFloat(c.mw)/parseFloat(c.basemw);
+      if(isFinite(r)&&Math.abs(r-applied)>0.005) mwDiff.push(a.id+' ('+r.toFixed(3)+' from the molecular weights, '+applied+' applied)');
+    }
+  });
+  /* what kind of formula every record carries, listed so it can be checked */
+  var bcount={published:0,adapted:0,starting:0,unclassified:0}, brows=[], qbad=[];
+  var rangeRows=0, rangeSourced=0;
+  DATA.forEach(function(a){
+    if(a.user) return;
+    var b=basisInfo(a);
+    bcount[b.cls]=(bcount[b.cls]||0)+1;
+    if(b.quote&&String(a.basis||'').toLowerCase().indexOf(b.quote.toLowerCase())<0) qbad.push(a.id);
+    var docs=(b.docs||[]).map(function(d){return d.name+(d.status?' ('+d.status+')':'');}).join('; ');
+    if(!docs) docs=(b.cited&&b.cited.length)?('not numbered in the sentence; the record cites '+b.cited.map(function(d){return d.name;}).join('; ')):'no document named and none cited';
+    brows.push('<div class="basisrow"><div><b>'+esc(a.id)+'</b> '+basisBadge(a)+' <span class="small">'+((a.formula||[]).length-1)+' ranges</span></div>'+
+      '<div class="small" style="margin-top:2px">Document: '+esc(docs)+'</div>'+
+      '<div class="small" style="margin-top:2px">Record\'s words: '+esc(b.text||'')+'</div></div>');
+    ((a.formula||[]).length>0?((a.formula.length-1)):0);
+    rangeRows+=(a.formula||[]).length-1;
+    if(b.cls==='published'||b.cls==='adapted') rangeSourced+=0;
+  });
+  var pubfam=bcount.published+bcount.adapted;
+  h+='<div class="sec">What kind of formula each record carries</div>';
+  h+='<p class="small" style="margin:0 0 8px">The class comes from the record\'s own basis sentence, and the sentence is printed on the card with it. "Published formula, used as stated" means the percentages are the document\'s own figures. "Published formula, adapted by this tool" means they come from the document but were changed here, in the way the sentence describes. "Typical starting range, not a published formula" means the percentages are this tool\'s typical range built around a document that lists which excipients the product contains. A test fails if the quoted phrase behind any class is no longer in the record\'s sentence.</p>';
+  h+='<div class="msg '+(bcount.unclassified||qbad.length?'bad':'ok')+'">'+bcount.published+' published as stated, '+bcount.adapted+' published and adapted ('+pubfam+' from a published quantitative source), '+bcount.starting+' typical starting range, '+bcount.unclassified+' not stated. '+rangeRows+' excipient ranges in total, '+rangeSourced+' of them with a per-row source recorded.</div>';
+  if(qbad.length) h+='<div class="msg bad">The phrase behind the class is no longer in the record: '+qbad.map(esc).join(', ')+'.</div>';
+  h+='<div style="margin-top:6px">'+brows.join('')+'</div>';
+  h+='<div class="sec">The salt factor shown is the salt factor applied</div>';
+  h+='<p class="small" style="margin:0 0 8px">Every chemical record is rendered here, the factor printed on the card is read back out of that HTML, and it is compared with the factor the engine hands to the calculation. One number, one field: the card is not allowed to compute a second one. Where the record&rsquo;s two molecular weights do not reproduce the stored factor, the card says so on the row and the stored factor is the one used.</p>';
+  h+='<div class="msg '+(fv.length?'bad':'ok')+'">'+fn+' of '+fn+' chemical records show the factor the calculation applies'+(fv.length?'; '+fv.length+' do not':'')+'.</div>';
+  if(fv.length) h+='<div class="msg bad">'+fv.map(esc).join('; ')+'</div>';
+  if(mwDiff.length) h+='<div class="msg warn">Molecular weights that do not reproduce the stored factor, stated on the card and never used as the factor: '+mwDiff.map(esc).join('; ')+'.</div>';
+  openSheet('Calculation test cases',h);
+}
+
+/* ---------------- what changed in this build ---------------- */
+function openAbout(){
+  var h='';
+  h+='<div class="iidpanel"><div class="iidpt">What this file is</div>';
+  h+='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification, no regulatory approval and no claim that a formula in it is correct. A formula here is a starting point for a trial, and the trial decides.</div>';
+  h+='<div class="iidp">One HTML file. Works offline. Nothing is sent anywhere: your entries, your measured densities and your saved versions live in this browser on this device, and the JSON export is the copy that leaves it.</div></div>';
+  h+='<div class="sec">How this build behaves</div>';
+  var changes=[
+   ['Tablet calculation rebuilt around a mass balance','The tablet weight is a target you set (or the smallest weight your constraints allow), not the reference drug loading scaled to a new dose. The composition is then added up and checked against the weight: components, percentages, unallocated mass.'],
+   ['The reference drug loading no longer drives anything','It is shown beside the result with its own arithmetic, including what would happen if it were carried. When it cannot be carried, the tool says so instead of growing the tablet.'],
+   ['Nothing is clamped to a minimum or maximum','An earlier build held the weight at 100 mg or 1300 mg and carried on. This one refuses, names the constraint that blocks the request, and shows the interval of weights that would work.'],
+   ['Warnings are split into three kinds','Mathematically impossible, mathematically possible but scientifically questionable, and needs experimental data. They were one amber box before.'],
+   ['Capsule sizing from a measured density','Fill weight / bulk density against the published capsule volumes, with the capacity labelled estimated until you record a trial fill. The fixed 0.7 g/mL table is gone. Carr index, Hausner ratio and angle of repose are computed and classified against USP <1174>.'],
+   ['The FDA IID is read as what it is','Maximum potency per unit dose, by dosage form, with the database date and access date. Not a limit, not a recommendation, not a typical level. Where the literature value is missing it says missing.'],
+   ['Every value carries an origin and a data status','Reference composition, literature-based, user-defined or theoretical preliminary, plus one of seven source categories, the source URL, the date and what is missing.'],
+   ['Every record says what kind of formula it is, at the formula','Published formula used as stated, published formula adapted by this tool, or a typical starting range that no document states as a formula. The record\'s own sentence is printed with the class, and every excipient range carries its own status: no range in this build has a per-row source, and each row says so.'],
+   ['Formula versions and a visible audit trail','Save a version with its inputs and its result; load it back later. Every result shows its equations with the numbers substituted in.'],
+   ['Calculation test cases are in the tool','Low dose, high dose, a salt form, an extreme drug load, two refusals and two capsule cases, each with the expected number written first, plus a mass-balance sweep and a displayed-column sweep over every built-in row.'],
+   ['The percentage column is rounded as a column, not as rows','Each row\'s percentage is its own displayed mass over the stated weight, the percentages add up to exactly 100.00 and the masses add up to the stated weight. The API percentage and any row held at a stored single value are never moved to make the column close; the other excipient masses absorb the remainder, shown to 0.01 mg where that is what it takes.']
+  ];
+  changes.forEach(function(c){ h+='<div class="iidp"><b>'+esc(c[0])+'</b><br>'+esc(c[1])+'</div>'; });
+  h+='<div class="sec">What this pass left out, and why</div>';
+  h+='<div class="iidp">The design-of-experiments module, QbD and RPN risk scoring, the sterile, ophthalmic, otic, nasal and parenteral dosage forms, and a module navigation across the whole tool are not in this build. They are a separate piece of work, and mixing them into a correction pass would have meant shipping half of each.</div>';
+  h+='<div class="sec">What could not be sourced</div>';
+  var missing=[
+   'A typical formulation use level for each excipient from the literature. The Handbook of Pharmaceutical Excipients is the reference and it is not open access, so the field is named as missing rather than filled with a plausible number.',
+   'Pharmacopoeial monographs for the excipients (identification, limits, tests). Only the existence of a USP name in a KEGG record is shown.',
+   'The route for each individual IID row: the downloadable file carries route and dosage form per row, but this build stores the dosage form only, and says so on every IID panel.',
+   'Access dates for the built-in reference rows. They were not recorded when the rows were assembled, so they say "not recorded" rather than showing a date that was never taken.',
+   'An experimentally confirmed capsule capacity. That is a measurement only you can make; the tool asks for it and labels everything else as estimated.'
+  ];
+  missing.forEach(function(m){ h+='<div class="iidp">'+esc(m)+'</div>'; });
+  h+='<div class="sec">Your saved data</div>';
+  h+='<div class="iidp">A JSON exported by an earlier build imports unchanged: the fields of a saved API are the same. What changed is the calculation. An older export carries the reference drug loading implicitly through the tablet weight; this build reads that weight as a target to check, so an old entry can now produce a refusal where it used to produce a number. The entry itself is not modified, and the import says when a file came from an older version.</div>';
+  openSheet('About this build',h);
+}
+
+/* ---------------- loading a saved version back into the studio ---------------- */
+function loadVersion(id){
+  var v=VERS.filter(function(x){return x.id===id;})[0];
+  if(!v) return;
+  var a=byId[v.api]; if(!a) return;
+  if(v.basis==='capsule'){ openCapsuleStudio(a); return; }
+  var stu=studioInit(a);
+  stu.origin=v.origin||stu.origin; stu.basis=v.basis||stu.basis;
+  var I=v.inputs||{};
+  if(I.dose!=null) stu.dose=I.dose;
+  if(I.factor!=null) stu.factor=I.factor;
+  if(I.process) stu.process=I.process;
+  if(I.targetWeight!=null) stu.targetWeight=I.targetWeight;
+  if(I.targetLoad!=null) stu.targetLoad=I.targetLoad;
+  if(I.loadMin!=null) stu.loadMin=I.loadMin;
+  if(I.loadMax!=null) stu.loadMax=I.loadMax;
+  if(I.exc&&I.exc.length) stu.exc=I.exc;
+  stu.note='loaded from '+String(v.ts||'').slice(0,16).replace('T',' ');
+  openStudio(a,stu);
+}
+
+/* ---------------- sources and data quality ---------------- */
+function openSources(){
+  var list=PROV.list();
+  var by={};
+  list.forEach(function(s){ if(!s) return; (by[s.status]=by[s.status]||[]).push(s); });
+  var h='';
+  h+='<p class="small" style="margin:0 0 10px">Every source this build cites, with the data status it was given and the rule that gave it. The status says what kind of source a value came from. It is not a verification, and nothing here has been independently verified.</p>';
+  h+='<div class="iidpanel"><div class="iidpt">The seven data status categories</div>';
+  PROV.STATUSES.forEach(function(st){
+    h+='<div class="iidp"><b>'+esc(st)+'</b> &middot; '+(by[st]?by[st].length:0)+' source'+((by[st]&&by[st].length===1)?'':'s')+'</div>';
+  });
+  h+='</div>';
+  PROV.STATUSES.forEach(function(st){
+    var arr=by[st]||[];
+    if(!arr.length) return;
+    h+='<div class="sec">'+esc(st)+' ('+arr.length+')</div>';
+    h+='<table class="provt"><thead><tr><th>Source</th><th>Date</th><th>Accessed</th><th>Rule</th></tr></thead><tbody>';
+    arr.forEach(function(s){
+      h+='<tr><td class="nm"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a></td><td>'+(s.date?esc(s.date):'<span class="muted">not stated</span>')+'</td><td>'+(s.accessed?esc(s.accessed):'<span class="muted">not recorded</span>')+'</td><td class="small">'+esc(s.rule)+'</td></tr>';
+    });
+    h+='</tbody></table>';
+  });
+
+  /* data-quality review list: rows stored with a minimum equal to a maximum */
+  var fixed=[];
+  DATA.forEach(function(a){
+    (a.formula||[]).slice(1).forEach(function(r){
+      if(r[5]!=null&&r[6]!=null&&Math.abs(r[5]-r[6])<1e-9) fixed.push({api:a.name,id:a.id,exc:r[0],val:r[5]});
+    });
+  });
+  var fixedApis={}; fixed.forEach(function(f){ fixedApis[f.id]=1; });
+  h+='<div class="sec">Data quality: excipient rows stored as a single value</div>';
+  h+='<p class="small" style="margin:0 0 8px">These rows carry the same number as a minimum and as a maximum, so the tool holds that excipient at exactly that percentage instead of moving it inside a range. A single value is a legitimate record, but it is not a range: it cannot absorb a change of dose, and where it differs from the reference composition the difference is the rounding of the stored figure. This list is here so each one can be checked against its source.</p>';
+  if(!fixed.length){ h+='<div class="msg ok">No rows are stored as a single value.</div>'; }
+  else {
+    h+='<div class="msg warn">'+fixed.length+' rows across '+Object.keys(fixedApis).length+' records are stored as a single value.</div>';
+    h+='<table class="provt"><thead><tr><th>Record</th><th>Excipient</th><th class="num">Stored value</th></tr></thead><tbody>';
+    fixed.forEach(function(f){
+      h+='<tr><td class="nm"><a href="#api='+esc(f.id)+'" data-openapi="'+esc(f.id)+'">'+esc(f.api)+'</a>'+markChip(byId[f.id]||{})+'</td><td>'+esc(f.exc)+'</td><td class="num">'+f.val+'%</td></tr>';
+    });
+    h+='</tbody></table>';
+  }
+
+  h+='<div class="sec">Values used by the calculators</div>';
+  h+='<table class="provt"><thead><tr><th>Source</th><th>Status</th><th>Date</th><th>Accessed</th></tr></thead><tbody>';
+  Object.keys(PROV.REFS).forEach(function(k){
+    var r=PROV.REFS[k];
+    h+='<tr><td class="nm"><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a><div class="small">'+esc(r.note||'')+'</div></td><td><span class="sstatus '+PROV.statusClass(r.status)+'">'+esc(r.status)+'</span></td><td>'+esc(r.published||'not stated')+'</td><td>'+(r.accessed?esc(r.accessed):'<span class="muted">not recorded</span>')+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<p class="small">Access dates are recorded only where this build actually opened the page. Where a date is missing it says "not recorded" rather than carrying a date that was never taken.</p>';
+  openSheet('Sources and data quality',h);
+}
+
+/* ---------------- global wiring ---------------- */
+document.addEventListener('click',function(e){
+  var t=e.target; if(!t||!t.getAttribute) return;
+  var st=t.getAttribute('data-studio');
+  if(st){
+    var a=byId[st];
+    if(a){ if(S.form==='capsule') openCapsuleStudio(a); else openStudio(a); }
+    return;
+  }
+  var oa=t.getAttribute('data-openapi');
+  if(oa){ closeSheet(); select(oa); return; }
+  var vl=t.getAttribute('data-verload');
+  if(vl){ loadVersion(vl); return; }
+  var vd=t.getAttribute('data-verdel');
+  if(vd){ if(confirm('Delete this saved version? The formula itself is not affected.')){ versDelete(vd); renderCard(); } return; }
+});

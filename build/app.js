@@ -1,0 +1,2204 @@
+
+var DATA=JSON.parse(document.getElementById('data').textContent);
+var COAT=JSON.parse(document.getElementById('coat').textContent);
+var SRC=JSON.parse(document.getElementById('src').textContent);
+var PAIR=JSON.parse(document.getElementById('pairs').textContent);
+var REG=JSON.parse(document.getElementById('regdata').textContent);
+var UREG=REG.apis||{}, FORMS=REG.forms||{}, SNAPD=REG.snap||{};
+var CHEM=JSON.parse(document.getElementById('chemdata').textContent);
+var EXCREF=JSON.parse(document.getElementById('excref').textContent);
+/* ---------- v5: entries you add yourself, saved in this browser ---------- */
+var USER_KEY='apiform.v5.userApis', CHK_KEY='apiform.v5.checklist';
+var STORAGE_OK=true;
+try{ localStorage.setItem('apiform.probe','1'); localStorage.removeItem('apiform.probe'); }catch(e){ STORAGE_OK=false; }
+var USR=[];
+try{ var _raw=localStorage.getItem(USER_KEY); if(_raw){ var _arr=JSON.parse(_raw); if(Array.isArray(_arr)) USR=_arr.map(function(u){ var c=normUser(u,{assignId:false}); return c.ok?c.row:null; }).filter(Boolean); } }catch(e){ USR=[]; }
+USR.forEach(function(u){ u.user=true; DATA.push(u); });
+var byId={}; DATA.forEach(function(a){byId[a.id]=a;});
+var pairIdx={}; (PAIR.pairs||[]).forEach(function(p){pairIdx[p.a+'|'+p.b]=p;});
+var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false};
+var q=document.getElementById('q'),chips=document.getElementById('chips'),
+    ctl=document.getElementById('controls'),card=document.getElementById('card');
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){ if(n==null||isNaN(n)) return '-'; var r=Math.round(n*10)/10; return (Math.abs(r-Math.round(r))<0.05? String(Math.round(r)) : r.toFixed(1)); }
+function norm(s){return (s||'').toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim();}
+function short(a){return String(a.name).replace(/\s*\(.*\)$/,'');}
+function pkey(a,b){return a<b?a+'|'+b:b+'|'+a;}
+function apiFlag(id){return (PAIR.apiFlags||{})[id]||{};}
+DATA.forEach(function(a){
+  var extra=[];
+  Object.keys(a.brands||{}).forEach(function(k){ (a.brands[k]||[]).forEach(function(b){extra.push(b[0]);}); });
+  a._n=norm(a.name+' '+a.aliases.join(' ')+' '+a.cls+' '+extra.join(' '));
+});
+
+/* ---------- digits: every number in and out is Latin ---------- */
+function latDigits(s){
+  s=String(s==null?'':s);
+  s=s.replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);});
+  s=s.replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);});
+  s=s.replace(/[\u066B]/g,'.');
+  s=s.replace(/[\u066C\u060C\u00A0\u202F\u2009\s]/g,'');
+  return s;
+}
+function cleanNum(s){
+  s=latDigits(s).replace(/[^0-9.]/g,'');
+  var i=s.indexOf('.');
+  if(i>=0) s=s.slice(0,i+1)+s.slice(i+1).replace(/\./g,'');
+  return s;
+}
+/* the dose fields keep a leading minus, so a negative entry is seen and
+   refused instead of being quietly turned into a positive one */
+function cleanNumSigned(s){
+  s=latDigits(String(s==null?'':s));
+  var neg=/^\s*-/.test(s);
+  var t=cleanNum(s);
+  return (neg?'-':'')+t;
+}
+function bindNum(el,onval,onbad,opts){
+  if(!el) return;
+  var clean=(opts&&opts.signed)?cleanNumSigned:cleanNum;
+  el.addEventListener('input',function(){
+    var raw=el.value, c=clean(raw);
+    if(c!==raw) el.value=c;
+    var v=parseFloat(c);
+    if(isFinite(v)&&v>0) onval(v);
+    else if(onbad) onbad(c);
+  });
+  el.addEventListener('blur',function(){ el.value=clean(el.value); });
+}
+
+/* ---------- calculation (same model as the build script) ---------- */
+/* practical limits used as warnings only; the engine never clamps a weight to them */
+var MIN_TW=100, BIG_TW=1000, MAX_TW=1300;
+var CAPS=[['000',960],['00',665],['0',475],['1',350],['2',260],['3',210],['4',145],['5',70]];
+
+function distribute(R,refs,los,his){
+  var n=refs.length,pct=[],active={},i,rem=R,w,viol;
+  for(i=0;i<n;i++){pct[i]=0;active[i]=1;}
+  for(var it=0;it<n+2;it++){
+    var keys=Object.keys(active); if(!keys.length) break;
+    w=0; keys.forEach(function(k){w+=refs[k];});
+    keys.forEach(function(k){pct[k]= w? rem*refs[k]/w : rem/keys.length;});
+    viol=keys.filter(function(k){return pct[k]<los[k]-1e-9||pct[k]>his[k]+1e-9;});
+    if(!viol.length) break;
+    viol.forEach(function(k){pct[k]=Math.min(Math.max(pct[k],los[k]),his[k]);rem-=pct[k];delete active[k];});
+  }
+  for(var j=0;j<8;j++){
+    rem=R-pct.reduce(function(s,x){return s+x;},0);
+    if(rem<=1e-9) break;
+    var cand=[]; for(i=0;i<n;i++) if(pct[i]<his[i]-1e-9) cand.push(i);
+    if(!cand.length) break;
+    var th=0; cand.forEach(function(k){th+=his[k]-pct[k];});
+    if(th<=1e-9) break;
+    cand.forEach(function(k){var add=Math.min(rem*(his[k]-pct[k])/th,his[k]-pct[k]);pct[k]+=add;});
+  }
+  return pct;
+}
+function others(){
+  var out=[];
+  [['api2','dose2'],['api3','dose3']].forEach(function(k){
+    var id=S[k[0]]; if(!id||!byId[id]) return;
+    var x=byId[id], d=S[k[1]]||x.refDose;
+    out.push({id:x.id,name:x.formula[0][0],label:short(x),dose:d,unit:x.doseUnit,mg:d*x.factor,api:x});
+  });
+  return out;
+}
+function calcTablet(a,dose,list){
+  var res=ENG.tablet(engTabletInput(a,dose,list||{}));
+  res.apiName=(a.formula&&a.formula[0])?a.formula[0][0]:a.name;
+  return res;
+}
+function calcCapsule(a,dose){
+  var res=ENG.capsule(engCapsuleInput(a,dose));
+  return res;
+}
+
+/* ---------- rendering ---------- */
+function segBtn(val,cur,label,sub,dis,title){
+  return '<button type="button" data-v="'+val+'" class="'+(cur===val?'on':'')+'"'+(dis?' disabled title="'+esc(title||'')+'"':'')+'>'+label+(sub?'<small>'+sub+'</small>':'')+'</button>';
+}
+function apiSlotHTML(n,a){
+  var idKey='api'+n, doseKey='dose'+n;
+  var label=(n===2?'Second API':'Third API');
+  var h='<div class="ctl"><div class="lab">'+label+'</div>';
+  if(!S[idKey]){
+    h+='<button type="button" class="addbtn" id="add'+n+'">+ Add '+(n===2?'second':'third')+' API</button>';
+    h+='</div>';
+    return h;
+  }
+  var x=byId[S[idKey]];
+  h+='<div class="pairrow"><select id="'+idKey+'sel">';
+  DATA.forEach(function(y){
+    if(y.id===a.id) return;
+    if(n===2&&y.id===S.api3) return;
+    if(n===3&&y.id===S.api2) return;
+    h+='<option value="'+esc(y.id)+'"'+(y.id===S[idKey]?' selected':'')+'>'+esc(short(y))+' \u2014 '+esc(markText(y))+'</option>';
+  });
+  h+='</select></div>';
+  h+='<div class="doserow" style="margin-top:8px"><input id="'+doseKey+'" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(String(S[doseKey]))+'"'+(x.doseMode==='fixed'?' disabled':'')+'><span class="unit">'+esc(x.doseUnit)+'</span></div>';
+  h+='<div class="small" style="margin-top:6px">'+(n===2?'Second':'Third')+' API dose: <b id="activeDose'+n+'">'+fmt(S[doseKey])+' '+esc(x.doseUnit)+'</b></div>';
+  if(x.doseMode==='fixed') h+='<div class="small" style="margin-top:4px">Fixed for this API: it is a 100,000 IU/g premix, so the strength comes from the premix.</div>';
+  h+='<button type="button" class="addbtn rm" id="rm'+n+'">Remove '+(n===2?'second':'third')+' API</button>';
+  h+='</div>';
+  return h;
+}
+function formDefaultDose(a,form){
+  if(form==='capsule'&&a.capsule&&a.capsule.refDose) return a.capsule.refDose;
+  return a.refDose;
+}
+function renderControls(){
+  var a=byId[S.id]; if(!a){ctl.innerHTML='';return;}
+  var c=a.capsule||{state:'none'};
+  var capOK=(c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets');
+  var capTitle=capOK?'':(c.reason||'No capsule data for this API');
+  var h='';
+  var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
+  if(!otherFormCtl){
+  h+='<div class="ctl"><div class="lab">Dose</div><div class="doserow">';
+  var noCapFormula=(S.form==='capsule'&&c.state!=='full');
+  h+='<input id="dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(S.dose==null?'':String(S.dose))+'"'+((a.doseMode==='fixed'||noCapFormula)?' disabled':'')+'>';
+  h+='<span class="unit">'+esc(a.doseUnit)+'</span>';
+  h+='</div><div class="small" style="margin-top:6px">Active dose: <b id="activeDose">'+fmt(S.dose)+' '+esc(a.doseUnit)+'</b></div>';
+  if(noCapFormula) h+='<div class="small" style="margin-top:6px">No quantitative capsule formula for this API, so there is nothing to recalculate from a dose.</div>';
+  if(a.doseMode==='fixed') h+='<div class="small" style="margin-top:6px">Dose is fixed for this row: the drug is a 100,000 IU/g premix, so a different dose means a different premix strength, not a different tablet weight.</div>';
+  h+='</div>';
+  }
+  var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
+  h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' forms have a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
+  h+='<div class="formgrid" id="formGrid">';
+  FORMSEL.forEach(function(f){
+    var ok=formAvailable(a,f[0]);
+    h+='<button type="button" class="fbtn'+(S.form===f[0]?' on':'')+(ok?'':' off')+'" data-v="'+f[0]+'">'+esc(f[1])+(ok?'':'<i>no data yet</i>')+'</button>';
+  });
+  h+='</div>';
+  h+='<div class="small" style="margin-top:7px">A form marked "no data yet" opens with the reason instead of a made-up formula.</div>';
+  h+='</div></details>';
+  if(S.form==='tablet'){
+    h+=apiSlotHTML(2,a);
+    if(S.api2) h+=apiSlotHTML(3,a);
+  }
+  if(S.form==='tablet'){
+    h+='<div class="ctl"><div class="lab">Coating</div><div class="seg" id="segcoat">';
+    h+=segBtn('ready',S.coat,'Ready-mix','',false);
+    h+=segBtn('inhouse',S.coat,'In-house','',false);
+    h+='</div></div>';
+  }
+  ctl.innerHTML=h;
+  /* an unusable dose clears the panel: a number left over from a different
+     input is worse than no number at all */
+  function doseBad(activeId,unitFn,key){
+    return function(raw){
+      /* keep what was typed so the refusal can name it; an empty field is null */
+      S[key]=(raw===''||raw==null)?null:raw;
+      var active=document.getElementById(activeId);
+      if(active) active.textContent='- '+(unitFn?unitFn():'');
+      renderCard();
+    };
+  }
+  bindNum(document.getElementById('dose'),function(v){S.dose=v; var active=document.getElementById('activeDose'); if(active) active.textContent=fmt(v)+' '+a.doseUnit; renderCard();},doseBad('activeDose',function(){return a.doseUnit;},'dose'),{signed:true});
+  bindNum(document.getElementById('dose2'),function(v){S.dose2=v; var active=document.getElementById('activeDose2'); if(active) active.textContent=fmt(v)+' '+byId[S.api2].doseUnit; renderCard();},doseBad('activeDose2',function(){return byId[S.api2]?byId[S.api2].doseUnit:'';},'dose2'),{signed:true});
+  bindNum(document.getElementById('dose3'),function(v){S.dose3=v; var active=document.getElementById('activeDose3'); if(active) active.textContent=fmt(v)+' '+byId[S.api3].doseUnit; renderCard();},doseBad('activeDose3',function(){return byId[S.api3]?byId[S.api3].doseUnit:'';},'dose3'),{signed:true});
+  function addSlot(n){
+    var used={}; used[S.id]=1; if(S.api2) used[S.api2]=1; if(S.api3) used[S.api3]=1;
+    var pick=DATA.filter(function(x){return !used[x.id];})[0];
+    if(!pick) return;
+    S['api'+n]=pick.id; S['dose'+n]=pick.refDose;
+    renderControls(); renderCard();
+  }
+  [2,3].forEach(function(n){
+    var add=document.getElementById('add'+n);
+    if(add) add.onclick=function(){ addSlot(n); };
+    var rm=document.getElementById('rm'+n);
+    if(rm) rm.onclick=function(){
+      S['api'+n]=null; S['dose'+n]=null;
+      if(n===2){ S.api3=null; S.dose3=null; }
+      renderControls(); renderCard();
+    };
+    var sel=document.getElementById('api'+n+'sel');
+    if(sel) sel.onchange=function(){
+      var x=byId[sel.value]; if(!x) return;
+      S['api'+n]=x.id; S['dose'+n]=x.refDose;
+      renderControls(); renderCard();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#formGrid .fbtn'),function(b){
+    b.onclick=function(){
+      var v=b.getAttribute('data-v');
+      var prev=formDefaultDose(a,S.form), next=formDefaultDose(a,v);
+      if(Math.abs((S.dose||0)-prev)<1e-9) S.dose=next;
+      S.form=v; renderControls(); renderCard();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#segcoat button'),function(b){
+    b.onclick=function(){ S.coat=b.getAttribute('data-v'); renderControls(); renderCard(); };
+  });
+}
+
+/* ---------- combination compatibility ---------- */
+function pairsOf(a,list){
+  var nodes=[{id:a.id,label:short(a),api:a}].concat(list.map(function(o){return {id:o.id,label:o.label,api:o.api};}));
+  var out=[];
+  for(var i=0;i<nodes.length;i++) for(var j=i+1;j<nodes.length;j++){
+    out.push({x:nodes[i],y:nodes[j],e:pairIdx[pkey(nodes[i].id,nodes[j].id)]||null});
+  }
+  return out;
+}
+function pairVerdict(p){
+  var e=p.e,v={e:e};
+  if(!e){
+    v.cls='warn'; v.short='Not assessed';
+    v.why='No curated entry for this pair in this tool. That is not the same as safe: check it in a current interaction source and run a binary compatibility study before you build it.';
+  } else if(e.v==='market'){ v.cls='ok'; v.short='Marketed combination'; v.why=esc(e.why); }
+  else if(e.v==='plausible'){ v.cls='ok'; v.short='Plausible'; v.why=esc(e.why); }
+  else if(e.v==='separate'){ v.cls='warn'; v.short='Used together, not one tablet'; v.why=esc(e.why); }
+  else { v.cls='bad'; v.short='Risky'; v.why=esc(e.why); }
+  if(e&&e.prod&&e.prod.length) v.prod=e.prod.map(function(q){return esc(q[0])+' - '+esc(q[1])+': '+esc(q[2]);}).join('; ');
+  return v;
+}
+function pairFlags(a,b){
+  var out=[], fa=apiFlag(a.id), fb=apiFlag(b.id);
+  function push(x){ if(out.indexOf(x)<0) out.push(x); }
+  [[a,fa],[b,fb]].forEach(function(p){
+    var api=p[0], fl=p[1];
+    if(fl.enteric) push(short(api)+' is acid-labile and only works as enteric-coated pellets or granules, so it cannot be pressed into a plain immediate-release tablet with the other API.');
+    if(fl.premix) push(short(api)+' is dosed as a diluted premix, so its strength is set by the premix, not by the tablet weight.');
+    if(fl.charge==='cation') push(short(api)+' is a permanently charged cation: it ion-pairs with anionic excipients and with anionic APIs, and the complex is far less soluble.');
+    if(fl.charge==='anion') push(short(api)+' is a carboxylic-acid API, so it is anionic at intestinal pH.');
+    if(fl.amine) push(short(api)+' is a primary amine: it reacts with reducing sugars such as lactose and mannitol, so a combination tablet should avoid them.');
+    if(fl.hygroscopic) push(short(api)+' picks up moisture, so keep water out of the granulation and control the drying end point.');
+    if(fl.light) push(short(api)+' is light-sensitive: protect the blend and the finished tablet from light.');
+  });
+  if((fa.charge==='cation'&&fb.charge==='anion')||(fa.charge==='anion'&&fb.charge==='cation')){
+    push('One API is a cation and the other a carboxylic-acid anion: expect ion pairing and a drop in solubility. Prove the pair in water and in buffer before you compress it.');
+  }
+  return out;
+}
+
+/* ---------- preferred manufacturing mechanism ---------- */
+var MECH={
+ monolayer:{n:'Monolayer (one blend, one compression)',eq:'a standard rotary tablet press',fb:'none needed, any plant with a tablet press can run it'},
+ bilayer:{n:'Bilayer tablet',eq:'a bilayer press with two feed stations',fb:'without one, compress each API as its own monolayer tablet and pack the two together, or fill two separate granules into a capsule if you have a capsule filler'},
+ trilayer:{n:'Tri-layer tablet (or a bilayer plus a third layer)',eq:'a triple-layer press, or a bilayer press run in two passes',fb:'without either, put the API that needs separating into a capsule with the other two as a tablet, or make two products'},
+ tit:{n:'Tablet-in-tablet (compression-coated)',eq:'a compression-coating press',fb:'without one, a bilayer if the two only need separation, otherwise two separate products'},
+ capsule:{n:'Capsule with separate granules or pellets',eq:'a capsule filler plus a fluid bed or granulator for the pellets',fb:'without a capsule filler, keep the APIs as separate products, because the acid-labile component cannot go into a plain tablet'},
+ granules:{n:'Separate granules in one tablet',eq:'a granulator plus a standard rotary press',fb:'without a granulator, check whether a direct-compression grade exists for each API, otherwise wet granulation is unavoidable'},
+ none:{n:'No single-unit form at these doses',eq:null,fb:'split the product into two units, for example one tablet with the two higher-dose APIs and a second with the third, or move to a higher-load grade of the excipient system'}
+};
+function autoMech(a,b,res){
+  var fa=apiFlag(a.id), fb=apiFlag(b.id);
+  if(fa.enteric||fb.enteric){
+    return {m:'capsule',judge:true,src:[],why:'Formulation judgement from the row properties alone: one of the two is acid-labile and only works enteric-coated, so the two cannot share a compression step. This pair has no curated entry, so check it before you build.'};
+  }
+  if((fa.charge==='cation'&&fb.charge==='anion')||(fa.charge==='anion'&&fb.charge==='cation')){
+    return {m:'bilayer',judge:true,src:[],why:'Formulation judgement from the row properties alone: a cation and a carboxylic-acid anion can ion-pair, so keep the two solids apart in separate layers with a seal coat between them. This pair has no curated entry, so check it before you build.'};
+  }
+  if(res&&res.drug>45){
+    return {m:'granules',judge:true,src:[],why:'Formulation judgement from the load alone: at this drug load both powders will need granulation for flow, and a bilayer press is not justified just to keep two granulates apart. This pair has no curated entry, so check it before you build.'};
+  }
+  return {m:'monolayer',judge:true,src:[],why:'Formulation judgement from the row properties alone: nothing in either row forces separation, so one blend and one compression is the thing to try first. This pair has no curated entry, so check it before you build.'};
+}
+function autoMech3(a,list,res,pairs){
+  var all=[a].concat(list.map(function(o){return o.api;}));
+  var enteric=all.filter(function(x){return apiFlag(x.id).enteric;});
+  var risky=pairs.filter(function(p){return p.e&&p.e.v==='risky';});
+  var sep=pairs.filter(function(p){return p.e&&p.e.v==='separate';});
+  var unk=pairs.filter(function(p){return !p.e;});
+  if(!res.ok) return {m:'none',judge:true,src:[],why:'The combined load does not fit one unit at these doses. '+res.bad[0]};
+  if(enteric.length) return {m:'capsule',judge:true,src:[],why:'Formulation judgement. '+enteric.map(function(x){return short(x);}).join(' and ')+' is acid-labile and only works enteric-coated, so the three cannot share one compression step: a capsule holding three separate granulations or pellets is the only single-unit option.'};
+  if(risky.length>=2) return {m:'capsule',judge:true,src:[],why:'Formulation judgement. More than one pair here is a contact risk, so keep all three apart: three separate granulations or pellets in one capsule. Even then the pairs can interact once they dissolve, so measure dissolution of the combination against each single product.'};
+  if(risky.length===1){
+    var r=risky[0];
+    return {m:'trilayer',judge:true,src:[],why:'Formulation judgement. '+r.x.label+' + '+r.y.label+' is the pair that has to be kept apart, so give that pair its own layers with a seal coat between them: a tri-layer tablet, or a bilayer with the third API blended into the layer that suits it.'};
+  }
+  if(sep.length){
+    var s=sep[0];
+    return {m:'trilayer',judge:true,src:[],why:'Formulation judgement. '+s.x.label+' + '+s.y.label+' needs different release, so separate that pair into two layers and put the third API with the layer it matches: a tri-layer tablet, or a capsule holding the pellets and the granules.'};
+  }
+  if(unk.length) return {m:'monolayer',judge:true,src:[],why:'Formulation judgement, but thin: at least one pair here is not assessed in this tool. A monolayer is the first thing to try if all three pairs pass a binary compatibility study; until then treat it as a starting point only.'};
+  return {m:'monolayer',judge:true,src:[],why:'Formulation judgement. None of the three pairs is flagged and the combined load compresses, so one blend and one compression is the first thing to try. Prove it with a three-way compatibility blend before you scale.'};
+}
+function mechBlock(a,list,res,pairs){
+  var m;
+  if(list.length===1){
+    var e=pairs[0].e;
+    m=(e&&e.mech)?e.mech:autoMech(a,list[0].api,res);
+  } else {
+    m=autoMech3(a,list,res,pairs);
+  }
+  var M=MECH[m.m]||MECH.monolayer;
+  var h='<h3>Preferred mechanism</h3>';
+  h+='<div class="mech"><b>'+esc(M.n)+'</b>'+(m.judge?' <span class="tag">formulation judgement</span>':' <span class="tag pub">from the published product</span>')+'<br>'+esc(m.why)+'</div>';
+  if(M.eq){
+    h+='<p class="small" style="margin:6px 0 4px"><b>Equipment:</b> needs '+esc(M.eq)+'. Check your plant has one before you plan the batch. If it does not: '+esc(M.fb)+'.</p>';
+  } else {
+    h+='<p class="small" style="margin:6px 0 4px"><b>What that forces instead:</b> '+esc(M.fb)+'.</p>';
+  }
+  if(m.src&&m.src.length) h+=srcList(m.src);
+  return h;
+}
+function comboBlock(a,list,res){
+  var pairs=pairsOf(a,list), h='', srcs=[], flags=[];
+  h+='<h3>Compatibility check'+(pairs.length>1?' ('+pairs.length+' pairs)':'')+'</h3>';
+  pairs.forEach(function(p){
+    var v=pairVerdict(p);
+    h+='<div class="pairline"><div class="pairhead"><b>'+esc(p.x.label)+' + '+esc(p.y.label)+'</b><span class="v '+v.cls+'">'+esc(v.short)+'</span></div>';
+    h+='<div class="small">'+v.why+'</div>';
+    if(v.prod) h+='<div class="small"><b>Marketed:</b> '+v.prod+'</div>';
+    else h+='<div class="small"><b>Marketed:</b> no combination product is known for this pair in the sources used here.</div>';
+    h+='</div>';
+    if(v.e&&v.e.src) v.e.src.forEach(function(i){ if(srcs.indexOf(i)<0) srcs.push(i); });
+    pairFlags(p.x.api,p.y.api).forEach(function(f){ if(flags.indexOf(f)<0) flags.push(f); });
+  });
+  if(flags.length) h+='<ul class="cau" style="margin:6px 0 8px">'+flags.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+  h+=mechBlock(a,list,res,pairs);
+  h+='<p class="small" style="margin:6px 0 4px">The excipients below are '+esc(short(a))+'&rsquo;s own system, refitted for the combined drug load. It is not a published combination formula, and it does not model the other APIs&rsquo; own binder, disintegrant or coating needs.</p>';
+  h+='<p class="small">Formulation screen only, not a clinical interaction check. Confirm the pairs clinically in a current interaction database before anyone takes it.</p>';
+  if(srcs.length) h+='<details class="srcfold"><summary>Sources for this combination<span></span></summary><div class="body">'+srcList(srcs)+'</div></details>';
+  return h;
+}
+function srcList(ids){
+  var h='<ol class="refs">';
+  ids.forEach(function(i){ var s=SRC[i]; if(!s) return; h+='<li>'+esc(s[0])+(s[1]?'<br><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[1])+'</a>':'')+'</li>'; });
+  return h+'</ol>';
+}
+function coatBlock(a,core){
+  var t=a.coatType, mode=S.coat, h='';
+  var rec = (t==='enteric')?COAT.enteric[a.id]:null;
+  h+='<h3>Coating</h3>';
+  if(S.form==='capsule' && !(a.id==='omeprazole')){
+    return h+'<div class="msg warn">A powder-filled capsule is not film coated; the coating control applies to the tablet. Switch to Tablet to see the coating recipe.</div>';
+  }
+  h+='<div class="batchrow"><span>Core batch weight</span><input id="batch" type="text" inputmode="decimal" dir="ltr" value="'+S.batch+'"><span>g</span></div>';
+  if(mode==='ready'){
+    if(t==='enteric'){
+      h+='<div class="msg warn">Ready-mix enteric: '+esc(rec.name)+'.</div>';
+      h+='<div class="stack">';
+      rec.layers.forEach(function(l){ h+='<div class="sitem"><div class="sname">'+esc(l[0])+'</div>'
+        +'<div class="sline"><span class="slab">% w/w gain</span><span class="sval">'+fmt(l[1])+'</span></div>'
+        +'<div class="sline"><span class="slab">g for batch</span><span class="sval">'+fmt(S.batch*l[1]/100)+'</span></div></div>'; });
+      h+='</div>';
+    } else {
+      var wg=COAT.cosmetic.ready.wg;
+      var powder=S.batch*wg/100;
+      h+='<div class="msg ok">'+esc(a.coatName)+'. Ready-mix powder <b>'+fmt(powder)+' g</b> for '+fmt(S.batch)+' g of cores at '+fmt(wg)+'% weight gain, dispersed in water to 15% solids (about '+fmt(powder*(100/15-1))+' g of water).</div>';
+    }
+    h+='<details><summary>Process parameters<span></span></summary><div class="body"><table><tbody>';
+    (t==='enteric'?rec.process:COAT.cosmetic.ready.process).forEach(function(p){ h+='<tr><td class="nm">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'; });
+    h+='</tbody></table><p class="small">Source: '+(t==='enteric'?'the row sources':'Colorcon Opadry sheet (ref 36)')+'. Starting ranges only: set them on your own pan and check the appearance and the weight gain.</p></div></details>';
+    h+='<p class="small">'+esc('Source: '+(t==='enteric'?'the enteric system in the row references':'Colorcon Opadry aqueous coating sheet'))+'</p>';
+    return h;
+  }
+  /* in-house */
+  if(t==='enteric'){
+    h+='<div class="msg warn">'+esc(rec.note)+'</div>';
+    h+='<div class="stack">';
+    rec.layers.forEach(function(l){
+      var dry=S.batch*l[1]/100;
+      h+='<div class="sitem"><div class="sname">'+esc(l[0])+'</div>'
+        +'<div class="sline"><span class="slab">% w/w gain</span><span class="sval">'+fmt(l[1])+'</span></div>'
+        +'<div class="sline"><span class="slab">g for batch</span><span class="sval">'+fmt(dry)+'</span></div>';
+      l[2].forEach(function(cp){ h+='<div class="sline ssub"><span class="sval"><b>'+esc(cp[0])+'</b> <span class="small">('+esc(cp[1])+'% of layer, '+fmt(dry*(parseFloat(cp[1])||0)/100)+' g)</span></span></div>'; });
+      h+='</div>';
+    });
+    h+='</div>';
+    h+='<details><summary>Process parameters<span></span></summary><div class="body"><table><tbody>';
+    rec.process.forEach(function(p){ h+='<tr><td class="nm">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'; });
+    h+='</tbody></table></div></details>';
+    return h;
+  }
+  var ih=COAT.cosmetic.inhouse, dry=S.batch*ih.wg/100, disp=dry/(ih.solids/100), water=disp-dry;
+  h+='<table><thead><tr><th>Component</th><th class="num">% dry film</th><th class="num">% dispersion</th><th class="num">g for batch</th></tr></thead><tbody>';
+  ih.components.forEach(function(cp){
+    var g=(cp[1]==='to volume')?water:dry*cp[1]/100;
+    h+='<tr><td class="nm">'+esc(cp[0])+'</td><td class="num">'+(cp[1]==='to volume'?'-':fmt(cp[1]))+'</td><td class="num">'+(cp[2]==='to volume'?'-':fmt(cp[2]))+'</td><td class="num">'+fmt(g)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<div class="total">Dry film <b>'+fmt(dry)+' g</b> at '+fmt(ih.wg)+'% weight gain · dispersion <b>'+fmt(disp)+' g</b> at '+fmt(ih.solids)+'% solids · water <b>'+fmt(water)+' g</b></div>';
+  h+='<p class="small" style="margin-top:8px">'+esc(ih.gradeNote)+'</p>';
+  h+='<details><summary>Process parameters<span></span></summary><div class="body"><table><tbody>';
+  ih.process.forEach(function(p){ h+='<tr><td class="nm">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'; });
+  h+='</tbody></table><p class="small">Starting ranges from the film-coating study (ref 37) and the Colorcon sheet (ref 36). Set them on your own pan.</p></div></details>';
+  return h;
+}
+function brandsBlock(a,form){
+  var list=(a.brands&&a.brands[form])||[];
+  var h='';
+  if(form==='capsule'&&a.capsule&&a.capsule.state!=='full'&&a.capsule.state!=='qualitative'&&a.capsule.state!=='brands_only'){
+    h+='<div class="msg warn">'+esc(a.capsule.reason||'')+'</div>';
+    var alt=((a.brands&&a.brands.capsule&&a.brands.capsule.length)?a.brands.capsule:((a.brands&&a.brands.softgel)||[]));
+    if(alt.length){ h+='<p class="small">Capsules that do exist in Egypt for this API:</p>'; list=alt; }
+    else return h;
+  }
+  if(!list.length) return h+(a.user?'<p class="small">Your own entry: no brand table was recorded. Add the products you know if you have them.</p>':'<p class="small">No brand found for this form in the source used.</p>');
+  h+='<div class="stack">';
+  list.forEach(function(b){ h+='<div class="sitem"><div class="sname">'+esc(b[0])+'</div>'
+    +'<div class="sline"><span class="slab">Strength</span><span class="sval">'+esc(b[1]||'-')+'</span></div>'
+    +'<div class="sline"><span class="slab">Manufacturer</span><span class="sval">'+esc(b[2])+'</span></div></div>'; });
+  h+='</div>';
+  if(a.brandNote) h+='<p class="small" style="margin-top:8px">'+esc(a.brandNote)+'</p>';
+  h+='<p class="small">Market snapshot: Egyptian Drug Database (CC0), data as published June 2026. Availability and strengths change, and this is not a regulatory reference: check the product on the EDA database before you quote it. Single-ingredient products only.</p>';
+  return h;
+}
+
+/* ---------- v7: dosage forms, US regulatory ---------- */
+var FORMSEL=[
+ ['tablet','Tablet, immediate release'],
+ ['tablet_er','Tablet, extended release'],
+ ['capsule','Hard capsule'],
+ ['softgel','Softgel'],
+ ['sachet','Sachet / granules'],
+ ['suspension','Oral suspension'],
+ ['syrup','Syrup / oral solution'],
+ ['drops_oral','Oral drops'],
+ ['drops_eye','Eye drops'],
+ ['drops_ear','Ear drops'],
+ ['nasal','Nasal spray or nasal drops'],
+ ['cream','Cream'],
+ ['ointment','Ointment'],
+ ['gel','Gel'],
+ ['suppository','Suppository'],
+ ['injection','Injection']
+];
+var FMETA={
+ tablet_er:{proc:'Wet granulation or direct compression with a release-controlling polymer (hypromellose, xanthan, povidone), or a matrix tablet; the reference products in this tool are matrix systems.',
+   ctrl:['Dissolution profile at several time points, not a single-point test','Matrix uniformity and hardness, because hardness drives release','Alcohol-induced dose dumping for the matrix used'],
+   notes:['The polymer system is the product; changing grade changes the profile','Crushing or splitting destroys the release control']},
+ softgel:{proc:'Fill a liquid or semi-solid into a gelatin shell on a rotary-die machine, then dry and tumble.',
+   ctrl:['Fill weight and shell seal integrity','Shell moisture and brittleness','Leak test, and drug solubility in the fill vehicle'],
+   notes:['The fill vehicle is the formulation: oil, surfactant or PEG-based','Gelatin shell is moisture-sensitive; a liquid fill is not a powder blend']},
+ sachet:{proc:'Dry blend or granulate, then fill the unit dose into a sachet; enteric-coated pellets are coated before filling.',
+   ctrl:['Content uniformity of a single sachet, which is a unit dose','Moisture pick-up and flow','For enteric pellets: acid resistance in 0.1 N HCl before the buffer step'],
+   notes:['A sachet is a unit dose, so blend uniformity is a release test','Taste and mouthfeel matter because it is swallowed dispersed']},
+ suspension:{proc:'Either a powder blend for reconstitution at the point of use, or a ready-to-use suspension built on a suspending agent and a vehicle.',
+   ctrl:['Preservative efficacy (PET) against the labelled preservative system','pH and buffer capacity','Resuspendability and sedimentation volume after standing','Viscosity and pourability','Uniformity of the dose after shaking'],
+   notes:['The preservative system and the pH are the two things that decide shelf life','Sugar-free versus sugar changes the vehicle, the sweetness and the viscosity','A powder for reconstitution trades shelf life for a shorter in-use period']},
+ syrup:{proc:'Dissolve or suspend in the vehicle, adjust pH, add preservative and flavour, then filter or homogenise.',
+   ctrl:['pH and buffer capacity','Preservative efficacy','Specific gravity and density (dose by volume)','Clarity and absence of crystal growth on storage'],
+   notes:['Sugar-based versus sugar-free (sorbitol, maltitol) changes mouthfeel, osmolality and stability','Antioxidant and chelator where the drug oxidises','The vehicle, not the drug, usually sets the taste-masking work']},
+ drops_oral:{proc:'A concentrated solution or suspension filled into a dropper bottle; dose is counted in drops.',
+   ctrl:['Drop volume and its repeatability (the dropper is part of the dose)','Viscosity, because it sets the drop size','pH and preservative','Uniformity of the delivered dose'],
+   notes:['A drop formulation is not a small syrup: viscosity and surface tension decide the dose','Preservative and pH still apply']},
+ drops_eye:{proc:'Sterile filtration or aseptic processing and fill, single-dose or multi-dose container.',
+   ctrl:['Sterility and container closure integrity','Preservative (or a preservative-free unit-dose presentation)','Tonicity and pH, both comfort and stability','Particulate matter and clarity','Drop size and delivered volume'],
+   notes:['Ophthalmic grade excipients only; a preservative such as benzalkonium chloride is itself a formulation decision','Sterility is a release test, not a process note']},
+ drops_ear:{proc:'Sterile or preserved solution or suspension filled into a dropper bottle.',
+   ctrl:['Sterility and preservative','pH','Viscosity, which sets contact time in the ear','Dropper volume'],
+   notes:['Not interchangeable with eye drops, even at the same drug concentration','The vehicle is often more viscous than an eye drop']},
+ nasal:{proc:'A preserved or sterile solution or suspension in a metered pump, or drops.',
+   ctrl:['Sterility or preservative efficacy','Droplet or particle size distribution for a spray','pH and tonicity','Device delivery, priming and shot weight'],
+   notes:['The device is part of the product: the same liquid in a different pump is a different product','Mucosal tolerance limits the excipient choice']},
+ cream:{proc:'Emulsion (oil-in-water or water-in-oil), homogenised and filled.',
+   ctrl:['Viscosity and rheology','Droplet size and homogeneity','Preservative efficacy in a multi-dose jar or tube','Phase separation and freeze-thaw stability'],
+   notes:['The emulsion type decides release and skin feel','Preservative partitioning between phases can leave the water phase under-protected']},
+ ointment:{proc:'Melt or disperse the drug in the base, then cool and fill.',
+   ctrl:['Homogeneity of the dispersion (a suspended drug can settle or agglomerate)','Viscosity and spreadability','For ophthalmic ointment: sterility and metal particle limits'],
+   notes:['The base is occlusive, so it changes absorption compared with a cream','A suspended drug in an ointment needs a particle-size control']},
+ gel:{proc:'Disperse the gelling agent, neutralise if needed, add drug and solvent, de-aerate and fill.',
+   ctrl:['Viscosity and yield value','Homogeneity','pH, especially for a carbomer that only gels when neutralised','Drug release or penetration, not a dissolution test'],
+   notes:['Alcohol content is often part of the vehicle and changes penetration','A gel is a semi-solid: viscosity and homogeneity replace the tablet tests']},
+ suppository:{proc:'Melt-cast into a mould or compression; the base is the formulation.',
+   ctrl:['Uniformity of content and mass','Melting point or dissolution behaviour of the base','Hardness and mould release'],
+   notes:['The base (hydrogenated vegetable oil or a PEG) sets release and storage temperature','Polymorphism of the base can change the melting behaviour on storage']},
+ injection:{proc:'Aseptic fill, or terminal sterilisation, in a single-dose or multi-dose container.',
+   ctrl:['Sterility and bacterial endotoxin','pH and tonicity','Particulate matter and clarity','Assay and related substances','Container closure integrity'],
+   notes:['No preservative in a single-dose presentation','The pH and the buffer decide both stability and injection-site tolerance']}
+};
+function formAvailable(a,k){
+  if(k==='tablet') return true;
+  if(k==='capsule'){ var c=a.capsule||{state:'none'}; return (c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets'); }
+  return !!(FORMS[a.id]&&FORMS[a.id][k]);
+}
+function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) return FORMSEL[i][1]; } return k; }
+function noDataReason(a,k){
+  if(k==='nasal') return 'None of the APIs in this tool has a nasal product in the US listing set used for this snapshot, so there is no sourced nasal composition to show.';
+  if(k==='drops_ear') return 'No single-ingredient ear drop of this API is in the US listing set: the ear products that exist are combinations (ciprofloxacin with dexamethasone or hydrocortisone).';
+  return 'No single-ingredient '+esc(short(a))+' product in this form with a label composition was found in the US listing set (openFDA, snapshot '+esc(SNAPD.dl)+').';
+}
+function formCard(a,k){
+  var f=(FORMS[a.id]||{})[k];
+  var m=FMETA[k]||{};
+  var h='';
+  if(!f){
+    h+='<div class="nodata"><b>No data yet for '+esc(formLabel(k))+' of '+esc(short(a))+'.</b><br>'+noDataReason(a,k)+'</div>';
+    if(m.ctrl&&m.ctrl.length){
+      h+='<details><summary>What this form would need</summary><div class="body"><ul class="cau">';
+      m.ctrl.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
+      h+='</ul></div></details>';
+    }
+    return h;
+  }
+  h+='<div class="fblock"><div class="fname">'+esc(f.brand||'')+' &middot; '+esc(f.str||'')+'</div>';
+  h+='<div class="fmeta">'+esc(f.df||'')+(f.route?' &middot; '+esc(f.route):'')+' &middot; '+esc(f.lab||'')+(f.cat?' &middot; '+esc(f.cat):'')+(f.appno?' &middot; '+esc(f.appno):'')+(f.ndc?' &middot; NDC '+esc(f.ndc):'')+'</div></div>';
+  h+='<h3>Composition stated on the label</h3>';
+  h+='<table><thead><tr><th>Ingredient</th><th>Function</th></tr></thead><tbody>';
+  (f.ings||[]).forEach(function(x){ h+='<tr><td class="nm">'+esc(x.n)+'</td><td>'+esc(x.f)+'</td></tr>'; });
+  h+='</tbody></table>';
+  h+='<p class="formnote">The label lists these ingredients without quantities, so no percentage is shown for this form and none has been calculated. For the tablet and capsule forms the tool does calculate a formula; for the forms on this list the composition below is the sourced one.</p>';
+  if(m.proc) h+='<h3>Process</h3><p style="font-size:14px;margin:0">'+esc(m.proc)+'</p>';
+  if(m.ctrl&&m.ctrl.length){ h+='<h3>Critical controls for this form</h3><ul class="cau">'; m.ctrl.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
+  if(m.notes&&m.notes.length){ h+='<h3>Formulation points to preserve</h3><ul class="cau">'; m.notes.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
+  h+='<p class="small">Source: openFDA drug/NDC record for '+esc(f.brand||'')+' ('+esc(f.lab||'')+', NDC '+esc(f.ndc||'-')+') and its label, set '+esc(f.set||'-')+', effective '+esc(f.eff||'-')+'. Snapshot '+esc(SNAPD.dl)+'.</p>';
+  return h;
+}
+function usRegBlock(a){
+  var u=UREG[a.id];
+  var h='';
+  if(!u){ return '<p class="small">'+(a.user?'Your own entry: no US regulatory record in this snapshot.':'No US regulatory record in this snapshot.')+'</p>'; }
+  if(u.st!=='ok'){
+    h+='<div class="nodata"><b>No US listing.</b> '+esc(short(a))+' does not appear as a single-ingredient product in the Orange Book data files (snapshot '+esc(SNAPD.ob)+'), so there is no US reference listed drug, TE code, patent or exclusivity record to show, and no label excipient list.';
+    if(u.combos&&u.combos.length) h+=' It appears in the file only inside combination products ('+esc(u.combos.slice(0,3).join('; '))+(u.ncomb>3?' and '+(u.ncomb-3)+' more':'')+').';
+    h+='</div>';
+    return h+regFoot();
+  }
+  h+='<div class="kv">';
+  h+='<div><b>Reference listed drug</b>'+esc(u.brand)+' &middot; '+esc(u.appfull||u.app)+'</div>';
+  h+='<div><b>Dosage form and route</b>'+esc(prettyDF(u.df))+'</div>';
+  h+='<div><b>Application</b>'+esc(u.appno)+(u.appdate?' &middot; '+esc(prettyDate(u.appdate)):'')+'</div>';
+  h+='<div><b>Marketing status</b>'+esc(u.type==='DISCN'?'DISCN - discontinued in the Orange Book':(u.type==='RX'?'RX - prescription':(u.type==='OTC'?'OTC - over the counter':u.type)))+'</div>';
+  h+='<div><b>Reference standard</b>'+esc(u.rs==='Yes'?'Yes':'No')+'</div>';
+  h+='</div>';
+  h+='<h3>Strength by strength</h3><div class="stack">';
+  (u.str||[]).forEach(function(s){
+    var te=s.te?esc(s.te):'not given in the source';
+    var pats=(s.pat||[]);
+    var patLine=pats.length?(pats.length+' listed, latest expiry '+esc(latestDate(pats.map(function(p){return p.e;})))):
+      'none listed';
+    var exc=(s.exc||[]);
+    var excLine=exc.length?esc(exc.map(function(e){return e.c+(e.d?' - '+e.d:'');}).join('; ')):'none listed';
+    h+='<div class="sitem"><div class="sname">'+esc(prettyStrength(s.s))+'</div>'
+      +'<div class="sline"><span class="slab">TE code</span><span class="sval">'+te+'</span></div>'
+      +'<div class="sline"><span class="slab">Approval</span><span class="sval">'+esc(prettyDate(s.ap))+'</span></div>'
+      +'<div class="sline"><span class="slab">Patents</span><span class="sval">'+patLine+'</span></div>'
+      +'<div class="sline"><span class="slab">Exclusivity</span><span class="sval">'+excLine+'</span></div>'
+      +'</div>';
+  });
+  h+='</div>';
+  var allPat=[]; (u.str||[]).forEach(function(s){ (s.pat||[]).forEach(function(p){ if(!allPat.some(function(x){return x.n===p.n&&x.e===p.e;})) allPat.push(p); }); });
+  if(allPat.length){
+    h+='<details class="sub"><summary>All patents listed ('+allPat.length+')</summary><div class="body"><table><thead><tr><th>US patent</th><th>Expires</th><th>Flags</th></tr></thead><tbody>';
+    allPat.forEach(function(p){
+      var fl=[]; if(p.ds==='Y') fl.push('drug substance'); if(p.dp==='Y') fl.push('drug product'); if(p.u) fl.push(esc(p.u)); if(p.dl==='Y') fl.push('delisted');
+      h+='<tr><td class="nm">'+esc(p.n)+'</td><td>'+esc(p.e||'not stated')+'</td><td>'+fl.join(', ')+'</td></tr>';
+    });
+    h+='</tbody></table></div></details>';
+  }
+  h+='<h3>What the reference product contains</h3>';
+  var lab=u.lab||{};
+  if(lab.excipients){
+    h+='<p style="font-size:13.5px;margin:0 0 6px">'+esc(lab.excipients)+'</p>';
+    h+='<p class="small">openFDA label for '+esc(lab.brand||u.brand)+' ('+esc(lab.mfr||'')+'), set '+esc(lab.set_id||'-')+', effective '+esc(fmtEff(lab.effective_time))+'.</p>';
+  } else if(lab.found){
+    h+='<div class="msg warn">A label record exists for '+esc(u.appno)+' in openFDA, but it does not state the inactive ingredients in a form this tool can quote.</div>';
+  } else {
+    h+='<div class="msg warn">No label record for '+esc(u.appno)+' in openFDA, so the reference product\'s excipient list cannot be shown. This application is marked discontinued in the Orange Book, and openFDA does not carry its label.</div>';
+  }
+  if(u.alt&&u.alt.length) h+='<p class="small">Other RLD applications the Orange Book flags for this ingredient: '+esc(u.alt.join(' | '))+'</p>';
+  if(u.fn) h+='<p class="small">'+esc(u.fn)+'</p>';
+  return h+regFoot();
+}
+function regFoot(){
+  return '<p class="small" style="margin-top:10px">Snapshot: Orange Book data files last modified '+esc(SNAPD.ob)+', downloaded '+esc(SNAPD.dl)+'; openFDA label records pulled the same day. The Orange Book is updated monthly, so a newer edition may exist by the time you read this.</p>'
+   +'<p class="small">This is US data only. It says nothing about Egyptian registration, which is the EDA\'s: a product can be approved here and unregistered in Egypt, or the reverse.</p>';
+}
+function prettyStrength(s){
+  if(!s) return '';
+  var t=String(s).replace(/\bEQ\b/g,'equivalent to').replace(/(\d)\s*MCG\b/g,'$1 mcg').replace(/(\d)\s*MG\b/g,'$1 mg').replace(/(\d)\s*GM\b/g,'$1 g').replace(/(\d)\s*ML\b/g,'$1 mL');
+  t=t.replace(/\s+/g,' ').replace(/equivalent to\s+/gi,'equivalent to ');
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function prettyDF(s){
+  if(!s) return '';
+  var parts=String(s).split(';');
+  var df=parts[0].toLowerCase(), rt=(parts[1]||'').toLowerCase();
+  return df.charAt(0).toUpperCase()+df.slice(1)+(rt?', '+rt:'');
+}
+function prettyDate(s){
+  if(!s) return 'not given';
+  if(/Approved Prior to/i.test(s)) return 'approved before 1982 (the file gives no date)';
+  return 'approved '+s;
+}
+function latestDate(ds){
+  var best=null,bt=-1;
+  ds.forEach(function(d){ var t=Date.parse(d); if(!isNaN(t)&&t>bt){bt=t;best=d;} });
+  return best||'not stated';
+}
+function fmtEff(s){
+  if(!s) return '-';
+  s=String(s); if(s.length!==8) return s;
+  var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return parseInt(s.slice(6,8),10)+' '+m[parseInt(s.slice(4,6),10)-1]+' '+s.slice(0,4);
+}
+
+
+function _src(e){
+  var s=(e.s&&e.s.length)?e.s.join(', '):'PubChem record, no primary source named';
+  if(e.d&&e.d.length){var d=String(e.d[0]); if(d&&!/^https?:/i.test(d)&&d.length<110&&d.toLowerCase()!==String((e.s||[])[0]||'').toLowerCase()) s+=' \u00b7 '+d;}
+  return s;
+}
+function _val(list,apiName,baseName){
+  if(!list||!list.length) return '';
+  var h='';
+  list.forEach(function(e){
+    h+='<div class="val">'+esc(e.v)+(e.bf?' <span class="bf">(for the base'+(baseName?', '+esc(baseName):'')+')</span>':'')+'</div>';
+    h+='<div class="src">'+esc(_src(e))+'</div>';
+  });
+  return h;
+}
+function _row(label,inner){
+  return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+}
+function chemBlock(a){
+  var c=CHEM.apis[a.id];
+  if(!c) return '<p class="small">No chemical record in this build for this entry.</p>';
+  var h='';
+  h+='<div class="structbox">';
+  if(c.png) h+='<img class="struct" alt="Structure of '+esc(c.name)+'" src="data:image/png;base64,'+c.png+'">';
+  h+='<div class="structmeta"><b>'+esc(c.name)+'</b>';
+  h+='<div class="small">2D structure from PubChem CID '+c.cid+'.'+(c.basecid?' Drawn for the salt/hydrate as marketed; the parent substance is CID '+c.basecid+'.':'')+'</div>';
+  if(c.smiles) h+='<div class="small" style="margin-top:5px">SMILES</div><div class="code">'+esc(c.smiles)+'</div>';
+  if(c.inchikey) h+='<div class="small" style="margin-top:5px">InChIKey</div><div class="code">'+esc(c.inchikey)+'</div>';
+  h+='</div></div>';
+  /* The factor shown is the factor the calculation applies, read from the same
+     field the engine reads. It is never recomputed here: a second method on the
+     same screen produced a competing number, and for a salt that carries two
+     base molecules per formula unit it was wrong by a factor of two. The two
+     molecular weights are shown as a check on the record, never as the factor. */
+  var applied=apiFactor(a);
+  var fac='<div class="val" data-factor="'+esc(String(applied))+'">'+esc(String(applied))+' mg of the marketed substance per 1 mg of base</div>'+
+          '<div class="src">Stored with this row, and the number every calculation in this tool applies to the dose.</div>';
+  if(c.basemw&&c.mw){
+    var r=parseFloat(c.mw)/parseFloat(c.basemw);
+    if(isFinite(r)){
+      if(Math.abs(r-applied)<=0.005){
+        fac+='<div class="src">The two molecular weights in this record agree with it: '+esc(c.mw)+' / '+esc(c.basemw)+' = '+r.toFixed(3)+'.</div>';
+      } else {
+        fac+='<div class="src">The two molecular weights in this record give '+esc(c.mw)+' / '+esc(c.basemw)+' = '+r.toFixed(3)+'. That is <b>not</b> the factor and is not used as one. Dividing one weight by the other once only gives the factor for a salt that carries one base molecule per formula unit, in the same hydrate form the dose refers to; where the formula unit carries two, or the dose refers to a different hydrate, the ratio is not comparable with the factor. The calculation uses '+esc(String(applied))+'. If the two ought to agree, the row needs checking against its source.</div>';
+      }
+    }
+  }
+  h+=_row('Molecular formula and weight','<div class="val">'+esc(c.formula||'-')+' \u00b7 '+esc(c.mw||'-')+' g/mol</div><div class="src">PubChem CID '+c.cid+', computed formula and molecular weight</div>');
+  h+=_row('Salt / hydrate factor',fac);
+  h+=_row('pKa',_val(c.pka));
+  h+=_row('Ionisation across the GI pH range','<div class="val">'+esc(c.ion.txt)+'</div>');
+  h+=_row('logP',_val(c.logp));
+  h+=_row('logD at a stated pH','');
+  h+=_row('Melting point',_val(c.mp));
+  h+=_row('Polymorphic forms',_val(c.poly));
+  h+=_row('Aqueous solubility',_val(c.sol));
+  h+=_row('Solubility in formulation solvents',_val(c.solv));
+  h+=_row('Hygroscopicity',_val(c.hyg));
+  var deg='';
+  (c.degr||[]).forEach(function(e){ deg+='<div class="val">'+esc(e.v)+'</div><div class="src">'+esc(e.t)+' \u00b7 '+esc((e.s||[]).join(', '))+'</div>'; });
+  h+=_row('Degradation routes',deg);
+  var comp='';
+  if(c.kegg&&c.kegg.id){
+    var nm=(c.kegg.names||[]).join(' | ');
+    comp+='<div class="val">'+esc(nm)+'</div>';
+    comp+='<div class="src">KEGG DRUG '+esc(c.kegg.id)+' name field. '+(c.kegg.usp?'A USP name is listed, which means a USP monograph exists for this substance. ':'No USP name is listed in this entry. ')+(c.kegg.jp?'A Japanese Pharmacopoeia (JP) name is listed. ':'')+'Ph. Eur. and BP status is not verified in this build: check the current edition before relying on a compendial limit, and note that monograph tests and limits are not reproduced here.</div>';
+  } else comp='<div class="val na">No pharmacopoeial name found in the sources consulted, and Ph. Eur./BP status is not verified in this build.</div>';
+  h+=_row('Compendial identity',comp);
+  h+=_row('Storage as stated by the source',_val(c.storage));
+  h+=_row('Incompatibilities',_val(c.incompat));
+  if(c.lab&&c.lab.lines&&c.lab.lines.length){
+    var L='';
+    c.lab.lines.slice(0,6).forEach(function(t){ L+='<div class="val">'+esc(t)+'</div>'; });
+    L+='<div class="src">openFDA label for '+esc(c.lab.brand||'')+' ('+esc(c.lab.mfr||'')+'), set '+esc(c.lab.set||'')+', effective '+esc(c.lab.eff||'')+'</div>';
+    h+=_row('Statements on the US label',L);
+  }
+  h+='<p class="small" style="margin-top:8px">Every value above is quoted from the named source, and where a source gives several values they are all shown rather than averaged. Values marked "(for the base)" come from the record of the parent substance, because the salt record carries no experimental data. Values were pulled on '+esc(CHEM.snap&&CHEM.snap.pv?CHEM.snap.pv:'21 December 2026')+'.</p>';
+  return h;
+}
+function _exRow(label,inner){return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';}
+function _exVal(list){
+  if(!list||!list.length) return '';
+  var h='';list.forEach(function(e){h+='<div class="val">'+esc(e.v)+'</div><div class="src">'+esc((e.s||[]).join(', ')||'PubChem record, no primary source named')+'</div>';});return h;
+}
+/* ---------- FDA IID, read as what it is ----------
+   The IID records, for an approved product of a given dosage form and route,
+   the highest potency of that inactive ingredient seen per unit dose. It is a
+   record of what exists, not a limit, not a recommendation, not a typical
+   level and not a safety threshold.                                                  */
+function iidBlock(d){
+  if(!d||!d.oral||!d.oral.length){
+    return '<div class="val na">No IID record for this ingredient in this build.</div>';
+  }
+  var withVal=[],noVal=0;
+  d.oral.forEach(function(x){ if(x.max&&!/^(na|n\/a)$/i.test(String(x.max).trim())) withVal.push(x); else noVal++; });
+  var h='';
+  h+='<div class="iidhead">Highest amount of this ingredient recorded per unit dose in an approved product, by dosage form.</div>';
+  if(withVal.length){
+    h+='<table class="iid"><thead><tr><th>Dosage form</th><th class="num">Maximum potency per unit dose</th></tr></thead><tbody>';
+    withVal.forEach(function(x){ h+='<tr><td class="nm">'+esc(x.form)+'</td><td class="num">'+esc(x.max)+'</td></tr>'; });
+    h+='</tbody></table>';
+  } else {
+    h+='<div class="val">The IID lists this ingredient in oral dosage forms, but records no potency amount for any of them.</div>';
+  }
+  var blank=d.oral.filter(function(x){return withVal.indexOf(x)<0;}).map(function(x){return x.form;});
+  h+='<div class="iidforms">Dosage forms listed with no potency amount ('+blank.length+'): '+esc(blank.slice(0,10).join(', ')+(blank.length>10?', and '+(blank.length-10)+' more':'')||'none')+'.</div>';
+  h+='<div class="iidforms">Route: the IID file records a route and a dosage form on each row. This build stores the dosage form and the routes recorded for the ingredient as a whole ('+esc((d.routes||[]).join(', ')||'not stated')+'), so the route for a single row cannot be shown here. Read it from the IID file before quoting one of these figures in a submission.</div>';
+  h+='<div class="iidwarn"><b>What this number is not:</b> it is not a recommended level, not a typical use level, not a safety limit and not a maximum allowed concentration. It is the top of the range that happens to exist in approved products of that dosage form. A formulation can use more, and would then have to justify it on its own evidence; a formulation can use less, and usually does.</div>';
+  h+='<div class="src">FDA Inactive Ingredient Database, Inactive Ingredient Search for Approved Drug Products. Database last updated 19 October 2026, data through 21 September 2026, updated quarterly; accessed 21 December 2026. '+(d.iid_count?d.iid_count+' IID records for this ingredient across every route and dosage form.':'')+' Routes recorded: '+esc((d.routes||[]).join(', ')||'not stated')+'.</div>';
+  h+='<div class="iidsep"><b>Separately:</b> a typical formulation use level from the literature is <i>not</i> available in this build (the Handbook of Pharmaceutical Excipients is the reference and is not open access), and no in-house precedent has been recorded here. The only sourced figure on this card is the IID one above. Enter your own precedent in the studio if you have one.</div>';
+  return h;
+}
+function exItem(d){
+  var h='<div class="exitem" data-n="'+esc((d.name+' '+(d.grades||[]).join(' ')+' '+(d.fn||[]).join(' ')).toLowerCase())+'">';
+  h+='<h4>'+esc(d.name)+'</h4>';
+  h+='<p class="sub">'+esc((d.fn||[]).join(' \u00b7 ')||'Function not stated in the tool data')+(d.cid?' \u00b7 PubChem CID '+d.cid:'')+'</p>';
+  h+='<details><summary>Properties</summary><div class="body">';
+  h+=_exRow('Molecular weight',d.mw?'<div class="val">'+esc(d.mw)+' g/mol'+(d.formula?' \u00b7 '+esc(d.formula):'')+'</div><div class="src">PubChem CID '+d.cid+', computed</div>':'<div class="val na">No single molecular weight: this is a polymer or a mixture of variable composition.</div>');
+  h+=_exRow('Grade used in the formulas',(d.grades&&d.grades.length)?'<div class="val">'+esc(d.grades.join('; '))+'</div><div class="src">Names as they appear in this tool\u2019s own formulas</div>':'');
+  h+=_exRow('Solubility',_exVal(d.sol));
+  h+=_exRow('HLB (surfactants)','');
+  h+=_exRow('Viscosity grade',_exVal(d.visc));
+  h+=_exRow('Typical particle size','');
+  h+=_exRow('FDA IID: maximum potency per unit dose',iidBlock(d));
+  h+=_exRow('Monograph','');
+  h+=_exRow('Key incompatibilities',_exVal(d.incompat));
+  h+=_exRow('Hygroscopicity',_exVal(d.hyg));
+  h+=_exRow('Identification',(d.cas||d.unii)?'<div class="val">'+(d.cas?'CAS '+esc(d.cas)+' ':'')+(d.unii?'\u00b7 UNII '+esc(d.unii):'')+'</div><div class="src">FDA Inactive Ingredient Database</div>':'');
+  h+='</div></details></div>';
+  return h;
+}
+function openExcRef(){
+  var h='';
+  h+='<p class="small" style="margin:0 0 8px">The excipients this tool uses, with the properties a formulation chemist needs. Molecular weight, solubility and incompatibility statements come from PubChem records with the source named under each value. HLB, viscosity grade, particle size and pharmacopoeial monographs are left blank where this build could not source them: the Handbook of Pharmaceutical Excipients is the reference for those, and it is not open access.</p>';
+  h+='<div class="iidpanel"><div class="iidpt">How the FDA IID figure is used in this tool</div>';
+  h+='<div class="iidp"><b>Maximum potency per unit dose</b> is the highest amount of that inactive ingredient recorded in an approved product of that dosage form and route. That is all it is.</div>';
+  h+='<div class="iidp">It is <b>not</b> a recommended concentration, <b>not</b> a typical use level, <b>not</b> a universal safety limit, and <b>not</b> a maximum allowable concentration for every formulation. Those are four different claims and this tool makes none of them.</div>';
+  h+='<div class="iidp">What the tool shows: the maximum potency per unit dose with its dosage form and route, the number of IID records behind it, the database date and the access date. What it does not have: a literature typical level or an in-house precedent for each excipient. Those are named as missing rather than estimated.</div>';
+  h+='<div class="iidp">An actual formulation-specific justification belongs with the formula, not with the database: record it on the excipient row in the studio, and it is kept with the version.</div></div>';
+  h+='<input class="exq" id="exq" type="search" placeholder="Filter excipients \u00b7 hypromellose, stearate, surfactant">';
+  h+='<div id="exlist">';
+  EXCREF.list.forEach(function(d){ h+=exItem(d); });
+  h+='</div>';
+  openSheet('Excipients ('+EXCREF.list.length+')',h);
+  var q=document.getElementById('exq');
+  q.addEventListener('input',function(){
+    var v=q.value.toLowerCase().trim();
+    Array.prototype.forEach.call(document.querySelectorAll('#exlist .exitem'),function(el){
+      var n=el.getAttribute('data-n')||'';
+      el.style.display=(!v||n.indexOf(v)>=0)?'':'none';
+    });
+  });
+}
+
+
+/* ---------- v8: verified in-house records ---------- */
+var VER_KEY='apiform.v8.verified';
+var VER=[];
+try{ var _v=localStorage.getItem(VER_KEY); if(_v){ var _va=JSON.parse(_v); if(Array.isArray(_va)) VER=_va.filter(function(r){return r&&r.api;}); } }catch(e){ VER=[]; }
+function verSave(){ try{ localStorage.setItem(VER_KEY,JSON.stringify(VER)); }catch(e){} }
+function verFor(id){ return VER.filter(function(r){return r.api===id;}); }
+function verNewId(){ return 'ver-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6); }
+var VFIELDS=[
+ ['company','Company where it was applied','text',''],
+ ['product','Product name','text',''],
+ ['batch','Batch size','text','e.g. 50 kg'],
+ ['date','Date','date',''],
+ ['formula','Formula as actually executed','textarea','Paste the executed formula, one line per ingredient: name, % w/w, mg'],
+ ['changes','Changes from the suggested formula','textarea','What you changed and why'],
+ ['psize','Particle size','text','e.g. API d50 45 um'],
+ ['lod','Granule LOD','text','e.g. 1.8%'],
+ ['hardness','Tablet hardness','text','e.g. 7-9 kp'],
+ ['force','Compression force','text','e.g. 15 kN'],
+ ['speed','Press speed','text','e.g. 30 rpm'],
+ ['gran','Granulation details','textarea','Binder, amount, water, kneading and drying time, mill screen'],
+ ['coat','Coating parameters','textarea','Product, solids, spray rate, inlet temperature, pan speed, weight gain'],
+ ['disso','Dissolution profile','textarea','Medium, apparatus, rpm, timepoints and % released'],
+ ['assay','Assay and other results','text','e.g. 99.2% assay, 0.4% total impurities'],
+ ['stab','Stability timepoints','textarea','Condition, timepoints, results'],
+ ['approved','Approved by','text','Name and role']
+];
+function verSection(a){
+  var rs=verFor(a.id), n=rs.length;
+  var h='<details'+(n?'':'')+'><summary>In-house batch records'+(n?' ('+n+')':'')+'</summary><div class="body">';
+  if(!n){
+    h+='<p class="small">Nothing here yet. A formula in this tool is a literature starting point, not a validated formula. When one has actually been made at your plant and worked, record it with <b>Record an in-house batch</b>: the record then carries your company, the date and the batch results, and the card shows it as your in-house record. That is your record of your own work; this tool has verified nothing.</p>';
+  } else {
+    rs.forEach(function(r){
+      h+='<div class="exitem"><h4>'+esc(r.product||'Untitled product')+' '+markChip(a)+'</h4>';
+      h+='<p class="sub">In-house record'+(r.company?' \u00b7 '+esc(r.company):'')+(r.date?' \u00b7 '+esc(r.date):'')+(r.approved?' \u00b7 approved by '+esc(r.approved):'')+'</p>';
+      var rows=[['Company',r.company],['Product',r.product],['Batch size',r.batch],['Date',r.date],
+        ['Formula as executed',r.formula],['Changes from the suggestion',r.changes],
+        ['Particle size',r.psize],['Granule LOD',r.lod],['Hardness',r.hardness],['Compression force',r.force],['Press speed',r.speed],
+        ['Granulation',r.gran],['Coating',r.coat],['Dissolution',r.disso],['Assay and results',r.assay],['Stability',r.stab],['Approved by',r.approved]];
+      rows.forEach(function(x){ if(x[1]) h+='<div class="vrow"><div class="lbl">'+esc(x[0])+'</div><div class="val" style="white-space:pre-wrap">'+esc(x[1])+'</div></div>'; });
+      h+='<div class="verbar"><button type="button" data-edit="'+esc(r.id)+'">Edit record</button><button type="button" data-del="'+esc(r.id)+'">Delete record</button></div>';
+      h+='</div>';
+    });
+  }
+  h+='<div class="verbar"><button type="button" class="pri" data-new="'+esc(a.id)+'">Record an in-house batch</button></div>';
+  h+='</div></details>';
+  return h;
+}
+function openVerForm(apiId,recId){
+  var a=byId[apiId]; if(!a) return;
+  var r=recId?VER.filter(function(x){return x.id===recId;})[0]:null;
+  var h='<p class="small" style="margin:0 0 10px">This record says the formula was made and worked at your site. It is kept in this browser, like your own entries, and it is the only thing in this tool that marks a formula as verified.</p>';
+  h+='<form id="verForm">';
+  VFIELDS.forEach(function(f){
+    var v=r?(r[f[0]]||''):'';
+    h+='<div class="verfield"><label>'+esc(f[1])+'</label>';
+    if(f[2]==='textarea') h+='<textarea id="vf_'+f[0]+'" placeholder="'+esc(f[3])+'">'+esc(v)+'</textarea>';
+    else h+='<input id="vf_'+f[0]+'" type="'+f[2]+'" placeholder="'+esc(f[3])+'" value="'+esc(v)+'">';
+    h+='</div>';
+  });
+  h+='<div class="verbar"><button type="submit" class="pri">Save record</button><button type="button" id="vfCancel">Cancel</button></div></form>';
+  openSheet(r?'Edit in-house record':'Record an in-house batch',h);
+  document.getElementById('vfCancel').onclick=closeSheet;
+  document.getElementById('verForm').onsubmit=function(ev){
+    ev.preventDefault();
+    var rec={id:r?r.id:verNewId(),api:apiId,saved_at:new Date().toISOString()};
+    VFIELDS.forEach(function(f){ rec[f[0]]=(document.getElementById('vf_'+f[0]).value||'').trim(); });
+    if(!rec.product){ alert('A product name is needed: the record has to say what was made.'); return; }
+    if(r){ var i=VER.findIndex(function(x){return x.id===r.id;}); if(i>=0) VER[i]=rec; }
+    else VER.push(rec);
+    verSave(); closeSheet(); renderCard();
+  };
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.getAttribute) return;
+  var n=t.getAttribute('data-new'); if(n){ openVerForm(n,null); return; }
+  var ed=t.getAttribute('data-edit'); if(ed){ var rec=VER.filter(function(x){return x.id===ed;})[0]; if(rec) openVerForm(rec.api,ed); return; }
+  var dl=t.getAttribute('data-del'); if(dl){ if(confirm('Delete this in-house record?')){ VER=VER.filter(function(x){return x.id!==dl;}); verSave(); renderCard(); } }
+});
+
+function renderCard(){
+  var a=byId[S.id]; if(!a){card.innerHTML='';return;}
+  var res=null, tw=null, isCap=(S.form==='capsule'), cap=a.capsule||{state:'none'};
+  var otherForm=(S.form!=='tablet'&&S.form!=='capsule');
+  var list=(S.form==='tablet')?others():[];
+  var h='';
+  h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
+  h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
+  h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+'</p>';
+  h+='<div class="badges"><span class="b">BCS '+esc(String(a.bcs||'not stated').split(' - ')[0])+'</span><span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+
+  if(otherForm){
+    h+=formCard(a,S.form);
+    h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
+    [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],['Process for the tablet form',a.process]].forEach(function(x){
+      h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
+    });
+    h+='</div></div></details>';
+    h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
+    a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
+    h+='</ul></div></details>';
+      h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
+    h+='<details><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>';
+  h+=verSection(a);
+    var rid=a.refs.slice();
+    h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
+    h+='</div>';
+    card.innerHTML=h;
+    var _eb2=document.getElementById('editMe'), _db2=document.getElementById('delMe');
+    if(_eb2) _eb2.onclick=function(){ openForm(byId[S.id]); };
+    if(_db2) _db2.onclick=function(){ deleteEntry(S.id); };
+    try{ var hs2='#api='+a.id+'&form='+S.form; history.replaceState(null,'',hs2); }catch(e){}
+    return;
+  }
+  if(isCap){
+    if(cap.state==='full'){
+      res=calcCapsule(a,S.dose); tw=res.fill;
+      h+=capsuleResultHTML(res,a);
+      h+=bsButton(a);
+      if(cap.sizeNote) h+='<p class="small">'+esc(cap.sizeNote)+'</p>';
+      if(cap.process) h+='<p class="small">'+esc(cap.process)+'</p>';
+    } else if(cap.state==='qualitative'){
+      h+='<div class="msg warn">'+esc(cap.reason)+'</div>';
+      h+='<h3>What is in the capsule</h3>';
+      h+='<table><tbody>';
+      (cap.ingredients||[]).forEach(function(x){h+='<tr><td class="nm">'+esc(x)+'</td></tr>';});
+      h+='</tbody></table>';
+      h+='<div class="total">Capsule size <b>'+esc(cap.size||'-')+'</b> \u00b7 '+esc(cap.kind||'')+(cap.shell?' \u00b7 shell: '+esc(cap.shell):'')+'</div>';
+      h+='<p class="small">No percentages are shown because the source does not publish the fill amounts. Nothing is calculated from an incomplete composition.</p>';
+    } else {
+      h+='<div class="msg warn">'+esc(cap.reason||'No capsule data for this API.')+'</div>';
+      if(cap.kind) h+='<p class="small">Marketed capsule type: '+esc(cap.kind)+'.</p>';
+      h+='<div class="refuse">No capsule formula is printed, because this tool has no sourced composition for it. A fill weight invented here would look like a formula and would not be one.</div>';
+    }
+    if(S.api2) h+='<div class="msg warn">Additional APIs are set, but a fixed-dose combination is built as a tablet here. Switch to Tablet to use them.</div>';
+    h+=coatBlock(a,1);
+  } else {
+    if(a.doseMode==='fixed'){
+      h+='<div class="msg warn">This row is a fixed published prototype: the API is a 100,000 IU/g premix, so the dose is set by the premix strength, not by the tablet weight.</div>';
+    }
+    res=calcTablet(a,S.dose,list); tw=res.tw;
+    if(list.length) h+=comboBlock(a,list,res);
+    h+=tabletResultHTML(res,a,list);
+    if(res.ok){ h+=bsButton(a); h+=coatBlock(a,res.tw*(1-res.drug/100)); }
+  }
+
+  h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
+  [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],['Process'+(isCap&&cap.process?' (capsule)':' (tablet)'),(isCap&&cap.process)?cap.process:a.process]].forEach(function(x){
+    h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
+  });
+  h+='</div></div></details>';
+
+  list.forEach(function(o){
+    h+='<details><summary>'+esc(o.label)+' properties</summary><div class="body"><div class="kv">';
+    [['BCS class',o.api.bcs],['Usual dose',o.api.dose],['Solubility',o.api.sol],['pH stability',o.api.ph],['Main challenge',o.api.challenge],['Process (tablet)',o.api.process]].forEach(function(x){
+      h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
+    });
+    h+='</div></div></details>';
+  });
+
+  h+='<details><summary>Why each excipient</summary><div class="body"><ul class="why">';
+  var wl=(isCap&&cap.formula)?cap.formula:a.formula;
+  wl.forEach(function(f){ h+='<li><b>'+esc(f[0])+'</b> — '+esc(f[4])+'</li>'; });
+  h+='</ul></div></details>';
+
+  h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
+  a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
+  h+='</ul></div></details>';
+
+  h+='<details><summary>Brands in Egypt</summary><div class="body">'+brandsBlock(a,S.form);
+  if(list.length) h+='<p class="small">These are single-ingredient products. A combination product, where one exists for a pair, is named in the compatibility check above.</p>';
+  h+='</div></details>';
+  h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
+  h+='<details><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>';
+  h+=verSection(a);
+
+  var _bi=basisInfo(a);
+  var _title=a.user?'The formula you entered':(_bi.cls==='starting'?'Stored composition':'Published formula');
+  h+='<details><summary>'+_title+' ('+fmt(a.refDose)+' '+esc(a.doseUnit)+')'+(a.user?'':' - for comparison')+'</summary><div class="body">';
+  h+=basisBlock(a);
+  /* The stored figures and the calculated ones are both shown, each labelled.
+     Two unlabelled numbers for the same row read as a contradiction. */
+  var refRes=null;
+  try{ refRes=calcTablet(a,a.refDose,[]); }catch(e){ refRes=null; }
+  var refRows=(refRes&&refRes.ok)?refRes.rows:null;
+  h+='<p class="small"><b>Stored figures</b> are what this row records. <b>Recalculated</b> is the same row computed at its own reference dose by this tool, which rounds each percentage and mass; where the two differ, both are shown and the calculated table above is the one the arithmetic uses.</p>';
+  h+='<div class="stack">';
+  a.formula.forEach(function(f,i){
+    var cr=(refRows&&refRows[i])?refRows[i]:null, extra='';
+    if(cr){
+      var dp=(cr.dispPct!=null?cr.dispPct:cr.pct), dm=(cr.dispMg!=null?cr.dispMg:cr.mg);
+      if(Math.abs(dp-f[2])>0.005||Math.abs(dm-f[3])>0.05)
+        extra='<div class="sline"><span class="slab">recalculated</span><span class="sval">'+f2(dp)+'% &middot; '+fmt(dm)+' mg</span></div>';
+    }
+    h+='<div class="sitem"><div class="sname">'+(typeof roleTag==='function'?roleTag(f[1],/active/i.test(f[1]||'')?'api':'exc'):'')+esc(f[0])+'</div>'
+      +'<div class="sline"><span class="slab">% w/w stored</span><span class="sval">'+fmt(f[2])+'</span></div>'
+      +'<div class="sline"><span class="slab">mg stored</span><span class="sval">'+fmt(f[3])+'</span></div>'+extra+'</div>';
+  });
+  h+='</div><p class="small">Reference tablet weight: '+fmt(a.tw)+' mg. '+esc(a.basis)+'.</p></div></details>';
+
+  var refIds=a.refs.slice();
+  list.forEach(function(o){ refIds=refIds.concat(o.api.refs); });
+  h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(refIds)+'</div></details>';
+
+  if(a.user) h+='<div class="myrow" style="margin-top:10px"><div><div class="nm">Your entry</div><div class="meta">'+esc(a.source||'')+'</div></div><div style="display:flex;gap:6px"><button type="button" class="mini" id="editMe">Edit</button><button type="button" class="mini danger" id="delMe">Delete</button></div></div>';
+  h+='<details><summary>How the numbers were calculated</summary><div class="body">';
+  h+='<p class="small">The dose is converted to the weight of the API substance (for a salt, a hydrate or a premix this is not the same number as the label claim). The tablet weight is the one you or the row sets as a target, and it is checked against every constraint: the excipient minimums and maximums, and any drug loading floor or ceiling. If the target cannot satisfy them, no formula is printed. The excipients share the remaining mass in proportion to their reference percentages, held inside their own minimum and maximum, and the whole composition is then re-added and checked against the tablet weight.</p>';
+  h+='<p class="small">The reference product&rsquo;s drug loading is shown for comparison and is never carried over to a different dose or a different API. The calculation steps above show every equation with its numbers.</p>';
+  h+='<p class="small">Capsule sizing uses the measured bulk and tapped density of your blend against the published capsule volumes, and reports the two published volume sets separately where they disagree. Without a measured density no size is estimated.</p>';
+  h+='<p class="small">Digits: numbers are shown and calculated in Latin digits. Arabic-Indic digits typed or pasted into a number field are converted on entry.</p></div></details>';
+  h+='</div>';
+  card.innerHTML=h;
+  var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
+  if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
+  if(_db) _db.onclick=function(){ deleteEntry(S.id); };
+  var b=document.getElementById('batch');
+  if(b){
+    b.addEventListener('input',function(){
+      var raw=b.value, start=b.selectionStart, end=b.selectionEnd, c=cleanNum(raw);
+      if(start==null) start=raw.length;
+      if(end==null) end=start;
+      var cleanStart=cleanNum(raw.slice(0,start)).length, cleanEnd=cleanNum(raw.slice(0,end)).length;
+      if(c!==raw) b.value=c;
+      var v=parseFloat(c);
+      if(isFinite(v)&&v>0){
+        S.batch=v; var pos=window.scrollY; renderCard(); window.scrollTo(0,pos);
+        var nb=document.getElementById('batch');
+        if(nb){ nb.value=c; nb.focus(); nb.setSelectionRange(cleanStart,cleanEnd); }
+      }
+    });
+    b.addEventListener('blur',function(){ b.value=cleanNum(b.value); });
+  }
+  try{
+    var hs='#api='+a.id+'&dose='+S.dose+'&form='+S.form+'&coat='+S.coat;
+    if(list[0]) hs+='&api2='+list[0].id+'&dose2='+list[0].dose;
+    if(list[1]) hs+='&api3='+list[1].id+'&dose3='+list[1].dose;
+    history.replaceState(null,'',hs);
+  }catch(e){}
+}
+function renderChips(list){
+  chips.innerHTML='';
+  var base=list;
+  if(S.verOnly) base=base.filter(function(a){return verFor(a.id).length;});
+  var all=DATA.length, pub=DATA.filter(isPublished).length;
+  var nAll=document.getElementById('lfAllN'), nPub=document.getElementById('lfPubN'), note=document.getElementById('lfNote');
+  if(nAll) nAll.textContent=all;
+  if(nPub) nPub.textContent=pub;
+  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document.'):(pub+' of '+all+' records rest on a published formula.'));
+  var lf=document.getElementById('lfilter');
+  if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
+  var shown=(S.pubOnly?base.filter(isPublished):base);
+  shown.forEach(function(a){
+    var b=document.createElement('button');
+    b.type='button';b.className='chip'+(S.id===a.id?' on':'');
+    var nm=esc(a.name.replace(/\s*\(.*\)$/,''));
+    if(a.user){ b.innerHTML=nm+'<i class="mine">yours</i>'+markChip(a); }
+    else { b.innerHTML=nm+markChip(a); }
+    b.onclick=function(){ select(a.id); };
+    chips.appendChild(b);
+  });
+  var sel=document.getElementById('chipsel');
+  if(sel){
+    var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
+    shown.forEach(function(a){
+      opts.push('<option value="'+esc(a.id)+'"'+(a.id===S.id?' selected':'')+'>'+esc(a.name)+(isPublished(a)?' \u2014 published formula':' \u2014 starting range')+'</option>');
+    });
+    sel.innerHTML=opts.join('');
+    sel.onchange=function(){ if(this.value) select(this.value); };
+  }
+}
+function select(id){
+  var a=byId[id]; if(!a) return;
+  S.id=id; S.dose=a.refDose; S.form='tablet'; S.coat='ready';
+  S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
+  q.value='';
+  renderChips(DATA); renderControls(); renderCard();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function search(){
+  var t=norm(q.value);
+  if(!t){ renderChips(DATA); ctl.innerHTML=''; S.id=null;
+    card.innerHTML='<div class="empty">'+DATA.length+' APIs. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
+  var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
+  renderChips(hits);
+  if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
+  else if(!hits.length){ card.innerHTML='<div class="empty">Nothing matches "'+esc(q.value)+'". Try the INN name, a brand, or an alias. This version covers '+DATA.length+' APIs.</div>'; ctl.innerHTML=''; }
+}
+q.addEventListener('input',search);
+q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.querySelector('.chip'); if(f) f.click(); }});
+(function(){
+  var doOpen=/[#&]open=1/.test(location.hash);
+  var m=/[#&]api=([^&]+)/.exec(location.hash);
+  if(m&&byId[m[1]]){
+    var d=/[#&]dose=([^&]+)/.exec(location.hash), f=/[#&]form=([^&]+)/.exec(location.hash), c=/[#&]coat=([^&]+)/.exec(location.hash);
+    S.id=m[1]; S.dose=d?parseFloat(latDigits(decodeURIComponent(d[1]))):byId[m[1]].refDose;
+    if(!isFinite(S.dose)||S.dose<=0) S.dose=byId[m[1]].refDose;
+    if(f&&FORMSEL.some(function(x){return x[0]===f[1];})) S.form=f[1];
+    if(c&&(c[1]==='ready'||c[1]==='inhouse')) S.coat=c[1];
+    [['api2','dose2'],['api3','dose3']].forEach(function(k){
+      var mm=new RegExp('[#&]'+k[0]+'=([^&]+)').exec(location.hash);
+      var dd=new RegExp('[#&]'+k[1]+'=([^&]+)').exec(location.hash);
+      if(mm&&byId[mm[1]]&&byId[mm[1]].id!==S.id&&byId[mm[1]].id!==S.api2){
+        S[k[0]]=byId[mm[1]].id;
+        var dv=dd?parseFloat(latDigits(decodeURIComponent(dd[1]))):byId[mm[1]].refDose;
+        S[k[1]]=(isFinite(dv)&&dv>0)?dv:byId[mm[1]].refDose;
+      }
+    });
+    renderChips(DATA); renderControls(); renderCard();
+    if(doOpen) Array.prototype.forEach.call(document.querySelectorAll('details'),function(x){x.open=true;});
+    return;
+  }
+  renderChips(DATA);
+  card.innerHTML='<div class="empty">'+DATA.length+' APIs. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>';
+})();
+
+/* ================= v5: your own APIs ================= */
+/* Every field the card actually renders is checked or given an explicit
+   default here, so an imported row can never reach the renderer half-built.
+   A row that cannot be completed is refused with the reason, in words. */
+function normUser(u,opts){
+  opts=opts||{};
+  var miss=[];
+  if(!u||typeof u!=='object'||Array.isArray(u)) return {ok:false,missing:['the entry is not an object']};
+  var name=String(u.name==null?'':u.name).trim();
+  if(!name) miss.push('a name');
+  var cls=String(u.cls==null?'':u.cls).trim();
+  if(!cls) miss.push('a drug class');
+  var rd=(u.refDose==null||u.refDose==='')?NaN:parseFloat(u.refDose);
+  if(!isFinite(rd)||rd<=0) miss.push('a formula dose above 0');
+  var f=Array.isArray(u.formula)?u.formula:null;
+  if(!f||f.length<2) miss.push('a formula with an API row and at least one excipient row');
+  else{
+    if(!f[0]||!f[0][0]||!(parseFloat(f[0][2])>0)) miss.push('the API row of the formula (a name and a % w/w)');
+    for(var i=1;i<f.length;i++){
+      if(!f[i]||!f[i][0]||!(parseFloat(f[i][2])>0)) miss.push('formula row '+(i+1)+' (a name and a % w/w)');
+    }
+  }
+  if(miss.length) return {ok:false,missing:miss};
+  var id=u.id?String(u.id):(opts.assignId?uniqId(name):null);
+  if(!id) return {ok:false,missing:['an id']};
+  var tw=(u.tw!=null&&isFinite(u.tw)&&u.tw>0)?parseFloat(u.tw):null;
+  var formula=f.map(function(r){
+    var pct=parseFloat(r[2])||0, mg=parseFloat(r[3]);
+    if(!isFinite(mg)) mg=0;
+    return [String(r[0]),String(r[1]||'Excipient'),pct,mg,String(r[4]==null?'':r[4]),(r[5]==null?null:r[5]),(r[6]==null?null:r[6]),r[7]||0];
+  });
+  if(tw==null){ var sm=0; formula.forEach(function(r){ sm+=r[3]; }); tw=(sm>0?sm:null); }
+  if(tw==null){ var ap=formula[0][2]; if(ap>0) tw=(rd*((u.factor!=null&&isFinite(u.factor)&&u.factor>0)?u.factor:1))*100/ap; }
+  if(tw!=null) formula.forEach(function(r){ if(!(r[3]>0)) r[3]=r[2]*tw/100; });
+  var row={
+    id:id, name:name, cls:cls, refDose:rd,
+    aliases:Array.isArray(u.aliases)?u.aliases.map(String):[],
+    bcs:String(u.bcs==null?'':u.bcs).trim()||'Not classified - BCS not entered',
+    dose:String(u.dose==null?'':u.dose).trim()||(fmt(rd)+' mg'),
+    sol:String(u.sol==null?'':u.sol).trim()||'Not entered',
+    ph:String(u.ph==null?'':u.ph).trim()||'Not entered',
+    challenge:String(u.challenge==null?'':u.challenge).trim()||'Not entered',
+    process:String(u.process==null?'':u.process).trim()||'Not entered',
+    basis:String(u.basis==null?'':u.basis).trim()||'Imported from a JSON export',
+    cautions:Array.isArray(u.cautions)?u.cautions.map(String):[],
+    refs:Array.isArray(u.refs)?u.refs:[],
+    brands:(u.brands&&typeof u.brands==='object'&&!Array.isArray(u.brands))?u.brands:{},
+    doseUnit:String(u.doseUnit==null?'mg':u.doseUnit),
+    factor:(u.factor!=null&&isFinite(u.factor)&&u.factor>0)?parseFloat(u.factor):1,
+    tw:tw, formula:formula, user:true,
+    source:String(u.source==null?'':u.source).trim()||'Imported from JSON',
+    addedAt:u.addedAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  return {ok:true,row:row,missing:[]};
+}
+function validUser(u){ return normUser(u,{assignId:false}).ok; }
+function slugOf(s0){
+  var t=norm(s0).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return t||'my-api';
+}
+function uniqId(name){
+  var base=slugOf(name), id=base, n=2;
+  while(byId[id]){ id=base+'-'+n; n++; }
+  return id;
+}
+function indexRow(a){
+  var extra=[];
+  Object.keys(a.brands||{}).forEach(function(k){ (a.brands[k]||[]).forEach(function(b){ extra.push(b[0]); }); });
+  a._n=norm(a.name+' '+(a.aliases||[]).join(' ')+' '+a.cls+' '+extra.join(' '));
+}
+function stripRow(a){ var o={}; Object.keys(a).forEach(function(k){ if(k!=='_n') o[k]=a[k]; }); return o; }
+function saveUser(){
+  USR=DATA.filter(function(a){return a.user;});
+  try{ localStorage.setItem(USER_KEY, JSON.stringify(USR.map(stripRow))); STORAGE_OK=true; }
+  catch(e){ STORAGE_OK=false; }
+  updateMineCount();
+}
+function updateMineCount(){
+  var n=document.getElementById('mineN');
+  if(n) n.textContent=DATA.filter(function(a){return a.user;}).length;
+}
+var sheetEl=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), sheetTitle=document.getElementById('sheetTitle');
+function openSheet(title,html){
+  sheetTitle.textContent=title; sheetBody.innerHTML=html; sheetEl.hidden=false;
+  document.body.style.overflow='hidden'; sheetEl.querySelector('.sheetIn').scrollTop=0;
+}
+function closeSheet(){ sheetEl.hidden=true; document.body.style.overflow=''; }
+document.getElementById('sheetX').onclick=closeSheet;
+sheetEl.addEventListener('click',function(e){ if(e.target===sheetEl) closeSheet(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !sheetEl.hidden) closeSheet(); });
+
+/* ---------- the add / edit form ---------- */
+var EXC=[], EDITING=null;
+function blankExc(){ return {n:'',f:'',p:'',lo:'',hi:'',w:''}; }
+function openForm(e){
+  if(e && !e.user) return;
+  EDITING=e?e.id:null;
+  EXC=[];
+  if(e&&e.formula&&e.formula.length>1){
+    e.formula.slice(1).forEach(function(r){
+      EXC.push({n:r[0]||'',f:r[1]||'',p:(r[2]==null?'':String(r[2])),lo:(r[5]==null?'':String(r[5])),hi:(r[6]==null?'':String(r[6])),w:r[4]||''});
+    });
+  }
+  if(!EXC.length) EXC=[blankExc(),blankExc(),blankExc()];
+  var bcs=(e&&e.bcs)||'', parts=bcs.split(' - '), sel=('I,II,III,IV'.split(',').indexOf(parts[0])>=0?parts[0]:'');
+  var note=sel?parts.slice(1).join(' - '):(bcs.indexOf('Not classified')===0?'':bcs);
+  var h='';
+  if(!STORAGE_OK) h+='<div class="err">This browser is blocking local storage, so a new entry will not survive closing the file. Use Export in My entries before you close it.</div>';
+  h+='<div class="err" id="ferr" hidden></div>';
+  h+='<p class="small" style="margin:0 0 10px">Saved in this browser on this device, not inside the file. <b>My entries</b> holds the export that keeps a copy.</p>';
+  h+='<div class="fld"><label>API name</label><input id="f_name" autocomplete="off" value="'+esc(e?e.name:'')+'" placeholder="e.g. Sitagliptin phosphate"></div>';
+  h+='<div class="fld"><label>Also known as <span class="hint">(INN, brands, Arabic name - comma separated; used for search)</span></label><input id="f_alias" autocomplete="off" value="'+esc(e?(e.aliases||[]).join(', '):'')+'" placeholder="sitagliptin, Januvia, سيتاجليبتين"></div>';
+  h+='<div class="grid2"><div class="fld"><label>Drug class</label><input id="f_cls" autocomplete="off" value="'+esc(e?e.cls:'')+'" placeholder="DPP-4 inhibitor"></div>';
+  h+='<div class="fld"><label>BCS class</label><select id="f_bcssel"><option value=""'+(!sel?' selected':'')+'>Not known</option>';
+  ['I','II','III','IV'].forEach(function(x){ h+='<option value="'+x+'"'+(sel===x?' selected':'')+'>Class '+x+'</option>'; });
+  h+='</select></div></div>';
+  h+='<div class="fld"><label>BCS note <span class="hint">(what limits it)</span></label><input id="f_bcsnote" autocomplete="off" value="'+esc(note)+'" placeholder="high solubility, high permeability"></div>';
+  h+='<div class="grid2"><div class="fld"><label>Usual dose <span class="hint">(text)</span></label><input id="f_dose" autocomplete="off" value="'+esc(e?e.dose:'')+'" placeholder="100 mg once daily"></div>';
+  h+='<div class="fld"><label>Dose for this formula (mg)</label><input id="f_refdose" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(e?String(e.refDose):'')+'" placeholder="100"></div></div>';
+  h+='<div class="fld"><label>Salt / hydrate factor <span class="hint">(mg of substance per mg of base; 1 if the dose is already the substance)</span></label><input id="f_factor" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(e?String(e.factor||1):'1')+'"></div>';
+  h+='<div class="fld"><label>Solubility</label><textarea id="f_sol" placeholder="Soluble in water; solubility falls below pH 5...">'+esc(e?e.sol:'')+'</textarea></div>';
+  h+='<div class="fld"><label>pH stability</label><textarea id="f_ph" placeholder="Stable pH 3-8; hydrolyses outside it...">'+esc(e?e.ph:'')+'</textarea></div>';
+  h+='<div class="fld"><label>Main challenge</label><textarea id="f_chal" placeholder="What will be hard about this molecule in a tablet">'+esc(e?e.challenge:'')+'</textarea></div>';
+  h+='<div class="fld"><label>Process <span class="hint">(optional)</span></label><input id="f_proc" autocomplete="off" value="'+esc(e?e.process:'')+'" placeholder="Direct compression / wet granulation"></div>';
+  h+='<div class="sec">Excipient system (your own formula)</div>';
+  h+='<p class="small" style="margin:0 0 8px">Percent w/w of each excipient. The API takes what is left, and the tablet weight follows from the dose and that API percentage. min/max are the range the tool may refit that excipient inside when the dose changes; leave them blank to hold the percentage fixed.</p>';
+  h+='<div id="f_exc"></div>';
+  h+='<button type="button" class="tbtn" id="f_addrow" style="margin:0 0 10px">+ Add excipient row</button>';
+  h+='<div class="calcbox" id="f_calc"></div>';
+  h+='<div class="fld"><label>Formula basis <span class="hint">(one line: where these percentages come from)</span></label><input id="f_basis" autocomplete="off" value="'+esc(e?e.basis:'')+'" placeholder="In-house trial batch T-2026-014"></div>';
+  h+='<div class="fld"><label>Coating <span class="hint">(optional one line)</span></label><input id="f_coat" autocomplete="off" value="'+esc(e?e.coatName:'')+'" placeholder="Ready-mix film coat, 3% weight gain"></div>';
+  h+='<div class="fld"><label>Cautions <span class="hint">(one per line)</span></label><textarea id="f_caut" placeholder="One caution per line">'+esc(e?(e.cautions||[]).join('\n'):'')+'</textarea></div>';
+  h+='<div class="fld"><label>Your source <span class="hint">(the paper, report or URL these numbers come from)</span></label><input id="f_src" autocomplete="off" value="'+esc(e?e.source:'')+'" placeholder="DOI, URL, or your report number"></div>';
+  h+='<div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="tbtn primary" id="f_save">'+(EDITING?'Save changes':'Save entry')+'</button><button type="button" class="tbtn" id="f_cancel">Cancel</button></div>';
+  openSheet(EDITING?'Edit API':'Add a new API', h);
+  renderExc(); updCalc();
+  document.getElementById('f_addrow').onclick=function(){ EXC.push(blankExc()); renderExc(); updCalc(); };
+  document.getElementById('f_cancel').onclick=closeSheet;
+  document.getElementById('f_save').onclick=saveForm;
+  var box=document.getElementById('f_exc');
+  box.addEventListener('input',function(ev){
+    var t=ev.target; if(!t.getAttribute) return;
+    var i=parseInt(t.getAttribute('data-i'),10), k=t.getAttribute('data-k');
+    if(isNaN(i)||!k||!EXC[i]) return;
+    var v=t.value;
+    if(k==='p'||k==='lo'||k==='hi'){ var c=cleanNum(v); if(c!==v) t.value=c; v=c; }
+    EXC[i][k]=v; updCalc();
+  });
+  box.addEventListener('click',function(ev){
+    var t=ev.target; if(!t.getAttribute) return;
+    var i=parseInt(t.getAttribute('data-rm'),10);
+    if(isNaN(i)) return;
+    EXC.splice(i,1); if(!EXC.length) EXC=[blankExc()];
+    renderExc(); updCalc();
+  });
+  ['f_refdose','f_factor'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input',updCalc); });
+}
+function renderExc(){
+  var h='';
+  EXC.forEach(function(x,i){
+    h+='<div class="exc"><div class="excHead"><span>Excipient '+(i+1)+'</span><button type="button" class="xrow" data-rm="'+i+'" aria-label="Remove">&times;</button></div>';
+    h+='<div class="grid2"><div class="fld" style="margin:0"><label>Ingredient</label><input data-k="n" data-i="'+i+'" autocomplete="off" value="'+esc(x.n)+'" placeholder="MCC PH102"></div>';
+    h+='<div class="fld" style="margin:0"><label>Function</label><input data-k="f" data-i="'+i+'" autocomplete="off" value="'+esc(x.f)+'" placeholder="Diluent"></div></div>';
+    h+='<div class="grid3"><div class="fld" style="margin:0"><label>% w/w</label><input data-k="p" data-i="'+i+'" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(x.p)+'"></div>';
+    h+='<div class="fld" style="margin:0"><label>min %</label><input data-k="lo" data-i="'+i+'" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(x.lo)+'"></div>';
+    h+='<div class="fld" style="margin:0"><label>max %</label><input data-k="hi" data-i="'+i+'" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(x.hi)+'"></div></div>';
+    h+='<div class="fld" style="margin:0"><label>Why this excipient</label><input data-k="w" data-i="'+i+'" autocomplete="off" value="'+esc(x.w)+'" placeholder="What it does in this formula"></div>';
+    h+='</div>';
+  });
+  document.getElementById('f_exc').innerHTML=h;
+}
+function formNums(){
+  var rd=parseFloat(cleanNum((document.getElementById('f_refdose')||{}).value||''));
+  var fac=parseFloat(cleanNum((document.getElementById('f_factor')||{}).value||''));
+  if(!isFinite(fac)||fac<=0) fac=1;
+  var sum=0;
+  EXC.forEach(function(x){ var p=parseFloat(cleanNum(x.p)); if(isFinite(p)) sum+=p; });
+  return {rd:rd,fac:fac,sum:sum,api:100-sum,tw:(isFinite(rd)&&rd>0&&100-sum>0)?rd*fac*100/(100-sum):0};
+}
+function updCalc(){
+  var el=document.getElementById('f_calc'); if(!el) return;
+  var n=formNums(), bad=n.api<=0;
+  el.className='calcbox'+(bad?' bad':'');
+  if(bad){ el.innerHTML='The excipients add up to <b>'+fmt(n.sum)+'%</b>. They must leave room for the API, so the total has to stay below 100%.'; return; }
+  el.innerHTML='Excipients <b>'+fmt(n.sum)+'%</b> &middot; API <b>'+fmt(n.api)+'%</b>'+(n.tw?' &middot; tablet weight <b>'+fmt(n.tw)+' mg</b>':'')+(isFinite(n.rd)&&n.rd>0?'':' &middot; enter the formula dose to see the tablet weight');
+}
+function showErr(list){
+  var el=document.getElementById('ferr'); if(!el) return;
+  el.hidden=false;
+  el.innerHTML='<b>Check this:</b><ul>'+list.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+  el.scrollIntoView({block:'nearest'});
+}
+
+function saveForm(){
+  var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
+  var errs=[];
+  var name=g('f_name').trim();
+  if(!name) errs.push('The API name is required.');
+  var cls=g('f_cls').trim();
+  if(!cls) errs.push('The drug class is required.');
+  var n=formNums();
+  if(!isFinite(n.rd)||n.rd<=0) errs.push('The dose for this formula must be a number above 0.');
+  var sol=g('f_sol').trim(); if(!sol) errs.push('Solubility is required.');
+  var ph=g('f_ph').trim(); if(!ph) errs.push('pH stability is required.');
+  var chal=g('f_chal').trim(); if(!chal) errs.push('The main challenge is required.');
+  var srcTxt=g('f_src').trim();
+  if(!srcTxt) errs.push('A source is required: the paper, report or URL these numbers come from.');
+  var rows=[], sum=0;
+  EXC.forEach(function(x,i){
+    var nm=(x.n||'').trim(), p=parseFloat(cleanNum(x.p));
+    if(!nm && !isFinite(p)) return;
+    if(!nm){ errs.push('Excipient row '+(i+1)+' has a percentage but no ingredient name.'); return; }
+    if(!isFinite(p)||p<=0){ errs.push('Excipient row '+(i+1)+' ('+nm+') needs a % w/w above 0.'); return; }
+    var lo=parseFloat(cleanNum(x.lo)), hi=parseFloat(cleanNum(x.hi));
+    if(!isFinite(lo)) lo=p;
+    if(!isFinite(hi)) hi=p;
+    if(lo>hi){ var t=lo; lo=hi; hi=t; }
+    if(lo<0) lo=0;
+    rows.push({n:nm,f:(x.f||'').trim()||'Excipient',p:p,lo:lo,hi:hi,w:(x.w||'').trim()});
+    sum+=p;
+  });
+  if(!rows.length) errs.push('Add at least one excipient with its percentage.');
+  if(sum>=100) errs.push('The excipients add up to '+fmt(sum)+'%: they must leave room for the API, so the total has to stay below 100%.');
+  if(errs.length){ showErr(errs); return; }
+  var apiPct=100-sum, apiMg=n.rd*n.fac, tw=apiMg*100/apiPct;
+  var bsel=g('f_bcssel'), bnote=g('f_bcsnote').trim();
+  var bcs=bsel?(bsel+(bnote?' - '+bnote:'')):(bnote?'Not classified - '+bnote:'Not classified - BCS not entered');
+  var caut=g('f_caut').split('\n').map(function(x){return x.trim();}).filter(Boolean);
+  var id=EDITING||uniqId(name);
+  var old=(EDITING&&byId[EDITING])?byId[EDITING]:null;
+  var formula=[[name,'Active',apiPct,apiMg,'The API, as entered by you in this tool.',null,null,0]];
+  rows.forEach(function(r){ formula.push([r.n,r.f,r.p,r.p*tw/100,r.w||'',r.lo,r.hi,0]); });
+  var row={
+    id:id,name:name,
+    aliases:g('f_alias').split(',').map(function(x){return x.trim();}).filter(Boolean),
+    cls:cls,bcs:bcs,dose:g('f_dose').trim()||(fmt(n.rd)+' mg'),
+    sol:sol,ph:ph,challenge:chal,process:g('f_proc').trim()||'Not entered',
+    basis:g('f_basis').trim()||'Your own formula, entered by hand',
+    cautions:caut,refs:[],tw:tw,formula:formula,
+    doseUnit:'mg',refDose:n.rd,factor:n.fac,doseMode:'scale',
+    capsule:{state:'none',reason:'No capsule data: this is your own entry, so the tool has no capsule formula for it.'},
+    coatType:'cosmetic',coatName:g('f_coat').trim()||'Ready-mix film coat (Opadry type)',
+    brands:{},user:true,source:srcTxt,
+    addedAt:(old&&old.addedAt)||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  indexRow(row);
+  var i=DATA.findIndex(function(a){return a.id===id;});
+  if(i>=0) DATA[i]=row; else DATA.push(row);
+  byId[id]=row;
+  saveUser();
+  closeSheet();
+  renderChips(DATA);
+  select(id);
+}
+function deleteEntry(id){
+  var a=byId[id];
+  if(!a||!a.user) return;
+  if(!confirm('Delete "'+a.name+'" from your entries? It is removed from this browser and cannot be undone here. Your exported JSON still has it.')) return;
+  DATA=DATA.filter(function(x){return x.id!==id;});
+  delete byId[id];
+  saveUser();
+  if(S.id===id){ S.id=null; S.api2=null; S.api3=null; card.innerHTML=''; ctl.innerHTML=''; }
+  renderChips(DATA);
+  openMine();
+}
+function stamp(){
+  var d=new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+}
+function download(name,text,mime){
+  try{
+    var blob=new Blob([text],{type:mime||'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); a.parentNode.removeChild(a); }catch(e){} },2000);
+  }catch(e){ alert('The browser could not build the file: '+e.message); }
+}
+function exportJSON(){
+  if(!USR.length&&!VER.length&&!VERS.length){ alert('There are no entries of your own to export yet.'); return; }
+  var out={tool:'API Formulation Tool',version:10,kind:'user-apis',exported_at:new Date().toISOString(),
+    count:USR.length,entries:USR.map(stripRow),
+    verified:VER,verified_count:VER.length,
+    versions:VERS,version_count:VERS.length,
+    densities:DENS,
+    model:'v10',
+    migration_note:'Entries exported by v5, v8 or v9 import unchanged: the fields of a saved API are the same in v10. What changed is the calculation. A v9 export carries the reference drug loading implicitly through the tablet weight; v10 reads the same tablet weight as a target weight to check, not as a loading to scale, so an old entry can now produce a refusal where v9 produced a number. The entry itself is not modified.'};
+  download('my-apis-'+stamp()+'.json',JSON.stringify(out,null,1),'application/json');
+}
+function csvCell(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
+function exportCSV(){
+  if(!USR.length){ alert('There are no entries of your own to export yet.'); return; }
+  var head=['id','name','aliases','drug_class','bcs','usual_dose','formula_dose_mg','salt_factor','solubility','ph_stability','main_challenge','process','formula_basis','coating','cautions','source','added_at','updated_at','excipients'];
+  var lines=[head.map(csvCell).join(',')];
+  USR.forEach(function(a){
+    var exc=a.formula.slice(1).map(function(r){ return [r[0],r[1],r[2],(r[5]==null?'':r[5]),(r[6]==null?'':r[6]),r[4]].join(' ~ '); }).join(' || ');
+    lines.push([a.id,a.name,(a.aliases||[]).join('; '),a.cls,a.bcs,a.dose,a.refDose,a.factor,a.sol,a.ph,a.challenge,a.process,a.basis,a.coatName,(a.cautions||[]).join(' | '),a.source,a.addedAt,a.updatedAt,exc].map(csvCell).join(','));
+  });
+  download('my-apis-'+stamp()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv');
+}
+function importJSON(txt){
+  var obj;
+  try{ obj=JSON.parse(txt); }catch(e){ return {ok:false,msg:'That is not valid JSON: '+e.message}; }
+  var arr=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.entries)?obj.entries:null);
+  if(!arr) return {ok:false,msg:'No entries found. Expected the JSON exported from this tool (an object with an entries list).'};
+  var added=0,updated=0,skipped=0,why=[];
+  arr.forEach(function(u){
+    var chk=normUser(u,{assignId:true});
+    if(!chk.ok){ skipped++; why.push((u&&u.name?String(u.name):'an unnamed entry')+': needs '+chk.missing.join(', ')); return; }
+    u=chk.row;
+    u.user=true;
+    var id=u.id||uniqId(u.name);
+    if(byId[id]&&!byId[id].user) id=uniqId(u.name);
+    u.id=id;
+    indexRow(u);
+    var i=DATA.findIndex(function(a){return a.id===id;});
+    if(i>=0) DATA[i]=u; else DATA.push(u);
+    byId[id]=u;
+    if(i>=0) updated++; else added++;
+  });
+  if(obj&&Array.isArray(obj.verified)){
+    obj.verified.forEach(function(r){ if(r&&r.api){ var i=VER.findIndex(function(x){return x.id===r.id;}); if(i>=0) VER[i]=r; else VER.push(r); } });
+    verSave();
+  }
+  var nv=0;
+  if(obj&&Array.isArray(obj.versions)){
+    obj.versions.forEach(function(v){ if(v&&v.api&&!VERS.some(function(x){return x.id===v.id;})){ VERS.push(v); nv++; } });
+    VERS.sort(function(x,y){ return String(y.ts||'').localeCompare(String(x.ts||'')); });
+    versSave();
+  }
+  if(obj&&obj.densities&&typeof obj.densities==='object'){
+    Object.keys(obj.densities).forEach(function(k){ DENS[k]=obj.densities[k]; });
+    densSave();
+  }
+  saveUser(); renderChips(DATA);
+  var msg='Imported: '+added+' new, '+updated+' replaced'+(skipped?', '+skipped+' not imported':'')+(nv?', '+nv+' saved formula versions':'')+'.';
+  if(why.length) msg+=' Not imported, because the entry does not carry what the card has to show: '+why.join('; ')+'.';
+  if(obj&&obj.version&&obj.version<10) msg+=' This file came from version '+obj.version+' and was migrated: the entries are unchanged, but the tablet calculation now treats the stored tablet weight as a target to check instead of a drug loading to scale.';
+  return {ok:true,msg:msg};
+}
+function openMine(){
+  var h='';
+  h+='<div class="msg warn" style="margin:0 0 10px"><b>Where your entries live:</b> in this browser, on this device, not inside the HTML file. Clearing site data, clearing history with "cookies and site data", or working in a private window removes them. The export below is the only copy that leaves this browser.</div>';
+  h+='<div class="sec">How the round trip works</div>';
+  h+='<ol class="small" style="margin:0 0 12px;padding-left:18px;line-height:1.5">';
+  h+='<li>Add your API. It saves itself here and appears in search and in the chips, marked <b>yours</b>.</li>';
+  h+='<li><b>Export JSON</b> writes every entry you added, with every field, to one file. That file is the backup and the thing to send back.</li>';
+  h+='<li>Keep the JSON as your copy. Importing it restores these entries in this browser, or carries them into a later build of the tool; nothing leaves this device unless you export it yourself.</li>';
+  h+='<li><b>Export CSV</b> is for reading or editing in Excel. Use the JSON to send back: the CSV flattens the excipient table into one cell per API.</li>';
+  h+='<li><b>Import JSON</b> puts a file back into this browser, after clearing site data or on another device. Same id is replaced, a new id is added. Built-in rows are never touched.</li>';
+  h+='</ol>';
+  h+='<div style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px"><button class="tbtn primary" id="expJson" type="button">Export JSON</button><button class="tbtn" id="expCsv" type="button">Export CSV</button><button class="tbtn" id="impBtn" type="button">Import JSON</button></div>';
+  h+='<div id="impBox" hidden style="margin:0 0 12px"><div class="fld"><label>Pick the JSON file</label><input type="file" id="impFile" accept=".json,application/json"></div><div class="fld"><label>or paste the JSON here</label><textarea id="impText" placeholder="Paste the exported JSON"></textarea></div><button class="tbtn" id="impGo" type="button">Import the pasted text</button></div>';
+  h+='<div id="impMsg"></div>';
+  h+='<div class="sec">Your entries ('+USR.length+')</div>';
+  if(!USR.length) h+='<div class="empty">Nothing added yet. Use "+ Add new API".</div>';
+  USR.forEach(function(a){
+    h+='<div class="myrow"><div><div class="nm">'+esc(a.name)+markChip(a)+'</div><div class="meta">'+esc(fmt(a.refDose)+' mg \u00b7 '+a.formula.length+' ingredients \u00b7 added '+String(a.addedAt||'').slice(0,10))+'</div></div>';
+    h+='<div style="display:flex;gap:6px"><button class="mini" type="button" data-open="'+esc(a.id)+'">Open</button><button class="mini" type="button" data-edit="'+esc(a.id)+'">Edit</button><button class="mini danger" type="button" data-del="'+esc(a.id)+'">Delete</button></div></div>';
+  });
+  h+='<p class="small" style="margin-top:10px">The 35 built-in APIs cannot be edited or deleted: they are curated, with a source per row. To change one, add your own version instead, and send it back so the next version carries the correction.</p>';
+  openSheet('My entries',h);
+  document.getElementById('expJson').onclick=exportJSON;
+  document.getElementById('expCsv').onclick=exportCSV;
+  document.getElementById('impBtn').onclick=function(){ var b=document.getElementById('impBox'); b.hidden=!b.hidden; };
+  document.getElementById('impGo').onclick=function(){
+    var t=document.getElementById('impText').value, r=importJSON(t), el=document.getElementById('impMsg');
+    el.innerHTML='<div class="msg '+(r.ok?'ok':'bad')+'">'+esc(r.msg)+'</div>';
+    if(r.ok) setTimeout(openMine,600);
+  };
+  document.getElementById('impFile').onchange=function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fr=new FileReader();
+    fr.onload=function(){ var r=importJSON(String(fr.result)), el=document.getElementById('impMsg'); el.innerHTML='<div class="msg '+(r.ok?'ok':'bad')+'">'+esc(r.msg)+'</div>'; if(r.ok) setTimeout(openMine,600); };
+    fr.readAsText(f);
+  };
+  Array.prototype.forEach.call(sheetBody.querySelectorAll('[data-open]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-open'); closeSheet(); select(id); }; });
+  Array.prototype.forEach.call(sheetBody.querySelectorAll('[data-edit]'),function(b){ b.onclick=function(){ openForm(byId[b.getAttribute('data-edit')]); }; });
+  Array.prototype.forEach.call(sheetBody.querySelectorAll('[data-del]'),function(b){ b.onclick=function(){ deleteEntry(b.getAttribute('data-del')); }; });
+}
+
+/* ---------- preformulation data collection checklist ---------- */
+var SB=49;
+var CHK=[
+ {g:'The molecule and the dose',id:'assay',t:'Assay and impurity profile of the API lot',
+  w:'How pure the material you will actually compress is, and which impurities must not grow. It sets the specification you will be judged against and can stop the project before any formula work.',
+  r:[SB+7,SB+8]},
+ {g:'The molecule and the dose',id:'dose',t:'Dose and target release profile',
+  w:'The dose fixes the drug load and the smallest tablet you can make; immediate or modified release decides the whole design before you choose an excipient.',
+  r:[SB+0,SB+9]},
+ {g:'The molecule and the dose',id:'bcs',t:'BCS class (solubility and permeability)',
+  w:'Says whether dissolution or permeability limits absorption, which fixes the dissolution method and whether a biowaiver can replace a bioequivalence study.',
+  r:[SB+2,SB+3,0]},
+ {g:'The molecule and the dose',id:'pka',t:'pKa and ionisation state at each pH',
+  w:'Gives the charge on the molecule at gastric and intestinal pH, which decides salt selection, pH-dependent solubility, and whether it ion-pairs with charged excipients or with a second API.',
+  r:[SB+21,SB+0]},
+ {g:'Solubility and stability in solution',id:'sol',t:'Solubility in water and in the relevant media across pH',
+  w:'A pH-solubility profile at 37 °C (water, 0.1 N HCl, pH 4.5, pH 6.8, and fasted and fed intestinal media) shows where the drug dissolves in the gut and which dissolution medium will discriminate.',
+  r:[SB+0,SB+12]},
+ {g:'Solubility and stability in solution',id:'phstab',t:'pH-stability profile in solution and in dispersion',
+  w:'Shows the pH window where the molecule survives, which sets the granulation liquid, the pH of the excipient system, and the coating.',
+  r:[SB+4,SB+0]},
+ {g:'The solid state',id:'poly',t:'Polymorphism and salt-form screening (XRPD, DSC, TGA)',
+  w:'Decides which solid form you develop, and whether granulation, drying or compression can convert it into a form with different solubility and stability.',
+  r:[SB+16,SB+17]},
+ {g:'The solid state',id:'psd',t:'Particle size distribution and morphology (laser diffraction, SEM)',
+  w:'Sets flow, blend uniformity and dissolution rate; needles or a coarse cut may have to be milled before they can be blended or compressed.',
+  r:[SB+18,SB+1]},
+ {g:'The solid state',id:'hygro',t:'Hygroscopicity (dynamic vapour sorption, or storage over saturated salt solutions)',
+  w:'Decides the drying end point, the packaging, and whether the API can survive an aqueous granulation or a film coat.',
+  r:[SB+1,SB+4]},
+ {g:'Powder and compression',id:'density',t:'Bulk and tapped density, with the Carr index and the Hausner ratio',
+  w:'The first test of whether direct compression is possible: a poor Carr index or Hausner ratio means the powder will not fill the die evenly and needs granulation.',
+  r:[SB+10,SB+13,SB+14]},
+ {g:'Powder and compression',id:'flow',t:'Flow (angle of repose, flow through an orifice, or a shear cell)',
+  w:'Predicts weight variation and die fill at production speed, and whether a glidant or a different process is needed.',
+  r:[SB+11,SB+1]},
+ {g:'Powder and compression',id:'comp',t:'Compressibility and compactability (hardness against compression force, Heckel analysis)',
+  w:'Shows whether the API makes a strong compact on its own or needs a dry binder, a granulation, or a lower drug load.',
+  r:[SB+15,SB+1]},
+ {g:'Compatibility and stability',id:'compat',t:'Excipient compatibility by binary mixtures (1:1, 40 °C/75% RH, 4 weeks, assay plus XRPD or DSC)',
+  w:'Rules excipients in or out before you spend a batch: it is the only evidence that this filler, binder or lubricant does not degrade this molecule.',
+  r:[SB+19,SB+9]},
+ {g:'Compatibility and stability',id:'forced',t:'Forced degradation (acid, base, oxidation, heat, light, humidity)',
+  w:'Gives you a stability-indicating method and shows which degradation routes the formula has to protect against; without it an assay change cannot be told apart from a method artefact.',
+  r:[SB+20,SB+6]},
+ {g:'Compatibility and stability',id:'photo',t:'Photostability (ICH Q1B)',
+  w:'Decides whether the tablet needs an opaque or pigmented coat and whether the packaging has to be light-protective.',
+  r:[SB+5,SB+4]}
+];
+function chkState(){ try{ return JSON.parse(localStorage.getItem(CHK_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function chkSave(st){ try{ localStorage.setItem(CHK_KEY,JSON.stringify(st)); }catch(e){} }
+function openChecklist(){
+  var st=chkState(), done=0;
+  CHK.forEach(function(c){ if(st[c.id]) done++; });
+  var h='';
+  h+='<p class="small" style="margin:0 0 10px">The data to have in hand before you commit to a formula for an API you have no product for. Each line says what it decides, so you know why it is on the list. Ticks are saved in this browser.</p>';
+  h+='<div class="progress"><span><b id="chkN">'+done+'</b> / '+CHK.length+'</span><span class="bar"><i id="chkBar" style="width:'+Math.round(100*done/CHK.length)+'%"></i></span></div>';
+  var g='';
+  CHK.forEach(function(c){
+    if(c.g!==g){ g=c.g; h+='<div class="sec">'+esc(g)+'</div>'; }
+    var refs=c.r.map(function(i){ return SRC[i]?esc(SRC[i][0]):''; }).filter(Boolean).join('; ');
+    h+='<div class="chk'+(st[c.id]?' done':'')+'" data-id="'+esc(c.id)+'"><input type="checkbox" '+(st[c.id]?'checked':'')+' aria-label="'+esc(c.t)+'"><div><p class="t">'+esc(c.t)+'</p><p class="w">'+esc(c.w)+'</p><p class="r">'+refs+'</p></div></div>';
+  });
+  h+='<button type="button" class="mini" id="chkClear" style="margin-top:6px">Clear all ticks</button>';
+  h+='<p class="small" style="margin-top:10px">The same list is on the Preformulation checklist sheet of the Excel, so you can keep it with the batch records.</p>';
+  openSheet('Preformulation checklist',h);
+  function refresh(){
+    var st2=chkState(), d=0;
+    CHK.forEach(function(c){ if(st2[c.id]) d++; });
+    document.getElementById('chkN').textContent=d;
+    document.getElementById('chkBar').style.width=Math.round(100*d/CHK.length)+'%';
+  }
+  Array.prototype.forEach.call(sheetBody.querySelectorAll('.chk'),function(row){
+    var cb=row.querySelector('input');
+    cb.onchange=function(){
+      var st2=chkState(), id=row.getAttribute('data-id');
+      if(cb.checked) st2[id]=true; else delete st2[id];
+      chkSave(st2);
+      row.className='chk'+(cb.checked?' done':'');
+      refresh();
+    };
+    row.onclick=function(ev){ if(ev.target===cb) return; cb.checked=!cb.checked; cb.onchange(); };
+  });
+  document.getElementById('chkClear').onclick=function(){
+    if(!confirm('Clear every tick on the checklist?')) return;
+    chkSave({});
+    openChecklist();
+  };
+}
+
+/* ================= v9: trial batch sheet ================= */
+var BS=null;
+var BS_STAGE_LBL={intra:'Granulation',extra:'Final blend',split:'Split 50/50',liquid:'In the liquid',sub:'Subcoat',coat:'Coating'};
+
+function bsAllText(a){ var t=a.process||''; if(a.capsule&&a.capsule.process) t+=' '+a.capsule.process; return t; }
+function bsProcText(a,form){ if(form==='capsule'&&a.capsule&&a.capsule.process) return a.capsule.process; return a.process||''; }
+
+function bsRouteInfo(a,form){
+  var t=bsProcText(a,form).toLowerCase(), found=[];
+  function add(k,n){ var i=t.indexOf(n); if(i>=0&&!found.some(function(f){return f[0]===k;})) found.push([k,i]); }
+  if(/drug layering|sugar spheres/.test(t)) return {routes:['pellet'],def:'pellet'};
+  add('dc','direct compression'); add('wg','wet granul'); add('dg','roller compaction'); add('dg','dry granul');
+  found.sort(function(x,y){return x[1]-y[1];});
+  var routes=found.map(function(f){return f[0];});
+  if(/no aqueous granulation/.test(t)) routes=routes.filter(function(r){return r!=='wg';});
+  if(!routes.length) routes=(form==='capsule')?['powder']:['dc'];
+  return {routes:routes,def:routes[0]};
+}
+
+function bsDefaultStage(fn,route,coatFlag){
+  var f=(fn||'').toLowerCase();
+  if(route==='pellet'){
+    if(f.indexOf('pellet core')>=0) return 'intra';
+    if(f.indexOf('drug layering')>=0) return 'liquid';
+    if(f.indexOf('separating')>=0||f.indexOf('subcoat')>=0) return 'sub';
+    if(/enteric|plasticis|anti-tacking/.test(f)) return 'coat';
+    if(f.indexOf('active')>=0) return 'liquid';
+    return 'intra';
+  }
+  if(coatFlag) return 'coat';
+  if(route==='wg'){
+    if(/lubricant|glidant|anti-tacking/.test(f)) return 'extra';
+    if(f.indexOf('disintegrant')>=0) return 'split';
+    if(f.indexOf('binder')>=0 && f.indexOf('dry binder')<0) return 'liquid';
+    return 'intra';
+  }
+  if(route==='dg'){ if(/lubricant|glidant/.test(f)) return 'extra'; return 'intra'; }
+  return 'intra';
+}
+
+function bsLiquidFrom(a){
+  var t=bsAllText(a).toLowerCase();
+  if(/ethanol|alcohol|isopropyl/.test(t)) return 'ethanol 95%';
+  return 'purified water';
+}
+
+function bsDryInfo(a){
+  var t=bsAllText(a).replace(/\u00b0/g,' ');
+  var out={temp:null,below:false,water:null,text:null};
+  var m=t.match(/(?:dry|drying)[^.;]{0,60}?\b(?:at|below|to)\s*(\d{2,3})\s*C\b/i);
+  if(m){ out.temp=parseInt(m[1],10); out.below=/below/i.test(m[0]); out.text=m[0].replace(/\s+/g,' ').trim(); }
+  var w=t.match(/water content of\s*([\d.]+)\s*%/i);
+  if(w) out.water=w[1]+'%';
+  return out;
+}
+
+function bsFmtG(g){
+  if(g==null||isNaN(g)) return '-';
+  if(g>=10000) return Math.round(g).toLocaleString('en-US');
+  if(g>=1000) return g.toFixed(0);
+  if(g>=100) return g.toFixed(1);
+  if(g>=10) return g.toFixed(2);
+  if(g>=1) return g.toFixed(2);
+  return g.toFixed(3);
+}
+function bsFmtKg(g){ return (g/1000).toFixed(3)+' kg'; }
+
+function bsCount(){
+  var tw=BS.tw||1;
+  if(BS.mode==='tab') return Math.max(1,Math.round(BS.tabs||1));
+  return Math.max(1,Math.round((BS.kg||1)*1000000/tw));
+}
+
+/* rows with the capsule fill scaling applied, and the stage groups */
+function bsRows(){
+  var k=(BS.capScale||1);
+  return (BS.res.rows||[]).map(function(r){ return {name:r.name,fn:r.fn,pct:(r.dispPct!=null?r.dispPct:r.pct),mg:(r.dispMg!=null?r.dispMg:r.mg)*k,coat:r.coat}; });
+}
+function bsGroups(){
+  var rows=bsRows(), out={core:[],coat:[],sub:[],liq:[],intra:[],extra:[],split:[],lub:[],glid:[]};
+  rows.forEach(function(r,i){
+    var st=BS.stage[i]||'intra';
+    if(st==='coat'){ out.coat.push(i); return; }
+    if(st==='sub'){ out.sub.push(i); out.core.push(i); return; }
+    out.core.push(i);
+    if(/glidant|anti-tacking/i.test(r.fn)&&!/lubricant/i.test(r.fn)){ out.glid.push(i); return; }
+    if(/lubricant/i.test(r.fn)){ out.lub.push(i); return; }
+    if(st==='liquid') out.liq.push(i);
+    else if(st==='extra') out.extra.push(i);
+    else if(st==='split') out.split.push(i);
+    else out.intra.push(i);
+  });
+  return out;
+}
+function bsHasCoat(){
+  var rows=bsRows(), t=0;
+  rows.forEach(function(x){ if(BS.route!=='pellet'&&x.coat) t+=x.mg; });
+  return t>0;
+}
+function bsBinderG(){ var rows=bsRows(),g=bsGroups(),N=bsCount(),t=0; g.liq.forEach(function(i){t+=rows[i].mg*N/1000;}); return t; }
+
+function openBatchSheet(id){
+  var a=byId[id]; if(!a) return;
+  var key=id+'|'+S.form+'|'+S.dose+'|'+(S.api2||'')+'|'+(S.dose2||'')+'|'+(S.api3||'')+'|'+(S.dose3||'')+'|'+S.coat;
+  if(!BS||BS.key!==key){
+    var list=(S.form==='tablet')?others():[];
+    var res=(S.form==='capsule')?calcCapsule(a,S.dose):calcTablet(a,S.dose,list);
+    var tw=(S.form==='capsule')?res.fill:res.tw;
+    var ri=bsRouteInfo(a,S.form);
+    BS={key:key,api:id,form:S.form,res:res,list:list,tw:tw,routes:ri.routes,route:ri.def,
+        mode:'kg',kg:1,tabs:Math.max(1,Math.round(1000/(tw||1))),liquid:bsLiquidFrom(a),conc:10,liqPct:25,
+        capScale:1,capSum:0,stage:{},no:'',date:'',op:'',chk:'',eq:''};
+    if(res.rows&&res.rows.length){
+      var sum=0; res.rows.forEach(function(r){sum+=r.mg;});
+      BS.capSum=sum;
+      if(S.form==='capsule'&&sum>0&&res.fill&&Math.abs(res.fill-sum)/res.fill>0.02){ BS.capScale=res.fill/sum; }
+      res.rows.forEach(function(r,i){ BS.stage[i]=bsDefaultStage(r.fn,BS.route,r.coat); });
+    }
+  }
+  var el=document.getElementById('bsheet');
+  el.hidden=false; el.classList.add('on');
+  document.body.classList.add('bs-on');
+  renderBatchSheet();
+}
+
+function closeBatchSheet(){
+  var el=document.getElementById('bsheet');
+  if(el){ el.hidden=true; el.classList.remove('on'); }
+  document.body.classList.remove('bs-on');
+}
+
+function bsSetRoute(r){
+  BS.route=r;
+  if(BS.res.rows) BS.res.rows.forEach(function(x,i){ BS.stage[i]=bsDefaultStage(x.fn,r,x.coat); });
+}
+
+function renderBatchSheet(){
+  var a=byId[BS.api]; if(!a) return;
+  var bar='';
+  bar+='<div class="bsbar">';
+  bar+='<div class="bsbtitle"><b>Trial batch sheet</b> <span>'+esc(short(a))+'</span></div>';
+  bar+='<div class="bsbgrp"><label for="bsSize">Batch size'+(bsHasCoat()?' (finished)':'')+'</label>';
+  bar+='<input id="bsSize" type="text" inputmode="decimal" dir="ltr" value="'+(BS.mode==='kg'?BS.kg:BS.tabs)+'">';
+  bar+='<select id="bsUnit"><option value="kg"'+(BS.mode==='kg'?' selected':'')+'>kg</option><option value="tab"'+(BS.mode==='tab'?' selected':'')+'>'+(BS.form==='capsule'?'capsules':'tablets')+'</option></select></div>';
+  bar+='<div class="bsbgrp"><label for="bsRoute">Route</label><select id="bsRoute">';
+  BS.routes.forEach(function(r){
+    var lbl={dc:'Direct compression',wg:'Wet granulation',dg:'Dry granulation / roller compaction',powder:'Blend and fill',pellet:'Drug layering onto pellets'}[r]||r;
+    bar+='<option value="'+r+'"'+(BS.route===r?' selected':'')+'>'+esc(lbl)+'</option>';
+  });
+  bar+='</select></div>';
+  if(BS.route==='wg'||BS.route==='pellet'){
+    bar+='<div class="bsbgrp"><label for="bsLiq">Liquid</label><select id="bsLiq">';
+    ['purified water','ethanol 95%','water + ethanol'].forEach(function(l){
+      bar+='<option value="'+esc(l)+'"'+(BS.liquid===l?' selected':'')+'>'+esc(l)+'</option>';
+    });
+    bar+='</select></div>';
+    if(bsBinderG()>0){
+      bar+='<div class="bsbgrp"><label for="bsConc">'+(BS.route==='pellet'?'Suspension % w/w solids':'Binder solution % w/w')+'</label><input id="bsConc" type="text" inputmode="decimal" dir="ltr" value="'+BS.conc+'"></div>';
+    } else {
+      bar+='<div class="bsbgrp"><label for="bsLiqPct">Liquid, % of solids</label><input id="bsLiqPct" type="text" inputmode="decimal" dir="ltr" value="'+BS.liqPct+'"></div>';
+    }
+  }
+  bar+='<div class="bsbgrp bsbact"><button type="button" class="tbtn primary" id="bsPrint">Print</button><button type="button" class="tbtn" id="bsClose">Close</button></div>';
+  bar+='</div>';
+  if(BS.route==='wg'||BS.route==='dg'||BS.route==='pellet'){
+    bar+='<details class="bssplit"><summary>Where each component goes in the process</summary><div class="bssplitin">';
+    bar+='<p class="small">The defaults follow the function of each excipient. Change any of them and the quantities in the steps below change with it.</p>';
+    BS.res.rows.forEach(function(r,i){
+      if(r.coat && BS.route!=='pellet'){ return; }
+      var opts=(BS.route==='pellet')?['intra','liquid','sub','coat']:['intra','extra','split','liquid'];
+      bar+='<div class="bsstage"><span>'+esc(r.name)+'</span><select data-i="'+i+'">';
+      opts.forEach(function(o){ bar+='<option value="'+o+'"'+(BS.stage[i]===o?' selected':'')+'>'+esc(BS_STAGE_LBL[o])+'</option>'; });
+      bar+='</select></div>';
+    });
+    bar+='</div></details>';
+  }
+  var body='<div class="bsdoc" id="bsDoc">'+bsDocHtml(a,bsCount())+'</div>';
+  var el=document.getElementById('bsheet');
+  el.innerHTML=bar+body;
+  var size=document.getElementById('bsSize');
+  size.addEventListener('input',function(){
+    var c=cleanNum(size.value);
+    if(c!==size.value) size.value=c;
+    var v=parseFloat(c); if(!isFinite(v)||v<=0) return;
+    if(BS.mode==='kg') BS.kg=v; else BS.tabs=v;
+    bsRefreshDoc();
+  });
+  document.getElementById('bsUnit').addEventListener('change',function(){
+    var v=this.value;
+    if(v!==BS.mode){
+      var N=bsCount();
+      if(v==='tab'){ BS.mode='tab'; BS.tabs=N; } else { BS.mode='kg'; BS.kg=N*BS.tw/1000000; }
+    }
+    renderBatchSheet();
+  });
+  document.getElementById('bsRoute').addEventListener('change',function(){ bsSetRoute(this.value); renderBatchSheet(); });
+  var liq=document.getElementById('bsLiq');
+  if(liq) liq.addEventListener('change',function(){ BS.liquid=this.value; bsRefreshDoc(); });
+  var conc=document.getElementById('bsConc');
+  if(conc) conc.addEventListener('input',function(){
+    var c=cleanNum(conc.value); if(c!==conc.value) conc.value=c;
+    var v=parseFloat(c); if(!isFinite(v)||v<=0||v>=100) return;
+    BS.conc=v; bsRefreshDoc();
+  });
+  var lp=document.getElementById('bsLiqPct');
+  if(lp) lp.addEventListener('input',function(){
+    var c=cleanNum(lp.value); if(c!==lp.value) lp.value=c;
+    var v=parseFloat(c); if(!isFinite(v)||v<=0||v>300) return;
+    BS.liqPct=v; bsRefreshDoc();
+  });
+  bsBindHead();
+  document.getElementById('bsPrint').onclick=function(){ window.print(); };
+  document.getElementById('bsClose').onclick=closeBatchSheet;
+  Array.prototype.forEach.call(el.querySelectorAll('.bsstage select'),function(sel){
+    sel.onchange=function(){ BS.stage[parseInt(sel.getAttribute('data-i'),10)]=sel.value; bsRefreshDoc(); };
+  });
+}
+
+function bsRefreshDoc(){
+  var a=byId[BS.api]; if(!a) return;
+  var doc=document.getElementById('bsDoc'); if(!doc) return;
+  doc.innerHTML=bsDocHtml(a,bsCount());
+  bsBindHead();
+}
+
+function bsBindHead(){
+  [['bsNo','no'],['bsDate','date'],['bsOp','op'],['bsChk','chk'],['bsEq','eq']].forEach(function(f){
+    var el=document.getElementById(f[0]); if(!el) return;
+    el.addEventListener('input',function(){ BS[f[1]]=el.value; });
+  });
+}
+
+/* ---- limits ---- */
+function bsMassLimit(tw){
+  if(tw<=80) return '\u00b110% of the average mass (Ph. Eur. 2.9.5)';
+  if(tw<250) return '\u00b17.5% of the average mass (Ph. Eur. 2.9.5)';
+  return '\u00b15% of the average mass (Ph. Eur. 2.9.5)';
+}
+function bsCapMassLimit(f){
+  return (f<300?'\u00b110%':'\u00b17.5%')+' of the average mass (Ph. Eur. 2.9.5, capsules)';
+}
+
+function bsDocHtml(a,N){
+  var tw=BS.tw||0, route=BS.route, isCap=(BS.form==='capsule');
+  var rows=bsRows(), G=bsGroups();
+  var gOf=function(i){ return rows[i].mg*N/1000; };
+  var coreG=0; G.core.forEach(function(i){coreG+=gOf(i);});
+  var coatG=0; G.coat.concat(G.sub).forEach(function(i){coatG+=gOf(i);});
+  var totalG=tw*N/1000;
+  var coreMg=0, coatMg=0;
+  rows.forEach(function(r){ if(route!=='pellet'&&r.coat){coatMg+=r.mg;} else {coreMg+=r.mg;} });
+  var coatPlan=(!isCap)?bsCoatPlan(a,coreMg*N/1000,coatMg*N/1000):null;
+  var filmMg=(coatPlan&&coatPlan.kind!=='row')?(coreMg*coatPlan.wg/100):0;
+  var drugMg=0; rows.forEach(function(r){ if(/^Active/.test(r.fn)) drugMg+=r.mg; });
+  var drugPct=tw?100*drugMg/tw:0;
+  var dry=bsDryInfo(a);
+  var enteric=(a.coatType==='enteric');
+  var coatPct=0; G.coat.concat(G.sub).forEach(function(i){coatPct+=rows[i].pct;});
+  var binderG=0, binderNames=[];
+  G.liq.forEach(function(i){ binderG+=gOf(i); binderNames.push(rows[i].name); });
+  var intraSolidsG=0;
+  G.intra.forEach(function(i){intraSolidsG+=gOf(i);});
+  G.split.forEach(function(i){intraSolidsG+=gOf(i)/2;});
+  var liquidG=0, liqMode='';
+  if(binderG>0&&BS.conc>0&&BS.conc<100){ liquidG=binderG*(100-BS.conc)/BS.conc; liqMode='binder'; }
+  else if(intraSolidsG>0){ liquidG=intraSolidsG*BS.liqPct/100; liqMode='pct'; }
+  var unit=isCap?'capsule':'tablet';
+  var names=function(arr){ return arr.map(function(i){return rows[i].name;}).join(', '); };
+  var li=function(arr,frac){
+    if(!arr.length) return '';
+    return arr.map(function(i){ var g=gOf(i)*(frac==null?1:frac); return '<b>'+esc(rows[i].name)+'</b> '+bsFmtG(g)+' g';}).join('<br>');
+  };
+  var lij=function(parts){
+    return parts.filter(function(x){return x&&x.length;}).join('<br>');
+  };
+  var h='';
+
+  h+='<div class="bskicker">Trial batch sheet</div>';
+  h+='<h1>'+esc(short(a))+' '+fmt(S.dose)+' '+esc(a.doseUnit)+(BS.list.length?BS.list.map(function(o){return ' + '+fmt(o.dose)+' '+esc(o.unit)+' '+esc(o.label);}).join(''):'')+' '+unit+'</h1>';
+  h+='<p class="bsub">Veraform &middot; the formula is a calculation from the ranges you set, not a validated process. Each target below is either tagged with its source or marked as a starting point to set on your own equipment. Blank targets are deliberate: the source does not give a number.</p>';
+  h+='<p class="bslegend"><b>How to read a target:</b> a bracketed tag is a general pharmacopoeial chapter value (Ph. Eur.), used here as a template. &ldquo;Starting point&rdquo; means you set it on your own equipment. A blank cell means the source gives no number. <b>Your product monograph and your company SOP govern</b>: where they differ from a line here, they win.</p>';
+  h+='<table class="bsmeta">';
+  h+='<tr><th>Batch no.</th><td><input class="bsf" id="bsNo" value="'+esc(BS.no)+'"></td><th>Date</th><td><input class="bsf" id="bsDate" value="'+esc(BS.date)+'"></td></tr>';
+  h+='<tr><th>Batch size</th><td colspan="3">'+(BS.mode==='kg'?'<b>'+(BS.kg).toFixed(3)+' kg</b> = ':'')+'<b>'+N.toLocaleString('en-US')+'</b> '+(isCap?'capsules':'tablets')+' &middot; '+(coatMg>0?('cores <b>'+bsFmtKg(coreMg*N/1000)+'</b> + coating <b>'+bsFmtKg(coatMg*N/1000)+'</b> = <b>'+bsFmtKg(totalG)+'</b> finished (the batch size counts the finished units)'):((isCap?'fill':'cores')+' <b>'+bsFmtKg(coreMg*N/1000)+'</b> as listed'))+'</td></tr>';
+  var unitTxt;
+  if(isCap){ unitTxt='Fill weight <b>'+fmt(tw)+' mg</b> per capsule.'; }
+  else if(coatMg>0){ unitTxt='Core <b>'+fmt(coreMg)+' mg</b> + coating <b>'+fmt(coatMg)+' mg</b> = <b>'+fmt(tw)+' mg</b> finished. The press makes the core; nothing is compressed at the finished weight.'; }
+  else if(filmMg>0){ unitTxt='Core <b>'+fmt(coreMg)+' mg</b> per tablet. '+(coatPlan.optional?'The film, if you apply it, adds about <b>'+fmt(filmMg)+' mg</b>':'The '+(coatPlan.kind==='enteric'?'enteric coat':'film')+' adds about <b>'+fmt(filmMg)+' mg</b>')+' ('+fmt(coatPlan.wg)+'% weight gain'+(coatPlan.optional?'':' on the core; finished about <b>'+fmt(coreMg+filmMg)+' mg</b>')+').'; }
+  else { unitTxt='Core <b>'+fmt(coreMg)+' mg</b> per tablet.'; }
+  h+='<tr><th>Unit weight</th><td colspan="3">'+unitTxt+'</td></tr>';
+  h+='<tr><th>Route</th><td colspan="3">'+esc({dc:'Direct compression',wg:'Wet granulation',dg:'Dry granulation / roller compaction',powder:'Blend and fill',pellet:'Drug layering onto pellets'}[route]||route)+' &middot; from the row&rsquo;s process: &ldquo;'+esc(bsProcText(a,BS.form))+'&rdquo;</td></tr>';
+  h+='<tr><th>Operator</th><td><input class="bsf" id="bsOp" value="'+esc(BS.op)+'"></td><th>Checked by</th><td><input class="bsf" id="bsChk" value="'+esc(BS.chk)+'"></td></tr>';
+  h+='<tr><th>Equipment</th><td colspan="3"><input class="bsf" id="bsEq" value="'+esc(BS.eq)+'" placeholder="granulator / dryer / mill / press or encapsulator / pan"></td></tr>';
+  h+='</table>';
+
+  /* 1. formula */
+  h+='<div class="bssec"><h2>1. Formula, scaled to this batch</h2>';
+  h+='<table><thead><tr><th class="n" style="width:20px">#</th><th>Component</th><th>Function</th><th class="n">% w/w</th><th class="n">mg per '+unit+(coatMg>0?' (finished)':' (core)')+'</th><th class="n">g per batch</th>'+(route==='wg'||route==='dg'||route==='pellet'?'<th>Stage</th>':'')+'<th class="wcol">Weighed (g)</th></tr></thead><tbody>';
+  rows.forEach(function(r,i){
+    h+='<tr'+(/^Active/.test(r.fn)?' class="act"':'')+'><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.fn)+'</td><td class="n">'+(r.pct!=null?(Math.round(r.pct*100)/100).toFixed(2):'-')+'</td><td class="n">'+fmt(r.mg)+'</td><td class="n">'+bsFmtG(gOf(i))+'</td>'+(route==='wg'||route==='dg'||route==='pellet'?'<td>'+esc(BS_STAGE_LBL[BS.stage[i]||'intra'])+'</td>':'')+'<td class="wcol">&nbsp;</td></tr>';
+  });
+  var labCore=(route==='pellet')?'Pellet core and drug layer':'Core, before coating';
+  var labCoat=(route==='pellet')?'Subcoat and enteric coat':'Coating';
+  h+='</tbody><tfoot><tr><td colspan="5"><b>'+labCore+'</b></td><td class="n"><b>'+bsFmtG(coreG)+'</b></td>'+(route==='wg'||route==='dg'||route==='pellet'?'<td></td>':'')+'<td class="wcol">&nbsp;</td></tr>';
+  if(coatG>0) h+='<tr><td colspan="5">'+labCoat+'</td><td class="n">'+bsFmtG(coatG)+'</td>'+(route==='wg'||route==='dg'||route==='pellet'?'<td></td>':'')+'<td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td colspan="5"><b>Total</b></td><td class="n"><b>'+bsFmtG(totalG)+'</b></td>'+(route==='wg'||route==='dg'||route==='pellet'?'<td></td>':'')+'<td class="wcol">&nbsp;</td></tr></tfoot></table>';
+  h+='<p class="bsnote">% w/w and mg are the tool&rsquo;s calculated values for this dose; grams are those amounts multiplied by '+N.toLocaleString('en-US')+'.';
+  if(BS.capScale&&BS.capScale!==1) h+=' The capsule formula in the source is written for '+fmt(BS.capSum)+' mg of fill and this dose fills '+fmt(tw)+' mg, so every amount is scaled by '+fmt(tw/BS.capSum)+' to keep the fill weight right.';
+  if(route==='wg'||route==='pellet') h+=' The granulating liquid is not in this table: it is removed in drying.';
+  if(coatMg>0) h+=' The mg column is on the finished tablet: the core rows add to '+fmt(coreMg)+' mg and the coating row to '+fmt(coatMg)+' mg. The press target is the core weight, not this one.';
+  var pctSum=0; rows.forEach(function(r){pctSum+=r.pct;});
+  if(Math.abs(pctSum-100)>=0.05){
+    var dil=''; for(var q=0;q<rows.length;q++){ if(/diluent/i.test(rows[q].fn)){ dil=rows[q].name; break; } }
+    h+=' The percentages in this row add up to '+pctSum.toFixed(1)+'%, so the components weigh '+bsFmtG(coreG+coatG)+' g against '+bsFmtG(totalG)+' g of '+(isCap?'capsules':'tablets')+': '+(dil?'make up the difference with '+esc(dil)+' and record what you added.':'record the difference and how you made it up.');
+  }
+  h+='</p></div>';
+
+  /* 2. liquid */
+  if(route==='wg'||route==='pellet'){
+    h+='<div class="bssec"><h2>2. '+(route==='pellet'?'Drug-layering suspension':'Granulating liquid')+'</h2>';
+    h+='<table><thead><tr><th>What</th><th class="n">g per batch</th><th>How</th></tr></thead><tbody>';
+    if(liqMode==='binder'){
+      if(route==='pellet'){
+        h+='<tr><td>Solids to disperse: '+esc(binderNames.join(' + '))+'</td><td class="n">'+bsFmtG(binderG)+'</td><td>Weigh together; the API goes into the same suspension.</td></tr>';
+        h+='<tr><td>'+esc(BS.liquid)+'</td><td class="n">'+bsFmtG(liquidG)+'</td><td>Disperse the solids to a '+BS.conc+'% w/w suspension (total solids).</td></tr>';
+        h+='<tr><td><b>Total suspension to spray</b></td><td class="n"><b>'+bsFmtG(binderG+liquidG)+'</b></td><td>Record the amount actually sprayed and the spray time.</td></tr>';
+        h+='</tbody></table>';
+        h+='<p class="bsnote">The '+BS.conc+'% w/w solids is a starting value you set on the fluid bed, not a number from the source row. The solids mass is the row&rsquo;s own; the liquid follows from the concentration you choose.</p>';
+      } else {
+        h+='<tr><td>'+esc(binderNames.join(' + '))+' (binder)</td><td class="n">'+bsFmtG(binderG)+'</td><td>Weigh into the liquid.</td></tr>';
+        h+='<tr><td>'+esc(BS.liquid)+'</td><td class="n">'+bsFmtG(liquidG)+'</td><td>Dissolve or disperse the binder to a '+BS.conc+'% w/w solution.</td></tr>';
+        h+='<tr><td><b>Total liquid to add</b></td><td class="n"><b>'+bsFmtG(binderG+liquidG)+'</b></td><td>Record the amount actually added and the addition time.</td></tr>';
+        h+='</tbody></table>';
+        h+='<p class="bsnote">The '+BS.conc+'% w/w concentration is a starting value you set on the granulator, not a number from the source row. The binder mass is the row&rsquo;s own; the liquid follows from the concentration you choose.</p>';
+      }
+    } else {
+      h+='<tr><td>'+esc(BS.liquid)+'</td><td class="n">'+bsFmtG(liquidG)+'</td><td>Add to the intra-granular solids ('+bsFmtG(intraSolidsG)+' g) and take it to the endpoint.</td></tr>';
+      h+='</tbody></table>';
+      h+='<p class="bsnote">This row&rsquo;s formula has no binder, so there is no solution strength to work from. The amount above is '+BS.liqPct+'% of the intra-granular solids, a starting point you set, not a value from the source. Add to the endpoint, record the amount actually used, and change the percentage here if your granulator needs more or less.</p>';
+    }
+    if(BS.liquid!=='purified water'){
+      h+='<p class="bsnote bswarn"><b>Solvent:</b> '+esc(BS.liquid)+' is a flammable solvent. The solvent grade, the granulator, the dryer, the earthing and bonding and the extraction must all be approved for this use on your site before the batch is run, and the operator exposure assessed. This sheet does not approve any of that.</p>';
+    }
+    h+='</div>';
+  }
+
+  /* 3. steps */
+  var steps=bsSteps({a:a,rows:rows,N:N,tw:tw,route:route,isCap:isCap,G:G,gOf:gOf,drugPct:drugPct,dry:dry,enteric:enteric,coatPct:coatPct,coatG:coatG,coreG:coreG,binderG:binderG,liquidG:liquidG,liqMode:liqMode,li:li,lij:lij,unit:unit,coreMg:coreMg,coatMg:coatMg,filmMg:filmMg,coatOptional:(coatPlan?coatPlan.optional:false),coatKind:(coatPlan?coatPlan.kind:'')});
+  h+='<div class="bssec"><h2>3. Process steps, in order</h2>';
+  h+='<table class="bssteps"><thead><tr><th class="n" style="width:18px">#</th><th>Step</th><th>What to charge and the settings</th><th>In-process check</th><th>Target and acceptance</th><th class="wcol">Actual</th><th class="wini">Init.</th></tr></thead><tbody>';
+  steps.forEach(function(st,k){
+    h+='<tr><td class="n">'+(k+1)+'</td><td><b>'+esc(st.t)+'</b></td><td>'+st.ch+'</td><td>'+st.chk+'</td><td>'+st.tg+'</td><td class="wcol">&nbsp;</td><td class="wini">&nbsp;</td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  /* 4. finished tests */
+  h+='<div class="bssec bskeep"><h2>4. Finished-product tests</h2>';
+  h+='<p class="bsnote" style="margin:0 0 6px"><b>Template values, not your specification.</b> The limits below are the general Ph. Eur. chapter values, put here so the sheet has a starting criterion. Your product monograph sets the specification and your SOP sets the method and the sampling; check both before you release anything against this sheet.</p>';
+  h+='<table><thead><tr><th>Test</th><th>Method</th><th>Acceptance</th><th class="wcol">Result</th></tr></thead><tbody>';
+  h+='<tr><td>Description</td><td>Visual</td><td>Record the appearance actually obtained</td><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td>Identification</td><td>Per the monograph (IR or HPLC)</td><td><b>Not loaded</b>: per the monograph for this API</td><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td>Assay</td><td>HPLC, validated method</td><td>95.0&ndash;105.0% of the label claim (Ph. Eur. Tablets / Capsules monograph, unless this API&rsquo;s own monograph states otherwise)</td><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td>Uniformity of content</td><td>Ph. Eur. 2.9.40</td><td>'+(drugMg<25||drugPct<25?'Required: the dose is below 25 mg or below 25% of the unit weight. AV &le; 15 (Ph. Eur. 2.9.40)':'Not triggered (dose &ge; 25 mg and &ge; 25% of the unit weight); run it if your SOP asks. AV &le; 15')+'</td><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td>Dissolution</td><td>Apparatus, medium, volume and timepoints</td><td><b>Not loaded</b>: the compendial limits are deferred, and a method is not inferred from BCS class here. Set both from the monograph or your development protocol before the batch</td><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td>Water content</td><td>Karl Fischer or LOD</td><td><b>Not loaded</b>: per the monograph, deferred. Record the method you use</td><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><td>Microbial limits</td><td>Ph. Eur. 5.1.4</td><td>Per the monograph for this route of administration</td><td class="wcol">&nbsp;</td></tr>';
+  h+='</tbody></table></div>';
+
+  /* 5. sign-off */
+  h+='<div class="bssec bskeep"><h2>5. Yield and sign-off</h2>';
+  h+='<table class="bssign"><tbody>';
+  h+='<tr><th>Expected '+(isCap?'capsules':'tablets')+'</th><td>'+N.toLocaleString('en-US')+'</td><th>Obtained</th><td class="wcol">&nbsp;</td><th>Yield %</th><td class="wcol">&nbsp;</td></tr>';
+  h+='<tr><th>Rejects and reason</th><td colspan="5" class="wcol">&nbsp;</td></tr>';
+  h+='<tr><th>Deviations from this sheet</th><td colspan="5" class="wcol bstall">&nbsp;</td></tr>';
+  h+='<tr><th>Done by</th><td class="wcol">&nbsp;</td><th>Checked by</th><td class="wcol">&nbsp;</td><th>Approved by</th><td class="wcol">&nbsp;</td></tr>';
+  h+='</tbody></table></div>';
+
+  h+='<p class="bsfoot">Sources on this sheet: Ph. Eur. 2.9.5 (uniformity of mass), 2.9.7 (friability), 2.9.1 (disintegration), 2.9.40 (uniformity of content), the Tablets and Capsules monographs (assay); the tool&rsquo;s coating references '+(enteric?'(ref 8 enteric study, ref 36 Colorcon)':'(ref 36 Colorcon Opadry sheet, ref 37 HPMC coating study)')+'; and the row&rsquo;s own process text for the route and any drying condition. Everything not tagged is a starting point to confirm on your equipment, not a validated value. A sheet filled in is a trial record: not a validation, a release, or a transfer approval.</p>';
+  return h;
+}
+
+function bsCoatPlan(a,coreG,coatG){
+  var nm=a.coatName||'', m=nm.match(/([0-9.]+)(?:\s*[-\u2013]\s*([0-9.]+))?\s*%/);
+  var rowPct=m?parseFloat(m[1]):null;
+  var out={optional:(/^none/i.test(nm)||/or uncoated/i.test(nm)),lines:[],wg:0,note:nm,dry:0};
+  if(coatG>0){ out.kind='row'; out.wg=coreG?100*coatG/coreG:0; return out; }
+  if(a.coatType==='enteric'&&COAT.enteric[a.id]){
+    out.kind='enteric';
+    COAT.enteric[a.id].layers.forEach(function(l){ out.lines.push({name:l[0],pct:l[1],g:coreG*l[1]/100}); out.wg+=l[1]; });
+    return out;
+  }
+  if(S.coat==='inhouse'){
+    var ih=COAT.cosmetic.inhouse, dry=coreG*ih.wg/100, disp=dry/(ih.solids/100);
+    out.kind='inhouse'; out.wg=ih.wg; out.dry=dry;
+    ih.components.forEach(function(cp){
+      var g=(cp[1]==='to volume')?(disp-dry):dry*cp[1]/100;
+      out.lines.push({name:cp[0],pct:(cp[1]==='to volume'?null:cp[1]),g:g});
+    });
+    return out;
+  }
+  out.kind='ready';
+  out.wg=(rowPct!=null?rowPct:COAT.cosmetic.ready.wg);
+  out.dry=coreG*out.wg/100;
+  return out;
+}
+
+function bsSteps(c){
+  var st=[], a=c.a, route=c.route, isCap=c.isCap, rows=c.rows, gOf=c.gOf, G=c.G, li=c.li, lij=c.lij;
+  var unit=c.unit;
+  var lub=G.lub;
+
+  st.push({t:'Dispensing and checking',
+    ch:'Weigh every material in the formula table separately, into labelled containers. Sieve the API and any lumpy excipient; record the mesh.',
+    chk:'Each weight against this sheet; API identity, grade and certificate of analysis',
+    tg:'As weighed, no substitution. Record the balance ID and the sieve mesh in the Actual column.'});
+
+  if(route==='pellet'){
+    st.push({t:'Drug-layering suspension',
+      ch:'Dissolve the binder in the liquid, then disperse the API in it: '+li(G.liq),
+      chk:'Appearance, no lumps; solids content',
+      tg:'A smooth suspension with no undissolved polymer. Record the mixing time and the solids % you used.'});
+    st.push({t:'Drug layering onto sugar spheres',
+      ch:'Charge the sugar spheres: '+li(G.intra)+'. Spray the suspension on them in a fluid bed.',
+      chk:'Weight gain of the pellets; appearance; yield',
+      tg:'Weight gain that puts on the drug layer in the formula. Inlet temperature, spray rate and air volume: set on your fluid bed and record them.'});
+    st.push({t:'Subcoat',
+      ch:'Apply the subcoat: '+li(G.sub),
+      chk:'Weight gain; appearance',
+      tg:'The subcoat percentage in the formula. Record the parameters you ran.'});
+    st.push({t:'Enteric coat',
+      ch:'Apply the enteric layer: '+li(G.coat),
+      chk:'Weight gain; then the acid stage',
+      tg:'The enteric percentage in the formula'+(c.enteric?', then intact for 2 h in 0.1 N HCl (the acid stage the row study used, ref 8)':'')+'.'});
+    st.push({t:'Drying to the target water content',
+      ch:'Dry the coated pellets.',
+      chk:'Water content (Karl Fischer)',
+      tg:(c.dry.water?'&le; '+c.dry.water+' (from the row&rsquo;s process text)':'Not stated in the source: set it from your own stability work and record it')+'.'});
+    st.push({t:(isCap?'Encapsulation':'Compression'),
+      ch:isCap?('Fill '+fmt(c.tw)+' mg of pellets into each capsule.'):'Compress the coated pellets into tablets. The row&rsquo;s process warns that this needs care; pellets are normally filled into capsules.',
+      chk:isCap?'Fill weight on 20 capsules; lock length; appearance':'Weight, hardness, friability',
+      tg:isCap?bsCapMassLimit(c.tw)+'. Check the fill weight at the start, the middle and the end of the run.':bsMassLimit(c.tw)+'.'});
+    return st;
+  }
+
+  if(route==='dc'||route==='powder'){
+    if(c.drugPct<20){
+      st.push({t:'Pre-blend by geometric dilution',
+        ch:'Mix the API with an equal portion of the diluent, then keep doubling with more diluent until the API is dispersed through it. The API is '+fmt(c.drugPct)+'% of the '+unit+'.',
+        chk:'Visual homogeneity: no streaks, no lumps',
+        tg:'A uniform colour and texture before anything else goes in. The 20% trigger is this tool&rsquo;s rule for when a pre-blend is needed, not a pharmacopoeial one.'});
+      st.push({t:'Blending',
+        ch:'Add the rest of the blend and mix: '+li(G.intra.concat(G.extra).concat(G.split).filter(function(i){return G.lub.indexOf(i)<0 && G.glid.indexOf(i)<0 && !/^Active/.test(rows[i].fn);})),
+        chk:'Blend time and speed; blend uniformity if your SOP asks for it',
+        tg:'A uniform blend. RSD &le; 5.0% is the usual criterion where a blend sample is taken: set it against your SOP, it is not a pharmacopoeial limit.'});
+    } else {
+      st.push({t:'Blending',
+        ch:'Charge the API and every blend component except the lubricant and glidant: '+li(G.intra.concat(G.extra).concat(G.split).filter(function(i){return G.lub.indexOf(i)<0 && G.glid.indexOf(i)<0;})),
+        chk:'Blend time and speed; blend uniformity if your SOP asks for it',
+        tg:'A uniform blend. RSD &le; 5.0% is the usual criterion where a blend sample is taken: set it against your SOP, it is not a pharmacopoeial limit.'});
+    }
+    if(G.lub.length||G.glid.length){
+      st.push({t:'Lubrication',
+        ch:'Add the glidant and the lubricant and blend briefly: '+li(G.glid.concat(G.lub)),
+        chk:'Blend time',
+        tg:'Short, and recorded (practice, not a sourced limit): over-blending a magnesium stearate blend slows disintegration and dissolution.'});
+    }
+  }
+
+  if(route==='wg'){
+    st.push({t:'Pre-mix the intra-granular powders',
+      ch:'Charge the granulator with: '+lij([li(G.intra),li(G.split,0.5)]),
+      chk:'Mixing time and impeller speed',
+      tg:'A uniform powder mix before any liquid goes in. Record the speed you ran.'});
+    st.push({t:'Granulation',
+      ch:'Add the '+(c.liqMode==='binder'?'binder solution':'granulating liquid')+' (section 2) in a stream or by spray: '+(c.liqMode==='binder'?bsFmtG(c.binderG+c.liquidG)+' g of solution':'about '+bsFmtG(c.liquidG)+' g of liquid')+'. Impeller and chopper settings: set on your granulator.',
+      chk:'Endpoint: granule formation, motor load or torque, appearance',
+      tg:'A damp mass that holds together and crumbles when pressed. Record the liquid actually added and the endpoint you judged it by: there is no universal endpoint, it is set on your machine.'+(c.liqMode==='binder'&&BS.liquid!=='purified water'?' <b>Solvent:</b> '+esc(BS.liquid)+' needs site approval for the equipment and the handling before the run.':'')});
+    st.push({t:'Wet milling (if used)',
+      ch:'Pass the wet mass through a mill or screen.',
+      chk:'Granule size; screen condition',
+      tg:'Screen size: set it for your granulator and record it. Skip this step if your process does not wet mill.'});
+    st.push({t:'Drying',
+      ch:'Dry the granules. '+(c.dry.temp?('Drying temperature '+(c.dry.below?'at or below ':'')+c.dry.temp+' &deg;C, from the row&rsquo;s process text; confirm on your dryer whether that is the inlet air or the bed temperature.'):'Inlet temperature: set on your dryer and record it.'),
+      chk:'Loss on drying (LOD), or water content by Karl Fischer',
+      tg:(c.dry.water?('Water content &le; '+c.dry.water+' (from the row&rsquo;s process text).'):'The target LOD is product-specific and not stated in the source. Set it from your own stability and compression work and record it; 1&ndash;3% is the usual working range for an aqueous granulation, not a sourced limit.')});
+    st.push({t:'Dry milling and sizing',
+      ch:'Mill the dried granules and record the screen.',
+      chk:'Granule size distribution; fines',
+      tg:'Screen size: set it for your mill. Record the fines level: too many fines brings back the flow problem the granulation was meant to fix.'});
+    st.push({t:'Final blend',
+      ch:'Add the extra-granular components: '+lij([li(G.extra),li(G.split,0.5),li(G.glid)]),
+      chk:'Blend time and speed',
+      tg:'A uniform blend. Record the time; RSD &le; 5.0% if a blend sample is taken (your SOP, not a pharmacopoeial limit).'});
+    if(G.lub.length){
+      st.push({t:'Lubrication',
+        ch:'Add the lubricant and blend briefly: '+li(G.lub),
+        chk:'Blend time',
+        tg:'Short, and recorded (practice, not a sourced limit): over-blending a magnesium stearate blend slows disintegration and dissolution.'});
+    }
+  }
+
+  if(route==='dg'){
+    st.push({t:'Pre-blend',
+      ch:'Blend the intra-granular powders: '+li(G.intra),
+      chk:'Visual homogeneity',
+      tg:'Uniform before compaction.'});
+    st.push({t:'Roller compaction',
+      ch:'Compact the blend into ribbons.',
+      chk:'Ribbon density or thickness; roll force, gap, roll speed',
+      tg:'Settings are machine-specific: set them, record them, and keep the ribbon consistent across the run. No sourced target exists for this system.'});
+    st.push({t:'Milling and screening',
+      ch:'Mill the ribbons and screen the granules.',
+      chk:'Granule size distribution; fines',
+      tg:'Screen size: set it for your mill and record it.'});
+    st.push({t:'Final blend and lubrication',
+      ch:'Add the extra-granular components, the glidant and the lubricant: '+li(G.extra.concat(G.glid).concat(G.lub)),
+      chk:'Blend time',
+      tg:'Short and uniform, and recorded (practice, not a sourced limit).'});
+  }
+
+  if(isCap){
+    st.push({t:'Encapsulation',
+      ch:'Fill '+fmt(c.tw)+' mg of the blend into each capsule (size '+esc(((a.capsule&&a.capsule.size)||'-'))+').',
+      chk:'Fill weight on 20 capsules; lock length; appearance',
+      tg:bsCapMassLimit(c.tw)+'. Check the fill weight at the start, the middle and the end of the run.'});
+  } else {
+    st.push({t:'Compression',
+      ch:'Compress at <b>'+fmt(c.coreMg)+' mg per tablet</b>, the uncoated core.'+(c.coatMg>0?(' After coating the finished tablet is '+fmt(c.tw)+' mg, which is '+fmt(c.coatMg)+' mg more: do not set the press to that number.'):(c.filmMg>0?(c.coatOptional?' The film, if you apply it, adds about '+fmt(c.filmMg)+' mg on top.':' The '+(c.coatKind==='enteric'?'enteric coat':'film')+' adds about '+fmt(c.filmMg)+' mg on top, so the finished tablet is about '+fmt(c.coreMg+c.filmMg)+' mg.'):''))+' Set the pre-compression, main compression and turret speed, and record them.',
+      chk:'Weight of 20 tablets; hardness; thickness; friability; disintegration; appearance',
+      tg:'Mass: '+bsMassLimit(c.coreMg)+' on the core weight'+((c.coatMg>0||c.filmMg>0)?'; the mass limit applies to the core before coating, and again to the finished tablet if the coating is applied':'' )+'. Friability: &le;1.0% loss with no tablet cracked or broken (Ph. Eur. 2.9.7). Disintegration: '+(c.enteric?'intact in 0.1 N HCl, then in pH 6.8 buffer within 60 min (Ph. Eur. 2.9.1)':(c.coatG>0?'&le;30 min, film-coated (Ph. Eur. 2.9.1)':(/^none/i.test(a.coatName||'')?'&le;15 min uncoated, or &le;30 min if you apply the optional film (Ph. Eur. 2.9.1)':'&le;30 min, film-coated (Ph. Eur. 2.9.1)')))+'. Hardness and thickness: no pharmacopoeial limit, set them from the friability and disintegration results and record the range you accept.'});
+  }
+
+  if(!isCap){
+    var cp=bsCoatPlan(a,c.coreG,c.coatG);
+    var chTxt='', tgTxt='';
+    if(cp.kind==='row'){
+      chTxt='Apply the coating: '+bsFmtG(c.coatG)+' g of dry film on '+bsFmtG(c.coreG)+' g of cores, that is '+fmt(cp.wg)+'% weight gain on the core ('+fmt(c.coatMg)+' mg per tablet).';
+      tgTxt='Weight gain '+fmt(cp.wg)+'% on the core weight (the row states '+fmt(c.coatPct)+'%, which is on the finished tablet).';
+    } else if(cp.kind==='enteric'){
+      chTxt='Apply the enteric system in layers on '+bsFmtG(c.coreG)+' g of cores: '+cp.lines.map(function(l){return esc(l.name)+' '+fmt(l.pct)+'% = '+bsFmtG(l.g)+' g';}).join('; ')+'.';
+      tgTxt='Each layer at the percentage shown ('+fmt(cp.wg)+'% total), then intact for 2 h in 0.1 N HCl (ref 8).';
+    } else if(cp.kind==='inhouse'){
+      chTxt='Apply the in-house HPMC film at '+fmt(cp.wg)+'% weight gain on '+bsFmtG(c.coreG)+' g of cores: '+cp.lines.map(function(l){return esc(l.name)+' '+bsFmtG(l.g)+' g';}).join('; ')+'.';
+      tgTxt='Weight gain '+fmt(cp.wg)+'% on the core weight; dispersion solids '+fmt(COAT.cosmetic.inhouse.solids)+'% (ref 37).';
+    } else {
+      chTxt='Apply the film coat: '+bsFmtG(cp.dry)+' g of ready-mix on '+bsFmtG(c.coreG)+' g of cores at '+fmt(cp.wg)+'% weight gain ('+fmt(c.filmMg)+' mg per tablet), dispersed in water to 15% solids (about '+bsFmtG(cp.dry*(100/15-1))+' g of water).';
+      tgTxt='Weight gain '+fmt(cp.wg)+'% on the core weight (the row states: &ldquo;'+esc(cp.note)+'&rdquo;).';
+    }
+    st.push({t:'Film coating'+(cp.optional?' (optional for this row)':''),
+      ch:chTxt+(cp.optional?' The row says the product may be uncoated; skip this step if you are not coating.':''),
+      chk:'Weight gain on a sample; appearance'+(cp.kind==='enteric'?'; the acid stage':''),
+      tg:tgTxt+' Inlet temperature, bed temperature, pan speed and spray rate: the tool&rsquo;s coating references give starting ranges; set them on your pan and record them.'});
+  }
+  return st;
+}
+
+function bsButton(a){
+  return '<div class="bsbtnrow"><button type="button" class="bsbtn" data-bs="'+esc(a.id)+'">Trial batch sheet</button><span class="small">Grams for a batch size you choose, the process steps in order, and the in-process checks to write the results next to. Prints on A4.</span></div>';
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.getAttribute) return;
+  var b=t.getAttribute('data-bs');
+  if(b){ openBatchSheet(b); }
+});
+
+/* ---------- toolbar ---------- */
+document.getElementById('btnNew').onclick=function(){ openForm(null); };
+document.getElementById('btnMine').onclick=openMine;
+document.getElementById('btnChk').onclick=openChecklist;
+document.getElementById('btnExc').onclick=openExcRef;
+document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this.className='tbtn'+(S.verOnly?' primary':''); renderChips(DATA); };
+(function(){
+  var lf=document.getElementById('lfilter');
+  if(!lf) return;
+  lf.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('.lf'):null;
+    if(!b) return;
+    S.pubOnly=(b.getAttribute('data-f')==='pub');
+    var qq=document.getElementById('q');
+    renderChips(qq&&qq.value?DATA.filter(function(a){return a._n.indexOf(norm(qq.value))>=0;}):DATA);
+  });
+})();
+document.getElementById('btnSrc').onclick=openSources;
+document.getElementById('btnAbout').onclick=openAbout;
+document.getElementById('btnTest').onclick=openTests;
+updateMineCount();
+
+/* ================= v10.1: label every table cell from its column head =================
+   Screen-only styling uses these labels to stack a row on a phone. Nothing here changes
+   a value: the label is the text of the column head the cell already sits under. */
+function rtabPass(){
+  var ts=document.querySelectorAll('table');
+  for(var i=0;i<ts.length;i++){
+    var t=ts[i];
+    var head=t.querySelector('thead tr');
+    if(!head) continue;
+    var labels=[], ths=head.children, n=0;
+    for(var j=0;j<ths.length;j++){
+      var txt=(ths[j].textContent||'').replace(/\s+/g,' ').trim();
+      labels.push(txt==='#'?'':txt);
+      if(ths[j].tagName==='TH') n++;
+    }
+    if(n<3) continue;
+    if(t.className.indexOf('rtab')<0) t.className=(t.className?t.className+' ':'')+'rtab';
+    var rows=t.querySelectorAll('tbody tr, tfoot tr');
+    for(var r=0;r<rows.length;r++){
+      var cells=rows[r].children, idx=0, wide=false;
+      for(var c=0;c<cells.length;c++){
+        var cell=cells[c];
+        if(cell.tagName!=='TD'&&cell.tagName!=='TH') continue;
+        var span=parseInt(cell.getAttribute('colspan')||'1',10);
+        if(span>1) wide=true;
+        var L=labels[idx]||'';
+        if(cell.getAttribute('data-label')!==L) cell.setAttribute('data-label',L);
+        if(idx===0&&L===''){ if(cell.className.indexOf('rtfirst')<0) cell.className=(cell.className?cell.className+' ':'')+'rtfirst'; }
+        idx+=span;
+      }
+      if(wide){ if(rows[r].className.indexOf('rtwide')<0) rows[r].className=(rows[r].className?rows[r].className+' ':'')+'rtwide'; }
+    }
+  }
+}
+var rtabT=null;
+function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} },60); }
+if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
+rtabPass();
