@@ -449,7 +449,7 @@ function tablet(inp){
        panel and in the data flags below. */
     var loE=lo,hiE=hi,refOut=false,rounding=false;
     var fromStored=(x.stored!==false);   /* a range recorded with a source, not typed in just now */
-    var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson/.test(String(x.rsrc||''));
+    var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson|^Bull\. Korean Chem\. Soc\.|^IJPAR|^World Journal of Pharmaceutical Research/.test(String(x.rsrc||''));
     /* a band with no published basis is shown but cannot constrain the record:
        there is nothing to measure the row against, so the row keeps its own
        figure and no above/below comparison is made */
@@ -478,7 +478,7 @@ function tablet(inp){
       } else if(fromStored&&citedBand){
         /* the recorded range cannot reproduce the recorded composition */
         refOut=true;
-        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap,cited:/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson/.test(String(x.rsrc||''))});
+        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap,cited:/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson|^Bull\. Korean Chem\. Soc\.|^IJPAR|^World Journal of Pharmaceutical Research/.test(String(x.rsrc||''))});
         /* the record's own figure is held, so the constraint set has to admit
            it; the band shown on the row is still the cited one, and the row is
            flagged. Nothing is moved, and the table is not refused for it. */
@@ -1384,12 +1384,25 @@ function tests(){
   var recBad=[],recN=0;
   var _D=(typeof DATA!=='undefined'&&DATA)?DATA:[];
   _D.forEach(function(a){
+    /* a gel has no unit dose: its rows are percentages of a batch, so the
+       correction chain does not apply to it. Its own check is the percentage
+       closure, asserted separately below. */
+    if(a.gel) return;
     var fk=(/trihydrate|dihydrate|monohydrate|hemihydrate|sesquihydrate|hyclate/i.test(a.formula[0][0])?'hydrate':((a.factor&&a.factor!==1)?'salt':'none'));
     var r=corrections({claim:a.refDose,unit:a.doseUnit,factor:a.factor,factorKind:fk,storedApiMg:a.formula[0][3]});
     recN++;
     if(!r.ok||Math.abs(r.apiMg-a.formula[0][3])>0.051) recBad.push(a.id);
   });
   if(recN) add('Correction chain','every built-in row returns its own stored API mass at neutral inputs',recN+'/'+recN,(recN-recBad.length)+'/'+recN);
+  /* a gel closes on 100% instead: its rows are percentages of a batch */
+  var gelBad=[],gelN=0;
+  _D.forEach(function(a){
+    if(!a.gel) return;
+    gelN++;
+    var s=0; (a.formula||[]).forEach(function(r){ s+=r[2]||0; });
+    if(Math.abs(s-100)>1e-6) gelBad.push(a.id+' '+s.toFixed(2));
+  });
+  if(gelN) add('Gel form','every gel row set closes on 100.00% of the batch',gelN+'/'+gelN,(gelN-gelBad.length)+'/'+gelN);
 
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
