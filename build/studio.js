@@ -139,6 +139,16 @@ function doseAdapted(a){
     return Math.abs(d-Number(ref))>1e-6;
   }catch(e){ return false; }
 }
+/* Has the person set a tablet weight other than the record's own? The
+   composition is then this tool's refit at their target, not the record's. */
+function weightAdapted(a){
+  try{
+    if(!a||!window.S||S.id!==a.id) return false;
+    if(a.user||a.kind==='docgap') return false;
+    if(S.tw==null||a.tw==null) return false;
+    return Math.abs(Number(S.tw)-Number(a.tw))>1e-6;
+  }catch(e){ return false; }
+}
 var ADAPTED_META={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
   what:'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'};
 function basisInfo(a){
@@ -155,10 +165,20 @@ function basisInfo(a){
   /* A published badge may only claim the document's figures while the numbers
      beside it are the document's figures. At any other dose the percentages
      have been refitted, so the badge says so. */
-  var _adapted=(cls==='published'&&doseAdapted(a));
+  var _dose=doseAdapted(a), _wt=weightAdapted(a);
+  var _adapted=(cls==='published'&&(_dose||_wt));
   if(_adapted) cls='adapted';
-  return {cls:cls,meta:(_adapted?ADAPTED_META:(BASIS_CLASS[cls]||BASIS_CLASS.unclassified)),text:String((a&&a.basis)||''),
-          docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:'',adapted:_adapted,doseAdapted:!!_adapted};
+  var _meta=(BASIS_CLASS[cls]||BASIS_CLASS.unclassified);
+  if(_adapted){
+    _meta={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
+      what:(_wt&&!_dose
+        ? 'The tablet weight on screen is not the weight this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands.'
+        : (_wt&&_dose
+          ? 'Neither the dose nor the tablet weight on screen is the one this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands.'
+          : 'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'))};
+  }
+  return {cls:cls,meta:_meta,text:String((a&&a.basis)||''),
+          docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:'',adapted:_adapted,doseAdapted:!!_adapted,weightAdapted:!!_wt};
 }
 document.addEventListener('click',function(e){
   var t=e.target;
@@ -207,7 +227,7 @@ function basisBlock(a){
     h+='<div class="bd"><span class="small">The percentages are therefore this tool\'s adaptation, not the source\'s printed formula. Where the source\'s own figures are available, the sentence says how they were changed.</span></div>';
   }
   if(b.doseAdapted){
-    h+='<div class="bd" data-dose-adapted="1" style="margin-top:4px"><b>At this dose:</b> the excipient system is the reference one, refitted to a different drug share. The tablet has not been tested.</div>';
+    h+='<div class="bd" data-dose-adapted="1" style="margin-top:4px"><b>At this '+(b.weightAdapted?'dose and weight':'dose')+':</b> the excipient system is the reference one, refitted to a different drug share. The tablet has not been tested.</div>';
   } else if(b.cls==='incomplete'){
     h+='<div class="bd"><span class="small">A required field is empty on this record. It is shown with the gap rather than filled in to look finished.</span></div>';
   }
@@ -1330,7 +1350,8 @@ function tabletResultHTML(res,a,list){
     if(res.interval) h+='<div class="interval"><b>Tablet weights these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
       '<br><span class="small">Lower bound set by '+esc(res.interval.lbWhy)+'. Upper bound set by '+esc(res.interval.ubWhy||'nothing')+'.</span></div>';
     h+=outOfRangeBlock(a);
-    h+='<div class="refuse">No formula is printed for this request. The arithmetic above says why, and every input is still editable in the studio.</div>';
+    h+='<div class="refuse">No formula is printed for this request. The arithmetic above says why. The tablet weight can be set in the controls above, and every other input is editable in the Formula studio.</div>';
+    h+='<div class="studiobar"><button type="button" class="tbtn primary" data-studio="'+esc(a.id)+'">Formula studio</button><span class="small">Change the weight basis, the drug loading range or any excipient range, and watch the mass balance.</span></div>';
     return h;
   }
   h+=basisBlock(a);

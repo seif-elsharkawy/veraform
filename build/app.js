@@ -111,8 +111,8 @@ function others(){
   });
   return out;
 }
-function calcTablet(a,dose,list){
-  var res=ENG.tablet(engTabletInput(a,dose,list||{}));
+function calcTablet(a,dose,list,over){
+  var res=ENG.tablet(engTabletInput(a,dose,list||{},over||{}));
   res.apiName=(a.formula&&a.formula[0])?a.formula[0][0]:a.name;
   return res;
 }
@@ -171,6 +171,18 @@ function renderControls(){
   if(noCapFormula) h+='<div class="small" style="margin-top:6px">No quantitative capsule formula for this API, so there is nothing to recalculate from a dose.</div>';
   if(a.doseMode==='fixed') h+='<div class="small" style="margin-top:6px">Dose is fixed for this row: the drug is a 100,000 IU/g premix, so a different dose means a different premix strength, not a different tablet weight.</div>';
   h+='</div>';
+  /* the target tablet weight, which the refusal messages point at. The record's
+     own weight is the default; a weight the person types is theirs, and the
+     composition is then this tool's refit at that weight. */
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+    h+='<div class="ctl"><div class="lab">Tablet weight</div><div class="doserow">';
+    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(String(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
+    h+='<div class="small" style="margin-top:6px" id="twNote">'+((S.tw!=null)
+      ? 'Your target weight: <b>'+fmt(S.tw)+' mg</b> &middot; the record\'s own weight is '+fmt(a.tw)+' mg'
+      : 'The record\'s own tablet weight: <b>'+fmt(a.tw)+' mg</b> &middot; type another to build at that weight')+'</div>';
+    h+='<div class="small" style="margin-top:4px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Use the record\'s weight</button></div>';
+    h+='</div>';
+  }
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
   h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' forms have a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
@@ -209,6 +221,19 @@ function renderControls(){
        about the record on screen has to follow the dose it is shown at */
     try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
   },doseBad('activeDose',function(){return a.doseUnit;},'dose'),{signed:true});
+  var _twEl=document.getElementById('tw');
+  if(_twEl) bindNum(_twEl,function(v){
+    if(v==null||!(v>0)||Math.abs(v-a.tw)<1e-6){ S.tw=null; } else { S.tw=v; }
+    var note=document.getElementById('twNote');
+    if(note) note.innerHTML=(S.tw!=null
+      ? 'Your target weight: <b>'+fmt(S.tw)+' mg</b> &middot; the record\'s own weight is '+fmt(a.tw)+' mg'
+      : 'The record\'s own tablet weight: <b>'+fmt(a.tw)+' mg</b> &middot; type another to build at that weight');
+    var wrap=document.getElementById('twResetWrap'); if(wrap) wrap.style.display=(S.tw!=null?'':'none');
+    renderCard();
+    try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
+  },null,{});
+  var _twR=document.getElementById('twReset');
+  if(_twR) _twR.onclick=function(){ S.tw=null; renderControls(); renderCard(); };
   bindNum(document.getElementById('dose2'),function(v){S.dose2=v; var active=document.getElementById('activeDose2'); if(active) active.textContent=fmt(v)+' '+byId[S.api2].doseUnit; renderCard();},doseBad('activeDose2',function(){return byId[S.api2]?byId[S.api2].doseUnit:'';},'dose2'),{signed:true});
   bindNum(document.getElementById('dose3'),function(v){S.dose3=v; var active=document.getElementById('activeDose3'); if(active) active.textContent=fmt(v)+' '+byId[S.api3].doseUnit; renderCard();},doseBad('activeDose3',function(){return byId[S.api3]?byId[S.api3].doseUnit:'';},'dose3'),{signed:true});
   function addSlot(n){
@@ -947,7 +972,7 @@ function renderCard(){
     if(a.doseMode==='fixed'){
       h+='<div class="msg warn">This row is a fixed published prototype: the API is a 100,000 IU/g premix, so the dose is set by the premix strength, not by the tablet weight.</div>';
     }
-    res=calcTablet(a,S.dose,list); tw=res.tw;
+    res=calcTablet(a,S.dose,list,(S.tw!=null&&a.tw!=null)?{targetWeight:S.tw}:null); tw=res.tw;
     if(list.length) h+=comboBlock(a,list,res);
     h+=tabletResultHTML(res,a,list);
     if(res.ok){ h+=bsButton(a); h+=coatBlock(a,res.tw*(1-res.drug/100)); }
@@ -1086,7 +1111,7 @@ function renderChips(list){
 }
 function select(id){
   var a=byId[id]; if(!a) return;
-  S.id=id; S.dose=a.refDose; S.form=a.gel?'gel':((a.capsule&&a.capsule.primary)?'capsule':'tablet'); S.coat='ready';
+  S.id=id; S.dose=a.refDose; S.tw=null; S.form=a.gel?'gel':((a.capsule&&a.capsule.primary)?'capsule':'tablet'); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
