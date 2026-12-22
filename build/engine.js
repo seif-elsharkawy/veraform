@@ -455,6 +455,10 @@ function tablet(inp){
         /* the recorded range cannot reproduce the recorded composition */
         refOut=true;
         rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap});
+        /* the record's own figure is held, so the constraint set has to admit
+           it; the band shown on the row is still the cited one, and the row is
+           flagged. Nothing is moved, and the table is not refused for it. */
+        if(x.hold){ loE=Math.min(lo,ref); hiE=Math.max(hi,ref); }
       }
       /* otherwise the range is the user's own constraint: a minimum above the
          reference value is a legitimate choice and is not a data error */
@@ -901,7 +905,9 @@ function capsule(inp){
     var scale=(Math.abs(sumPct-100)>0.01)?100/sumPct:1;
     inp.formula.forEach(function(x){
       var p=(num(x.pct)||0)*scale;
-      rows.push({name:x.name,fn:x.role||'Excipient',pct:p,mg:fill*p/100,refPct:(num(x.pct)||null),refMg:(num(x.mg)||null),lo:num(x.lo),hi:num(x.hi),rsrc:(x.rsrc||null),coat:0,pctPrimary:true,kind:/active/i.test(x.role||'')?'api':'exc'});
+      var _lo=num(x.lo),_hi=num(x.hi),_rp=num(x.pct);
+      var _out=(_lo!=null&&_hi!=null&&_rp!=null&&(_rp<_lo-1e-9||_rp>_hi+1e-9));
+      rows.push({name:x.name,fn:x.role||'Excipient',pct:p,mg:fill*p/100,refPct:(num(x.pct)||null),refMg:(num(x.mg)||null),lo:_lo,hi:_hi,refOut:_out,rsrc:(x.rsrc||null),coat:0,pctPrimary:true,kind:/active/i.test(x.role||'')?'api':'exc'});
     });
     if(Math.abs(sumPct-100)>0.01) notes.push({title:'The fill formula was normalised',detail:'The percentages entered added up to '+nf(sumPct,2)+'% and were scaled to 100% before the masses were calculated. The entered figures are kept in the version record.'});
   } else if(A_>0){
