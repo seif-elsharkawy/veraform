@@ -496,7 +496,7 @@ function srcKind(rsrc){
   if(/^Reynir Eyjolfsson/.test(rs)) return 'guideline';
   if(/CN1682720A/.test(rs)) return 'patent';
   if(/^no guideline basis/.test(rs)) return 'none';
-  if(/^Manufacturer|technical (data )?sheet|brochure/i.test(rs)) return 'manufacturer';
+  if(/^Manufacturer|technical (data )?sheet|brochure|^Colorcon,|^Colorcon /i.test(rs)) return 'manufacturer';
   return 'derived';
 }
 var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',
