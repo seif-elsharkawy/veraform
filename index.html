@@ -390,7 +390,12 @@ table.iid td{padding:4px 5px;border-bottom:1px solid #eef2f5}
 .tch{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin:0 0 3px}
 .twhat{font-size:12.5px;color:var(--muted);line-height:1.4;margin:0 0 4px}
 .tvals{font-size:12.5px;color:var(--ink)}
-.verbtn{background:none;border:0;color:#fff;opacity:.75;font-size:14px;font-weight:400;padding:0;margin-left:4px;text-decoration:underline;cursor:pointer}
+/* The wordmark is the control that opens the "what this build is" sheet. It is the
+   h1 text itself: same font, weight, colour and letter-spacing, no border, no
+   background, no underline until it is hovered or focused. The header therefore
+   reads "Veraform" and nothing else. */
+header h1 .wordmark{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;letter-spacing:inherit}
+header h1 .wordmark:hover,header h1 .wordmark:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .wg.data{background:#f4eef7;border-color:#ddc9e6;color:#4a2b5c}
 table.mbt tr.refout td{background:#fdf1f1}
 .refhint{font-size:11.5px;color:#8c2b2b;margin:2px 0 0}
@@ -404,7 +409,7 @@ table.mbt td.nm{max-width:150px}
   .tbtn{min-height:44px}
   .lfilter{gap:7px}
   .lfilter .lf{min-height:40px;padding:8px 12px}
-  .verbtn{margin:-11px -8px;padding:11px 8px}
+  .wordmark{margin:-11px -8px;padding:11px 8px}
   .sheetHead .x{width:44px;height:44px;font-size:24px}
   .pmk{font-size:11px;padding:2px 7px;white-space:normal;line-height:1.3;display:inline-block;max-width:100%;vertical-align:baseline}
   .rstat{white-space:normal;max-width:100%}
@@ -565,7 +570,7 @@ table th.num,table th.n{text-align:right}
 </head>
 <body>
 <header><div class="in">
-  <h1>Veraform <button type="button" class="verbtn" id="btnAbout" title="What this build is and what changed">v10</button></h1>
+  <h1><button type="button" class="wordmark" id="btnAbout" title="About this build">Veraform</button></h1>
   <p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
 </div></header>
 <div class="wrap">
@@ -3051,11 +3056,11 @@ function openAbout(){
   h+='<div class="iidpanel"><div class="iidpt">What this file is</div>';
   h+='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification, no regulatory approval and no claim that a formula in it is correct. A formula here is a starting point for a trial, and the trial decides.</div>';
   h+='<div class="iidp">One HTML file. Works offline. Nothing is sent anywhere: your entries, your measured densities and your saved versions live in this browser on this device, and the JSON export is the copy that leaves it.</div></div>';
-  h+='<div class="sec">What changed in v10</div>';
+  h+='<div class="sec">How this build behaves</div>';
   var changes=[
    ['Tablet calculation rebuilt around a mass balance','The tablet weight is a target you set (or the smallest weight your constraints allow), not the reference drug loading scaled to a new dose. The composition is then added up and checked against the weight: components, percentages, unallocated mass.'],
    ['The reference drug loading no longer drives anything','It is shown beside the result with its own arithmetic, including what would happen if it were carried. When it cannot be carried, the tool says so instead of growing the tablet.'],
-   ['Nothing is clamped to a minimum or maximum','v9 held the weight at 100 mg or 1300 mg and carried on. v10 refuses, names the constraint that blocks the request, and shows the interval of weights that would work.'],
+   ['Nothing is clamped to a minimum or maximum','An earlier build held the weight at 100 mg or 1300 mg and carried on. This one refuses, names the constraint that blocks the request, and shows the interval of weights that would work.'],
    ['Warnings are split into three kinds','Mathematically impossible, mathematically possible but scientifically questionable, and needs experimental data. They were one amber box before.'],
    ['Capsule sizing from a measured density','Fill weight / bulk density against the published capsule volumes, with the capacity labelled estimated until you record a trial fill. The fixed 0.7 g/mL table is gone. Carr index, Hausner ratio and angle of repose are computed and classified against USP <1174>.'],
    ['The FDA IID is read as what it is','Maximum potency per unit dose, by dosage form, with the database date and access date. Not a limit, not a recommendation, not a typical level. Where the literature value is missing it says missing.'],
@@ -3078,7 +3083,7 @@ function openAbout(){
   ];
   missing.forEach(function(m){ h+='<div class="iidp">'+esc(m)+'</div>'; });
   h+='<div class="sec">Your saved data</div>';
-  h+='<div class="iidp">A JSON exported by v5, v8 or v9 imports unchanged: the fields of a saved API are the same. What changed is the calculation. A v9 export carries the reference drug loading implicitly through the tablet weight; v10 reads that weight as a target to check, so an old entry can now produce a refusal where v9 produced a number. The entry itself is not modified, and the import says when a file came from an older version.</div>';
+  h+='<div class="iidp">A JSON exported by an earlier build imports unchanged: the fields of a saved API are the same. What changed is the calculation. An older export carries the reference drug loading implicitly through the tablet weight; this build reads that weight as a target to check, so an old entry can now produce a refusal where it used to produce a number. The entry itself is not modified, and the import says when a file came from an older version.</div>';
   openSheet('About this build',h);
 }
 
@@ -5032,7 +5037,7 @@ function bsDocHtml(a,N){
 
   h+='<div class="bskicker">Trial batch sheet</div>';
   h+='<h1>'+esc(short(a))+' '+fmt(S.dose)+' '+esc(a.doseUnit)+(BS.list.length?BS.list.map(function(o){return ' + '+fmt(o.dose)+' '+esc(o.unit)+' '+esc(o.label);}).join(''):'')+' '+unit+'</h1>';
-  h+='<p class="bsub">Veraform v10 &middot; the formula is a calculation from the ranges you set, not a validated process. Each target below is either tagged with its source or marked as a starting point to set on your own equipment. Blank targets are deliberate: the source does not give a number.</p>';
+  h+='<p class="bsub">Veraform &middot; the formula is a calculation from the ranges you set, not a validated process. Each target below is either tagged with its source or marked as a starting point to set on your own equipment. Blank targets are deliberate: the source does not give a number.</p>';
   h+='<p class="bslegend"><b>How to read a target:</b> a bracketed tag is a general pharmacopoeial chapter value (Ph. Eur.), used here as a template. &ldquo;Starting point&rdquo; means you set it on your own equipment. A blank cell means the source gives no number. <b>Your product monograph and your company SOP govern</b>: where they differ from a line here, they win.</p>';
   h+='<table class="bsmeta">';
   h+='<tr><th>Batch no.</th><td><input class="bsf" id="bsNo" value="'+esc(BS.no)+'"></td><th>Date</th><td><input class="bsf" id="bsDate" value="'+esc(BS.date)+'"></td></tr>';
