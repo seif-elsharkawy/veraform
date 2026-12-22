@@ -433,8 +433,10 @@ function mbTable(res,label,a){
          and what it is worth on the finished tablet, so the row can be read
          against the source without arithmetic */
       var gain=(r.refPct!=null&&r.refPct<100)?(100*r.refPct/(100-r.refPct)):null;
+      var single=(r.wgLo!=null&&Math.abs(r.wgHi-r.wgLo)<1e-9);
       sub=(gain!=null?('this formula '+fmt(gain)+'% weight gain ('+f2(r.refPct)+'% of the finished tablet) &middot; '):'')+
-          'stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)';
+          (single?('stored as a single '+fmt(r.wgLo)+'% weight gain ('+f2(r.lo)+'% of the finished tablet)')
+                 :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
       sub='stored '+f2(r.refPct)+'% against the cited range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; outside it';
