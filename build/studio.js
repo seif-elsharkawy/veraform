@@ -278,7 +278,7 @@ function engCapsuleInput(a,dose,over){
   else if(refLoad) fill=(dose*fac)/refLoad;
   var formula=null;
   if(c.formula&&c.formula.length){
-    formula=c.formula.map(function(r){ return {name:r[0],role:r[1],pct:r[2],mg:r[3]}; });
+    formula=c.formula.map(function(r){ return {name:r[0],role:r[1],pct:r[2],mg:r[3],lo:r[5],hi:r[6],rsrc:r[8]}; });
   }
   return {
     apis:apis,

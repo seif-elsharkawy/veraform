@@ -889,7 +889,7 @@ function capsule(inp){
     var scale=(Math.abs(sumPct-100)>0.01)?100/sumPct:1;
     inp.formula.forEach(function(x){
       var p=(num(x.pct)||0)*scale;
-      rows.push({name:x.name,fn:x.role||'Excipient',pct:p,mg:fill*p/100,refPct:(num(x.pct)||null),refMg:(num(x.mg)||null),lo:null,hi:null,coat:0,pctPrimary:true,kind:/active/i.test(x.role||'')?'api':'exc'});
+      rows.push({name:x.name,fn:x.role||'Excipient',pct:p,mg:fill*p/100,refPct:(num(x.pct)||null),refMg:(num(x.mg)||null),lo:num(x.lo),hi:num(x.hi),rsrc:(x.rsrc||null),coat:0,pctPrimary:true,kind:/active/i.test(x.role||'')?'api':'exc'});
     });
     if(Math.abs(sumPct-100)>0.01) notes.push({title:'The fill formula was normalised',detail:'The percentages entered added up to '+nf(sumPct,2)+'% and were scaled to 100% before the masses were calculated. The entered figures are kept in the version record.'});
   } else if(A_>0){
