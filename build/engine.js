@@ -1437,6 +1437,26 @@ function tests(){
   if(tsN) add('Next trial sheet','no number reaches the sheet through prose','no digits in prose',tsBadProse.length?tsBadProse.join('; '):'no digits in prose');
   if(tsN) add('Next trial sheet','the sheet renders one block per trial','one block each',tsRender.length?tsRender.join('; '):'one block each');
 
+  /* the trial engine: partial input is refused, and the verdict follows the
+     readings rather than a preference */
+  var _gel=_D.filter(function(a){return a.id==='aescin-deas-gel';})[0];
+  if(_gel&&typeof window!=='undefined'&&window.evalTrial){
+    var base={n:1,batch:[],gelFormed:'no',ph:5.2,visc:1200,spindle:'RV sp 6',speed:20,temp:25,appearance:'hazy',separation:'no',notes:'ignored prose'};
+    var inc=window.evalTrial(_gel,{n:1,batch:[],gelFormed:'no',ph:5.2,visc:1200,spindle:'',speed:null,temp:null,appearance:'hazy',separation:'no'});
+    add('Trial engine','a viscosity without spindle, speed or temperature is not evaluated','incomplete',inc.status);
+    add('Trial engine','the missing readings are named, not guessed',true,inc.missing.length>=1&&/spindle/.test(inc.missing.join(' ')));
+    var low=window.evalTrial(_gel,base);
+    var lowTxt=(low.verdicts||[]).map(function(v){return v.state+' '+v.text;}).join(' | ');
+    add('Trial engine','a liquid batch at pH 5.2 names the neutralisation as the surviving cause',true,/neutralised/.test(lowTxt)&&/^survives/.test(lowTxt));
+    add('Trial engine','a liquid batch at pH 5.2 leaves the other causes open instead of picking one',true,/Still open|open/.test(lowTxt)&&(low.verdicts||[]).filter(function(v){return v.state==='open';}).length>=1);
+    add('Trial engine','a liquid batch at pH 5.2 sends the next trial back to the pH step',true,!!low.next&&/pH 7\.00/.test(low.next.to));
+    var good=window.evalTrial(_gel,{n:2,batch:[],gelFormed:'yes',ph:7.0,visc:41000,spindle:'RV sp 6',speed:20,temp:25,appearance:'transparent',separation:'no'});
+    var goodTxt=(good.verdicts||[]).map(function(v){return v.state+' '+v.text;}).join(' | ');
+    add('Trial engine','a gel at the target pH rules the pH step out and moves to the placebo',true,/ruled out/.test(goodTxt)&&!!good.next&&/placebo/.test(good.next.to));
+    var multi=window.evalTrial(_gel,{n:3,batch:[{name:'Carbomer (Carbopol 980 NF)',pct:1.0},{name:'Propylene glycol',pct:7.0}],gelFormed:'yes',ph:7.0,visc:41000,spindle:'RV sp 6',speed:20,temp:25,appearance:'transparent',separation:'no',prev:{batch:[{name:'Carbomer (Carbopol 980 NF)',pct:0.8},{name:'Propylene glycol',pct:5.0}]}});
+    add('Trial engine','two levels changed since the last trial is flagged as unattributable',true,(multi.verdicts||[]).some(function(v){return /More than one level changed/.test(v.text);}));
+  }
+
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
 }

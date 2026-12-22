@@ -569,6 +569,7 @@ function gelCard(a){
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
   h+=trialSheet(a);
+  if(window.trialForm) h+=trialForm(a);
   return h;
 }
 /* ---- next trial sheet ------------------------------------------------------
@@ -613,6 +614,192 @@ function trialSheet(a){
   return h;
 }
 window.trialSheet=trialSheet;
+/* ---- trial entry: the form, the storage, and the engine -------------------
+   The engine reads the form's numbers only. The notes field is stored and
+   printed and never read by the engine, and the interface says so.
+   Two rules: partial input is not evaluated (a viscosity without spindle,
+   speed and temperature is not a measurement), and where the readings do not
+   determine a cause the engine says what is still open instead of guessing. */
+var TRIAL_KEY='veraform.trials.v1';
+function trialsAll(){ try{ var v=JSON.parse(localStorage.getItem(TRIAL_KEY)||'{}'); return (v&&typeof v==='object')?v:{}; }catch(e){ return {}; } }
+function trialsFor(id){ var a=trialsAll(); return Array.isArray(a[id])?a[id]:[]; }
+function trialsSave(id,arr){ var a=trialsAll(); a[id]=arr; try{ localStorage.setItem(TRIAL_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function tNum(x){ if(x===null||x===undefined||x==='') return null; var v=parseFloat(String(x).replace(/,/g,'.')); return isFinite(v)?v:null; }
+function tChip(k){ return '<span class="rkind '+(k==='proposal'?'proposal':(k==='doc'?'guideline':'derived'))+'" data-tbasis="'+k+'">'+esc(TRIAL_BASIS[k]||k)+'</span>'; }
+
+/* the engine: readings in, verdict out. Nothing here reads the notes. */
+function evalTrial(a,e){
+  var g=a.gel||{}, target=(g.ph!=null?g.ph:7), prev=e.prev||null;
+  var missing=[];
+  if(e.gelFormed!=='yes'&&e.gelFormed!=='no') missing.push('whether the batch formed a gel (held its shape when the vial was inverted)');
+  if(e.ph==null) missing.push('the measured pH');
+  if(e.visc==null) missing.push('the measured viscosity');
+  else if(e.spindle==null||e.speed==null||e.temp==null) missing.push('the spindle, the speed and the temperature the viscosity was measured at, because a viscosity without them is not a measurement');
+  if(!e.appearance) missing.push('the appearance reading');
+  if(e.separation!=='yes'&&e.separation!=='no') missing.push('whether the phases separated');
+  if(missing.length) return {status:'incomplete',missing:missing,verdicts:[],next:null};
+  var v=[], WINDOW=0.5;
+  var atTarget=Math.abs(e.ph-target)<=WINDOW;
+  var below=e.ph<target-WINDOW;
+  if(e.gelFormed==='no'&&below){
+    v.push({state:'survives',text:'The batch was never brought to the target pH, so it was not fully neutralised.',basis:'doc',
+      cite:'Measured pH '+e.ph.toFixed(2)+' against this record\'s target of '+target.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+    v.push({state:'open',text:'The electrolyte load and the polymer level are both still open. They cannot be judged before the batch is at the target pH, and nothing here rules them out.',basis:'doc',
+      cite:'The guide\'s own order is to neutralise first and add the electrolyte after the pH is adjusted (p.11).'});
+  } else if(e.gelFormed==='no'&&atTarget){
+    v.push({state:'survives',text:'At the target pH the batch still did not gel, so the polymer dispersion is the first thing to question, not the formula.',basis:'doc',
+      cite:'The guide names grainy or non-uniform appearance and viscosity variation as the signs of a dispersion that was not properly prepared (p.7).'});
+    if(e.appearance==='grit') v.push({state:'survives',text:'The grit you recorded points the same way: undispersed polymer.',basis:'doc',
+      cite:'Lubrizol 20-237402, p.7: dispersions that are not properly prepared may exhibit a grainy or nonuniform appearance.'});
+    v.push({state:'open',text:'The electrolyte load and the polymer level remain open, because a batch that never formed a gel carries no information about either.',basis:'proposal',
+      cite:'This tool\'s reading of the guide: the electrolyte effect is only visible on a gel that exists.'});
+  } else if(e.gelFormed==='yes'&&below){
+    v.push({state:'survives',text:'The batch gelled, but below the documented pH window, so the record\'s target was not reached and the gel is outside the range the guide describes.',basis:'doc',
+      cite:'Measured pH '+e.ph.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+  } else if(e.gelFormed==='yes'&&atTarget&&e.separation==='yes'){
+    v.push({state:'survives',text:'The batch gelled at the target pH and then separated, which is a stability question the sources do not answer with a remedy.',basis:'proposal',
+      cite:'Neither the record nor the guide gives a remedy for separation in this vehicle, so this ends in a measurement, not a fix.'});
+    v.push({state:'open',text:'Whether the salt load or the alcohol is behind the separation is open. Nothing measured here separates the two.',basis:'proposal',
+      cite:'This tool\'s reading: the guide states that electrolytes can reduce clarity and contribute to precipitation, and gives no figure (Figure 5 and p.11).'});
+  } else if(e.gelFormed==='yes'&&atTarget&&e.separation==='no'){
+    v.push({state:'ruled out',text:'Neutralisation is done: the batch gelled at the target pH and did not separate, so the pH step is not the problem.',basis:'doc',
+      cite:'The record\'s target pH is '+target.toFixed(2)+' and the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+    v.push({state:'open',text:'The electrolyte effect and the polymer level are still open. The next trial is the paired placebo, which is the only way to see the salt\'s own effect.',basis:'proposal',
+      cite:'The guide gives no salt-tolerance figure for any grade (p.11), so the size of the effect has to be measured.'});
+  }
+  /* one variable per trial, checked against the previous entry */
+  if(prev&&prev.batch){
+    var changed=[];
+    (e.batch||[]).forEach(function(r){
+      var p=(prev.batch||[]).filter(function(x){return x.name===r.name;})[0];
+      if(p&&Math.abs((p.pct||0)-(r.pct||0))>1e-9) changed.push(r.name);
+    });
+    if(changed.length>1) v.push({state:'open',text:'More than one level changed since the previous trial, so any difference between the two batches cannot be attributed to a single variable.',basis:'proposal',
+      cite:'Changed since the previous trial: '+changed.join(', ')+'. The sheet\'s own rule is one variable per trial.'});
+  }
+  return {status:'evaluated',missing:[],verdicts:v,next:trialNext(a,e,v)};
+}
+function trialNext(a,e,v){
+  var t=a&&a.trial; if(!t||!t.order||!t.order.length) return null;
+  var o=t.order[0];
+  var bad=v.some(function(x){return x.state==='survives'&&/neutralis|dispersion/i.test(x.text);});
+  if(bad) return {text:o.variable,to:o.to.text,cite:o.to.cite,basis:o.to.basis,n:o.n};
+  var done=v.some(function(x){return x.state==='ruled out';});
+  if(done&&t.order[1]) return {text:t.order[1].variable,to:t.order[1].to.text,cite:t.order[1].to.cite,basis:t.order[1].to.basis,n:t.order[1].n};
+  return {text:o.variable,to:o.to.text,cite:o.to.cite,basis:o.to.basis,n:o.n};
+}
+function trialVerdictHTML(res){
+  var h='<div class="tverdict" data-verdict="'+res.status+'">';
+  if(res.status==='incomplete'){
+    h+='<div class="tvt">Not evaluated: the readings are incomplete</div><ul class="tmeas">';
+    res.missing.forEach(function(m){ h+='<li>Missing: '+esc(m)+'</li>'; });
+    h+='</ul><div class="tcite">The engine does not evaluate partial input. Fill these in and save again.</div></div>';
+    return h;
+  }
+  h+='<div class="tvt">What the readings say</div>';
+  if(!res.verdicts.length) h+='<div class="trow">These readings do not settle a cause either way. Nothing is claimed here that the numbers do not support.</div>';
+  res.verdicts.forEach(function(x){
+    h+='<div class="trow" data-state="'+x.state+'"><b>'+(x.state==='survives'?'Survives:':(x.state==='ruled out'?'Ruled out:':'Still open:'))+'</b> '+esc(x.text)+' '+tChip(x.basis)+'<div class="tcite">'+esc(x.cite)+'</div></div>';
+  });
+  if(res.next){
+    h+='<div class="trow tnext" data-nexttrial="1"><b>Next trial:</b> '+esc(res.next.to)+' '+tChip(res.next.basis)+'<div class="tcite">'+esc(res.next.cite)+'</div></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function trialForm(a){
+  var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
+  var h='<div class="trialentry" data-trialentry="1">';
+  h+='<h3>Record your trial</h3>';
+  h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
+  h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
+  h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
+  (a.formula||[]).forEach(function(r,i){
+    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
+       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'"></td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<div class="tgrid">';
+  h+='<label>Did the batch form a gel?<select id="t_gel"><option value="">-</option><option value="yes">yes, it held its shape</option><option value="no">no, it stayed liquid</option></select></label>';
+  h+='<label>Measured pH<input id="t_ph" class="tin" placeholder="e.g. 5.20"></label>';
+  h+='<label>Viscosity (mPa.s)<input id="t_visc" class="tin" placeholder="reading"></label>';
+  h+='<label>Spindle<input id="t_spindle" class="tin" placeholder="e.g. RV sp 5"></label>';
+  h+='<label>Speed (rpm)<input id="t_speed" class="tin" placeholder="e.g. 20"></label>';
+  h+='<label>Temperature (C)<input id="t_temp" class="tin" placeholder="e.g. 25"></label>';
+  h+='<label>Appearance<select id="t_app"><option value="">-</option><option value="transparent">transparent</option><option value="hazy">hazy</option><option value="opaque">opaque</option><option value="grit">grit visible</option></select></label>';
+  h+='<label>Phases separated?<select id="t_sep"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
+  h+='</div>';
+  h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1">Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
+  if(list.length){
+    h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
+    list.forEach(function(e){
+      h+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
+      h+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
+      if(e.notes) h+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
+      if(e.result) h+=trialVerdictHTML(e.result);
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+function trialReadForm(a){
+  var q=function(id){ var e=document.getElementById(id); return e?e.value:''; };
+  var batch=[];
+  Array.prototype.forEach.call(document.querySelectorAll('input.pct[data-i]'),function(inp){
+    batch.push({name:inp.getAttribute('data-name'),pct:tNum(inp.value)});
+  });
+  return {n:tNum(q('t_num')),batch:batch,gelFormed:q('t_gel'),ph:tNum(q('t_ph')),visc:tNum(q('t_visc')),
+          spindle:q('t_spindle').trim()||null,speed:tNum(q('t_speed')),temp:tNum(q('t_temp')),
+          appearance:q('t_app'),separation:q('t_sep'),notes:q('t_notes').trim()||'',
+          savedAt:new Date().toISOString().slice(0,16).replace('T',' ')};
+}
+function trialSaveClick(a){
+  var e=trialReadForm(a);
+  var list=trialsFor(a.id);
+  e.prev=list.length?list[list.length-1]:null;
+  e.result=evalTrial(a,e);
+  delete e.prev;
+  /* an incomplete entry is not stored: it is not a trial record, and it must
+     not become the batch the next trial is compared against */
+  if(e.result.status==='incomplete') return {stored:false,html:trialVerdictHTML(e.result)};
+  if(!e.n) e.n=list.length+1;
+  list.push(e);
+  var ok=trialsSave(a.id,list);
+  return {stored:true,ok:ok,e:e};
+}
+function trialExport(a){
+  var data={record:a.id,name:a.name,exportedAt:new Date().toISOString(),trials:trialsFor(a.id),
+            composition:(a.formula||[]).map(function(r){return {name:r[0],role:r[1],pct:r[2],basis:r[8]};})};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob); var link=document.createElement('a');
+  link.href=url; link.download='veraform-trials-'+a.id+'.json'; document.body.appendChild(link); link.click();
+  document.body.removeChild(link); setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  return data.trials.length;
+}
+window.trialForm=trialForm; window.trialSaveClick=trialSaveClick; window.trialExport=trialExport; window.evalTrial=evalTrial;
+/* the two buttons the form adds, handled here so the trial block is self-contained */
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(!t||!t.getAttribute) return;
+  if(t.getAttribute('data-trialsave')){
+    var id=(window.S&&window.S.id)||null; if(!id) return;
+    var a=(window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0]);
+    if(!a) return;
+    var r=trialSaveClick(a);
+    if(r.stored){ if(typeof window.renderCard==='function') window.renderCard(); }
+    else { var box=document.getElementById('t_result'); if(box) box.innerHTML=r.html; }
+    return;
+  }
+  if(t.getAttribute('data-trialexport')){
+    var id2=(window.S&&window.S.id)||null; if(!id2) return;
+    var a2=(window.byId&&window.byId[id2])||((window.DATA||[]).filter(function(x){return x.id===id2;})[0]);
+    if(a2) trialExport(a2);
+  }
+});
+
 window.gelCard=gelCard;
 function dataFlagBlock(res){
   var f=res.dataFlags||[];
