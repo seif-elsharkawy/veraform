@@ -1457,6 +1457,12 @@ function tests(){
     add('Trial engine','two levels changed since the last trial is flagged as unattributable',true,(multi.verdicts||[]).some(function(v){return /More than one level changed/.test(v.text);}));
   }
 
+  if(typeof window!=='undefined'&&window.trialStamp){
+    var st=window.trialStamp(), now=new Date(), p2=function(n){return (n<10?'0':'')+n;};
+    add('Trial engine','the stored entry is stamped in local time, not UTC',p2(now.getHours())+':'+p2(now.getMinutes()), (st.match(/ (\d{2}):(\d{2}) /)||[]).slice(1).join(':'));
+    add('Trial engine','the stamp shows the offset it was taken at',true,/\([+-]\d{2}:\d{2} local\)$/.test(st));
+  }
+
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
 }
