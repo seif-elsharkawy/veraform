@@ -463,8 +463,8 @@ function tablet(inp){
       /* otherwise the range is the user's own constraint: a minimum above the
          reference value is a legitimate choice and is not a data error */
     }
-    items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,
-                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',note:x.note||'',fixed:Math.abs(hi-lo)<1e-9});
+    items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,refBand:x.refBand||'',
+                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',refBand:x.refBand||'',note:x.note||'',fixed:Math.abs(hi-lo)<1e-9});
     Smin+=loE; Smax+=hiE;
   });
   A('Excipient envelope','excipient minimum = sum of every stated minimum; maximum likewise',
@@ -472,9 +472,9 @@ function tablet(inp){
     'minimum '+nf(Smin,2)+'% w/w, maximum '+nf(Smax,2)+'% w/w',
     items.length?null:'No excipients were entered, so the formula is the API alone.');
   if(rangeFlags.length){
-    dataFlags.push({code:'ref-out',title:'A stored excipient range excludes its own reference value',
-      detail:rangeFlags.map(function(f){ return f.name+': the reference composition carries '+nf(f.ref,2)+'% w/w, and the stored range for this row is '+nf(f.lo0,2)+' to '+nf(f.hi0,2)+'% w/w, so the reference value sits '+nf(f.gap,2)+' percentage points outside it.'; }).join(' ')+
-      ' The range has been left exactly as recorded, so the reference formula cannot be reproduced from it until the row is checked against its source. Either the stored range or the reference percentage is wrong.',
+    dataFlags.push({code:'ref-out',title:'A level sits outside the band cited for its row',
+      detail:rangeFlags.map(function(f){ return f.name+': this row carries '+nf(f.ref,2)+'% w/w, and the band cited for it is '+nf(f.lo0,2)+' to '+nf(f.hi0,2)+'% w/w, so the level is '+nf(f.gap,2)+' percentage points outside it.'; }).join(' ')+
+      ' The band is a typical-use range from a guideline, not a limit, and a high-dose or low-dose tablet can legitimately sit outside it. The record figure is kept exactly as recorded; this is a comparison to read, not a defect to correct.',
       math:rangeFlags.map(function(f){ return f.name+' ref '+nf(f.ref,2)+'% vs stored '+nf(f.lo0,2)+'-'+nf(f.hi0,2)+'%'; }).join('  |  ')});
   }
   var roundingFlags=items.filter(function(x){return x.rounding;});
@@ -577,7 +577,7 @@ function tablet(inp){
     rows.push({name:p.name,fn:'Active',pct:share,mg:p.sub,refPct:(i===0?(num(inp.refApiPct)||null):null),refMg:null,lo:null,hi:null,coat:0,kind:'api',origin:inp.origin||'theoretical'});
   });
   items.forEach(function(x,i){
-    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,bound:(function(){
+    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',bound:(function(){
       if(Math.abs(pctE[i]-x.lo)<1e-6) return 'min';
       if(Math.abs(pctE[i]-x.hi)<1e-6) return 'max';
       return null;

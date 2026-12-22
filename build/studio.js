@@ -223,7 +223,7 @@ function refExcipients(a){
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
     var lo=(r[5]==null?null:r[5]), hi=(r[6]==null?null:r[6]);
     var hold=(lo!=null&&hi!=null&&(ref<lo-1e-9||ref>hi+1e-9));
-    out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,coat:r[7]||0,rsrc:r[8]||'',note:r[4]||'',stored:!a.user});
+    out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,coat:r[7]||0,rsrc:r[8]||'',refBand:r[9]||'',note:r[4]||'',stored:!a.user});
   });
   return out;
 }
@@ -441,7 +441,7 @@ function mbTable(res,label,a){
                  :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
-      sub='stored '+f2(r.refPct)+'% against the cited range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; outside it';
+      sub='this row\'s level '+f2(r.refPct)+'% against the '+fmt(r.lo)+'-'+fmt(r.hi)+'% band this guideline gives for the use &middot; '+(r.refPct>r.hi?'above it':'below it');
     } else if(r.lo!=null){
       var rl=fmt(r.lo), rh=fmt(r.hi);
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
@@ -451,12 +451,12 @@ function mbTable(res,label,a){
     var stat='';
     if(r.kind!=='api'){
       stat='<div class="refsub" style="margin-top:3px">'+
-        '<span class="rstat '+(r.refOut?'warn':src.valueCls)+'" data-refsrc="'+esc(r.refOut?'outside-cited-range':src.value)+'">value: '+esc(r.refOut?'outside the cited range':src.value)+'</span>'+
+        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-guideline-band':'below-guideline-band'):src.value)+'">value: '+esc(r.refOut?(r.refPct>r.hi?'above the guideline band':'below the guideline band'):src.value)+'</span>'+
         '<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></div>';
     }
     var chk='';
     if(r.refOut){
-      chk='<span class="badmark">stored value outside the cited range &mdash; check this row against its source</span>';
+      chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+' the guideline\'s typical band</span>';
     } else if(zero){
       chk='<span class="okmark">held at the stored value</span>';
     } else if(r.lo!=null){
@@ -466,7 +466,9 @@ function mbTable(res,label,a){
       else chk='<span class="badmark">outside the stored range</span>';
     } else chk=(r.kind==='api'?'<span class="muted">active</span>':'<span class="muted">-</span>');
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
-    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    var bandNote='';
+    if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
+    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
   h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
   h+='</tbody></table>';
