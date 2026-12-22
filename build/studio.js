@@ -911,7 +911,7 @@ function cfPayload(a,e,uid){
    project, so a write without the header still lands; when it is turned on, a
    missing token simply means the write is refused and the entry says so. */
 var APPCHECK_SITE_KEY='6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';
-var APPCHECK_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+var APPCHECK_SDK='https://www.gstatic.com/firebasejs/12.7.0/';
 var AC_KEY='veraform.appcheck.v1';
 var _acLoading=null;
 function acCached(){ try{ var v=JSON.parse(localStorage.getItem(AC_KEY)||'null'); if(v&&v.token&&v.exp>Date.now()) return v.token; }catch(e){} return null; }
