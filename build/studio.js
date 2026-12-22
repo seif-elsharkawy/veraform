@@ -221,7 +221,9 @@ function refExcipients(a){
        the stored percentages are rounded. The stored range is passed through
        exactly as recorded and is never widened to admit the reference value. */
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
-    out.push({name:r[0],role:r[1],ref:ref,lo:(r[5]==null?null:r[5]),hi:(r[6]==null?null:r[6]),coat:r[7]||0,rsrc:r[8]||'',note:r[4]||'',stored:!a.user});
+    var lo=(r[5]==null?null:r[5]), hi=(r[6]==null?null:r[6]);
+    var hold=(lo!=null&&hi!=null&&(ref<lo-1e-9||ref>hi+1e-9));
+    out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,coat:r[7]||0,rsrc:r[8]||'',note:r[4]||'',stored:!a.user});
   });
   return out;
 }

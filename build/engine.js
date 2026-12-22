@@ -82,8 +82,17 @@ function aorClass(a){
    clamped silently: every row that lands on a bound is reported.            */
 function distribute(total,items){
   var n=items.length,i,pct=[],free=[],rem=total,guard=0,touched=[];
-  for(i=0;i<n;i++){ pct[i]=0; free.push(i); }
+  for(i=0;i<n;i++){ pct[i]=0; }
   if(!n) return {pct:pct,touched:touched};
+  /* a stored figure that sits outside its own band is never moved: it is held
+     exactly as stored, marked, and the other rows take the remainder. Clamping
+     it would replace the record's number with the band's edge. */
+  for(i=0;i<n;i++){
+    var it=items[i], ref=Math.max(it.ref||0,0);
+    if(it.hold&&it.lo!=null&&it.hi!=null&&(ref<it.lo-1e-9||ref>it.hi+1e-9)){
+      pct[i]=ref; rem-=ref; touched.push({i:i,at:'stored'});
+    } else free.push(i);
+  }
   while(guard++<n+4 && free.length){
     var wsum=0;
     free.forEach(function(k){ wsum+=Math.max(items[k].ref||0,0); });
@@ -450,7 +459,7 @@ function tablet(inp){
       /* otherwise the range is the user's own constraint: a minimum above the
          reference value is a legitimate choice and is not a data error */
     }
-    items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,
+    items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,
                 coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',note:x.note||'',fixed:Math.abs(hi-lo)<1e-9});
     Smin+=loE; Smax+=hiE;
   });
@@ -550,7 +559,7 @@ function tablet(inp){
   var dl=100*A_/TW, EtotPct=100-dl;
   A('Drug loading','loading (% w/w) = 100 x API substance (mg) / tablet weight (mg)','100 x '+nf(A_,3)+' / '+nf(TW,2),nf(dl,3)+'% w/w',
     'This is the API share of the tablet. It is the number the excipients have to fit around.');
-  var dist=distribute(EtotPct,items.map(function(x){ return {ref:x.ref,lo:x.loE,hi:x.hiE}; }));
+  var dist=distribute(EtotPct,items.map(function(x){ return {ref:x.ref,lo:x.loE,hi:x.hiE,hold:x.hold&&x.refOut}; }));
   var pctE=dist.pct;
   A('Excipient shares','each excipient takes its share of the '+nf(EtotPct,2)+'% excipient mass in proportion to its reference percentage, held inside its own minimum and maximum',
     items.map(function(x,i){ return x.name+' '+(x.fixed?'fixed at '+nf(x.ref,2)+'%':'ref '+nf(x.ref,2)+'% ['+nf(x.lo,2)+'-'+nf(x.hi,2)+'%]'); }).join('; '),
@@ -572,6 +581,9 @@ function tablet(inp){
   });
   var outOfRange=[];
   items.forEach(function(x,i){
+    /* a row held at the record's own figure is printed as stored and flagged;
+       refusing the whole table would hide the record instead of showing it */
+    if(x.refOut&&x.hold) return;
     if(pctE[i]<x.loE-1e-6||pctE[i]>x.hiE+1e-6) outOfRange.push({name:x.name,pct:pctE[i],lo:x.lo,hi:x.hi});
   });
   if(outOfRange.length){
