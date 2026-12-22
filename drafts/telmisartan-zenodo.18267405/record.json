@@ -1,0 +1,57 @@
+{
+  "schema": "veraform-draft/1",
+  "status": "draft",
+  "counts_as_published": false,
+  "api": "telmisartan",
+  "generated_at": "2026-12-22T10:28:18+00:00",
+  "generator": {
+    "name": "veraform-draft-lookup",
+    "version": "0.1.0"
+  },
+  "source": {
+    "doi": "10.5281/zenodo.18267405",
+    "title": "FORMULATION AND EVALUATION OF MOUTH DISSOLVING TABLET OF TELMISARTAN",
+    "journal": "World Journal of Pharmaceutical Research",
+    "publisher": null,
+    "year": 2026,
+    "url": "https://doi.org/10.5281/zenodo.18267405",
+    "pdf_url": "https://zenodo.org/records/18267406/files/63%20WJPR%2039901.pdf",
+    "license": "cc-by",
+    "oa_status": "hybrid",
+    "found_via": [
+      "openalex"
+    ],
+    "is_retracted": false
+  },
+  "page": {
+    "number": 8,
+    "of_pages": 20,
+    "image": "page-08.png",
+    "image_withheld_reason": null,
+    "table_caption": "Table 5: Composition of Formulation for Telmisartan Fast Dissolving Tablet.",
+    "why_this_page": [
+      "api name",
+      "4 excipient names",
+      "table caption",
+      "caption names a formulation",
+      "table/formula wording",
+      "tablet"
+    ],
+    "score": 14
+  },
+  "evidence": {
+    "excerpt": "Pharmaceutical Research\n\n shaken for about 5-10 minutes. Then the drug retained on each sieve was taken, weighed\n separately and amount retained was expressed in terms of cumulative percentage retained.\n Methods of preparation of telmisartan fast dissolving tablets\n\n A) Dry granulation Method\n 1. Sifting\n Sift Telmisartan, Micro crystalline cellulose, cross povidone, sodium saccharin and talc\n through mesh #40 separately.\n 2. Pre-Lubrication\n Loaded the sifted materials of step no.1 into suitable into polythene bag and blend for 10\n minutes.\n 3. Sifting\n Sift Magnesium stearate through mesh #40 separately.\n 4. Lubrication\n Loaded the sifted Magnesium Stearate of step no. 2 and 3 into poly",
+    "page_text_sha256": "0ceda10a5c9a3201de327dbc89851c8bfe472f493822683afd99d2f10378397a",
+    "pdf_sha256": "38aa7b4335d19d4180958f3e2d683a97c7cc0eaba62ed150ec02f54e73954c17"
+  },
+  "extraction": {
+    "state": "pending-model",
+    "function": "tools/extract_table.py:extract_formulation_table",
+    "note": "Table extraction is not implemented yet: this step needs a model key. The draft holds the page image, the source and the passage around the API name, and says no numbers were read. One call per candidate page. On Claude Haiku 5.5 ($0.10 input and $0.50 output per million tokens) a page plus instructions is roughly $0.004."
+  },
+  "review": {
+    "approved": false,
+    "approved_by": null,
+    "approved_at": null
+  }
+}

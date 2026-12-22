@@ -39,10 +39,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
 
+      - name: Install Pillow (page images are shrunk before they go into the page)
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow
+
       - name: Look up the API
         env:
           API_NAME: ${{ inputs.api }}
         run: python3 tools/lookup.py --api "$API_NAME" --out drafts
+
+      - name: Rebuild the tool from the drafts
+        run: python3 build/assemble.py
 
       - name: Show what was written
         run: |
@@ -56,12 +62,13 @@ jobs:
         run: |
           git config user.name "veraform-lookup"
           git config user.email "veraform-lookup@users.noreply.github.com"
-          git add drafts
+          git add drafts index.html
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
             exit 0
           fi
-          git commit -m "Draft: ${API_NAME} (found by the lookup, not reviewed)"
+          git commit -m "Draft: ${API_NAME} (found by the lookup, not reviewed)" \
+                     -m "index.html rebuilt from build/ so the draft shows in the tool. Still a draft: not in the 35, not counted as published, not read by any calculation."
           git push origin HEAD
 
       - name: Keep the run as evidence

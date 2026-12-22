@@ -1,0 +1,57 @@
+{
+  "schema": "veraform-draft/1",
+  "status": "draft",
+  "counts_as_published": false,
+  "api": "lacosamide",
+  "generated_at": "2026-12-22T08:47:46+00:00",
+  "generator": {
+    "name": "veraform-draft-lookup",
+    "version": "0.1.0"
+  },
+  "source": {
+    "doi": "10.5012/bkcs.2014.35.2.557",
+    "title": "Preparation of Lacosamide Sustained-release Tablets and Their Pharmacokinetics in Beagles and Mini-pigs",
+    "journal": "Bulletin of the Korean Chemical Society",
+    "publisher": "Wiley",
+    "year": 2014,
+    "url": "https://doi.org/10.5012/bkcs.2014.35.2.557",
+    "pdf_url": "https://koreascience.or.kr/article/JAKO201408439034622.pdf",
+    "license": null,
+    "oa_status": "bronze",
+    "found_via": [
+      "openalex"
+    ],
+    "is_retracted": false
+  },
+  "page": {
+    "number": 2,
+    "of_pages": 6,
+    "image": null,
+    "image_withheld_reason": "The open-access record states no licence that allows this page to be shown here, so the image is not kept. Open the document at the URL above and read the table on page 2.",
+    "table_caption": "Table 1. Lacosamide sustained release tablet formulations",
+    "why_this_page": [
+      "api name",
+      "5 excipient names",
+      "table caption",
+      "caption names a formulation",
+      "table/formula wording",
+      "tablet"
+    ],
+    "score": 14
+  },
+  "evidence": {
+    "excerpt": "558    Bull. Korean Chem. Soc. 2014, Vol. 35, No. 2                                                                       Jae Soon Ahn et al.\n\nTable 1. Lacosamide sustained release tablet formulations                     Lacosamide was detected by MS/MS using the multiple\n                            Formulation Formulation Formulation Formulation   reaction monitoring (MRM) scan mode with positive ion\n                                1           2           3           4         detection. Quantitative analysis was carried out by MRM at\nTablet components (mg)                                                        m/z 251.2  108.215 for lacosamide and at m/z 315.1 \nLacosamide",
+    "page_text_sha256": "c813e9a047cad7124ecf81cc278c7d2368994991d0978428be6df9dd7b13f7ee",
+    "pdf_sha256": "b9d0013dfbfe3ddd9104d4ceb1b4845d5826b429b923751978721827e87c2460"
+  },
+  "extraction": {
+    "state": "pending-model",
+    "function": "tools/extract_table.py:extract_formulation_table",
+    "note": "Table extraction is not implemented yet: this step needs a model key. The draft holds the page image, the source and the passage around the API name, and says no numbers were read. One call per candidate page. On Claude Haiku 5.5 ($0.10 input and $0.50 output per million tokens) a page plus instructions is roughly $0.004."
+  },
+  "review": {
+    "approved": false,
+    "approved_by": null,
+    "approved_at": null
+  }
+}

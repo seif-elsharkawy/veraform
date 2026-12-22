@@ -1,0 +1,36 @@
+{
+  "schema": "veraform-drafts/1",
+  "count": 3,
+  "drafts": [
+    {
+      "slug": "lacosamide-bkcs.2014.35.2.557",
+      "api": "lacosamide",
+      "status": "draft",
+      "counts_as_published": false,
+      "generated_at": "2026-12-22T08:47:46+00:00",
+      "title": "Preparation of Lacosamide Sustained-release Tablets and Their Pharmacokinetics in Beagles and Mini-pigs",
+      "page": 2,
+      "extraction": "pending-model"
+    },
+    {
+      "slug": "lacosamide-ijpar.v15i1.1074",
+      "api": "lacosamide",
+      "status": "draft",
+      "counts_as_published": false,
+      "generated_at": "2026-12-22T08:47:50+00:00",
+      "title": "Formulation and Evaluation of Lacosamide Loaded Gastro-Retentive Drug Delivery System",
+      "page": 3,
+      "extraction": "pending-model"
+    },
+    {
+      "slug": "telmisartan-zenodo.18267405",
+      "api": "telmisartan",
+      "status": "draft",
+      "counts_as_published": false,
+      "generated_at": "2026-12-22T10:28:18+00:00",
+      "title": "FORMULATION AND EVALUATION OF MOUTH DISSOLVING TABLET OF TELMISARTAN",
+      "page": 8,
+      "extraction": "pending-model"
+    }
+  ]
+}

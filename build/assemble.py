@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Rebuild index.html from the sources in this folder and the drafts beside it.
+
+Run from anywhere:
+
+    python3 build/assemble.py
+
+It reads build/head.html, build/data-blocks.html and the seven script files
+next to them, folds in every draft in drafts/, and writes index.html at the
+repository root. The workflow runs this after a lookup so a new draft shows up
+in the tool without anyone doing it by hand.
+
+What a draft contributes: the paper, the page, the passage and the page image,
+plus the statement that it is not a record. It never contributes to the 35, to
+the "5 of 35" line, or to any calculation: drafts.js refuses anything whose
+record does not say status "draft" and counts_as_published false.
+
+Pillow is optional. With it, page images are shrunk to 1000 px wide JPEGs
+before they go into the page; without it, the PNG is embedded as it is.
+"""
+
+import base64
+import io
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+# Where the drafts are and where the page is written. Both can be overridden
+# for a test run.
+DRAFT_DIR = os.environ.get("VERAFORM_DRAFTS", os.path.join(ROOT, "drafts"))
+OUT_PATH = os.environ.get("VERAFORM_OUT", os.path.join(ROOT, "index.html"))
+
+MAX_IMAGE_WIDTH = 1000
+JPEG_QUALITY = 78
+
+
+def read(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def draft_payload(root):
+    """Every draft in the folder, ready for the page. Never a published record."""
+    out = []
+    if not os.path.isdir(root):
+        return out
+    for name in sorted(os.listdir(root)):
+        rec_path = os.path.join(root, name, "record.json")
+        if not os.path.isfile(rec_path):
+            continue
+        with open(rec_path, encoding="utf-8") as f:
+            r = json.load(f)
+        d = {
+            "slug": name,
+            "api": r.get("api"),
+            "status": r.get("status"),
+            "counts_as_published": r.get("counts_as_published"),
+            "generated_at": r.get("generated_at"),
+            "source": r.get("source") or {},
+            "page": r.get("page") or {},
+            "evidence": {"excerpt": (r.get("evidence") or {}).get("excerpt")},
+            "extraction": {
+                "state": (r.get("extraction") or {}).get("state"),
+                "note": (r.get("extraction") or {}).get("note"),
+            },
+        }
+        img = d["page"].pop("image", None)
+        img_path = os.path.join(root, name, img) if img else None
+        if img_path and os.path.isfile(img_path):
+            d["page"]["image_data"] = encode_image(img_path, name)
+        out.append(d)
+    return out
+
+
+def encode_image(path, draft_name):
+    """A data URI small enough to carry inside one HTML file."""
+    try:
+        from PIL import Image
+        im = Image.open(path).convert("RGB")
+        if im.width > MAX_IMAGE_WIDTH:
+            im = im.resize((MAX_IMAGE_WIDTH, round(im.height * MAX_IMAGE_WIDTH / im.width)), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=JPEG_QUALITY, optimize=True)
+        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except ImportError:
+        # No Pillow: embed the file as it is. Bigger, still correct.
+        ext = os.path.splitext(path)[1].lower().lstrip(".") or "png"
+        mime = "image/png" if ext == "png" else "image/jpeg" if ext in ("jpg", "jpeg") else "image/png"
+        with open(path, "rb") as f:
+            return "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode())
+    except Exception as e:  # a broken image must not stop the build
+        print("  draft image skipped: %s (%s)" % (draft_name, e))
+        return None
+
+
+def main():
+    head = read("head.html")
+    data = read("data-blocks.html")
+    prov = read("prov.js")
+    eng = read("engine.js").replace(
+        "if(typeof module!=='undefined'&&module.exports) module.exports=ENG;\n", "")
+    studio = read("studio.js")
+    app = read("app.js")
+    trace = read("trace.js")
+    srcp = read("srcrec.js")
+    drf = read("drafts.js")
+
+    drafts = draft_payload(DRAFT_DIR)
+    draft_block = ('<script id="drafts" type="application/json">'
+                   + json.dumps(drafts, ensure_ascii=False).replace("</", "<\\/")
+                   + "</script>")
+
+    out = (
+        head.rstrip("\n") + "\n" + data + "\n" + draft_block + "\n"
+        + "<script>\n" + prov + "\n</script>\n"
+        + "<script>\n" + eng + "\n</script>\n"
+        + "<script>\n" + studio + "\n</script>\n"
+        + "<script>\n" + app + "\n</script>\n"
+        + "<script>\n" + trace + "\n</script>\n"
+        + "<script>\n" + srcp + "\n</script>\n"
+        + "<script>\n" + drf + "\n</script>\n"
+        + "</body>\n</html>\n"
+    )
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
+        f.write(out)
+    print("wrote %s (%d bytes; %d draft(s))" % (OUT_PATH, len(out), len(drafts)))
+
+
+if __name__ == "__main__":
+    main()
