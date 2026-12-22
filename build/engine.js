@@ -449,7 +449,7 @@ function tablet(inp){
        panel and in the data flags below. */
     var loE=lo,hiE=hi,refOut=false,rounding=false;
     var fromStored=(x.stored!==false);   /* a range recorded with a source, not typed in just now */
-    var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(x.rsrc||''));
+    var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson/.test(String(x.rsrc||''));
     /* a band with no published basis is shown but cannot constrain the record:
        there is nothing to measure the row against, so the row keeps its own
        figure and no above/below comparison is made */
@@ -478,7 +478,7 @@ function tablet(inp){
       } else if(fromStored&&citedBand){
         /* the recorded range cannot reproduce the recorded composition */
         refOut=true;
-        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap,cited:/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(x.rsrc||''))});
+        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap,cited:/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson/.test(String(x.rsrc||''))});
         /* the record's own figure is held, so the constraint set has to admit
            it; the band shown on the row is still the cited one, and the row is
            flagged. Nothing is moved, and the table is not refused for it. */

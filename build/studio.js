@@ -453,6 +453,28 @@ function mbBlock(res,label){
   }
   return h;
 }
+/* A Maillard risk needs a reducing sugar and a primary or secondary amine, so
+   it is tied to the API's own chemistry as well as to the lactose on the card.
+   Lactose with an API that has no such amine raises nothing, and this is a risk
+   to test, never a finding that the pair is incompatible. */
+var AMINE_API={
+  amoxicillin:'a primary aliphatic amine (the alpha-amino group on the side chain)',
+  carvedilol:'a secondary amine (the aryloxypropanolamine nitrogen)',
+  enalapril:'a secondary amine (the proline nitrogen)',
+  desloratadine:'a secondary amine (the piperidine N-H in the tricyclic ring)'
+};
+function maillardBlock(a){
+  if(!a) return '';
+  var lac=false;
+  function scan(rows){ ((rows)||[]).forEach(function(r){ if(/^Lactose monohydrate$/i.test(String(r[0]))) lac=true; }); }
+  scan(a.formula);
+  if(a.capsule&&a.capsule.formula) scan(a.capsule.formula);
+  var amine=AMINE_API[a.id];
+  if(!lac||!amine) return '';
+  return '<div class="wg" data-maillard="1"><div class="wgh">A compatibility risk to check: possible Maillard reaction</div>'+
+    '<div class="wgi"><div class="wgt">This formula contains lactose monohydrate, and '+esc(a.name)+' carries '+esc(amine)+'</div>'+
+    '<div class="wgd">A reducing sugar such as lactose can react with a primary or secondary amine: the product browns and the assay falls. This is a risk to check, not a finding that the pair is incompatible, and a binary compatibility study of the API with lactose alone, with and without heat and water activity, is what settles it. Nothing in this record has been changed because of it: no stored figure, no band and no badge.</div></div></div>';
+}
 function dataFlagBlock(res){
   var f=res.dataFlags||[];
   if(!f.length) return '';
@@ -471,9 +493,10 @@ function srcKind(rsrc){
   if(/^no band for this row/.test(rs)) return 'noband';
   if(/^Handbook of Pharmaceutical Excipients/.test(rs)) return 'guideline';
   if(/^Pharmaceutical Dosage Forms: Tablets/.test(rs)) return 'guideline';
+  if(/^Reynir Eyjolfsson/.test(rs)) return 'guideline';
   if(/CN1682720A/.test(rs)) return 'patent';
   if(/^no guideline basis/.test(rs)) return 'none';
-  if(/^Manufacturer|technical (data )?sheet|brochure/i.test(rs)) return 'manufacturer';
+  if(/^Manufacturer|technical (data )?sheet|brochure|^Colorcon,|^Colorcon /i.test(rs)) return 'manufacturer';
   return 'derived';
 }
 var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',
@@ -527,14 +550,22 @@ function mbTable(res,label,a){
       stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
         '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span>'+
         '<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></div>';
+      var _inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
+      var _ins=[],_outs=[];
       (r.alts||[]).forEach(function(al){
         var inA=(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9);
-        var inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
+        (inA?_ins:_outs).push(al);
         stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind guideline" data-kind="guideline">Guideline</span>'+
           '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
           '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
-        if(inA!==inP) stat+='<div class="refsub" data-twobands="1" style="margin-top:3px">Two references give different bands for this excipient, and this row\'s level is inside one of them. That is a fact to read, not a defect, and nothing has been corrected.</div>';
       });
+      /* the references disagree about this row's figure: say so once, as a
+         fact to read. None of them wins and none is merged into another. */
+      if((r.alts||[]).length && ((_inP&&_outs.length)||(!_inP&&_ins.length))){
+        var _nAll=1+(r.alts||[]).length;
+        stat+='<div class="refsub" data-twobands="1" style="margin-top:3px">The '+_nAll+' cited bands for this excipient do not agree about this row\'s level, and it is inside '+
+          ((_inP?_ins.length+1:_ins.length))+' of them. That is a fact to read, not a defect: none of the bands has been merged into another, none has been widened, and nothing has been corrected.</div>';
+      }
     }
     var chk='';
     if(r.refOut){
@@ -544,11 +575,12 @@ function mbTable(res,label,a){
       chk='<span class="okmark">held at the stored value</span>';
     } else if(r.lo!=null){
       var inR=(r.pct>=r.lo-1e-6&&r.pct<=r.hi+1e-6);
-      var _altIn=null;
-      (r.alts||[]).forEach(function(al){ if(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9) _altIn=al; });
+      var _altIn=0,_altAll=0;
+      (r.alts||[]).forEach(function(al){ _altAll++; if(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9) _altIn++; });
       if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?' ('+r.bound+')':'')+'</span>';
       else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
-      else if(_altIn) chk='<span class="muted">outside the first band, inside the second</span>';
+      else if(_altIn) chk='<span class="muted">outside the first band, inside '+(_altIn===1?'another':'one of the others')+'</span>';
+      else if(_altAll) chk='<span class="badmark">outside every cited band</span>';
       else chk='<span class="badmark">outside the stored range</span>';
     } else {
       var _kn=srcKind(r.rsrc);
@@ -563,7 +595,7 @@ function mbTable(res,label,a){
   h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
   h+='</tbody></table>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
-    ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and a second reference band is shown beside the first where two published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
+    ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
     : 'No range in this build carries a per-row source, and none is implied.')+
     ' The masses are rounded to the precision shown, and one row can carry a rounding unit so the column closes on the stated weight; a row\'s percentage is always its own displayed mass over that weight.</p>';
   return h;
@@ -687,6 +719,7 @@ function namedNotQuantifiedBlock(a){
 }
 function tabletResultHTML(res,a,list){
   var h='';
+  h+=maillardBlock(a);
   h+=dataFlagBlock(res);
   h+=warnGroups(res);
   if(!res.ok){
@@ -727,6 +760,7 @@ function versListHTML(id){
 /* ---------------- capsule result, rendered ---------------- */
 function capsuleResultHTML(res,a){
   var h='';
+  h+=maillardBlock(a);
   h+=dataFlagBlock(res);
   h+=warnGroups(res);
   if(!res.ok){
