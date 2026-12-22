@@ -621,6 +621,12 @@ table th.num,table th.n{text-align:right}
 .tentry{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .tentry .tt{font-size:13.5px}
 .tshare{margin:0 0 10px;padding:9px 11px;border:1px solid #d9c9a8;border-radius:10px;background:#fdf8ee;font-size:12.8px;color:#5b4a2a}
+.tconfirm{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:#5b4a2a;margin:8px 0 2px}
+.tconfirm input{margin-top:2px}
+.rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
+.relyh{font-weight:700;font-size:13.5px;color:#5b4a2a;margin:0 0 6px}
+.relyl{margin:0;padding-left:18px;font-size:12.6px;line-height:1.45;color:#5b4a2a}
+.relyl li{margin:0 0 3px}
 </style>
 </head>
 <body>
@@ -629,6 +635,17 @@ table th.num,table th.n{text-align:right}
   <p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
 </div></header>
 <div class="wrap">
+  <div class="rely" data-rely="1">
+    <div class="relyh">Before you rely on this</div>
+    <ol class="relyl">
+      <li data-rely-item="1">This is a decision-support tool, not validated software and not a regulatory document. Every formula it prints is a starting point.</li>
+      <li data-rely-item="2">Every number carries its basis: a document with its page, a row in the composition, or a plain statement that no document gives it and this is the tool's proposal to test.</li>
+      <li data-rely-item="3">It does not predict stability, shelf life, viscosity, clarity or degradation. Where those matter it tells you what to measure and leaves the measurement to you.</li>
+      <li data-rely-item="4">It does not tell you the best formula. It proposes what to try next and what result would prove that proposal wrong.</li>
+      <li data-rely-item="5">Your trial is saved on your device, and a copy is sent to the person who maintains this tool: the record, the batch, the readings and the verdict. Your notes are not sent, and nothing identifies you.</li>
+      <li data-rely-item="6">A saved trial is final. It cannot be edited or deleted, so check the batch and the readings before you save.</li>
+    </ol>
+  </div>
   <div class="searchbox"><input id="q" type="search" autocomplete="off" placeholder="Search API or brand · metformin, Panadol"></div>
   <div class="toolbar">
     <button type="button" class="tbtn primary" id="btnNew">+ Add new API</button>
@@ -2263,6 +2280,21 @@ function tests(){
     add('Cloud upload','nothing identifying is in the upload',false,/name|email|company|user|author/i.test(_keys.replace('recordName','')));
   }
 
+  /* the block at the top of the page: six statements, and it must not be
+     quietly dropped or shortened by a later edit */
+  if(typeof document!=='undefined'&&document.querySelector){
+    var _blk=document.querySelector('[data-rely]');
+    add('Before you rely on this','the block is present above the search box',true,!!_blk);
+    var _items=_blk?Array.prototype.slice.call(_blk.querySelectorAll('[data-rely-item]')):[];
+    add('Before you rely on this','it carries all six statements',6,_items.length);
+    var _txt=_items.map(function(x){return x.textContent;}).join(' ');
+    add('Before you rely on this','it keeps the six claims',true,
+        /not validated software/.test(_txt)&&/carries its basis/.test(_txt)&&/does not predict stability/.test(_txt)&&
+        /does not tell you the best formula/.test(_txt)&&/saved on your device/.test(_txt)&&/saved trial is final/.test(_txt));
+    var _q=document.getElementById('q');
+    add('Before you rely on this','it sits above the search box',true,!!(_blk&&_q&&(_blk.compareDocumentPosition(_q)&Node.DOCUMENT_POSITION_FOLLOWING)));
+  }
+
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
   return out;
@@ -3009,7 +3041,8 @@ function trialForm(a){
   h+='<label>Phases separated?<select id="t_sep"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
   h+='</div>';
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
-  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1">Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
+  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
   if(list.length){
     h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
     list.forEach(function(e){
@@ -3079,10 +3112,19 @@ function trialExport(a){
 }
 window.trialForm=trialForm; window.trialSaveClick=trialSaveClick; window.trialExport=trialExport; window.evalTrial=evalTrial;
 /* the two buttons the form adds, handled here so the trial block is self-contained */
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t&&t.getAttribute&&t.getAttribute('data-tconfirm')){
+    var b=document.querySelector('[data-trialsave]');
+    if(b) b.disabled=!t.checked;
+  }
+});
 document.addEventListener('click',function(ev){
   var t=ev.target;
   if(!t||!t.getAttribute) return;
   if(t.getAttribute('data-trialsave')){
+    var cb=document.getElementById('t_confirm');
+    if(cb&&!cb.checked) return;
     var id=(window.S&&window.S.id)||null; if(!id) return;
     var a=(window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0]);
     if(!a) return;
@@ -3109,8 +3151,12 @@ document.addEventListener('click',function(ev){
    notes field is deliberately not in that list, and neither is anything that
    names a person. */
 var CLOUD={
-  apiKey:'',                 /* paste the web API key here */
-  projectId:'',              /* paste the project id here */
+  apiKey:'AIzaSyDuOuwNd2pd2f27wMavPYIt2WNy5nm7oGA',
+  authDomain:'veraform-5dc23.firebaseapp.com',
+  projectId:'veraform-5dc23',
+  storageBucket:'veraform-5dc23.firebasestorage.app',
+  messagingSenderId:'590555890361',
+  appId:'1:590555890361:web:9bc5ea1376bd4cb93f9168',
   collection:'trials'
 };
 var INSTALL_KEY='veraform.install.v1', AUTH_KEY='veraform.auth.v1', OUTBOX_KEY='veraform.outbox.v1';
@@ -3177,6 +3223,13 @@ function cfMark(recordId,entryId,state,extra){
   var list=trialsFor(recordId);
   list.forEach(function(x){ if(x.id===entryId){ x.cloud=state; x.cloudError=(extra&&extra.error)||null; x.cloudAt=(extra&&extra.at)||x.cloudAt||null; } });
   trialsSave(recordId,list);
+  /* the entry was drawn before the upload finished, so bring the visible state
+     up to date when it settles; otherwise it says queued when it has been sent */
+  try{
+    if(window.S&&window.S.id===recordId&&typeof window.renderCard==='function'){
+      setTimeout(function(){ if(window.S&&window.S.id===recordId) window.renderCard(); },60);
+    }
+  }catch(e){}
 }
 function cfSend(docId,payload){
   return cfToken().then(function(a){

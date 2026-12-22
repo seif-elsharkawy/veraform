@@ -621,6 +621,12 @@ table th.num,table th.n{text-align:right}
 .tentry{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .tentry .tt{font-size:13.5px}
 .tshare{margin:0 0 10px;padding:9px 11px;border:1px solid #d9c9a8;border-radius:10px;background:#fdf8ee;font-size:12.8px;color:#5b4a2a}
+.tconfirm{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:#5b4a2a;margin:8px 0 2px}
+.tconfirm input{margin-top:2px}
+.rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
+.relyh{font-weight:700;font-size:13.5px;color:#5b4a2a;margin:0 0 6px}
+.relyl{margin:0;padding-left:18px;font-size:12.6px;line-height:1.45;color:#5b4a2a}
+.relyl li{margin:0 0 3px}
 </style>
 </head>
 <body>
@@ -629,6 +635,17 @@ table th.num,table th.n{text-align:right}
   <p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
 </div></header>
 <div class="wrap">
+  <div class="rely" data-rely="1">
+    <div class="relyh">Before you rely on this</div>
+    <ol class="relyl">
+      <li data-rely-item="1">This is a decision-support tool, not validated software and not a regulatory document. Every formula it prints is a starting point.</li>
+      <li data-rely-item="2">Every number carries its basis: a document with its page, a row in the composition, or a plain statement that no document gives it and this is the tool's proposal to test.</li>
+      <li data-rely-item="3">It does not predict stability, shelf life, viscosity, clarity or degradation. Where those matter it tells you what to measure and leaves the measurement to you.</li>
+      <li data-rely-item="4">It does not tell you the best formula. It proposes what to try next and what result would prove that proposal wrong.</li>
+      <li data-rely-item="5">Your trial is saved on your device, and a copy is sent to the person who maintains this tool: the record, the batch, the readings and the verdict. Your notes are not sent, and nothing identifies you.</li>
+      <li data-rely-item="6">A saved trial is final. It cannot be edited or deleted, so check the batch and the readings before you save.</li>
+    </ol>
+  </div>
   <div class="searchbox"><input id="q" type="search" autocomplete="off" placeholder="Search API or brand · metformin, Panadol"></div>
   <div class="toolbar">
     <button type="button" class="tbtn primary" id="btnNew">+ Add new API</button>

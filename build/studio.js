@@ -731,7 +731,8 @@ function trialForm(a){
   h+='<label>Phases separated?<select id="t_sep"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
   h+='</div>';
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
-  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1">Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
+  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
   if(list.length){
     h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
     list.forEach(function(e){
@@ -801,10 +802,19 @@ function trialExport(a){
 }
 window.trialForm=trialForm; window.trialSaveClick=trialSaveClick; window.trialExport=trialExport; window.evalTrial=evalTrial;
 /* the two buttons the form adds, handled here so the trial block is self-contained */
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t&&t.getAttribute&&t.getAttribute('data-tconfirm')){
+    var b=document.querySelector('[data-trialsave]');
+    if(b) b.disabled=!t.checked;
+  }
+});
 document.addEventListener('click',function(ev){
   var t=ev.target;
   if(!t||!t.getAttribute) return;
   if(t.getAttribute('data-trialsave')){
+    var cb=document.getElementById('t_confirm');
+    if(cb&&!cb.checked) return;
     var id=(window.S&&window.S.id)||null; if(!id) return;
     var a=(window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0]);
     if(!a) return;
@@ -831,8 +841,12 @@ document.addEventListener('click',function(ev){
    notes field is deliberately not in that list, and neither is anything that
    names a person. */
 var CLOUD={
-  apiKey:'',                 /* paste the web API key here */
-  projectId:'',              /* paste the project id here */
+  apiKey:'AIzaSyDuOuwNd2pd2f27wMavPYIt2WNy5nm7oGA',
+  authDomain:'veraform-5dc23.firebaseapp.com',
+  projectId:'veraform-5dc23',
+  storageBucket:'veraform-5dc23.firebasestorage.app',
+  messagingSenderId:'590555890361',
+  appId:'1:590555890361:web:9bc5ea1376bd4cb93f9168',
   collection:'trials'
 };
 var INSTALL_KEY='veraform.install.v1', AUTH_KEY='veraform.auth.v1', OUTBOX_KEY='veraform.outbox.v1';
@@ -899,6 +913,13 @@ function cfMark(recordId,entryId,state,extra){
   var list=trialsFor(recordId);
   list.forEach(function(x){ if(x.id===entryId){ x.cloud=state; x.cloudError=(extra&&extra.error)||null; x.cloudAt=(extra&&extra.at)||x.cloudAt||null; } });
   trialsSave(recordId,list);
+  /* the entry was drawn before the upload finished, so bring the visible state
+     up to date when it settles; otherwise it says queued when it has been sent */
+  try{
+    if(window.S&&window.S.id===recordId&&typeof window.renderCard==='function'){
+      setTimeout(function(){ if(window.S&&window.S.id===recordId) window.renderCard(); },60);
+    }
+  }catch(e){}
 }
 function cfSend(docId,payload){
   return cfToken().then(function(a){

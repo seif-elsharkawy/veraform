@@ -1479,6 +1479,21 @@ function tests(){
     add('Cloud upload','nothing identifying is in the upload',false,/name|email|company|user|author/i.test(_keys.replace('recordName','')));
   }
 
+  /* the block at the top of the page: six statements, and it must not be
+     quietly dropped or shortened by a later edit */
+  if(typeof document!=='undefined'&&document.querySelector){
+    var _blk=document.querySelector('[data-rely]');
+    add('Before you rely on this','the block is present above the search box',true,!!_blk);
+    var _items=_blk?Array.prototype.slice.call(_blk.querySelectorAll('[data-rely-item]')):[];
+    add('Before you rely on this','it carries all six statements',6,_items.length);
+    var _txt=_items.map(function(x){return x.textContent;}).join(' ');
+    add('Before you rely on this','it keeps the six claims',true,
+        /not validated software/.test(_txt)&&/carries its basis/.test(_txt)&&/does not predict stability/.test(_txt)&&
+        /does not tell you the best formula/.test(_txt)&&/saved on your device/.test(_txt)&&/saved trial is final/.test(_txt));
+    var _q=document.getElementById('q');
+    add('Before you rely on this','it sits above the search box',true,!!(_blk&&_q&&(_blk.compareDocumentPosition(_q)&Node.DOCUMENT_POSITION_FOLLOWING)));
+  }
+
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
   return out;
