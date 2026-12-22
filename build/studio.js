@@ -100,6 +100,22 @@ function citedRefs(a){
   });
   return out;
 }
+/* every row of a record must carry a band that names a published source
+   before the record may be called a proposal. A band with no source is not
+   a band, and a proposal cannot stand on one. */
+function unsourcedRows(a){
+  var out=[];
+  ((a&&a.formula)||[]).forEach(function(r){
+    if(r[1]==='Active'||r[5]==null) return;
+    var rs=String((r[8]==null?'':r[8]));
+    if(!/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(rs)) out.push(r[0]);
+  });
+  return out;
+}
+function proposalState(a){
+  var u=unsourcedRows(a||{});
+  return {allowed:u.length===0, rows:u};
+}
 function basisInfo(a){
   if(a&&a.user) return {cls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
   var e=(a&&BASIS_TABLE[a.id])?BASIS_TABLE[a.id]:null;
@@ -122,6 +138,10 @@ document.addEventListener('click',function(e){
 });
 function basisBadge(a){
   var b=basisInfo(a);
+  var ps=proposalState(a);
+  if(b.cls==='start'&&/proposed/i.test(b.meta.label)&&!ps.allowed){
+    return '<span class="obadge inc" data-basis="refused" data-proposal="refused">Proposal refused</span>';
+  }
   return '<span class="obadge '+b.meta.cls+'" data-basis="'+esc(b.cls)+'">'+esc(b.meta.label)+'</span>';
 }
 /* the panel that stands next to the formula, where the number is */
@@ -131,6 +151,12 @@ function basisBlock(a){
   h+='<div class="bt">'+esc(b.meta.what)+'</div>';
   if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
   if(a&&a.changeNote) h+='<div class="bd" data-changenote="1" style="margin-top:4px"><b>What changed in this record, and why:</b> '+esc(a.changeNote)+'</div>';
+  var _ps=proposalState(a||{});
+  if(!_ps.allowed){
+    h+='<div class="bd" data-proposal="refused" style="margin-top:4px"><b>No proposal can be made from this record.</b> '+_ps.rows.length+' of its rows carry a band with no published source behind it ('+esc(_ps.rows.slice(0,6).join(', '))+(_ps.rows.length>6?', and '+(_ps.rows.length-6)+' more':'')+'), so the record cannot carry a Proposed badge. The bands would have to name a guideline first.</div>';
+  } else {
+    h+='<div class="bd" data-proposal="allowed" style="margin-top:4px"><span class="small">Every band on this record names a published source, so a proposal can be made from it.</span></div>';
+  }
   if(b.docs.length){
     h+='<div class="bd"><b>'+(b.cls==='starting'?'Excipient list from':'Document named')+':</b> ';
     h+=b.docs.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
