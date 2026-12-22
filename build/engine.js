@@ -1404,6 +1404,39 @@ function tests(){
   });
   if(gelN) add('Gel form','every gel row set closes on 100.00% of the batch',gelN+'/'+gelN,(gelN-gelBad.length)+'/'+gelN);
 
+  /* the next trial sheet: a proposal is allowed, a proposal with an unstated
+     basis is not, and no number may reach the sheet through prose */
+  var tsN=0, tsBadBasis=[], tsBadProse=[], tsBadCite=[], tsRender=[];
+  _D.forEach(function(a){
+    var t=a&&a.trial; if(!t||!t.order||!t.order.length) return;
+    tsN++;
+    var prose=[t.head||'',t.limits||''];
+    t.order.forEach(function(o){
+      prose.push(o.variable||'',o.why||'',o.next||'',o.stop||'');
+      [o.from,o.to].forEach(function(v){
+        if(!v) { tsBadBasis.push(a.id+' missing value'); return; }
+        if(['row','doc','proposal'].indexOf(v.basis)<0) tsBadBasis.push(a.id+' '+(v.text||'?')+' basis '+(v.basis||'none'));
+        if(!v.cite) tsBadCite.push(a.id+' '+(v.text||'?'));
+        if(/[0-9]/.test(String(v.text||''))&&!v.cite) tsBadCite.push(a.id+' numeric value without citation');
+      });
+      (o.measure||[]).forEach(function(x){
+        if(['row','doc','proposal'].indexOf(x.basis)<0) tsBadBasis.push(a.id+' measure '+(x.what||'?'));
+        if(!x.cite) tsBadCite.push(a.id+' measure '+(x.what||'?'));
+        if(/[0-9]/.test(String(x.how||''))&&!x.cite) tsBadCite.push(a.id+' numeric method without citation');
+      });
+    });
+    prose.forEach(function(x){ if(/[0-9]/.test(x)) tsBadProse.push(a.id+': '+x.slice(0,40)); });
+    if(typeof trialSheet==='function'){
+      var html=trialSheet(a);
+      var blocks=(html.match(/class="trialblock"/g)||[]).length;
+      if(blocks!==t.order.length) tsRender.push(a.id+' '+blocks+'/'+t.order.length);
+    }
+  });
+  if(tsN) add('Next trial sheet','every value on the sheet names its basis','all stated',tsBadBasis.length?tsBadBasis.join('; '):'all stated');
+  if(tsN) add('Next trial sheet','every value and method carries a citation','all cited',tsBadCite.length?tsBadCite.join('; '):'all cited');
+  if(tsN) add('Next trial sheet','no number reaches the sheet through prose','no digits in prose',tsBadProse.length?tsBadProse.join('; '):'no digits in prose');
+  if(tsN) add('Next trial sheet','the sheet renders one block per trial','one block each',tsRender.length?tsRender.join('; '):'one block each');
+
   /* 8. mass balance closure across the reference rows is checked in the app */
   return out;
 }
