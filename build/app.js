@@ -505,8 +505,10 @@ var FMETA={
    notes:['No preservative in a single-dose presentation','The pH and the buffer decide both stability and injection-site tolerance']}
 };
 function formAvailable(a,k){
+  if(a.gel) return (k==='gel');
   if(k==='tablet') return true;
   if(k==='capsule'){ var c=a.capsule||{state:'none'}; return (c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets'); }
+  if(k==='gel'&&a.gel) return true;
   return !!(FORMS[a.id]&&FORMS[a.id][k]);
 }
 function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) return FORMSEL[i][1]; } return k; }
@@ -516,6 +518,7 @@ function noDataReason(a,k){
   return 'No single-ingredient '+esc(short(a))+' product in this form with a label composition was found in the US listing set (openFDA, snapshot '+esc(SNAPD.dl)+').';
 }
 function formCard(a,k){
+  if(k==='gel'&&a.gel&&window.gelCard) return window.gelCard(a);
   var f=(FORMS[a.id]||{})[k];
   var m=FMETA[k]||{};
   var h='';
@@ -1058,7 +1061,7 @@ function renderChips(list){
 }
 function select(id){
   var a=byId[id]; if(!a) return;
-  S.id=id; S.dose=a.refDose; S.form=(a.capsule&&a.capsule.primary)?'capsule':'tablet'; S.coat='ready';
+  S.id=id; S.dose=a.refDose; S.form=a.gel?'gel':((a.capsule&&a.capsule.primary)?'capsule':'tablet'); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();

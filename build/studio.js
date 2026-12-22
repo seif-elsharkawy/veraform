@@ -110,7 +110,7 @@ function unsourcedRows(a){
     var k=srcKind(r[8]);
     var claims=(r[5]!=null&&r[6]!=null);
     /* a band that names a published document is a band */
-    if(k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived') return;
+    if(k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived'||k==='paper') return;
     /* no band, and the row says why it has none: a filler's share is what the
        formula leaves, or the source does not cover this row. That is not an
        unsourced band, so it does not stop a proposal. */
@@ -159,7 +159,7 @@ function basisBlock(a){
   if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
   if(a&&a.changeNote) h+='<div class="bd" data-changenote="1" style="margin-top:4px"><b>What changed in this record, and why:</b> '+esc(a.changeNote)+'</div>';
   var _kinds={};((a&&a.formula)||[]).forEach(function(r){ if(r[1]!=='Active') { var k=srcKind(r[8]); _kinds[k]=(_kinds[k]||0)+1; } });
-  var _kt=[];['guideline','manufacturer','patent','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kinds[k]+' '+KIND_LABEL[k].toLowerCase()); });
+  var _kt=[];['guideline','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kinds[k]+' '+KIND_LABEL[k].toLowerCase()); });
   if(_kt.length) h+='<div class="bd" data-kinds="1" style="margin-top:4px"><b>Where this record\'s bands come from:</b> '+esc(_kt.join(', '))+'. Each row says which kind its own band is, and the kinds are not added together or treated as equivalent.</div>';
   var _ps=proposalState(a||{});
   if(!_ps.allowed){
@@ -475,6 +475,83 @@ function maillardBlock(a){
     '<div class="wgi"><div class="wgt">This formula contains lactose monohydrate, and '+esc(a.name)+' carries '+esc(amine)+'</div>'+
     '<div class="wgd">A reducing sugar such as lactose can react with a primary or secondary amine: the product browns and the assay falls. This is a risk to check, not a finding that the pair is incompatible, and a binary compatibility study of the API with lactose alone, with and without heat and water activity, is what settles it. Nothing in this record has been changed because of it: no stored figure, no band and no badge.</div></div></div>';
 }
+/* ---------------- the gel form ----------------
+   A gel is a weight-based system: every row is a percentage of the batch, and
+   the batch is a separate input. The card computes only what can be computed
+   from the rows and the constants that carry a source. It does not model
+   viscosity, clarity, shelf life or a degradation rate, and it says so. */
+function gelCard(a){
+  var g=a.gel||{}, rows=a.formula||[], batch=(g.batch||100);
+  var h='';
+  h+='<div class="basisbox" data-basis="gel">';
+  h+='<span class="obadge start">Starting range</span>';
+  h+='<div class="bt">A gel formula in % w/w, written by this tool around the problem, not taken from a published formula.</div>';
+  if(a.basis) h+='<div class="bq">'+esc(a.basis)+'</div>';
+  h+='</div>';
+  /* composition */
+  var sum=0, sumg=0;
+  h+='<h3>Composition, per '+fmt(batch)+' g batch</h3>';
+  h+='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w</th><th class="num">g per '+fmt(batch)+' g</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var pct=r[2]||0, grams=pct*batch/100;
+    sum+=pct; sumg+=grams;
+    var k=srcKind(r[8]);
+    var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>'+
+      '<span class="rstat none">'+esc(String(r[8]||''))+'</span></div>';
+    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+stat+'</td>'+
+      '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td></tr>';
+  });
+  h+='<tr class="totrow"><td class="nm">Total</td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td></tr>';
+  h+='</tbody></table>';
+  h+='<p class="small">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
+    '. Each row is a weighed percentage of the batch, so the grams follow from it and the batch size.</p>';
+  /* checks */
+  var apis=g.apis||[];
+  var water=0, ethanol=0; rows.forEach(function(r){ if(/water/i.test(r[0])) water+=r[2]||0; if(/ethanol/i.test(r[0])) ethanol+=r[2]||0; });
+  var apiPct=apis.reduce(function(s,x){return s+(x.strength||0)},0);
+  h+='<div class="wg" data-gelchecks="1"><div class="wgh">What this tool can check, and what it cannot</div>';
+  h+='<div class="wgi"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">Water '+f2(water)+'% and ethanol '+f2(ethanol)+'% of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
+     'In a gel the vehicle is the formulation: what the APIs are dissolved in is decided by the water, the co-solvent and the alcohol together, not by the thickener.</div></div>';
+  /* electrolyte check */
+  var el=g.electrolyte;
+  if(el){
+    h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries an electrolyte: '+f2(el.pct)+'% '+esc(el.salt)+'</div>'+
+      '<div class="wgd">'+esc(el.src)+' <b>This tool cannot compute whether that load is tolerable.</b> The guide states the effect and gives no salt-tolerance figure for any grade, so the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
+      '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src">'+esc(el.doc)+'</span></div></div>';
+  }
+  /* micelle check */
+  apis.forEach(function(x){
+    if(!x.cmc_mM) return;
+    h+='<div class="wgi" data-check="micelle"><div class="wgt">'+esc(x.name)+' is a saponin, and a saponin above its critical micelle concentration is a micellar solution, not a true solution</div>'+
+      '<div class="wgd">'+esc(x.cmc_src)+' This formula carries '+f2(x.strength)+'% w/w. The tool does not convert that to a molar concentration, because the conversion needs the molecular weight of the aescin grade and aescin is a mixture of saponins: the two facts to compare are the mass concentration and the measured CMC, and the tool states both rather than doing arithmetic it cannot defend. <b>Whether a clear gel is achievable at this level is this tool\u2019s proposal to test, not a finding.</b> A solubiliser is in the formula (polysorbate 80) for that reason, and whether it is enough is a question for the bench.</div></div>';
+  });
+  /* ionisation */
+  apis.forEach(function(x){
+    if(x.pka==null) return;
+    var f=1/(1+Math.pow(10,x.pka-(g.ph||7)));
+    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at pH '+f2(g.ph||7)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
+      '<div class="wgd">'+esc(x.pka_src)+' Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+(g.ph||7)+')) = '+f2(100*f)+'%. '+
+      'That is arithmetic from a cited constant. It says the acid is in solution as the anion at this pH, which is what the salt form relies on; it says nothing about how the gel behaves over time.</div></div>';
+  });
+  /* volatile base */
+  if(g.volatile){
+    h+='<div class="wgi" data-check="volatile"><div class="wgt">'+esc(g.volatile.base)+' is a volatile base, and the formula also carries a weakly acidic API</div>'+
+      '<div class="wgd">'+esc(g.volatile.src)+' '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
+      '<b>The tool does not predict that, and does not claim it happens.</b> The instruction is: measure pH and assay at every stability point, including the accelerated condition, and let the measurements decide.</div></div>';
+  }
+  /* preservative */
+  if(water>50){
+    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is '+f2(g.ph||7)+'. '+
+      (ethanol>0?('The formula carries ethanol at '+f2(ethanol)+'%, which slows growth but is not a preservative system on its own at that level. '):'')+
+      'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
+  }
+  h+='</div>';
+  h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not model</div><div class="wgi"><div class="wgd">'+
+    'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
+    'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
+  return h;
+}
+window.gelCard=gelCard;
 function dataFlagBlock(res){
   var f=res.dataFlags||[];
   if(!f.length) return '';
@@ -491,22 +568,27 @@ function srcKind(rsrc){
   var rs=String(rsrc||'');
   if(/^remainder,? not a band/.test(rs)) return 'remainder';
   if(/^no band for this row/.test(rs)) return 'noband';
+  if(/^this tool's proposal/.test(rs)) return 'proposal';
   if(/^Handbook of Pharmaceutical Excipients/.test(rs)) return 'guideline';
   if(/^Pharmaceutical Dosage Forms: Tablets/.test(rs)) return 'guideline';
   if(/^Reynir Eyjolfsson/.test(rs)) return 'guideline';
+  /* a journal paper's own formulation table: a published document that states
+     a composition, not a guideline that gives a band for a use */
+  if(/^Bull\. Korean Chem\. Soc\.|^IJPAR|^World Journal of Pharmaceutical Research/.test(rs)) return 'paper';
   if(/CN1682720A/.test(rs)) return 'patent';
   if(/^no guideline basis/.test(rs)) return 'none';
   if(/^Manufacturer|technical (data )?sheet|brochure|^Colorcon,|^Colorcon /i.test(rs)) return 'manufacturer';
   return 'derived';
 }
 var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',
-  remainder:'Remainder',noband:'No band for this row',none:'No source'};
+  remainder:'Remainder',noband:'No band for this row',none:'No source',paper:'Published paper',proposal:"This tool's proposal"};
 function bandLabel(r){
   var k=srcKind(r.rsrc);
   if(k==='guideline') return 'the band this guideline gives for the use';
   if(k==='patent') return 'the band the patent states';
   if(k==='manufacturer') return 'the band the manufacturer recommends';
   if(k==='derived') return 'the band derived from the document';
+  if(k==='paper') return "the span the paper's own formulations use";
   return 'the band recorded for this row, which has no guideline basis';
 }
 function mbTable(res,label,a){
@@ -668,7 +750,7 @@ function provRowsFor(a){
    says which clause states them, and marked as unsourced where it does not */
 function rangeSourceNote(a){
   var rows=(a.formula||[]).slice(1);
-  var named=rows.filter(function(r){var k=srcKind(r[8]);return k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived';}).length;
+  var named=rows.filter(function(r){var k=srcKind(r[8]);return k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived'||k==='paper';}).length;
   var s='The percentages are the published formula\'s own figures as the record states them. ';
   if(named===rows.length) return s+'Every row names the document and the clause that states its band.';
   if(named>0) return s+named+' of the '+rows.length+' rows name the document and the clause that states their band. The other '+(rows.length-named)+' say on the row what their figure is and why no band applies, and none is implied.';
