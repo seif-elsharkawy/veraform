@@ -463,6 +463,7 @@ function mbTable(res,label,a){
       else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
       else chk='<span class="badmark">outside the stored range</span>';
     } else chk=(r.kind==='api'?'<span class="muted">active</span>':'<span class="muted">-</span>');
+    if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
   h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
@@ -578,6 +579,18 @@ function versAdd(rec){
 function versDelete(id){ VERS=VERS.filter(function(v){return v.id!==id;}); versSave(); }
 
 /* ---------------- tablet result, rendered ---------------- */
+/* the document's own ingredient list, beside the formula it does not
+   quantify: a named ingredient with no amount is never given a row, and an
+   ingredient the tool does not formulate is shown as exactly that */
+function namedNotQuantifiedBlock(a){
+  var n=a&&a.namedNotQuantified; if(!n) return '';
+  var h='<div class="msg" style="border:1px solid #d8e0e6;background:#fbfcfd">';
+  h+='<b>What the document names, and where each level comes from.</b> '+esc(n.note||'');
+  if(n.reasoned&&n.reasoned.length) h+='<div style="margin-top:6px"><b>Level set by this tool from the fill and the coating practice ('+n.reasoned.length+'):</b> '+esc(n.reasoned.join(', '))+'.</div>';
+  if(n.proposed&&n.proposed.length) h+='<div style="margin-top:4px"><b>Level is this tool\'s proposal, no document behind it ('+n.proposed.length+'):</b> '+esc(n.proposed.join(', '))+'.</div>';
+  h+='</div>';
+  return h;
+}
 function tabletResultHTML(res,a,list){
   var h='';
   h+=dataFlagBlock(res);
@@ -590,6 +603,7 @@ function tabletResultHTML(res,a,list){
     return h;
   }
   h+=basisBlock(a);
+  h+=namedNotQuantifiedBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>'+
      '<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
