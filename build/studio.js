@@ -203,12 +203,14 @@ function markText(a){
 }
 function isPublished(a){ var c=basisInfo(a).cls; return c==='published'||c==='adapted'; }
 /* the status of one stored percentage and its range, stated at the row */
-function rowSource(a){
+function rowSource(a,row){
   var b=basisInfo(a);
-  if(b.cls==='published') return {value:'published formula',valueCls:'src',range:'no source recorded',rangeCls:'none'};
-  if(b.cls==='adapted') return {value:'published formula, adapted by this tool',valueCls:'src',range:'no source recorded',rangeCls:'none'};
+  var rsrc=(row&&row.rsrc)?String(row.rsrc):'';
+  function range(){ return rsrc?{range:rsrc,rangeCls:'src'}:{range:'no source recorded',rangeCls:'none'}; }
+  if(b.cls==='published'){ var p=range(); p.value='published formula'; p.valueCls='src'; return p; }
+  if(b.cls==='adapted'){ var d=range(); d.value='published formula, adapted by this tool'; d.valueCls='src'; return d; }
   if(b.cls==='user') return {value:'entered by you',valueCls:'src',range:'as entered',rangeCls:'none'};
-  return {value:'typical starting range, no source recorded',valueCls:'none',range:'no source recorded',rangeCls:'none'};
+  var t=range(); t.value='typical starting range, no source recorded'; t.valueCls='none'; return t;
 }
 
 /* ---------------- adapters: stored row -> engine input ---------------- */
@@ -219,7 +221,7 @@ function refExcipients(a){
        the stored percentages are rounded. The stored range is passed through
        exactly as recorded and is never widened to admit the reference value. */
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
-    out.push({name:r[0],role:r[1],ref:ref,lo:(r[5]==null?null:r[5]),hi:(r[6]==null?null:r[6]),coat:r[7]||0,note:r[4]||'',stored:!a.user});
+    out.push({name:r[0],role:r[1],ref:ref,lo:(r[5]==null?null:r[5]),hi:(r[6]==null?null:r[6]),coat:r[7]||0,rsrc:r[8]||'',note:r[4]||'',stored:!a.user});
   });
   return out;
 }
@@ -382,11 +384,11 @@ function mbStrip(res,label,a){
   var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
   h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
   h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
-  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmt(mb.tw)+' mg'+lockMark('Computed: the stated '+label+'.')+'</span><span class="mbp">'+(mb.ok?'closes to the stated '+label:'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: the stated '+label+'.')+'</span><span class="mbp">'+(mb.ok?'closes to the stated '+label:'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
   h+='<div class="mbs">'+(mb.ok?'<span class="okmark">adds up</span>':'<span class="badmark">short</span>')+rowTrace(a,'balance')+'</div>';
   h+='</div>';
   if(!mb.ok){
-    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against a stated '+label+' of '+fmt(mb.tw)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
+    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against a stated '+label+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
   }
   return h;
 }
@@ -398,9 +400,9 @@ function mbBlock(res,label){
   sp=Math.round(sp*100)/100; sm=Math.round(sm*Math.pow(10,res.mgDec||1))/Math.pow(10,res.mgDec||1);
   var h;
   if(mb.ok){
-    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, the stated '+label+' is '+fmt(mb.tw)+' mg, and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
+    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, the stated '+label+' is '+fmtMg(mb.tw,res.mgDec)+' mg, and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
   } else {
-    h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against a stated '+label+' of '+fmt(mb.tw)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
+    h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against a stated '+label+' of '+fmtMg(mb.tw,res.mgDec)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
   }
   return h;
 }
@@ -416,15 +418,24 @@ function dataFlagBlock(res){
 }
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
-  var src=rowSource(a||{});
+  var srcAll=rowSource(a||{});
+  var anyRsrc=(res.rows||[]).some(function(r){return !!r.rsrc;});
   var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
+    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:String(r.rsrc),rangeCls:'src'}:srcAll;
     var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
     sp+=dp; sm+=dm;
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
     var sub='';
-    if(r.refOut){
+    if(r.coat && r.wgHi!=null){
+      /* a coat is stated as a weight gain on the plain tablet; show the gain
+         and what it is worth on the finished tablet, so the row can be read
+         against the source without arithmetic */
+      var gain=(r.refPct!=null&&r.refPct<100)?(100*r.refPct/(100-r.refPct)):null;
+      sub=(gain!=null?('this formula '+fmt(gain)+'% weight gain ('+f2(r.refPct)+'% of the finished tablet) &middot; '):'')+
+          'stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)';
+    } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
       sub='stored '+f2(r.refPct)+'% against the cited range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; outside it';
     } else if(r.lo!=null){
@@ -432,7 +443,7 @@ function mbTable(res,label,a){
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
     } else if(r.kind==='api'){ sub='active'; }
     else { sub='no range stated'; }
-    if(r.refPct!=null&&!r.refOut) sub='reference '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
+    if(r.refPct!=null&&!r.refOut&&!r.coat) sub='reference '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
     var stat='';
     if(r.kind!=='api'){
       stat='<div class="refsub" style="margin-top:3px">'+
@@ -454,7 +465,10 @@ function mbTable(res,label,a){
   });
   h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
   h+='</tbody></table>';
-  h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says whether any document states the range. No range in this build carries a per-row source, and none is implied.</p>';
+  h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says whether any document states the range. '+(anyRsrc
+    ? 'Where a row names the document and the clause that states its range, that is written on the row. A row marked "no source recorded" has no per-row source, and none is implied.'
+    : 'No range in this build carries a per-row source, and none is implied.')+
+    ' The masses are rounded to the precision shown, and one row can carry a rounding unit so the column closes on the stated weight; a row\'s percentage is always its own displayed mass over that weight.</p>';
   return h;
 }
 function auditBlock(res){
@@ -516,10 +530,20 @@ function provRowsFor(a){
   add('Excipient percentages and their ranges',nRows+' rows',org,'Unverified / Requires confirmation',null,null,
     bi.cls==='starting'
       ? 'A typical starting range written by this tool around the excipient list of the document above. That document lists which excipients the product contains; it does not state these percentages, and none of the '+nRows+' ranges carries a per-row source.'
-      : 'The percentages are the published formula\'s own figures as the record states them. The ranges around them carry no per-row source in this build, so every row is marked "range: no source recorded".');
+      : rangeSourceNote(a));
   add('Tablet weight of this formula','calculated','theoretical','Calculated by this tool',null,null,'From the mass balance above: it is a consequence of the dose, the excipient ranges and the weight basis you chose.');
   add('Drug loading of this formula','calculated','theoretical','Calculated by this tool',null,null,'100 x API substance / tablet weight. No reference loading was transferred.');
   return rows;
+}
+/* the ranges around a published formula: named on the row where the record
+   says which clause states them, and marked as unsourced where it does not */
+function rangeSourceNote(a){
+  var rows=(a.formula||[]).slice(1);
+  var named=rows.filter(function(r){return !!r[8];}).length;
+  var s='The percentages are the published formula\'s own figures as the record states them. ';
+  if(named===rows.length) return s+'Every stored range is stated by the same document, and the clause is named on the row.';
+  if(named>0) return s+named+' of the '+rows.length+' stored ranges are stated by the document, and those rows name the clause. The rest carry no per-row source and are marked "range: no source recorded".';
+  return s+'The ranges around them carry no per-row source in this build, so every row is marked "range: no source recorded".';
 }
 function provTable(a){
   var rows=provRowsFor(a);
@@ -565,7 +589,7 @@ function tabletResultHTML(res,a,list){
   }
   h+=basisBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>'+
-     '<b>Formula for '+fmt(res.tw)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmt(res.tw)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+     '<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
   h+=mbStrip(res,'tablet weight',a);
   h+=mbBlock(res,'tablet weight');
@@ -762,7 +786,7 @@ function stRender(){
     h+='<div class="refuse">No formula is printed for this request. Change an input above: the tool will not adjust a number to make one appear.</div>';
   } else {
     h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.basis==='min'?'smallest feasible weight':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>';
-    h+='<b>'+fmt(res.tw)+' mg per tablet</b><br>Drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b> \u00b7 API substance <b>'+fmt(res.apiMg)+' mg</b> \u00b7 excipients <b>'+fmt(res.tw-res.apiMg)+' mg</b></div>';
+    h+='<b>'+fmtMg(res.tw,res.mgDec)+' mg per tablet</b><br>Drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b> \u00b7 API substance <b>'+fmt(res.apiMg)+' mg</b> \u00b7 excipients <b>'+fmt(res.tw-res.apiMg)+' mg</b></div>';
     h+=mbBlock(res,'tablet weight');
     h+=mbTable(res,'tablet weight',a);
     h+='<div class="interval"><b>Every tablet weight these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
