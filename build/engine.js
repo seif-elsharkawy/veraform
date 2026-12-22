@@ -1388,6 +1388,9 @@ function tests(){
        correction chain does not apply to it. Its own check is the percentage
        closure, asserted separately below. */
     if(a.gel) return;
+    /* a documented composition with a published gap has no rows to correct:
+       it prints no formula at all, so there is nothing here to check */
+    if(a.kind==='docgap'||!a.formula||!a.formula.length||!a.formula[0]) return;
     var fk=(/trihydrate|dihydrate|monohydrate|hemihydrate|sesquihydrate|hyclate/i.test(a.formula[0][0])?'hydrate':((a.factor&&a.factor!==1)?'salt':'none'));
     var r=corrections({claim:a.refDose,unit:a.doseUnit,factor:a.factor,factorKind:fk,storedApiMg:a.formula[0][3]});
     recN++;
