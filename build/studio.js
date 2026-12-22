@@ -34,6 +34,8 @@ var BASIS_CLASS={
     what:'The record does not say what kind of formula this is, and this tool will not guess.'},
   incomplete:{key:'incomplete',label:'Citation incomplete',cls:'inc',
     what:'The source record behind this row is missing a field it needs: a document, an edition, a page, a table or a link. The record cannot claim a published formula until that field is filled, so it does not.'},
+  docgap:{key:'docgap',label:'Documented composition, gap published',cls:'dg',
+    what:'The document states the peptide and the absorption enhancer by amount, names three further excipients without their amounts, and this tool prints only what the document prints.'},
   user:{key:'user',label:'Your own entry',cls:'usr',
     what:'These figures were entered by you, with the source you gave.'}
 };
@@ -252,6 +254,7 @@ function outOfRangeBlock(a){
    range. It says where the formula comes from; it is not a certification and
    nothing here was verified by this tool. */
 function markChip(a){
+  if(a&&a.kind==='docgap') return '<i class="pmk dg">Documented, gap</i>';
   var b=basisInfo(a);
   if(b.cls==='user') return '<i class="pmk usr">Your entry</i>';
   if(b.cls==='published') return '<i class="pmk pub">Published</i>';
@@ -260,6 +263,7 @@ function markChip(a){
   return '<i class="pmk none">Basis not stated</i>';
 }
 function markText(a){
+  if(a&&a.kind==='docgap') return 'documented composition, not modelled';
   var b=basisInfo(a);
   if(b.cls==='user') return 'your entry';
   if(b.cls==='published') return 'published formula';
@@ -1018,6 +1022,55 @@ function cfFlush(){
 window.cfFlush=cfFlush; window.cfPayload=cfPayload; window.cfQueue=cfQueue; window.cfConfigured=cfConfigured;
 window.CLOUD=CLOUD;
 
+
+/* ---------- a documented composition with a published gap ----------
+   This record is not a formula and is not modelled: the documents state two
+   amounts, name three excipients without amounts, and publish no tablet
+   weight. Nothing here is calculated, and no percentage is printed, because a
+   percentage would need a denominator the documents do not give. */
+function docGapCard(a){
+  var d=a.docgap||{};
+  var h='<div class="card docgap">';
+  h+='<h2>'+esc(a.name)+'</h2>';
+  h+='<p class="sub">'+esc(a.cls)+'</p>';
+  h+='<div class="badges"><span class="b grey">'+esc(a.bcs)+'</span><span class="b grey">Tablet</span></div>';
+  h+='<div class="basisbox" data-basis="docgap">';
+  h+='<span class="obadge dg" data-basis="docgap">'+esc(d.badge||'Documented composition, gap published')+'</span>';
+  h+='<div class="bt">'+esc(d.what||'')+'</div>';
+  h+='<div class="bd" data-no-formula="1" style="margin-top:6px"><b>No composition is printed.</b> '+esc(d.whyNoFormula||'')+'</div>';
+  h+='<div class="bd" data-no-percent="1"><b>No percentages, no tablet weight.</b> '+esc(d.noPercent||'')+'</div>';
+  h+='</div>';
+
+  h+='<h3>What the documents state</h3>';
+  h+='<table class="mbt dgtab"><thead><tr><th>Component</th><th>Amount</th></tr></thead><tbody>';
+  (d.rows||[]).forEach(function(r){
+    var k=r.kind||'none';
+    h+='<tr><td class="nm">'+esc(r.name)+'<div class="small">'+esc(r.role)+'</div></td>';
+    h+='<td>'+esc(r.amount)+'<div class="refsub" style="margin-top:4px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>';
+    h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-src="1">source: '+esc(r.src)+'</span></div></td></tr>';
+  });
+  h+='</tbody></table>';
+
+  (d.blocks||[]).forEach(function(b){
+    var k=b.kind||'none';
+    h+='<div class="wg" data-docgap-block="1"><div class="wgh">'+esc(b.t)+'</div><div class="wgd">'+esc(b.d)+'</div>';
+    h+='<div class="refsub" style="margin-top:5px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>';
+    if(b.flag) h+='<span class="rstat none" data-flag="'+esc(b.flag)+'">'+esc(b.flag)+'</span>';
+    h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-block-src="1">source: '+esc(b.s)+'</span></div></div>';
+  });
+
+  h+='<div class="msg warn" data-no-trial="1" style="margin-top:10px"><b>No trial sheet for this record.</b> '+esc(d.noTrial||'')+'</div>';
+
+  h+='<details><summary>Documents this card rests on</summary><div class="body"><ul class="why">';
+  (d.refs||[]).forEach(function(r){
+    h+='<li><b>'+esc(r.name)+'</b> \u2014 '+esc(r.note||'')+(r.flag?' <span class="rstat none" data-flag="'+esc(r.flag)+'">'+esc(r.flag)+'</span>':'')+'</li>';
+  });
+  h+='</ul></div></details>';
+  h+='<p class="small" style="margin-top:10px">This record is listed so that a search for it ends somewhere honest. It is not one of the modelled records, it carries no badge that claims a formula, and nothing on it is calculated.</p>';
+  h+='</div>';
+  return h;
+}
+
 window.gelCard=gelCard;
 function dataFlagBlock(res){
   var f=res.dataFlags||[];
@@ -1047,7 +1100,7 @@ function srcKind(rsrc){
   if(/^Manufacturer|technical (data )?sheet|brochure|^Colorcon,|^Colorcon /i.test(rs)) return 'manufacturer';
   return 'derived';
 }
-var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',
+var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',named:'Named, amount not published',
   remainder:'Remainder',noband:'No band for this row',none:'No source',paper:'Published paper',proposal:"This tool's proposal"};
 function bandLabel(r){
   var k=srcKind(r.rsrc);
