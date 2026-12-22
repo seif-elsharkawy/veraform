@@ -1058,7 +1058,7 @@ function renderChips(list){
 }
 function select(id){
   var a=byId[id]; if(!a) return;
-  S.id=id; S.dose=a.refDose; S.form='tablet'; S.coat='ready';
+  S.id=id; S.dose=a.refDose; S.form=(a.capsule&&a.capsule.primary)?'capsule':'tablet'; S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();

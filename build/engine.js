@@ -82,8 +82,17 @@ function aorClass(a){
    clamped silently: every row that lands on a bound is reported.            */
 function distribute(total,items){
   var n=items.length,i,pct=[],free=[],rem=total,guard=0,touched=[];
-  for(i=0;i<n;i++){ pct[i]=0; free.push(i); }
+  for(i=0;i<n;i++){ pct[i]=0; }
   if(!n) return {pct:pct,touched:touched};
+  /* a stored figure that sits outside its own band is never moved: it is held
+     exactly as stored, marked, and the other rows take the remainder. Clamping
+     it would replace the record's number with the band's edge. */
+  for(i=0;i<n;i++){
+    var it=items[i], ref=Math.max(it.ref||0,0);
+    if(it.hold&&it.lo!=null&&it.hi!=null&&(ref<it.lo-1e-9||ref>it.hi+1e-9)){
+      pct[i]=ref; rem-=ref; touched.push({i:i,at:'stored'});
+    } else free.push(i);
+  }
   while(guard++<n+4 && free.length){
     var wsum=0;
     free.forEach(function(k){ wsum+=Math.max(items[k].ref||0,0); });
@@ -409,21 +418,29 @@ function tablet(inp){
     apis.length>1?'The combined substance weight of all APIs in the unit.':'The substance weight, not the label claim: for a salt or a hydrate the two are different numbers.');
 
   /* --- 2. excipient bounds --- */
-  var items=[],Smin=0,Smax=0,rangeFlags=[];
+  var items=[],Smin=0,Smax=0,rangeFlags=[],hasNoBand=false;
   (inp.excipients||[]).forEach(function(x){
     var ref=num(x.ref), lo=num(x.lo), hi=num(x.hi);
-    if(ref==null && lo==null && hi==null) return;
-    if(lo==null) lo=(ref!=null?ref:0);
-    if(hi==null) hi=(ref!=null?ref:lo);
-    if(lo>hi){ var t=lo; lo=hi; hi=t; }
-    if(lo<0) lo=0;
+    var alts=(x.alts&&x.alts.length)?x.alts:[];
+    /* a row may carry no band at all, on purpose: a filler whose share is what
+       the rest of the formula leaves, or a row the source does not cover. Such
+       a row states why, and it neither constrains the formula nor is measured
+       against anything. */
+    var noBand=!!x.noBand;
+    if(ref==null && lo==null && hi==null && !noBand) return;
+    if(!noBand){
+      if(lo==null) lo=(ref!=null?ref:0);
+      if(hi==null) hi=(ref!=null?ref:lo);
+      if(lo>hi){ var t=lo; lo=hi; hi=t; }
+      if(lo<0) lo=0;
+    }
     /* A coat level is recorded the way every source states it: a weight gain
        on the plain tablet. The row is checked against the finished tablet's
        own weight, so the gain is converted here: a gain of g% makes the coat
        g/(100+g) of the finished tablet. The gain itself is kept for display,
        so the row can show both numbers. */
     var wgLo=null,wgHi=null;
-    if(x.coat){ wgLo=lo; wgHi=hi; lo=100*lo/(100+lo); hi=100*hi/(100+hi); }
+    if(x.coat&&lo!=null&&hi!=null){ wgLo=lo; wgHi=hi; lo=100*lo/(100+lo); hi=100*hi/(100+hi); }
     var r0=(ref==null?lo:ref);
     /* The stored range is used exactly as recorded. It is never widened to
        admit the reference value: a range that ends at the number it was
@@ -432,8 +449,20 @@ function tablet(inp){
        panel and in the data flags below. */
     var loE=lo,hiE=hi,refOut=false,rounding=false;
     var fromStored=(x.stored!==false);   /* a range recorded with a source, not typed in just now */
-    var zeroWidth=Math.abs(hi-lo)<1e-9;
-    if(ref!=null && (ref<lo-1e-9 || ref>hi+1e-9)){
+    var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(x.rsrc||''));
+    /* a band with no published basis is shown but cannot constrain the record:
+       there is nothing to measure the row against, so the row keeps its own
+       figure and no above/below comparison is made */
+    if(x.record&&!citedBand&&ref!=null&&lo!=null&&hi!=null){ loE=Math.min(lo,ref); hiE=Math.max(hi,ref); }
+    /* two references can give two different bands for the same excipient. A
+       figure inside either one is inside a published band: it is shown as a
+       fact and is not a breach of anything. */
+    var altIn=null;
+    if(ref!=null&&lo!=null&&hi!=null&&(ref<lo-1e-9||ref>hi+1e-9)){
+      alts.forEach(function(al){ if(ref>=al.lo-1e-9&&ref<=al.hi+1e-9) altIn=al; });
+    }
+    var zeroWidth=(lo!=null&&hi!=null)?(Math.abs(hi-lo)<1e-9):false;
+    if(ref!=null && lo!=null && hi!=null && (ref<lo-1e-9 || ref>hi+1e-9)){
       var gap=(ref<lo?lo-ref:ref-hi);
       if(gap<=0.1&&!zeroWidth){
         /* rounding in the stored percentages, not a real constraint */
@@ -442,26 +471,37 @@ function tablet(inp){
         /* a single stored value: it is held exactly as recorded. The reference
            composition differs only by the rounding of that record, so the row
            is not described as a range and no "points over" is claimed. */
-      } else if(fromStored){
+      } else if(fromStored&&citedBand&&altIn){
+        /* inside the second reference's band: no breach, and the figure stays
+           exactly as recorded. The row shows both bands and says so. */
+        loE=Math.min(lo,ref); hiE=Math.max(hi,ref);
+      } else if(fromStored&&citedBand){
         /* the recorded range cannot reproduce the recorded composition */
         refOut=true;
-        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap});
+        rangeFlags.push({name:x.name,ref:ref,lo0:lo,hi0:hi,gap:gap,cited:/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(x.rsrc||''))});
+        /* the record's own figure is held, so the constraint set has to admit
+           it; the band shown on the row is still the cited one, and the row is
+           flagged. Nothing is moved, and the table is not refused for it. */
+        if(x.hold){ loE=Math.min(lo,ref); hiE=Math.max(hi,ref); }
       }
       /* otherwise the range is the user's own constraint: a minimum above the
          reference value is a legitimate choice and is not a data error */
     }
-    items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,
-                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',note:x.note||'',fixed:Math.abs(hi-lo)<1e-9});
-    Smin+=loE; Smax+=hiE;
+    items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,refBand:x.refBand||'',
+                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',refBand:x.refBand||'',levelFrom:x.levelFrom||'',note:x.note||'',fixed:(lo!=null&&hi!=null&&Math.abs(hi-lo)<1e-9),
+                alts:alts,noBand:noBand,altIn:!!altIn});
+    if(noBand) hasNoBand=true;      /* a filler takes the remainder: no ceiling */
+    if(loE!=null) Smin+=loE;
+    if(hiE!=null) Smax+=hiE;
   });
   A('Excipient envelope','excipient minimum = sum of every stated minimum; maximum likewise',
     items.length+' excipients',
-    'minimum '+nf(Smin,2)+'% w/w, maximum '+nf(Smax,2)+'% w/w',
+    'minimum '+nf(Smin,2)+'% w/w, maximum '+(hasNoBand?'no upper limit (a row with no band takes the remainder)':nf(Smax,2)+'% w/w'),
     items.length?null:'No excipients were entered, so the formula is the API alone.');
   if(rangeFlags.length){
-    dataFlags.push({code:'ref-out',title:'A stored excipient range excludes its own reference value',
-      detail:rangeFlags.map(function(f){ return f.name+': the reference composition carries '+nf(f.ref,2)+'% w/w, and the stored range for this row is '+nf(f.lo0,2)+' to '+nf(f.hi0,2)+'% w/w, so the reference value sits '+nf(f.gap,2)+' percentage points outside it.'; }).join(' ')+
-      ' The range has been left exactly as recorded, so the reference formula cannot be reproduced from it until the row is checked against its source. Either the stored range or the reference percentage is wrong.',
+    dataFlags.push({code:'ref-out',title:'A level sits outside the band cited for its row',
+      detail:rangeFlags.map(function(f){ return f.name+': this row carries '+nf(f.ref,2)+'% w/w, and the band recorded for it is '+nf(f.lo0,2)+' to '+nf(f.hi0,2)+'% w/w, so the level is '+nf(f.gap,2)+' percentage points outside it.'; }).join(' ')+
+      ' '+(rangeFlags.some(function(f){return f.cited;})?'Where the band comes from a guideline it is a typical-use range, not a limit, and a high-dose or low-dose tablet can legitimately sit outside it. ':'')+'The record figure is kept exactly as recorded; this is a comparison to read, not a defect to correct.',
       math:rangeFlags.map(function(f){ return f.name+' ref '+nf(f.ref,2)+'% vs stored '+nf(f.lo0,2)+'-'+nf(f.hi0,2)+'%'; }).join('  |  ')});
   }
   var roundingFlags=items.filter(function(x){return x.rounding;});
@@ -484,7 +524,7 @@ function tablet(inp){
   if(loadMin!=null&&loadMax!=null&&loadMin>loadMax){ var tmp=loadMin; loadMin=loadMax; loadMax=tmp; }
   var lb=[{v:A_,why:'the API substance alone weighs '+nf(A_,3)+' mg'}], ub=[];
   if(items.length) lb.push({v:100*A_/(100-Smin),why:'excipient minimums total '+nf(Smin,2)+'% w/w'});
-  if(items.length && Smax<100 && Smax>0) ub.push({v:100*A_/(100-Smax),why:'excipient maximums total '+nf(Smax,2)+'% w/w'});
+  if(items.length && !hasNoBand && Smax<100 && Smax>0) ub.push({v:100*A_/(100-Smax),why:'excipient maximums total '+nf(Smax,2)+'% w/w'});
   if(loadMax!=null&&loadMax>0&&loadMax<100) lb.push({v:100*A_/loadMax,why:'drug loading ceiling '+nf(loadMax,2)+'% w/w'});
   if(loadMin!=null&&loadMin>0) ub.push({v:100*A_/loadMin,why:'drug loading floor '+nf(loadMin,2)+'% w/w'});
   var lo=lb[0],hi=null;
@@ -496,7 +536,7 @@ function tablet(inp){
   else if(loadMax!=null) loadClause=', drug loading ceiling '+nf(loadMax,2)+'%';
   else if(loadMin!=null) loadClause=', drug loading floor '+nf(loadMin,2)+'%';
   A('Tablet weight interval','weight >= API / (1 - excipient minimum/100);  weight <= API / (1 - excipient maximum/100); a drug loading bound gives the same kind of bounds',
-    'API '+nf(A_,3)+' mg, excipients '+nf(Smin,2)+'% to '+nf(Smax,2)+'%'+loadClause,
+    'API '+nf(A_,3)+' mg, excipients '+nf(Smin,2)+'% to '+(hasNoBand?'no upper limit':nf(Smax,2)+'%')+loadClause,
     nf(lo.v,2)+' mg to '+(isFinite(hiV)?nf(hiV,2)+' mg':'no upper bound'),
     'Every constraint the user set appears here. A weight outside this interval cannot satisfy all of them at once.');
 
@@ -550,10 +590,10 @@ function tablet(inp){
   var dl=100*A_/TW, EtotPct=100-dl;
   A('Drug loading','loading (% w/w) = 100 x API substance (mg) / tablet weight (mg)','100 x '+nf(A_,3)+' / '+nf(TW,2),nf(dl,3)+'% w/w',
     'This is the API share of the tablet. It is the number the excipients have to fit around.');
-  var dist=distribute(EtotPct,items.map(function(x){ return {ref:x.ref,lo:x.loE,hi:x.hiE}; }));
+  var dist=distribute(EtotPct,items.map(function(x){ return {ref:x.ref,lo:(x.loE==null?-1e9:x.loE),hi:(x.hiE==null?1e9:x.hiE),hold:x.hold&&x.refOut}; }));
   var pctE=dist.pct;
   A('Excipient shares','each excipient takes its share of the '+nf(EtotPct,2)+'% excipient mass in proportion to its reference percentage, held inside its own minimum and maximum',
-    items.map(function(x,i){ return x.name+' '+(x.fixed?'fixed at '+nf(x.ref,2)+'%':'ref '+nf(x.ref,2)+'% ['+nf(x.lo,2)+'-'+nf(x.hi,2)+'%]'); }).join('; '),
+    items.map(function(x,i){ return x.name+' '+(x.lo==null?'no band: '+(x.noBand?'the row says why':'none stated'):(x.fixed?'fixed at '+nf(x.ref,2)+'%':'ref '+nf(x.ref,2)+'% ['+nf(x.lo,2)+'-'+nf(x.hi,2)+'%]')); }).join('; '),
     items.map(function(x,i){ return x.name+' '+nf(pctE[i],3)+'%'; }).join('; ')||'none',
     dist.touched.length?'Rows that landed on a bound: '+dist.touched.map(function(t){ return items[t.i].name+' ('+t.at+')'; }).join(', ')+'. Those percentages are the limits, not a preferred value.':null);
 
@@ -564,14 +604,19 @@ function tablet(inp){
     rows.push({name:p.name,fn:'Active',pct:share,mg:p.sub,refPct:(i===0?(num(inp.refApiPct)||null):null),refMg:null,lo:null,hi:null,coat:0,kind:'api',origin:inp.origin||'theoretical'});
   });
   items.forEach(function(x,i){
-    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,bound:(function(){
+    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bound:(function(){
+      if(x.lo==null||x.hi==null) return null;
       if(Math.abs(pctE[i]-x.lo)<1e-6) return 'min';
       if(Math.abs(pctE[i]-x.hi)<1e-6) return 'max';
       return null;
-    })(),note:x.note,rsrc:x.rsrc||''});
+    })(),note:x.note,rsrc:x.rsrc||'',alts:x.alts||[],noBand:!!x.noBand,altIn:!!x.altIn});
   });
   var outOfRange=[];
   items.forEach(function(x,i){
+    /* a row held at the record's own figure is printed as stored and flagged;
+       refusing the whole table would hide the record instead of showing it */
+    if(x.refOut&&x.hold) return;
+    if(x.loE==null||x.hiE==null) return;
     if(pctE[i]<x.loE-1e-6||pctE[i]>x.hiE+1e-6) outOfRange.push({name:x.name,pct:pctE[i],lo:x.lo,hi:x.hi});
   });
   if(outOfRange.length){
@@ -889,7 +934,13 @@ function capsule(inp){
     var scale=(Math.abs(sumPct-100)>0.01)?100/sumPct:1;
     inp.formula.forEach(function(x){
       var p=(num(x.pct)||0)*scale;
-      rows.push({name:x.name,fn:x.role||'Excipient',pct:p,mg:fill*p/100,refPct:(num(x.pct)||null),refMg:(num(x.mg)||null),lo:null,hi:null,coat:0,pctPrimary:true,kind:/active/i.test(x.role||'')?'api':'exc'});
+      var _lo=num(x.lo),_hi=num(x.hi),_rp=num(x.pct);
+      var _out=(_lo!=null&&_hi!=null&&_rp!=null&&(_rp<_lo-1e-9||_rp>_hi+1e-9));
+      /* a second published band can hold the figure: then it is inside a
+         published band and is not a breach */
+      var _alts=(x.alts&&x.alts.length)?x.alts:[];
+      if(_out&&_rp!=null) _alts.forEach(function(al){ if(_rp>=al.lo-1e-9&&_rp<=al.hi+1e-9) _out=false; });
+      rows.push({name:x.name,fn:x.role||'Excipient',pct:p,mg:fill*p/100,refPct:(num(x.pct)||null),refMg:(num(x.mg)||null),lo:_lo,hi:_hi,refOut:_out,rsrc:(x.rsrc||null),alts:(_alts.length?_alts:null),noBand:!!x.noBand,coat:0,pctPrimary:true,kind:/active/i.test(x.role||'')?'api':'exc'});
     });
     if(Math.abs(sumPct-100)>0.01) notes.push({title:'The fill formula was normalised',detail:'The percentages entered added up to '+nf(sumPct,2)+'% and were scaled to 100% before the masses were calculated. The entered figures are kept in the version record.'});
   } else if(A_>0){

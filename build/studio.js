@@ -100,6 +100,29 @@ function citedRefs(a){
   });
   return out;
 }
+/* every row of a record must carry a band that names a published source
+   before the record may be called a proposal. A band with no source is not
+   a band, and a proposal cannot stand on one. */
+function unsourcedRows(a){
+  var out=[];
+  ((a&&a.formula)||[]).forEach(function(r){
+    if(r[1]==='Active') return;
+    var k=srcKind(r[8]);
+    var claims=(r[5]!=null&&r[6]!=null);
+    /* a band that names a published document is a band */
+    if(k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived') return;
+    /* no band, and the row says why it has none: a filler's share is what the
+       formula leaves, or the source does not cover this row. That is not an
+       unsourced band, so it does not stop a proposal. */
+    if((k==='remainder'||k==='noband')&&!claims) return;
+    out.push(r[0]);
+  });
+  return out;
+}
+function proposalState(a){
+  var u=unsourcedRows(a||{});
+  return {allowed:u.length===0, rows:u};
+}
 function basisInfo(a){
   if(a&&a.user) return {cls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
   var e=(a&&BASIS_TABLE[a.id])?BASIS_TABLE[a.id]:null;
@@ -122,6 +145,10 @@ document.addEventListener('click',function(e){
 });
 function basisBadge(a){
   var b=basisInfo(a);
+  var ps=proposalState(a);
+  if(b.cls==='start'&&/proposed/i.test(b.meta.label)&&!ps.allowed){
+    return '<span class="obadge inc" data-basis="refused" data-proposal="refused">Proposal refused</span>';
+  }
   return '<span class="obadge '+b.meta.cls+'" data-basis="'+esc(b.cls)+'">'+esc(b.meta.label)+'</span>';
 }
 /* the panel that stands next to the formula, where the number is */
@@ -130,6 +157,16 @@ function basisBlock(a){
   var h='<div class="basisbox" data-basis="'+esc(b.cls)+'">'+basisBadge(a);
   h+='<div class="bt">'+esc(b.meta.what)+'</div>';
   if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
+  if(a&&a.changeNote) h+='<div class="bd" data-changenote="1" style="margin-top:4px"><b>What changed in this record, and why:</b> '+esc(a.changeNote)+'</div>';
+  var _kinds={};((a&&a.formula)||[]).forEach(function(r){ if(r[1]!=='Active') { var k=srcKind(r[8]); _kinds[k]=(_kinds[k]||0)+1; } });
+  var _kt=[];['guideline','manufacturer','patent','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kinds[k]+' '+KIND_LABEL[k].toLowerCase()); });
+  if(_kt.length) h+='<div class="bd" data-kinds="1" style="margin-top:4px"><b>Where this record\'s bands come from:</b> '+esc(_kt.join(', '))+'. Each row says which kind its own band is, and the kinds are not added together or treated as equivalent.</div>';
+  var _ps=proposalState(a||{});
+  if(!_ps.allowed){
+    h+='<div class="bd" data-proposal="refused" style="margin-top:4px"><b>No proposal can be made from this record.</b> '+(_ps.rows.length===1?'1 of its rows carries':(_ps.rows.length+' of its rows carry'))+' a band with no published source behind it ('+esc(_ps.rows.slice(0,6).join(', '))+(_ps.rows.length>6?', and '+(_ps.rows.length-6)+' more':'')+'), so the record cannot carry a Proposed badge. The bands would have to name a guideline first.</div>';
+  } else {
+    h+='<div class="bd" data-proposal="allowed" style="margin-top:4px"><span class="small">Every band on this record names a published source, so a proposal can be made from it.</span></div>';
+  }
   if(b.docs.length){
     h+='<div class="bd"><b>'+(b.cls==='starting'?'Excipient list from':'Document named')+':</b> ';
     h+=b.docs.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
@@ -142,7 +179,7 @@ function basisBlock(a){
     h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
   }
   if(b.cls==='starting'){
-    h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s typical starting range, and every range is marked "no source recorded" on the row.</span></div>';
+    h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s starting figures; each row says where its band comes from, and a row with no band from any document says that in so many words.</span></div>';
   } else if(b.cls==='adapted'){
     h+='<div class="bd"><span class="small">The percentages are therefore this tool\'s adaptation, not the source\'s printed formula. Where the source\'s own figures are available, the sentence says how they were changed.</span></div>';
   } else if(b.cls==='incomplete'){
@@ -166,7 +203,12 @@ function storedRangeMismatch(a){
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
     var lo=r[5], hi=r[6];
     if(lo==null||hi==null) return;
-    if(ref<lo-1e-9||ref>hi+1e-9) out.push({name:r[0],ref:ref,lo:lo,hi:hi});
+    if(ref<lo-1e-9||ref>hi+1e-9){
+      var alts=r[11]||[];
+      var inAlt=alts.some(function(al){ return ref>=al.lo-1e-9&&ref<=al.hi+1e-9; });
+      if(inAlt) return;   /* inside a second published band: shown as a fact, not a breach */
+      out.push({name:r[0],ref:ref,lo:lo,hi:hi});
+    }
   });
   return out;
 }
@@ -210,7 +252,7 @@ function rowSource(a,row){
   if(b.cls==='published'){ var p=range(); p.value='published formula'; p.valueCls='src'; return p; }
   if(b.cls==='adapted'){ var d=range(); d.value='published formula, adapted by this tool'; d.valueCls='src'; return d; }
   if(b.cls==='user') return {value:'entered by you',valueCls:'src',range:'as entered',rangeCls:'none'};
-  var t=range(); t.value='typical starting range, no source recorded'; t.valueCls='none'; return t;
+  var t=range(); t.value='this tool\'s starting figure, no document states it'; t.valueCls='none'; return t;
 }
 
 /* ---------------- adapters: stored row -> engine input ---------------- */
@@ -221,7 +263,11 @@ function refExcipients(a){
        the stored percentages are rounded. The stored range is passed through
        exactly as recorded and is never widened to admit the reference value. */
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
-    out.push({name:r[0],role:r[1],ref:ref,lo:(r[5]==null?null:r[5]),hi:(r[6]==null?null:r[6]),coat:r[7]||0,rsrc:r[8]||'',note:r[4]||'',stored:!a.user});
+    var lo=(r[5]==null?null:r[5]), hi=(r[6]==null?null:r[6]);
+    var hold=(lo!=null&&hi!=null&&(ref<lo-1e-9||ref>hi+1e-9));
+    var _k=srcKind(r[8]);
+    out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,record:true,coat:r[7]||0,rsrc:r[8]||'',refBand:r[9]||'',levelFrom:r[10]||'',note:r[4]||'',stored:!a.user,
+              alts:(r[11]||null),noBand:(_k==='remainder'||_k==='noband')});
   });
   return out;
 }
@@ -278,7 +324,8 @@ function engCapsuleInput(a,dose,over){
   else if(refLoad) fill=(dose*fac)/refLoad;
   var formula=null;
   if(c.formula&&c.formula.length){
-    formula=c.formula.map(function(r){ return {name:r[0],role:r[1],pct:r[2],mg:r[3]}; });
+    formula=c.formula.map(function(r){ var _k=srcKind(r[8]); return {name:r[0],role:r[1],pct:r[2],mg:r[3],lo:r[5],hi:r[6],rsrc:r[8],
+      alts:(r[11]||null),noBand:(_k==='remainder'||_k==='noband')}; });
   }
   return {
     apis:apis,
@@ -416,6 +463,29 @@ function dataFlagBlock(res){
   h+='</div>';
   return h;
 }
+/* which kind of source a row's band comes from, in one word, so a reader
+   never has to infer it from the citation's wording */
+function srcKind(rsrc){
+  var rs=String(rsrc||'');
+  if(/^remainder,? not a band/.test(rs)) return 'remainder';
+  if(/^no band for this row/.test(rs)) return 'noband';
+  if(/^Handbook of Pharmaceutical Excipients/.test(rs)) return 'guideline';
+  if(/^Pharmaceutical Dosage Forms: Tablets/.test(rs)) return 'guideline';
+  if(/CN1682720A/.test(rs)) return 'patent';
+  if(/^no guideline basis/.test(rs)) return 'none';
+  if(/^Manufacturer|technical (data )?sheet|brochure/i.test(rs)) return 'manufacturer';
+  return 'derived';
+}
+var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',
+  remainder:'Remainder',noband:'No band for this row',none:'No source'};
+function bandLabel(r){
+  var k=srcKind(r.rsrc);
+  if(k==='guideline') return 'the band this guideline gives for the use';
+  if(k==='patent') return 'the band the patent states';
+  if(k==='manufacturer') return 'the band the manufacturer recommends';
+  if(k==='derived') return 'the band derived from the document';
+  return 'the band recorded for this row, which has no guideline basis';
+}
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -439,36 +509,61 @@ function mbTable(res,label,a){
                  :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
-      sub='stored '+f2(r.refPct)+'% against the cited range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; outside it';
+      sub='this row\'s level '+f2(r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
     } else if(r.lo!=null){
       var rl=fmt(r.lo), rh=fmt(r.hi);
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
-    } else if(r.kind==='api'){ sub='active'; }
+    } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
+      var _kn0=srcKind(r.rsrc);
+      sub=(r.refPct!=null?'reference '+(Math.round(r.refPct*100)/100)+'% &middot; ':'')+
+          (_kn0==='remainder'?'the remainder of the tablet weight; no band applies':'no band applies to this row');
+    }
+    else if(r.kind==='api'){ sub='active'; }
     else { sub='no range stated'; }
-    if(r.refPct!=null&&!r.refOut&&!r.coat) sub='reference '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
+    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null) sub='reference '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
     var stat='';
     if(r.kind!=='api'){
-      stat='<div class="refsub" style="margin-top:3px">'+
-        '<span class="rstat '+(r.refOut?'warn':src.valueCls)+'" data-refsrc="'+esc(r.refOut?'outside-cited-range':src.value)+'">value: '+esc(r.refOut?'outside the cited range':src.value)+'</span>'+
+      var _k=srcKind(r.rsrc);
+      stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
+        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span>'+
         '<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></div>';
+      (r.alts||[]).forEach(function(al){
+        var inA=(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9);
+        var inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
+        stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind guideline" data-kind="guideline">Guideline</span>'+
+          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
+          '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
+        if(inA!==inP) stat+='<div class="refsub" data-twobands="1" style="margin-top:3px">Two references give different bands for this excipient, and this row\'s level is inside one of them. That is a fact to read, not a defect, and nothing has been corrected.</div>';
+      });
     }
     var chk='';
     if(r.refOut){
-      chk='<span class="badmark">stored value outside the cited range &mdash; check this row against its source</span>';
+      var _ck=srcKind(r.rsrc);
+      chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(_ck==='guideline'?" the guideline's typical band":(_ck==='patent'?' the band the patent states':(_ck==='manufacturer'?" the manufacturer's recommended band":' the band recorded for this row')))+'</span>';
     } else if(zero){
       chk='<span class="okmark">held at the stored value</span>';
     } else if(r.lo!=null){
       var inR=(r.pct>=r.lo-1e-6&&r.pct<=r.hi+1e-6);
+      var _altIn=null;
+      (r.alts||[]).forEach(function(al){ if(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9) _altIn=al; });
       if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?' ('+r.bound+')':'')+'</span>';
       else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
+      else if(_altIn) chk='<span class="muted">outside the first band, inside the second</span>';
       else chk='<span class="badmark">outside the stored range</span>';
-    } else chk=(r.kind==='api'?'<span class="muted">active</span>':'<span class="muted">-</span>');
-    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    } else {
+      var _kn=srcKind(r.rsrc);
+      chk=(r.kind==='api')?'<span class="muted">active</span>':(_kn==='remainder'?'<span class="muted">the remainder</span>':(_kn==='noband'?'<span class="muted">no band for this row</span>':'<span class="muted">-</span>'));
+    }
+    if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
+    var bandNote='';
+    if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
+    if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
+    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
   h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
   h+='</tbody></table>';
-  h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says whether any document states the range. '+(anyRsrc
-    ? 'Where a row names the document and the clause that states its range, that is written on the row. A row marked "no source recorded" has no per-row source, and none is implied.'
+  h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
+    ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and a second reference band is shown beside the first where two published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
     : 'No range in this build carries a per-row source, and none is implied.')+
     ' The masses are rounded to the precision shown, and one row can carry a rounding unit so the column closes on the stated weight; a row\'s percentage is always its own displayed mass over that weight.</p>';
   return h;
@@ -531,7 +626,7 @@ function provRowsFor(a){
   add('Stored composition',(a.formula||[]).length+' components',org,st,src0,meta?meta.date:null,a.basis||'');
   add('Excipient percentages and their ranges',nRows+' rows',org,'Unverified / Requires confirmation',null,null,
     bi.cls==='starting'
-      ? 'A typical starting range written by this tool around the excipient list of the document above. That document lists which excipients the product contains; it does not state these percentages, and none of the '+nRows+' ranges carries a per-row source.'
+      ? 'A typical starting range written by this tool around the excipient list of the document above. That document lists which excipients the product contains; it does not state these percentages. Where a guideline gives a band for the use, the row names it; a row with no band says why it has none, and none is implied.'
       : rangeSourceNote(a));
   add('Tablet weight of this formula','calculated','theoretical','Calculated by this tool',null,null,'From the mass balance above: it is a consequence of the dose, the excipient ranges and the weight basis you chose.');
   add('Drug loading of this formula','calculated','theoretical','Calculated by this tool',null,null,'100 x API substance / tablet weight. No reference loading was transferred.');
@@ -541,11 +636,11 @@ function provRowsFor(a){
    says which clause states them, and marked as unsourced where it does not */
 function rangeSourceNote(a){
   var rows=(a.formula||[]).slice(1);
-  var named=rows.filter(function(r){return !!r[8];}).length;
+  var named=rows.filter(function(r){var k=srcKind(r[8]);return k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived';}).length;
   var s='The percentages are the published formula\'s own figures as the record states them. ';
-  if(named===rows.length) return s+'Every stored range is stated by the same document, and the clause is named on the row.';
-  if(named>0) return s+named+' of the '+rows.length+' stored ranges are stated by the document, and those rows name the clause. The rest carry no per-row source and are marked "range: no source recorded".';
-  return s+'The ranges around them carry no per-row source in this build, so every row is marked "range: no source recorded".';
+  if(named===rows.length) return s+'Every row names the document and the clause that states its band.';
+  if(named>0) return s+named+' of the '+rows.length+' rows name the document and the clause that states their band. The other '+(rows.length-named)+' say on the row what their figure is and why no band applies, and none is implied.';
+  return s+'No row in this build carries a band from a named document, so no band is implied anywhere in the table.';
 }
 function provTable(a){
   var rows=provRowsFor(a);
@@ -578,6 +673,18 @@ function versAdd(rec){
 function versDelete(id){ VERS=VERS.filter(function(v){return v.id!==id;}); versSave(); }
 
 /* ---------------- tablet result, rendered ---------------- */
+/* the document's own ingredient list, beside the formula it does not
+   quantify: a named ingredient with no amount is never given a row, and an
+   ingredient the tool does not formulate is shown as exactly that */
+function namedNotQuantifiedBlock(a){
+  var n=a&&a.namedNotQuantified; if(!n) return '';
+  var h='<div class="msg" style="border:1px solid #d8e0e6;background:#fbfcfd">';
+  h+='<b>What the document names, and where each level comes from.</b> '+esc(n.note||'');
+  if(n.reasoned&&n.reasoned.length) h+='<div style="margin-top:6px"><b>Level set by this tool from the fill and the coating practice ('+n.reasoned.length+'):</b> '+esc(n.reasoned.join(', '))+'.</div>';
+  if(n.proposed&&n.proposed.length) h+='<div style="margin-top:4px"><b>Level is this tool\'s proposal, no document behind it ('+n.proposed.length+'):</b> '+esc(n.proposed.join(', '))+'.</div>';
+  h+='</div>';
+  return h;
+}
 function tabletResultHTML(res,a,list){
   var h='';
   h+=dataFlagBlock(res);
@@ -590,6 +697,7 @@ function tabletResultHTML(res,a,list){
     return h;
   }
   h+=basisBlock(a);
+  h+=namedNotQuantifiedBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>'+
      '<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
