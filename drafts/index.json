@@ -1,0 +1,26 @@
+{
+  "schema": "veraform-drafts/1",
+  "count": 2,
+  "drafts": [
+    {
+      "slug": "lacosamide-bkcs.2014.35.2.557",
+      "api": "lacosamide",
+      "status": "draft",
+      "counts_as_published": false,
+      "generated_at": "2026-12-22T08:47:46+00:00",
+      "title": "Preparation of Lacosamide Sustained-release Tablets and Their Pharmacokinetics in Beagles and Mini-pigs",
+      "page": 2,
+      "extraction": "pending-model"
+    },
+    {
+      "slug": "lacosamide-ijpar.v15i1.1074",
+      "api": "lacosamide",
+      "status": "draft",
+      "counts_as_published": false,
+      "generated_at": "2026-12-22T08:47:50+00:00",
+      "title": "Formulation and Evaluation of Lacosamide Loaded Gastro-Retentive Drug Delivery System",
+      "page": 3,
+      "extraction": "pending-model"
+    }
+  ]
+}

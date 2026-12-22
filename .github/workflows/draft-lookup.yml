@@ -1,0 +1,73 @@
+name: Draft lookup
+
+# Finds an open-access paper about an API that is not in the tool, keeps the
+# page that carries the formulation table, and writes a draft record. It never
+# publishes anything: a draft is reviewed by a person before it becomes a record.
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: "API name to look up, e.g. lacosamide"
+        required: true
+        type: string
+      commit_draft:
+        description: "Commit the draft back to this branch"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draft-lookup
+  cancel-in-progress: false
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the branch the run was started from
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Install poppler (pdftotext and pdftoppm)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+
+      - name: Look up the API
+        env:
+          API_NAME: ${{ inputs.api }}
+        run: python3 tools/lookup.py --api "$API_NAME" --out drafts
+
+      - name: Show what was written
+        run: |
+          ls -la drafts
+          cat drafts/index.json
+
+      - name: Commit the draft
+        if: ${{ inputs.commit_draft }}
+        env:
+          API_NAME: ${{ inputs.api }}
+        run: |
+          git config user.name "veraform-lookup"
+          git config user.email "veraform-lookup@users.noreply.github.com"
+          git add drafts
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+            exit 0
+          fi
+          git commit -m "Draft: ${API_NAME} (found by the lookup, not reviewed)"
+          git push origin HEAD
+
+      - name: Keep the run as evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: draft-output
+          path: drafts/
+          if-no-files-found: warn

@@ -1,0 +1,59 @@
+{
+  "schema": "veraform-draft/1",
+  "status": "draft",
+  "counts_as_published": false,
+  "api": "lacosamide",
+  "generated_at": "2026-12-22T08:47:50+00:00",
+  "generator": {
+    "name": "veraform-draft-lookup",
+    "version": "0.1.0"
+  },
+  "source": {
+    "doi": "10.61096/ijpar.v15i1.1074",
+    "title": "Formulation and Evaluation of Lacosamide Loaded Gastro-Retentive Drug Delivery System",
+    "journal": "IJPAR JOURNAL",
+    "publisher": "Futuristic Publications",
+    "year": 2026,
+    "url": "https://doi.org/10.61096/ijpar.v15i1.1074",
+    "pdf_url": "https://ijpar.com/ijpar/article/download/1074/965",
+    "license": "cc-by-nc",
+    "oa_status": "hybrid",
+    "found_via": [
+      "crossref",
+      "openalex"
+    ],
+    "is_retracted": false
+  },
+  "page": {
+    "number": 3,
+    "of_pages": 11,
+    "image": "page-03.png",
+    "image_withheld_reason": null,
+    "table_caption": "Table No: 1 Formulation table for Lacosamide Floating Tablet",
+    "why_this_page": [
+      "api name",
+      "4 excipient names",
+      "table caption",
+      "caption names a formulation",
+      "table/formula wording",
+      "7 table rows of numbers",
+      "tablet"
+    ],
+    "score": 18
+  },
+  "evidence": {
+    "excerpt": "ollowed by drying and sieving\nmachine (Cadmach, Ahmedabad, India), the final                  before lubrication. [13]\nblend was compressed into tablets using the direct\n\n                           Table No: 1 Formulation table for Lacosamide Floating Tablet\n\n                           LGT1      LGT2       LGT3        LGT4         LGT      LGT6        LGT7       LGT8       LGT9\n Ingredients(mg)\n                                                                         5\n\n Locosamide                100       100        100         100          100      100         100        100        100\n\n MCC                       90        65         40          80           55       60          70",
+    "page_text_sha256": "b209652aaa6f3e3aa9c838535dc55bc9b05cfd61dc82d741c19d41d1e9f1cf48",
+    "pdf_sha256": "de7af21c5d4d095bae722d4d08021c2e7d27854f86d426713139384a2497e645"
+  },
+  "extraction": {
+    "state": "pending-model",
+    "function": "tools/extract_table.py:extract_formulation_table",
+    "note": "Table extraction is not implemented yet: this step needs a model key. The draft holds the page image, the source and the passage around the API name, and says no numbers were read. One call per candidate page. On Claude Haiku 5.5 ($0.10 input and $0.50 output per million tokens) a page plus instructions is roughly $0.004."
+  },
+  "review": {
+    "approved": false,
+    "approved_by": null,
+    "approved_at": null
+  }
+}
