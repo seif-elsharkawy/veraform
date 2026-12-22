@@ -568,8 +568,51 @@ function gelCard(a){
   h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not model</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
+  h+=trialSheet(a);
   return h;
 }
+/* ---- next trial sheet ------------------------------------------------------
+   The sheet a person leaves with. Every value on it is one of three things and
+   says which: a row of this composition, a document with its page or table, or
+   this tool's proposal to test. No number appears in the prose: the prose
+   fields are checked for digits when the build is tested, so a number can only
+   reach the page through a field that carries its basis.
+   Data lives on the record as a.trial, so a tablet or capsule record can carry
+   the same sheet without new rendering code. */
+var TRIAL_BASIS={row:'Composition row',doc:'Document',proposal:"This tool's proposal"};
+function trialChip(b){
+  var k=(b==='row'||b==='doc')?b:'proposal';
+  return '<span class="rkind '+(k==='proposal'?'proposal':(k==='doc'?'guideline':'derived'))+'" data-tbasis="'+k+'">'+esc(TRIAL_BASIS[k])+'</span>';
+}
+function trialSheet(a){
+  var t=a&&a.trial;
+  if(!t||!t.order||!t.order.length) return '';
+  var h='<div class="trial" data-trial="1">';
+  h+='<h3>Next trial sheet</h3>';
+  h+='<p class="tintro">'+esc(t.head||'')+'</p>';
+  t.order.forEach(function(o){
+    h+='<div class="trialblock" data-n="'+esc(o.n)+'">';
+    h+='<div class="tt">Trial '+esc(o.n)+' &mdash; '+esc(o.variable)+'</div>';
+    [['Change from',o.from],['Change to',o.to]].forEach(function(pair){
+      var v=pair[1]||{};
+      h+='<div class="trow"><b>'+esc(pair[0])+':</b> <span class="tval">'+esc(v.text||'')+'</span> '+trialChip(v.basis)+
+         '<div class="tcite">'+esc(v.cite||'')+'</div></div>';
+    });
+    h+='<div class="trow"><b>Why this one, in this order:</b> '+esc(o.why||'')+'</div>';
+    h+='<div class="trow"><b>What to measure and how:</b><ul class="tmeas">';
+    (o.measure||[]).forEach(function(x){
+      h+='<li><b>'+esc(x.what)+'</b> &mdash; '+esc(x.how)+' '+trialChip(x.basis)+'<div class="tcite">'+esc(x.cite||'')+'</div></li>';
+    });
+    h+='</ul></div>';
+    h+='<div class="trow tnext"><b>Move on when:</b> '+esc(o.next||'')+'</div>';
+    h+='<div class="trow tstop"><b>Stop and come back when:</b> '+esc(o.stop||'')+'</div>';
+    h+='</div>';
+  });
+  if(t.limits) h+='<div class="tlimits">'+esc(t.limits)+'</div>';
+  h+='</div>';
+  return h;
+}
+window.trialSheet=trialSheet;
 window.gelCard=gelCard;
 function dataFlagBlock(res){
   var f=res.dataFlags||[];

@@ -542,6 +542,7 @@ function formCard(a,k){
   if(m.ctrl&&m.ctrl.length){ h+='<h3>Critical controls for this form</h3><ul class="cau">'; m.ctrl.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
   if(m.notes&&m.notes.length){ h+='<h3>Formulation points to preserve</h3><ul class="cau">'; m.notes.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
   h+='<p class="small">Source: openFDA drug/NDC record for '+esc(f.brand||'')+' ('+esc(f.lab||'')+', NDC '+esc(f.ndc||'-')+') and its label, set '+esc(f.set||'-')+', effective '+esc(f.eff||'-')+'. Snapshot '+esc(SNAPD.dl)+'.</p>';
+  if(a.trial&&window.trialSheet) h+=window.trialSheet(a);
   return h;
 }
 function usRegBlock(a){
