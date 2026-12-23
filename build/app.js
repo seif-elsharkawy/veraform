@@ -1185,13 +1185,31 @@ function search(){
   var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
   renderChips(hits);
   if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
-  else if(!hits.length){ card.innerHTML='<div class="empty">Nothing matches "'+esc(q.value)+'". Try the INN name, a brand, or an alias. This version covers '+DATA.length+' APIs.</div>'; ctl.innerHTML=''; }
+  else if(!hits.length){
+    /* a search that finds nothing is the most useful thing this tool can learn:
+       it is recorded as demand, and the screen says so rather than leaving the
+       person at a dead end */
+    var typed=q.value;
+    var _row=null;
+    if(window.demandLog) try{ _row=demandLog(typed); }catch(e){}
+    if(_row&&window.demandSend&&!window.__demandSent){ try{ window.__demandSent={}; }catch(e){} }
+    if(_row&&window.demandSend){ try{ var k=window.__demandSent||{}; if(!k[_row.k]){ k[_row.k]=1; window.__demandSent=k; demandSend(_row); } }catch(e){} }
+    card.innerHTML='<div class="empty">Nothing matches "'+esc(typed)+'". Try the INN name, a brand, or an alias. This version covers '+DATA.length+' APIs.'+
+      '<div class="nores" data-nores="1"><b>This tool does not have that record yet.</b> Your search has been noted, with the words you typed, so it counts towards what gets built next. '+
+      '<button type="button" class="btn ghost" data-ask="'+esc(typed)+'">Ask about it</button></div></div>';
+    ctl.innerHTML='';
+  }
 }
 window.addEventListener('hashchange',function(){
   var m=/[#&]api=([^&]+)/.exec(location.hash);
   if(m&&byId[m[1]]&&m[1]!==S.id){ select(decodeURIComponent(m[1])); }
 });
 q.addEventListener('input',search);
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-ask]'):null;
+  if(!t) return;
+  if(window.askOpen) askOpen(t.getAttribute('data-ask'),(window.S&&S.id)||null);
+});
 q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.querySelector('.chip'); if(f) f.click(); }});
 (function(){
   var doOpen=/[#&]open=1/.test(location.hash);
@@ -2304,6 +2322,7 @@ document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this
 document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
+(function(){var b=document.getElementById('btnDemand'); if(b) b.onclick=function(){ if(window.demandSheet) demandSheet(); };})();
 /* ---------- the Tools panel: one control, three groups ---------- */
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');

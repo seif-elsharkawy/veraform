@@ -1213,6 +1213,112 @@ function confirmedReportHTML(a){
 }
 window.confirmedReportHTML=confirmedReportHTML;
 
+/* ---- demand, and a way to reach the person who maintains this tool -------
+   Two things, deliberately not one:
+   - a search that finds nothing is recorded as demand: the words typed and a
+     timestamp, nothing else. The ranked count is what tells him what to build.
+   - a question is a message: what the person is asking about, and a contact
+     only if they choose to leave one. A question without a contact still goes;
+     if the only way through were an email, this would be a lead-capture box
+     rather than a way to reach a person.
+   Nothing here is silent: the screen says the search was noted, and the form
+   says where the message goes and that nobody promises a reply.
+   ---------------------------------------------------------------------- */
+var ASK_KEY='veraform.asks.v1', DEMAND_KEY='veraform.demand.v1';
+function asksAll(){ try{ var v=JSON.parse(localStorage.getItem(ASK_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function asksSave(a){ try{ localStorage.setItem(ASK_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function demandAll(){ try{ var v=JSON.parse(localStorage.getItem(DEMAND_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function demandSave(a){ try{ localStorage.setItem(DEMAND_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function demandLog(text){
+  var t=String(text||'').trim(); if(t.length<3) return null;
+  var k=norm(t), list=demandAll();
+  var hit=list.filter(function(x){return x.k===k;})[0];
+  if(hit){ hit.n=(hit.n||1)+1; hit.last=new Date().toISOString(); }
+  else { hit={k:k,q:t,n:1,first:new Date().toISOString(),last:new Date().toISOString()}; list.push(hit); }
+  demandSave(list);
+  return hit;
+}
+function demandRanked(){
+  return demandAll().slice().sort(function(a,b){ return (b.n||1)-(a.n||1) || String(a.q).localeCompare(String(b.q)); });
+}
+function demandSheet(){
+  var list=demandRanked(), h='';
+  h+='<div class="iidp">Searches on this device that found nothing, most searched first. The count is the point: it says what to build next, in the order the people looking for it arrived. Only the words typed and a timestamp are kept.</div>';
+  if(!list.length) h+='<div class="iidp">Nothing recorded yet.</div>';
+  else {
+    h+='<table class="mbt fmt"><thead><tr><th>Search</th><th class="num">Times</th><th>Last</th></tr></thead><tbody>';
+    list.forEach(function(x){ h+='<tr><td class="nm">'+esc(x.q)+'</td><td class="num">'+esc(x.n||1)+'</td><td>'+esc(String(x.last||'').slice(0,16).replace('T',' '))+'</td></tr>'; });
+    h+='</tbody></table>';
+  }
+  var asks=asksAll();
+  h+='<h3 style="margin-top:14px">Questions sent to the owner</h3>';
+  if(!asks.length) h+='<div class="iidp">None yet.</div>';
+  else asks.slice().reverse().forEach(function(a){
+    h+='<div class="refsub" style="margin-top:6px"><b>'+esc(a.text)+'</b><div class="tcite">'+esc(a.at||'')+
+      (a.contact?(' &middot; contact left: '+esc(a.contact)):' &middot; no contact left')+
+      (a.sent?' &middot; sent':(' &middot; '+(a.queued?'queued, will retry':'kept on this device')))+'</div></div>';
+  });
+  openSheet('Searches that found nothing',h);
+}
+window.demandLog=demandLog; window.demandSheet=demandSheet;
+/* demand and questions go to their own collections, with their own rules: a
+   count lives forever, a message may be answered and then removed. Both are
+   create-only and neither is readable from the page. */
+function demandSend(row){
+  if(!cfConfigured()) return Promise.resolve({skipped:'not configured'});
+  var docId='d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  return cfSend(docId,{query:String(row.q||'').slice(0,120),ts:new Date().toISOString(),
+    source:'search',install:cfInstall()},'demand').then(function(){ row.sent=true; return row; });
+}
+function askSend(a){
+  if(!cfConfigured()) return Promise.resolve({skipped:'not configured'});
+  var docId='a-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  return cfSend(docId,{text:String(a.text||'').slice(0,2000),contact:String(a.contact||'').slice(0,200),
+    ts:new Date().toISOString(),source:(a.from||'search'),install:cfInstall()},'asks')
+    .then(function(){ a.sent=true; asksSave(asksAll().map(function(x){return x.id===a.id?a:x;})); return a; })
+    .catch(function(err){ a.error=String(err&&err.message||err).slice(0,120); return a; });
+}
+window.demandSend=demandSend; window.askSend=askSend;
+
+
+function askBlock(prefill,fromRecord){
+  return '<div class="askform" data-askform="1">'+
+    '<div class="asknote">This message goes to the person who maintains this tool, who answers when he can. There is no promised reply time, and nothing here is a support desk.</div>'+
+    '<label class="askf"><span>What you are asking about</span><textarea id="ask_text" rows="4" placeholder="the API, the formula, or the question itself">'+esc(prefill||'')+'</textarea></label>'+
+    '<label class="askf"><span>Your email or number <i>(optional: leave it only if you want an answer, and the message still goes without it)</i></span><input id="ask_contact" type="text" placeholder="optional"></label>'+
+    '<div class="askbtns"><button type="button" class="btn" id="ask_send">Send this message</button>'+
+    (fromRecord?'<span class="tcite">Sent with the record you were looking at, so he knows which page raised the question.</span>':'')+'</div>'+
+    '<div id="ask_out"></div></div>';
+}
+function askOpen(prefill,fromRecord){
+  openSheet('Ask about this', askBlock(prefill,fromRecord));
+  var b=document.getElementById('ask_send');
+  if(!b) return;
+  b.onclick=function(){
+    var t=document.getElementById('ask_text'), c=document.getElementById('ask_contact');
+    var text=t?String(t.value||'').trim():'';
+    var out=document.getElementById('ask_out');
+    if(text.length<3){ if(out) out.innerHTML='<div class="tcite">Write a few words first.</div>'; return; }
+    var a={id:'a-'+Date.now().toString(36), text:text, contact:(c&&c.value?String(c.value).trim():''), at:new Date().toISOString(), from:(fromRecord||null)};
+    var list=asksAll(); list.push(a); asksSave(list);
+    b.disabled=true; b.textContent='Sending';
+    if(out) out.innerHTML='<div class="tcite">Sending.</div>';
+    var done=function(ok){
+      if(out) out.innerHTML= ok
+        ? '<div class="tcite" data-asksent="1">Sent to the person who maintains this tool. If you left a contact he can reach you; if you did not, the message still reached him.</div>'
+        : '<div class="tcite" data-asksent="0">Saved on this device, but it did not send just now. It will be tried again the next time you open this page.</div>';
+      b.textContent= ok?'Sent':'Not sent yet';
+      b.disabled=ok;
+      if(!ok) b.disabled=false;
+    };
+    if(window.askSend){
+      Promise.resolve(askSend(a)).then(function(r){ done(!!(r&&r.sent)); }).catch(function(){ done(false); });
+    } else done(false);
+  };
+}
+window.askOpen=askOpen;
+
+
 function proposalBlock(a){
   if(!proposalEligible(a)) return '';
   return '<div class="wg" data-propengine="1"><div class="wgh">The trial this tool proposes, from the figures you enter</div>'+
@@ -1810,11 +1916,12 @@ function cfMark(recordId,entryId,state,extra){
     }
   }catch(e){}
 }
-function cfSend(docId,payload){
+function cfSend(docId,payload,col){
+  col=col||CLOUD.collection;
   return cfToken().then(function(a){
     payload.uid=a.uid;
     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
-            '/databases/(default)/documents/'+encodeURIComponent(CLOUD.collection)+'?documentId='+encodeURIComponent(docId);
+            '/databases/(default)/documents/'+encodeURIComponent(col)+'?documentId='+encodeURIComponent(docId);
     var fields={}; Object.keys(payload).forEach(function(k){ fields[k]=cfVal(payload[k]); });
     return appCheckToken().then(function(act){
       var headers={'Content-Type':'application/json','Authorization':'Bearer '+a.token};
