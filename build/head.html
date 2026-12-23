@@ -456,6 +456,14 @@ table.mbt tr.refout td{background:#fdf1f1}
 .ownf input{font:inherit;font-size:13px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px}
 .ownf input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .ownline{font-size:13px;line-height:1.45;color:var(--ink);padding:6px 0;border-top:1px solid var(--line)}
+/* the global details rule bleeds 14px each side so a card-level section can
+   reach the card edge. Inside a block it pushed the text 11px past its column,
+   on the gel card and on the tablet card alike: scoped back to its column here. */
+.prophelp{margin:4px 0 0;padding:0;border-top:0;font-size:12px;line-height:1.4;color:var(--muted)}
+.prophelp>summary{display:inline;padding:0;font-size:12px;font-weight:600;color:var(--acc);cursor:pointer}
+.prophelp>summary:after{content:" +";font-size:12px;font-weight:600;color:var(--acc)}
+.prophelp[open]>summary:after{content:" \2013"}
+.prophelp[open]{margin-top:6px}
 .ownline:first-child{border-top:0}
 table.mbt.fmt{table-layout:fixed}
 table.mbt.fmt td.nm{max-width:none}

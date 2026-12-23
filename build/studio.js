@@ -1509,6 +1509,56 @@ function proposalCalc(a){
   return h;
 }
 window.proposalBlock=proposalBlock; window.proposalCalc=proposalCalc;
+
+/* ---- the proposal engine on a tablet -------------------------------------
+   The focus on a tablet card is the strength and the tablet weight, because
+   those are the two things the card already lets a person change. This asks the
+   same question the gel card asks: does a document on this record state the
+   active level? If it does, the document is shown and nothing is proposed. If
+   it does not, the trial is a proposal and says so.
+   Every figure here is the one the table prints: the row comes from the same
+   result the table is built from, so the two cannot disagree.
+   ---------------------------------------------------------------------- */
+function proposalTabletBlock(a,res){
+  if(!res||!res.ok||!res.rows||!res.rows.length) return '';
+  var act=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));})[0];
+  if(!act) return '';
+  var row=(res.rows||[]).filter(function(r){return String(r.name)===String(act[0]);})[0];
+  if(!row) return '';
+  var dose=(window.S&&S.dose!=null)?Number(S.dose):Number(a.refDose);
+  var tw=(window.S&&S.tw!=null)?Number(S.tw):(res.tw!=null?Number(res.tw):Number(a.tw));
+  var pct=Number(row.pct);
+  if(!isFinite(pct)||pct<=0) return '';
+  var docTxt=String(act[8]||'').trim();
+  var documented=!!docTxt && !/^this tool's proposal/i.test(docTxt) && !/^remainder/i.test(docTxt);
+  var sameDose=(a.refDose!=null&&isFinite(dose)&&Math.abs(dose-Number(a.refDose))<1e-6);
+  var h='<div class="wg" data-propengine="tablet"><div class="wgh">The trial this tool proposes, from the figures above</div>';
+  h+='<div class="wgi"><div class="wgd"><div class="ownline">One question first: <b>does a document on this record state the active level?</b></div>'+
+     '<div class="ownline"><details class="prophelp"><summary>what this does</summary>If a document states the level, it is shown with its reference number and nothing is proposed. '+
+     'If none does, the tool proposes a trial at these figures and marks it PROPOSAL. It does not tell you what to do: it says what a trial at these figures would be expected to show, and what result would prove it wrong.</details></div></div></div>';
+  if(documented){
+    h+='<div class="wgi" data-propstate="document"><div class="wgt"><span class="rkind guideline" data-kind="doc">document</span> The active level is a document\u2019s</div><div class="wgd">'+
+       '<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(pct,2)+'% w/w</b> of the tablet: <span class="cite" data-cite="'+esc(docTxt)+'">'+esc(docTxt)+'</span></div>'+
+       '<div class="ownline">Nothing is proposed for that level. The excipient levels are a different matter, and the trial below is where they are tested.</div></div></div>';
+  } else {
+    h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> A trial at these figures, and no document states the active level</div><div class="wgd">';
+    h+='<div class="ownline"><b>No document on this record states the active level as a percentage.</b> The active row carries no document sentence for its level, so the '+
+       ownNum(pct,2)+'% above is this tool\u2019s arithmetic on the strength you entered ('+fmt(dose)+' '+esc(a.doseUnit||'mg')+') and the tablet weight ('+fmt(tw)+' mg): '+
+       fmt(dose)+' \u00f7 '+fmt(tw)+' \u00d7 100 = '+ownNum(pct,2)+'%. '+
+       (sameDose?'The strength is the one this record is written at.':'<b>No document on this record states '+fmt(dose)+' '+esc(a.doseUnit||'mg')+':</b> the record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+', and this is a refit at your figures.')+'</div>';
+    h+='<div class="ownline">The excipient percentages are this tool\u2019s starting range. No document states them for this product; the bands they sit inside are cited row by row in the table above.</div>';
+    h+='<div class="ownline"><b>What a trial at these figures would be expected to show.</b> A tablet that compresses at this weight without capping or sticking and, once you have measured them, sits where your specification puts hardness, friability, disintegration and dissolution. '+
+       'Those are measurements, not predictions: this tool models none of them, it prints no limit of its own for any of them, and it does not say the batch will pass.</div>';
+    h+='<div class="ownline"><b>What would prove this proposal wrong.</b> A batch at these figures that caps or laminates, fails weight uniformity, crumbles in the friabilator, or releases outside the specification. '+
+       'That is a result about the figures you entered, and it is the result the next trial is built from.</div>';
+    h+='<div class="ownline">No report is held for a trial at these figures, and this card has no place to record one yet. When it does, the result you record is the report: it is shown as REPORT, with the trial number and the date.</div>';
+    h+='</div></div>';
+  }
+  h+='</div>';
+  return h;
+}
+window.proposalTabletBlock=proposalTabletBlock;
+
 /* ---- what the readings at these levels actually were --------------------
    A proposal is not confirmed by the tool saying so. It is confirmed when a
    person runs it and the numbers come back, and then the block says which of
@@ -2602,6 +2652,9 @@ function tabletResultHTML(res,a,list){
   h+=mbStrip(res,'tablet weight',a);
   h+=mbBlock(res,'tablet weight',a);
   h+=mbTable(res,'tablet weight',a);
+  /* the engine on a tablet: built from the same result the table above is
+     printed from, so the two cannot disagree about a figure */
+  try{ h+=proposalTabletBlock(a,res); }catch(e){}
   h+='<div class="stack2">';
   h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
   h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
