@@ -826,14 +826,8 @@ function briefHTML(){
     var pct=(r[2]!=null?f2(r[2]):'');
     var mg=(r[3]!=null?(Math.round(r[3]*100)/100).toFixed(2):'');
     var kind=(function(){ try{ return srcKind(r[8]); }catch(e){ return ''; } })();
-    var tag=(kind==='remainder')?'REMAINDER':(kind==='noband')?'NO BAND':(kind==='proposal')?'PROPOSAL':'';
-    if(/this tool['\u2019]?s proposal/i.test(String(r[8]||''))) tag='PROPOSAL';
-    if(!tag&&r[8]) tag='DOCUMENT';
-    if(!tag) tag='PROPOSAL';
-    /* an active row: the strength is a documented strength, the percentage is
-       this tool's arithmetic on it. Calling that a proposal says the tool
-       invented a strength a document states, which is the aescin defect again. */
-    if(/^active$/i.test(String(r[1]||''))&&tag!=='DOCUMENT'){ tag='DERIVED'; }
+    /* one function, so the brief and the page cannot badge the same row differently */
+    var tag=rowStateTag(r,a);
     var cite='';
     if(tag==='DOCUMENT'&&/\b\d+\b/.test(String(r[8]||''))) cite='';
     var _key=String(r[0]||'').trim();
@@ -1561,11 +1555,17 @@ function proposalTabletBlock(a,res){
        '. '+(dm!=null?('The mass in the table, '+fmt(dm)+' mg, is the strength the document states.'):'')+'</div>';
     h+='<div class="ownline">The strength is the one this record is written at.</div></div></div>';
   } else {
-    h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> The active level is this tool\u2019s arithmetic on a strength no figure on this record describes</div><div class="wgd">';
+    /* the reader's strength is not the record's. The row in the table is still
+       the record's own row, and it carries the same DERIVED state here as it
+       does there; what changes is a readout at the reader's figures, said in
+       its own line rather than by relabelling the row */
     var lvl=(arith!=null?arith:dp);
-    h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(lvl,2)+'% w/w</b> at the figures you entered: '+fmt(dose)+' '+esc(a.doseUnit||'mg')+' over a '+fmt(tw)+' mg tablet.</div>';
-    h+='<div class="ownline">The table above prints the record\u2019s own figures on that row ('+ownNum(dp,2)+'% and '+fmt(dm)+' mg), which are the figures for its '+fmt(Number(a.tw))+' mg tablet.</div>';
-    h+='<div class="ownline"><b>This record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+':</b> nothing on it describes '+fmt(dose)+' '+esc(a.doseUnit||'mg')+', so this is a refit at your figures and nothing here is a document\u2019s.</div></div></div>';
+    h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
+    h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
+    h+='<div class="ownline">The strength is a document\u2019s: <span class="cite" data-cite="Glucophage 500/850 mg SmPC (emc, UK)">Glucophage 500/850 mg SmPC (emc, UK)</span>. '+
+       'The percentage is not a figure any document prints for this product: it is this tool\u2019s arithmetic on that strength and this tablet weight.</div>';
+    h+='<div class="ownline"><b>At the figures you entered</b>, '+fmt(dose)+' '+esc(a.doseUnit||'mg')+' in a '+fmt(tw)+' mg tablet, the drug load would be '+ownNum(lvl,2)+'%. '+
+       'This record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+', and nothing on it describes '+fmt(dose)+' '+esc(a.doseUnit||'mg')+', so that figure is a readout at your numbers: the rows above stay the record\u2019s own figures and are not rescaled to it.</div></div></div>';
   }
 
   /* 2. the excipients */
@@ -2263,6 +2263,39 @@ function bandPointer(text){
   if(m2) return 'The cited band: '+t.slice(m2[0].length);
   return t;
 }
+/* one function decides what state a row is in, so the table, the printable
+   brief and the engine block cannot disagree about the same row. A row whose
+   level a document states is DOCUMENT; an active row is DERIVED (the strength
+   is a document's, the percentage is this tool's arithmetic on it); anything
+   else is the tool's PROPOSAL. */
+function rowStateTag(r,a){
+  if(!r) return '';
+  var kind=''; try{ kind=srcKind(r[8]); }catch(e){ kind=''; }
+  var isActive=/^active$/i.test(String(r[1]||''));
+  /* a cited string on a row is usually a band the row sits inside, not a
+     statement of the row's own level: the card's own value line says so
+     ("this tool's starting figure, no document states it"). Only two things
+     make a row's level a document's: an active row whose cited sentence states
+     the level (the gel's SmPC), or a record whose percentages are themselves a
+     document's figures. */
+  var docLevel=false;
+  if(r[8]){
+    if(isActive) docLevel=true;
+    else { var cls=''; try{ cls=(rowSource(a||{}).valueCls||''); }catch(e){ cls=''; }
+           docLevel=(cls==='published'||cls==='adapted'||cls==='adapted-mass'); }
+  }
+  var tag=docLevel?'DOCUMENT':((kind==='remainder')?'REMAINDER':((kind==='noband')?'NO BAND':''));
+  if(/this tool['\u2019]?s proposal/i.test(String(r[8]||''))) tag='PROPOSAL';
+  if(isActive&&tag!=='DOCUMENT'){ tag='DERIVED'; }
+  if(!tag) tag='PROPOSAL';
+  return tag;
+}
+function rowStateChip(tag){
+  if(!tag) return '';
+  var k=tag.toLowerCase().replace(/\s+/g,'');
+  return '<span class="pmk st '+k+'" data-rowstate="'+esc(k)+'">'+esc(tag)+'</span>';
+}
+window.rowStateTag=rowStateTag;
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -2285,6 +2318,15 @@ function mbTable(res,label,a){
   var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
   var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
   var h='<div class="colkey">'+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
+  /* whose figures these are, said on the table rather than left to be inferred:
+     the rows are the record's own and they do not rescale to a weight a reader
+     types, which is why the head can say one number and the rows another */
+  if(label==='tablet weight'&&a&&a.tw){
+    var _recTw=Number(a.tw), _myTw=(res.tw!=null?Number(res.tw):_recTw);
+    var _diff=(isFinite(_myTw)&&Math.abs(_myTw-_recTw)>0.005);
+    h+='<div class="colkey" data-rowface="1"><span class="lvonce">these rows are this record\u2019s own figures at its '+fmt(_recTw)+' mg tablet'+
+       (_diff?('; the '+fmt(_myTw)+' mg you set is not applied to them'):'')+'</span></div>';
+  }
   h+='<table class="mbt fmt"><thead><tr><th>Component</th><th class="num">'+colTag(_colPct)+'<span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">'+colTag(_colMg)+'<span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
@@ -2403,7 +2445,10 @@ function mbTable(res,label,a){
       }
     }
     var _rnote=(_rn?'<div class="refsub" data-rownote="1" style="margin-top:3px">'+esc(_rn)+'</div>':'');
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    /* the row says the state the engine block names, from the same function */
+    var _stR2=(a&&a.formula)?(a.formula.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
+    var _stTag=_stR2?rowStateTag(_stR2,a):'';
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
@@ -2676,8 +2721,36 @@ function tabletResultHTML(res,a,list){
   }
   h+=basisBlock(a);
   h+=namedNotQuantifiedBlock(a);
+  /* a weight the reader set does not become a formula: the rows below are the
+     record's own figures, so the head may not print "Formula for 1100 mg" above
+     rows that add up to 544. It prints the readout and the record's own figures
+     instead, and says which is which. */
+  var _recTw0=(a.tw!=null?Number(a.tw):null);
+  var _myTw0=(window.S&&S.tw!=null)?Number(S.tw):null;
+  var _twDiff=(_myTw0!=null&&_recTw0!=null&&Math.abs(_myTw0-_recTw0)>0.005);
+  var _recLoad=(function(){ var r=(a.formula||[]).filter(function(x){return /^active$/i.test(String(x[1]||''));})[0]; return r?(Number(r[2])||null):null; })();
+  /* the drug load the head prints is the one the table's rows print: the record's
+     own figures. Printing the recomputed load here would put 91.91% in the head
+     and 91.90% on the row it describes. */
+  var _dispLoad=(function(){
+    var st={}; try{ st=storedRowMap(a)||{}; }catch(e){ st={}; }
+    var sum=null;
+    (res.rows||[]).forEach(function(r){
+      var isAct=(r.kind==='api')||(a.formula||[]).some(function(f){return String(f[0])===String(r.name)&&/^active$/i.test(String(f[1]||''));});
+      if(!isAct) return;
+      var v=st[String(r.name)];
+      var p=(v&&v[0]!=null)?v[0]:(r.dispPct!=null?r.dispPct:r.pct);
+      if(p!=null&&isFinite(p)) sum=(sum==null?0:sum)+Number(p);
+    });
+    return (sum!=null?sum:(res.dispDrug!=null?res.dispDrug:res.drug));
+  })();
+  var _headLead=_twDiff
+    ? ('<b>No formula is printed at the '+fmt(_myTw0)+' mg you set'+lockMark('The rows below are the record\u2019s own figures, at the record\u2019s own tablet weight.')+'</b><br>'+
+       'At your '+fmt(_myTw0)+' mg the drug load would be <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over the weight you set.')+' \u00b7 '+
+       'the record\u2019s own tablet is <b>'+fmt(_recTw0)+' mg</b>'+(_recLoad!=null?(' at <b>'+f2(_recLoad)+'%</b>'):'')+', and the rows below are printed at that weight')
+    : ('<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark('Computed: API mass over tablet weight.'));
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(twWho(a)==='rowsum-doc'?'this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight')))+'</span></div>'+
-     '<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+     _headLead+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
   h+=mbStrip(res,'tablet weight',a);
   h+=mbBlock(res,'tablet weight',a);
