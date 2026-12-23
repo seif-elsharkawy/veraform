@@ -27,7 +27,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "patent databases, journal literature, the Chinese NMPA register and the Egyptian market for berberine tablets and combinations",
-    found: "five documented tablet compositions (100 mg dispersible patent, 100 mg marketed label, 300 mg patent, 500 mg patent, and an EP combination example), a 552.5 mg journal formulation not built here, and a set of actives-only products that state no amounts; a 552.5 mg journal formulation also exists and is not built here, because it states no label claim, contradicts itself about which formula was optimised, and its assay assumes a 100 mg tablet",
+    found: "five documented tablet compositions (100 mg dispersible patent, 100 mg marketed label, 300 mg patent, 500 mg patent, and an EP combination example), a 552.5 mg journal formulation not built here, a 552.5 mg journal formulation that is not built here, because it states no label claim, contradicts itself about which formula was optimised, and its assay assumes a 100 mg tablet, and a set of actives-only products that state no amounts",
     strengths: [
       {label: "100 mg", record: "berberine-100-marketed", note: "approved label, 国药准字 H44021349"},
       {label: "100 mg", record: "berberine", note: "CN1682720A dispersible tablet"},
