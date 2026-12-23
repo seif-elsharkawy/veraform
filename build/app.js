@@ -3207,6 +3207,20 @@ function mergedUI(a){
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg'),function(m){
     if(/^Coverage/i.test((m.textContent||'').replace(/\s+/g,' ').trim())) host.insertBefore(m,bar);
   });
+  /* the Coating box is the last of the four, as he asked; its contents and the
+     other three boxes' order are untouched */
+  var ctl=document.querySelector('#controls');
+  if(ctl){
+    var coat=null;
+    Array.prototype.forEach.call(ctl.children,function(c){
+      var lab=c.querySelector?c.querySelector('.lab'):null;
+      if(lab&&/^Coating/i.test((lab.textContent||'').replace(/\s+/g,' ').trim())) coat=c;
+    });
+    if(coat){
+      var fc=ctl.querySelector('.formctl');
+      if(fc) ctl.insertBefore(coat,fc); else ctl.appendChild(coat);
+    }
+  }
   /* 7. composition rows open and close */
   Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
     if(tr.getAttribute('data-mdwired')) return;
