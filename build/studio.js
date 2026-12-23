@@ -2806,7 +2806,16 @@ function capsuleResultHTML(res,a){
   }
   h+=basisBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.status)+'</span></div>';
-  h+='<b>Fill: '+fmt(res.fill)+' mg per capsule'+lockMark('Computed: the fill weight you set, checked against the capsule.')+'</b><br>API substance <b>'+fmt(res.apiMg)+' mg</b>'+lockMark('Computed: label claim x salt or hydrate factor.')+' \u00b7 drug loading in the fill <b>'+fmt(res.drug)+'%</b>'+lockMark('Computed: API mass over fill weight.')+
+  /* the API mass in the head is the one the rows print, not a second figure
+     derived from the label claim: on azithromycin those differ by 0.4 mg because
+     the fill is a whole milligram, and a reader must not meet both numbers. */
+  var _capApiRow=(res.rows||[]).filter(function(r){return r.kind==='api';})[0];
+  var _capApi=(_capApiRow?(_capApiRow.dispMg!=null?_capApiRow.dispMg:_capApiRow.mg):res.apiMg);
+  var _capApiNote='Computed: the mass the composition delivers.';
+  if(_capApi!=null&&res.apiMg!=null&&Math.abs(Number(_capApi)-Number(res.apiMg))>0.005){
+    _capApiNote='Computed: the mass the composition delivers; label claim x salt or hydrate factor gives '+fmt(res.apiMg)+' mg, and the two differ because the fill is a whole milligram.';
+  }
+  h+='<b>Fill: '+fmt(res.fill)+' mg per capsule'+lockMark('Computed: the fill weight you set, checked against the capsule.')+'</b><br>API substance <b>'+fmt(_capApi)+' mg</b>'+lockMark(_capApiNote)+' \u00b7 drug loading in the fill <b>'+fmt(res.drug)+'%</b>'+lockMark('Computed: API mass over fill weight.')+
      (res.volume!=null?' \u00b7 blend volume <b>'+fmt(res.volume)+' mL</b>'+lockMark('Computed from the fill weight and the bulk density you measured.'):'')+
      (res.size?' \u00b7 size <b>'+esc(res.size)+'</b>'+lockMark('Computed from the blend volume against the published capsule volumes.'):'')+'</div>';
   h+=mbStrip(res,'fill weight',a);
