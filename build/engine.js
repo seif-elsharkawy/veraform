@@ -448,6 +448,10 @@ function tablet(inp){
        outside the stored range is reported on the row, in the mass balance
        panel and in the data flags below. */
     var loE=lo,hiE=hi,refOut=false,rounding=false;
+    /* a band whose unit is not recorded, or a milligram band on a record with
+       no tablet weight, cannot be compared with a percentage: it does not
+       constrain the formula and the row says so instead of printing a verdict */
+    if(x.unitIssue){ loE=null; hiE=null; }
     var fromStored=(x.stored!==false);   /* a range recorded with a source, not typed in just now */
     var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson|^Bull\. Korean Chem\. Soc\.|^IJPAR|^World Journal of Pharmaceutical Research/.test(String(x.rsrc||''));
     /* a band with no published basis is shown but cannot constrain the record:
@@ -462,7 +466,7 @@ function tablet(inp){
       alts.forEach(function(al){ if(ref>=al.lo-1e-9&&ref<=al.hi+1e-9) altIn=al; });
     }
     var zeroWidth=(lo!=null&&hi!=null)?(Math.abs(hi-lo)<1e-9):false;
-    if(ref!=null && lo!=null && hi!=null && (ref<lo-1e-9 || ref>hi+1e-9)){
+    if(ref!=null && lo!=null && hi!=null && !x.unitIssue && (ref<lo-1e-9 || ref>hi+1e-9)){
       var gap=(ref<lo?lo-ref:ref-hi);
       if(gap<=0.1&&!zeroWidth){
         /* rounding in the stored percentages, not a real constraint */
@@ -488,6 +492,7 @@ function tablet(inp){
          reference value is a legitimate choice and is not a data error */
     }
     items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,refBand:x.refBand||'',
+                bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,
                 coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',refBand:x.refBand||'',levelFrom:x.levelFrom||'',note:x.note||'',fixed:(lo!=null&&hi!=null&&Math.abs(hi-lo)<1e-9),
                 alts:alts,noBand:noBand,altIn:!!altIn});
     if(noBand) hasNoBand=true;      /* a filler takes the remainder: no ceiling */
@@ -604,7 +609,7 @@ function tablet(inp){
     rows.push({name:p.name,fn:'Active',pct:share,mg:p.sub,refPct:(i===0?(num(inp.refApiPct)||null):null),refMg:null,lo:null,hi:null,coat:0,kind:'api',origin:inp.origin||'theoretical'});
   });
   items.forEach(function(x,i){
-    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bound:(function(){
+    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,bound:(function(){
       if(x.lo==null||x.hi==null) return null;
       if(Math.abs(pctE[i]-x.lo)<1e-6) return 'min';
       if(Math.abs(pctE[i]-x.hi)<1e-6) return 'max';

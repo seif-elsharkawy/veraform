@@ -244,11 +244,14 @@ function basisBlock(a){
 /* a stored value that sits outside the range recorded for its own row, found
    from the record itself so it can be shown even when the formula is refused */
 function storedRangeMismatch(a){
-  var tw=(a&&a.tw)||0, out=[];
+  var tw=(a&&a.tw)||0, out=[], bu=((a&&a.bandUnits)||{});
   ((a&&a.formula)||[]).slice(1).forEach(function(r){
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
     var lo=r[5], hi=r[6];
     if(lo==null||hi==null) return;
+    var _u=bu[r[0]]||null;
+    if(_u==='mg'){ if(tw>0){ lo=lo/tw*100; hi=hi/tw*100; } else return; }
+    else if(_u!=='%') return;
     if(ref<lo-1e-9||ref>hi+1e-9){
       var alts=r[11]||[];
       var inAlt=alts.some(function(al){ return ref>=al.lo-1e-9&&ref<=al.hi+1e-9; });
@@ -311,17 +314,35 @@ function rowSource(a,row){
 
 /* ---------------- adapters: stored row -> engine input ---------------- */
 function refExcipients(a){
-  var tw=a.tw||0, out=[];
+  var tw=a.tw||0, out=[], bu=(a.bandUnits||{});
   (a.formula||[]).slice(1).forEach(function(r){
     /* the reference percentage is derived from the milligram amount, because
        the stored percentages are rounded. The stored range is passed through
        exactly as recorded and is never widened to admit the reference value. */
     var ref=(r[3]!=null&&tw>0)?(r[3]/tw*100):r[2];
     var lo=(r[5]==null?null:r[5]), hi=(r[6]==null?null:r[6]);
-    var hold=(lo!=null&&hi!=null&&(ref<lo-1e-9||ref>hi+1e-9));
+    /* A band carries its own unit in the stored data. A band written in
+       milligrams (a paper's table gives mg per tablet) is converted to a share
+       of the record's own tablet weight before anything is compared with it;
+       the milligram figure is kept, and shown, as the document wrote it. A band
+       whose unit is not recorded, or a milligram band on a record with no
+       tablet weight, is not compared at all: the row says why instead of
+       printing a verdict. */
+    var unit=bu[r[0]]||null, bandMgLo=null, bandMgHi=null, unitIssue=null;
+    if(lo!=null&&hi!=null){
+      if(unit==='mg'){
+        bandMgLo=lo; bandMgHi=hi;
+        if(tw>0){ lo=lo/tw*100; hi=hi/tw*100; }
+        else unitIssue='band recorded in mg and this record has no tablet weight, so the row cannot be compared';
+      } else if(unit!=='%'){
+        unitIssue='band unit not recorded, so the row cannot be compared';
+      }
+    }
+    var hold=(lo!=null&&hi!=null&&!unitIssue&&(ref<lo-1e-9||ref>hi+1e-9));
     var _k=srcKind(r[8]);
     out.push({name:r[0],role:r[1],ref:ref,lo:lo,hi:hi,hold:hold,record:true,coat:r[7]||0,rsrc:r[8]||'',refBand:r[9]||'',levelFrom:r[10]||'',note:r[4]||'',stored:!a.user,
-              alts:(r[11]||null),noBand:(_k==='remainder'||_k==='noband')});
+              alts:(r[11]||null),noBand:(_k==='remainder'||_k==='noband'),
+              bandUnit:unit,bandMgLo:bandMgLo,bandMgHi:bandMgHi,unitIssue:unitIssue,tw:tw});
   });
   return out;
 }
@@ -1172,6 +1193,11 @@ function mbTable(res,label,a){
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
       sub='this row\'s level '+f2(r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
+    } else if(r.bandMgLo!=null){
+      /* the document gives milligrams per tablet; the row shows its figure and
+         the share of this tablet it works out to, so the two can be read together */
+      var _bl=fmt(r.bandMgLo), _bh=fmt(r.bandMgHi);
+      sub='stored band '+(_bl===_bh?_bl:_bl+'-'+_bh)+' mg on this '+fmt(r.tw)+' mg tablet ('+f2(r.lo)+'-'+f2(r.hi)+'%)';
     } else if(r.lo!=null){
       var rl=fmt(r.lo), rh=fmt(r.hi);
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
@@ -1208,16 +1234,18 @@ function mbTable(res,label,a){
       }
     }
     var chk='';
-    if(r.refOut){
+    if(r.unitIssue){
+      chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
+    } else if(r.refOut){
       var _ck=srcKind(r.rsrc);
       chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(_ck==='guideline'?" the guideline's typical band":(_ck==='patent'?' the band the patent states':(_ck==='manufacturer'?" the manufacturer's recommended band":' the band recorded for this row')))+'</span>';
     } else if(zero){
-      chk='<span class="okmark">held at the stored value</span>';
+      chk='<span class="okmark">held at the stored value'+(r.bandMgLo!=null?' ('+f2(r.pct/100*r.tw)+' mg against '+fmt(r.bandMgLo)+' mg)':'')+'</span>';
     } else if(r.lo!=null){
       var inR=(r.pct>=r.lo-1e-6&&r.pct<=r.hi+1e-6);
       var _altIn=0,_altAll=0;
       (r.alts||[]).forEach(function(al){ _altAll++; if(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9) _altIn++; });
-      if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?' ('+r.bound+')':'')+'</span>';
+      if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?' ('+r.bound+')':'')+(r.bandMgLo!=null?' ('+f2(r.pct/100*r.tw)+' mg against '+fmt(r.bandMgLo)+'-'+fmt(r.bandMgHi)+' mg)':'')+'</span>';
       else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
       else if(_altIn) chk='<span class="muted">outside the first band, inside '+(_altIn===1?'another':'one of the others')+'</span>';
       else if(_altAll) chk='<span class="badmark">outside every cited band</span>';
