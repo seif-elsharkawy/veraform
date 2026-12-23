@@ -481,8 +481,18 @@ table.mbt.fmt th{vertical-align:bottom}
   table.rtab .rstat,table.rtab .rkind{max-width:100%}
   /* a chip and the sentence it labels are one unit: they wrap together, never
      with the chip stranded on a line of its own */
-  .chkpair{display:inline-block;max-width:100%;margin:0 8px 2px 0;vertical-align:top}
-  .chkpair>.rkind,.chkpair>.rstat{margin-right:5px}
+  /* chip and its sentence are one flow: the chip first, the sentence starting
+     on the chip's own line and wrapping under it. Never the chip alone on a
+     line, which is what a plain inline-block pair did when the sentence was
+     wider than the column. */
+  .chkpair{display:flex;flex-wrap:nowrap;align-items:baseline;gap:6px;width:100%;margin:0 0 5px}
+  .chkpair>.rkind{flex:0 0 auto;margin:0}
+  .chkpair>.rstat{flex:1 1 auto;min-width:0;margin:0}
+  /* one light border around the group of source lines, and none on each chip:
+     five bordered boxes for one row is heavier than the reasoning needs */
+  .refsub.srcgroup{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fcfdfd}
+  .refsub.srcgroup .rstat{border:0;background:none;padding:0}
+  .refsub.srcgroup .rkind{border:1px solid}
   table.rtab tr.det td{display:block;grid-template-columns:none}
   table.rtab tr.det td[data-label]:not([data-label=""]){display:block}
   table.rtab tr.det td[data-label]:not([data-label=""])::before{display:none}
@@ -4409,7 +4419,7 @@ function mbTable(res,label,a){
     var stat='';
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
-      stat='<div class="refsub" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
+      stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
         '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
         '<span class="chkpair"><span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></span></div>';
       var _inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
@@ -4418,9 +4428,9 @@ function mbTable(res,label,a){
         var inA=(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9);
         (inA?_ins:_outs).push(al);
         var _ak=srcKind(al.src);
-        stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
-          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span>'+
-          '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
+        stat+='<div class="refsub srcgroup" style="margin-top:3px" data-alt="1"><span class="chkpair"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
+          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span></span>'+
+          '<span class="chkpair"><span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></span></div>';
       });
       /* the references disagree about this row's figure: say so once, as a
          fact to read. None of them wins and none is merged into another. */

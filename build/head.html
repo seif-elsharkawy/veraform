@@ -481,8 +481,18 @@ table.mbt.fmt th{vertical-align:bottom}
   table.rtab .rstat,table.rtab .rkind{max-width:100%}
   /* a chip and the sentence it labels are one unit: they wrap together, never
      with the chip stranded on a line of its own */
-  .chkpair{display:inline-block;max-width:100%;margin:0 8px 2px 0;vertical-align:top}
-  .chkpair>.rkind,.chkpair>.rstat{margin-right:5px}
+  /* chip and its sentence are one flow: the chip first, the sentence starting
+     on the chip's own line and wrapping under it. Never the chip alone on a
+     line, which is what a plain inline-block pair did when the sentence was
+     wider than the column. */
+  .chkpair{display:flex;flex-wrap:nowrap;align-items:baseline;gap:6px;width:100%;margin:0 0 5px}
+  .chkpair>.rkind{flex:0 0 auto;margin:0}
+  .chkpair>.rstat{flex:1 1 auto;min-width:0;margin:0}
+  /* one light border around the group of source lines, and none on each chip:
+     five bordered boxes for one row is heavier than the reasoning needs */
+  .refsub.srcgroup{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fcfdfd}
+  .refsub.srcgroup .rstat{border:0;background:none;padding:0}
+  .refsub.srcgroup .rkind{border:1px solid}
   table.rtab tr.det td{display:block;grid-template-columns:none}
   table.rtab tr.det td[data-label]:not([data-label=""]){display:block}
   table.rtab tr.det td[data-label]:not([data-label=""])::before{display:none}

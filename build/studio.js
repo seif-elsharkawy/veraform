@@ -1794,7 +1794,7 @@ function mbTable(res,label,a){
     var stat='';
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
-      stat='<div class="refsub" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
+      stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
         '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
         '<span class="chkpair"><span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></span></div>';
       var _inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
@@ -1803,9 +1803,9 @@ function mbTable(res,label,a){
         var inA=(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9);
         (inA?_ins:_outs).push(al);
         var _ak=srcKind(al.src);
-        stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
-          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span>'+
-          '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
+        stat+='<div class="refsub srcgroup" style="margin-top:3px" data-alt="1"><span class="chkpair"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
+          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span></span>'+
+          '<span class="chkpair"><span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></span></div>';
       });
       /* the references disagree about this row's figure: say so once, as a
          fact to read. None of them wins and none is merged into another. */
