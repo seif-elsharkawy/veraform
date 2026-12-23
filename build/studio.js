@@ -1283,7 +1283,10 @@ function mbTable(res,label,a){
   var _colPct=(_bcls==='starting')?'arith':(_bcls==='user'?'user':'doc');
   var _colMg=(_bcls==='published')?'doc':(_bcls==='user'?'user':'arith');
   function colTag(k){ return k==='arith'?'<span class="coltag arith">our arithmetic</span>':(k==='user'?'<span class="coltag user">entered by you</span>':'<span class="coltag doc">the document\u2019s figures</span>'); }
-  var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+colTag(_colPct)+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+colTag(_colMg)+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
+  /* the provenance is said once, above the table, rather than inside a column
+     head too narrow to hold it */
+  var h='<div class="colkey">% w/w '+colTag(_colPct)+' &middot; mg '+colTag(_colMg)+'</div>';
+  h+='<table class="mbt fmt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
@@ -1315,7 +1318,7 @@ function mbTable(res,label,a){
     } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
       var _kn0=srcKind(r.rsrc);
       sub=(r.refPct!=null?'this row\u2019s level '+(Math.round(r.refPct*100)/100)+'% &middot; ':'')+
-          (_kn0==='remainder'?'the remainder of the tablet weight; no band applies':'no band applies to this row');
+          (_kn0==='remainder'?'the remainder of the tablet weight; no band is claimed for this row':'no band is claimed for this row');
     }
     else if(r.kind==='api'){ sub='active'; }
     else { sub='no range stated'; }
@@ -1349,7 +1352,7 @@ function mbTable(res,label,a){
       chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
     } else if(r.refOut){
       var _ck=srcKind(r.rsrc);
-      chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(_ck==='guideline'?" the guideline's typical band":(_ck==='patent'?' the band the patent states':(_ck==='manufacturer'?" the manufacturer's recommended band":' the band recorded for this row')))+'</span>';
+      chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(_ck==='guideline'?' the cited band':(_ck==='patent'?' the band the patent states':(_ck==='manufacturer'?" the manufacturer's recommended band":' the band recorded for this row')))+'</span>';
     } else if(zero){
       chk='<span class="okmark">held at the stored value'+(r.bandMgLo!=null?' ('+f2(r.pct/100*r.tw)+' mg against '+fmt(r.bandMgLo)+' mg)':'')+'</span>';
     } else if(r.lo!=null){

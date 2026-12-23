@@ -418,7 +418,15 @@ header h1 .wordmark:hover,header h1 .wordmark:focus-visible{text-decoration:unde
 table.mbt tr.refout td{background:#fdf1f1}
 .refhint{font-size:11.5px;color:#8c2b2b;margin:2px 0 0}
 .refsub{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
-table.mbt td.nm{max-width:150px}
+table.mbt.fmt{table-layout:fixed}
+table.mbt.fmt td.nm{max-width:none}
+table.mbt.fmt th:nth-child(1),table.mbt.fmt td:nth-child(1){width:44%}
+table.mbt.fmt th:nth-child(2),table.mbt.fmt td:nth-child(2){width:9%;white-space:nowrap}
+table.mbt.fmt th:nth-child(3),table.mbt.fmt td:nth-child(3){width:9%;white-space:nowrap}
+table.mbt.fmt th:nth-child(4),table.mbt.fmt td:nth-child(4){width:38%}
+table.mbt.fmt tr.det td{width:auto}
+table.mbt.fmt th{vertical-align:bottom}
+.colkey{font-size:11.5px;color:var(--muted);margin:0 0 4px 2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* ================= v10.1: phone layout (screen only, print untouched) ================= */
 .chipselwrap{display:none}
