@@ -214,10 +214,10 @@ function renderControls(){
   h+='</div>';
   h+='<div class="small" style="margin-top:7px">A form marked "no data yet" opens with the reason instead of a made-up formula.</div>';
   h+='</div></details>';
-  if(S.form==='tablet'){
-    h+=apiSlotHTML(2,a);
-    if(S.api2) h+=apiSlotHTML(3,a);
-  }
+  /* the second-API control is gone: a combination assembled here would be a
+     product no document has made. A documented combination is its own record,
+     reached from the Combinations filter. comboBlock is left in the file,
+     unreachable, until its fate is decided. */
   if(S.form==='tablet'){
     h+='<div class="ctl"><div class="lab">Coating</div><div class="seg" id="segcoat">';
     h+=segBtn('ready',S.coat,'Ready-mix','',false);
@@ -944,6 +944,10 @@ function renderCard(){
   h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
   h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+'</p>';
   h+='<!--SUMSLOT-->';
+  if(S.comboNotice&&S.comboNotice.length){
+    var _cn=S.comboNotice.map(function(id){ return byId[id]?esc(byId[id].name):esc(id); }).join(' + ');
+    h+='<div class="msg warn" data-combonotice="1" style="margin:0 0 12px">This link carries a second API: <b>'+_cn+'</b>. This tool no longer assembles a combination on the fly, because a combination made here would be a product no document has made. What follows is the record for '+esc(a.name)+' alone. A documented combination has its own record: open it from <b>Combinations</b> in the record filters.</div>';
+  }
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   /* BCS is an oral solid's classification. On a topical gel the badge is not
      marked not-applicable: it is not rendered at all, the same way the field in
@@ -1151,6 +1155,12 @@ function renderCard(){
    card's row chips use - collapsed to the shortest true phrase. No second
    computation, no score. */
 var _idxTags={};
+/* a documented combination is a record whose own formula carries more than one
+   active: it is a product a document made, not two records joined here */
+function isCombo(a){
+  if(!a||a.kind==='docgap') return false;
+  return (a.formula||[]).filter(function(r){ return r&&/^active$/i.test(String(r[1]||'')); }).length>1;
+}
 function recForm(a){
   if(a.kind==='docgap') return 'docgap';
   if(a.gel) return 'gel';
@@ -1209,14 +1219,17 @@ function idxStrength(a){
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
   var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
-  var sp=0, apiMg=null, apiPct=null, m=0;
+  var sp=0, apiMg=null, apiPct=null, m=0, nAct=0;
   (res.rows||[]).forEach(function(r){
     var s=sm[String(r.name)];
     var dp=(s&&s[0]!=null)?s[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(s&&s[1]!=null)?s[1]:(r.dispMg!=null?r.dispMg:r.mg);
     m++;
     if(dp!=null) sp+=dp;
-    if(r.kind==='api'){ apiMg=dm; apiPct=dp; }
+    /* a combination has more than one active row: the summary then adds the
+       actives the table prints rather than showing the last one and calling it
+       the drug load */
+    if(r.kind==='api'){ nAct++; apiMg=(apiMg==null?dm:(apiMg+(dm||0))); apiPct=(apiPct==null?dp:(apiPct+(dp||0))); }
   });
   /* the row chips are computed over the record's own formula rows, so the
      summary counts the same rows with the same function; counting the engine's
@@ -1231,7 +1244,12 @@ function cardSummary(a,res,isCap){
   frows.forEach(function(r,i){ if(/^active$/i.test(String(r[1]||''))) apiIdx=i; });
   var derOnlyActive=(der===1)&&apiIdx>=0&&tags[apiIdx]==='DERIVED';
   var line;
-  if(doc===n) line='Every one of the '+n+' rows carries a published source.';
+  var _cls=''; try{ _cls=(basisInfo(a)||{}).cls||''; }catch(e){ _cls=''; }
+  /* a record whose badge says the formula is a document's, used as stated, has
+     every row from that document: the row tags describe levels, not provenance,
+     and the summary must not contradict the badge above it */
+  if(_cls==='published') line='Every one of the '+n+' rows is the document\u2019s own figure, as it states it.';
+  else if(doc===n) line='Every one of the '+n+' rows carries a published source.';
   else if(doc>0) line=doc+' of the '+n+' rows carry a published source; the rest are this tool\u2019s own figures.';
   else if(derOnlyActive&&prop>0) line='No row carries a published level: the active level is this tool\u2019s arithmetic on the strength the record states, and the excipient levels are its proposal.';
   else if(der>0&&prop===0) line='No row carries a published level: every row is this tool\u2019s arithmetic on the strength the record states.';
@@ -1240,9 +1258,9 @@ function cardSummary(a,res,isCap){
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
   return '<div class="sum" data-summary="1">'+
-    cell((apiPct!=null?f2(apiPct):'-')+'%','drug load')+
+    cell((apiPct!=null?f2(apiPct):'-')+'%',(nAct>1?('drug load, '+nAct+' actives'):'drug load'))+
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
-    cell((apiMg!=null?fmt(apiMg):'-')+' mg','active mass')+
+    cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
     cell(f2(sp)+'%','total of the rows')+
     '<div class="sumline">'+esc(line)+'</div></div>';
 }
@@ -1353,13 +1371,13 @@ function renderChips(list){
   var shown=(S.pubOnly?base.filter(isPublished):base);
   /* the form buttons count what they filter, so the number on a button and the
      number of rows it produces cannot disagree */
-  var _ffc={tablet:0,capsule:0,gel:0,docgap:0};
-  base.forEach(function(a){ var f=recForm(a); if(_ffc[f]!=null) _ffc[f]++; });
-  [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap']].forEach(function(p){
+  var _ffc={tablet:0,capsule:0,gel:0,docgap:0,combo:0};
+  base.forEach(function(a){ var f=recForm(a); if(_ffc[f]!=null) _ffc[f]++; if(isCombo(a)) _ffc.combo++; });
+  [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap'],['ffComboN','combo']].forEach(function(p){
     var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
   });
   Array.prototype.forEach.call(document.querySelectorAll('.ff'),function(b){ b.className='ff'+(b.getAttribute('data-ff')===S.formFilter?' on':''); });
-  if(S.formFilter) shown=shown.filter(function(a){ return recForm(a)===S.formFilter; });
+  if(S.formFilter) shown=shown.filter(function(a){ return (S.formFilter==='combo')?isCombo(a):(recForm(a)===S.formFilter); });
   var _groups=[['tablet','Tablets'],['capsule','Capsules'],['gel','Gels'],['docgap','Documented compositions, not built here']];
   _groups.forEach(function(g){
     var recs=shown.filter(function(a){return recForm(a)===g[0];});
@@ -1412,6 +1430,7 @@ function select(id){
      you where you were, and opening a new one starts at its top rather than
      wherever the last card happened to end */
   if(S.id) { try{ _scrollMem[S.id]=_paneScroll(); }catch(e){} }
+  S.comboNotice=null;
   S.id=id; S.dose=a.refDose; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
@@ -1469,14 +1488,13 @@ q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.query
       S.form=_rc.gel?'gel':((_cp.primary||_cp.state==='full')?'capsule':'tablet');
     }
     if(c&&(c[1]==='ready'||c[1]==='inhouse')) S.coat=c[1];
+    /* a link may still carry a second API. The tool no longer assembles one, so
+       it opens the primary record and says what the link asked for rather than
+       showing a different formula in silence. */
+    S.comboNotice=[];
     [['api2','dose2'],['api3','dose3']].forEach(function(k){
       var mm=new RegExp('[#&]'+k[0]+'=([^&]+)').exec(location.hash);
-      var dd=new RegExp('[#&]'+k[1]+'=([^&]+)').exec(location.hash);
-      if(mm&&byId[mm[1]]&&byId[mm[1]].id!==S.id&&byId[mm[1]].id!==S.api2){
-        S[k[0]]=byId[mm[1]].id;
-        var dv=dd?parseFloat(latDigits(decodeURIComponent(dd[1]))):byId[mm[1]].refDose;
-        S[k[1]]=(isFinite(dv)&&dv>0)?dv:byId[mm[1]].refDose;
-      }
+      if(mm&&byId[mm[1]]&&byId[mm[1]].id!==S.id&&S.comboNotice.indexOf(byId[mm[1]].id)<0) S.comboNotice.push(byId[mm[1]].id);
     });
     renderChips(DATA); renderControls(); renderCard();
     if(doOpen) Array.prototype.forEach.call(document.querySelectorAll('details'),function(x){x.open=true;});
@@ -2652,7 +2670,8 @@ function _buildFormFilters(){
   row.innerHTML='<button type="button" class="ff" data-ff="tablet">Tablets <span class="n" id="ffTabletN">0</span></button>'+
     '<button type="button" class="ff" data-ff="capsule">Capsules <span class="n" id="ffCapsuleN">0</span></button>'+
     '<button type="button" class="ff" data-ff="gel">Gels <span class="n" id="ffGelN">0</span></button>'+
-    '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>';
+    '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>'+
+    '<button type="button" class="ff" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
   Array.prototype.forEach.call(row.querySelectorAll('.ff'),function(b){
