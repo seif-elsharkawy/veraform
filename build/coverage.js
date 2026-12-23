@@ -46,7 +46,7 @@ var COVERAGE = {
       {label: "200 mg", record: "metronidazole-200", note: "Ars Pharmaceutica Table 1, batch II - the reference formula"},
       {label: "50 mg enteric-coated capsule", record: "metronidazole-50ec", note: "WO 2013/186191 A1 - composition not readable (image tables)"},
       {label: "400 mg", record: "metronidazole", note: "no quantitative composition published; the record is the tool's starting range"},
-      {label: "250 mg and 500 mg", note: "labels name excipients, no amounts"}
+      {label: "250 mg and 500 mg", state: "nothing", note: "labels name excipients, no amounts"}
     ]
   },
   "letrozole": {
@@ -70,9 +70,9 @@ var COVERAGE = {
     found: "two strengths with a complete composition (500 mg immediate release in the BASF formulary and in a wet-granulation paper, and 1000 mg immediate release in US 6,667,054 B2), three extended-release strengths with percentages only (US 6,676,966 B1), an 850 mg immediate release with excipients named and no amounts, and ten or more fixed combinations that publish no excipient-level composition",
     strengths: [
       {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not yet modelled"},
-      {label: "1000 mg IR", note: "US 6,667,054 B2, five variants - not modelled"},
-      {label: "500, 850, 1000 mg ER", note: "US 6,676,966 B1, percentages only - no mg per tablet"},
-      {label: "850 mg IR", note: "excipients named, no amounts"}
+      {label: "1000 mg IR", state: "not-built", note: "US 6,667,054 B2, five variants"},
+      {label: "500, 850, 1000 mg ER", state: "not-built", note: "US 6,676,966 B1, percentages only, no mg per tablet"},
+      {label: "850 mg IR", state: "nothing", note: "excipients named, no amounts"}
     ]
   },
   "ibuprofen": {
@@ -82,10 +82,10 @@ var COVERAGE = {
     found: "five tablet strengths (150, 200, 400, 600 and 800 mg), complete compositions for 150 mg and for 400 mg in four variants (two direct compression, two wet granulation), a sound 200 mg record already on the tool, and no quantified composition for 600 mg or 800 mg",
     strengths: [
       {label: "200 mg", record: "ibuprofen", note: "the record this build models"},
-      {label: "150 mg", note: "BASF, children's tablets - not modelled"},
-      {label: "400 mg", note: "BASF, four variants - not modelled"},
-      {label: "600 mg", note: "excipients named, no amounts"},
-      {label: "800 mg", note: "US 4,609,675 gives ranges and a granulate, no per-tablet formula"}
+      {label: "150 mg", state: "not-built", note: "BASF, children's tablets"},
+      {label: "400 mg", state: "not-built", note: "BASF, four variants"},
+      {label: "600 mg", state: "nothing", note: "excipients named, no amounts"},
+      {label: "800 mg", state: "not-built", note: "US 4,609,675 gives ranges and a granulate, no per-tablet formula"}
     ]
   },
   "diclofenac": {
@@ -94,10 +94,10 @@ var COVERAGE = {
     searched: "the BASF formulary, patents, a manufacturer formulation sheet and labels for diclofenac tablet compositions",
     found: "four strengths with a complete composition (50 mg in two BASF formulas plus the enteric-coated record on this tool, 75 mg extended release from a Lubrizol sheet, and 100 mg and 125 mg sustained release in US 5,874,107), a 25 mg strength that is marketed with no quantified composition, and combinations with misoprostol and omeprazole that are actives-only in every source found",
     strengths: [
-      {label: "50 mg", record: "diclofenac", note: "the record this build models, enteric coated"},
-      {label: "75 mg ER", note: "Lubrizol formulation sheet, Carbopol 971P - not modelled"},
-      {label: "100 mg SR and 125 mg SR", note: "US 5,874,107 - not modelled"},
-      {label: "25 mg", note: "marketed, excipients named only"}
+      {label: "50 mg", record: "diclofenac", state: "found", note: "the record on this tool, enteric coated"},
+      {label: "75 mg ER", state: "not-built", note: "Lubrizol formulation sheet, Carbopol 971P matrix - a full composition"},
+      {label: "100 mg SR and 125 mg SR", state: "not-built", note: "US 5,874,107 - full compositions"},
+      {label: "25 mg", state: "nothing", note: "marketed as sodium and potassium salts; the labels name the excipients and give no amounts"}
     ]
   },
   "atorvastatin": {
@@ -109,8 +109,8 @@ var COVERAGE = {
     strengths: [
       {label: "80 mg", record: "atorvastatin-80", note: "US 2009/0226515 A1 Example 1, formulation I"},
       {label: "20 mg", record: "atorvastatin", note: "no published composition: the record is the tool's starting range"},
-      {label: "10 mg and 40 mg", note: "Lipitor label names excipients, no amounts"},
-      {label: "about 9 mg", note: "US 7,790,197 B2 examples - not a marketed strength"}
+      {label: "10 mg and 40 mg", state: "nothing", note: "Lipitor label names excipients, no amounts"},
+      {label: "about 9 mg", state: "not-built", note: "US 7,790,197 B2 examples - not a marketed strength"}
     ]
   },
   "losartan": {
@@ -122,7 +122,7 @@ var COVERAGE = {
     strengths: [
       {label: "50 mg", record: "losartan", note: "manufacturer's quantitative declaration"},
       {label: "100 mg", record: "losartan-100", note: "US 2009/0215756 A1, Tables 1 and 2"},
-      {label: "25 mg", note: "SmPCs name the active and a lactose amount only"}
+      {label: "25 mg", state: "nothing", note: "SmPCs name the active and a lactose amount only"}
     ]
   }
 };

@@ -1476,19 +1476,30 @@ function coverageBlock(a){
   h+='';
   var st=(c.strengths||[]);
   if(st.length){
-    h+='Documented: '+st.map(function(x){
-      return '<b>'+esc(x.label||'')+'</b>'+(x.note?' ('+esc(x.note)+')':'');
+    /* each strength says which of three things happened to it, in the same
+       place: a document gave a formula (the record speaks for itself and
+       carries no state word), a document gave no usable formula, or a document
+       is documented but not built. "We have not looked" is the API-level state
+       above, and the difference between that and "we looked and there is
+       nothing" is the whole point of printing this. */
+    h+='Strengths searched: '+st.map(function(x){
+      var state=x.state||(x.record?'found':'not-built');
+      var tag=state==='nothing'?' <span class="covstate nothing">searched, nothing usable</span>'
+             :(state==='not-built'?' <span class="covstate notbuilt">documented, not modelled</span>':'');
+      return '<b>'+esc(x.label||'')+'</b>'+tag+(x.note?' ('+esc(x.note)+')':'');
     }).join('; ')+'. ';
     if(st.length>1){
       var _allDocs=true;
       st.forEach(function(x){
-        if(!x.record) return;
+        /* a strength with no record at all is not "its own record", so the
+           sentence can only stand when every strength has one */
+        if(!x.record){ _allDocs=false; return; }
         var _r=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(x.record):null;
         if(!_r||_r.sourceType!=='published') _allDocs=false;
       });
       h+=_allDocs
         ? 'Each strength is its own record from its own document: they are not merged, scaled or averaged. '
-        : 'Each strength is its own record, and where one is a starting range rather than a formula from a document the entry above says so: they are not merged, scaled or averaged. ';
+        : 'Each strength is its own record where a document gives one, and no strength is merged, scaled or averaged into another: each entry above says what was found for it. ';
     }
   }
   if(c.found) h+='<b>Found:</b> '+esc(c.found)+'.';
