@@ -1527,7 +1527,7 @@ function renderChips(list){
     if(!rows.length) return;
     var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',g[0]);
     var head=document.createElement('div'); head.className='idxhead';
-    head.innerHTML='<span class="idxname">'+esc(g[1])+'</span><span class="idxn">'+rows.length+'</span>';
+    head.innerHTML='<span class="idxname">'+esc(g[1])+'</span>';
     wrap.appendChild(head);
     /* one row per API. A record with siblings is reached through the card's
        strength strip, so the list counts substances while every record stays
@@ -2874,7 +2874,16 @@ function _buildFormFilters(){
       '<div class="seg" id="coatseg">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
     '</div>';
   var chipsEl=document.getElementById('chips');
+  var lab=document.createElement('div'); lab.className='grplab'; lab.textContent='Substances';
+  host.insertBefore(lab,chipsEl||null);
   host.insertBefore(row,chipsEl||null);
+  /* the record filters are a different unit from the substance filters; each
+     block says which unit it counts so the two are not read as one list */
+  var lf=document.getElementById('lfilter');
+  if(lf&&!document.getElementById('reclab')){
+    var rl=document.createElement('div'); rl.className='grplab'; rl.id='reclab'; rl.textContent='Records';
+    lf.parentNode.insertBefore(rl,lf);
+  }
   var sc=row.querySelector('#ffscroll');
   FORMSEL.forEach(function(f){
     var b=document.createElement('button');
