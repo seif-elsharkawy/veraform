@@ -39,7 +39,7 @@ header h1 span{font-weight:400;opacity:.75;font-size:14px}
 .searchbox{margin:12px 0 8px}
 .searchbox input{width:100%;padding:15px 14px;font-size:17px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .searchbox input:focus{outline:2px solid var(--acc);outline-offset:1px}
-.chips{display:block;padding:2px 0 8px;max-height:460px;overflow-y:auto}
+.chips{display:block;padding:2px 0 8px}
 .idxgrp{margin:0 0 14px}
 .idxhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:0 0 6px;margin:0 0 2px}
 .idxname{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted)}
@@ -59,7 +59,10 @@ header h1 span{font-weight:400;opacity:.75;font-size:14px}
 .ffilter .ff{display:inline-flex;align-items:baseline;gap:5px;width:auto;text-align:left;border-radius:999px;margin:0;padding:4px 8px;font-size:11.5px;line-height:1.25}
 .ffnote{font-size:11px;color:var(--muted);margin:6px 0 2px}
 .ffilter .ff.all{font-weight:600}
-.ffscroll{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 2px;padding:0}
+.ffscroll{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 2px;padding:2px 2px 2px 0;
+  max-height:112px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ffscroll::-webkit-scrollbar{width:8px}
+.ffscroll::-webkit-scrollbar-thumb{background:#c9d5dd;border-radius:8px}
 .ff.empty{color:var(--muted);background:#fbfcfd}
 .grplab{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
 .setgrp{margin:2px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
@@ -831,8 +834,7 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .rely{grid-column:1/-1;grid-row:1}
   .paneL{grid-column:1;grid-row:2;display:block}
   .paneR{grid-column:2;grid-row:2;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 24px);min-height:420px;border-left:1px solid var(--line);padding-left:18px}
-  .paneL .chips{max-height:var(--listh);overflow-y:auto}
-  /* the form list is the filter: sixteen forms, each with the number of
+  .paneL   /* the form list is the filter: sixteen forms, each with the number of
      substances it holds, in a block that scrolls on its own so the search box
      and All substances stay put */
   /* the picker moves to the left panel at this width, so the card keeps its
@@ -846,7 +848,7 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
      above it in the same scroll, laid out in columns so they do not push the
      card below the fold */
   .paneR{overflow-y:auto}
-  .paneR #controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;align-items:start}
+  .paneR #controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:start}
   /* the open form picker belongs to the row, not to the third column: spanning
      the full width keeps it from setting the row height and pushing the card
      below the fold, and lets the fourteen forms read as two rows, not seven */
@@ -858,6 +860,24 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .paneR #controls .ctl .lab{margin:0 0 4px}
   .paneR #controls .doserow input{font-size:19px;padding:4px 8px}
   .paneR #controls .small{margin-top:4px!important}
+  /* three cells, one shape: label, figure, one caption line, on the same
+     baselines. A fourth cell can be added to the same grid without any of the
+     three changing size. */
+  .paneR #controls > .ctl{display:flex;flex-direction:column;height:122px;min-height:122px}
+  .paneR #controls > .formctl{display:none}
+  /* role, not decoration: the two cells the reader edits share one treatment,
+     the two figures they read share a quieter one, and the figure sits in the
+     same place in all four */
+  .paneR #controls > .ctl.edit{background:var(--card)}
+  .paneR #controls > .ctl.read{background:#fbfcfd;border-style:dashed}
+  .paneR #controls > .ctl.read .lab{color:var(--muted)}
+  .paneR #controls > .ctl .seg{margin:2px 0 0}
+  .paneR #controls > .ctl .seg button{min-height:38px}
+  .paneR #controls > .ctl .lab{margin-bottom:8px}
+  .paneR #controls > .ctl .doserow{margin:0}
+  .paneR #controls > .ctl .small{margin-top:auto!important;line-height:1.35}
+  .paneR #controls > .dlcell .dlread{margin:6px 0 0;font-size:26px;line-height:1.1}
+  .paneR #controls > .ctlrowNote{padding:2px 2px 0}
   .dlcell{display:flex;flex-direction:column;justify-content:flex-start}
   .dlread{font-size:26px;font-weight:600;line-height:1.1;color:var(--ink)}
   .dlread b{font-weight:600}
@@ -907,18 +927,9 @@ h3:first-child{margin-top:0}
 /* the right pane: one step between the controls row and the card */
 .paneR #controls{margin-bottom:var(--s4)}
 
-/* the substance list is bounded: about two rows are visible and the rest
-   scrolls inside the box, so the card is never forty rows away. The hairline
-   and the inset shadow at the cut edge are the only cue, and they are the
-   scrollbar's job rather than decoration. */
-.chips{max-height:var(--listh);overflow-y:auto;overscroll-behavior:contain;
-  border:1px solid var(--line);border-radius:10px;background:var(--card);
-  padding:4px 6px;scrollbar-width:thin}
-.chips::-webkit-scrollbar{width:8px}
-.chips::-webkit-scrollbar-thumb{background:#c9d5dd;border-radius:8px}
-.chips::-webkit-scrollbar-track{background:transparent}
-.chips .idxhead{position:static;background:transparent;padding:0}
-.chips .idxrow{margin:0 0 4px}
+/* the substance list is NOT bounded: it unrolls in full, showing the
+   substances of the form chosen above it. The bound lives on the form pills. */
+.chips{overflow:visible}
 </style>
 </head>
 <body>

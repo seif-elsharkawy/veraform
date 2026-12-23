@@ -214,7 +214,7 @@ function renderControls(){
   var h=strengthStrip(a);
   var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
   if(!otherFormCtl){
-  h+='<div class="ctl"><div class="lab">Dose</div><div class="doserow">';
+  h+='<div class="ctl edit"><div class="lab">Dose</div><div class="doserow">';
   var noCapFormula=(S.form==='capsule'&&c.state!=='full');
   h+='<input id="dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(S.dose==null?'':String(S.dose))+'"'+((a.doseMode==='fixed'||noCapFormula)?' disabled':'')+'>';
   h+='<span class="unit">'+esc(a.doseUnit)+'</span>';
@@ -222,21 +222,37 @@ function renderControls(){
   if(noCapFormula) h+='<div class="small" style="margin-top:6px">No quantitative capsule formula for this API, so there is nothing to recalculate from a dose.</div>';
   if(a.doseMode==='fixed') h+='<div class="small" style="margin-top:6px">Dose is fixed for this row: the drug is a 100,000 IU/g premix, so a different dose means a different premix strength, not a different tablet weight.</div>';
   h+='</div>';
+  /* Coating is a fact about the product, and it is edited here beside the dose:
+     the two things a reader changes sit together, the two figures they read sit
+     beside them */
+  if(S.form==='tablet'){
+    h+='<div class="ctl edit"><div class="lab">Coating</div>'+
+       '<div class="seg" id="segcoat">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
+       '<div class="small">'+(S.coat==='inhouse'?'In-house coat, made on the line.':'Ready-mix coat, bought as a powder.')+'</div></div>';
+  }
   /* the target tablet weight, which the refusal messages point at. The record's
      own weight is the default; a weight the person types is theirs, and the
      composition is then this tool's refit at that weight. */
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="ctl"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
+    h+='<div class="ctl edit"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
     h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(String(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
-    h+='<div class="small" style="margin-top:6px" id="twNote">'+twReadout(a)+'</div>';
-    h+='<div class="small" style="margin-top:4px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\'s weight</button></div>';
+    h+='<div class="small" id="twCap">Record\'s own tablet weight: <b>'+fmt(a.tw)+' mg</b></div>';
     h+='</div>';
   }
   }
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="ctl dlcell"><div class="lab">Drug load at this dose</div>'+
+    h+='<div class="ctl read dlcell"><div class="lab">Drug load at this dose</div>'+
        '<div class="dlread"><b id="dlRead">\u2013</b></div>'+
-       '<div class="small" id="dlNote">The percentage the card prints for the dose typed on the left, from the same calculation.</div></div>';
+       '<div class="small" id="dlNote">The card prints this for this dose.</div></div>';
+  }
+  /* the long explanation and the reset belong to the row, not inside one of
+     its cells: every cell keeps the same three lines - label, figure, caption -
+     and the prose sits under all three, where it explains all three. */
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+    h+='<div class="ctlrowNote" style="grid-column:1/-1">';
+    h+='<div class="small" id="twNote">'+twReadout(a)+'</div>';
+    h+='<div class="small" style="margin-top:6px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\'s weight</button></div>';
+    h+='</div>';
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
   h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
@@ -254,6 +270,9 @@ function renderControls(){
      unreachable, until its fate is decided. */
   ctl.innerHTML=h;
   _updateDl(a);
+  Array.prototype.forEach.call(ctl.querySelectorAll('#segcoat button'),function(b){
+    b.onclick=function(){ S.coat=b.getAttribute('data-v'); renderControls(); renderCard(); };
+  });
   Array.prototype.forEach.call(ctl.querySelectorAll('.sbtn'),function(b){
     b.onclick=function(){ var id=b.getAttribute('data-sid'); if(id&&id!==S.id) select(id); };
   });
@@ -1528,6 +1547,7 @@ function _paneScroll(v){
 }
 
 function renderChips(list){
+  var _keepScroll=(chips.scrollTop||0);
   chips.innerHTML='';
   var base=list;
   if(S.verOnly) base=base.filter(function(a){return verFor(a.id).length;});
@@ -1603,11 +1623,37 @@ function renderChips(list){
       b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
                   '<span class="idxstr">'+esc(strTxt)+'</span>'+
                   '<span class="idxst">'+esc(apiStatus(sib))+'</span>';
-      b.onclick=function(){ select(openRec.id); };
+      b.onclick=function(){
+        /* the row opens its own contents underneath itself; the record it
+           stands for is still what the card shows, so the right pane keeps
+           working exactly as before */
+        S.openApi=(S.openApi===r.key)?null:r.key;
+        if(S.id&&apiKey(byId[S.id])!==r.key) select(openRec.id); else renderChips(DATA);
+      };
       wrap.appendChild(b);
+      if(S.openApi===r.key){
+        var pan=document.createElement('div');
+        pan.className='idxpanel'; pan.setAttribute('data-panel',r.key);
+        var ph='<div class="idxph">'+esc(apiName(openRec))+' \u00b7 what is inside it</div>';
+        sib.forEach(function(x){
+          ph+='<button type="button" class="idxpitem'+(x.id===S.id?' on':'')+'" data-pid="'+esc(x.id)+'">'+
+              '<span class="pistr">'+esc(strengthLabel(x))+'</span>'+
+              '<span class="pifrm">'+esc(formWord(x))+'</span>'+
+              '<span class="pist">'+esc(idxStatus(x))+'</span></button>';
+        });
+        pan.innerHTML=ph;
+        wrap.appendChild(pan);
+      }
     });
     chips.appendChild(wrap);
   });
+  Array.prototype.forEach.call(chips.querySelectorAll('.idxpitem'),function(b){
+    b.onclick=function(e){ e.stopPropagation(); var id=b.getAttribute('data-pid'); if(id) select(id); };
+  });
+  try{ chips.scrollTop=_keepScroll; }catch(e){}
+  /* an open row needs room for what it opened: the box grows, but stays
+     bounded, so the page still does not run away */
+  try{ chips.classList.toggle('hasopen', !!S.openApi); }catch(e){}
   /* a filter that hides every record has to say so: a first-time visitor
      clicking it otherwise watches the whole strip disappear with no reason */
   if(S.verOnly && !shown.length){
@@ -1666,12 +1712,14 @@ function select(id){
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
   /* the deep link has to land on the record in the index as well as on its card */
-  try{ var _ir=chips.querySelector('[data-id="'+a.id+'"]'); if(_ir&&_ir.scrollIntoView) _ir.scrollIntoView({block:'nearest'}); }catch(e){}
+  /* the row is not scrolled into view: the list is bounded and the row the
+     reader touched is already where they left it, so scrolling it would jump
+     the list under their finger */
+
   try{ _paneScroll(_scrollMem[a.id]||0); }catch(e){}
-  /* a tap has to land the reader on the record. Below 1100 the panel sits above
-     the card, so the list scrolling is not enough: the card is brought into
-     view. At 1100 and up the card is already beside the list, and the pane
-     itself starts at the top. */
+  /* a tap takes the reader to the record: below 1100 the card is under the
+     list, so the page moves to the record's controls; at 1100 and up the card
+     is beside the list and its pane returns to the top. */
   try{ _bringCardIntoView(); }catch(e){}
   try{ if(('#'+encodeURIComponent('api='+id))!==location.hash) history.replaceState(null,'','#api='+encodeURIComponent(id)); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
@@ -2951,12 +2999,7 @@ function _buildFormFilters(){
     '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage forms"></div>'+
     '<div class="ffnote" id="ffnote">A dimmed form has no data yet.</div>'+
     '<button type="button" class="ff" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>'+
-    '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>'+
-    /* a setting, not a filter: it carries no count and does not narrow the list.
-       It sits below a rule so it does not read as another way to hide rows. */
-    '<div class="setgrp"><div class="setlab">Coating <span>tablets</span></div>'+
-      '<div class="seg" id="coatseg">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
-    '</div>';
+    '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
   /* the record filters are a different unit from the substance filters; each
@@ -2971,9 +3014,7 @@ function _buildFormFilters(){
     sc.appendChild(b);
   });
   row.querySelector('.ff.all').onclick=function(){ _pickForm(''); };
-  Array.prototype.forEach.call(row.querySelectorAll('#coatseg button'),function(b){
-    b.onclick=function(){ S.coat=b.getAttribute('data-v'); _paintCoat(); try{ renderControls(); renderCard(); }catch(e){} };
-  });
+
   row.querySelector('.ff[data-ff="combo"]').onclick=function(){ _pickForm('combo'); };
   row.querySelector('.ff[data-ff="docgap"]').onclick=function(){ _pickForm('docgap'); };
   _paintFormFilters();
