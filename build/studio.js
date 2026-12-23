@@ -2776,7 +2776,11 @@ function solidTestsBlock(a){
     var rows=(a&&a.spec&&a.spec.rows)||[];
     var meth=(a&&a.methods&&a.methods[form])||null;
     var hasDiss=!!(meth&&((meth.usp&&meth.usp.rows&&meth.usp.rows.length)||(meth.fda&&meth.fda.rows&&meth.fda.rows.length)));
-    var defs=[['Dissolution','<711>'],['Disintegration','<701>'],['Friability','<1216>'],['Uniformity of dosage units','<905>'],['Assay','']];
+    /* the enforceable general tests are dissolution, disintegration and
+       uniformity; friability is general information and a tablet test, and the
+       row says which it is so a reader does not read information as a
+       requirement */
+    var defs=[['Dissolution','<711>','a general test'],['Disintegration','<701>','a general test'],['Friability','<1216>','general information, not a requirement; a tablet test, so it does not apply to a capsule'],['Uniformity of dosage units','<905>','a general test'],['Assay','','a specification the record carries where it has one']];
     var h='<div class="specform" style="margin-top:10px"><p class="small"><b>Tests this dosage form takes.</b> A '+esc(form)+' takes the tests below. Each line says whether this record carries a source for it; where it does not, the tool says so rather than filling the gap, and no limit is printed here that the record does not carry.</p><ul class="small" style="margin:6px 0 0;padding-left:18px">';
     defs.forEach(function(d){
       if(form==='capsule'&&d[0]==='Friability') return;
@@ -2786,7 +2790,7 @@ function solidTestsBlock(a){
         var re=new RegExp(d[0].split(' ')[0],'i');
         hit=rows.filter(function(r){ return re.test(String(r.test||'')); })[0]||null;
       }
-      h+='<li><b>'+d[0]+'</b>'+(d[1]?' (USP '+d[1]+')':'')+': '+
+      h+='<li><b>'+d[0]+'</b>'+(d[1]?' (USP '+d[1]+')':'')+(d[2]?(' &mdash; '+d[2]):'')+': '+
          (hit?('this record carries a source for it'+(hit.src?(' - '+esc(String(hit.src).split('.')[0])):'')):'this tool carries no source for this test on this product')+'</li>';
     });
     return h+'</ul></div>';
@@ -2813,11 +2817,11 @@ function methodsBlock(a){
         '<div class="msg ok" style="margin:0 0 10px"><b>This record is '+esc(_fw)+', a semi-solid for topical use, so a dissolution method does not apply to it and none is missing.</b> '+
         'Dissolution is the test for a solid oral form that must disintegrate and release its drug in the gut. '+
         'The performance tests for a semi-solid are in-vitro release testing (IVRT) on diffusion cells, and skin-permeation testing: '+
-        'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests covers creams, gels, ointments, pastes, suspensions, lotions and foams, and the FDA guidance '+
-        'In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs sets out the IVRT approach for a topical product in an ANDA. '+
+        'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests covers creams, gels, ointments, pastes, suspensions, lotions and foams, and the FDA '+
+        '<b>draft</b> guidance In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs (FDA-2022-D-1859, published 21 October 2022) sets out the IVRT approach for a topical product in an ANDA; that document states its own status as draft and non-binding. '+
         'This tool carries no IVRT method, no release rate, no permeation figure and no acceptance criterion for this product, and none should be read into this card.</div>'+
         '<p class="small">Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests</a>, and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. '+
-        'Neither is a method for this product and neither carries a limit for it.</p>'+
+        'Neither is a method for this product and neither carries a limit for it. USP &lt;1724&gt; is general information, not a requirement.</p>'+
         '</div></details>';
     }
     return '<details class="spec" data-methods="1" data-methodsForm="other" open><summary>Performance tests for this dosage form: none carried here</summary><div class="body">'+

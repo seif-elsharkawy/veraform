@@ -1067,6 +1067,12 @@ function renderCard(){
   var res=null, tw=null, isCap=(S.form==='capsule'), cap=a.capsule||{state:'none'};
   var otherForm=(S.form!=='tablet'&&S.form!=='capsule');
   var list=(S.form==='tablet')?others():[];
+  /* a linked API is a proposal, never an ingredient: this record's own formula
+     and its own figures are computed on their own, and the other API is shown
+     as its own formula beside it. Adding two formulas together would be
+     inventing a formulation no document has made. */
+  var _linked=list.slice();
+  if(_linked.length) list=[];
   var h='';
   h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
   h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
@@ -1086,6 +1092,21 @@ function renderCard(){
   }catch(e){}
   h+='<div class="msg" id="comboState" style="display:none;margin:0 0 12px"></div>';
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
+  if(_linked.length){
+    _linked.forEach(function(o){
+      var x=o.api, rows=(x.formula||[]);
+      h+='<div class="otherapi" data-other-api="'+esc(x.id)+'" style="margin:14px 0 0">';
+      h+='<h3>'+esc(x.name)+' &mdash; its own formula, at its own dose</h3>';
+      h+='<p class="small">This is '+esc(short(x))+'\u2019s own record, printed as its own formula. It is not part of a combined composition: no document in this tool\u2019s sources gives a formula for the two together, so nothing here has been added to anything else.</p>';
+      h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span></th><th class="num"><span class="thlab">mg</span></th></tr></thead><tbody>';
+      rows.forEach(function(r){
+        h+='<tr><td class="nm">'+esc(String(r[0]||''))+'<div class="refsub">'+esc(String(r[4]||''))+'</div></td><td class="num">'+esc(fmt(r[2]))+'</td><td class="num">'+esc(fmt(r[3]))+'</td></tr>';
+      });
+      h+='</tbody></table></div>';
+      h+='<p class="small">'+esc(short(x))+'\u2019s own tablet weight: '+(x.tw!=null?fmt(x.tw)+' mg':'not stated in its record')+'. Its own figures are its own; they are not combined with '+esc(short(a))+'\u2019s.</p>';
+      h+='</div>';
+    });
+  }
   /* BCS is an oral solid's classification. On a topical gel the badge is not
      marked not-applicable: it is not rendered at all, the same way the field in
      Properties is not rendered. A chip that says "not applicable" is still a
@@ -3273,6 +3294,35 @@ function mdEnsure(){
     mdRefHome(host);
   }catch(e){}
 }
+function mdPrintHead(){
+  try{
+    var h=document.getElementById('mdPrintHead'); if(!h) return;
+    var a=byId[S.id]||null;
+    var tab=document.querySelector('.secbtn.on');
+    var api=h.querySelector('.pm-api'), tb=h.querySelector('.pm-tab'), dt=h.querySelector('.pm-date');
+    if(api) api.textContent=a?a.name:'';
+    if(tb) tb.textContent=tab?tab.textContent.trim():'';
+    if(dt){ var d=new Date(); dt.textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  }catch(e){}
+}
+/* a cell whose whole content is the expander glyph or the info glyph is a
+   control, and a control does not belong on paper: it is hidden for the print
+   and put back afterwards */
+function mdPrintClean(on){
+  try{
+    var sel='#card table.mbt td, #card table.mbt th, #card table.mbt td *, #card table.mbt th *';
+    Array.prototype.forEach.call(document.querySelectorAll(sel),function(c){
+      if(c.tagName==='TABLE'||c.tagName==='TR'||c.tagName==='THEAD'||c.tagName==='TBODY') return;
+      var t=(c.textContent||'').trim();
+      if(t==='+'||t==='i'){
+        if(on){ c.setAttribute('data-print-hidden','1'); c.style.display='none'; }
+        else if(c.getAttribute('data-print-hidden')){ c.style.display=''; c.removeAttribute('data-print-hidden'); }
+      }
+    });
+  }catch(e){}
+}
+window.addEventListener('beforeprint',function(){ mdPrintHead(); mdPrintClean(true); });
+window.addEventListener('afterprint',function(){ mdPrintClean(false); });
 var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} try{ mdEnsure(); }catch(e){} },60); }
 if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
@@ -3538,7 +3588,7 @@ function mergedUI(a){
     }
   });
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var skipList=[head,sumline,cov,host.querySelector('.secbar')];
+  var skipList=[head,sumline,cov,host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
   /* A tab click re-renders the card, so this function runs on DOM it has
@@ -3657,6 +3707,22 @@ function mergedUI(a){
   }catch(e){}
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
   else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
+  /* a print control on every tab, and a print-only masthead carrying the mark,
+     the record, the tab and the date, so a sheet on a bench can be traced back
+     to a record and a moment. Neither prints the chrome around it. */
+  if(!host.querySelector('#mdPrint')){
+    var _pb=document.createElement('button');
+    _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
+    _pb.textContent='Print this tab';
+    _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); window.print(); }catch(e){} };
+    if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+  }
+  if(!host.querySelector('#mdPrintHead')){
+    var _ph=document.createElement('div');
+    _ph.id='mdPrintHead';
+    _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span> &middot; printed <span class="pm-date"></span></div>';
+    host.insertBefore(_ph,host.firstChild);
+  }
   /* a coverage notice nested inside the wrapper comes out here, after the bar
      exists, so it sits directly under the figures on every record */
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg'),function(m){

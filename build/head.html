@@ -1250,6 +1250,44 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   header h1 .brandmark{width:26px;height:26px}
   header .disc{max-width:44ch}
 }
+
+/* ---- print: the tab you are standing on becomes the working sheet ------- */
+#mdPrint{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:650;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 10px;cursor:pointer}
+#mdPrint:hover{border-color:var(--acc);color:var(--acc)}
+#mdPrintHead{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  html,body{background:#fff!important}
+  header,.rely,.paneL,.toolbar,.searchbox,#controls,.secbar,#mdPrint,.sheet,#bsheet,.chipselwrap,.legend{display:none!important}
+  .wrap{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
+  .paneR{display:block!important;position:static!important;height:auto!important;min-height:0!important;overflow:visible!important;border:0!important;padding:0!important;box-shadow:none!important}
+  .card{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:#fff!important}
+  .mdpanel[hidden]{display:none!important}
+  /* nothing clickable prints: an expander or an info icon on paper is a dead
+     symbol that promises something can be opened */
+  button{display:none!important}
+  .rowtrace,.wgi,.hint,.studiobar,.bsbtnrow,.mini,.chipselwrap,.tl{display:none!important}
+  td.act,th.act{display:none!important}
+  /* the expander and the fold marker are drawn as ::after content, so they are
+     switched off here rather than removed from the DOM */
+  table.mbt tbody tr.main>td:first-child::after{content:none!important}
+  details>summary::after{content:none!important}
+  details>summary{list-style:none}
+  #mdPrintHead{display:block!important;margin:0 0 8mm;border-bottom:1px solid #999;padding:0 0 3mm}
+  #mdPrintHead .pm-row{display:flex;align-items:center;gap:8px}
+  #mdPrintHead .pm-mark svg{width:26px;height:26px;display:block}
+  #mdPrintHead .pm-brand{font-size:15px;font-weight:700;letter-spacing:.01em;color:#12232e}
+  #mdPrintHead .pm-line{margin-top:3mm;font-size:11pt;color:#12232e}
+  #mdPrintHead .pm-line b{font-weight:700}
+  .rhead{margin:0 0 6mm!important}
+  .rhead h2{font-size:16pt!important}
+  .mdsumline,.msg{break-inside:avoid;page-break-inside:avoid}
+  tr,li,.covrow,.pairline,.specform li,.comboprop{break-inside:avoid;page-break-inside:avoid}
+  table.mbt{page-break-inside:auto}
+  thead{display:table-header-group}
+  a{color:inherit!important;text-decoration:none!important}
+  .tblwrap{overflow:visible!important;max-width:none!important}
+}
 </style>
 </head>
 <body>
