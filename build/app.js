@@ -264,11 +264,30 @@ function renderControls(){
   h+='</div>';
   h+='<div class="small" style="margin-top:7px">A form marked "no data yet" opens with the reason instead of a made-up formula.</div>';
   h+='</div></details>';
-  /* the second-API control is gone: a combination assembled here would be a
-     product no document has made. A documented combination is its own record,
-     reached from the Combinations filter. comboBlock is left in the file,
-     unreachable, until its fate is decided. */
+  /* the second-API control is back, and it proposes rather than assembles: a
+     combination built here is a product no document has made, so the card says
+     which state it is in and prints no formula it cannot source */
+  if(S.form==='tablet'&&a.doseMode!=='fixed'){
+    var _used={}; _used[a.id]=1; if(S.api2)_used[S.api2]=1; if(S.api3)_used[S.api3]=1;
+    var _opts=DATA.filter(function(x){return !_used[x.id]&&x.kind!=='docgap';}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(short(x))+'</option>';}).join('');
+    var _lab=(S.api2?esc(short(byId[S.api2])):'one API')+(S.api3?(' + '+esc(short(byId[S.api3]))):'');
+    h+='<details class="ctl formctl" id="comboCtl"><summary><span class="lab" style="margin:0">Propose a combination</span> <b>'+_lab+'</b> <span class="small">\u00b7 add a second or third API</span></summary><div class="body" style="padding-top:10px">';
+    h+='<div class="small">This proposes a design for APIs that have no published formula together. It prints no formula and no number that is not sourced; where nothing is published for the set, it says so and gives the reasoning with its sources.</div>';
+    h+='<div class="doserow" style="margin-top:8px"><select id="api2sel" style="min-height:38px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);max-width:100%">'+_opts+'</select>';
+    h+='<button type="button" class="mini" id="add2" style="margin-left:8px">'+(S.api2?'Replace second API':'Add second API')+'</button></div>';
+    if(S.api2) h+='<div class="small" style="margin-top:8px">Second API: <b>'+esc(short(byId[S.api2]))+'</b> <button type="button" class="mini" id="rm2" style="margin-left:6px">Remove</button>'+(S.api3?' &middot; Third API: <b>'+esc(short(byId[S.api3]))+'</b> <button type="button" class="mini" id="rm3" style="margin-left:6px">Remove</button>':'')+'</div>';
+    if(S.api2&&!S.api3) h+='<div class="doserow" style="margin-top:8px"><select id="api3sel" style="min-height:38px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);max-width:100%">'+_opts+'</select><button type="button" class="mini" id="add3" style="margin-left:8px">Add third API</button></div>';
+    h+='</div></details>';
+  }
   ctl.innerHTML=h;
+  (function(){
+    var s2=document.getElementById('api2sel'), a2=document.getElementById('add2');
+    if(a2) a2.onclick=function(){ var v=s2&&s2.value; if(!v) return; S.api2=v; S.dose2=byId[v]?byId[v].refDose:null; renderControls(); renderCard(); };
+    var s3=document.getElementById('api3sel'), a3=document.getElementById('add3');
+    if(a3) a3.onclick=function(){ var v=s3&&s3.value; if(!v) return; S.api3=v; S.dose3=byId[v]?byId[v].refDose:null; renderControls(); renderCard(); };
+    var r2=document.getElementById('rm2'); if(r2) r2.onclick=function(){ S.api2=null; S.api3=null; S.dose2=null; S.dose3=null; renderControls(); renderCard(); };
+    var r3=document.getElementById('rm3'); if(r3) r3.onclick=function(){ S.api3=null; S.dose3=null; renderControls(); renderCard(); };
+  })();
   _updateDl(a);
   Array.prototype.forEach.call(ctl.querySelectorAll('#segcoat button'),function(b){
     b.onclick=function(){ S.coat=b.getAttribute('data-v'); renderControls(); renderCard(); };
@@ -445,6 +464,23 @@ function mechBlock(a,list,res,pairs){
    still proposes a design. It is a proposal, not data: every line says which
    record field or which document it rests on, no number is invented, and where
    a number would be needed and none is published the line says so. ------- */
+/* Every combination says, in words, which of the four states it is in. The
+   label is computed from the record: how many actives it holds, whether its
+   reference list is populated, and whether its excipient rows are the tool's
+   proposal rather than a document's. */
+function comboState(a,list){
+  try{
+    if(list&&list.length) return {k:'none',t:'Nothing published for this set of APIs. No source this tool holds gives a formula, a dissolution profile or a compatibility study for them together; the design below is a proposal to test.'};
+    var actives=(a.formula||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); });
+    if(actives.length<2) return null;
+    var refs=(a.refs||[]).length;
+    var rows=(a.formula||[]).filter(function(r){ return !/active/i.test(String(r&&r[1]||'')); });
+    var allProposal=rows.length&&rows.every(function(r){ return /proposal/i.test(String(r&&r[4]||'')+String(r&&r[5]||'')); });
+    if(allProposal&&refs) return {k:'actives',t:'The actives are published together in a named document; the excipient levels on this card are this tool\u2019s proposal, not that document\u2019s figures.'};
+    if(refs) return {k:'held',t:'Published together, with the reference held: this record carries the document its formula comes from, and it is listed on the References tab.'};
+    return {k:'notheld',t:'Published together, but the reference is not held: this record names the combination and carries no document for it, so nothing on this card can be traced to a source.'};
+  }catch(e){ return null; }
+}
 function proposalBlock(a,list){
   if(!a||!a.formula||!list||!list.length) return '';
   var all=[a].concat(list.filter(function(o){return o&&o.api;}).map(function(o){return o.api;}));
@@ -1048,6 +1084,7 @@ function renderCard(){
       h+=proposalBlock(a,list);
     }
   }catch(e){}
+  h+='<div class="msg" id="comboState" style="display:none;margin:0 0 12px"></div>';
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   /* BCS is an oral solid's classification. On a topical gel the badge is not
      marked not-applicable: it is not rendered at all, the same way the field in
@@ -1221,6 +1258,29 @@ function renderCard(){
   try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   try{ mdRefHome(card); }catch(e){}
+  /* the combination state is read off the rendered card, not off the data: what
+     matters is whether a reference actually landed in the list and whether the
+     excipient rows actually carry a document's figures or this tool's proposal */
+  try{
+    var _slot=document.getElementById('comboState');
+    if(_slot){
+      var _list=(typeof others==='function')?others():[];
+      var _actives=(a.formula||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); }).length;
+      var _nrefs=document.querySelectorAll('#card ol.reflist li').length;
+      var _propRows=document.querySelectorAll('#card table.mbt tbody .rkind.proposal, #card table.mbt tbody [data-kind="proposal"]').length;
+      var _k='', _t='';
+      if(_list.length){ _k='none'; _t='Nothing published for this set of APIs. No source this tool holds gives a formula, a dissolution profile or a compatibility study for them together; the design below is a proposal to test.'; }
+      else if(_actives>=2&&_nrefs===0){ _k='notheld'; _t='Published together, but the reference is not held: this record names the combination and its reference list is empty, so nothing on this card can be traced to a source.'; }
+      else if(_actives>=2&&_propRows>0){ _k='actives'; _t='The actives are published together in a named document; the excipient levels on this card are this tool\u2019s proposal, not that document\u2019s figures.'; }
+      else if(_actives>=2){ _k='held'; _t='Published together, with the reference held: this record carries the document its formula comes from, and it is listed on the References tab.'; }
+      if(_k){
+        _slot.setAttribute('data-combostate',_k);
+        _slot.className='msg '+(_k==='held'?'ok':(_k==='actives'?'':'warn'));
+        _slot.style.display='';
+        _slot.innerHTML='<b>Combination state.</b> '+esc(_t);
+      }
+    }
+  }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
   if(_db) _db.onclick=function(){ deleteEntry(S.id); };
