@@ -176,6 +176,35 @@ function twReadout(a){
     'This is a readout: the formula, the rows and the total on this card are the record\u2019s own figures and do not change.';
 }
 window.twReadout=twReadout;
+/* the live readout: the same figure the card's summary prints, recomputed for
+   the dose in the field. Where the record states no strength, or the form has
+   no quantitative formula, it says so instead of showing a number. */
+function _updateDl(a){
+  var el=document.getElementById('dlRead'); if(!el) return;
+  var note=document.getElementById('dlNote');
+  try{
+    if(a.doseMode==='fixed'||S.dose==null||S.dose===''){
+      el.textContent='\u2013';
+      if(note) note.textContent='No dose entered, so there is no drug load to state.';
+      return;
+    }
+    var list=(S.form==='tablet')?others():[];
+    var res=calcTablet(a,S.dose,list,null);
+    if(!res||!res.ok){
+      el.textContent='\u2013';
+      if(note) note.textContent='The card cannot compute a formula at this dose, so no drug load is stated here.';
+      return;
+    }
+    var f=apiFigures(a,res);
+    if(f.pct==null){
+      el.textContent='\u2013';
+      if(note) note.textContent='This record states no active percentage, so no drug load is stated here.';
+      return;
+    }
+    el.textContent=f2(f.pct)+'%';
+    if(note) note.textContent=(f.n>1?('Drug load, '+f.n+' actives. '):'')+'Same figure as the card prints for this dose.';
+  }catch(e){ el.textContent='\u2013'; }
+}
 function renderControls(){
   var a=byId[S.id]; if(!a){ctl.innerHTML='';return;}
   if(a.kind==='docgap'){ ctl.innerHTML=''; return; }
@@ -204,6 +233,11 @@ function renderControls(){
     h+='</div>';
   }
   }
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+    h+='<div class="ctl dlcell"><div class="lab">Drug load at this dose</div>'+
+       '<div class="dlread"><b id="dlRead">\u2013</b></div>'+
+       '<div class="small" id="dlNote">The percentage the card prints for the dose typed on the left, from the same calculation.</div></div>';
+  }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
   h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
   h+='<div class="formgrid" id="formGrid">';
@@ -219,6 +253,7 @@ function renderControls(){
      reached from the Combinations filter. comboBlock is left in the file,
      unreachable, until its fate is decided. */
   ctl.innerHTML=h;
+  _updateDl(a);
   Array.prototype.forEach.call(ctl.querySelectorAll('.sbtn'),function(b){
     b.onclick=function(){ var id=b.getAttribute('data-sid'); if(id&&id!==S.id) select(id); };
   });
@@ -1341,6 +1376,23 @@ function idxStrength(a){
 /* the five-second summary at the top of a card: four figures the card prints
    below, taken from the same fields the table prints them from, and one line of
    state. It adds no figure the card does not already carry. */
+/* the drug load the card prints, computed once: the summary cell and the
+   live readout beside the dose both read this, so they cannot disagree */
+function apiFigures(a,res){
+  var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
+  var apiPct=null, apiMg=null, nAct=0;
+  ((res&&res.rows)||[]).forEach(function(r){
+    var st=sm[String(r.name)];
+    var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
+    var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
+    if(r.kind==='api'){
+      nAct++;
+      apiMg=(apiMg==null?dm:(apiMg+(dm||0)));
+      apiPct=(apiPct==null?dp:(apiPct+(dp||0)));
+    }
+  });
+  return {pct:apiPct,mg:apiMg,n:nAct};
+}
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
   var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
@@ -1354,13 +1406,14 @@ function cardSummary(a,res,isCap){
     /* a combination has more than one active row: the summary then adds the
        actives the table prints rather than showing the last one and calling it
        the drug load */
-    if(r.kind==='api'){ nAct++; apiMg=(apiMg==null?dm:(apiMg+(dm||0))); apiPct=(apiPct==null?dp:(apiPct+(dp||0))); }
+    if(r.kind==='api'){ nAct++; }
   });
   /* the row chips are computed over the record's own formula rows, so the
      summary counts the same rows with the same function; counting the engine's
      row objects instead reads the wrong fields and calls every row a proposal */
   var frows=(a.formula||[]).filter(function(r){ return !!r; });
   var tags=frows.map(function(r){ return rowStateTag(r,a); });
+  var _af=apiFigures(a,res); apiPct=_af.pct; apiMg=_af.mg; nAct=_af.n||nAct;
   var n=tags.length||m;
   var doc=tags.filter(function(t){return t==='DOCUMENT';}).length;
   var der=tags.filter(function(t){return t==='DERIVED';}).length;
@@ -1503,6 +1556,11 @@ function renderChips(list){
     if(_napi<_nrec) note.textContent+=' The list is one row per substance: '+_nrec+' records across '+_napi+' substances. A substance held in more than one form appears under each of its forms, so the form filters overlap by design.';
   }
   try{ _paintFormFilters(); }catch(e){}
+  var _sumEl=document.getElementById('lfSum');
+  if(_sumEl){
+    var _ku={}; DATA.forEach(function(x){ _ku[apiKey(x)]=1; });
+    _sumEl.textContent=(S.pubOnly?'Published formulas only \u00b7 ':'')+all+' records \u00b7 '+Object.keys(_ku).length+' substances \u00b7 one row per substance';
+  }
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
@@ -2845,7 +2903,7 @@ function _paintFormFilters(){
     var n=apiRowsOf(DATA.filter(function(a){ return formAvailable(a,f[0]); })).length;
     var sp=document.querySelector('[data-n="'+f[0]+'"]');
     if(!sp) return;
-    sp.textContent=n?String(n):'no data yet';
+    sp.textContent=n?String(n):'\u2014';
     var b=sp.parentNode;
     b.className='ff'+(n?'':' empty')+(S.formFilter===f[0]?' on':'');
   });
@@ -2866,6 +2924,7 @@ function _buildFormFilters(){
   row.className='ffilter'; row.id='ffilter';
   row.innerHTML='<button type="button" class="ff all" data-ff="">All substances <span class="n" id="ffAllN">0</span></button>'+
     '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage forms"></div>'+
+    '<div class="ffnote" id="ffnote">A dimmed form has no data yet.</div>'+
     '<button type="button" class="ff" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>'+
     '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>'+
     /* a setting, not a filter: it carries no count and does not narrow the list.
@@ -2874,16 +2933,10 @@ function _buildFormFilters(){
       '<div class="seg" id="coatseg">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
     '</div>';
   var chipsEl=document.getElementById('chips');
-  var lab=document.createElement('div'); lab.className='grplab'; lab.textContent='Substances';
-  host.insertBefore(lab,chipsEl||null);
   host.insertBefore(row,chipsEl||null);
   /* the record filters are a different unit from the substance filters; each
      block says which unit it counts so the two are not read as one list */
-  var lf=document.getElementById('lfilter');
-  if(lf&&!document.getElementById('reclab')){
-    var rl=document.createElement('div'); rl.className='grplab'; rl.id='reclab'; rl.textContent='Records';
-    lf.parentNode.insertBefore(rl,lf);
-  }
+
   var sc=row.querySelector('#ffscroll');
   FORMSEL.forEach(function(f){
     var b=document.createElement('button');
@@ -2899,7 +2952,26 @@ function _buildFormFilters(){
   row.querySelector('.ff[data-ff="combo"]').onclick=function(){ _pickForm('combo'); };
   row.querySelector('.ff[data-ff="docgap"]').onclick=function(){ _pickForm('docgap'); };
   _paintFormFilters();
-  setTimeout(function(){ try{ _paintFormFilters(); }catch(e){} },0);
+  setTimeout(function(){ try{ _paintFormFilters(); }catch(e){} try{ _wireLegendQ(); }catch(e){} },0);
+}
+/* the six sentences stay one click away: the ? is a real control (focusable,
+   opens on click and on Enter/Space, closes on Escape) */
+function _wireLegendQ(){
+  var q=document.getElementById('lfQ'), full=document.getElementById('lfNote');
+  if(!q||!full||q.getAttribute('data-wired')) return;
+  q.setAttribute('data-wired','1');
+  function set(open){
+    full.hidden=!open;
+    q.setAttribute('aria-expanded',open?'true':'false');
+    q.setAttribute('aria-label',open?'Hide how these counts are counted':'How these counts are counted');
+  }
+  q.onclick=function(){ set(full.hidden); };
+  q.onkeydown=function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); set(full.hidden); }
+    if(e.key==='Escape'){ set(false); q.focus(); }
+  };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!full.hidden){ set(false); } });
+  set(false);
 }
 function _mdAuto(){
   try{

@@ -55,9 +55,10 @@ header h1 span{font-weight:400;opacity:.75;font-size:14px}
 .ff.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .ff.on .n{color:#fff;opacity:.8}
 .ffilter{display:block;padding:2px 0 8px}
-.ffilter .ff{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;border-radius:9px;margin:0 0 4px;padding:7px 10px}
+.ffilter .ff{display:inline-flex;align-items:baseline;gap:5px;width:auto;text-align:left;border-radius:999px;margin:0;padding:4px 8px;font-size:11.5px;line-height:1.25}
+.ffnote{font-size:11px;color:var(--muted);margin:6px 0 2px}
 .ffilter .ff.all{font-weight:600}
-.ffscroll{max-height:246px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;margin:4px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:6px}
+.ffscroll{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 2px;padding:0}
 .ff.empty{color:var(--muted);background:#fbfcfd}
 .grplab{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
 .setgrp{margin:2px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
@@ -205,6 +206,11 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 .lfilter .lf{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
 .lfilter .lf.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
 .lfilter .lf .n{font-weight:700}
+.lfilter .lf{font-size:12.5px;padding:5px 10px}
+.lfilter .lfq{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+.lfilter .lfq[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lfsum{font-size:11.5px;color:var(--muted);margin:-2px 0 8px}
+.lffull{font-size:11.5px;color:var(--muted);line-height:1.45;background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
 .lfilter .lfnote{font-size:11.5px;color:var(--muted)}
 .legend{font-size:11px;color:var(--muted);line-height:1.45;margin:2px 0 10px}
 .legend b{color:var(--ink);font-weight:600}
@@ -845,6 +851,15 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
      below the fold, and lets the fourteen forms read as two rows, not seven */
   .paneR #controls > *{align-self:start}
   .paneR #controls > .sstrip{grid-column:1/-1;margin:0}
+  /* a tighter controls row: the same three inputs in less height, so the card
+     comes up and the empty third cell carries the live drug load */
+  .paneR #controls .ctl{padding:8px 10px;margin:0}
+  .paneR #controls .ctl .lab{margin:0 0 4px}
+  .paneR #controls .doserow input{font-size:19px;padding:4px 8px}
+  .paneR #controls .small{margin-top:4px!important}
+  .dlcell{display:flex;flex-direction:column;justify-content:flex-start}
+  .dlread{font-size:26px;font-weight:600;line-height:1.1;color:var(--ink)}
+  .dlread b{font-weight:600}
   .paneR #controls > .formctl[open]{grid-column:1/-1}
   .paneR #controls > .formctl[open] .formgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
   .paneR #card{flex:0 0 auto;overflow:visible;padding-right:8px}
@@ -900,8 +915,10 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   <div class="lfilter" id="lfilter">
     <button type="button" class="lf on" data-f="all">All records <span class="n" id="lfAllN">35</span></button>
     <button type="button" class="lf" data-f="pub">Published formula <span class="n" id="lfPubN">7</span></button>
-    <span class="lfnote" id="lfNote"></span>
+    <button type="button" class="lfq" id="lfQ" aria-expanded="false" aria-controls="lfNote" title="How these counts are counted">?</button>
   </div>
+  <div class="lfsum" id="lfSum"></div>
+  <div class="lffull" id="lfNote" hidden></div>
   <div class="chips" id="chips"></div>
   <div class="chipselwrap"><label for="chipsel">Choose a record</label><select class="chipsel" id="chipsel"></select></div>
   <div class="legend" id="legend"><b>Published</b>: the formula is published in the document named on the record's card, and the record carries that document's page and table. The badge is computed from the record, not typed: open <i>Source records</i> to see the fields behind it. This tool has not verified it independently, and it is not a pharmacopoeial text. <b>Starting range</b>: a typical starting range written by this tool around a document that lists the excipients, not a published formula.</div>
