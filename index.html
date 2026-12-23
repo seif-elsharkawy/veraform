@@ -4230,7 +4230,8 @@ function proposalTabletBlock(a,res){
        the record's own row, and it carries the same DERIVED state here as it
        does there; what changes is a readout at the reader's figures, said in
        its own line rather than by relabelling the row */
-    var lvl=(arith!=null?arith:dp);
+    var twE=(window.S&&S.tw!=null)?Number(S.tw):Number(a.tw);
+    var lvl=(isFinite(dose)&&twE>0)?(dose/twE*100):arith;
     h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
     h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
     h+='<div class="ownline">The strength is a document\u2019s: <span class="cite" data-cite="Glucophage 500/850 mg SmPC (emc, UK)">Glucophage 500/850 mg SmPC (emc, UK)</span>. '+
@@ -5415,11 +5416,15 @@ function tabletResultHTML(res,a,list){
     });
     return (sum!=null?sum:(res.dispDrug!=null?res.dispDrug:res.drug));
   })();
-  var _headLead=_twDiff
-    ? ('<b>No formula is printed at the '+fmt(_myTw0)+' mg you set'+lockMark('The rows below are the record\u2019s own figures, at the record\u2019s own tablet weight.')+'</b><br>'+
-       'At your '+fmt(_myTw0)+' mg the drug load would be <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over the weight you set.')+' \u00b7 '+
-       'the record\u2019s own tablet is <b>'+fmt(_recTw0)+' mg</b>'+(_recLoad!=null?(' at <b>'+f2(_recLoad)+'%</b>'):'')+', and the rows below are printed at that weight')
-    : ('<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark('Computed: API mass over tablet weight.'));
+  var _apiSum=(function(){ var sum=0, any=false;
+    [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
+      if(p[1]&&!(window.S&&S[p[1]])) return;
+      var v=Number(window.S&&S[p[0]]); if(isFinite(v)&&v>0){ sum+=v; any=true; }
+    });
+    return any?sum:null; })();
+  var _loadAt=(_apiSum!=null&&_myTw0!=null&&_myTw0>0)?(_apiSum/_myTw0*100):null;
+  var _headLead='<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+    (_twDiff?(' \u00b7 <span class="small">your '+fmt(_myTw0)+' mg is a readout'+( _loadAt!=null?(': at that weight the drug load would be '+f2(_loadAt)+'%'):'')+', and nothing on this card is rebuilt to it</span>'):'');
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(twWho(a)==='rowsum-doc'?'this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight')))+'</span></div>'+
      _headLead+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
@@ -6497,6 +6502,27 @@ function formDefaultDose(a,form){
   if(form==='capsule'&&a.capsule&&a.capsule.refDose) return a.capsule.refDose;
   return a.refDose;
 }
+/* the weight field answers one question - what would the drug load be at a
+   tablet this heavy - and it answers only that. It does not rebuild the formula,
+   it does not move the tablet weight in the head, it does not refuse, and it
+   changes no row: the rows on this card are the record's own figures at the
+   record's own weight, and a reader must not be able to believe otherwise. */
+function twReadout(a){
+  var rec=Number(a&&a.tw);
+  var typed=(window.S&&S.tw!=null)?Number(S.tw):null;
+  if(typed==null||!isFinite(typed)||!(typed>0)) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>. Type another weight to see the drug load at it; nothing else on this card changes.';
+  var api=0, any=false;
+  [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
+    if(p[1]&&!S[p[1]]) return;
+    var v=Number(S[p[0]]); if(isFinite(v)&&v>0){ api+=v; any=true; }
+  });
+  var load=(any&&typed>0)?(api/typed*100):null;
+  var recLoad=(function(){ var sum=null; (a.formula||[]).forEach(function(r){ if(!/^active$/i.test(String(r[1]||''))) return; var v=Number(r[2]); if(isFinite(v)) sum=(sum==null?0:sum)+v; }); return sum; })();
+  return 'At <b>'+fmt(typed)+' mg</b> the drug load would be '+(load!=null?('<b>'+f2(load)+'%</b>'):'-')+' &middot; '+
+    'the record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+
+    'This is a readout: the formula, the rows and the total on this card are the record\u2019s own figures and do not change.';
+}
+window.twReadout=twReadout;
 function renderControls(){
   var a=byId[S.id]; if(!a){ctl.innerHTML='';return;}
   if(a.kind==='docgap'){ ctl.innerHTML=''; return; }
@@ -6518,12 +6544,10 @@ function renderControls(){
      own weight is the default; a weight the person types is theirs, and the
      composition is then this tool's refit at that weight. */
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="ctl"><div class="lab">Tablet weight</div><div class="doserow">';
+    h+='<div class="ctl"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
     h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(String(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
-    h+='<div class="small" style="margin-top:6px" id="twNote">'+((S.tw!=null)
-      ? 'Your target weight: <b>'+fmt(S.tw)+' mg</b> &middot; the record\'s own weight is '+fmt(a.tw)+' mg'
-      : 'The record\'s own tablet weight: <b>'+fmt(a.tw)+' mg</b> &middot; type another to build at that weight')+'</div>';
-    h+='<div class="small" style="margin-top:4px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Use the record\'s weight</button></div>';
+    h+='<div class="small" style="margin-top:6px" id="twNote">'+twReadout(a)+'</div>';
+    h+='<div class="small" style="margin-top:4px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\'s weight</button></div>';
     h+='</div>';
   }
   }
@@ -6568,9 +6592,7 @@ function renderControls(){
   if(_twEl) bindNum(_twEl,function(v){
     if(v==null||!(v>0)||Math.abs(v-a.tw)<1e-6){ S.tw=null; } else { S.tw=v; }
     var note=document.getElementById('twNote');
-    if(note) note.innerHTML=(S.tw!=null
-      ? 'Your target weight: <b>'+fmt(S.tw)+' mg</b> &middot; the record\'s own weight is '+fmt(a.tw)+' mg'
-      : 'The record\'s own tablet weight: <b>'+fmt(a.tw)+' mg</b> &middot; type another to build at that weight');
+    if(note) note.innerHTML=twReadout(a);
     var wrap=document.getElementById('twResetWrap'); if(wrap) wrap.style.display=(S.tw!=null?'':'none');
     renderCard();
     try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
@@ -7352,7 +7374,10 @@ function renderCard(){
     if(a.doseMode==='fixed'){
       h+='<div class="msg warn">This row is a fixed published prototype: the API is a 100,000 IU/g premix, so the dose is set by the premix strength, not by the tablet weight.</div>';
     }
-    res=calcTablet(a,S.dose,list,(S.tw!=null&&a.tw!=null)?{targetWeight:S.tw}:null); tw=res.tw;
+    /* a weight the reader types is a readout, not a rebuild: the formula on the
+       card is the record's, always. The what-if at another weight lives in the
+       Formula studio, which is where this card already points. */
+    res=calcTablet(a,S.dose,list,null); tw=res.tw;
     if(list.length) h+=comboBlock(a,list,res);
     h+=tabletResultHTML(res,a,list);
     if(res.ok){ h+=bsButton(a); h+=coatBlock(a,res.tw*(1-res.drug/100)); }

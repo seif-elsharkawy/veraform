@@ -1559,7 +1559,8 @@ function proposalTabletBlock(a,res){
        the record's own row, and it carries the same DERIVED state here as it
        does there; what changes is a readout at the reader's figures, said in
        its own line rather than by relabelling the row */
-    var lvl=(arith!=null?arith:dp);
+    var twE=(window.S&&S.tw!=null)?Number(S.tw):Number(a.tw);
+    var lvl=(isFinite(dose)&&twE>0)?(dose/twE*100):arith;
     h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
     h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
     h+='<div class="ownline">The strength is a document\u2019s: <span class="cite" data-cite="Glucophage 500/850 mg SmPC (emc, UK)">Glucophage 500/850 mg SmPC (emc, UK)</span>. '+
@@ -2744,11 +2745,15 @@ function tabletResultHTML(res,a,list){
     });
     return (sum!=null?sum:(res.dispDrug!=null?res.dispDrug:res.drug));
   })();
-  var _headLead=_twDiff
-    ? ('<b>No formula is printed at the '+fmt(_myTw0)+' mg you set'+lockMark('The rows below are the record\u2019s own figures, at the record\u2019s own tablet weight.')+'</b><br>'+
-       'At your '+fmt(_myTw0)+' mg the drug load would be <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over the weight you set.')+' \u00b7 '+
-       'the record\u2019s own tablet is <b>'+fmt(_recTw0)+' mg</b>'+(_recLoad!=null?(' at <b>'+f2(_recLoad)+'%</b>'):'')+', and the rows below are printed at that weight')
-    : ('<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark('Computed: API mass over tablet weight.'));
+  var _apiSum=(function(){ var sum=0, any=false;
+    [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
+      if(p[1]&&!(window.S&&S[p[1]])) return;
+      var v=Number(window.S&&S[p[0]]); if(isFinite(v)&&v>0){ sum+=v; any=true; }
+    });
+    return any?sum:null; })();
+  var _loadAt=(_apiSum!=null&&_myTw0!=null&&_myTw0>0)?(_apiSum/_myTw0*100):null;
+  var _headLead='<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+    (_twDiff?(' \u00b7 <span class="small">your '+fmt(_myTw0)+' mg is a readout'+( _loadAt!=null?(': at that weight the drug load would be '+f2(_loadAt)+'%'):'')+', and nothing on this card is rebuilt to it</span>'):'');
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(twWho(a)==='rowsum-doc'?'this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight')))+'</span></div>'+
      _headLead+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
