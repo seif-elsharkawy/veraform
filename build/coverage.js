@@ -23,6 +23,7 @@
    record that has not been swept must never look like one that has. */
 var COVERAGE = {
   "berberine": {
+    records: ["berberine","berberine-100-marketed","berberine-300","berberine-500","berberine-combo"],
     state: "swept",
     swept_on: "2026-12-23",
     searched: "patent databases, journal literature, the Chinese NMPA register and the Egyptian market for berberine tablets and combinations",
@@ -36,11 +37,17 @@ var COVERAGE = {
     ]
   },
   "metronidazole": {
+    records: ["metronidazole","metronidazole-200","metronidazole-50ec"],
     state: "swept",
     swept_on: "2026-12-23",
-    searched: "journal literature and the Egyptian market for metronidazole tablet compositions",
-    found: "two documented 200 mg tablet formulas from the published literature; the record on the tool is the one this build models, and the second is held for a decision",
-    strengths: [ {label: "200 mg", record: "metronidazole", note: "the record this build models"} ]
+    searched: "journal literature, patents and the UK SmPC for metronidazole tablet and capsule compositions",
+    found: "two documented 200 mg tablet formulas (a published reference batch modelled here, and a patent example listed on that card as an alternate), a 50 mg enteric-coated pellet capsule whose formulation tables are images and are therefore a documented strength with no readable composition, a 400 mg strength with no quantitative composition published, and 250 and 500 mg strengths whose labels name excipients without amounts",
+    strengths: [
+      {label: "200 mg", record: "metronidazole-200", note: "Ars Pharmaceutica Table 1, batch II - the reference formula"},
+      {label: "50 mg enteric-coated capsule", record: "metronidazole-50ec", note: "WO 2013/186191 A1 - composition not readable (image tables)"},
+      {label: "400 mg", record: "metronidazole", note: "no quantitative composition published; the record is the tool's starting range"},
+      {label: "250 mg and 500 mg", note: "labels name excipients, no amounts"}
+    ]
   },
   "letrozole": {
     state: "swept",
