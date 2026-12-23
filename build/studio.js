@@ -787,62 +787,104 @@ function gelCard(a){
 function briefHTML(){
   var card=document.getElementById('card');
   if(!card) return '';
-  var nameEl=card.querySelector('h1, .recname, .rname');
-  var title=(nameEl?nameEl.innerText:document.title)||document.title;
-  var picks=['[data-basis]','[data-coverage]','[data-trial1]','.mbt','.mbline','[data-gelchecks]','[data-cautions]','[data-reported]','[data-notmodelled]','.refnumlist'];
-  var body='', taken=[];
-  picks.forEach(function(sel){
-    Array.prototype.forEach.call(card.querySelectorAll(sel),function(el){
-      if(el.closest('.trialentry')||el.closest('.trialform')) return;
-      /* one element can sit inside another that is already on the page: the
-         basis box holds the trial block, so capture each thing once */
-      for(var i=0;i<taken.length;i++){ if(taken[i]===el||taken[i].contains(el)) return; }
-      taken.push(el);
-      body+='<section>'+el.outerHTML+'</section>';
-    });
+  var id=(window.S&&window.S.id)||null;
+  var a=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
+  if(!a) return '';
+  var esc2=esc;
+  /* rows: component, its stored percentage, its stored mass, and the kind of
+     source behind its level, one line each so the page can hold the table */
+  /* the numbers each row's cited bands took, read from the card so the brief
+     cannot mint numbers of its own */
+  var numMap={};
+  Array.prototype.forEach.call(card.querySelectorAll('.mbt tbody tr:not(.det):not(.totrow)'),function(tr){
+    var nm=(tr.querySelector('td')?tr.querySelector('td').innerText.split('\n')[0]:'').replace(/^[A-Z]+/,'').trim();
+    var det=tr.nextElementSibling; if(!det) return;
+    var ns=Array.prototype.map.call(det.querySelectorAll('sup.rn'),function(x){return x.textContent;});
+    if(nm&&ns.length) numMap[nm]=ns.join(' ');
   });
+  /* the reference list as the card numbers it, so a row can carry the number of
+     the entry that states its band: matched on the band's own text, never guessed */
+  var refItems=[];
+  Array.prototype.forEach.call(card.querySelectorAll('.refnumlist li'),function(li){ refItems.push(li.innerText.replace(/\s+/g,' ')); });
+  function refNumFor(txt){
+    var t=String(txt||'').replace(/\s+/g,' ').trim(); if(t.length<12) return '';
+    var head=t.slice(0,40).toLowerCase();
+    for(var i=0;i<refItems.length;i++){ if(refItems[i].toLowerCase().indexOf(head)>=0) return '['+(i+1)+']'; }
+    var head2=t.split(/[:(]/)[0].toLowerCase();
+    if(head2.length>=12){ for(var j=0;j<refItems.length;j++){ if(refItems[j].toLowerCase().indexOf(head2)>=0) return '['+(j+1)+']'; } }
+    return '';
+  }
+  var rowsHtml='';
+  (a.formula||[]).forEach(function(r){
+    if(!r) return;
+    var nm=esc2(String(r[0]||''));
+    var pct=(r[2]!=null?f2(r[2]):'');
+    var mg=(r[3]!=null?(Math.round(r[3]*100)/100).toFixed(2):'');
+    var kind=(function(){ try{ return srcKind(r[8]); }catch(e){ return ''; } })();
+    var tag=(kind==='remainder')?'REMAINDER':(kind==='noband')?'NO BAND':(kind==='proposal')?'PROPOSAL':'';
+    if(/this tool['\u2019]?s proposal/i.test(String(r[8]||''))) tag='PROPOSAL';
+    if(!tag&&r[8]) tag='DOCUMENT';
+    if(!tag) tag='PROPOSAL';
+    var cite='';
+    if(tag==='DOCUMENT'&&/\b\d+\b/.test(String(r[8]||''))) cite='';
+    var _key=String(r[0]||'').trim();
+    var _nums=numMap[_key]||'';
+    if(!_nums&&r[8]){ var _n1=refNumFor(r[8]); if(_n1) _nums=_n1; }
+    if(_nums&&r[11]&&r[11].length){ r[11].forEach(function(al){ var _n2=refNumFor(al.src); if(_n2&&_nums.indexOf(_n2)<0) _nums+=' '+_n2; }); }
+    if(!_nums){
+      /* the card's row text carries the role tag before the name, so match on
+         the name being present rather than on an exact string */
+      Object.keys(numMap).some(function(k){ if(k.indexOf(_key)>=0||_key.indexOf(k)>=0){ _nums=numMap[k]; return true; } return false; });
+    }
+    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k"><span class="mk '+tag.toLowerCase().replace(/\s+/g,'')+'">'+tag+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'')+'</td></tr>';
+  });
+  /* checks: the claim each one makes, one line each */
+  var checks='';
+  Array.prototype.forEach.call(card.querySelectorAll('[data-check] .wgt, [data-check] .wgh'),function(e){ checks+='<li>'+esc2(e.innerText.replace(/\s+/g,' '))+'.</li>'; });
+  var mbEl=card.querySelector('.mbline'); var mbTxt=mbEl?esc2(mbEl.innerText.replace(/\s+/g,' ')):'';
+  /* cautions: the label and the first sentence of each */
+  var caut='';
+  Array.prototype.forEach.call(card.querySelectorAll('[data-cautions] li'),function(li){
+    var t=li.innerText.replace(/\s+/g,' ').trim();
+    /* the label and the substance, not the label alone: a caution printed as
+       "Order of addition." tells the reader nothing */
+    caut+='<li>'+esc2(t.length>300?(t.slice(0,297).replace(/\s+\S*$/,'')+'\u2026'):t)+'</li>';
+  });
+  /* references, as the card numbers them */
+  var refs='';
+  Array.prototype.forEach.call(card.querySelectorAll('.refnumlist li'),function(li,i){
+    refs+='<li><b>['+(i+1)+']</b> '+esc2(li.innerText.replace(/\s+/g,' '))+'</li>';
+  });
+  var covEl=card.querySelector('[data-coverage]');
+  var cov=covEl?esc2(covEl.innerText.replace(/\s+/g,' ').slice(0,300)):'';
   var css=''+
-   '@page{size:A4;margin:14mm}'+
-   'body{font:11pt/1.35 Georgia,serif;color:#000;background:#fff;margin:0}'+
-   'h1{font-size:16pt;margin:0 0 2mm}'+
-   '.scope{border:2px solid #000;padding:3mm;margin:0 0 4mm;font-size:10pt}'+
-   '.scope b{display:block;margin-bottom:1mm}'+
-   'section{margin:0 0 4mm;page-break-inside:avoid}'+
-   'table{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}'+
-   'td,th{overflow-wrap:anywhere}'+
-   'th,td{border-bottom:1px solid #000;padding:1.2mm 1.5mm;text-align:left;vertical-align:top}'+
-   'th{border-bottom:2px solid #000;font-size:9.5pt}'+
-   '.num{text-align:right}'+
-   '.rkind{display:inline-block;font-size:8pt;letter-spacing:.03em;text-transform:uppercase;padding:0 1.2mm;margin-right:1.2mm;border:1px solid #000;border-radius:2px;background:#fff!important;color:#000!important}'+
-   '.rkind.proposal{border-style:dashed}'+
-   '.rkind.report{border-style:dotted;border-width:2px}'+
-   '.rkind.guideline,.rkind.patent,.rkind.manufacturer{border-style:solid}'+
-   'sup.rn{font-size:8pt;vertical-align:super}'+
-   'ul,ol{margin:1mm 0 0 5mm;padding:0}li{margin:0 0 1mm}'+
-   '.blist{list-style:disc}'+
-   '.t1grid{display:block}'+
-   '.t1cell b{display:block}'+
-   '.covlist,.covlist>*{display:block;margin:0 0 1mm}'+
-   '.covlist>span,.covlist>div{display:block;margin:0 0 0.8mm}'+
-   '.bt,.bq{margin:0 0 2mm}'+
-   '.t1cell{border:0;padding:0;margin:0 0 1.5mm}'+
-   '.wgh,.wgt{font-weight:bold;margin:0 0 1mm}'+
-   '.muted,.tcite,.refsub{color:#000;font-size:9pt}'+
-   '.badmark{text-decoration:underline}'+
-   '.refnumlist{counter-reset:none}'+
-   '.refnumlist li{margin:0 0 1mm;font-size:9pt}'+
-   'button,.tbtns,.studio,.studiobar{display:none!important}';
-  var head='<h1>'+title+'</h1>'+
-   '<div class="scope"><b>What this page is, and what it is not</b>'+
-   'This is a personal decision-support tool. It is not validated software, it is not a regulatory document, and every formula it prints is a starting point. '+
-   'The checks below say whether the arithmetic in the table is self-consistent and where a level sits against a cited band. <b>They say nothing about whether the formulation is sound.</b></div>'+
-   '<div class="scope" style="border-width:1px"><b>How to read the markers</b>'+
-   '<span class="rkind guideline">document</span> a figure a published document states, carrying its reference number &nbsp; '+
-   '<span class="rkind proposal">this tool\'s proposal</span> a level or a step this tool suggests, with no document behind it &nbsp; '+
-   '<span class="rkind report">report</span> something a person did and saw, with the date. '+
-   'The markers differ by border as well as by label, so they survive a black-and-white printer.</div>';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body>'+
-    head+body+'</body></html>';
+   '@page{size:A4;margin:9mm 10mm}'+
+   'body{font:8.6pt/1.28 Georgia,serif;color:#000;margin:0}'+
+   'h1{font-size:13pt;margin:0 0 1.5mm}'+
+   '.scope{border:1.5pt solid #000;padding:1.8mm 2.2mm;margin:0 0 2.4mm;font-size:8.2pt}'+
+   'h2{font-size:9.4pt;margin:2.6mm 0 1mm;border-bottom:0.8pt solid #000;padding-bottom:0.6mm}'+
+   'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
+   'th,td{border-bottom:0.4pt solid #999;padding:0.7mm 1mm;text-align:left;vertical-align:top;overflow-wrap:anywhere}'+
+   'th{border-bottom:1pt solid #000;font-size:8pt;white-space:nowrap}'+
+   'td.n{text-align:right;width:14mm}td.k{width:24mm;font-size:7.2pt}'+
+   '.mk{display:inline-block;border:0.7pt solid #000;padding:0 0.8mm;font-size:6.6pt;letter-spacing:.02em}'+
+   '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
+   '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
+   'ul,ol{margin:0.6mm 0 0 4.5mm;padding:0}li{margin:0 0 0.5mm}'+
+   '.key{font-size:7.4pt;margin:0 0 2mm}'+
+   '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}';
+  var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose)).slice(0,80)):'')+'</h1>'+
+   '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
+   '<b>The checks say nothing about whether the formulation is sound.</b></div>'+
+   '<div class="key"><span class="mk">DOCUMENT</span> a published document\u2019s figure, numbered &nbsp; <span class="mk proposal">PROPOSAL</span> this tool\u2019s own suggestion &nbsp; <span class="mk report">REPORT</span> what a person did and saw, with the date. Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
+   (cov?('<div class="key">'+cov+'</div>'):'');
+  var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Basis</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
+  if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
+  if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
+  if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
+  if(refs) body+='<h2>References</h2><ol style="list-style:none;margin-left:0">'+refs+'</ol>';
+  body+='<div class="foot">Trial 1 and the observation list are on the card. The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body>'+head+body+'</body></html>';
 }
 window.briefHTML=briefHTML;
 function printBrief(){
