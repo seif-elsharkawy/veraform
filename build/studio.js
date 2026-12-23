@@ -2740,10 +2740,14 @@ function specBlock(a){
   h+='<p class="small">'+esc(sp.scope)+'</p>';
   h+='<table class="mbt fmt spect"><thead><tr><th>Test</th><th>Limit</th><th>Source</th><th>What this tool can say</th></tr></thead><tbody>';
   sp.rows.forEach(function(r){
+    /* the chip is the verdict. The sentence is printed only where it says
+       something the chip cannot: what the tool derives from the figures, what
+       it refuses to predict, or where a number on this card comes from. */
     var tag=(r.tool==='no')?'<span class="muted">measurement only</span>':((r.tool==='partly')?'<span class="okmark">partly</span>':'<span class="okmark">computed</span>');
+    var say=(r.keep&&r.say)?(' '+esc(r.say)):'';
     h+='<tr><td class="nm">'+esc(r.test)+'</td><td>'+esc(r.limit)+'</td>'+
        '<td><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></td>'+
-       '<td>'+tag+' '+esc(r.say)+'</td></tr>';
+       '<td>'+tag+say+'</td></tr>';
   });
   h+='</tbody></table>';
   var d=sp.dissolution;

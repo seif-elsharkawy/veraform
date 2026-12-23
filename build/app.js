@@ -2123,7 +2123,12 @@ function bsDocHtml(a,N){
   h+='<tr><td>Identification</td><td>Per the monograph (IR or HPLC)</td><td><b>Not loaded</b>: per the monograph for this API</td><td class="wcol">&nbsp;</td></tr>';
   h+='<tr><td>Assay</td><td>HPLC, validated method</td><td>95.0&ndash;105.0% of the label claim (Ph. Eur. Tablets / Capsules monograph, unless this API&rsquo;s own monograph states otherwise)</td><td class="wcol">&nbsp;</td></tr>';
   h+='<tr><td>Uniformity of content</td><td>Ph. Eur. 2.9.40</td><td>'+(drugMg<25||drugPct<25?'Required: the dose is below 25 mg or below 25% of the unit weight. AV &le; 15 (Ph. Eur. 2.9.40)':'Not triggered (dose &ge; 25 mg and &ge; 25% of the unit weight); run it if your SOP asks. AV &le; 15')+'</td><td class="wcol">&nbsp;</td></tr>';
-  h+='<tr><td>Dissolution</td><td>Apparatus, medium, volume and timepoints</td><td><b>Not loaded</b>: the compendial limits are deferred, and a method is not inferred from BCS class here. Set both from the monograph or your development protocol before the batch</td><td class="wcol">&nbsp;</td></tr>';
+  /* the placeholder is gone: where the card carries a specification, this row
+     points at it rather than restating a blank */
+  h+='<tr><td>Dissolution</td><td>Apparatus, medium, volume and timepoints</td><td>'+
+     ((a.spec&&a.spec.dissolution)
+       ? 'Set by the monograph and by the label: the compendial tests and their Q, the USP database conditions and the FDA recommended method are in the specification section on this card. This sheet sets no limit of its own'
+       : '<b>Not loaded</b>: the compendial limits are deferred, and a method is not inferred from BCS class here. Set both from the monograph or your development protocol before the batch')+'</td><td class="wcol">&nbsp;</td></tr>';
   h+='<tr><td>Water content</td><td>Karl Fischer or LOD</td><td><b>Not loaded</b>: per the monograph, deferred. Record the method you use</td><td class="wcol">&nbsp;</td></tr>';
   h+='<tr><td>Microbial limits</td><td>Ph. Eur. 5.1.4</td><td>Per the monograph for this route of administration</td><td class="wcol">&nbsp;</td></tr>';
   h+='</tbody></table></div>';
