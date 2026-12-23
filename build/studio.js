@@ -2921,6 +2921,11 @@ function capsuleResultHTML(res,a){
   h+=maillardBlock(a);
   h+=dataFlagBlock(res);
   h+=warnGroups(res);
+  /* the specification is not a tablet-only section: a capsule record that carries
+     one renders it here, the way the tablet path does, so a card with no
+     specification block is a card whose monograph was never swept and not a card
+     whose block failed to render */
+  try{ h+=specBlock(a); }catch(e){}
   try{ h+=methodsBlock(a); }catch(e){}
   if(!res.ok){
     h+='<div class="refuse">No capsule size is printed for this request. The arithmetic above says why.</div>';

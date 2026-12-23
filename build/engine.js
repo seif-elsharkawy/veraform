@@ -1501,7 +1501,24 @@ function tests(){
   }
 
   /* 8. mass balance closure across the reference rows is checked in the app */
-  return out;
+  /* 10. the capsule card renders a specification it is given.
+     The card has two assembly paths. The capsule path once dropped the section
+     silently, and a card that renders no specification is indistinguishable from
+     a card whose monograph was never swept - a real absence and a rendering
+     failure producing the same surface. */
+  if(typeof capsuleResultHTML==='function'&&typeof specBlock==='function'&&typeof DATA!=='undefined'){
+    var _withSpec=null;
+    try{ _withSpec=DATA.filter(function(x){return !!x.spec;})[0]||null; }catch(e){ _withSpec=null; }
+    var _cap={'id':'__spectest','name':'Test capsule','refDose':100,'doseMode':'fixed',
+      'formula':[['API','active',50,50,'','','','','']],
+      'capsule':{'state':'full','size':'2','kind':'hard gelatin','refDose':100,'ingredients':['API'],'fill':100},
+      'spec':(_withSpec&&_withSpec.spec)?_withSpec.spec:null};
+    var _html='';
+    try{ _html=capsuleResultHTML(ENG.capsule(engCapsuleInput(_cap,100)),_cap); }catch(e){ _html=''; }
+    add('Capsule card','a capsule record that carries a specification renders the section',true,/Specification/i.test(_html));
+    add('Capsule card','the specification test is real: the record it is given has one',true,!!_cap.spec);
+  }
+
   return out;
 }
 
