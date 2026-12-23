@@ -1275,7 +1275,7 @@ function mbTable(res,label,a){
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
-    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?'the document\'s band, ':'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
+    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
     var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
     sp+=dp; sm+=dm;
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
@@ -1509,6 +1509,25 @@ function coverageBlock(a){
       '<b>Coverage: not swept.</b> This tool has not searched for the documented strengths of '+esc(a.name)+'. '+
       'What follows is the record it holds, not a statement that no other strength or formulation exists: '+
       'another document may describe this API at a different dose, and nobody has looked yet.</div>';
+  }
+  /* the list shape: one strength per line, its state as a chip at the start of
+     the line, the document after it. Built for one API first, because a layout
+     across 47 records that reads worse is worse than a slow one. */
+  if(c.layout==='list'){
+    var hh='<div class="msg ok" data-coverage="swept" data-covlayout="list">';
+    hh+='<div class="covhead">Coverage: swept on '+esc(c.swept_on)+(c.searched?(' in '+esc(c.searched)):'')+'.</div>';
+    hh+='<div class="covlist">';
+    (c.strengths||[]).forEach(function(x){
+      var state=x.state||(x.record?'record':'not-built');
+      var chip=state==='nothing'?'<span class="covstate nothing">searched, nothing usable</span>'
+              :(state==='not-built'?'<span class="covstate notbuilt">documented, not built yet</span>'
+              :(state==='record'?'<span class="covstate onrecord">the record on this tool</span>'
+              :'<span class="covstate">no record</span>'));
+      hh+='<div class="covline">'+chip+'<span class="covstr">'+esc(x.label||'')+'</span>'+(x.note?'<span class="covnote">'+esc(x.note)+'</span>':'')+'</div>';
+    });
+    hh+='</div>';
+    if(c.foot) hh+='<div class="covfoot">'+esc(c.foot)+'</div>';
+    return hh+'</div>';
   }
   var h='<div class="msg ok" data-coverage="swept"><b>Coverage: swept on '+esc(c.swept_on)+'</b>';
   h+=(c.searched?(' in '+esc(c.searched)):'')+'. ';

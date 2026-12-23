@@ -650,6 +650,14 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .mbt td.num.arith{color:#0b5c8a;font-weight:700}
   .mbt td.num.doc{color:#1b2a33}
   .mbt td.num.user{color:#7a4d12;font-weight:700}
+  .covhead{font-size:12.5px;color:#44535d;margin-bottom:6px}
+  .covlist{margin:0;padding:0}
+  .covline{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-top:1px solid #e7eef2}
+  .covline:first-child{border-top:0}
+  .covstr{font-weight:700;color:#1b2a33;min-width:74px;white-space:nowrap}
+  .covnote{color:#3d4c55;font-size:12.5px}
+  .covfoot{font-size:12.5px;color:#44535d;margin-top:6px}
+  .covstate.onrecord{background:#e9f4ee;color:#1d5c3a;border:1px solid #c6e2d3}
   .covstate{font-size:11.5px;padding:1px 6px;border-radius:9px;margin-left:2px;display:inline-block;white-space:nowrap}
   .covstate.nothing{background:#fdecea;color:#8a2c22;border:1px solid #f3c9c2}
   .covstate.notbuilt{background:#eef2f5;color:#44535d;border:1px solid #d7e0e6}
@@ -855,12 +863,15 @@ var COVERAGE = {
     swept_on: "2026-12-23",
     searched: "patent databases, journal literature, the Chinese NMPA register and the Egyptian market for berberine tablets and combinations",
     found: "five documented tablet compositions (100 mg dispersible patent, 100 mg marketed label, 300 mg patent, 500 mg patent, and an EP combination example), a 552.5 mg journal formulation not built here, a 552.5 mg journal formulation that is not built here, because it states no label claim, contradicts itself about which formula was optimised, and its assay assumes a 100 mg tablet, and a set of actives-only products that state no amounts",
+    layout: "list",
     strengths: [
       {label: "100 mg", record: "berberine-100-marketed", note: "approved label, 国药准字 H44021349"},
       {label: "100 mg", record: "berberine", note: "CN1682720A dispersible tablet"},
       {label: "300 mg", record: "berberine-300", note: "CN103301084B Example 1"},
       {label: "500 mg", record: "berberine-500", note: "WO2019024949A1 Example 1"},
-      {label: "320 mg combination", record: "berberine-combo", note: "EP3117825A1 Example 1, four actives"}
+      {label: "320 mg combination", record: "berberine-combo", note: "EP3117825A1 Example 1, four actives"},
+      {label: "552.5 mg journal formulation", state: "not-built", note: "not built here: it states no label claim, contradicts itself about which formula was optimised, and its assay assumes a 100 mg tablet"},
+      {label: "actives-only products", state: "nothing", note: "they state no amounts"}
     ]
   },
   "metronidazole": {
@@ -3750,7 +3761,7 @@ function mbTable(res,label,a){
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
-    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?'the document\'s band, ':'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
+    var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
     var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
     sp+=dp; sm+=dm;
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
@@ -3984,6 +3995,25 @@ function coverageBlock(a){
       '<b>Coverage: not swept.</b> This tool has not searched for the documented strengths of '+esc(a.name)+'. '+
       'What follows is the record it holds, not a statement that no other strength or formulation exists: '+
       'another document may describe this API at a different dose, and nobody has looked yet.</div>';
+  }
+  /* the list shape: one strength per line, its state as a chip at the start of
+     the line, the document after it. Built for one API first, because a layout
+     across 47 records that reads worse is worse than a slow one. */
+  if(c.layout==='list'){
+    var hh='<div class="msg ok" data-coverage="swept" data-covlayout="list">';
+    hh+='<div class="covhead">Coverage: swept on '+esc(c.swept_on)+(c.searched?(' in '+esc(c.searched)):'')+'.</div>';
+    hh+='<div class="covlist">';
+    (c.strengths||[]).forEach(function(x){
+      var state=x.state||(x.record?'record':'not-built');
+      var chip=state==='nothing'?'<span class="covstate nothing">searched, nothing usable</span>'
+              :(state==='not-built'?'<span class="covstate notbuilt">documented, not built yet</span>'
+              :(state==='record'?'<span class="covstate onrecord">the record on this tool</span>'
+              :'<span class="covstate">no record</span>'));
+      hh+='<div class="covline">'+chip+'<span class="covstr">'+esc(x.label||'')+'</span>'+(x.note?'<span class="covnote">'+esc(x.note)+'</span>':'')+'</div>';
+    });
+    hh+='</div>';
+    if(c.foot) hh+='<div class="covfoot">'+esc(c.foot)+'</div>';
+    return hh+'</div>';
   }
   var h='<div class="msg ok" data-coverage="swept"><b>Coverage: swept on '+esc(c.swept_on)+'</b>';
   h+=(c.searched?(' in '+esc(c.searched)):'')+'. ';
