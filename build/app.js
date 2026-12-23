@@ -1171,6 +1171,14 @@ function idxTags(a){
 function idxStatus(a){
   if(a.kind==='docgap') return 'not built here';
   if(recForm(a)==='gel') return 'composition only';
+  /* rowStateTag answers a question about a row's level, not about the record's
+     provenance: on a record whose card says "Published formula, used as stated"
+     the rows can still be the tool's own levels, and an index word taken from
+     the rows alone would contradict the badge. Where the card states the
+     formula's provenance, the index says that first. */
+  var cls=''; try{ cls=(basisInfo(a)||{}).cls||''; }catch(e){ cls=''; }
+  if(cls==='published') return 'published formula';
+  if(cls==='adapted'||cls==='adapted-mass') return 'adapted by this tool';
   var tags=idxTags(a);
   if(!tags.length) return 'no formula rows';
   var n=tags.length;
