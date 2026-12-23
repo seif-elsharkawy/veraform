@@ -942,6 +942,7 @@ function renderCard(){
   h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
   h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
   h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+'</p>';
+  h+='<!--SUMSLOT-->';
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   /* BCS is an oral solid's classification. On a topical gel the badge is not
      marked not-applicable: it is not rendered at all, the same way the field in
@@ -953,7 +954,7 @@ function renderCard(){
     h+=formCard(a,S.form);
     /* the rule the section is built on, said once at the top of it */
     h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
-    if(window.unknownsBlock) h+=window.unknownsBlock(a);
+  if(window.unknownsBlock) h+=window.unknownsBlock(a);
     h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
     /* three states a field can be in, and they are not interchangeable: it holds
        a value; it exists but is empty and says which kind of empty; or it does
@@ -1110,6 +1111,7 @@ function renderCard(){
   h+='<p class="small">Capsule sizing uses the measured bulk and tapped density of your blend against the published capsule volumes, and reports the two published volume sets separately where they disagree. Without a measured density no size is estimated.</p>';
   h+='<p class="small">Digits: numbers are shown and calculated in Latin digits. Arabic-Indic digits typed or pasted into a number field are converted on entry.</p></div></details>';
   h+='</div>';
+  h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
@@ -1139,6 +1141,92 @@ function renderCard(){
     history.replaceState(null,'',hs);
   }catch(e){}
 }
+
+/* ---- the record index -------------------------------------------------------
+   One list, grouped by the dosage form the record opens on, so a newcomer can
+   see what is in the tool without already knowing a name. The status word on a
+   row is rowStateTag's own verdict on that record's rows - the same function the
+   card's row chips use - collapsed to the shortest true phrase. No second
+   computation, no score. */
+var _idxTags={};
+function recForm(a){
+  if(a.kind==='docgap') return 'docgap';
+  if(a.gel) return 'gel';
+  var c=a.capsule||{};
+  return (c.primary||c.state==='full')?'capsule':'tablet';
+}
+function idxTags(a){
+  if(Object.prototype.hasOwnProperty.call(_idxTags,a.id)) return _idxTags[a.id];
+  var tags=[];
+  try{
+    var f=recForm(a);
+    if(f==='tablet'||f==='capsule'){
+      var res=(f==='capsule')?calcCapsule(a,a.refDose):calcTablet(a,a.refDose,[],{});
+      tags=((res&&res.rows)||[]).map(function(r){ return rowStateTag(r,a); });
+    }
+  }catch(e){ tags=[]; }
+  _idxTags[a.id]=tags;
+  return tags;
+}
+function idxStatus(a){
+  if(a.kind==='docgap') return 'not built here';
+  if(recForm(a)==='gel') return 'composition only';
+  var tags=idxTags(a);
+  if(!tags.length) return 'no formula rows';
+  var n=tags.length;
+  var doc=tags.filter(function(t){return t==='DOCUMENT';}).length;
+  var prop=tags.filter(function(t){return t==='PROPOSAL';}).length;
+  var der=tags.filter(function(t){return t==='DERIVED';}).length;
+  if(doc===n) return 'every row sourced';
+  if(prop===n) return 'the tool\u2019s proposal';
+  if(prop>0) return prop+' of '+n+' proposed';
+  if(der>0) return 'arithmetic only';
+  return 'no published level';
+}
+function idxStrength(a){
+  var f=recForm(a), t=Number(a.refDose)||null, c=Number((a.capsule||{}).refDose)||null;
+  /* the unit is the record's own: a record dosed in international units must not
+     have its number printed as milligrams by the index */
+  var txt=String(a.dose||'');
+  var iu=(/\biu\b/i.test(txt)&&!/\bmg\b/i.test(txt))?' IU':' mg';
+  if(f==='capsule'&&c) return fmt(c)+' mg capsule';
+  if(t&&c&&Math.abs(t-c)>0.001) return fmt(t)+' mg tablet \u00b7 '+fmt(c)+' mg capsule';
+  return t?(fmt(t)+iu):'strength not stated';
+}
+/* the five-second summary at the top of a card: four figures the card prints
+   below, taken from the same fields the table prints them from, and one line of
+   state. It adds no figure the card does not already carry. */
+function cardSummary(a,res,isCap){
+  if(!res||!res.ok) return '';
+  var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
+  var sp=0, apiMg=null, apiPct=null, m=0;
+  (res.rows||[]).forEach(function(r){
+    var s=sm[String(r.name)];
+    var dp=(s&&s[0]!=null)?s[0]:(r.dispPct!=null?r.dispPct:r.pct);
+    var dm=(s&&s[1]!=null)?s[1]:(r.dispMg!=null?r.dispMg:r.mg);
+    m++;
+    if(dp!=null) sp+=dp;
+    if(r.kind==='api'){ apiMg=dm; apiPct=dp; }
+  });
+  var tags=(res.rows||[]).map(function(r){ return rowStateTag(r,a); });
+  var doc=tags.filter(function(t){return t==='DOCUMENT';}).length;
+  var prop=tags.filter(function(t){return t==='PROPOSAL';}).length;
+  var der=tags.filter(function(t){return t==='DERIVED';}).length;
+  var line;
+  if(doc===m) line='Every one of the '+m+' rows carries a published source.';
+  else if(doc>0) line=doc+' of the '+m+' rows carry a published source; the rest are this tool\u2019s own figures.';
+  else line='No row on this card carries a published level: the figures are this tool\u2019s proposal and its arithmetic from the record\u2019s own masses.';
+  var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
+  var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  return '<div class="sum" data-summary="1">'+
+    cell((apiPct!=null?f2(apiPct):'-')+'%','drug load')+
+    cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
+    cell((apiMg!=null?fmt(apiMg):'-')+' mg','active mass')+
+    cell(f2(sp)+'%','total')+
+    '<div class="sumline">'+esc(line)+'</div></div>';
+}
+window.cardSummary=cardSummary;
+
 function renderChips(list){
   chips.innerHTML='';
   var base=list;
@@ -1163,14 +1251,25 @@ function renderChips(list){
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
-  shown.forEach(function(a){
-    var b=document.createElement('button');
-    b.type='button';b.className='chip'+(S.id===a.id?' on':'');
-    var nm=esc(a.name.replace(/\s*\(.*\)$/,''));
-    if(a.user){ b.innerHTML=nm+'<i class="mine">yours</i>'+markChip(a); }
-    else { b.innerHTML=nm+markChip(a); }
-    b.onclick=function(){ select(a.id); };
-    chips.appendChild(b);
+  var _groups=[['tablet','Tablets'],['capsule','Capsules'],['gel','Gels'],['docgap','Documented compositions, not built here']];
+  _groups.forEach(function(g){
+    var recs=shown.filter(function(a){return recForm(a)===g[0];});
+    if(!recs.length) return;
+    var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',g[0]);
+    var head=document.createElement('div'); head.className='idxhead';
+    head.innerHTML='<span class="idxname">'+esc(g[1])+'</span><span class="idxn">'+recs.length+'</span>';
+    wrap.appendChild(head);
+    recs.forEach(function(a){
+      var b=document.createElement('button');
+      b.type='button'; b.className='idxrow'+(S.id===a.id?' on':''); b.setAttribute('data-id',a.id);
+      var nm=esc(a.name.replace(/\s*\(.*\)$/,''));
+      b.innerHTML='<span class="idxnme">'+nm+(a.user?'<i class="mine">yours</i>':'')+'</span>'+
+                  '<span class="idxstr">'+esc(idxStrength(a))+'</span>'+
+                  '<span class="idxst">'+esc(idxStatus(a))+'</span>';
+      b.onclick=function(){ select(a.id); };
+      wrap.appendChild(b);
+    });
+    chips.appendChild(wrap);
   });
   /* a filter that hides every record has to say so: a first-time visitor
      clicking it otherwise watches the whole strip disappear with no reason */
@@ -1204,6 +1303,8 @@ function select(id){
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
+  /* the deep link has to land on the record in the index as well as on its card */
+  try{ var _ir=chips.querySelector('[data-id="'+a.id+'"]'); if(_ir&&_ir.scrollIntoView) _ir.scrollIntoView({block:'nearest'}); }catch(e){}
   try{ if(('#'+encodeURIComponent('api='+id))!==location.hash) history.replaceState(null,'','#api='+encodeURIComponent(id)); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
