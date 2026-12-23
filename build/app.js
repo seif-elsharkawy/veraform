@@ -3138,6 +3138,14 @@ function mergedUI(a){
     if(cl.indexOf('msg')>-1&&cl.indexOf('ok')>-1){ el.setAttribute('data-mdtrial','1'); return 'Development Trials'; }
     return 'Composition';
   }
+  /* any bare text node left at the top level would sit outside every panel:
+     wrap it so it travels with the section it belongs to */
+  Array.prototype.slice.call(host.childNodes).forEach(function(n){
+    if(n.nodeType===3&&n.nodeValue&&n.nodeValue.trim()){
+      var w=document.createElement('span'); w.className='mdtxt';
+      host.replaceChild(w,n); w.appendChild(n);
+    }
+  });
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
   var skipList=[head,sumline,cov,host.querySelector('.secbar')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
