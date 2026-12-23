@@ -3068,26 +3068,103 @@ window.addEventListener('resize',function(){ if(_mdT) clearTimeout(_mdT); _mdT=s
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
+  /* 1. the record band: identity on the left, four figure chips on the right */
   var h2=host.querySelector('h2'), sub=host.querySelector('.sub'),
-      badges=host.querySelector('.badges'), sum=host.querySelector('.sum');
+      badges=host.querySelector('.badges'), sum=host.querySelector('.sum'),
+      sumline=host.querySelector('.sumline');
   var head=host.querySelector('.rhead');
   if(!head){ head=document.createElement('div'); head.className='rhead'; host.insertBefore(head,host.firstChild); }
-  [h2,sub,badges,sum].forEach(function(n){ if(n&&n.parentNode!==head) head.appendChild(n); });
+  var id=host.querySelector('.mdid');
+  if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
+  [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
+  if(sum&&sum.parentNode!==head) head.appendChild(sum);
+  if(sumline){
+    if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
+    if(sumline.previousElementSibling!==head) host.insertBefore(sumline,head.nextSibling);
+  }
+  /* 2. the coverage block stays outside every tab, directly under the band */
   var cov=null;
   for(var i=0;i<host.children.length;i++){
     var c=host.children[i];
-    if(c.classList&&c.classList.contains('msg')&&c.classList.contains('ok')){ cov=c; break; }
+    if(c.classList&&c.classList.contains('msg')&&c.classList.contains('ok')&&!c.getAttribute('data-mdtrial')){ cov=c; break; }
   }
-  if(cov&&cov.previousElementSibling!==head) host.insertBefore(cov,head.nextSibling);
-  /* the section bar keeps its existing six jumps: it opens a section and
-     scrolls to it, and hides nothing. Real tabs are the next pass. */
+  var anchorEl=(sumline||head);
+  if(cov&&cov.previousElementSibling!==anchorEl) host.insertBefore(cov,anchorEl.nextSibling);
+  /* 3. unwrap the one wrapper the card's sections were built inside */
+  var mb=host.querySelector(':scope > .mbline');
+  if(mb){ while(mb.firstChild) host.insertBefore(mb.firstChild,mb); host.removeChild(mb); }
+  /* 4. every section goes to exactly one tab, by the words it already carries */
+  function tabOf(el,prev){
+    var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
+    var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if(cl.indexOf('wg')>-1) return 'Risk Assessment';
+    if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
+    if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
+    if(cl.indexOf('colkey')>-1) return 'Calculation & Traceability';
+    if(t==='b') return 'Calculation & Traceability';
+    if(t==='table') return 'Composition';
+    if(cl.indexOf('refnumhead')>-1) return 'References & Source Records';
+    if(t==='ol') return 'References & Source Records';
+    if(cl.indexOf('stack2')>-1) return 'Calculation & Traceability';
+    if(cl.indexOf('bsbtnrow')>-1) return 'Development Trials';
+    if(cl.indexOf('studiobar')>-1) return 'Development Trials';
+    if(cl.indexOf('batchrow')>-1) return 'Development Trials';
+    if(t==='h3') return 'Development Trials';
+    if(t==='details'){
+      var sm=((el.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim();
+      if(/^Specification/i.test(sm)) return 'Composition';
+      if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
+      if(/^Process parameters/i.test(sm)) return 'Development Trials';
+      if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
+      if(/^(References|US regulatory|Chemical data)/i.test(sm)) return 'References & Source Records';
+      if(/^Cautions/i.test(sm)) return 'Risk Assessment';
+      return 'Composition';
+    }
+    if(t==='p'&&cl.indexOf('small')>-1){
+      return (prev&&prev.tagName.toLowerCase()==='details'&&/^Process parameters/i.test(((prev.querySelector('summary')||{}).textContent||'')))?'Development Trials':'References & Source Records';
+    }
+    if(cl.indexOf('msg')>-1&&cl.indexOf('ok')>-1){ el.setAttribute('data-mdtrial','1'); return 'Development Trials'; }
+    return 'Composition';
+  }
+  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
+  var skip={};
+  [head,sumline,cov].forEach(function(n){ if(n) skip[n]=1; });
   var bar=host.querySelector('.secbar');
-  if(bar) bar.parentNode.removeChild(bar);
-  try{ buildSectionBar(a); }catch(e){}
-  /* the bar sits under the coverage block, never inside the sticky header */
-  bar=host.querySelector('.secbar');
-  if(bar){ if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
-           else if(!cov&&head.nextElementSibling!==bar) host.insertBefore(bar,head.nextSibling); }
+  if(bar) skip[bar]=1;
+  var items=[], prev=null;
+  Array.prototype.forEach.call(host.children,function(el){
+    if(skip[el]) { if(el!==head&&el!==sumline) prev=el; return; }
+    var t=tabOf(el,prev); prev=el; items.push([el,t]);
+  });
+  var present={};
+  items.forEach(function(p){ present[p[1]]=true; });
+  /* 5. panels, built once per render, in tab order */
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){ host.removeChild(pn); });
+  var active=host.getAttribute('data-mdtab')||'Composition';
+  if(!present[active]) active=order.filter(function(n){return present[n];})[0]||'Composition';
+  var panels={};
+  order.forEach(function(name){
+    if(!present[name]) return;
+    var pn=document.createElement('div');
+    pn.className='mdpanel'; pn.setAttribute('data-tab',name);
+    if(name!==active) pn.setAttribute('hidden','hidden');
+    host.appendChild(pn); panels[name]=pn;
+  });
+  items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
+  /* 6. the tabs: pills, one selected */
+  if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
+  bar.innerHTML='';
+  order.forEach(function(name){
+    if(!present[name]) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='secbtn'+(name===active?' on':'');
+    b.textContent=name;
+    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); };
+    bar.appendChild(b);
+  });
+  if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
+  else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
+  /* 7. composition rows open and close */
   Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
     if(tr.getAttribute('data-mdwired')) return;
     tr.setAttribute('data-mdwired','1');
