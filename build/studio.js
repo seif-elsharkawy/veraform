@@ -2235,6 +2235,10 @@ function dataFlagBlock(res){
    never has to infer it from the citation's wording */
 function srcKind(rsrc){
   var rs=String(rsrc||'');
+  /* a row with nothing recorded is not a row whose band was derived from a
+     document: the empty string used to fall through to 'derived' and badge a
+     row with no source at all as document-derived */
+  if(!rs.trim()) return 'none';
   if(/^remainder,? not a band/.test(rs)) return 'remainder';
   if(/^no band for this row/.test(rs)) return 'noband';
   if(/^this tool's proposal/.test(rs)) return 'proposal';

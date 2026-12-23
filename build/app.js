@@ -1066,6 +1066,10 @@ function renderCard(){
   h+='<details><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>';
   h+=verSection(a);
 
+  /* the stored composition here is the tablet formula's, at the record's own
+     tablet weight. On a capsule card it is a different composition entirely, so
+     it is not rendered at all rather than rendered out of sight. */
+  if(S.form==='tablet'){
   var _bi=basisInfo(a);
   var _title=a.user?'The formula you entered':(_bi.cls==='starting'?'Stored composition':'Published formula');
   h+='<details><summary>'+_title+' ('+fmt(a.refDose)+' '+esc(a.doseUnit)+')'+(a.user?'':' - for comparison')+'</summary><div class="body">';
@@ -1089,6 +1093,7 @@ function renderCard(){
       +'<div class="sline"><span class="slab">mg stored</span><span class="sval">'+fmt(f[3])+'</span></div>'+extra+'</div>';
   });
   h+='</div><p class="small">Reference tablet weight: '+fmt(a.tw)+' mg. '+esc(a.basis)+'.</p></div></details>';
+  }
 
   var refIds=a.refs.slice();
   list.forEach(function(o){ refIds=refIds.concat(o.api.refs); });
