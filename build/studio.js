@@ -2764,16 +2764,74 @@ function specShort(txt){
    is on this card and where the limit has to come from. There is deliberately
    no Q column: an empty one would read as "no limit applies".
    ---------------------------------------------------------------------- */
+/* Every dosage form has its own tests. For a solid oral form this lists the
+   tests the form takes and, for each one, whether THIS record carries a source
+   for it. Nothing is invented: where the record has no source the line says so,
+   and no acceptance criterion is printed here - the record's own specification
+   section carries the limits it has. */
+function solidTestsBlock(a){
+  try{
+    var form=String((window.S&&S.form)||'tablet');
+    if(!/^(tablet|capsule)$/.test(form)) return '';
+    var rows=(a&&a.spec&&a.spec.rows)||[];
+    var meth=(a&&a.methods&&a.methods[form])||null;
+    var hasDiss=!!(meth&&((meth.usp&&meth.usp.rows&&meth.usp.rows.length)||(meth.fda&&meth.fda.rows&&meth.fda.rows.length)));
+    var defs=[['Dissolution','<711>'],['Disintegration','<701>'],['Friability','<1216>'],['Uniformity of dosage units','<905>'],['Assay','']];
+    var h='<div class="specform" style="margin-top:10px"><p class="small"><b>Tests this dosage form takes.</b> A '+esc(form)+' takes the tests below. Each line says whether this record carries a source for it; where it does not, the tool says so rather than filling the gap, and no limit is printed here that the record does not carry.</p><ul class="small" style="margin:6px 0 0;padding-left:18px">';
+    defs.forEach(function(d){
+      if(form==='capsule'&&d[0]==='Friability') return;
+      var hit=null;
+      if(d[0]==='Dissolution'){ hit=hasDiss?{src:'the dissolution method on this card'}:null; }
+      else {
+        var re=new RegExp(d[0].split(' ')[0],'i');
+        hit=rows.filter(function(r){ return re.test(String(r.test||'')); })[0]||null;
+      }
+      h+='<li><b>'+d[0]+'</b>'+(d[1]?' (USP '+d[1]+')':'')+': '+
+         (hit?('this record carries a source for it'+(hit.src?(' - '+esc(String(hit.src).split('.')[0])):'')):'this tool carries no source for this test on this product')+'</li>';
+    });
+    return h+'</ul></div>';
+  }catch(e){ return ''; }
+}
 function methodsBlock(a){
   var all=(a&&a.methods)||{};
   var m=all[(window.S&&S.form)||'tablet'];
   /* a form the databases do not describe gets the same named absence, never a silent omission */
   if(!m) m={none:'No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists.'};
+  /* dissolution is a test for a solid oral form. On a semi-solid the absence is
+     not missing data, so the card says what the test is for and what stands in
+     its place, and prints no method, no number and no limit for either. */
+  var _form=String((window.S&&S.form)||'tablet');
+  var _solidForm=/^(tablet|capsule)$/.test(_form);
+  /* the performance tests belong to the dosage form, not to the record: a
+     semi-solid is not tested by dissolution at all, and a form this tool has no
+     tests for says so rather than borrowing the oral ones */
+  if(m.none&&!_solidForm){
+    var _semi=/^(gel|cream|ointment)$/.test(_form);
+    var _fw=({gel:'a gel',cream:'a cream',ointment:'an ointment'})[_form]||'a '+_form;
+    if(_semi){
+      return '<details class="spec" data-methods="1" data-methodsForm="semisolid" open><summary>Performance tests for this dosage form: release testing, not dissolution</summary><div class="body">'+
+        '<div class="msg ok" style="margin:0 0 10px"><b>This record is '+esc(_fw)+', a semi-solid for topical use, so a dissolution method does not apply to it and none is missing.</b> '+
+        'Dissolution is the test for a solid oral form that must disintegrate and release its drug in the gut. '+
+        'The performance tests for a semi-solid are in-vitro release testing (IVRT) on diffusion cells, and skin-permeation testing: '+
+        'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests covers creams, gels, ointments, pastes, suspensions, lotions and foams, and the FDA guidance '+
+        'In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs sets out the IVRT approach for a topical product in an ANDA. '+
+        'This tool carries no IVRT method, no release rate, no permeation figure and no acceptance criterion for this product, and none should be read into this card.</div>'+
+        '<p class="small">Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests</a>, and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. '+
+        'Neither is a method for this product and neither carries a limit for it.</p>'+
+        '</div></details>';
+    }
+    return '<details class="spec" data-methods="1" data-methodsForm="other" open><summary>Performance tests for this dosage form: none carried here</summary><div class="body">'+
+      '<div class="msg warn" style="margin:0 0 10px"><b>This tool carries no performance tests for a '+esc(_form)+'.</b> '+
+      'The tests that apply to it depend on the form and on the route, and this build holds none of them for this form. '+
+      'No dissolution line is printed for it, because dissolution is the test for a solid oral form and this is not one.</div>'+
+      '</div></details>';
+  }
   if(m.none){
     return '<details class="spec" data-methods="1" data-methodsNone="1"><summary>Dissolution method: nothing recorded in either public database for this product and form</summary><div class="body">'+
       '<div class="msg warn" style="margin:0 0 10px"><b>No dissolution method is on this card for this product and dosage form.</b> '+esc(m.none)+
       ' The limit, if a monograph sets one, has to come from the monograph for this product.</div>'+
       '<p class="small">This tool computes the mass balance and the drug load. It cannot predict dissolution and prints no predicted value for it.</p>'+
+      solidTestsBlock(a)+
       '</div></details>';
   }
   var h='<details class="spec" data-methods="1"><summary>Dissolution method from the public databases: conditions only, and no limit on this card</summary><div class="body">';

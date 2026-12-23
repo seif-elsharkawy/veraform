@@ -1168,6 +1168,7 @@ function renderCard(){
   card.innerHTML=h;
   try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
+  try{ mdRefHome(card); }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
   if(_db) _db.onclick=function(){ deleteEntry(S.id); };
@@ -3122,6 +3123,33 @@ function rtabPass(){
    at all: every section stacked, nothing to click. Whatever path drew the card,
    the tabs are put on it here, once, and the pass is a no-op when they are
    already there. */
+/* the numbered reference list is minted AFTER the tabs are built, so it can
+   arrive in the card's own flow and be classified into Composition on a later
+   pass. This moves it, and the heading that goes with it, into the References
+   panel every time it is called. */
+function mdRefHome(host){
+  try{
+    host=host||document.querySelector('#card .card');
+    if(!host) return;
+    var refP=null;
+    Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(p){
+      if(p.getAttribute('data-tab')==='References & Source Records') refP=p;
+    });
+    if(!refP) return;
+    Array.prototype.forEach.call(host.querySelectorAll('.refnumhead'),function(h){
+      if(refP.contains(h)) return;
+      var ol=h.nextElementSibling;
+      refP.appendChild(h);
+      if(ol&&ol.tagName&&ol.tagName.toLowerCase()==='ol') refP.appendChild(ol);
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('ol.reflist'),function(ol){
+      if(refP.contains(ol)) return;
+      var hd=ol.previousElementSibling;
+      if(hd&&hd.classList&&hd.classList.contains('refnumhead')){ refP.appendChild(hd); }
+      refP.appendChild(ol);
+    });
+  }catch(e){}
+}
 function mdEnsure(){
   try{
     var host=document.querySelector('#card .card');
@@ -3130,6 +3158,7 @@ function mdEnsure(){
     var a=byId[S.id];
     if(!a) return;
     mergedUI(a);
+    mdRefHome(host);
   }catch(e){}
 }
 var rtabT=null;
@@ -3352,11 +3381,18 @@ function mergedUI(a){
     if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('colkey')>-1) return 'Composition';
-    if(t==='b') return 'Composition';
+    /* a computed figure and its check are traceability, not composition */
+    if(t==='b') return /^mass balance/i.test(txt)?'Calculation & Traceability':'Composition';
     if(t==='table') return 'Composition';
     if(cl.indexOf('refnumhead')>-1) return 'References & Source Records';
     if(t==='ol') return 'References & Source Records';
+    /* a wrapper that holds the reference heading or the reference list is the
+       reference block, whatever else it is called: it belongs with the sources */
+    if(el.querySelector&&el.querySelector('.refnumhead,ol.reflist')) return 'References & Source Records';
     if(cl.indexOf('stack2')>-1) return 'Calculation & Traceability';
+    /* the trial recording form is a trial, not record data: it goes with the
+       trial plan, and it does not matter which renderer drew it */
+    if(/(^|\s)(trial|trialentry)(\s|$)/.test(cl)) return 'Development Trials';
     if(cl.indexOf('bsbtnrow')>-1) return 'Development Trials';
     if(cl.indexOf('studiobar')>-1) return 'Development Trials';
     if(cl.indexOf('batchrow')>-1) return 'Development Trials';
@@ -3364,6 +3400,10 @@ function mergedUI(a){
     if(t==='details'){
       var sm=((el.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim();
       if(/^Specification/i.test(sm)) return 'Composition';
+      /* the record's own data stays with the record; the regulatory listing and
+         the dissolution method are source material and go with the references */
+      if(/^Properties/i.test(sm)) return 'Composition';
+      if(/^(Regulatory listing|Dissolution)/i.test(sm)) return 'References & Source Records';
       if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
       if(/^Process parameters/i.test(sm)) return 'Development Trials';
       if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
@@ -3396,7 +3436,14 @@ function mergedUI(a){
      sections, every one of them falls into Composition, and the strip collapses
      to a single button with the whole card nested inside the new panel. */
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){
-    while(pn.firstChild) host.insertBefore(pn.firstChild,pn);
+    while(pn.firstChild){
+      var ch=pn.firstChild;
+      /* the line a section says when a record has nothing for it is made by
+         this function, not by the record: putting it back into the card would
+         make a second one on every render */
+      if(ch.classList&&ch.classList.contains('mdsaid')){ pn.removeChild(ch); continue; }
+      host.insertBefore(ch,pn);
+    }
     host.removeChild(pn);
   });
   var items=[], prev=null;
@@ -3408,8 +3455,14 @@ function mergedUI(a){
   items.forEach(function(p){ present[p[1]]=true; });
   /* 5. panels, built once per render, in tab order */
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){ host.removeChild(pn); });
-  var active=host.getAttribute('data-mdtab')||'Composition';
-  if(!present[active]) active=order.filter(function(n){return present[n];})[0]||'Composition';
+  var active=host.getAttribute('data-mdtab')||(typeof S!=='undefined'&&S.mdtab)||'Composition';
+  host.setAttribute('data-mdtab',active);
+  if(typeof S!=='undefined') S.mdtab=active;
+  /* every one of the five tabs is drawn now, so a tab with no section still
+     opens and says so. Falling back to the first tab that has content is what
+     made those buttons look dead: the click set the tab and this line put the
+     reader back on Composition. */
+  if(order.indexOf(active)<0) active='Composition';
   var panels={};
   order.forEach(function(name){
     var pn=document.createElement('div');
@@ -3461,9 +3514,19 @@ function mergedUI(a){
     var b=document.createElement('button');
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
     b.textContent=name;
-    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); _mdShowPanel(name); };
+    b.onclick=function(ev){
+      /* the click must not reach a handler on the card: on the records drawn by
+         their own renderer that handler re-drew the card and reset the tab to
+         Composition, which is why those buttons looked dead */
+      if(ev&&ev.stopPropagation) ev.stopPropagation();
+      if(ev&&ev.preventDefault) ev.preventDefault();
+      S.mdtab=name; host.setAttribute('data-mdtab',name);
+      mergedUI(a); _mdShowPanel(name);
+      return false;
+    };
     bar.appendChild(b);
   });
+  mdRefHome(host);
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
   else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
   /* a coverage notice nested inside the wrapper comes out here, after the bar
