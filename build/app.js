@@ -1143,6 +1143,17 @@ function renderChips(list){
     b.onclick=function(){ select(a.id); };
     chips.appendChild(b);
   });
+  /* a filter that hides every record has to say so: a first-time visitor
+     clicking it otherwise watches the whole strip disappear with no reason */
+  if(S.verOnly && !shown.length){
+    var _em='No record here has one of your trials yet: this shows only the records you have saved a trial version of, and nothing is saved on this device yet. Tap the filter again to see all '+all+' records.';
+    var em=document.createElement('div');
+    em.className='chipempty'; em.textContent=_em;
+    chips.appendChild(em);
+    /* the strip is hidden on the landing page and on a phone, so the sentence
+       has to reach the line that is visible there, or the filter looks broken */
+    if(note) note.textContent=_em;
+  }
   var sel=document.getElementById('chipsel');
   if(sel){
     var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
@@ -2270,7 +2281,7 @@ document.getElementById('btnNew').onclick=function(){ openForm(null); };
 document.getElementById('btnMine').onclick=openMine;
 document.getElementById('btnChk').onclick=openChecklist;
 document.getElementById('btnExc').onclick=openExcRef;
-document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this.className='tbtn'+(S.verOnly?' primary':''); renderChips(DATA); };
+document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this.className='tbtn tp'+(S.verOnly?' primary':''); renderChips(DATA); };
 (function(){
   var lf=document.getElementById('lfilter');
   if(!lf) return;
@@ -2285,6 +2296,23 @@ document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this
 document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
+/* ---------- the Tools panel: one control, three groups ---------- */
+(function(){
+  var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
+  if(!tb||!pn) return;
+  function setOpen(o){ pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.className='tbtn'+(o?' primary':''); }
+  tb.addEventListener('click',function(){ setOpen(pn.hidden); });
+  pn.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(b) setOpen(false);
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!pn.hidden) setOpen(false); });
+  document.addEventListener('click',function(e){
+    if(pn.hidden) return;
+    if(tb.contains(e.target)||pn.contains(e.target)) return;
+    setOpen(false);
+  });
+})();
 updateMineCount();
 
 /* ================= v10.1: label every table cell from its column head =================

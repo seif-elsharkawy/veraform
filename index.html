@@ -117,6 +117,15 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 .tbtn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .tbtn .n{background:rgba(0,0,0,.09);border-radius:999px;padding:1px 7px;font-size:12px}
 .tbtn.primary .n{background:rgba(255,255,255,.24)}
+.tbtn .caret{font-size:11px;opacity:.75;margin-left:2px}
+.toolpanel{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 12px 13px;margin:1px 0 3px}
+.toolpanel[hidden]{display:none}
+.chipempty{font-size:13px;color:#44535d;background:#f5f7f9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5;margin:2px 0 4px}
+.tgroup{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tgh{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 1px 2px}
+.tbtn.tp{flex:0 0 auto;justify-content:flex-start;text-align:left;font-size:13px;font-weight:600;min-height:38px;padding:7px 10px}
+.tbtn.tp .n{margin-left:auto}
+@media screen and (min-width:721px){.toolbar>.tbtn{flex:0 0 auto;padding:9px 16px}}
 .sheet{position:fixed;inset:0;background:rgba(9,24,32,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .sheetIn{background:var(--bg);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28)}
@@ -453,6 +462,9 @@ table.mbt.fmt th{vertical-align:bottom}
 .chipselwrap{display:none}
 @media screen and (max-width:680px){
   .wrap{padding:0 10px 48px}
+  .toolpanel{grid-template-columns:1fr;gap:13px;padding:10px}
+  .tgh{margin-left:0}
+  .tbtn.tp{min-height:44px;font-size:14px}
   .tbtn{min-height:44px}
   .lfilter{gap:7px}
   .lfilter .lf{min-height:40px;padding:8px 12px}
@@ -750,15 +762,27 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   <div class="searchbox"><input id="q" type="search" autocomplete="off" placeholder="Search API or brand · metformin, Panadol"></div>
   <div class="toolbar">
     <button type="button" class="tbtn primary" id="btnNew">+ Add new API</button>
-    <button type="button" class="tbtn" id="btnMine">My entries <span class="n" id="mineN">0</span></button>
-    <button type="button" class="tbtn" id="btnChk">Preformulation checklist</button>
-    <button type="button" class="tbtn" id="btnExc">Excipients</button>
-    <button type="button" class="tbtn" id="btnVer">In-house records</button>
-    <button type="button" class="tbtn" id="btnSrc">Sources</button>
-    <button type="button" class="tbtn" id="btnSrcRec">Source records</button>
-    <button type="button" class="tbtn" id="btnDrafts" hidden>Drafts <span class="n" id="draftsN">0</span></button>
-    <button type="button" class="tbtn" id="btnTrace">Calculation trace</button>
-    <button type="button" class="tbtn" id="btnTest">Test cases</button>
+    <button type="button" class="tbtn" id="btnTools" aria-expanded="false" aria-controls="toolsPanel">Tools <span class="caret" aria-hidden="true">&#9662;</span></button>
+    <div class="toolpanel" id="toolsPanel" hidden>
+      <div class="tgroup">
+        <div class="tgh">Your work</div>
+        <button type="button" class="tbtn tp" id="btnMine">My saved APIs <span class="n" id="mineN">0</span></button>
+        <button type="button" class="tbtn tp" id="btnVer">Only records I have trials for</button>
+        <button type="button" class="tbtn tp" id="btnDrafts" hidden>Drafts <span class="n" id="draftsN">0</span></button>
+      </div>
+      <div class="tgroup">
+        <div class="tgh">Reference</div>
+        <button type="button" class="tbtn tp" id="btnChk">What to gather first</button>
+        <button type="button" class="tbtn tp" id="btnExc">Excipients</button>
+        <button type="button" class="tbtn tp" id="btnSrc">Sources and data quality</button>
+        <button type="button" class="tbtn tp" id="btnSrcRec">How each record was built</button>
+      </div>
+      <div class="tgroup">
+        <div class="tgh">About the tool</div>
+        <button type="button" class="tbtn tp" id="btnTrace">How this was calculated</button>
+        <button type="button" class="tbtn tp" id="btnTest">Self-checks</button>
+      </div>
+    </div>
   </div>
   <div class="lfilter" id="lfilter">
     <button type="button" class="lf on" data-f="all">All records <span class="n" id="lfAllN">35</span></button>
@@ -6816,6 +6840,17 @@ function renderChips(list){
     b.onclick=function(){ select(a.id); };
     chips.appendChild(b);
   });
+  /* a filter that hides every record has to say so: a first-time visitor
+     clicking it otherwise watches the whole strip disappear with no reason */
+  if(S.verOnly && !shown.length){
+    var _em='No record here has one of your trials yet: this shows only the records you have saved a trial version of, and nothing is saved on this device yet. Tap the filter again to see all '+all+' records.';
+    var em=document.createElement('div');
+    em.className='chipempty'; em.textContent=_em;
+    chips.appendChild(em);
+    /* the strip is hidden on the landing page and on a phone, so the sentence
+       has to reach the line that is visible there, or the filter looks broken */
+    if(note) note.textContent=_em;
+  }
   var sel=document.getElementById('chipsel');
   if(sel){
     var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
@@ -7943,7 +7978,7 @@ document.getElementById('btnNew').onclick=function(){ openForm(null); };
 document.getElementById('btnMine').onclick=openMine;
 document.getElementById('btnChk').onclick=openChecklist;
 document.getElementById('btnExc').onclick=openExcRef;
-document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this.className='tbtn'+(S.verOnly?' primary':''); renderChips(DATA); };
+document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this.className='tbtn tp'+(S.verOnly?' primary':''); renderChips(DATA); };
 (function(){
   var lf=document.getElementById('lfilter');
   if(!lf) return;
@@ -7958,6 +7993,23 @@ document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this
 document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
+/* ---------- the Tools panel: one control, three groups ---------- */
+(function(){
+  var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
+  if(!tb||!pn) return;
+  function setOpen(o){ pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.className='tbtn'+(o?' primary':''); }
+  tb.addEventListener('click',function(){ setOpen(pn.hidden); });
+  pn.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(b) setOpen(false);
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!pn.hidden) setOpen(false); });
+  document.addEventListener('click',function(e){
+    if(pn.hidden) return;
+    if(tb.contains(e.target)||pn.contains(e.target)) return;
+    setOpen(false);
+  });
+})();
 updateMineCount();
 
 /* ================= v10.1: label every table cell from its column head =================
