@@ -3207,6 +3207,8 @@ function gelCard(a){
   if(a.basisHTML&&a.basisHTML.length) h+='<ul class="blist">'+a.basisHTML.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>';
   else if(a.basis) h+='<div class="bq">'+esc(a.basis)+'</div>';
   h+=trial1Block(a);
+  h+='<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Printable brief (one page)</button>'+
+     '<span class="small">A4, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
   h+='</div>';
   /* composition */
   var sum=0, sumg=0;
@@ -3306,6 +3308,88 @@ function gelCard(a){
 
 
 
+
+/* ---- the printable brief ------------------------------------------------
+   One page that leaves the building. It is built from the card itself, so it
+   cannot drift from what the screen says, and it is designed for a monochrome
+   printer first: the three markers differ in border and in label word, not only
+   in colour. It carries the same scope statement the card does, because a brief
+   that leaves without it would be the one page where the tool stops being
+   honest. */
+function briefHTML(){
+  var card=document.getElementById('card');
+  if(!card) return '';
+  var nameEl=card.querySelector('h1, .recname, .rname');
+  var title=(nameEl?nameEl.innerText:document.title)||document.title;
+  var picks=['[data-basis]','[data-coverage]','[data-trial1]','.mbt','.mbline','[data-gelchecks]','[data-cautions]','[data-reported]','[data-notmodelled]','.refnumlist'];
+  var body='', taken=[];
+  picks.forEach(function(sel){
+    Array.prototype.forEach.call(card.querySelectorAll(sel),function(el){
+      if(el.closest('.trialentry')||el.closest('.trialform')) return;
+      /* one element can sit inside another that is already on the page: the
+         basis box holds the trial block, so capture each thing once */
+      for(var i=0;i<taken.length;i++){ if(taken[i]===el||taken[i].contains(el)) return; }
+      taken.push(el);
+      body+='<section>'+el.outerHTML+'</section>';
+    });
+  });
+  var css=''+
+   '@page{size:A4;margin:14mm}'+
+   'body{font:11pt/1.35 Georgia,serif;color:#000;background:#fff;margin:0}'+
+   'h1{font-size:16pt;margin:0 0 2mm}'+
+   '.scope{border:2px solid #000;padding:3mm;margin:0 0 4mm;font-size:10pt}'+
+   '.scope b{display:block;margin-bottom:1mm}'+
+   'section{margin:0 0 4mm;page-break-inside:avoid}'+
+   'table{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}'+
+   'td,th{overflow-wrap:anywhere}'+
+   'th,td{border-bottom:1px solid #000;padding:1.2mm 1.5mm;text-align:left;vertical-align:top}'+
+   'th{border-bottom:2px solid #000;font-size:9.5pt}'+
+   '.num{text-align:right}'+
+   '.rkind{display:inline-block;font-size:8pt;letter-spacing:.03em;text-transform:uppercase;padding:0 1.2mm;margin-right:1.2mm;border:1px solid #000;border-radius:2px;background:#fff!important;color:#000!important}'+
+   '.rkind.proposal{border-style:dashed}'+
+   '.rkind.report{border-style:dotted;border-width:2px}'+
+   '.rkind.guideline,.rkind.patent,.rkind.manufacturer{border-style:solid}'+
+   'sup.rn{font-size:8pt;vertical-align:super}'+
+   'ul,ol{margin:1mm 0 0 5mm;padding:0}li{margin:0 0 1mm}'+
+   '.blist{list-style:disc}'+
+   '.t1grid{display:block}'+
+   '.t1cell b{display:block}'+
+   '.covlist,.covlist>*{display:block;margin:0 0 1mm}'+
+   '.covlist>span,.covlist>div{display:block;margin:0 0 0.8mm}'+
+   '.bt,.bq{margin:0 0 2mm}'+
+   '.t1cell{border:0;padding:0;margin:0 0 1.5mm}'+
+   '.wgh,.wgt{font-weight:bold;margin:0 0 1mm}'+
+   '.muted,.tcite,.refsub{color:#000;font-size:9pt}'+
+   '.badmark{text-decoration:underline}'+
+   '.refnumlist{counter-reset:none}'+
+   '.refnumlist li{margin:0 0 1mm;font-size:9pt}'+
+   'button,.tbtns,.studio,.studiobar{display:none!important}';
+  var head='<h1>'+title+'</h1>'+
+   '<div class="scope"><b>What this page is, and what it is not</b>'+
+   'This is a personal decision-support tool. It is not validated software, it is not a regulatory document, and every formula it prints is a starting point. '+
+   'The checks below say whether the arithmetic in the table is self-consistent and where a level sits against a cited band. <b>They say nothing about whether the formulation is sound.</b></div>'+
+   '<div class="scope" style="border-width:1px"><b>How to read the markers</b>'+
+   '<span class="rkind guideline">document</span> a figure a published document states, carrying its reference number &nbsp; '+
+   '<span class="rkind proposal">this tool\'s proposal</span> a level or a step this tool suggests, with no document behind it &nbsp; '+
+   '<span class="rkind report">report</span> something a person did and saw, with the date. '+
+   'The markers differ by border as well as by label, so they survive a black-and-white printer.</div>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body>'+
+    head+body+'</body></html>';
+}
+window.briefHTML=briefHTML;
+function printBrief(){
+  var html=briefHTML(); if(!html) return;
+  var w=window.open('','_blank');
+  if(!w){ alert('The browser blocked the print window. Allow pop-ups for this page and try again.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  w.focus(); setTimeout(function(){ try{ w.print(); }catch(e){} },350);
+}
+window.printBrief=printBrief;
+document.addEventListener('click',function(ev){
+  var t=ev.target; if(!t||!t.getAttribute) return;
+  if(t.getAttribute('data-brief')){ printBrief(); }
+});
+
 /* ---- trial 1 -------------------------------------------------------------
    The first thing a reader meets: what to make, what to measure, and what
    each measurement is for. It is one starting point, not the best formula,
@@ -3320,7 +3404,7 @@ function trial1Block(a){
      '<div class="t1cell"><b>Viscosity, in mPa&middot;s</b><span>with the spindle, the speed and the temperature. A viscosity without those is not a number anyone can compare: the reading depends on all three, so the card asks for them with it.</span></div>'+
      '<div class="t1cell"><b>pH</b><span>the thickener only builds viscosity in a narrow range. This record\u2019s target is '+target+'.</span></div>'+
      '<div class="t1cell"><b>Appearance</b><span>on the four-way scale the form uses: transparent, hazy, opaque, gritty. Gritty points at undispersed polymer, which is a different fault from haze.</span></div>'+
-     '<div class="t1cell"><b>Separation</b><span>whether the phases separated. A separated batch is not a stable vehicle, and that is judged before anything else.</span></div>'+
+     '<div class="t1cell"><b>Separation</b><span>whether the phases separated. A separated batch can have separated because the polymer never hydrated, or because the salt broke the dispersion: different faults, different next trials, and a separated batch is judged before anything else.</span></div>'+
      '</div></div>';
   h+='<div class="wgi"><div class="wgd">Change one variable per trial, so a result can be attributed to it. The tool never says a trial succeeded: it prints the number, the band it is compared against, and the difference, and the judgement stays with you.</div></div>';
   h+='<div class="wgi" data-markers="1"><div class="wgt">Three kinds of thing appear on this card, and they are never merged</div><ul class="blist">'+
@@ -3614,7 +3698,7 @@ function trialNext(a,e,v){
   if(done&&t.order[1]) return {text:t.order[1].variable,to:t.order[1].to.text,cite:t.order[1].to.cite,basis:t.order[1].to.basis,n:t.order[1].n};
   return {text:o.variable,to:o.to.text,cite:o.to.cite,basis:o.to.basis,n:o.n};
 }
-function trialVerdictHTML(res){
+function trialVerdictHTML(res,entry){
   var h='<div class="tverdict" data-verdict="'+res.status+'">';
   if(res.status==='incomplete'){
     h+='<div class="tvt">Not evaluated: the readings are incomplete</div><ul class="tmeas">';
@@ -3622,7 +3706,7 @@ function trialVerdictHTML(res){
     h+='</ul><div class="tcite">The engine does not evaluate partial input. Fill these in and save again.</div></div>';
     return h;
   }
-  h+='<div class="tvt">What the readings say</div>';
+  h+='<div class="tvt">What the readings say'+(entry?(' <span class="rkind report" data-kind="report">report</span><span class="tcite" style="display:inline">recorded '+esc(entry.savedAt||'')+'</span>'):'')+'</div>';
   if(!res.verdicts.length) h+='<div class="trow">These readings do not settle a cause either way. Nothing is claimed here that the numbers do not support.</div>';
   res.verdicts.forEach(function(x){
     h+='<div class="trow" data-state="'+x.state+'"><b>'+(x.state==='survives'?'Survives:':(x.state==='ruled out'?'Ruled out:':'Still open:'))+'</b> '+esc(x.text)+' '+tChip(x.basis)+'<div class="tcite">'+tCite(x.cite)+'</div></div>';
@@ -3671,7 +3755,7 @@ function trialForm(a){
                (cs==='failed')?'Upload: failed, will retry'+(e.cloudError?' ('+e.cloudError.slice(0,80)+')':''):
                (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
       h+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
-      if(e.result) h+=trialVerdictHTML(e.result);
+      if(e.result) h+=trialVerdictHTML(e.result,e);
       h+='</div>';
     });
     h+='</div>';
