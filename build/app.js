@@ -932,7 +932,13 @@ function renderCard(){
     /* the rule the section is built on, said once at the top of it */
     h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
     h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
-    [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]].forEach(function(x){
+    /* three states a field can be in, and they are not interchangeable: it holds
+       a value; it exists but is empty and says which kind of empty; or it does
+       not apply to this dosage form and is not rendered at all. BCS is an oral
+       solid's classification, so a gel does not show the field. */
+    var _props=[['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
+    if(S.form!=='gel') _props.unshift(['BCS class',a.bcs]);
+    _props.forEach(function(x){
       /* an empty field says which kind of empty it is: this tool has not
          recorded it, it does not apply, or no such data exists. A blank is not
          an allowed state. */
@@ -950,14 +956,11 @@ function renderCard(){
     else { a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); }
     h+='</ul></div></details>';
       if(S.form==='gel'){
-        /* the Orange Book lists products approved in the United States and rates
-           their therapeutic equivalence. A topical gel with no US registration
-           has no row there, and an empty row would read as "looked, found
-           nothing" instead of "this instrument does not cover this product". */
-        h+='<details><summary>Regulatory registers</summary><div class="body">'+
-           '<p class="small"><b>The Orange Book does not apply to this form.</b> It lists products approved in the United States and rates their therapeutic equivalence, so it holds nothing for a topical gel without a US registration. That is the instrument not covering the product, not a search that found nothing.</p>'+
-           '<div class="kv"><div><b>Where this product would be listed</b>Europe: the national competent authority register of the country of filing - the Polish register (Rejestr Produktów Leczniczych) is the one this record cites. Egypt: the Egyptian Drug Authority database. United Kingdom: emc, the electronic medicines compendium.</div>'+
-           '<div><b>What is held here</b>'+esc(a.id==='aescin-deas-gel'?'One marketed gel: Reparil Gel N, summary of product characteristics, Polish register, section 2.':'No register entry is held for this record.')+'</div></div>'+
+        /* the Orange Book does not apply to a topical gel, so the field is not
+           shown at all; what is shown is the register entry this record holds,
+           the way the Orange Book row on a tablet shows the actual listing */
+        h+='<details><summary>Regulatory listing</summary><div class="body">'+
+           '<div class="kv"><div><b>Held here</b>'+esc(a.id==='aescin-deas-gel'?'Reparil Gel N (10 mg + 50 mg)/g gel, summary of product characteristics, Polish register of medicinal products (Rejestr Produktów Leczniczych), section 2.':'No register entry is held for this record.')+'</div></div>'+
            '</div></details>';
       } else {
         h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
