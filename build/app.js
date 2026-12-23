@@ -931,6 +931,7 @@ function renderCard(){
     h+=formCard(a,S.form);
     /* the rule the section is built on, said once at the top of it */
     h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
+    if(window.unknownsBlock) h+=window.unknownsBlock(a);
     h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
     /* three states a field can be in, and they are not interchangeable: it holds
        a value; it exists but is empty and says which kind of empty; or it does
@@ -1010,6 +1011,7 @@ function renderCard(){
     if(res.ok){ h+=bsButton(a); h+=coatBlock(a,res.tw*(1-res.drug/100)); }
   }
 
+  if(window.unknownsBlock) h+=window.unknownsBlock(a);
   h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
   [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],['Process'+(isCap&&cap.process?' (capsule)':' (tablet)'),(isCap&&cap.process)?cap.process:a.process]].forEach(function(x){
     h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';

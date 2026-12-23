@@ -666,6 +666,7 @@ function maillardBlock(a){
 function gelCard(a){
   var g=a.gel||{}, rows=a.formula||[], batch=(g.batch||100);
   var h='';
+  h+=unknownsBlock(a);
   h+='<div class="basisbox" data-basis="gel">';
   h+='<span class="obadge start">Starting range</span>';
   /* the two active levels are a document's numbers; the excipient levels are
@@ -946,6 +947,25 @@ document.addEventListener('click',function(ev){
    each measurement is for. It is one starting point, not the best formula,
    and the card says so. The observation list is where the units are explained,
    because a viscosity with no spindle is not a number anyone can compare. */
+
+/* ---- what this tool does not know about this API -------------------------
+   Four plain points, at the top of the card, before any number. Every tool
+   gives an answer; almost none says where its answer stops, and this is the
+   block that does. A record may carry its own list; where it does not, the
+   generic points below are still true of it, so they are shown as such. */
+function unknownsBlock(a){
+  var own=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
+  var items=own||[
+    'The excipient levels are this tool\u2019s starting proposal unless the row says a document states it. No document found states them for this product.',
+    'The checks say nothing about whether the formulation is sound, and nothing about stability, manufacture or scale.',
+    'Only the documents cited on this card were searched. No systematic search of the literature or of any register has been made for this API unless the coverage line says one was.'
+  ];
+  var h='<div class="wg" data-unknowns="1"><div class="wgh">What this tool does not know about this API</div><div class="wgi"><div class="wgd"><ul class="blist">'+
+    items.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div></div></div>';
+  return h;
+}
+window.unknownsBlock=unknownsBlock;
+
 function trial1Block(a){
   var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
   var h='<div class="wg" data-trial1="1"><div class="wgh">Trial 1: what to make, and what to measure</div>';
