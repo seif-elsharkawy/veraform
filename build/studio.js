@@ -558,6 +558,9 @@ function rowTrace(a,step){
    case, worded separately, because "no document states it" would be misleading
    where the document exists and is silent on this one point. */
 function twWho(a){
+  /* the document states the mass it compresses into a tablet without ever using
+     the words "tablet weight": that is its own case, worded with its own words */
+  if(a&&a.twCompressed) return 'compressed';
   if(a&&a.twDoc!=null) return 'rowsum-doc';
   if(a&&a.twSource==='document') return 'document';
   var rec=(window.SRCREC&&window.SRCREC.get&&a)?window.SRCREC.get(a.id):null;
@@ -565,6 +568,7 @@ function twWho(a){
 }
 function twPhrase(a,label){
   var k=twWho(a);
+  if(k==='compressed') return 'the mass the document compresses into each tablet (\u201c'+String(a.twCompressed)+'\u201d), which is also this record\u2019s row sum; the document does not call it a tablet weight';
   if(k==='document') return 'the '+label+' the document prints';
   if(k==='rowsum-doc') return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(Math.abs(a.tw-a.twDoc))+' mg difference is rounding';
   if(k==='tool-silent') return 'this tool\u2019s target '+label+', which the document does not print';
@@ -590,7 +594,7 @@ function mbStrip(res,label,a){
   var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
   h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pApi)+'% of the '+label+'</span></div>';
   h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pExc)+'% \u00b7 diluents take the remainder</span></div>';
-  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?'closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='compressed')?'closes to the mass the document compresses into each tablet, which is this record\u2019s row sum':((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?'closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label)))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
   /* red is for something the reader can act on. A record whose own percentages
      add up to 99.90 has nothing to act on: the card prints what the record
      holds and does not close the gap by arithmetic, so the line says that
