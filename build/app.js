@@ -1637,15 +1637,17 @@ function _bringCardIntoView(){
     if(pane) pane.scrollTop=0;
     return;
   }
-  var top=card.getBoundingClientRect().top+window.scrollY-8;
-  var list=document.getElementById('chips');
-  /* leave the bounded list visible above the record where it fits: the reader
-     keeps the context of what they picked and can change their mind */
-  if(list){
-    var r=list.getBoundingClientRect();
-    top=Math.max(0,top-0);
-  }
-  window.scrollTo({top:Math.round(top),behavior:'auto'});
+  /* the index row scrolls itself into view as part of the same tap, so the
+     card's position is only final on the next frame: measure there, not here,
+     or the two scrolls fight and the reader stays at the top of the page */
+  requestAnimationFrame(function(){
+    /* land on the controls - the dose and the strengths - not on the card's
+       body: those are what a reader opens a record to change */
+    var ctl=document.getElementById('controls');
+    var target=(ctl&&ctl.children.length)?ctl:card;
+    var top=target.getBoundingClientRect().top+window.scrollY-8;
+    window.scrollTo({top:Math.round(Math.max(0,top)),behavior:'auto'});
+  });
 }
 function select(id){
   var a=byId[id]; if(!a) return;
