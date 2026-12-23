@@ -173,12 +173,15 @@ function basisInfo(a){
      the masses are not, and the badge says adapted for the same reason it does
      when a dose is refitted: the numbers beside the badge are not all the
      document's. */
-  var _massTool=(cls==='published'&&_rec&&_rec.massesFromTool)?String(_rec.massesFromTool):'';
-  if(_massTool) cls='adapted-mass';
+  /* a field written to hold a sentence must not reach the card as a boolean:
+     a record that sets this flag true prints the badge, not the word 'true' */
+  var _mtRaw=(_rec&&_rec.massesFromTool!=null)?_rec.massesFromTool:null;
+  var _massTool=(typeof _mtRaw==='string'&&_mtRaw)?_mtRaw:'';
+  if(cls==='published'&&_mtRaw) cls='adapted-mass';
   var _meta=(BASIS_CLASS[cls]||BASIS_CLASS.unclassified);
-  if(_massTool){
+  if(_mtRaw){
     _meta={key:'adapted-mass',label:'Published formula, adapted by this tool',cls:'ada',
-      what:'The percentages below are the document\'s own figures, printed unchanged. The masses are this tool\'s arithmetic at the strength on screen, not the document\'s own tablet weight. '+_massTool+' The tablet has not been tested.'};
+      what:'The percentages below are the document\'s own figures, printed unchanged. The masses are this tool\'s arithmetic at the strength on screen, not the document\'s own tablet weight.'+(_massTool?(' '+_massTool):'')+' The tablet has not been tested.'};
   }
   if(_adapted){
     _meta={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
@@ -213,8 +216,15 @@ function basisBlock(a){
   if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
   if(a&&a.changeNote) h+='<div class="bd" data-changenote="1" style="margin-top:4px"><b>What changed in this record, and why:</b> '+esc(a.changeNote)+'</div>';
   var _kinds={};((a&&a.formula)||[]).forEach(function(r){ if(r[1]!=='Active') { var k=srcKind(r[8]); _kinds[k]=(_kinds[k]||0)+1; } });
-  var _plural={guideline:'guidelines',patent:'patents',manufacturer:'manufacturers',paper:'papers',remainder:'remainders'};
-  var _kt=[];['guideline','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kinds[k]+' '+(_kinds[k]>1&&_plural[k]?_plural[k]:KIND_LABEL[k].toLowerCase())); });
+  function _kindPhrase(k,n){
+    if(k==='noband') return n===1?'1 row with no band':n+' rows with no band';
+    if(k==='none') return n===1?'1 row with no source':n+' rows with no source';
+    if(k==='derived') return n===1?'1 row derived from the document':n+' rows derived from the document';
+    if(k==='remainder') return n===1?'1 remainder':n+' remainders';
+    var L=KIND_LABEL[k].toLowerCase();
+    return n===1?(n+' '+L):(n+' '+L+'s');
+  }
+  var _kt=[];['guideline','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kindPhrase(k,_kinds[k])); });
   if(_kt.length) h+='<div class="bd" data-kinds="1" style="margin-top:4px"><b>Where this record\'s bands come from:</b> '+esc(_kt.join(', '))+'. Each row says which kind its own band is, and the kinds are not added together or treated as equivalent.</div>';
   var _ps=proposalState(a||{});
   if(!_ps.allowed){
@@ -229,7 +239,7 @@ function basisBlock(a){
   } else if(b.cited&&b.cited.length){
     h+='<div class="bd"><b>References this record cites:</b> ';
     h+=b.cited.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
-    h+='</div><div class="bd"><span class="small">The basis sentence does not number which of them the figures came from, so the whole list is shown rather than one picked for it. None of them states these percentages as a formula.</span></div>';
+    h+='</div><div class="bd"><span class="small">The basis sentence names its document rather than numbering it, so the whole list is shown rather than one picked for it.</span></div>';
   } else if(!a.user){
     h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
   }
