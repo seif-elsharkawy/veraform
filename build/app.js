@@ -182,7 +182,7 @@ function renderControls(){
   var c=a.capsule||{state:'none'};
   var capOK=(c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets');
   var capTitle=capOK?'':(c.reason||'No capsule data for this API');
-  var h='';
+  var h=strengthStrip(a);
   var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
   if(!otherFormCtl){
   h+='<div class="ctl"><div class="lab">Dose</div><div class="doserow">';
@@ -225,6 +225,9 @@ function renderControls(){
     h+='</div></div>';
   }
   ctl.innerHTML=h;
+  Array.prototype.forEach.call(ctl.querySelectorAll('.sbtn'),function(b){
+    b.onclick=function(){ var id=b.getAttribute('data-sid'); if(id&&id!==S.id) select(id); };
+  });
   /* an unusable dose clears the panel: a number left over from a different
      input is worse than no number at all */
   function doseBad(activeId,unitFn,key){
@@ -1180,6 +1183,133 @@ function idxTags(a){
   _idxTags[a.id]=tags;
   return tags;
 }
+/* ONE API, SEVERAL STRENGTHS. The index lists a substance once; its strengths
+   live on the card, because the strength belongs to the card - a reader standing
+   on metformin who wants the 200 should not go back to the index and hunt.
+   The map is explicit: an identity parsed out of a title is a guess, and two
+   records of one molecule must never end up apart because their titles differ. */
+var APIGROUPS={
+  metronidazole:['metronidazole','metronidazole-200','metronidazole-50ec'],
+  atorvastatin:['atorvastatin','atorvastatin-80'],
+  losartan:['losartan','losartan-100'],
+  berberine:['berberine','berberine-100-marketed','berberine-300','berberine-500','berberine-combo'],
+  lacosamide:['lacosamide-gr','lacosamide-sr'],
+  valsartan:['valsartan','valsartan-hctz']
+};
+var _apiOf=null;
+function apiMap(){
+  if(_apiOf) return _apiOf;
+  _apiOf={};
+  Object.keys(APIGROUPS).forEach(function(k){ APIGROUPS[k].forEach(function(id){ _apiOf[id]=k; }); });
+  DATA.forEach(function(a){ if(!_apiOf[a.id]) _apiOf[a.id]=a.id; });
+  return _apiOf;
+}
+function apiKey(a){ return apiMap()[a.id]||a.id; }
+function apiRecord(a){
+  var k=apiKey(a), sib=apiSiblings(a);
+  for(var i=0;i<sib.length;i++){ if(sib[i].id===k) return sib[i]; }
+  return sib[0]||a;
+}
+function apiName(a){
+  return String(apiRecord(a).name||a.name||'').replace(/\s*\(.*\)$/,'');
+}
+function apiSiblings(a){
+  var k=apiKey(a);
+  return DATA.filter(function(x){ return apiKey(x)===k; });
+}
+/* a row's state has to be true of every record it stands for: "published
+   formula" on a substance whose other strengths are the tool's proposal asserts
+   provenance for the strength that is open and, by proximity, for the rest. */
+function apiStatus(sib){
+  var n=sib.length, p=sib.filter(isPublished).length;
+  if(n>1){
+    if(p===n) return 'all '+n+' published';
+    if(p) return p+' of '+n+' published';
+    var st={};
+    sib.forEach(function(x){ var k=idxStatus(x); st[k]=(st[k]||0)+1; });
+    var keys=Object.keys(st);
+    if(keys.length===1) return keys[0];
+    return keys.map(function(k){ return st[k]+' '+k; }).join(' \u00b7 ');
+  }
+  return idxStatus(sib[0]);
+}
+/* the index's rows: one per API, in the group of the first form its records
+   are built in. Counting and rendering both read this one list, so a button
+   cannot say 3 and then show 1 row. */
+function apiRowsOf(list){
+  var byKey={}, out=[];
+  ['tablet','capsule','gel','docgap'].forEach(function(g){
+    list.filter(function(a){ return recForm(a)===g; }).forEach(function(a){
+      var k=apiKey(a);
+      if(byKey[k]){ byKey[k].recs.push(a); return; }
+      var row={key:k,group:g,recs:[a]}; byKey[k]=row; out.push(row);
+    });
+  });
+  return out;
+}
+function formWord(a){
+  var f=recForm(a);
+  if(f==='docgap') return 'not built here';
+  return {tablet:'tablet',capsule:'capsule',gel:'gel'}[f]||f;
+}
+/* the strength a record is: the active mass its own composition carries, and
+   where a record states no composition (a documented composition that prints no
+   dose), the strength its own title names. A default dose is not a strength, so
+   it is not read as one. */
+function activeMassOf(a){
+  var rows=a.formula||[], parts=[], tot=0;
+  rows.forEach(function(r){
+    if(/active/i.test(String(r&&r[1]||''))){
+      var mg=Number(r[3]);
+      if(isFinite(mg)&&mg>0){ parts.push(mg); tot+=mg; }
+    }
+  });
+  return {parts:parts,tot:tot};
+}
+function strengthLabel(a){
+  var unit=(/\biu\b/i.test(String(a.dose||''))&&!/\bmg\b/i.test(String(a.dose||'')))?' IU':' mg';
+  var rows=(a.formula||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); });
+  /* a combination states the actives it carries, in the document's order */
+  if(rows.length>1){
+    if(rows.length>2) return rows.length+' actives';
+    return rows.map(function(r){ return fmt(Number(r[3])); }).join('/')+' mg';
+  }
+  /* the record's own reference dose is its label strength; the active mass in
+     the formula can be a salt (20.7 mg of atorvastatin calcium is 20 mg of
+     atorvastatin), so the salt mass is not printed as the strength */
+  var t=Number(a.refDose)||null;
+  if(t) return fmt(t)+unit;
+  var c=Number((a.capsule||{}).refDose)||null;
+  if(c) return fmt(c)+' mg';
+  var m=String(a.name||'').match(/(\d+(?:\.\d+)?)\s*(mg|IU|g)\b/i);
+  if(m) return m[1]+' '+m[2];
+  return 'strength not stated';
+}
+/* the strip says which strength is open and what each one is: a bare number is
+   not enough where 50 mg is a capsule and 400 mg is a tablet */
+function strengthStrip(a){
+  var sib=apiSiblings(a);
+  if(sib.length<2) return '';
+  var forms={}; sib.forEach(function(x){ forms[recForm(x)]=1; });
+  var mixed=Object.keys(forms).length>1;
+  var h='<div class="sstrip" id="sstrip"><span class="sstriplab">'+esc(apiName(a))+(sib.length>2?(' \u00b7 '+sib.length+' strengths'):'')+'</span><div class="sstripbtns">';
+  /* two records of one API can share a strength (a patent formula and the
+     marketed label at 100 mg). A strip of two identical buttons is not a choice,
+     so a repeated label carries the word that tells them apart. */
+  var _labs=sib.map(function(x){ return strengthLabel(x)+(mixed?(' \u00b7 '+formWord(x)):''); });
+  var _dup={}; _labs.forEach(function(l){ _dup[l]=(_dup[l]||0)+1; });
+  sib.forEach(function(x,i){
+    var lbl=_labs[i];
+    if(_dup[lbl]>1){
+      var pm=String(x.name||'').match(/\(([^)]+)\)/);
+      var tag=pm?pm[1].split(/[ ,]/).slice(0,2).join(' '):(apiKey(x)===x.id?'this tool':'variant');
+      lbl+=' \u00b7 '+tag;
+    }
+    h+='<button type="button" class="sbtn'+(x.id===S.id?' on':'')+'" data-sid="'+esc(x.id)+'">'+esc(lbl)+'</button>';
+  });
+  h+='</div></div>';
+  return h;
+}
 function idxStatus(a){
   if(a.kind==='docgap') return 'not built here';
   if(recForm(a)==='gel') return 'composition only';
@@ -1370,34 +1500,57 @@ function renderChips(list){
   var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not built here and prints no formula.'):'';
   var _counts=_dg?(all+' records built on this tool, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not built here.'):'';
   if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' records on this tool rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
+  /* two true numbers in one panel: the records are the unit of a formula, the
+     substances are the unit of the list, and the sentence says which is which */
+  if(note){
+    var _k={}; DATA.forEach(function(x){ _k[apiKey(x)]=1; });
+    var _nrec=DATA.length, _napi=Object.keys(_k).length;
+    if(_napi<_nrec) note.textContent+=' The list is one row per substance: '+_nrec+' records across '+_napi+' substances. A substance held in more than one form appears under each of its forms, so the form filters overlap by design.';
+  }
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
   /* the form buttons count what they filter, so the number on a button and the
      number of rows it produces cannot disagree */
+  /* the buttons count the rows they produce. The rows are APIs now, so the
+     buttons count APIs: a filter that says 3 and then shows 5 rows is the defect
+     this panel has produced three times. */
   var _ffc={tablet:0,capsule:0,gel:0,docgap:0,combo:0};
-  base.forEach(function(a){ var f=recForm(a); if(_ffc[f]!=null) _ffc[f]++; if(isCombo(a)) _ffc.combo++; });
+  ['tablet','capsule','gel','docgap'].forEach(function(f){
+    _ffc[f]=apiRowsOf(base.filter(function(a){ return recForm(a)===f; })).length;
+  });
+  _ffc.combo=apiRowsOf(base.filter(isCombo)).length;
   [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap'],['ffComboN','combo']].forEach(function(p){
     var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
   });
   Array.prototype.forEach.call(document.querySelectorAll('.ff'),function(b){ b.className='ff'+(b.getAttribute('data-ff')===S.formFilter?' on':''); });
   if(S.formFilter) shown=shown.filter(function(a){ return (S.formFilter==='combo')?isCombo(a):(recForm(a)===S.formFilter); });
   var _groups=[['tablet','Tablets'],['capsule','Capsules'],['gel','Gels'],['docgap','Documented compositions, not built here']];
+  var _rows=apiRowsOf(shown);
   _groups.forEach(function(g){
-    var recs=shown.filter(function(a){return recForm(a)===g[0];});
-    if(!recs.length) return;
+    var rows=_rows.filter(function(r){ return r.group===g[0]; });
+    if(!rows.length) return;
     var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',g[0]);
     var head=document.createElement('div'); head.className='idxhead';
-    head.innerHTML='<span class="idxname">'+esc(g[1])+'</span><span class="idxn">'+recs.length+'</span>';
+    head.innerHTML='<span class="idxname">'+esc(g[1])+'</span><span class="idxn">'+rows.length+'</span>';
     wrap.appendChild(head);
-    recs.forEach(function(a){
+    /* one row per API. A record with siblings is reached through the card's
+       strength strip, so the list counts substances while every record stays
+       reachable and a deep link to any strength still opens that strength. */
+    rows.forEach(function(r){
+      var sib=r.recs;
+      var openRec=sib.filter(function(x){ return x.id===S.id; })[0]||sib[0];
       var b=document.createElement('button');
-      b.type='button'; b.className='idxrow'+(S.id===a.id?' on':''); b.setAttribute('data-id',a.id);
-      var nm=esc(a.name.replace(/\s*\(.*\)$/,''));
-      b.innerHTML='<span class="idxnme">'+nm+(a.user?'<i class="mine">yours</i>':'')+'</span>'+
-                  '<span class="idxstr">'+esc(idxStrength(a))+'</span>'+
-                  '<span class="idxst">'+esc(idxStatus(a))+'</span>';
-      b.onclick=function(){ select(a.id); };
+      b.type='button'; b.className='idxrow'+(sib.some(function(x){return x.id===S.id;})?' on':''); b.setAttribute('data-id',openRec.id);
+      if(sib.length>1) b.setAttribute('data-api',r.key);
+      var nm=esc(apiName(openRec));
+      var strTxt=(sib.length>1)
+        ? (sib.length+' strength'+(sib.length===1?'':'s')+' \u00b7 '+sib.map(function(x){ return strengthLabel(x); }).join(' / '))
+        : idxStrength(openRec);
+      b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
+                  '<span class="idxstr">'+esc(strTxt)+'</span>'+
+                  '<span class="idxst">'+esc(apiStatus(sib))+'</span>';
+      b.onclick=function(){ select(openRec.id); };
       wrap.appendChild(b);
     });
     chips.appendChild(wrap);
