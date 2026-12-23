@@ -1629,6 +1629,24 @@ function renderChips(list){
     sel.onchange=function(){ if(this.value) select(this.value); };
   }
 }
+/* after a record is chosen, put the card where the reader is looking */
+function _bringCardIntoView(){
+  var card=document.getElementById('card'); if(!card) return;
+  var pane=document.querySelector('.paneR');
+  if(window.innerWidth>=1100){
+    if(pane) pane.scrollTop=0;
+    return;
+  }
+  var top=card.getBoundingClientRect().top+window.scrollY-8;
+  var list=document.getElementById('chips');
+  /* leave the bounded list visible above the record where it fits: the reader
+     keeps the context of what they picked and can change their mind */
+  if(list){
+    var r=list.getBoundingClientRect();
+    top=Math.max(0,top-0);
+  }
+  window.scrollTo({top:Math.round(top),behavior:'auto'});
+}
 function select(id){
   var a=byId[id]; if(!a) return;
   /* the form a record opens on is the form its own document describes: a
@@ -1648,6 +1666,11 @@ function select(id){
   /* the deep link has to land on the record in the index as well as on its card */
   try{ var _ir=chips.querySelector('[data-id="'+a.id+'"]'); if(_ir&&_ir.scrollIntoView) _ir.scrollIntoView({block:'nearest'}); }catch(e){}
   try{ _paneScroll(_scrollMem[a.id]||0); }catch(e){}
+  /* a tap has to land the reader on the record. Below 1100 the panel sits above
+     the card, so the list scrolling is not enough: the card is brought into
+     view. At 1100 and up the card is already beside the list, and the pane
+     itself starts at the top. */
+  try{ _bringCardIntoView(); }catch(e){}
   try{ if(('#'+encodeURIComponent('api='+id))!==location.hash) history.replaceState(null,'','#api='+encodeURIComponent(id)); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
