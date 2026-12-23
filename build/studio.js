@@ -2456,7 +2456,7 @@ function mbTable(res,label,a){
     if(r.unitIssue){
       chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
     } else if(r.useNote){
-      chk='<span class="muted">compression aid, not the diluent</span>';
+      chk='<span class="muted">'+esc(r.useChk||'below the band for the use this row is in')+'</span>';
     } else if(r.refOut){
       var _ck=srcKind(r.rsrc);
       chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(_ck==='guideline'?' the cited band':(_ck==='patent'?' the band the patent states':(_ck==='manufacturer'?" the manufacturer's recommended band":' the band recorded for this row')))+'</span>';
