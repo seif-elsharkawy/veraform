@@ -2346,6 +2346,20 @@ function numberReferences(root){
       var ch=document.createElement('span'); ch.className='chipadapt'; ch.textContent='adapted by this tool'; cell.appendChild(ch);
     }
     if(nums.length){
+      /* a chip cites by number, not by bibliography: the full entry lives in the
+         reference list, and a book citation inside a 200 px chip is reference
+         content where a reference pointer belongs */
+      function shortPhrase(k){
+        return k==='patent'?'the document\u2019s band':(k==='manufacturer'?'the manufacturer\u2019s band':'the cited band');
+      }
+      srcs.concat(alts).forEach(function(el){
+        var raw=String(el.getAttribute('data-rangesrc')||el.getAttribute('data-altrange')||(el.textContent||'').replace(/^\s*range:\s*/i,''));
+        var kk=kindOf(el), src=srcFor(raw);
+        var es=addRefs(src?src[0]:raw,null,src?null:kk);
+        if(!es.length) return;
+        var html='range: '+shortPhrase(kk)+' '+sups(es.map(function(e){return e.n;}));
+        el.innerHTML=html;
+      });
       /* the number sits beside the name, above the citation blocks, so the row
          reads as one line: component [n], then the documents behind it */
       var first=cell.querySelector('.refsub');
