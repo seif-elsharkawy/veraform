@@ -3000,8 +3000,11 @@ function _buildFormFilters(){
   row.innerHTML='<button type="button" class="ff all" data-ff="">All substances <span class="n" id="ffAllN">0</span></button>'+
     '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage forms"></div>'+
     '<div class="ffnote" id="ffnote">A dimmed form has no data yet.</div>'+
-    '<button type="button" class="ff" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>'+
-    '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>';
+    '<div class="statepills"><div class="statelab">States, not forms</div>'+
+      '<button type="button" class="ff state" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>'+
+      '<button type="button" class="ff state" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>'+
+      '<div class="statecap">Combinations are records with more than one active; Not built are documented compositions this tool does not calculate. Both count substances already in the list above, so they are states over the same substances, not more forms.</div>'+
+    '</div>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
   /* the record filters are a different unit from the substance filters; each
