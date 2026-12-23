@@ -1160,6 +1160,7 @@ function select(id){
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
+  try{ if(('#'+encodeURIComponent('api='+id))!==location.hash) history.replaceState(null,'','#api='+encodeURIComponent(id)); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function search(){
@@ -1171,6 +1172,10 @@ function search(){
   if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
   else if(!hits.length){ card.innerHTML='<div class="empty">Nothing matches "'+esc(q.value)+'". Try the INN name, a brand, or an alias. This version covers '+DATA.length+' APIs.</div>'; ctl.innerHTML=''; }
 }
+window.addEventListener('hashchange',function(){
+  var m=/[#&]api=([^&]+)/.exec(location.hash);
+  if(m&&byId[m[1]]&&m[1]!==S.id){ select(decodeURIComponent(m[1])); }
+});
 q.addEventListener('input',search);
 q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.querySelector('.chip'); if(f) f.click(); }});
 (function(){
@@ -1193,6 +1198,17 @@ q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.query
     });
     renderChips(DATA); renderControls(); renderCard();
     if(doOpen) Array.prototype.forEach.call(document.querySelectorAll('details'),function(x){x.open=true;});
+    /* a link that names a record lands on that record, not on the top of the
+       page: the card is brought into view and its chip is centred in the strip,
+       so a person sent a link sees the thing they were sent to */
+    setTimeout(function(){
+      try{
+        var chp=chips.querySelector('.chip.on');
+        if(chp&&chp.scrollIntoView) chp.scrollIntoView({block:'nearest',inline:'center'});
+        var el=document.querySelector('.card');
+        if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'});
+      }catch(e){}
+    },60);
     return;
   }
   renderChips(DATA);
