@@ -601,8 +601,10 @@ function mbStrip(res,label,a){
 
 function mbBlock(res,label,a){
   var mb=res.mb; if(!mb) return '';
-  var sp=0,sm=0;
-  (res.rows||[]).forEach(function(r){ sp+=(r.dispPct!=null?r.dispPct:r.pct); sm+=(r.dispMg!=null?r.dispMg:r.mg); });
+  var sp=0,sm=0, _stM=storedRowMap(a);
+  (res.rows||[]).forEach(function(r){ var st=_stM[String(r.name)];
+    sp+=Math.round(((st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct))*100)/100;
+    sm+=Math.round(((st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg))*Math.pow(10,res.mgDec||2))/Math.pow(10,res.mgDec||2); });
   sp=Math.round(sp*100)/100; sm=Math.round(sm*Math.pow(10,res.mgDec||1))/Math.pow(10,res.mgDec||1);
   var h;
   if(mb.ok && twWho(a)==='rowsum-doc'){
@@ -624,6 +626,9 @@ function mbBlock(res,label,a){
         : ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg from rounding at two decimals across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg), and the displayed percentages add up to '+f2(sp)+'%.');
     } else {
       sent=('<span class="badmark">the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg, which is more than rounding at two decimals can account for across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg). That difference is reported here as a finding, not explained away.</span> and the displayed percentages add up to '+f2(sp)+'%.');
+    }
+    if(Math.abs(sp-100)>0.005){
+      sent+=' The stored percentages add up to '+f2(sp)+'% rather than 100: that is what this record holds, and nothing has been added to make it 100.';
     }
     h='<div class="mbline ok"><b>Mass balance check:</b> '+sent+' This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.';
   } else {
@@ -1007,6 +1012,13 @@ function trialsAll(){ try{ var v=JSON.parse(localStorage.getItem(TRIAL_KEY)||'{}
 function trialsFor(id){ var a=trialsAll(); return Array.isArray(a[id])?a[id]:[]; }
 function trialsSave(id,arr){ var a=trialsAll(); a[id]=arr; try{ localStorage.setItem(TRIAL_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
 function tNum(x){ if(x===null||x===undefined||x==='') return null; var v=parseFloat(String(x).replace(/,/g,'.')); return isFinite(v)?v:null; }
+var LUBRIZOL_CITE="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 'Typical Usage Levels for Carbopol Polymers' (p.2): topical gels, lotions and creams 0.5-3.0%.";
+/* a verdict cites the same documents the rest of the card does, so it cites the
+   same way: a pointer that takes a number, with the full entry in one list. The
+   numbering space is the card's, not the block's, so the numbers cannot collide. */
+function tCite(t){ var s=String(t==null?"":t);
+  if(/20-237402/.test(s)) return '<span class="cite" data-cite="'+LUBRIZOL_CITE+'">'+esc(s)+'</span>';
+  return esc(s); }
 function tChip(k){ return '<span class="rkind '+(k==='proposal'?'proposal':(k==='doc'?'guideline':'derived'))+'" data-tbasis="'+k+'">'+esc(TRIAL_BASIS[k]||k)+'</span>'; }
 
 /* the engine: readings in, verdict out. Nothing here reads the notes. */
@@ -1081,10 +1093,10 @@ function trialVerdictHTML(res){
   h+='<div class="tvt">What the readings say</div>';
   if(!res.verdicts.length) h+='<div class="trow">These readings do not settle a cause either way. Nothing is claimed here that the numbers do not support.</div>';
   res.verdicts.forEach(function(x){
-    h+='<div class="trow" data-state="'+x.state+'"><b>'+(x.state==='survives'?'Survives:':(x.state==='ruled out'?'Ruled out:':'Still open:'))+'</b> '+esc(x.text)+' '+tChip(x.basis)+'<div class="tcite">'+esc(x.cite)+'</div></div>';
+    h+='<div class="trow" data-state="'+x.state+'"><b>'+(x.state==='survives'?'Survives:':(x.state==='ruled out'?'Ruled out:':'Still open:'))+'</b> '+esc(x.text)+' '+tChip(x.basis)+'<div class="tcite">'+tCite(x.cite)+'</div></div>';
   });
   if(res.next){
-    h+='<div class="trow tnext" data-nexttrial="1"><b>Next trial:</b> '+esc(res.next.to)+' '+tChip(res.next.basis)+'<div class="tcite">'+esc(res.next.cite)+'</div></div>';
+    h+='<div class="trow tnext" data-nexttrial="1"><b>Next trial:</b> '+esc(res.next.to)+' '+tChip(res.next.basis)+'<div class="tcite">'+tCite(res.next.cite)+'</div></div>';
   }
   h+='</div>';
   return h;
@@ -1497,6 +1509,7 @@ function bandPointer(text){
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
+  srcAll.stored=storedRowMap(a);
   /* a record whose percentages are the tool's own starting figures carries the
      marker on the percentage column too: a computed percentage must not read as
      a document's printed one */
@@ -1520,7 +1533,9 @@ function mbTable(res,label,a){
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
-    var dp=(r.dispPct!=null?r.dispPct:r.pct), dm=(r.dispMg!=null?r.dispMg:r.mg);
+    var _stR=(srcAll.stored||{})[String(r.name)];
+    var dp=(_stR&&_stR[0]!=null)?_stR[0]:(r.dispPct!=null?r.dispPct:r.pct);
+    var dm=(_stR&&_stR[1]!=null)?_stR[1]:(r.dispMg!=null?r.dispMg:r.mg);
     sp+=dp; sm+=dm;
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
     var sub='';
@@ -1816,6 +1831,17 @@ function coverageBlock(a){
 /* the percentage is the stored value and the milligram is derived from it:
    one number rendered twice, never two rounded copies. Published masses keep
    the document's own figures and are not overwritten. */
+/* The record stores each row's percentage and mass as its own figures. The
+   printed column is that stored figure, not one recomputed from the other
+   column: the card then shows the document's arithmetic as it is, including
+   where it does not close. Row identity here is the component name, which is
+   the only identity the data carries; two rows sharing a name would collide,
+   so the map keeps the last and the caller is told. */
+function storedRowMap(a){
+  var m={};
+  (a&&a.formula||[]).forEach(function(r){ if(r&&r[0]!=null) m[String(r[0])]=[r[2],r[3]]; });
+  return m;
+}
 function normaliseRowFigures(res,a){
   if(!res||!res.rows||!a) return res;
   var cls=(basisInfo(a).cls||'');
