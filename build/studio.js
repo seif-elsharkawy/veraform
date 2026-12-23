@@ -2581,7 +2581,7 @@ function numberReferences(root){
   var _isGap=!!(root.querySelector('.card.docgap')||root.querySelector('[data-no-formula]'));
   if(!_isGap){
     var _blocks=[];
-    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]','[data-refband]','[data-analysis]'].forEach(function(sel){
+    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]','[data-refband]','[data-analysis]','[data-check]'].forEach(function(sel){
       Array.prototype.forEach.call(root.querySelectorAll(sel),function(el){ _blocks.push(el); });
     });
     _blocks.forEach(function(block){
@@ -2591,9 +2591,12 @@ function numberReferences(root){
       SRC.forEach(function(src){
         if(!src||!src[0]) return;
         var raw=(String(src[0]).match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*(?:\s?[A-Z]\d*(?!\w))?/i)||[])[0];
+        var _whole=String(src[0]).trim();
         var _full=String(src[0]).split(/\s+[\u2014-]\s+/)[0].trim();
         if(_full.length>90) _full=_full.slice(0,90).replace(/\s+\S*$/,'');
-        var needle=raw||_full;
+        /* a source whose full title appears verbatim in the block is cited at its
+           end, not cut short mid-title: the short form is only the fallback */
+        var needle=raw||((low.indexOf(_whole.toLowerCase())>=0)?_whole:_full);
         if(!needle||needle.length<6) return;
         var _verbatim=(low.indexOf(needle.toLowerCase())>=0);
         if(!_verbatim&&normSrc(low).indexOf(normSrc(needle))<0) return;
