@@ -23,7 +23,8 @@ function isModelled(a){ return !!(a&&a.modelled); }
 function modelledCount(){ return DATA.filter(isModelled).length; }
 function docGapCount(){ return DATA.filter(function(a){return a.kind==='docgap';}).length; }
 var pairIdx={}; (PAIR.pairs||[]).forEach(function(p){pairIdx[p.a+'|'+p.b]=p;});
-var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false};
+var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false,formFilter:null};
+var _scrollMem={};
 var q=document.getElementById('q'),chips=document.getElementById('chips'),
     ctl=document.getElementById('controls'),card=document.getElementById('card');
 
@@ -1286,8 +1287,7 @@ function buildSectionBar(a){
         /* the bar wraps to two rows on a phone, so the offset is its measured
            height rather than a number: the section's own summary must clear it */
         var off=(bar.getBoundingClientRect().height||44)+10;
-        var y=t.getBoundingClientRect().top+window.scrollY-off;
-        window.scrollTo({top:Math.max(0,y),behavior:'auto'});
+        _scrollToEl(t,off);
         Array.prototype.forEach.call(bar.querySelectorAll('.secbtn'),function(x){ x.className='secbtn'; });
         b.className='secbtn on';
       }catch(e){}
@@ -1303,6 +1303,29 @@ function buildSectionBar(a){
   else host.insertBefore(bar,host.firstChild);
 }
 window.buildSectionBar=buildSectionBar;
+
+
+/* the scrolling element is the right pane on a wide screen and the window on a
+   narrow one; the card remembers its place on whichever it is */
+
+/* the scroll container is the right pane on a wide screen and the window on a
+   narrow one: a jump has to move whichever one is actually scrolling */
+function _scrollToEl(el,off){
+  var pane=(window.innerWidth>=1100)?document.querySelector('.paneR'):null;
+  if(pane&&pane.contains(el)){
+    var y=el.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-(off||0);
+    pane.scrollTo({top:Math.max(0,y),behavior:'auto'});
+    return;
+  }
+  var y2=el.getBoundingClientRect().top+window.scrollY-(off||0);
+  window.scrollTo({top:Math.max(0,y2),behavior:'auto'});
+}
+function _paneScroll(v){
+  var p=(window.innerWidth>=1100)?document.querySelector('.paneR'):null;
+  if(p){ if(v===undefined) return p.scrollTop||0; p.scrollTop=v; return; }
+  if(v===undefined) return window.scrollY||0;
+  window.scrollTo(0,v);
+}
 
 function renderChips(list){
   chips.innerHTML='';
@@ -1328,6 +1351,15 @@ function renderChips(list){
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
+  /* the form buttons count what they filter, so the number on a button and the
+     number of rows it produces cannot disagree */
+  var _ffc={tablet:0,capsule:0,gel:0,docgap:0};
+  base.forEach(function(a){ var f=recForm(a); if(_ffc[f]!=null) _ffc[f]++; });
+  [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap']].forEach(function(p){
+    var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.ff'),function(b){ b.className='ff'+(b.getAttribute('data-ff')===S.formFilter?' on':''); });
+  if(S.formFilter) shown=shown.filter(function(a){ return recForm(a)===S.formFilter; });
   var _groups=[['tablet','Tablets'],['capsule','Capsules'],['gel','Gels'],['docgap','Documented compositions, not built here']];
   _groups.forEach(function(g){
     var recs=shown.filter(function(a){return recForm(a)===g[0];});
@@ -1376,12 +1408,17 @@ function select(id){
      composition is a tablet opens as a tablet, and a capsule product the tool
      holds no fill for does not pretend to be one */
   var _cap=a.capsule||{};
+  /* the right pane keeps its own place per record: coming back to a card returns
+     you where you were, and opening a new one starts at its top rather than
+     wherever the last card happened to end */
+  if(S.id) { try{ _scrollMem[S.id]=_paneScroll(); }catch(e){} }
   S.id=id; S.dose=a.refDose; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
   /* the deep link has to land on the record in the index as well as on its card */
   try{ var _ir=chips.querySelector('[data-id="'+a.id+'"]'); if(_ir&&_ir.scrollIntoView) _ir.scrollIntoView({block:'nearest'}); }catch(e){}
+  try{ _paneScroll(_scrollMem[a.id]||0); }catch(e){}
   try{ if(('#'+encodeURIComponent('api='+id))!==location.hash) history.replaceState(null,'','#api='+encodeURIComponent(id)); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -2599,3 +2636,44 @@ var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} },60); }
 if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
 rtabPass();
+
+/* ---- desktop master-detail: the right pane opens on a record -----------------
+   Below 1100px nothing here runs and the page is the single column it was. */
+/* the form filter row exists only on a wide screen, so the narrow page keeps the
+   DOM it had: nothing is added to a phone that the phone cannot use */
+function _buildFormFilters(){
+  var host=document.querySelector('.paneL')||document.querySelector('.wrap');
+  if(!host) return;
+  var has=document.getElementById('ffilter');
+  if(window.innerWidth<1100){ if(has) has.parentNode.removeChild(has); return; }
+  if(has) return;
+  var row=document.createElement('div');
+  row.className='ffilter'; row.id='ffilter';
+  row.innerHTML='<button type="button" class="ff" data-ff="tablet">Tablets <span class="n" id="ffTabletN">0</span></button>'+
+    '<button type="button" class="ff" data-ff="capsule">Capsules <span class="n" id="ffCapsuleN">0</span></button>'+
+    '<button type="button" class="ff" data-ff="gel">Gels <span class="n" id="ffGelN">0</span></button>'+
+    '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>';
+  var chipsEl=document.getElementById('chips');
+  host.insertBefore(row,chipsEl||null);
+  Array.prototype.forEach.call(row.querySelectorAll('.ff'),function(b){
+    b.onclick=function(){
+      var f=b.getAttribute('data-ff');
+      S.formFilter=(S.formFilter===f)?null:f;
+      renderChips(DATA);
+    };
+  });
+}
+function _mdAuto(){
+  try{
+    _buildFormFilters();
+    if(window.innerWidth>=1100&&!S.id){
+      /* metformin, because it is the only record that carries a specification:
+         the rail shows all six sections and a newcomer sees the whole shape */
+      var m=byId['metformin']||DATA[0];
+      if(m) select(m.id);
+    }
+  }catch(e){}
+}
+_mdAuto();
+var _mdT=null;
+window.addEventListener('resize',function(){ if(_mdT) clearTimeout(_mdT); _mdT=setTimeout(_mdAuto,150); });

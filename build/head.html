@@ -27,6 +27,10 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:0 12px 60px}
+/* the two pane wrappers are inert below the desktop breakpoint: display:contents
+   takes them out of the box tree, so the narrow page is the same sequence of
+   elements it was before they existed */
+.paneL,.paneR{display:contents}
 header{background:var(--ink);color:#fff;padding:14px 16px 12px}
 header .in{max-width:720px;margin:0 auto}
 header h1{margin:0;font-size:17px;font-weight:650;letter-spacing:.2px}
@@ -45,6 +49,11 @@ header h1 span{font-weight:400;opacity:.75;font-size:14px}
 .idxnme{grid-area:n;font-size:14px;font-weight:600;line-height:1.25}
 .idxst{grid-area:s;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.3}
 .idxstr{grid-area:m;font-size:12px;color:#44535d;line-height:1.3}
+
+.ff{font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;min-height:32px}
+.ff .n{font-size:11px;color:var(--muted);margin-left:4px}
+.ff.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ff.on .n{color:#fff;opacity:.8}
 .secbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:0 0 10px;background:#fff;border-bottom:1px solid var(--line)}
 .secbar::-webkit-scrollbar{display:none}
 .secbtn{flex:0 0 auto;font:inherit;font-size:12.5px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;min-height:34px}
@@ -780,6 +789,38 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   }
   .covstate.nothing{background:#fdecea;color:#8a2c22;border:1px solid #f3c9c2}
   .covstate.notbuilt{background:#eef2f5;color:#44535d;border:1px solid #d7e0e6}
+
+/* ---- desktop master-detail (>=1100px) ---------------------------------------
+   The two panes are the two wrappers in the markup; below this breakpoint they
+   are display:contents and the page is the single column it always was. */
+
+/* a specification or method table is not the four-column composition table: it
+   must be allowed to wrap its own cells rather than inherit the fixed column
+   widths and nowrap that the composition table sets. Above the stacked-table
+   breakpoint only; below it these tables are drawn as blocks. */
+@media(min-width:681px){
+  table.mbt.fmt.spect{table-layout:auto}
+  table.mbt.fmt.spect th,table.mbt.fmt.spect td{white-space:normal;overflow-wrap:break-word;width:auto;max-width:none}
+}
+@media(min-width:1100px){
+  .wrap{max-width:1460px;display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);column-gap:26px;align-items:start;padding:0 20px 40px}
+  .rely{grid-column:1/-1;grid-row:1}
+  .paneL{grid-column:1;grid-row:2;display:block}
+  .paneR{grid-column:2;grid-row:2;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 24px);min-height:420px;border-left:1px solid var(--line);padding-left:18px}
+  .paneL .chips{max-height:calc(100vh - 340px);overflow-y:auto}
+  .ffilter{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px}
+  .paneL .idxgrp{display:block}
+  .paneL .idxhead{position:sticky;top:0;background:#fff;z-index:2}
+  .paneL .idxrow{margin:6px 0 0}
+  header .in{max-width:1460px;padding:0 20px}
+  /* the controls are the card's own context - dose, form, weight - so they sit
+     above it in the same scroll, laid out in columns so they do not push the
+     card below the fold */
+  .paneR{overflow-y:auto}
+  .paneR #controls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;align-items:start}
+  .paneR #card{flex:0 0 auto;overflow:visible;padding-right:8px}
+  .sheet{grid-column:1/-1;grid-row:3}
+}
 </style>
 </head>
 <body>
@@ -799,6 +840,7 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
       <li data-rely-item="6">A saved trial is final. It cannot be edited or deleted, so check the batch and the readings before you save.</li>
     </ol>
   </div>
+  <div class="paneL">
   <div class="searchbox"><input id="q" type="search" autocomplete="off" placeholder="Search API or brand · metformin, Panadol"></div>
   <div class="toolbar">
     <button type="button" class="tbtn primary" id="btnNew">+ Add new API</button>
@@ -834,8 +876,11 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   <div class="chips" id="chips"></div>
   <div class="chipselwrap"><label for="chipsel">Choose a record</label><select class="chipsel" id="chipsel"></select></div>
   <div class="legend" id="legend"><b>Published</b>: the formula is published in the document named on the record's card, and the record carries that document's page and table. The badge is computed from the record, not typed: open <i>Source records</i> to see the fields behind it. This tool has not verified it independently, and it is not a pharmacopoeial text. <b>Starting range</b>: a typical starting range written by this tool around a document that lists the excipients, not a published formula.</div>
+  </div>
+  <div class="paneR">
   <div id="controls"></div>
   <div id="card"></div>
+  </div>
 <div class="sheet" id="sheet" hidden><div class="sheetIn"><div class="sheetHead"><h2 id="sheetTitle">Add new API</h2><button type="button" class="x" id="sheetX" aria-label="Close">&times;</button></div><div class="sheetBody" id="sheetBody"></div></div></div>
 </div>
 <div id="bsheet" hidden></div>
