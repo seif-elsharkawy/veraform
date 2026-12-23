@@ -2343,7 +2343,10 @@ function mbTable(res,label,a){
      instead of reading the same three words in every cell */
   var _colPct=(_bcls==='starting')?'arith':(_bcls==='user'?'user':'doc');
   var _colMg=(_bcls==='published')?'doc':(_bcls==='user'?'user':'arith');
-  function colTag(k){ return k==='arith'?'<span class="coltag arith">our arithmetic</span>':(k==='user'?'<span class="coltag user">entered by you</span>':'<span class="coltag doc">the document\u2019s figures</span>'); }
+  /* the two column heads used to carry a grey chip each; a chip in a head reads
+     as a button, so whose figures they are is said once, in words, on the line
+     above the table */
+  function colWords(k){ return k==='arith'?'this tool\u2019s arithmetic':(k==='user'?'entered by you':'the document\u2019s figures'); }
   /* the provenance is said once, above the table, rather than inside a column
      head too narrow to hold it */
   /* a sentence every row would repeat is said once, above the table */
@@ -2359,7 +2362,11 @@ function mbTable(res,label,a){
     h+='<div class="colkey" data-rowface="1"><span class="lvonce">these rows are this record\u2019s own figures at its '+fmt(_recTw)+' mg tablet'+
        (_diff?('; the '+fmt(_myTw)+' mg you set is not applied to them'):'')+'</span></div>';
   }
-  h+='<table class="mbt fmt"><thead><tr><th>Component</th><th class="num">'+colTag(_colPct)+'<span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">'+colTag(_colMg)+'<span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
+  h+='<div class="colkey collegend">'+((_colPct===_colMg)
+      ?('% w/w and mg are both '+colWords(_colPct)+'.')
+      :('% w/w is '+colWords(_colPct)+'; mg is '+colWords(_colMg)+'.'))
+      +' Each row\u2019s own note says where its figures came from.</div>';
+  h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
@@ -2487,7 +2494,7 @@ function mbTable(res,label,a){
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
   h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){var _gap=Math.round((mb.tw-sm)*100)/100,_pg=Math.abs(sp-100);if(Math.abs(_gap)<0.005&&_pg<0.005) return '<span class="okmark">column adds up</span>';var _t=[];if(Math.abs(_gap)>=0.005)_t.push(f2(Math.abs(_gap))+' mg '+(_gap>0?'short':'over'));if(_pg>=0.005)_t.push(f2(sp)+'%');return '<span class="badmark">'+_t.join(' and ')+'</span>';})()+_totNote+'</td></tr>';
-  h+='</tbody></table>';
+  h+='</tbody></table></div>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
     : 'No range in this build carries a per-row source, and none is implied.')+
@@ -2648,7 +2655,7 @@ function coverageBlock(a){
               :(state==='not-built'?'<span class="covstate notbuilt">documented, not built yet</span>'
               :(state==='record'?'<span class="covstate onrecord">the record on this tool</span>'
               :'<span class="covstate">no record</span>'));
-      hh+=chip+'<span class="covstr">'+esc(x.label||'')+'</span><span class="covnote">'+(x.note?esc(x.note):'')+'</span>';
+      hh+='<div class="covrow">'+chip+'<span class="covtx"><span class="covstr">'+esc(x.label||'')+'</span> <span class="covnote">'+(x.note?esc(x.note):'')+'</span></span></div>';
     });
     hh+='</div>';
     if(c.foot) hh+='<div class="covfoot">'+esc(c.foot)+'</div>';

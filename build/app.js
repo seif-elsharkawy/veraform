@@ -3092,6 +3092,14 @@ function rtabPass(){
     }
     if(n<3) continue;
     if(t.className.indexOf('rtab')<0) t.className=(t.className?t.className+' ':'')+'rtab';
+    /* a table wider than the pane scrolls inside itself rather than dragging the
+       whole page sideways, and its first column stays put so a number is never
+       orphaned from the name it belongs to. Idempotent: a wrapped table is left
+       alone, so the observer that watches this DOM cannot loop. */
+    if(t.closest&&t.closest('#card')&&!(t.parentNode&&String(t.parentNode.className||'').indexOf('tblwrap')>=0)){
+      var _w=document.createElement('div'); _w.className='tblwrap';
+      t.parentNode.insertBefore(_w,t); _w.appendChild(t);
+    }
     var rows=t.querySelectorAll('tbody tr, tfoot tr');
     for(var r=0;r<rows.length;r++){
       var cells=rows[r].children, idx=0, wide=false;
@@ -3109,10 +3117,26 @@ function rtabPass(){
     }
   }
 }
+/* some records are drawn by their own renderer - a documented composition this
+   tool does not build, the gel - and those cards were arriving with no tab bar
+   at all: every section stacked, nothing to click. Whatever path drew the card,
+   the tabs are put on it here, once, and the pass is a no-op when they are
+   already there. */
+function mdEnsure(){
+  try{
+    var host=document.querySelector('#card .card');
+    if(!host) return;
+    if(host.querySelector('.secbar')) return;
+    var a=byId[S.id];
+    if(!a) return;
+    mergedUI(a);
+  }catch(e){}
+}
 var rtabT=null;
-function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} },60); }
+function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} try{ mdEnsure(); }catch(e){} },60); }
 if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
 rtabPass();
+try{ mdEnsure(); }catch(e){}
 
 /* ---- desktop master-detail: the right pane opens on a record -----------------
    Below 1100px nothing here runs and the page is the single column it was. */
@@ -3264,20 +3288,21 @@ function _mdShowPanel(name){
     if(p.getAttribute('data-tab')===name) pn=p;
   });
   if(!pn||!bar) return;
-  var top=pn.getBoundingClientRect().top, rowTop=bar.getBoundingClientRect().top, vh=window.innerHeight;
-  /* the panel is in view with room to read it: leave the page alone */
-  if(top>=bar.getBoundingClientRect().bottom&&top<=vh-160) return;
-  /* otherwise bring the tab row up to the top of the view, which puts the
-     panel directly under it and the rest of the screen for its content */
-  var shift=rowTop-8;
-  var pane=document.querySelector('.paneR');
-  if(pane){
-    var cs=getComputedStyle(pane);
-    if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&pane.scrollHeight>pane.clientHeight+2){
-      pane.scrollTop+=shift; return;
-    }
-  }
-  window.scrollTo(0,Math.max(0,window.scrollY+shift));
+  /* the tab row is pinned to the top of the reading area, so the panel belongs
+     directly under it: the target is the row's own height plus the gap, measured
+     from the top of whatever actually scrolls - the right pane on a wide screen,
+     the page on a narrow one. A click that would not move the panel is left
+     alone, so nothing jumps for nothing. */
+  var rowH=Math.round(bar.getBoundingClientRect().height)||40;
+  var pane=document.querySelector('.paneR'), cs=pane?getComputedStyle(pane):null;
+  var paneScrolls=!!(pane&&cs&&(cs.overflowY==='auto'||cs.overflowY==='scroll')&&pane.scrollHeight>pane.clientHeight+2);
+  var base=paneScrolls?pane.getBoundingClientRect().top:0;
+  var want=base+8+rowH+10;
+  var have=pn.getBoundingClientRect().top;
+  var delta=have-want;
+  if(Math.abs(delta)<6) return;
+  if(paneScrolls) pane.scrollTop+=delta;
+  else window.scrollTo(0,Math.max(0,window.scrollY+delta));
 }
 function mergedUI(a){
   var host=document.querySelector('#card .card');
@@ -3387,10 +3412,18 @@ function mergedUI(a){
   if(!present[active]) active=order.filter(function(n){return present[n];})[0]||'Composition';
   var panels={};
   order.forEach(function(name){
-    if(!present[name]) return;
     var pn=document.createElement('div');
     pn.className='mdpanel'; pn.setAttribute('data-tab',name);
     if(name!==active) pn.setAttribute('hidden','hidden');
+    /* every record gets the same five tabs. A record whose sections do not
+       reach one of them says so in that tab rather than leaving the section
+       loose at the bottom of the card, and rather than hiding the tab and
+       leaving the reader to wonder what else the card is missing. */
+    if(!present[name]){
+      var em=document.createElement('p'); em.className='mdsaid';
+      em.textContent='Nothing in this record belongs to this section.';
+      pn.appendChild(em);
+    }
     host.appendChild(pn); panels[name]=pn;
   });
   items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
@@ -3398,7 +3431,15 @@ function mergedUI(a){
   var compP=panels['Composition'];
   if(compP){
     var tb=compP.querySelector('table.mbt');
-    if(tb&&compP.firstElementChild!==tb) compP.insertBefore(tb,compP.firstElementChild);
+    if(tb&&compP.firstElementChild!==tb){
+      /* the lines that belong to the table travel with it: the legend saying
+         whose figures the columns are, and any key printed above it. Hoisting
+         the table alone would leave its legend stranded below it. */
+      var move=[], pv=tb.previousElementSibling;
+      while(pv&&pv.classList&&pv.classList.contains('colkey')){ move.unshift(pv); pv=pv.previousElementSibling; }
+      compP.insertBefore(tb,compP.firstElementChild);
+      move.forEach(function(k){ compP.insertBefore(k,tb); });
+    }
   }
   /* the reference heading and its list can arrive inside a wrapper: re-home
      them so the References tab holds them and Composition does not */
@@ -3417,7 +3458,6 @@ function mergedUI(a){
   if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
   bar.innerHTML='';
   order.forEach(function(name){
-    if(!present[name]) return;
     var b=document.createElement('button');
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
     b.textContent=name;

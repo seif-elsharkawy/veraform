@@ -796,8 +796,14 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .mbt td.num.doc{color:#1b2a33}
   .mbt td.num.user{color:#7a4d12;font-weight:700}
   .covhead{font-size:12.5px;color:#44535d;margin-bottom:6px}
-  .covlist{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:12px;row-gap:2px;align-items:baseline;margin:0;padding:0}
-  .covlist>.covstate{align-self:baseline;justify-self:start}
+  /* one strength per row: the chip in a fixed left column, the strength and its
+     note beside it in one text block, so nothing breaks mid-line and the rows
+     line up down the card */
+  .covlist{display:block;margin:0;padding:0}
+  .covrow{display:grid;grid-template-columns:172px minmax(0,1fr);column-gap:14px;align-items:baseline;padding:5px 0}
+  .covrow>.covstate{justify-self:start;align-self:baseline;margin:0;white-space:normal;text-align:left}
+  .covtx{display:block;min-width:0}
+  .covstr{margin:0 8px 0 0}
   .covstr{font-weight:700;color:#1b2a33;white-space:normal;overflow-wrap:anywhere}
   .covnote{color:#3d4c55;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
   .covfoot{font-size:12.5px;color:#44535d;margin-top:6px}
@@ -812,12 +818,10 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
      entry stacks - state, then strength, then source - each on its own line,
      with a rule above each entry so the groups stay apart. */
   @media (max-width:720px){
-    .covlist{grid-template-columns:1fr;row-gap:3px}
-    .covlist>.covstate{justify-self:start;margin:8px 0 1px}
-    .covlist>.covstr{justify-self:start}
-    .covlist>.covnote{justify-self:start;padding:0 0 2px}
-    .covlist>*:nth-child(3n+1){border-top:1px solid rgba(29,92,58,.18);padding-top:2px}
-    .covlist>*:nth-child(1){border-top:0;padding-top:0}
+    .covrow{grid-template-columns:1fr;row-gap:2px;padding:6px 0}
+    .covrow>.covstate{margin:0 0 1px}
+    .covrow+.covrow{border-top:1px solid rgba(29,92,58,.18)}
+    .covrow:first-child{border-top:0}
   }
   .covstate.nothing{background:#fdecea;color:#8a2c22;border:1px solid #f3c9c2}
   .covstate.notbuilt{background:#eef2f5;color:#44535d;border:1px solid #d7e0e6}
@@ -992,7 +996,7 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
 .rhead .sumcell:nth-child(3){order:3!important}
 .rhead .sumcell:nth-child(4){order:4!important}
 /* tabs */
-.secbar{display:flex!important;flex-wrap:wrap!important;gap:0!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0 8px!important;margin:0 0 10px!important;position:static!important}
+.secbar{display:flex!important;flex-wrap:wrap!important;gap:0!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0 8px!important;margin:0 0 10px!important;position:sticky!important;top:0!important;z-index:40!important}
 .secbtn{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;font-size:12px!important;font-weight:650!important;color:var(--mut)!important;padding:9px 11px!important;min-height:0!important}
 .secbtn.on{background:none!important;color:var(--ink)!important;border-bottom-color:var(--acc)!important;font-weight:750!important}
 .secbtn:hover{color:var(--ink)!important}
@@ -1127,7 +1131,7 @@ body{background:#f2f5f8!important}
 /* the summary sentence stays visible under the band, it is the honest line */
 .mdsumline{font-size:10.5px!important;color:var(--mut)!important;background:#f7f9fb!important;border-bottom:1px solid var(--line)!important;padding:6px 16px!important;line-height:1.45!important}
 /* pill tabs */
-.secbar{display:flex!important;flex-wrap:wrap!important;gap:6px!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;padding:9px 12px!important;margin:0!important}
+.secbar{display:flex!important;flex-wrap:wrap!important;gap:6px!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;padding:9px 12px!important;margin:0!important;position:sticky!important;top:0!important;z-index:40!important}
 .secbtn{background:#eef2f6!important;border:1px solid transparent!important;border-radius:999px!important;font-size:11.5px!important;font-weight:700!important;color:#4a5b68!important;padding:6px 12px!important;min-height:0!important}
 .secbtn.on{background:var(--navy)!important;border-color:var(--navy)!important;color:#fff!important}
 .secbtn:hover{background:#e3eaf1!important;color:var(--ink)!important}
@@ -1215,6 +1219,23 @@ tr.totrow td,table.mbt tr.totrow td{background:#f7f9fb!important;border-top:1px 
 /* the window: ten rows, and the rest behind the list's own scroll */
 .paneL .idxgrp.scrollbox{overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;padding:0 7px 6px;background:#fff}
 .paneL .idxgrp.scrollbox .idxhead{position:sticky;top:0;background:#fff;z-index:3;padding-top:5px}
+
+/* whose figures the two number columns are, said once above the table */
+.colkey.collegend{font-size:11.5px;color:var(--muted);line-height:1.45;margin:0 0 6px}
+
+/* the composition table never scrolls the page: it scrolls inside itself, and
+   the component column stays put so a number is never orphaned from its name */
+#card .tblwrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#card .tblwrap>table.mbt{max-width:none}
+#card .tblwrap thead th:first-child,#card .tblwrap tbody td.nm{position:sticky;left:0;z-index:2;background:#fff}
+#card .tblwrap thead th:first-child{z-index:3}
+/* the numeric columns hold values like 91.90 and 544, so they give the room
+   back to the name and the note rather than the other way round */
+#card .tblwrap th.num,#card .tblwrap td.num{padding-left:8px;padding-right:8px}
+
+/* the first column of a scrolling table is frozen: a value never loses its name */
+#card .tblwrap>table.mbt thead th:first-child,#card .tblwrap>table.mbt tbody td:first-child,#card .tblwrap>table.mbt tfoot td:first-child{position:sticky!important;left:0!important;z-index:2!important;background:#fff}
+#card .tblwrap>table.mbt thead th:first-child{z-index:3!important}
 </style>
 </head>
 <body>
