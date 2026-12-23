@@ -1598,19 +1598,22 @@ function renderChips(list){
     var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
   });
   if(S.formFilter) shown=shown.filter(function(a){ return matchForm(a,S.formFilter); });
-  var _groups=[['tablet','Tablets'],['capsule','Capsules'],['gel','Gels'],['docgap','Documented compositions, not built here']];
+  /* ONE group at a time. The pills above choose a form; under them sits that
+     form's name and count and only its substances - never a second group, and
+     nothing after it. With no pill chosen the list is flat under one heading,
+     because stacking every group is the thing this replaced. */
   var _rows=apiRowsOf(shown);
-  _groups.forEach(function(g){
-    var rows=_rows.filter(function(r){ return r.group===g[0]; });
-    if(!rows.length) return;
-    var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',g[0]);
+  var _headName;
+  if(!S.formFilter) _headName='All substances';
+  else if(S.formFilter==='combo') _headName='Combinations';
+  else if(S.formFilter==='docgap') _headName='Documented compositions, not built here';
+  else _headName=formLabel(S.formFilter);
+  if(_rows.length){
+    var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',S.formFilter||'all');
     var head=document.createElement('div'); head.className='idxhead';
-    head.innerHTML='<span class="idxname">'+esc(g[1])+'</span>';
+    head.innerHTML='<span class="idxname">'+esc(_headName)+'</span><span class="idxn">'+_rows.length+'</span>';
     wrap.appendChild(head);
-    /* one row per API. A record with siblings is reached through the card's
-       strength strip, so the list counts substances while every record stays
-       reachable and a deep link to any strength still opens that strength. */
-    rows.forEach(function(r){
+    _rows.forEach(function(r){
       var sib=r.recs;
       var openRec=sib.filter(function(x){ return x.id===S.id; })[0]||sib[0];
       var b=document.createElement('button');
@@ -1623,37 +1626,11 @@ function renderChips(list){
       b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
                   '<span class="idxstr">'+esc(strTxt)+'</span>'+
                   '<span class="idxst">'+esc(apiStatus(sib))+'</span>';
-      b.onclick=function(){
-        /* the row opens its own contents underneath itself; the record it
-           stands for is still what the card shows, so the right pane keeps
-           working exactly as before */
-        S.openApi=(S.openApi===r.key)?null:r.key;
-        if(S.id&&apiKey(byId[S.id])!==r.key) select(openRec.id); else renderChips(DATA);
-      };
+      b.onclick=function(){ select(openRec.id); };
       wrap.appendChild(b);
-      if(S.openApi===r.key){
-        var pan=document.createElement('div');
-        pan.className='idxpanel'; pan.setAttribute('data-panel',r.key);
-        var ph='<div class="idxph">'+esc(apiName(openRec))+' \u00b7 what is inside it</div>';
-        sib.forEach(function(x){
-          ph+='<button type="button" class="idxpitem'+(x.id===S.id?' on':'')+'" data-pid="'+esc(x.id)+'">'+
-              '<span class="pistr">'+esc(strengthLabel(x))+'</span>'+
-              '<span class="pifrm">'+esc(formWord(x))+'</span>'+
-              '<span class="pist">'+esc(idxStatus(x))+'</span></button>';
-        });
-        pan.innerHTML=ph;
-        wrap.appendChild(pan);
-      }
     });
     chips.appendChild(wrap);
-  });
-  Array.prototype.forEach.call(chips.querySelectorAll('.idxpitem'),function(b){
-    b.onclick=function(e){ e.stopPropagation(); var id=b.getAttribute('data-pid'); if(id) select(id); };
-  });
-  try{ chips.scrollTop=_keepScroll; }catch(e){}
-  /* an open row needs room for what it opened: the box grows, but stays
-     bounded, so the page still does not run away */
-  try{ chips.classList.toggle('hasopen', !!S.openApi); }catch(e){}
+  }
   /* a filter that hides every record has to say so: a first-time visitor
      clicking it otherwise watches the whole strip disappear with no reason */
   if(S.verOnly && !shown.length){
