@@ -706,10 +706,10 @@ function gelCard(a){
     if(!x.cmc_mM) return;
     h+='<div class="wgi" data-check="micelle"><div class="wgt">'+esc(x.name)+' is a saponin, and a saponin above its critical micelle concentration is a micellar solution, not a true solution</div>'+
       '<div class="wgd">'+esc(x.cmc_src)+' This formula carries '+f2(x.strength)+'% w/w, which is '+
-      f2(x.strength*10)+' g/L in an aqueous gel. This tool converts it, and names the assumption: beta-escin, the principal component of the mixture, is taken as 1131 g/mol, so '+
+      f2(x.strength*10)+' g/L in an aqueous gel at about 1 g/mL (the density is assumed, not measured here). This tool converts it, and names the assumption: beta-escin, the principal component of the mixture, is taken as 1131 g/mol, so '+
       f2(x.strength*10)+' g/L / 1131 g/mol = '+f2(x.strength*10/1131*1000)+' mM. That is this tool\u2019s arithmetic on a stated assumption, not a figure any document prints for this grade.\n      '+ '<b>Against the measured CMC of 0.32 to 0.38 mM the level is about '+
       Math.round(x.strength*10/1131*1000/0.38)+' to '+Math.round(x.strength*10/1131*1000/0.32)+' times above it, so the system is micellar, not a true solution.</b> The conclusion does not depend on the molecular weight: at 1100 g/mol the level is '+
-      f2(x.strength*10/1100*1000)+' mM and at 1200 g/mol '+f2(x.strength*10/1200*1000)+' mM, both more than twenty times the CMC. <b>A genuinely clear gel is therefore not achievable at this level</b>, because clarity needs the surfactant below its CMC. An opalescent gel is the realistic target, and more polymer, a different grade or a pH adjustment will not produce clarity, because clarity was never available at this concentration: a formulator chasing it spends the time on the wrong variable. Whether the gel is acceptable as an opalescent product is the bench question, and this tool does not answer it.</div></div>';
+      f2(x.strength*10/1100*1000)+' mM and at 1200 g/mol '+f2(x.strength*10/1200*1000)+' mM, both more than twenty times the CMC. <b>What that does and does not tell you.</b> It tells you the aescin is dispersed as micelles rather than as single molecules, which is a fact about how the saponin behaves in the vehicle. <b>It does not tell you the gel is cloudy.</b> A micelle of this kind is about five nanometres across, far below the wavelength of light, so a micellar solution can be optically clear; opalescence and haze come from larger structures (vesicles, lamellae, undissolved particles), not from small monodisperse micelles. Whether this gel is clear depends on whether the aescin is fully dissolved and on the vehicle, and that is the bench question this tool does not answer. </div></div>';
   });
   /* ionisation */
   apis.forEach(function(x){
@@ -783,11 +783,11 @@ function ownCalc(a){
     var st=mM>hi?'above':(mM<lo?'below':'inside');
     lines.push('<b>Aescin against its critical micelle concentration: '+
       (st==='above'?'above it.':(st==='below'?'below it.':'inside the measured range.'))+'</b> '+
-      'Your '+ownNum(pct,2)+'% w/w is '+ownNum(pct*10,2)+' g/L in an aqueous gel; on the same stated assumption the check above uses, beta-escin at 1131 g/mol, '+
+      'Your '+ownNum(pct,2)+'% w/w is '+ownNum(pct*10,2)+' g/L in an aqueous gel, at about 1 g/mL; on the same stated assumption the check above uses, beta-escin at 1131 g/mol, '+
       ownNum(pct*10,2)+' g/L / 1131 g/mol = '+ownNum(mM,2)+' mM. Against the measured 0.32 to 0.38 mM that is '+
       (st==='above'?(ownNum(mM/0.38,1)+' to '+ownNum(mM/0.32,1)+' times the CMC'):(st==='below'?(ownNum(0.38/mM,1)+' times below the top of the measured range'):'within the measured range'))+'. '+
       (st==='above'?'Above the CMC the saponin is present as micelles, not as single molecules, so the vehicle is a micellar solution and not a true solution at that level.'
-        :(st==='below'?'Below the CMC the saponin dissolves as single molecules, so micelles are not present at that level and the clarity problem the check above describes does not arise from micelles here.'
+        :(st==='below'?'Below the CMC the saponin dissolves as single molecules, so the micellar behaviour the check above describes does not arise at that level.'
         :'At the measured CMC the system is at the boundary: some of the saponin is in micelles and some is not, and which dominates is not something this tool can compute.')));
   } else lines.push('<b>Aescin: not computed.</b> Enter a positive percentage to run this check.');
   if(sal&&isFinite(ph)){
