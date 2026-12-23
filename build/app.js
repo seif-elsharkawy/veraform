@@ -3217,8 +3217,11 @@ function mergedUI(a){
       if(lab&&/^Coating/i.test((lab.textContent||'').replace(/\s+/g,' ').trim())) coat=c;
     });
     if(coat){
+      var note=ctl.querySelector('.ctlrowNote');
       var fc=ctl.querySelector('.formctl');
-      if(fc) ctl.insertBefore(coat,fc); else ctl.appendChild(coat);
+      if(note) ctl.insertBefore(coat,note);
+      else if(fc) ctl.insertBefore(coat,fc);
+      else ctl.appendChild(coat);
     }
   }
   /* 7. composition rows open and close */
