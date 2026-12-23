@@ -232,6 +232,17 @@ function basisBlock(a){
   } else if(!a.user){
     h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
   }
+  /* a cited document that disagrees with itself: both figures printed, the
+     contradiction named, and nothing picked or averaged */
+  var _dc=(window.SRCREC&&window.SRCREC.get&&a)?((window.SRCREC.get(a.id)||{}).docConflicts||[]):[];
+  if(_dc.length){
+    h+='<div class="bd" data-docconflict="1" style="margin-top:4px"><b>The cited document disagrees with itself.</b> Both figures are printed; nothing is averaged and neither is picked:';
+    h+='<ul class="cau" style="margin:4px 0 0">';
+    _dc.forEach(function(c){
+      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; table: '+esc(c.table||'')+' Text: '+esc(c.text||'')+(c.effect?' '+esc(c.effect):'')+'</li>';
+    });
+    h+='</ul></div>';
+  }
   if(b.cls==='starting'){
     h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s starting figures; each row says where its band comes from, and a row with no band from any document says that in so many words.</span></div>';
   } else if(b.cls==='adapted'){
