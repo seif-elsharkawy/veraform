@@ -1258,7 +1258,11 @@ function cardSummary(a,res,isCap){
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
   return '<div class="sum" data-summary="1">'+
-    cell((apiPct!=null?f2(apiPct):'-')+'%',(nAct>1?('drug load, '+nAct+' actives'):'drug load'))+
+    /* the drug load cell prints the figure the table prints: for a combination
+       that is the sum of the actives' printed percentages, and the label says
+       so, because the masses divided give 61.67% and a reader who divides must
+       not be left to think one of the two is wrong */
+    cell((apiPct!=null?f2(apiPct):'-')+'%',(nAct>1?('drug load, '+nAct+' actives (printed rows)'):'drug load'))+
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
     cell(f2(sp)+'%','total of the rows')+

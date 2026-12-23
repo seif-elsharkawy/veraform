@@ -2615,7 +2615,7 @@ function coverageBlock(a){
   var swept=!!(c&&c.state==='swept'&&c.swept_on);
   if(!swept){
     return '<div class="msg warn" data-coverage="not-swept">'+
-      '<b>Coverage: not swept.</b> This tool has not searched for the documented strengths of '+esc(a.name)+'. '+
+      '<b>Coverage: no strength sweep.</b> This tool has not searched for the documented strengths of '+esc(a.name)+'. '+
       'What follows is the record it holds, not a statement that no other strength or formulation exists: '+
       'another document may describe this API at a different dose, and nobody has looked yet.</div>';
   }
