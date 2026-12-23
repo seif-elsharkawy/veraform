@@ -250,7 +250,7 @@ function basisBlock(a){
         body='table: '+esc(c.table||'')+' Text: '+esc(c.text||'');
       }
       var _ef=String(c.effect||'');
-      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+body+(_ef?((/[.!?]$/.test(body)?' ':',. ')+esc(_ef)):'')+'</li>';
+      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+body+(_ef?((/[.!?)]$/.test(body)?' ':',. ')+esc(_ef)):'')+'</li>';
     });
     h+='</ul></div>';
   }
