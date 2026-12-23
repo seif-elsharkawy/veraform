@@ -120,6 +120,7 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 /* .tbtn sets display:inline-flex, which beats the browser's [hidden] rule:
    a button the script hides (Drafts at zero) stayed on screen until this line */
 .tbtn[hidden]{display:none}
+.tbtn .n[hidden]{display:none}
 .tbtn .caret{font-size:11px;opacity:.75;margin-left:2px}
 .toolpanel{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 12px 13px;margin:1px 0 3px}
 .toolpanel[hidden]{display:none}
@@ -7015,7 +7016,15 @@ function saveUser(){
 }
 function updateMineCount(){
   var n=document.getElementById('mineN');
-  if(n) n.textContent=DATA.filter(function(a){return a.user;}).length;
+  if(!n) return;
+  var c=DATA.filter(function(a){return a.user;}).length;
+  n.textContent=c;
+  /* one rule for every count in the Tools panel: a badge means something is
+     there. At zero it tells the reader nothing and the row looks broken, so the
+     badge goes and the row stays, because this row is where his APIs appear and
+     where the export lives. Drafts is the other case: with nothing behind it
+     the whole row goes, since it opens a sheet of drafts that do not exist. */
+  n.hidden=(c===0);
 }
 var sheetEl=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), sheetTitle=document.getElementById('sheetTitle');
 function openSheet(title,html){

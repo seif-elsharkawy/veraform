@@ -1315,7 +1315,15 @@ function saveUser(){
 }
 function updateMineCount(){
   var n=document.getElementById('mineN');
-  if(n) n.textContent=DATA.filter(function(a){return a.user;}).length;
+  if(!n) return;
+  var c=DATA.filter(function(a){return a.user;}).length;
+  n.textContent=c;
+  /* one rule for every count in the Tools panel: a badge means something is
+     there. At zero it tells the reader nothing and the row looks broken, so the
+     badge goes and the row stays, because this row is where his APIs appear and
+     where the export lives. Drafts is the other case: with nothing behind it
+     the whole row goes, since it opens a sheet of drafts that do not exist. */
+  n.hidden=(c===0);
 }
 var sheetEl=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), sheetTitle=document.getElementById('sheetTitle');
 function openSheet(title,html){
