@@ -1,3 +1,4 @@
 # Working files from the lookup. The page image and record.json are the
 # evidence; the PDF itself is re-downloadable and is not kept.
 drafts/*/source.pdf
+node_modules/
