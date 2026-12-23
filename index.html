@@ -3360,6 +3360,10 @@ function briefHTML(){
     if(/this tool['\u2019]?s proposal/i.test(String(r[8]||''))) tag='PROPOSAL';
     if(!tag&&r[8]) tag='DOCUMENT';
     if(!tag) tag='PROPOSAL';
+    /* an active row: the strength is a documented strength, the percentage is
+       this tool's arithmetic on it. Calling that a proposal says the tool
+       invented a strength a document states, which is the aescin defect again. */
+    if(/^active$/i.test(String(r[1]||''))&&tag!=='DOCUMENT'){ tag='DERIVED'; }
     var cite='';
     if(tag==='DOCUMENT'&&/\b\d+\b/.test(String(r[8]||''))) cite='';
     var _key=String(r[0]||'').trim();
@@ -3401,7 +3405,14 @@ function briefHTML(){
     refs+='<li><b>['+(i+1)+']</b> '+esc2(li.innerText.replace(/\s+/g,' '))+'</li>';
   });
   var covEl=card.querySelector('[data-coverage]');
-  var cov=covEl?esc2(covEl.innerText.replace(/\s+/g,' ').slice(0,300)):'';
+  var cov='';
+  if(covEl){
+    var _head=covEl.querySelector('.covhead');
+    var _items=Array.prototype.map.call(covEl.querySelectorAll('.covlist > *'),function(x){return x.innerText.replace(/\s+/g,' ').trim();}).filter(function(x){return x;});
+    cov=(_head?esc2(_head.innerText.replace(/\s+/g,' ').trim()):'')+
+        (_items.length?(' Strengths and states: '+_items.map(function(t){return esc2(t);}).join(' &middot; ')):'');
+    if(!_head&&!_items.length) cov=esc2(covEl.innerText.replace(/\s+/g,' ').trim());
+  }
   var css=''+
    '@page{size:A4;margin:9mm 10mm}'+
    'body{font:8.1pt/1.2 Georgia,serif;color:#000;margin:0}'+
@@ -3415,14 +3426,15 @@ function briefHTML(){
    '.mk{display:inline-block;border:0.7pt solid #000;padding:0 0.8mm;font-size:6.6pt;letter-spacing:.02em}'+
    '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
    '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
+   '.mk.derived{border-style:double;border-width:1.6pt}'+
    'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
    '.refs li{font-size:7.2pt}'+
    '.key{font-size:7.4pt;margin:0 0 2mm}'+
    '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}';
-  var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose)).slice(0,80)):'')+'</h1>'+
+  var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose))):'')+'</h1>'+
    '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
    '<b>The checks say nothing about whether the formulation is sound.</b></div>'+
-   '<div class="key"><span class="mk">DOCUMENT</span> a published document\u2019s figure, numbered &nbsp; <span class="mk proposal">PROPOSAL</span> this tool\u2019s own suggestion &nbsp; <span class="mk report">REPORT</span> what a person did and saw, with the date. Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
+   '<div class="key"><span class="mk">DOCUMENT</span> a published document\u2019s figure, numbered &nbsp; <span class="mk derived">DERIVED</span> this tool\u2019s arithmetic on a documented figure, such as a percentage from a stated strength &nbsp; <span class="mk proposal">PROPOSAL</span> this tool\u2019s own suggestion &nbsp; <span class="mk report">REPORT</span> what a person did and saw, with the date. Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
    (cov?('<div class="key">'+cov+'</div>'):'');
   var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Basis</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
