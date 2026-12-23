@@ -41,7 +41,7 @@ var BASIS_CLASS={
 };
 var BASIS_TABLE={
   paracetamol:{cls:'adapted',quote:'scaled from the published 700 mg direct-compression prototype'},
-  metformin:{cls:'starting',quote:'percentages are a typical starting range'},
+  metformin:{cls:'adapted',quote:'the percentages in the first column are this tool\u2019s arithmetic on the paper\u2019s masses'},
   ibuprofen:{cls:'published',quote:'exactly as reported for a 200 mg / 360 mg tablet'},
   diclofenac:{cls:'published',quote:'coating levels as tested in that study'},
   metronidazole:{cls:'starting',quote:'percentages are a typical starting range'},
@@ -422,11 +422,18 @@ function engTabletInput(a,dose,list,over){
     apis.push({name:o.name,dose:o.dose,unit:o.unit||'mg',factor:apiFactor(o.api)});
   });
   var combo=(list||[]).length>0;
+  /* A record whose formula is a document's own composition is not a proposal:
+     its bands are checks beside the rows, not gates the card must pass. Every
+     row's own figure is held, so the solver cannot move a document's number to
+     satisfy a band, and the interval cannot refuse the card. */
+  var _cls=(typeof basisInfo==='function')?(basisInfo(a||{}).cls||''):'';
+  var documented=/(published|adapted-mass)/.test(_cls)||!!(a&&a.printedRows);
   var basis=over.basis||(combo?'min':'weight');
   var target=(over.targetWeight!=null?over.targetWeight:(combo?null:a.tw));
   return {
     apis:apis,
-    excipients:(over.excipients||refExcipients(a)),
+    excipients:(over.excipients||refExcipients(a)).map(function(x){ if(documented) x.hold=true; return x; }),
+    documented:documented,
     basis:basis,
     targetWeight:target,
     targetLoad:(over.targetLoad!=null?over.targetLoad:null),

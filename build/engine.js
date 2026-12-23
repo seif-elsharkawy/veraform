@@ -573,7 +573,7 @@ function tablet(inp){
     'Every constraint the user set appears here. A weight outside this interval cannot satisfy all of them at once.');
 
   var tolW=Math.max(0.001*(hiV<Infinity?hiV:lo.v),0.5);
-  if(lo.v>hiV+tolW){
+  if(lo.v>hiV+tolW&&!inp.documented){
     err('interval','No tablet weight satisfies every stated constraint',
       'The lowest weight the constraints allow is '+nf(lo.v,2)+' mg (set by '+lo.why+'), and the highest is '+nf(hiV,2)+' mg (set by '+hi.why+'). The lower bound is above the upper one, so the constraint set is contradictory. Nothing has been forced to fit: change the drug loading range, the excipient ranges, or the dose.',
       'lower bound '+nf(lo.v,2)+' mg ('+lo.why+')  >  upper bound '+nf(hiV,2)+' mg ('+hi.why+')');
@@ -588,7 +588,7 @@ function tablet(inp){
       err('target','No target tablet weight was entered','The weight basis is set to a target tablet weight, and that field is empty.','target weight = not entered');
       return finish();
     }
-    if(twt<lo.v-tolW||twt>hiV+tolW){
+    if((twt<lo.v-tolW||twt>hiV+tolW)&&!inp.documented){
       err('target','The target tablet weight is outside what the constraints allow',
         'A '+nf(twt,2)+' mg tablet cannot satisfy the stated constraints at this dose, so it would put '+nf(100*A_/twt,2)+'% w/w of API in the tablet. The lowest weight the constraints allow is '+nf(lo.v,2)+' mg, set by '+lo.why+'; the highest is '+(isFinite(hiV)?nf(hiV,2)+' mg, set by '+hi.why:'unbounded')+'. The weight has not been changed for you: change the weight, the dose, the loading range or the excipient ranges.'+
         (rangeFlags.length?' Note that '+rangeFlags.map(function(f){return f.name;}).join(' and ')+' cannot reach the reference composition at all, because the stored range excludes the reference value: see the data note above.':'')+'.',
@@ -673,7 +673,10 @@ function tablet(inp){
       rows.map(function(r){ return nf(r.dispPct,2)+'%'; }).join(' + ')+' = '+nf(dsum,2)+'%',
       'These are this tool\u2019s computed figures; the table on the card prints the record\u2019s stored percentages, and where the two differ the difference is rounding in the record.');
   }
-  if(!mb.ok){
+  /* A documented composition is printed as the document gives it, including a
+     document whose own rows do not add up to the weight it states: that is a
+     finding to show with both figures, not a reason to refuse the card. */
+  if(!mb.ok&&!inp.documented){
     err('mb','The mass balance does not close',
       'The components add up to '+nf(mb.sumMg,4)+' mg against a tablet weight of '+nf(TW,4)+' mg, leaving '+nf(mb.unallocated,4)+' mg unallocated and percentages summing to '+nf(mb.sumPct,4)+'%. A formula that does not balance is not shown as a result.',
       'sum of components '+nf(mb.sumMg,4)+' mg - tablet weight '+nf(TW,4)+' mg = '+nf(mb.unallocated,4)+' mg');

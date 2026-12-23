@@ -142,7 +142,7 @@ var COVERAGE = {
     swept_on: "2026-12-23",
     searched: "the BASF formulary, patents and the UK SmPC for metformin tablet compositions",
     strengths: [
-      {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not built yet"},
+      {label: "500 mg IR", record: "metformin", note: "the record on this tool is that paper's own Table 1 formulation F1, with the tablet mass its text states; the BASF formula is documented and not built yet"},
       {label: "1000 mg IR", state: "not-built", note: "US 6,667,054 B2, five variants"},
       {label: "500, 850, 1000 mg ER", state: "not-built", note: "US 6,676,966 B1, percentages only, no mg per tablet"},
       {label: "850 mg IR", state: "nothing", note: "excipients named, no amounts"}
