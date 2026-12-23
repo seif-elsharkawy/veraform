@@ -3453,19 +3453,19 @@ function briefHTML(){
   var mbEl=card.querySelector('.mbline'); var mbRaw=mbEl?mbEl.innerText.replace(/\s+/g,' '):'';
   var _cut=mbRaw.indexOf('This checks that');
   if(_cut>0){ var _tail=mbRaw.slice(_cut); var _end=_tail.indexOf('. It says'); mbRaw=mbRaw.slice(0,_cut)+(_end>0?_tail.slice(0,_end+1):_tail.slice(0,120)); }
-  if(mbRaw.length>420) mbRaw=mbRaw.slice(0,417).replace(/\s+\S*$/,'')+'\u2026';
+  /* no clamp: a brief that leaves the building may not end a sentence it did not finish */
   var mbTxt=esc2(mbRaw);
   /* cautions: the label and the first sentence of each */
   var caut='';
   if(!card.querySelector('[data-cautions]')&&a.cautions&&a.cautions.length){
     a.cautions.forEach(function(t){ var tt=String(t).replace(/\s+/g,' ').trim();
-      caut+='<li>'+esc2(tt.length>300?(tt.slice(0,297).replace(/\s+\S*$/,'')+'\u2026'):tt)+'</li>'; });
+      caut+='<li>'+esc2(tt)+'</li>'; });
   }
   Array.prototype.forEach.call(card.querySelectorAll('[data-cautions] li'),function(li){
     var t=li.innerText.replace(/\s+/g,' ').trim();
     /* the label and the substance, not the label alone: a caution printed as
        "Order of addition." tells the reader nothing */
-    caut+='<li>'+esc2(t.length>300?(t.slice(0,297).replace(/\s+\S*$/,'')+'\u2026'):t)+'</li>';
+    caut+='<li>'+esc2(t)+'</li>';
   });
   /* references, as the card numbers them */
   var refs='';
