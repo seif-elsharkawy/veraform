@@ -569,7 +569,12 @@ function twWho(a){
 function twPhrase(a,label){
   var k=twWho(a);
   if(k==='compressed') return 'the mass the document compresses into each tablet (\u201c'+String(a.twCompressed)+'\u201d), which is also this record\u2019s row sum; the document does not call it a tablet weight';
-  if(k==='document') return 'the '+label+' the document prints';
+  if(k==='document'){
+    /* the document states the weight in words: carry the words, so the claim can
+       show its work instead of asserting a document prints something */
+    if(a&&a.twSentence) return 'the '+label+' the document states in its own words (\u201c'+String(a.twSentence)+'\u201d)';
+    return 'the '+label+' the document prints';
+  }
   if(k==='rowsum-doc'){
     var _d=Math.abs(Number(a.tw)-Number(a.twDoc));
     if(!(_d>0.005)) return 'which is this record\u2019s row sum and the document\u2019s printed total of '+fmt(a.twDoc)+' mg; the document does not call that total a tablet weight';
