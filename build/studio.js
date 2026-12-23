@@ -570,7 +570,11 @@ function twPhrase(a,label){
   var k=twWho(a);
   if(k==='compressed') return 'the mass the document compresses into each tablet (\u201c'+String(a.twCompressed)+'\u201d), which is also this record\u2019s row sum; the document does not call it a tablet weight';
   if(k==='document') return 'the '+label+' the document prints';
-  if(k==='rowsum-doc') return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(Math.abs(a.tw-a.twDoc))+' mg difference is rounding';
+  if(k==='rowsum-doc'){
+    var _d=Math.abs(Number(a.tw)-Number(a.twDoc));
+    if(!(_d>0.005)) return 'which is this record\u2019s row sum and the document\u2019s printed total of '+fmt(a.twDoc)+' mg; the document does not call that total a tablet weight';
+    return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(_d)+' mg difference is rounding';
+  }
   if(k==='tool-silent') return 'this tool\u2019s target '+label+', which the document does not print';
   return 'this tool\u2019s target '+label+', which no document states';
 }
