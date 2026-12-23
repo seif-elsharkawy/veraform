@@ -643,6 +643,13 @@ ol.reflist li{margin:0 0 5px}
 ol.reflist li .rk{color:#5b6b76;font-weight:600}
 ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
 .chipadapt{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:#eef0f7;color:#3b3f63;border:1px solid #c9cde4;border-radius:8px;padding:1px 6px;margin-left:6px}
+  .coltag{font-size:10px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:8px;margin-left:5px;display:inline-block;white-space:nowrap;vertical-align:1px;text-transform:none}
+  .coltag.arith{background:#e6f0f7;color:#0b5c8a;border:1px solid #c3daea}
+  .coltag.doc{background:#eef2f5;color:#44535d;border:1px solid #d7e0e6}
+  .coltag.user{background:#fdf3e4;color:#7a4d12;border:1px solid #efd8b4}
+  .mbt td.num.arith{color:#0b5c8a;font-weight:700}
+  .mbt td.num.doc{color:#1b2a33}
+  .mbt td.num.user{color:#7a4d12;font-weight:700}
   .covstate{font-size:11.5px;padding:1px 6px;border-radius:9px;margin-left:2px;display:inline-block;white-space:nowrap}
   .covstate.nothing{background:#fdecea;color:#8a2c22;border:1px solid #f3c9c2}
   .covstate.notbuilt{background:#eef2f5;color:#44535d;border:1px solid #d7e0e6}
@@ -3711,7 +3718,14 @@ function mbTable(res,label,a){
      a document's printed one */
   var _bcls=(basisInfo(a||{}).cls||'');
   var anyRsrc=(res.rows||[]).some(function(r){return !!r.rsrc;});
-  var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
+  /* which column is whose: a computed column is labelled once, at its head,
+     and the figures under it are set in the computed style, so the reader can
+     tell a document's printed figure from this tool's arithmetic at a glance
+     instead of reading the same three words in every cell */
+  var _colPct=(_bcls==='starting')?'arith':(_bcls==='user'?'user':'doc');
+  var _colMg=(_bcls==='published')?'doc':(_bcls==='user'?'user':'arith');
+  function colTag(k){ return k==='arith'?'<span class="coltag arith">our arithmetic</span>':(k==='user'?'<span class="coltag user">entered by you</span>':'<span class="coltag doc">the document\u2019s figures</span>'); }
+  var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+colTag(_colPct)+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+colTag(_colMg)+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
@@ -3742,12 +3756,12 @@ function mbTable(res,label,a){
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
     } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
       var _kn0=srcKind(r.rsrc);
-      sub=(r.refPct!=null?'reference '+(Math.round(r.refPct*100)/100)+'% &middot; ':'')+
+      sub=(r.refPct!=null?'this row\u2019s level '+(Math.round(r.refPct*100)/100)+'% &middot; ':'')+
           (_kn0==='remainder'?'the remainder of the tablet weight; no band applies':'no band applies to this row');
     }
     else if(r.kind==='api'){ sub='active'; }
     else { sub='no range stated'; }
-    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null) sub='reference '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
+    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null) sub='this row\u2019s level '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
     var stat='';
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
@@ -3797,8 +3811,7 @@ function mbTable(res,label,a){
     var bandNote='';
     if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
-    var _pctMine=(_bcls==='starting')?'<span class="mgmine"> our arithmetic</span>':'';
-    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+_pctMine+'</td><td class="num">'+fmtMg(dm,res.mgDec)+_pctMine+'</td><td>'+chk+'</td></tr>';
+    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
@@ -4792,12 +4805,9 @@ function numberReferences(root){
   if(adapted){
     /* the percentages are the document's, the masses are this tool's: say which
        column is which, beside the numbers themselves */
-    Array.prototype.forEach.call(root.querySelectorAll('.mbt tbody tr'),function(tr){
-      var mgc=tr.querySelectorAll('td.num')[1];
-      if(!mgc||mgc.querySelector('.mgmine')) return;
-      var sp=document.createElement('span'); sp.className='mgmine'; sp.textContent=' our arithmetic';
-      mgc.appendChild(sp);
-    });
+    /* the marker now lives on the column head and in the figures' own style; a
+       cell that departs from its column's rule would carry the word form here,
+       and no row in the current data departs from it */
   }
   if(!entries.length) return;
   var head=document.createElement('div'); head.className='sec refnumhead'; head.textContent='References';
