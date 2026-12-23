@@ -1955,3 +1955,185 @@ try{
   if(window.cfConfigured&&cfConfigured()){ setTimeout(function(){ try{ cfFlush(); }catch(e){} },1500); }
   window.addEventListener('online',function(){ try{ if(window.cfConfigured&&cfConfigured()) cfFlush(); }catch(e){} });
 }catch(e){}
+
+/* ---------------- reference numbering ----------------
+   Every figure on a row is a document's figure, and the document is named on
+   the row. This puts a number beside the row and one numbered list under the
+   table, so a reader can find the document, its page or claim, and what kind
+   of source it is without reading a paragraph per row.
+
+   Two rules decide the numbering:
+   - one number per document, page or claim, AND band. Two rows citing the same
+     patent claim with different bands are different references: sharing a
+     number would print a citation that does not support the figure beside it.
+   - the entry keeps the wording of the row that first claimed it, so the band
+     written in the list is the band that row is actually measured against.
+
+   In the adapted state (a published formula re-solved at another dose) no
+   figure on the table is the document's any more, so no number is shown: each
+   row says "adapted by this tool" instead. The API row never carries a number:
+   its figure is the reader's input, not a document's.
+
+   The list prints the document's own numbers as written, including a band
+   given in milligrams. It makes no comparison of its own, so it cannot
+   reintroduce a comparison across units: the row's CHECK does that, and it
+   already converts a milligram band before comparing. */
+function refParse(text){
+  var x=String(text||'').replace(/\s+/g,' ').trim();
+  x=x.replace(/^(unverified\s*\/\s*requires confirmation)\s*/i,'');
+  for(var g=0;g<4;g++){
+    var before=x;
+    x=x.replace(/^[A-Z][A-Z0-9 ,.\/()\u2013-]{2,}(?=[A-Z][a-z])/,'');
+    x=x.replace(/^(named in the|stated in the|listed in the|the)\s+/i,'');
+    x=x.trim();
+    if(x===before) break;
+  }
+  x=x.split(/\s*This row's\s/i)[0].replace(/[\s,;]+$/,'').trim();
+  var mPage=x.match(/\bpp?\.\s*(\d+(?:\s*[-\u2013]\s*\d+)?)/i);
+  var mClaim=x.match(/\bclaims?\s+(\d+)/i);
+  var mTable=x.match(/\bTable\s+(\d+)/i);
+  var mSec=x.match(/\bsection\s+(\d+(?:\.\d+)*)/i);
+  var loc=mPage||mClaim||mTable||mSec;
+  var doc=x, locator='', pages=[];
+  if(loc){
+    doc=x.slice(0,loc.index).replace(/[,:;\s]+$/,'').trim();
+    if(mPage){
+      locator='p.'+mPage[1].replace(/\s*[-\u2013]\s*/,'-');
+      var a=mPage[1].split(/\s*[-\u2013]\s*/).map(Number);
+      if(a.length>1){ for(var i=a[0];i<=a[1];i++) pages.push(i); } else { pages.push(a[0]); }
+    } else if(mClaim){ locator='claim '+mClaim[1]; }
+    else if(mTable){ locator='Table '+mTable[1]; }
+    else { locator='section '+mSec[1]; }
+  }
+  var after=loc?x.slice(loc.index):x;
+  var mBand=after.match(/([0-9]+(?:\.[0-9]+)?\s*[-\u2013]\s*[0-9]+(?:\.[0-9]+)?\s*(?:%|mg))/i);
+  var band=mBand?mBand[1].replace(/\s*/g,''):'';
+  var docKey=(doc||x).toLowerCase().replace(/[^a-z0-9\/]+/g,' ').trim();
+  return {doc:doc||x, docKey:docKey, locator:locator, band:band, pages:pages, text:x};
+}
+function refSplit(text){
+  var parts=String(text||'').split(/[.;,]\s*(?=\bpp?\.\s*\d)/i);
+  if(parts.length<2) return [text];
+  if(!/\bpp?\.\s*\d/i.test(parts[0])){
+    parts[1]=parts[0].replace(/[,;.\s]+$/,'')+', '+parts[1];
+    parts.shift();
+  }
+  var doc=(parts[0].match(/^(.*?)\bpp?\.\s*\d/i)||[])[1]||'';
+  doc=doc.replace(/[,:;\s]+$/,'').trim();
+  return parts.map(function(p,i){ return i===0?p.trim():(doc?doc+', ':'')+p.trim(); });
+}
+function numberReferences(root){
+  if(!root||!root.querySelector) return;
+  var badge=root.querySelector('.obadge');
+  var adapted=!!(badge&&/adapted/i.test(badge.textContent||''));
+  var entries=[], num=0;
+  function findEntry(p){
+    for(var i=0;i<entries.length;i++){
+      var e=entries[i];
+      if(e.text===p.text) return e;
+      if(e.docKey===p.docKey&&e.locator===p.locator&&e.band===p.band) return e;
+      if(e.docKey===p.docKey&&e.band===p.band&&e.pages.length&&p.pages.length&&
+         p.pages.some(function(x){return e.pages.indexOf(x)>=0;})) return e;
+    }
+    return null;
+  }
+  function addRefs(raw,forceUnv,kindHint){
+    if(!raw) return [];
+    var out=[], unv=!!forceUnv||/Unverified/i.test(raw);
+    refSplit(raw).forEach(function(part){
+      var p=refParse(part);
+      if(!p.docKey) return;
+      var e=findEntry(p);
+      if(!e){
+        e={n:++num, docKey:p.docKey, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv};
+        entries.push(e);
+      } else {
+        p.pages.forEach(function(x){ if(e.pages.indexOf(x)<0) e.pages.push(x); });
+        if(unv) e.unv=true;
+        if(kindHint&&!e.kind) e.kind=kindHint;
+      }
+      out.push(e);
+    });
+    return out;
+  }
+  function sups(nums){
+    var out='';
+    nums.slice().sort(function(a,b){return a-b;}).forEach(function(n){
+      out+='<sup class="rn" data-ref="'+n+'">['+n+']</sup>';
+    });
+    return out;
+  }
+  /* the rows of the formula table: each row names its own document and band */
+  Array.prototype.forEach.call(root.querySelectorAll('.mbt tr'),function(tr){
+    var cell=tr.querySelector('.nm')||tr.querySelector('td'); if(!cell) return;
+    var srcs=Array.prototype.slice.call(cell.querySelectorAll('[data-rangesrc]'));
+    var alts=Array.prototype.slice.call(cell.querySelectorAll('[data-altrange]'));
+    function kindOf(el){
+      var box=el.closest?el.closest('.refsub'):null;
+      var k=box?box.querySelector('[data-kind]'):null;
+      return k?(k.getAttribute('data-kind')||''):'';
+    }
+    var texts=srcs.map(function(s){return {t:s.getAttribute('data-rangesrc')||'',k:kindOf(s)};})
+      .concat(alts.map(function(s){ var t=(s.textContent||'').replace(/^\s*range:\s*/i,''); return {t:t,k:kindOf(s)}; }));
+    if(!texts.length){
+      /* a documented composition states its source inside the row, with no
+         band attribute to read it from: take the row's own source line */
+      Array.prototype.slice.call(tr.querySelectorAll('.refsub')).forEach(function(x){
+        var cand=Array.prototype.slice.call(x.querySelectorAll('span')).filter(function(sp){return /^\s*source:/i.test(sp.textContent||'');});
+        var raw=((cand.length?cand[0].textContent:x.textContent)||'').replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
+        if(/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d/i.test(raw)&&raw.length>15){
+          var kk=x.querySelector('[data-kind]');
+          texts.push({t:raw,k:kk?(kk.getAttribute('data-kind')||''):''});
+        }
+      });
+    }
+    texts=texts.filter(function(o){ return /\d/.test(o.t)&&/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d|ed\.|\(\d{4}\)/i.test(o.t); });
+    if(!texts.length) return;
+    var nums=[];
+    texts.forEach(function(o){ addRefs(o.t,null,o.k).forEach(function(e){ if(nums.indexOf(e.n)<0) nums.push(e.n); }); });
+    if(adapted){
+      if(!cell.querySelector('.chipadapt')){
+        var ch=document.createElement('span'); ch.className='chipadapt'; ch.textContent='adapted by this tool'; cell.appendChild(ch);
+      }
+      return;
+    }
+    if(nums.length){
+      /* the number sits beside the name, above the citation blocks, so the row
+         reads as one line: component [n], then the documents behind it */
+      var first=cell.querySelector('.refsub');
+      if(first){
+        var tmp=document.createElement('span'); tmp.innerHTML=sups(nums);
+        while(tmp.firstChild) cell.insertBefore(tmp.firstChild,first);
+      } else cell.insertAdjacentHTML('beforeend',sups(nums));
+    }
+  });
+  /* a documented composition states its figures in boxes rather than rows */
+  if(!adapted){
+    Array.prototype.slice.call(root.querySelectorAll('.refsub')).forEach(function(x){
+      if(x.closest&&x.closest('.mbt')) return;
+      if(x.offsetParent===null) return;
+      var cand=Array.prototype.slice.call(x.querySelectorAll('span')).filter(function(sp){return /^\s*source:/i.test(sp.textContent||'');});
+      var raw=(cand.length?cand[0].textContent:x.textContent||'').replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
+      if(!/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d/i.test(raw)||raw.length<15) return;
+      var es=addRefs(raw,/Unverified/i.test(x.textContent||''));
+      if(es.length) x.innerHTML=sups(es.map(function(e){return e.n;}));
+    });
+  }
+  var old=root.querySelector('.refnumlist'); if(old) old.parentNode.removeChild(old);
+  var oldT=root.querySelector('.refnumhead'); if(oldT) oldT.parentNode.removeChild(oldT);
+  if(!entries.length||adapted) return;
+  var head=document.createElement('div'); head.className='sec refnumhead'; head.textContent='References';
+  var ol=document.createElement('ol'); ol.className='reflist refnumlist';
+  entries.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){
+    var li=document.createElement('li');
+    li.innerHTML=esc(e.text)+(e.kind?' <span class="rk">('+esc(e.kind)+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    ol.appendChild(li);
+  });
+  var table=root.querySelector('.mbt');
+  if(table&&table.parentNode){
+    table.parentNode.insertBefore(head,table.nextSibling);
+    table.parentNode.insertBefore(ol,head.nextSibling);
+  } else {
+    root.appendChild(head); root.appendChild(ol);
+  }
+}

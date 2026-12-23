@@ -911,6 +911,7 @@ function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
     card.innerHTML=(typeof docGapCard==='function')?docGapCard(a):'';
+    try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
   }
@@ -940,6 +941,7 @@ function renderCard(){
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
     h+='</div>';
     card.innerHTML=h;
+    try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     var _eb2=document.getElementById('editMe'), _db2=document.getElementById('delMe');
     if(_eb2) _eb2.onclick=function(){ openForm(byId[S.id]); };
     if(_db2) _db2.onclick=function(){ deleteEntry(S.id); };
@@ -1044,6 +1046,7 @@ function renderCard(){
   h+='<p class="small">Digits: numbers are shown and calculated in Latin digits. Arabic-Indic digits typed or pasted into a number field are converted on entry.</p></div></details>';
   h+='</div>';
   card.innerHTML=h;
+  try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
   if(_db) _db.onclick=function(){ deleteEntry(S.id); };
