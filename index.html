@@ -6201,7 +6201,7 @@ function _row(label,inner){
 }
 function chemBlock(a){
   var c=CHEM.apis[a.id];
-  if(!c) return '<p class="small">No chemical record in this build for this entry.</p>';
+  if(!c) return '<p class="small"><b>No chemical record is held for this entry in this build.</b> That is a gap in this tool, not a statement that none exists: no structure, SMILES or InChIKey has been recorded here, and none is implied.</p>';
   var h='';
   h+='<div class="structbox">';
   if(c.png) h+='<img class="struct" alt="Structure of '+esc(c.name)+'" src="data:image/png;base64,'+c.png+'">';
@@ -6364,7 +6364,9 @@ var VFIELDS=[
 ];
 function verSection(a){
   var rs=verFor(a.id), n=rs.length;
-  var h='<details'+(n?'':'')+'><summary>In-house batch records'+(n?' ('+n+')':'')+'</summary><div class="body">';
+  var h='<details'+(n?'':'')+'><summary>In-house batch records'+(n?' ('+n+')':'')+'</summary><div class="body">'+
+    '<p class="small"><b>What this field is asking for.</b> The company\u2019s own batch manufacturing record for a batch it actually made: what was weighed and what was done, in numbers, rather than what a paper says should be done. '+
+    'Before designing anything, find out whether your own site has made something close, and read that record: it is faster and more truthful than any published paper.</p>';
   if(!n){
     h+='<p class="small">Nothing here yet. A formula in this tool is a literature starting point, not a validated formula. When one has actually been made at your plant and worked, record it with <b>Record an in-house batch</b>: the record then carries your company, the date and the batch results, and the card shows it as your in-house record. That is your record of your own work; this tool has verified nothing.</p>';
   } else {
@@ -6437,15 +6439,36 @@ function renderCard(){
 
   if(otherForm){
     h+=formCard(a,S.form);
+    /* the rule the section is built on, said once at the top of it */
+    h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
     h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
     [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],['Process for the tablet form',a.process]].forEach(function(x){
-      h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
+      /* an empty field says which kind of empty it is: this tool has not
+         recorded it, it does not apply, or no such data exists. A blank is not
+         an allowed state. */
+      var _val=x[1];
+      if(_val==null||String(_val).trim()===''){
+        _val='Not recorded in this build. The field exists so it can be filled; an empty field here means this tool has not recorded it, not that no such data exists.';
+      }
+      h+='<div><b>'+esc(x[0])+'</b>'+esc(_val)+'</div>';
     });
     h+='</div></div></details>';
     h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
     a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
     h+='</ul></div></details>';
-      h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
+      if(S.form==='gel'){
+        /* the Orange Book lists products approved in the United States and rates
+           their therapeutic equivalence. A topical gel with no US registration
+           has no row there, and an empty row would read as "looked, found
+           nothing" instead of "this instrument does not cover this product". */
+        h+='<details><summary>Regulatory registers</summary><div class="body">'+
+           '<p class="small"><b>The Orange Book does not apply to this form.</b> It lists products approved in the United States and rates their therapeutic equivalence, so it holds nothing for a topical gel without a US registration. That is the instrument not covering the product, not a search that found nothing.</p>'+
+           '<div class="kv"><div><b>Where this product would be listed</b>Europe: the national competent authority register of the country of filing - the Polish register (Rejestr Produktow Leczniczych) is the one this record cites. Egypt: the Egyptian Drug Authority database. United Kingdom: emc, the electronic medicines compendium.</div>'+
+           '<div><b>What is held here</b>'+esc(a.id==='aescin-deas-gel'?'One marketed gel: Reparil Gel N, summary of product characteristics, Polish register, section 2.':'No register entry is held for this record.')+'</div></div>'+
+           '</div></details>';
+      } else {
+        h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
+      }
     h+='<details><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>';
   h+=verSection(a);
     var rid=a.refs.slice();
