@@ -3084,6 +3084,10 @@ function mergedUI(a){
   var bar=host.querySelector('.secbar');
   if(bar) bar.parentNode.removeChild(bar);
   try{ buildSectionBar(a); }catch(e){}
+  /* the bar sits under the coverage block, never inside the sticky header */
+  bar=host.querySelector('.secbar');
+  if(bar){ if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
+           else if(!cov&&head.nextElementSibling!==bar) host.insertBefore(bar,head.nextSibling); }
   Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
     if(tr.getAttribute('data-mdwired')) return;
     tr.setAttribute('data-mdwired','1');
