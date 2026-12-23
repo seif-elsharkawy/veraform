@@ -657,6 +657,9 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .covnote{color:#3d4c55;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
   .covfoot{font-size:12.5px;color:#44535d;margin-top:6px}
   .covstate.onrecord{background:#e9f4ee;color:#1d5c3a;border:1px solid #c6e2d3}
+  .mbt tr.det td{border-top:0;padding-top:2px;padding-bottom:8px}
+  .mbt tr.det .refsub{display:inline-block;margin:0 12px 4px 0;vertical-align:top}
+  .mbt tr.det .rkind{margin-right:4px}
   .covstate{font-size:11.5px;padding:1px 6px;border-radius:9px;margin-left:2px;display:inline-block;white-space:nowrap}
   .covstate.nothing{background:#fdecea;color:#8a2c22;border:1px solid #f3c9c2}
   .covstate.notbuilt{background:#eef2f5;color:#44535d;border:1px solid #d7e0e6}
@@ -3861,7 +3864,12 @@ function mbTable(res,label,a){
     var bandNote='';
     if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(bandPointer(r.refBand))+'</div>';
-    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    /* the numbers keep their columns; everything the row explains about its own
+       sources hangs below all four of them at full width, so a band sentence
+       reads on one or two lines instead of six in a narrow strip */
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    var _det='<div class="refsub">'+sub+'</div>'+bandNote+stat;
+    h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
