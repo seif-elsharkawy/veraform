@@ -1,0 +1,22 @@
+
+/* ==========================================================================
+   THE SUBSTANCE LIST'S OWN CONTROLS
+   A letter index, a date sort, the published/proposal filter's third pill and
+   a window of ten rows. Every rule below names a class that did not exist
+   before this block, so nothing above it - the rail's search box, buttons,
+   pills and rows - can move.
+   ========================================================================== */
+#listctl{margin:0 0 var(--s2)}
+#listctl .lrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 6px}
+#listctl .lt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:2px 0;min-width:23px;font:inherit;font-size:11.5px;line-height:1.6;text-align:center;cursor:pointer}
+#listctl .lt.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:700}
+#listctl .lt.empty{color:var(--muted);opacity:.45;border-style:dashed;cursor:default}
+#listctl .lt.all{min-width:36px;padding:2px 9px}
+#listctl .lsortlbl{font-size:11.5px;color:var(--muted);margin:0 5px 0 0}
+#listctl select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+#listctl .lnote,#listctl .lwin{font-size:11.5px;color:var(--muted);line-height:1.45;margin:3px 0 0}
+#listctl .lnote[hidden]{display:none}
+#listctl .lwin:empty{display:none}
+/* the window: ten rows, and the rest behind the list's own scroll */
+.paneL .idxgrp.scrollbox{overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;padding:0 7px 6px;background:#fff}
+.paneL .idxgrp.scrollbox .idxhead{position:sticky;top:0;background:#fff;z-index:3;padding-top:5px}

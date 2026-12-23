@@ -23,7 +23,7 @@ function isModelled(a){ return !!(a&&a.modelled); }
 function modelledCount(){ return DATA.filter(isModelled).length; }
 function docGapCount(){ return DATA.filter(function(a){return a.kind==='docgap';}).length; }
 var pairIdx={}; (PAIR.pairs||[]).forEach(function(p){pairIdx[p.a+'|'+p.b]=p;});
-var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false,formFilter:null};
+var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false,formFilter:null,letter:'',sortMode:'az',pubMode:''};
 var _scrollMem={};
 var q=document.getElementById('q'),chips=document.getElementById('chips'),
     ctl=document.getElementById('controls'),card=document.getElementById('card');
@@ -1546,6 +1546,148 @@ function _paneScroll(v){
   window.scrollTo(0,v);
 }
 
+/* ---- the substance list's own controls: letter index, date sort, the ten-row
+   window. Every figure and every label here comes from the record: the date is
+   the record's own lastReviewed, and a record that carries none is put last
+   with the reason printed under the control rather than given a date it does
+   not have. ---------------------------------------------------------------- */
+var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function _letterOf(a){
+  var n=String(apiName(a)||'').trim().charAt(0).toUpperCase();
+  return LETTERS.indexOf(n)>=0?n:'#';
+}
+function _initial(r){ return _letterOf(r.recs[0]); }
+/* every count in the rail is counted over the records the filters above it
+   leave, so a chip can never claim rows the list under it is not showing */
+function _railSource(){
+  var list=_listBase();
+  if(S.verOnly) list=list.filter(function(a){ return verFor(a.id).length; });
+  if(S.pubMode==='pub') list=list.filter(isPublished);
+  else if(S.pubMode==='prop') list=list.filter(function(a){ return !isPublished(a)&&a.kind!=='docgap'; });
+  if(S.letter) list=list.filter(function(a){ return _letterOf(a)===S.letter; });
+  return list;
+}
+function _rowDate(r){
+  var best='';
+  r.recs.forEach(function(x){
+    var rec=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(x.id):null;
+    var d=rec&&rec.lastReviewed?String(rec.lastReviewed).slice(0,10):'';
+    if(d&&d>best) best=d;
+  });
+  return best;
+}
+function _sortRows(rows,mode){
+  var dir=(mode==='old')?-1:1;
+  return rows.slice().sort(function(x,y){
+    var dx=_rowDate(x), dy=_rowDate(y);
+    if(!dx&&!dy) return x.sortKey.localeCompare(y.sortKey,'en',{sensitivity:'base'});
+    if(!dx) return 1;
+    if(!dy) return -1;
+    if(dx===dy) return x.sortKey.localeCompare(y.sortKey,'en',{sensitivity:'base'});
+    return dx<dy?dir:-dir;
+  });
+}
+function _buildListCtl(){
+  if(document.getElementById('listctl')) { _paintListCtl(apiRowsOf(DATA),apiRowsOf(DATA)); return; }
+  /* the third pill joins the two that were already there, and borrows their
+     class so it cannot look like a different kind of control */
+  var lf=document.getElementById('lfilter');
+  if(lf&&!document.getElementById('lfProp')){
+    var pb=document.createElement('button');
+    pb.type='button'; pb.className='lf'; pb.id='lfProp'; pb.setAttribute('data-f','prop');
+    pb.innerHTML='Proposal (starting range) <span class="n" id="lfPropN">0</span>';
+    var qb=document.getElementById('lfQ');
+    if(qb) lf.insertBefore(pb,qb); else lf.appendChild(pb);
+  }
+  var host=document.querySelector('.paneL');
+  var chipsEl=document.getElementById('chips');
+  if(!host||!chipsEl) return;
+  var box=document.createElement('div');
+  box.id='listctl';
+  var row1=document.createElement('div');
+  row1.className='lrow'; row1.setAttribute('role','group'); row1.setAttribute('aria-label','Filter the list by first letter');
+  var all=document.createElement('button');
+  all.type='button'; all.className='lt all'+(S.letter?'':' on'); all.setAttribute('data-l','');
+  all.textContent='All';
+  all.onclick=function(){ S.letter=''; renderChips(_listBase()); };
+  row1.appendChild(all);
+  LETTERS.forEach(function(L){
+    var b=document.createElement('button');
+    b.type='button'; b.className='lt'; b.setAttribute('data-l',L); b.textContent=L;
+    b.setAttribute('aria-label','Substances starting with '+L);
+    b.onclick=function(){ if(this.classList.contains('empty')) return; S.letter=(S.letter===L?'':L); renderChips(_listBase()); };
+    row1.appendChild(b);
+  });
+  box.appendChild(row1);
+  var row2=document.createElement('div');
+  row2.className='lrow';
+  var lab=document.createElement('label');
+  lab.className='lsortlbl'; lab.setAttribute('for','lsort'); lab.textContent='Sort';
+  var sel=document.createElement('select');
+  sel.id='lsort';
+  [['az','A to Z'],['new','Newest reviewed'],['old','Oldest reviewed']].forEach(function(o){
+    var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1];
+    if(S.sortMode===o[0]) op.selected=true;
+    sel.appendChild(op);
+  });
+  sel.onchange=function(){ S.sortMode=this.value; renderChips(_listBase()); };
+  row2.appendChild(lab); row2.appendChild(sel);
+  box.appendChild(row2);
+  var note=document.createElement('div');
+  note.className='lnote'; note.id='lctlNote';
+  box.appendChild(note);
+  var win=document.createElement('div');
+  win.className='lwin'; win.id='lctlWin';
+  box.appendChild(win);
+  host.insertBefore(box,chipsEl);
+  _paintListCtl(apiRowsOf(DATA),apiRowsOf(DATA));
+}
+function _listBase(){
+  var qq=document.getElementById('q');
+  return (qq&&qq.value)?DATA.filter(function(a){ return a._n.indexOf(norm(qq.value))>=0; }):DATA;
+}
+function _paintListCtl(allRows,shownRows){
+  var box=document.getElementById('listctl'); if(!box) return;
+  var have={};
+  (allRows||[]).forEach(function(r){ have[_initial(r)]=1; });
+  Array.prototype.forEach.call(box.querySelectorAll('.lt'),function(b){
+    var L=b.getAttribute('data-l')||'';
+    if(!L){ b.className='lt all'+(S.letter?'':' on'); return; }
+    var on=(S.letter===L), has=!!have[L];
+    b.className='lt'+(has?'':' empty')+(on?' on':'');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    if(!has) b.setAttribute('aria-disabled','true'); else b.removeAttribute('aria-disabled');
+  });
+  var note=document.getElementById('lctlNote');
+  if(note){
+    if(S.sortMode==='az'){ note.textContent=''; note.hidden=true; }
+    else{
+      var miss=apiRowsOf(DATA).filter(function(r){ return !_rowDate(r); });
+      note.hidden=false;
+      note.textContent='Sorted on the date each record\u2019s sources were last reviewed'+
+        (miss.length?(': '+miss.map(function(r){ return apiName(r.recs[0]); }).join(' and ')+' carr'+(miss.length>1?'y':'ies')+' no review date, so '+(miss.length>1?'they are':'it is')+' listed last either way.'):'.');
+    }
+  }
+  var win=document.getElementById('lctlWin');
+  if(win){
+    var n=(shownRows||[]).length, m=(allRows||[]).length;
+    win.textContent=(n>10)?('Showing 10 of '+n+' \u2014 scroll the list for the rest.'):(n?'Showing '+n+(n===m?'':' of '+m)+'.':'');
+  }
+}
+function _fitList(){
+  var g=document.querySelector('#chips .idxgrp');
+  var box=document.getElementById('listctl');
+  if(!g){ if(box) box.classList.remove('tight'); return; }
+  g.classList.remove('scrollbox');
+  g.style.maxHeight='';
+  var rows=g.querySelectorAll('.idxrow');
+  if(rows.length<=10) return;
+  g.classList.add('scrollbox');
+  var top=g.getBoundingClientRect().top;
+  var tenth=rows[9].getBoundingClientRect().bottom;
+  var h=Math.round(tenth-top+8);
+  if(h>0) g.style.maxHeight=h+'px';
+}
 function renderChips(list){
   var _keepScroll=(chips.scrollTop||0);
   chips.innerHTML='';
@@ -1579,21 +1721,51 @@ function renderChips(list){
   var _sumEl=document.getElementById('lfSum');
   if(_sumEl){
     var _ku={}; DATA.forEach(function(x){ _ku[apiKey(x)]=1; });
-    _sumEl.textContent=(S.pubOnly?'Published formulas only \u00b7 ':'')+all+' records \u00b7 '+Object.keys(_ku).length+' substances \u00b7 one row per substance';
+    var _rs=_railSource();
+    var _nr=_rs.filter(isModelled).length, _ns=apiRowsOf(_rs).length;
+    _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+_nr+(1===_nr?' record':' records')+' \u00b7 '+_ns+(1===_ns?' substance':' substances')+' \u00b7 one row per substance';
   }
   var lf=document.getElementById('lfilter');
-  if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
-  var shown=(S.pubOnly?base.filter(isPublished):base);
+  if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){
+    /* "All records" carries data-f="all"; the state it stands for is the empty
+       one, so it is on when no published/proposal choice is made */
+    var _k=b.getAttribute('data-f')||''; if(_k==='all') _k='';
+    b.className='lf'+((_k===(S.pubMode||''))?' on':'');
+  });
+  /* published and proposal are one question with three answers, and both
+     answers are the tool's own existing test: a proposal is a record the tool
+     builds from a starting range, so a documented composition it does not build
+     is in neither list and the caption under the pills says so */
+  var _isProp=function(a){ return !isPublished(a)&&a.kind!=='docgap'; };
+  var shown=base;
+  if(S.pubMode==='pub') shown=shown.filter(isPublished);
+  else if(S.pubMode==='prop') shown=shown.filter(_isProp);
+  /* the three pills count the same unit, the record, the way the two pills
+     that were already here counted it; the list under them counts substances
+     and its own caption says which unit it is */
+  /* the three pills count records inside the letter and search above them, so
+     "All records" under C counts the records behind the C rows, not all 48 */
+  var _pbase=_listBase();
+  if(S.verOnly) _pbase=_pbase.filter(function(a){ return verFor(a.id).length; });
+  if(S.letter) _pbase=_pbase.filter(function(a){ return _letterOf(a)===S.letter; });
+  /* "All records" keeps the meaning it already had: the records this tool
+     builds. The documented compositions it does not build are counted
+     separately and are not part of this number */
+  var _elAllN=document.getElementById('lfAllN'); if(_elAllN) _elAllN.textContent=_pbase.filter(isModelled).length;
+  var _elPubN=document.getElementById('lfPubN'); if(_elPubN) _elPubN.textContent=_pbase.filter(isPublished).length;
+  var _elPropN=document.getElementById('lfPropN');
+  if(_elPropN) _elPropN.textContent=_pbase.filter(_isProp).length;
   /* the form buttons count what they filter, so the number on a button and the
      number of rows it produces cannot disagree */
   /* the buttons count the rows they produce. The rows are APIs now, so the
      buttons count APIs: a filter that says 3 and then shows 5 rows is the defect
      this panel has produced three times. */
   var _ffc={tablet:0,capsule:0,gel:0,docgap:0,combo:0};
+  var _chipSrc=_railSource();
   ['tablet','capsule','gel','docgap'].forEach(function(f){
-    _ffc[f]=apiRowsOf(base.filter(function(a){ return recForm(a)===f; })).length;
+    _ffc[f]=apiRowsOf(_chipSrc.filter(function(a){ return recForm(a)===f; })).length;
   });
-  _ffc.combo=apiRowsOf(base.filter(isCombo)).length;
+  _ffc.combo=apiRowsOf(_chipSrc.filter(isCombo)).length;
   [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap'],['ffComboN','combo']].forEach(function(p){
     var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
   });
@@ -1603,11 +1775,17 @@ function renderChips(list){
      nothing after it. With no pill chosen the list is flat under one heading,
      because stacking every group is the thing this replaced. */
   var _rows=apiRowsOf(shown);
+  var _rowsAll=_rows.slice();
+  if(S.letter) _rows=_rows.filter(function(r){ return _initial(r)===S.letter; });
+  if(S.sortMode!=='az') _rows=_sortRows(_rows,S.sortMode);
   var _headName;
   if(!S.formFilter) _headName='All substances';
   else if(S.formFilter==='combo') _headName='Combinations';
   else if(S.formFilter==='docgap') _headName='Documented compositions, not built here';
   else _headName=formLabel(S.formFilter);
+  /* the heading names the letter the list is narrowed to, so a filtered list
+     never sits under a heading that says it is the whole list */
+  if(S.letter) _headName=_headName+' starting with '+S.letter;
   /* an empty form still gets its heading and a sentence: a pill that is
      clicked and produces nothing at all reads as a broken control */
   if(!_rows.length&&S.formFilter){
@@ -1619,6 +1797,11 @@ function renderChips(list){
     em2.textContent='No substance in this tool has a sourced '+_headName.toLowerCase()+' composition yet.';
     ew.appendChild(em2);
     chips.appendChild(ew);
+  }
+  if(!_rows.length&&(S.letter||S.pubMode||S.pubOnly)){
+    var em3=document.createElement('div'); em3.className='chipempty';
+    em3.textContent=(S.letter?'No substance in this tool starts with '+S.letter:  'No record here is '+(S.pubMode==='prop'?'a proposal':'a published formula'))+' under the filters above. Tap All to see every substance.';
+    chips.appendChild(em3);
   }
   if(_rows.length){
     var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',S.formFilter||'all');
@@ -1654,6 +1837,8 @@ function renderChips(list){
        has to reach the line that is visible there, or the filter looks broken */
     if(note) note.textContent=_em;
   }
+  try{ _paintListCtl(_rowsAll,_rows); }catch(e){}
+  try{ _fitList(); }catch(e){}
   var sel=document.getElementById('chipsel');
   if(sel){
     var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
@@ -2855,7 +3040,9 @@ document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this
   lf.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest?ev.target.closest('.lf'):null;
     if(!b) return;
-    S.pubOnly=(b.getAttribute('data-f')==='pub');
+    var _f=b.getAttribute('data-f')||'';
+    S.pubMode=(_f==='pub'||_f==='prop')?_f:'';
+    S.pubOnly=(S.pubMode==='pub');
     var qq=document.getElementById('q');
     renderChips(qq&&qq.value?DATA.filter(function(a){return a._n.indexOf(norm(qq.value))>=0;}):DATA);
   });
@@ -2970,12 +3157,14 @@ function _paintCoat(){
 }
 function _paintFormFilters(){
   try{ _paintCoat(); }catch(e){}
+  var _src=(typeof _railSource==='function')?_railSource():DATA;
   var elAll=document.getElementById('ffAllN');
-  if(elAll) elAll.textContent=apiRowsOf(DATA).length;
+  if(elAll) elAll.textContent=apiRowsOf(_src).length;
   FORMSEL.forEach(function(f){
     /* the number on a pill is the number of substances the tool holds that form
-       for, which is the same test the list under it uses */
-    var n=apiRowsOf(DATA.filter(function(a){ return formHeld(a,f[0]); })).length;
+       for, inside the filters above it, which is the same test the list under it
+       uses */
+    var n=apiRowsOf(_src.filter(function(a){ return formHeld(a,f[0]); })).length;
     var sp=document.querySelector('[data-n="'+f[0]+'"]');
     if(!sp) return;
     sp.textContent=n?String(n):'\u2014';
@@ -2983,8 +3172,8 @@ function _paintFormFilters(){
     b.className='ff'+(n?'':' empty')+(S.formFilter===f[0]?' on':'');
   });
   var c=document.getElementById('ffComboN'), d=document.getElementById('ffDocgapN');
-  if(c) c.textContent=apiRowsOf(DATA.filter(isCombo)).length;
-  if(d) d.textContent=apiRowsOf(DATA.filter(function(a){ return recForm(a)==='docgap'; })).length;
+  if(c) c.textContent=apiRowsOf(_src.filter(isCombo)).length;
+  if(d) d.textContent=apiRowsOf(_src.filter(function(a){ return recForm(a)==='docgap'; })).length;
   Array.prototype.forEach.call(document.querySelectorAll('#ffilter > .ff'),function(b){
     var k=b.getAttribute('data-ff')||'';
     b.className='ff'+(k===''?' all':'')+((S.formFilter||'')===k?' on':'');
@@ -3046,6 +3235,7 @@ function _wireLegendQ(){
 }
 function _mdAuto(){
   try{
+    _buildListCtl();
     _buildFormFilters();
     if(window.innerWidth>=1100&&!S.id){
       /* metformin, because it is the only record that carries a specification:
@@ -3065,6 +3255,30 @@ window.addEventListener('resize',function(){ if(_mdT) clearTimeout(_mdT); _mdT=s
    record. Nothing is deleted and nothing is recomputed: the header is the
    card's own summary moved to the top, and each section is assigned to a tab
    by the words it already carries. A tab with no section is not drawn. */
+/* the panel a tab opens has to be where the reader is looking: put its top
+   just under the tab row, and only when it is not already there, so a click
+   never moves the page when the content is already in view */
+function _mdShowPanel(name){
+  var pn=null, bar=document.querySelector('.secbar');
+  Array.prototype.forEach.call(document.querySelectorAll('.mdpanel'),function(p){
+    if(p.getAttribute('data-tab')===name) pn=p;
+  });
+  if(!pn||!bar) return;
+  var top=pn.getBoundingClientRect().top, rowTop=bar.getBoundingClientRect().top, vh=window.innerHeight;
+  /* the panel is in view with room to read it: leave the page alone */
+  if(top>=bar.getBoundingClientRect().bottom&&top<=vh-160) return;
+  /* otherwise bring the tab row up to the top of the view, which puts the
+     panel directly under it and the rest of the screen for its content */
+  var shift=rowTop-8;
+  var pane=document.querySelector('.paneR');
+  if(pane){
+    var cs=getComputedStyle(pane);
+    if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&pane.scrollHeight>pane.clientHeight+2){
+      pane.scrollTop+=shift; return;
+    }
+  }
+  window.scrollTo(0,Math.max(0,window.scrollY+shift));
+}
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
@@ -3150,6 +3364,16 @@ function mergedUI(a){
   var skipList=[head,sumline,cov,host.querySelector('.secbar')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
+  /* A tab click re-renders the card, so this function runs on DOM it has
+     already restructured. Unwrap the panels a previous render made before
+     classifying anything: their contents go back to the top level and are
+     classified again. Without this the old panels are themselves classified as
+     sections, every one of them falls into Composition, and the strip collapses
+     to a single button with the whole card nested inside the new panel. */
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){
+    while(pn.firstChild) host.insertBefore(pn.firstChild,pn);
+    host.removeChild(pn);
+  });
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
     if(skip(el)) { if(el!==head&&el!==sumline) prev=el; return; }
@@ -3197,7 +3421,7 @@ function mergedUI(a){
     var b=document.createElement('button');
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
     b.textContent=name;
-    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); };
+    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); _mdShowPanel(name); };
     bar.appendChild(b);
   });
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
