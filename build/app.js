@@ -1186,6 +1186,11 @@ q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.query
     S.id=m[1]; S.dose=d?parseFloat(latDigits(decodeURIComponent(d[1]))):byId[m[1]].refDose;
     if(!isFinite(S.dose)||S.dose<=0) S.dose=byId[m[1]].refDose;
     if(f&&FORMSEL.some(function(x){return x[0]===f[1];})) S.form=f[1];
+    else { /* a bare link names the record, not the form: open the form the
+              record's own document describes, the same way a click does */
+      var _rc=byId[m[1]], _cp=_rc.capsule||{};
+      S.form=_rc.gel?'gel':((_cp.primary||_cp.state==='full')?'capsule':'tablet');
+    }
     if(c&&(c[1]==='ready'||c[1]==='inhouse')) S.coat=c[1];
     [['api2','dose2'],['api3','dose3']].forEach(function(k){
       var mm=new RegExp('[#&]'+k[0]+'=([^&]+)').exec(location.hash);
