@@ -235,12 +235,22 @@ function basisBlock(a){
   }
   /* a cited document that disagrees with itself: both figures printed, the
      contradiction named, and nothing picked or averaged */
-  var _dc=(window.SRCREC&&window.SRCREC.get&&a)?((window.SRCREC.get(a.id)||{}).docConflicts||[]):[];
+  var _srec=(window.SRCREC&&window.SRCREC.get&&a)?(window.SRCREC.get(a.id)||{}):{};
+  var _dc=_srec.docConflicts||[];
   if(_dc.length){
-    h+='<div class="bd" data-docconflict="1" style="margin-top:4px"><b>The cited document disagrees with itself.</b> Both figures are printed; nothing is averaged and neither is picked:';
+    var _head=_srec.docConflictHead||'The cited document disagrees with itself.';
+    var _tail=_srec.docConflictTail||'Both figures are printed; nothing is averaged and neither is picked.';
+    h+='<div class="bd" data-docconflict="1" style="margin-top:4px"><b>'+esc(_head)+'</b> '+esc(_tail);
     h+='<ul class="cau" style="margin:4px 0 0">';
     _dc.forEach(function(c){
-      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; table: '+esc(c.table||'')+' Text: '+esc(c.text||'')+(c.effect?' '+esc(c.effect):'')+'</li>';
+      var body;
+      if(c.a_label){
+        body=esc(c.a_label)+': '+esc(c.a||'')+(c.b_label?'; '+esc(c.b_label)+': '+esc(c.b||''):'');
+      } else {
+        body='table: '+esc(c.table||'')+' Text: '+esc(c.text||'');
+      }
+      var _ef=String(c.effect||'');
+      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+body+(_ef?((/[.!?]$/.test(body)?' ':',. ')+esc(_ef)):'')+'</li>';
     });
     h+='</ul></div>';
   }
@@ -1178,6 +1188,9 @@ function srcKind(rsrc){
      a composition, not a guideline that gives a band for a use */
   if(/^Bull\. Korean Chem\. Soc\.|^IJPAR|^World Journal of Pharmaceutical Research/.test(rs)) return 'paper';
   if(/CN1682720A/.test(rs)) return 'patent';
+  /* any patent number a row cites, not only the one that used to be the only
+     patent on the tool */
+  if(/^(WO|EP|CN|US|JP|KR)\s?[\d,\/]{5,}/i.test(rs)) return 'patent';
   if(/^no guideline basis/.test(rs)) return 'none';
   if(/^Manufacturer|technical (data )?sheet|brochure|^Colorcon,|^Colorcon /i.test(rs)) return 'manufacturer';
   return 'derived';
