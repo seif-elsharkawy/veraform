@@ -1238,6 +1238,10 @@ function bandLabel(r){
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
+  /* a record whose percentages are the tool's own starting figures carries the
+     marker on the percentage column too: a computed percentage must not read as
+     a document's printed one */
+  var _bcls=(basisInfo(a||{}).cls||'');
   var anyRsrc=(res.rows||[]).some(function(r){return !!r.rsrc;});
   var h='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
@@ -1325,7 +1329,8 @@ function mbTable(res,label,a){
     var bandNote='';
     if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
-    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    var _pctMine=(_bcls==='starting')?'<span class="mgmine"> our arithmetic</span>':'';
+    h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+_pctMine+'</td><td class="num">'+fmtMg(dm,res.mgDec)+_pctMine+'</td><td>'+chk+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';

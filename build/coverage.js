@@ -79,7 +79,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "the BASF formulary, patents, the Health Canada monograph and the UK market for ibuprofen tablet compositions",
-    found: "five tablet strengths (150, 200, 400, 600 and 800 mg), complete compositions for 150 mg and for 400 mg in four variants (two direct compression, two wet granulation), a sound 200 mg record already on the tool, and no quantified composition for 600 mg or 800 mg",
+    found: "five tablet strengths (150, 200, 400, 600 and 800 mg), complete compositions for 150 mg and for 400 mg in four variants (two direct compression, two wet granulation), the 200 mg record already on the tool, built from the published direct-compression formula it cites, and no quantified composition for 600 mg or 800 mg",
     strengths: [
       {label: "200 mg", record: "ibuprofen", note: "the record built on this tool"},
       {label: "150 mg", state: "not-built", note: "BASF, children's tablets"},
