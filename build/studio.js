@@ -1246,7 +1246,12 @@ function proposalCalc(a){
     }
     h+='<div class="ownline"><b>What would prove this proposal wrong.</b> A batch at these figures that separates, stays opaque, or reads below the viscosity you need, measured with the spindle, speed and temperature recorded. '+
       'That is a result about the levels you entered, not about the document\u2019s, and it is the result the next trial is built from.</div>';
-    h+='<div class="ownline">No report is held for a trial at these levels. Once you have run one, the result you record is the report: it is shown as REPORT, with your name and the date, and never as a document.</div>';
+    /* this line used to be unconditional, and it contradicted the report
+       printed directly below it when a trial at these levels existed */
+    var _at=null; try{ _at=propTrialAt(a,L); }catch(e){}
+    if(!_at){
+      h+='<div class="ownline">No report is held for a trial at these levels. Once you have run one, the result you record is the report: it is shown as REPORT, with the trial number and the date, and never as a document.</div>';
+    }
     h+='</div></div>';
   }
   /* the readings, when a trial has been run at exactly these levels */
