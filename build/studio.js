@@ -213,7 +213,8 @@ function basisBlock(a){
   if(b.text) h+='<div class="bq">The record\'s own words: \u201c'+esc(b.text)+'\u201d</div>';
   if(a&&a.changeNote) h+='<div class="bd" data-changenote="1" style="margin-top:4px"><b>What changed in this record, and why:</b> '+esc(a.changeNote)+'</div>';
   var _kinds={};((a&&a.formula)||[]).forEach(function(r){ if(r[1]!=='Active') { var k=srcKind(r[8]); _kinds[k]=(_kinds[k]||0)+1; } });
-  var _kt=[];['guideline','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kinds[k]+' '+KIND_LABEL[k].toLowerCase()); });
+  var _plural={guideline:'guidelines',patent:'patents',manufacturer:'manufacturers',paper:'papers',remainder:'remainders'};
+  var _kt=[];['guideline','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kinds[k]+' '+(_kinds[k]>1&&_plural[k]?_plural[k]:KIND_LABEL[k].toLowerCase())); });
   if(_kt.length) h+='<div class="bd" data-kinds="1" style="margin-top:4px"><b>Where this record\'s bands come from:</b> '+esc(_kt.join(', '))+'. Each row says which kind its own band is, and the kinds are not added together or treated as equivalent.</div>';
   var _ps=proposalState(a||{});
   if(!_ps.allowed){
