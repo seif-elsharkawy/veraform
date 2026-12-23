@@ -1285,7 +1285,10 @@ function mbTable(res,label,a){
   function colTag(k){ return k==='arith'?'<span class="coltag arith">our arithmetic</span>':(k==='user'?'<span class="coltag user">entered by you</span>':'<span class="coltag doc">the document\u2019s figures</span>'); }
   /* the provenance is said once, above the table, rather than inside a column
      head too narrow to hold it */
-  var h='<div class="colkey">% w/w '+colTag(_colPct)+' &middot; mg '+colTag(_colMg)+'</div>';
+  /* a sentence every row would repeat is said once, above the table */
+  var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
+  var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
+  var h='<div class="colkey">% w/w '+colTag(_colPct)+' &middot; mg '+colTag(_colMg)+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
   h+='<table class="mbt fmt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
@@ -1370,13 +1373,13 @@ function mbTable(res,label,a){
     }
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     var bandNote='';
-    if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
+    if(r.levelFrom&&!_lvOne) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(bandPointer(r.refBand))+'</div>';
     /* the numbers keep their columns; everything the row explains about its own
        sources hangs below all four of them at full width, so a band sentence
        reads on one or two lines instead of six in a narrow strip */
     h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
-    var _det='<div class="refsub">'+sub+'</div>'+bandNote+stat;
+    var _det='<div class="refsub lvl">'+sub+'</div>'+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
@@ -2384,6 +2387,30 @@ function numberReferences(root){
         if(!o||!o.ns||!o.ns.length) return;
         el.innerHTML='range: '+shortPhrase(kk)+' '+sups(o.ns);
       });
+      /* chips that say the same thing are one chip: the numbers together, one
+         verdict. Where the verdicts differ the chips stay apart, because then
+         the difference is the point. */
+      var _wraps=[].slice.call(cell.querySelectorAll('.refsub[data-alt]'));
+      var _groups={};
+      _wraps.forEach(function(w){
+        var k=w.querySelector('[data-kind]'), c=w.querySelector('[data-altcmp]');
+        var key=(k?(k.textContent||''):'')+'|'+(c?(c.getAttribute('data-altcmp')||''):'');
+        (_groups[key]=_groups[key]||[]).push(w);
+      });
+      Object.keys(_groups).forEach(function(key){
+        var g=_groups[key]; if(g.length<2) return;
+        var first=g[0], rc=first.querySelector('[data-altrange]'), vc=first.querySelector('[data-altcmp]');
+        var ns=[];
+        g.forEach(function(w){ Array.prototype.forEach.call(w.querySelectorAll('sup.rn'),function(sp){
+          var t=parseInt(String(sp.textContent).replace(/[^0-9]/g,''),10); if(t&&ns.indexOf(t)<0) ns.push(t); }); });
+        if(rc&&ns.length){
+          var phrase=String(rc.textContent||'').replace(/\[\d+\]/g,'').replace(/\s+$/,'');
+          rc.innerHTML=esc(phrase)+' '+sups(ns);
+        }
+        if(vc&&g.length>1) vc.textContent='this row\u2019s level is '+((vc.getAttribute('data-altcmp')||'')==='inside'?'inside all of them':'outside all of them');
+        g.slice(1).forEach(function(w){ if(w.parentNode) w.parentNode.removeChild(w); });
+      });
+
       /* the number sits beside the name, above the citation blocks, so the row
          reads as one line: component [n], then the documents behind it */
       /* the rule: a number is printed where its source is cited, in the chip or
