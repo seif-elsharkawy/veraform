@@ -1453,7 +1453,7 @@ function tablet(inp){
     rows.push({name:p.name,fn:'Active',pct:share,mg:p.sub,refPct:(i===0?(num(inp.refApiPct)||null):null),refMg:null,lo:null,hi:null,coat:0,kind:'api',origin:inp.origin||'theoretical'});
   });
   items.forEach(function(x,i){
-    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,bound:(function(){
+    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:/active/i.test(x.role||'')?'api':'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,bound:(function(){
       if(x.lo==null||x.hi==null) return null;
       if(Math.abs(pctE[i]-x.lo)<1e-6) return 'min';
       if(Math.abs(pctE[i]-x.hi)<1e-6) return 'max';
@@ -3659,7 +3659,9 @@ function mbTable(res,label,a){
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
     h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num">'+f2(dp)+'</td><td class="num">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
-  h+='<tr class="totrow"><td class="nm">Total'+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+'</td></tr>';
+  var _excl=a&&a.totalExcludes;
+  var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
+  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+_totNote+'</td></tr>';
   h+='</tbody></table>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
