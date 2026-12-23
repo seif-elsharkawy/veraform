@@ -901,10 +901,15 @@ function briefHTML(){
    '.scope{border:1.5pt solid #000;padding:1.8mm 2.2mm;margin:0 0 2.4mm;font-size:8.2pt}'+
    'h2{font-size:9pt;margin:1.9mm 0 0.7mm;border-bottom:0.8pt solid #000;padding-bottom:0.4mm}'+
    'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
-   'th,td{border-bottom:0.4pt solid #999;padding:0.5mm 0.9mm;text-align:left;vertical-align:top;overflow-wrap:anywhere}'+
+   'th,td{border-bottom:0.4pt solid #999;padding:0.5mm 0.9mm;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}'+
    'th{border-bottom:1pt solid #000;font-size:8pt;white-space:nowrap}'+
-   'td.n{text-align:right;width:14mm}td.k{width:24mm;font-size:7.2pt}'+
-   '.mk{display:inline-block;border:0.7pt solid #000;padding:0 0.8mm;font-size:6.6pt;letter-spacing:.02em}'+
+   /* a header sits over the digits it labels: a right-aligned column gets a
+      right-aligned header of the same width, or the eye has to travel to pair
+      them across the column */
+   'td.n{text-align:right;width:14mm}th.n{text-align:right;width:14mm}'+
+   'td,th{padding-top:0.7mm;padding-bottom:0.7mm}'+
+   'td.k{width:30mm;font-size:7.2pt}th.k{width:30mm}'+
+   '.mk{display:inline-block;border:0.7pt solid #000;padding:0.25mm 0.9mm;font-size:6.6pt;line-height:1.25;letter-spacing:.02em;vertical-align:middle}'+
    '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
    '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
    '.mk.derived{border-style:double;border-width:1.6pt}'+
@@ -913,12 +918,30 @@ function briefHTML(){
    'table.cov .cvs{width:26mm}table.cov .cvt{width:28mm}'+
    'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
    '.refs li{font-size:7.2pt}'+
-   '.key{font-size:7.4pt;margin:0 0 2mm}'+
-   '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}';
+   '.key{font-size:7.4pt;margin:0 0 2mm;overflow-wrap:anywhere}'+
+   'table.keytab{width:100%;table-layout:auto;margin:0 0 0.6mm}table.keytab td{border:0;padding:0.7mm 0.6mm 0.7mm 0;font-size:7.4pt;vertical-align:middle}table.keytab td.kc{width:32mm;white-space:nowrap}'+
+   '.mk{white-space:nowrap}'+
+   '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}'+
+   /* nothing may print outside the page box: a long token in a caution list was
+      escaping the left margin, so every text container breaks inside itself */
+   'body{max-width:100%;overflow-wrap:anywhere}'+
+   'ul,ol,li,div,p,h1,h2{overflow-wrap:anywhere;word-break:break-word;max-width:100%}'+
+   'ul,ol{margin-left:4mm}'+
+   /* the mark: one instance, centred, behind the content, monochrome. Its tone
+      is set for paper, not for a screen: light enough not to fight the text,
+      dark enough that a bad printer still shows it. */
+   '.wm{position:absolute;top:132mm;left:50%;white-space:nowrap;font:700 74pt Georgia,serif;letter-spacing:.05em;color:#000;opacity:.10;z-index:-1;pointer-events:none;transform:translate(-50%,-50%) rotate(-33deg);transform-origin:center}'+
+   'body{position:relative}';
   var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose))):'')+'</h1>'+
    '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
    '<b>The checks say nothing about whether the formulation is sound.</b></div>'+
-   '<div class="key"><span class="mk">DOCUMENT</span> a published document\u2019s figure, numbered &nbsp; <span class="mk derived">DERIVED</span> this tool\u2019s arithmetic on a documented figure, such as a percentage from a stated strength &nbsp; <span class="mk proposal">PROPOSAL</span> this tool\u2019s own suggestion &nbsp; <span class="mk report">REPORT</span> what a person did and saw, with the date. Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
+   '<table class="keytab"><tbody>'+
+     '<tr><td class="kc"><span class="mk">DOCUMENT</span></td><td>a published document\u2019s figure, numbered</td></tr>'+
+     '<tr><td class="kc"><span class="mk derived">DERIVED</span></td><td>this tool\u2019s arithmetic on a documented figure, such as a percentage from a stated strength</td></tr>'+
+     '<tr><td class="kc"><span class="mk proposal">PROPOSAL</span></td><td>this tool\u2019s own suggestion, with no document behind it</td></tr>'+
+     '<tr><td class="kc"><span class="mk report">REPORT</span></td><td>what a person did and saw, with the date</td></tr>'+
+   '</tbody></table>'+
+   '<div class="key" style="margin-top:0.6mm">Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
    (cov?('<h2>Coverage</h2><div class="covwrap">'+cov+'</div>'):'');
   var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Basis</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
@@ -926,7 +949,7 @@ function briefHTML(){
   if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
   body+='<div class="foot">Trial 1 and the observation list are on the card. The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body>'+head+body+'</body></html>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body><div class="wm" aria-hidden="true">veraform</div>'+head+body+'</body></html>';
 }
 window.briefHTML=briefHTML;
 function printBrief(){
