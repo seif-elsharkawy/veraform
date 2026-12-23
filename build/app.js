@@ -3170,15 +3170,6 @@ function mergedUI(a){
     host.appendChild(pn); panels[name]=pn;
   });
   items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
-  /* the coverage block can arrive nested inside the wrapper: it belongs
-     outside every tab, under the figures it qualifies */
-  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg'),function(m){
-    if(/^Coverage/i.test((m.textContent||'').replace(/\s+/g,' ').trim())){
-      var _anchor=(host.querySelector('.mdsumline')||head);
-      var _bar=host.querySelector('.secbar');
-      host.insertBefore(m,_bar||_anchor.nextSibling);
-    }
-  });
   /* the composition table opens the tab, the way the comp reads */
   var compP=panels['Composition'];
   if(compP){
@@ -3211,6 +3202,11 @@ function mergedUI(a){
   });
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
   else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
+  /* a coverage notice nested inside the wrapper comes out here, after the bar
+     exists, so it sits directly under the figures on every record */
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg'),function(m){
+    if(/^Coverage/i.test((m.textContent||'').replace(/\s+/g,' ').trim())) host.insertBefore(m,bar);
+  });
   /* 7. composition rows open and close */
   Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
     if(tr.getAttribute('data-mdwired')) return;
