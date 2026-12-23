@@ -1165,8 +1165,19 @@ function propActives(a){
   });
   return out;
 }
+/* the block is only rendered where it can do its job: a record with an active
+   row this tool can compare against a document's own level. Tested on the data
+   at render time, not on the DOM, because the input fields do not exist yet.
+   A record without one gets no wrapper, no heading and no explanation - an
+   explained empty box promises a feature and delivers nothing. */
+function proposalEligible(a){
+  return ((a&&a.formula)||[]).some(function(r){
+    return /^active$/i.test(String(r[1]||'')) && /^(aescin|diethylamine salicylate)$/i.test(String(r[0]||'').trim());
+  });
+}
 function proposalBlock(a){
-  return '<div class="wg" data-proposal="1"><div class="wgh">The trial this tool proposes, from the figures you enter</div>'+
+  if(!proposalEligible(a)) return '';
+  return '<div class="wg" data-propengine="1"><div class="wgh">The trial this tool proposes, from the figures you enter</div>'+
     '<div class="wgi"><div class="wgd">This reads the figures above and asks one question first: <b>does a document on this record state the level you entered?</b> '+
     'If one does, that document is shown with its reference number and nothing is proposed. If none does, the tool proposes a trial at your levels and marks it PROPOSAL. '+
     'It does not tell you what to do: it says what a trial at these levels would be expected to show, on what basis, and what result would prove the proposal wrong.</div></div>'+
@@ -1192,13 +1203,13 @@ function proposalCalc(a){
         return n>1?'The levels you entered are the levels this document states':'The level you entered is the level this document states';})()+'</div><div class="wgd">';
     /* one document, one citation: two actives from the same section of the same
        SmPC are one reference, not two copies of the same sentence */
-    var groups=[], byText={};
+    var groups=[], byText={}, docN=0;
     L.forEach(function(x){
       if(!isFinite(x.entered)||x.entered<=0) return;
       if(!(x.doc && Math.abs(x.entered-x.rowPct)<=PROPOSAL_TOL)) return;
       var k=x.docText;
       if(!byText[k]){ byText[k]={text:k,items:[]}; groups.push(byText[k]); }
-      byText[k].items.push(x);
+      byText[k].items.push(x); docN++;
     });
     groups.forEach(function(gp){
       var names=gp.items.map(function(x){return '<b>'+esc(x.name)+' at '+ownNum(x.entered,2)+'% w/w</b>';});
@@ -1206,7 +1217,7 @@ function proposalCalc(a){
       h+='<div class="ownline">'+list+(names.length>1?' are the levels':' is the level')+' this document states: '+
         '<span class="cite" data-cite="'+esc(gp.text)+'">'+esc(gp.text)+'</span></div>';
     });
-    h+='<div class="ownline">Nothing is proposed for that level, because a document already states it. The excipient levels are a different matter: no document states them for this product, and they stay this tool\u2019s proposal.</div>';
+    h+='<div class="ownline">Nothing is proposed for '+(docN>1?'those levels':'that level')+', because a document already states '+(docN>1?'them':'it')+'. The excipient levels are a different matter: no document states them for this product, and they stay this tool\u2019s proposal.</div>';
     h+='</div></div>';
   }
   if(anyProp){
@@ -1238,9 +1249,83 @@ function proposalCalc(a){
     h+='<div class="ownline">No report is held for a trial at these levels. Once you have run one, the result you record is the report: it is shown as REPORT, with your name and the date, and never as a document.</div>';
     h+='</div></div>';
   }
+  /* the readings, when a trial has been run at exactly these levels */
+  try{ h+=proposalResultHTML(a,L,anyDoc,anyProp); }catch(e){}
   return h;
 }
 window.proposalBlock=proposalBlock; window.proposalCalc=proposalCalc;
+/* ---- what the readings at these levels actually were --------------------
+   A proposal is not confirmed by the tool saying so. It is confirmed when a
+   person runs it and the numbers come back, and then the block says which of
+   the two things happened: the trial worked at these levels, or it did not and
+   here is what the readings were and what the next trial is built on.
+   Nothing here is inferred: the readings are the ones recorded in the trial
+   form, printed as they were entered.
+   ---------------------------------------------------------------------- */
+function propTrialAt(a,L){
+  var list=(window.trialsFor?trialsFor(a.id):[]);
+  if(!list.length) return null;
+  var act=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));});
+  for(var i=list.length-1;i>=0;i--){
+    var e=list[i], hit=0, tot=0;
+    act.forEach(function(r){
+      var f=L.filter(function(x){return x.name===String(r[0]);})[0];
+      if(!f||!isFinite(f.entered)) return;
+      tot++;
+      var b=(e.batch||[]).filter(function(x){return x.name===String(r[0]);})[0];
+      if(b&&Math.abs((b.pct||0)-f.entered)<=PROPOSAL_TOL) hit++;
+    });
+    if(tot&&hit===tot) return e;
+  }
+  return null;
+}
+function propWorked(a,e){
+  var g=a.gel||{}, target=(g.ph!=null?g.ph:7);
+  if(e.gelFormed!=='yes') return false;
+  if(e.separation!=='no') return false;
+  if(e.appearance!=='transparent') return false;
+  if(!isFinite(e.ph)||Math.abs(e.ph-target)>0.5) return false;
+  return true;
+}
+function proposalResultHTML(a,L,anyDoc,anyProp){
+  var e=propTrialAt(a,L);
+  if(!e) return '';
+  var h='';
+  if(propWorked(a,e)){
+    var docAll=anyDoc&&!anyProp;
+    h+='<div class="wgi" data-propstate="'+(docAll?'reproduced':'worked')+'"><div class="wgt"><span class="rkind report" data-kind="report">report</span> '+
+      (docAll?'Documented, and now reproduced':'Tried at these levels, and it worked')+'</div><div class="wgd">';
+    h+='<div class="ownline"><b>Trial '+esc(e.n)+'</b>, recorded '+esc(e.savedAt||'')+', came back with a gel that held its shape, pH '+ownNum(e.ph,2)+' against the record\u2019s target of '+ownNum((a.gel&&a.gel.ph!=null)?a.gel.ph:7,2)+
+      ', no separation, and a transparent appearance. Viscosity '+esc(e.visc==null?'-':e.visc)+' mPa&middot;s ('+esc(e.spindle||'spindle not recorded')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C).</div>';
+    h+='<div class="ownline">'+(docAll
+      ? 'That is stronger than a proposal and stronger than a document on its own: the document states these levels, and a trial at them came back as described. The two are not merged: the document is still the document, and this is one report of one batch.'
+      : 'This is a report of one batch at the levels you entered. It is not a document, it does not make the levels published, and it does not say the next batch will behave the same way.')+'</div>';
+    h+='<div class="ownline">No name is recorded with the trial: the form does not ask for one. The stamp therefore carries the trial number and the date it was saved, and nothing more.</div>';
+    h+='</div></div>';
+    return h;
+  }
+  h+='<div class="wgi" data-propstate="didnotwork"><div class="wgt"><span class="rkind report" data-kind="report">report</span> What the readings at these levels actually were</div><div class="wgd">';
+  h+='<div class="ownline"><b>Trial '+esc(e.n)+'</b>, recorded '+esc(e.savedAt||'')+': '+
+    (e.gelFormed==='yes'?'a gel that held its shape':'no gel, the batch stayed liquid')+
+    '; pH '+esc(e.ph==null?'-':e.ph)+'; viscosity '+esc(e.visc==null?'-':e.visc)+' mPa&middot;s ('+esc(e.spindle||'spindle not recorded')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C); appearance '+esc(e.appearance||'-')+'; separation '+esc(e.separation||'-')+'.</div>';
+  var res=e.result;
+  if(res&&res.status==='evaluated'&&res.verdicts&&res.verdicts.length){
+    h+='<div class="ownline"><b>What those readings say.</b></div><ul class="blist">'+
+      res.verdicts.map(function(v){
+        return '<li>'+(v.state==='survives'?'Survives:':(v.state==='ruled out'?'Ruled out:':'Still open:'))+' '+esc(v.text)+
+          ' <span class="cite" data-cite="'+esc(v.cite)+'">'+esc(v.cite)+'</span></li>';
+      }).join('')+'</ul>';
+  }
+  var nxt=(res&&res.next)?res.next:null;
+  if(nxt){
+    h+='<div class="ownline"><b><span class="rkind proposal" data-kind="proposal">proposal</span> The next trial, built on the difference between what you asked for and what came back:</b> '+
+      esc(nxt.text)+' &mdash; '+esc(nxt.to)+'. <span class="cite" data-cite="'+esc(nxt.cite)+'">'+esc(nxt.cite)+'</span></div>';
+    h+='<div class="ownline">This is a proposal, not a document, and it is one variable different from the trial that did not work. If it does not work either, the same thing happens again: the readings are printed and the next trial is built from them.</div>';
+  }
+  h+='</div></div>';
+  return h;
+}
+
 
 /* the block numbers its own citations, but the numbered list belongs to the
    card: the number in the sentence has to point at the card's list, not at a
