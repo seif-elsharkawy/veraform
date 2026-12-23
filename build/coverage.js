@@ -99,5 +99,30 @@ var COVERAGE = {
       {label: "100 mg SR and 125 mg SR", note: "US 5,874,107 - not modelled"},
       {label: "25 mg", note: "marketed, excipients named only"}
     ]
+  },
+  "atorvastatin": {
+    records: ["atorvastatin","atorvastatin-80"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "patent databases and the Lipitor label for atorvastatin tablet compositions",
+    found: "one strength with a complete published composition (80 mg, in two documents, one of them with four variants and dissolution data), no quantified composition for the 10, 20 or 40 mg strengths, and a patent whose examples are about 9 mg tablets, which this tool keeps for its disintegrant comparison only",
+    strengths: [
+      {label: "80 mg", record: "atorvastatin-80", note: "US 2009/0226515 A1 Example 1, formulation I"},
+      {label: "20 mg", record: "atorvastatin", note: "no published composition: the record is the tool's starting range"},
+      {label: "10 mg and 40 mg", note: "Lipitor label names excipients, no amounts"},
+      {label: "about 9 mg", note: "US 7,790,197 B2 examples - not a marketed strength"}
+    ]
+  },
+  "losartan": {
+    records: ["losartan","losartan-100"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "patent databases and the product SmPCs for losartan potassium tablet compositions",
+    found: "two strengths with a complete composition (50 mg as a manufacturer's quantitative declaration closing at 164 mg, and 100 mg as a patent table closing exactly at a 300.00 mg core and 309.05 mg coated tablet, with its intra/extragranular split), and a 25 mg strength with no quantified composition",
+    strengths: [
+      {label: "50 mg", record: "losartan", note: "manufacturer's quantitative declaration"},
+      {label: "100 mg", record: "losartan-100", note: "US 2009/0215756 A1, Tables 1 and 2"},
+      {label: "25 mg", note: "SmPCs name the active and a lactose amount only"}
+    ]
   }
 };

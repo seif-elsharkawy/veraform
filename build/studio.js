@@ -265,6 +265,10 @@ function basisBlock(a){
     });
     h+='</ul></div>';
   }
+  /* the salt convention, in the same place on every card that has one */
+  if(a&&a.saltBasis){
+    h+='<div class="bd" data-saltbasis="1" style="margin-top:4px"><b>Salt basis:</b> '+esc(a.saltBasis)+'</div>';
+  }
   if(b.cls==='starting'){
     h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s starting figures; each row says where its band comes from, and a row with no band from any document says that in so many words.</span></div>';
   } else if(b.cls==='adapted'){
