@@ -85,7 +85,7 @@ var COVERAGE = {
       {label: "150 mg", state: "not-built", note: "BASF, children's tablets"},
       {label: "400 mg", state: "not-built", note: "BASF, four variants"},
       {label: "600 mg", state: "nothing", note: "excipients named, no amounts"},
-      {label: "800 mg", state: "not-built", note: "US 4,609,675 gives ranges and a granulate, no per-tablet formula"}
+      {label: "800 mg", state: "nothing", note: "US 4,609,675 gives ranges and a granulate, not fixed amounts: a composition could only be built by choosing a point inside each range, which this tool does not do"}
     ]
   },
   "diclofenac": {

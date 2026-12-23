@@ -1506,7 +1506,7 @@ function coverageBlock(a){
       });
       h+=_allDocs
         ? 'Each strength is its own record from its own document: they are not merged, scaled or averaged. '
-        : 'Each strength is its own record where a document gives one, and no strength is merged, scaled or averaged into another: each entry above says what was found for it. ';
+        : 'Where a document gave a composition it is named against its strength in this list, whether or not it is built into a record yet, and no strength is merged, scaled or averaged into another. ';
     }
   }
   if(c.found) h+='<b>Found:</b> '+esc(c.found)+'.';

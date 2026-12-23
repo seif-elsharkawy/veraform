@@ -905,7 +905,7 @@ var COVERAGE = {
       {label: "150 mg", state: "not-built", note: "BASF, children's tablets"},
       {label: "400 mg", state: "not-built", note: "BASF, four variants"},
       {label: "600 mg", state: "nothing", note: "excipients named, no amounts"},
-      {label: "800 mg", state: "not-built", note: "US 4,609,675 gives ranges and a granulate, no per-tablet formula"}
+      {label: "800 mg", state: "nothing", note: "US 4,609,675 gives ranges and a granulate, not fixed amounts: a composition could only be built by choosing a point inside each range, which this tool does not do"}
     ]
   },
   "diclofenac": {
@@ -3974,7 +3974,7 @@ function coverageBlock(a){
       });
       h+=_allDocs
         ? 'Each strength is its own record from its own document: they are not merged, scaled or averaged. '
-        : 'Each strength is its own record where a document gives one, and no strength is merged, scaled or averaged into another: each entry above says what was found for it. ';
+        : 'Where a document gave a composition it is named against its strength in this list, whether or not it is built into a record yet, and no strength is merged, scaled or averaged into another. ';
     }
   }
   if(c.found) h+='<b>Found:</b> '+esc(c.found)+'.';
