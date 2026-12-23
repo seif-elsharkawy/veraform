@@ -865,6 +865,46 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .paneR #card{flex:0 0 auto;overflow:visible;padding-right:8px}
   .sheet{grid-column:1/-1;grid-row:3}
 }
+
+/* ---------------------------------------------------------------------------
+   TYPOGRAPHY AND SPACING PASS
+   One spacing scale and one type scale, applied everywhere, and fewer boxes:
+   a border stays only where it groups something that would otherwise be
+   ambiguous (the summary figures, the coverage block, a warning, a "no data"
+   notice). Nothing here changes a word, a number or an order.
+   --------------------------------------------------------------------------- */
+:root{
+  --s1:4px; --s2:8px; --s3:12px; --s4:18px; --s5:26px; --s6:36px;
+  --t-title:23px; --t-sub:15px; --t-body:15px; --t-cap:12.5px; --t-label:11px;
+  --lh-body:1.55; --lh-cap:1.45;
+}
+/* the card title is clearly the largest thing on the card */
+#card h2,.card h2{font-size:var(--t-title);line-height:1.22;letter-spacing:-.01em;margin:0 0 var(--s2)}
+#card .sub,.card .sub{font-size:var(--t-sub);color:var(--muted);line-height:var(--lh-body);margin:0 0 var(--s3)}
+/* section headings are small, quiet and always the same distance from what follows */
+h3{font-size:var(--t-label);letter-spacing:.08em;margin:var(--s5) 0 var(--s2)}
+h3:first-child{margin-top:0}
+/* body and captions */
+#card p,#card li,.cau li,.why li{font-size:var(--t-body);line-height:var(--lh-body)}
+#card p{margin:0 0 var(--s3)}
+.small,.lfsum,.ffnote,.srlegend .small{font-size:var(--t-cap);line-height:var(--lh-cap)}
+/* one step between blocks, instead of a different number in each rule */
+#card > *{margin-top:0}
+#card > * + *{margin-top:var(--s4)}
+#card .fblock{border:0;background:transparent;padding:0;margin:0 0 var(--s3)}
+#card .kv{border:0;background:transparent;padding:0;margin:0 0 var(--s3)}
+/* the boxes that stay, because they group something */
+#card .sum{margin:0 0 var(--s4)}
+#card .nodata,#card .msg{margin:var(--s3) 0}
+/* left panel: the same step between its parts */
+.paneL .searchbox{margin:0 0 var(--s2)}
+.paneL .toolbar{margin:0 0 var(--s3)}
+.paneL .lfilter{margin:0 0 var(--s2)}
+.paneL .ffilter{margin:var(--s2) 0 var(--s3)}
+.paneL .idxgrp{margin-top:var(--s4)}
+.paneL .idxhead{margin:0 0 var(--s2)}
+/* the right pane: one step between the controls row and the card */
+.paneR #controls{margin-bottom:var(--s4)}
 </style>
 </head>
 <body>

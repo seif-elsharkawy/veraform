@@ -1,0 +1,23 @@
+{
+  "name": "push2",
+  "version": "1.0.0",
+  "description": "Veraform is a single-file, offline tool for tablet and capsule formulations: pick an active ingredient, set a dose and a dosage form, and it calculates the excipient amounts, checks them against the ranges on record, and shows the arithmetic behind every number. I built it for my own work, as a second pair of eyes on a calculation rather than an answer.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seif-elsharkawy/veraform.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/seif-elsharkawy/veraform/issues"
+  },
+  "homepage": "https://github.com/seif-elsharkawy/veraform#readme",
+  "devDependencies": {
+    "terser": "^5.51.4"
+  }
+}

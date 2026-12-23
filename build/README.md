@@ -40,3 +40,13 @@ draft whose record does not say `"status": "draft"` and
 rebuild reproduces the same 35 records. It is not generated from the drafts:
 a draft becomes a record only when a person approves it, and that is a
 deliberate edit to this file, not something the workflow does.
+
+## Build
+
+    python3 build/assemble.py     # writes index.html from the blocks
+    node build/minify.mjs index.html   # minifies the inline JS and CSS of the built page
+
+The source in `build/` stays readable and commented; only the served `index.html` is
+minified. Minification renames local variables only (`mangle: true`, `toplevel: false`),
+so every cross-block global keeps its name. Run the test suite after minifying: it is
+the check that minification changed nothing.
