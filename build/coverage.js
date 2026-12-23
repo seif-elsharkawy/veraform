@@ -22,6 +22,61 @@
    entry, or an entry with state "not_swept", prints the not-swept line: a
    record that has not been swept must never look like one that has. */
 var COVERAGE = {
+  "telmisartan": {
+    records: ["telmisartan"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "patent literature and published composition documents for telmisartan tablets",
+    layout: "list",
+    strengths: [
+      {label: "80 mg", record: "telmisartan", note: "US 2011/0189295 A1: a 480.0 mg sorbitol core"},
+      {label: "80 mg", state: "not-built", note: "WO 2010/063997 A1: a 520 mg mannitol tablet. It disagrees with the other 80 mg document; both are shown and neither is averaged"},
+      {label: "20 mg and 40 mg", state: "nothing", note: "no quantified composition found at either strength"},
+      {label: "percentage ranges only", state: "nothing", note: "US 2009/0030057 gives ranges, not a composition"}
+    ]
+  },
+  "lacosamide-gr": {
+    records: ["lacosamide-gr"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the journal literature for gastro-retentive lacosamide tablets",
+    layout: "list",
+    strengths: [
+      {label: "100 mg", record: "lacosamide-gr", note: "IJPAR 15(1) 2026, Table 1 (formulation LGT8)"}
+    ]
+  },
+  "lacosamide-sr": {
+    records: ["lacosamide-sr"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the journal literature for sustained-release lacosamide tablets",
+    layout: "list",
+    strengths: [
+      {label: "100 mg", record: "lacosamide-sr", note: "Bull. Korean Chem. Soc. 2014, 35(2) 557, Table 1"}
+    ]
+  },
+  "semaglutide": {
+    records: ["semaglutide"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the tablet label and the patent literature for oral semaglutide",
+    layout: "list",
+    strengths: [
+      {label: "tablet, amounts without a weight", record: "semaglutide", note: "the record holds the amounts the label states and no tablet weight, which its badge already says"},
+      {label: "injection, 1.34 mg/mL", state: "not-built", note: "EP 3,448,416 A1 documents it in full and it is not on this tool"}
+    ]
+  },
+  "vitamind3": {
+    records: ["vitamind3"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the patent literature for cholecalciferol tablets",
+    layout: "list",
+    strengths: [
+      {label: "50,000 IU", state: "not-built", note: "US 9,801,821 B2: two complete tablets, printed at 210 mg and 210.079 mg, both row sums closing"},
+      {label: "1000 IU (this record)", state: "nothing", note: "no document found at 1000 IU; the milligram basis here is a blend at 100,000 IU/g, not pure cholecalciferol"}
+    ]
+  },
   "aescin": {
     records: ["aescin-deas-gel"],
     state: "swept",
