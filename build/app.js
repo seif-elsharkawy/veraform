@@ -440,6 +440,50 @@ function mechBlock(a,list,res,pairs){
   if(m.src&&m.src.length) h+=srcList(m.src);
   return h;
 }
+/* ---- a combination no document has made -------------------------------
+   When two or three APIs have nothing published about them together, the tool
+   still proposes a design. It is a proposal, not data: every line says which
+   record field or which document it rests on, no number is invented, and where
+   a number would be needed and none is published the line says so. ------- */
+function proposalBlock(a,list){
+  if(!a||!a.formula||!list||!list.length) return '';
+  var all=[a].concat(list.filter(function(o){return o&&o.api;}).map(function(o){return o.api;}));
+  if(all.length<2) return '';
+  var names=all.map(function(x){ return short(x); });
+  var pairs=pairsOf(a,list);
+  var h='<div class="comboprop" data-comboprop="1">';
+  h+='<h3>Proposed design: '+names.map(esc).join(' + ')+'</h3>';
+  h+='<p class="small"><b>No published data for this combination.</b> None of the sources this tool holds gives a formula, a dissolution profile or a compatibility study for '+names.map(esc).join(' + ')+' together. What follows is a proposal to test, not a result, and every rule in it names where it comes from.</p>';
+  /* the route, and why */
+  var badPair=pairs.filter(function(p){ var v=pairVerdict(p); return v&&/incompat|caution|avoid/i.test(String(v.short||'')+' '+String(v.cls||'')); });
+  var route, why, cite;
+  if(badPair.length){
+    route='Bilayer tablet, one API per layer';
+    why='a pair in this combination is flagged against being in one blend: '+badPair.map(function(p){return esc(p.x.label)+' + '+esc(p.y.label);}).join(', ')+'. Separating them into two layers is the way to keep them apart in one tablet.';
+    cite=badPair.map(function(p){ var v=pairVerdict(p); return v&&v.e&&v.e.src?v.e.src.map(function(i){return SRC[i]?esc(SRC[i][0]):'';}).filter(Boolean).join('; '):''; }).filter(Boolean).join('; ');
+  } else if(all.some(function(x){ return String(x.doseMode||'').match(/modified|extended|er\b|sr\b/i)||(x.capsule&&x.capsule.state==='release'); })){
+    route='Bilayer tablet, immediate-release layer and modified-release layer';
+    why='at least one API in this set is held at a modified-release strength in its own record, so its release has to be set separately from the other.';
+    cite='this record\u2019s own dose-mode entry';
+  } else {
+    route='Single-layer tablet, direct compression or wet granulation';
+    why='no pair in this set is flagged against a shared blend, and none of the records holds a modified-release strength, so nothing in the records asks for the APIs to be separated.';
+    cite='the pair checks on this card and each record\u2019s own process entry';
+  }
+  h+='<p class="small"><b>Route: '+esc(route)+'.</b> Chosen because '+why+(cite?(' Source for that: '+cite+'.'):'')+'</p>';
+  /* what to expect, in words, from the records' own entries */
+  h+='<p class="small"><b>What is expected in dissolution and release.</b> ';
+  all.forEach(function(x,i){
+    var bcs=String(x.bcs||'').split(' - ')[0];
+    h+=(i?' ':'')+esc(short(x))+' is recorded here as BCS '+esc(bcs||'not stated')+
+       (bcs==='I'?' (high solubility, high permeability), so it is expected to release quickly once the tablet disintegrates':(bcs==='II'?' (low solubility, high permeability), so its release is expected to be limited by dissolution of the particle itself':(bcs==='III'?' (high solubility, low permeability), so its release is expected to be fast but its absorption is not':(bcs==='IV'?' (low solubility, low permeability), so both its dissolution and its absorption are expected to limit it':' and no BCS class is recorded for it'))))+
+       (x.process?(' Its own record gives its process as '+esc(String(x.process).split(';')[0])+'.'):'');
+  });
+  h+='</p>';
+  h+='<p class="small"><b>What is not known, and is not filled in here.</b> No release rate, no proportion between the APIs, no tablet weight and no dissolution limit is printed for this combination: none of them is published for it, and this tool will not invent one. Those are the numbers your first trial measures. The proportion between the APIs has to come from their licensed doses, which are on each record, and the choice is yours.</p>';
+  h+='<p class="small">Every number this card does print comes from the individual records and carries that record\u2019s own reference. Nothing on this block is a published combination formula, and this tool has verified nothing.</p>';
+  return h+'</div>';
+}
 function comboBlock(a,list,res){
   var pairs=pairsOf(a,list), h='', srcs=[], flags=[];
   h+='<h3>Compatibility check'+(pairs.length>1?' ('+pairs.length+' pairs)':'')+'</h3>';
@@ -994,8 +1038,16 @@ function renderCard(){
   h+='<!--SUMSLOT-->';
   if(S.comboNotice&&S.comboNotice.length){
     var _cn=S.comboNotice.map(function(id){ return byId[id]?esc(byId[id].name):esc(id); }).join(' + ');
-    h+='<div class="msg warn" data-combonotice="1" style="margin:0 0 12px">This link carries a second API: <b>'+_cn+'</b>. This tool no longer assembles a combination on the fly, because a combination made here would be a product no document has made. What follows is the record for '+esc(a.name)+' alone. A documented combination has its own record: open it from <b>Combinations</b> in the record filters.</div>';
+    h+='<div class="msg warn" data-combonotice="1" style="margin:0 0 12px">This link carries a second API: <b>'+_cn+'</b>. No document in this tool’s sources gives a formula for the two together, so the card proposes a design to test instead of a formula, and says so in words. A documented combination has its own record: open it from <b>Combinations</b> in the record filters.</div>';
+    try{ h+=proposalBlock(a,list); }catch(e){}
   }
+  /* a second or third API linked to this record: if no document in the sources
+     gives a formula for them together, the card proposes a design and says so */
+  try{
+    if(list.length&&!pairsOf(a,list).some(function(p){ return p.e&&p.e.prod; })){
+      h+=proposalBlock(a,list);
+    }
+  }catch(e){}
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   /* BCS is an oral solid's classification. On a topical gel the badge is not
      marked not-applicable: it is not rendered at all, the same way the field in
@@ -3527,6 +3579,22 @@ function mergedUI(a){
     bar.appendChild(b);
   });
   mdRefHome(host);
+  /* the tests a solid oral form takes sit next to the record's own specification,
+     and only where the record has one for them to sit beside */
+  try{
+    if(!host.querySelector('.specform')&&typeof solidTestsBlock==='function'){
+      var _sp=null;
+      Array.prototype.forEach.call(host.querySelectorAll('details.spec'),function(d){
+        var sm=(d.querySelector('summary')||{}).textContent||'';
+        if(!_sp&&/^Specification/i.test(sm)) _sp=d;
+      });
+      if(_sp&&_sp.parentNode){
+        var _wrap=document.createElement('div');
+        _wrap.innerHTML=solidTestsBlock(a);
+        if(_wrap.firstChild) _sp.parentNode.insertBefore(_wrap.firstChild,_sp.nextSibling);
+      }
+    }
+  }catch(e){}
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
   else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
   /* a coverage notice nested inside the wrapper comes out here, after the bar
