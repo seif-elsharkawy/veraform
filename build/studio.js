@@ -2720,6 +2720,47 @@ function normaliseRowFigures(res,a){
   res.mgDec=2;
   return res;
 }
+/* ---- the specification a product must meet -------------------------------
+   A card built from a published composition is not a marketed product, so this
+   block says what the monograph requires of the article and, beside each line,
+   what this tool can speak to. It never prints a limit as if the tool had
+   measured it, and where a monograph is silent the line says so rather than
+   borrowing a number from another pharmacopoeia.
+   ---------------------------------------------------------------------- */
+function specShort(txt){
+  var t=String(txt||'');
+  if(/Metformin Hydrochloride Tablets monograph/.test(t)) return 'USP-NF, Metformin Hydrochloride Tablets monograph';
+  var m=/^(USP-NF <\d+>[^.]*)\./.exec(t);
+  if(m) return m[1];
+  return t.split('.')[0];
+}
+function specBlock(a){
+  var sp=a&&a.spec; if(!sp||!sp.rows||!sp.rows.length) return '';
+  var h='<details class="spec" data-spec="1"><summary>Specification: every test, its limit, and what this tool cannot tell you</summary><div class="body">';
+  h+='<p class="small">'+esc(sp.scope)+'</p>';
+  h+='<table class="mbt fmt spect"><thead><tr><th>Test</th><th>Limit</th><th>Source</th><th>What this tool can say</th></tr></thead><tbody>';
+  sp.rows.forEach(function(r){
+    var tag=(r.tool==='no')?'<span class="muted">measurement only</span>':((r.tool==='partly')?'<span class="okmark">partly</span>':'<span class="okmark">computed</span>');
+    h+='<tr><td class="nm">'+esc(r.test)+'</td><td>'+esc(r.limit)+'</td>'+
+       '<td><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></td>'+
+       '<td>'+tag+' '+esc(r.say)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  var d=sp.dissolution;
+  if(d){
+    h+='<div class="wgh" style="margin-top:12px">Dissolution: there is no single Q</div>';
+    h+='<p class="small">'+esc(d.rule)+'</p>';
+    h+='<table class="mbt fmt spect"><thead><tr><th>Test</th><th>Apparatus</th><th>Medium</th><th>Time</th><th class="num">Q</th><th>Detection</th></tr></thead><tbody>';
+    (d.tests||[]).forEach(function(t){
+      h+='<tr><td class="nm">'+esc(t.n)+'</td><td>'+esc(t.app)+'</td><td>'+esc(t.med)+'</td><td>'+esc(t.t)+'</td><td class="num"><b>'+esc(t.q)+'</b></td><td>'+esc(t.det)+'</td></tr>';
+    });
+    h+='</tbody></table>';
+  }
+  h+='<p class="small">What this tool computes is the mass balance and the drug load. It cannot predict dissolution, disintegration, assay, impurities, friability or uniformity, and it prints no predicted value for any of them. A specification is met by a measurement on a batch, and this card is not that measurement.</p>';
+  h+='</div></details>';
+  return h;
+}
+window.specBlock=specBlock;
 function tabletResultHTML(res,a,list){
   res=normaliseRowFigures(res,a);
   var h='';
@@ -2778,6 +2819,7 @@ function tabletResultHTML(res,a,list){
   /* the engine on a tablet: built from the same result the table above is
      printed from, so the two cannot disagree about a figure */
   try{ h+=proposalTabletBlock(a,res); }catch(e){}
+  try{ h+=specBlock(a); }catch(e){}
   h+='<div class="stack2">';
   h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
   h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
