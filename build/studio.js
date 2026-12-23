@@ -2119,6 +2119,31 @@ function refSplit(text){
   doc=doc.replace(/[,:;\s]+$/,'').trim();
   return parts.map(function(p,i){ return i===0?p.trim():(doc?doc+', ':'')+p.trim(); });
 }
+/* a document's stable token: the patent or publication number when there is
+   one, otherwise the leading words of its title. Two mentions of the same
+   document share a token, so they share a number. */
+function docToken(text){
+  var t=String(text||'');
+  var m=t.match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*/i);
+  if(m) return m[0].replace(/[\s\/]/g,'').toUpperCase();
+  var m2=t.match(/^[^,;]{8,70}/);
+  return m2?m2[0].toLowerCase().replace(/[^a-z0-9]+/g,' ').trim():'';
+}
+/* put a number immediately after the first place a document is named */
+function insertSupAfterText(root,needle,n){
+  if(!root||!needle) return false;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false), node;
+  var low=needle.toLowerCase();
+  while((node=walker.nextNode())){
+    var i=node.nodeValue.toLowerCase().indexOf(low);
+    if(i<0) continue;
+    var after=node.splitText(i+needle.length);
+    var sup=document.createElement('sup'); sup.className='rn'; sup.setAttribute('data-ref',String(n)); sup.textContent='['+n+']';
+    after.parentNode.insertBefore(sup,after);
+    return true;
+  }
+  return false;
+}
 function numberReferences(root){
   if(!root||!root.querySelector) return;
   var badge=root.querySelector('.obadge');
@@ -2128,6 +2153,7 @@ function numberReferences(root){
     for(var i=0;i<entries.length;i++){
       var e=entries[i];
       if(e.text===p.text) return e;
+      if(p.tok&&e.tok===p.tok&&e.locator===p.locator) return e;
       if(e.docKey===p.docKey&&e.locator===p.locator&&e.band===p.band) return e;
       if(e.docKey===p.docKey&&e.band===p.band&&e.pages.length&&p.pages.length&&
          p.pages.some(function(x){return e.pages.indexOf(x)>=0;})) return e;
@@ -2140,9 +2166,10 @@ function numberReferences(root){
     refSplit(raw).forEach(function(part){
       var p=refParse(part);
       if(!p.docKey) return;
+      p.tok=docToken(part);
       var e=findEntry(p);
       if(!e){
-        e={n:++num, docKey:p.docKey, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv};
+        e={n:++num, docKey:p.docKey, tok:p.tok, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv};
         entries.push(e);
       } else {
         p.pages.forEach(function(x){ if(e.pages.indexOf(x)<0) e.pages.push(x); });
@@ -2214,6 +2241,33 @@ function numberReferences(root){
       if(!/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d/i.test(raw)||raw.length<15) return;
       var es=addRefs(raw,/Unverified/i.test(x.textContent||''));
       if(es.length) x.innerHTML=sups(es.map(function(e){return e.n;}));
+    });
+  }
+  /* every other place a document is named on the card: the basis sentence, the
+     coverage block, the conflict and alternate blocks, the process note. One
+     number per document-and-page, and the number sits where the document is
+     named. Documents that are not in this build's reference list cannot be
+     numbered, and are left alone rather than given an invented number. */
+  var _isGap=!!(root.querySelector('.card.docgap')||root.querySelector('[data-no-formula]'));
+  if(!adapted&&!_isGap){
+    var _blocks=[];
+    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]'].forEach(function(sel){
+      Array.prototype.forEach.call(root.querySelectorAll(sel),function(el){ _blocks.push(el); });
+    });
+    _blocks.forEach(function(block){
+      var txt=String(block.textContent||'');
+      if(!txt) return;
+      var low=txt.toLowerCase();
+      SRC.forEach(function(src){
+        if(!src||!src[0]) return;
+        var raw=(String(src[0]).match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*(?:\s?[A-Z]\d)?/i)||[])[0];
+        var needle=raw||String(src[0]).split(/[\u2014-]/)[0].slice(0,42);
+        if(!needle||needle.length<6) return;
+        if(low.indexOf(needle.toLowerCase())<0) return;
+        var es=addRefs(src[0]);
+        if(!es.length) return;
+        insertSupAfterText(block,needle,es[0].n);
+      });
     });
   }
   var old=root.querySelector('.refnumlist'); if(old) old.parentNode.removeChild(old);
