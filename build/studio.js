@@ -1120,12 +1120,16 @@ function docGapCard(a){
   var h='<div class="card docgap">';
   h+='<h2>'+esc(a.name)+'</h2>';
   h+='<p class="sub">'+esc(a.cls)+'</p>';
-  h+='<div class="badges"><span class="b grey">'+esc(a.bcs)+'</span><span class="b grey">Tablet</span></div>';
+  /* the dosage-form chip reads the record, never a default */
+  var _cap=(a.capsule&&a.capsule.primary);
+  var _formName=a.formLabel||(a.gel?'Gel':(_cap?'Capsule':'Tablet'));
+  var _wtTerm=a.gel?'gel weight':(_cap?'capsule fill weight':'tablet weight');
+  h+='<div class="badges"><span class="b grey">'+esc(a.bcs)+'</span><span class="b grey">'+esc(_formName)+'</span></div>';
   h+='<div class="basisbox" data-basis="docgap">';
   h+='<span class="obadge dg" data-basis="docgap">'+esc(d.badge||'Documented composition, gap published')+'</span>';
   h+='<div class="bt">'+esc(d.what||'')+'</div>';
   h+='<div class="bd" data-no-formula="1" style="margin-top:6px"><b>No composition is printed.</b> '+esc(d.whyNoFormula||'')+'</div>';
-  h+='<div class="bd" data-no-percent="1"><b>No percentages, no tablet weight.</b> '+esc(d.noPercent||'')+'</div>';
+  h+='<div class="bd" data-no-percent="1"><b>No percentages, no '+esc(_wtTerm)+'.</b> '+esc(d.noPercent||'')+'</div>';
   h+='</div>';
 
   h+='<h3>What the documents state</h3>';

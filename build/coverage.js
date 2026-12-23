@@ -40,7 +40,7 @@ var COVERAGE = {
     records: ["metronidazole","metronidazole-200","metronidazole-50ec"],
     state: "swept",
     swept_on: "2026-12-23",
-    searched: "journal literature, patents and the UK SmPC for metronidazole tablet and capsule compositions",
+    searched: "journal literature and patents for metronidazole tablet compositions, the UK SmPC for the 400 mg film-coated tablet, and patents for the 50 mg enteric-coated pellet capsule",
     found: "two documented 200 mg tablet formulas (a published reference batch modelled here, and a patent example listed on that card as an alternate), a 50 mg enteric-coated pellet capsule whose formulation tables are images and are therefore a documented strength with no readable composition, a 400 mg strength with no quantitative composition published, and 250 and 500 mg strengths whose labels name excipients without amounts",
     strengths: [
       {label: "200 mg", record: "metronidazole-200", note: "Ars Pharmaceutica Table 1, batch II - the reference formula"},
