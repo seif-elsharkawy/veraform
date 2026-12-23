@@ -3129,6 +3129,7 @@ function mergedUI(a){
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
   var skipList=[head,sumline,cov,host.querySelector('.secbar')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
+  var bar=host.querySelector('.secbar');
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
     if(skip(el)) { if(el!==head&&el!==sumline) prev=el; return; }
