@@ -3079,47 +3079,11 @@ function mergedUI(a){
     if(c.classList&&c.classList.contains('msg')&&c.classList.contains('ok')){ cov=c; break; }
   }
   if(cov&&cov.previousElementSibling!==head) host.insertBefore(cov,head.nextSibling);
-
-  function tabOf(el){
-    if(el===head||!el.classList) return null;
-    if(el.classList.contains('secbar')) return null;
-    if(el.classList.contains('msg')&&el.classList.contains('ok')) return null;
-    if(el.tagName==='DETAILS'){
-      var t=((el.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim();
-      if(/^Specification/i.test(t)) return 'Composition';
-      if(/^(Saved versions|In-house batch records)/i.test(t)) return 'Development Trials';
-      if(/^Calculation steps/i.test(t)) return 'Calculation & Traceability';
-      if(/^References/i.test(t)) return 'References & Source Records';
-      return 'Composition';
-    }
-    if(el.classList.contains('mbline')||el.classList.contains('calcbox')) return 'Calculation & Traceability';
-    if(el.classList.contains('wg')) return 'Risk Assessment';
-    return 'Composition';
-  }
-  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var present={}, nodes=[];
-  Array.prototype.forEach.call(host.children,function(el){
-    var t=tabOf(el); nodes.push([el,t]); if(t) present[t]=true;
-  });
-  var active=host.getAttribute('data-mdtab')||'Composition';
-  if(!present[active]) active='Composition';
+  /* the section bar keeps its existing six jumps: it opens a section and
+     scrolls to it, and hides nothing. Real tabs are the next pass. */
   var bar=host.querySelector('.secbar');
-  if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
-  bar.innerHTML='';
-  order.forEach(function(name){
-    if(!present[name]) return;
-    var b=document.createElement('button');
-    b.type='button'; b.className='secbtn'+(name===active?' on':'');
-    b.textContent=name;
-    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); };
-    bar.appendChild(b);
-  });
-  if(bar.previousElementSibling!==head) host.insertBefore(bar,head.nextSibling);
-  nodes.forEach(function(pair){
-    var el=pair[0], t=pair[1];
-    if(el===bar||el===head) return;
-    el.style.display=(t===null)?'':((t===active)?'':'none');
-  });
+  if(bar) bar.parentNode.removeChild(bar);
+  try{ buildSectionBar(a); }catch(e){}
   Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
     if(tr.getAttribute('data-mdwired')) return;
     tr.setAttribute('data-mdwired','1');
