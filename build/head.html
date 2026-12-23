@@ -834,12 +834,8 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .rely{grid-column:1/-1;grid-row:1}
   .paneL{grid-column:1;grid-row:2;display:block}
   .paneR{grid-column:2;grid-row:2;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 24px);min-height:420px;border-left:1px solid var(--line);padding-left:18px}
-  .paneL   /* the form list is the filter: sixteen forms, each with the number of
-     substances it holds, in a block that scrolls on its own so the search box
-     and All substances stay put */
-  /* the picker moves to the left panel at this width, so the card keeps its
-     form without the control; below 1100 the control is the only way */
-
+  /* the panel's list is one column: the two-column rule is for a full-width
+     list and does not belong in a 400 px rail */
   .paneL .idxgrp{display:block}
   .paneL .idxhead{position:sticky;top:0;background:#fff;z-index:2}
   .paneL .idxrow{margin:6px 0 0}

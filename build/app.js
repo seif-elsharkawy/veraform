@@ -236,7 +236,7 @@ function renderControls(){
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
     h+='<div class="ctl edit"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
     h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(String(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
-    h+='<div class="small" id="twCap">Record\'s own tablet weight: <b>'+fmt(a.tw)+' mg</b></div>';
+    h+='<div class="small" id="twCap"></div>';
     h+='</div>';
   }
   }
