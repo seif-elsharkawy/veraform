@@ -1806,10 +1806,20 @@ function mbTable(res,label,a){
     /* the numbers keep their columns; everything the row explains about its own
        sources hangs below all four of them at full width, so a band sentence
        reads on one or two lines instead of six in a narrow strip */
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
-    var _rn=r.note||'';
-    if(!_rn&&a&&a.formula){ for(var _q=0;_q<a.formula.length;_q++){ var _f=a.formula[_q]; if(_f&&String(_f[0])===String(r.name)){ _rn=_f[4]||''; break; } } }
+    var _rn=r.note||'', _disp=r.name;
+    if(a&&a.formula){
+      for(var _q=0;_q<a.formula.length;_q++){
+        var _f=a.formula[_q]; if(!_f) continue;
+        var _fn=String(_f[0]||''), _base=_fn.replace(/\s*\(.*\)$/,'');
+        if(_fn===String(r.name)||(r.kind==='api'&&/active/i.test(String(_f[1]||''))&&(_base===String(r.name)||_base===String(r.name).replace(/\s*\(.*\)$/,'')))){
+          if(r.kind==='api') _disp=_fn;
+          if(!_rn) _rn=_f[4]||'';
+          break;
+        }
+      }
+    }
     var _rnote=(_rn?'<div class="refsub" data-rownote="1" style="margin-top:3px">'+esc(_rn)+'</div>':'');
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+'<div class="refsub lvl">'+sub+'</div>'+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
