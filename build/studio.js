@@ -1525,36 +1525,66 @@ function proposalTabletBlock(a,res){
   if(!act) return '';
   var row=(res.rows||[]).filter(function(r){return String(r.name)===String(act[0]);})[0];
   if(!row) return '';
+  /* the figures the table above prints, read the way the table reads them: a
+     stored record figure wins over a recomputed one, and the mass column is the
+     stored mass. Printing anything else here would put two numbers on one row. */
+  var stored=(function(){ try{ return (storedRowMap(a)||{})[String(row.name)]||null; }catch(e){ return null; } })();
+  var dp=(stored&&stored[0]!=null)?stored[0]:(row.dispPct!=null?row.dispPct:row.pct);
+  var dm=(stored&&stored[1]!=null)?stored[1]:(row.dispMg!=null?row.dispMg:row.mg);
+  var tw=(res.tw!=null?res.tw:Number(a.tw));
   var dose=(window.S&&S.dose!=null)?Number(S.dose):Number(a.refDose);
-  var tw=(window.S&&S.tw!=null)?Number(S.tw):(res.tw!=null?Number(res.tw):Number(a.tw));
-  var pct=Number(row.pct);
-  if(!isFinite(pct)||pct<=0) return '';
+  if(!isFinite(dp)||dp<=0) return '';
   var docTxt=String(act[8]||'').trim();
   var documented=!!docTxt && !/^this tool's proposal/i.test(docTxt) && !/^remainder/i.test(docTxt);
   var sameDose=(a.refDose!=null&&isFinite(dose)&&Math.abs(dose-Number(a.refDose))<1e-6);
+  /* what the division gives, so the two figures on this row can be told apart
+     rather than one being printed as if it were the other */
+  var arith=(isFinite(dm)&&isFinite(tw)&&tw>0)?(dm/tw*100):null;
+  var same=!(arith!=null&&Math.abs(arith-dp)>0.005);
   var h='<div class="wg" data-propengine="tablet"><div class="wgh">The trial this tool proposes, from the figures above</div>';
-  h+='<div class="wgi"><div class="wgd"><div class="ownline">One question first: <b>does a document on this record state the active level?</b></div>'+
-     '<div class="ownline"><details class="prophelp"><summary>what this does</summary>If a document states the level, it is shown with its reference number and nothing is proposed. '+
-     'If none does, the tool proposes a trial at these figures and marks it PROPOSAL. It does not tell you what to do: it says what a trial at these figures would be expected to show, and what result would prove it wrong.</details></div></div></div>';
+  h+='<div class="wgi"><div class="wgd"><div class="ownline">One question first: <b>does a document on this record state the level of each row?</b></div>'+
+     '<div class="ownline"><details class="prophelp"><summary>what this does</summary>A row whose level a document states is shown as that document\u2019s, with its reference number, and nothing is proposed for it. '+
+     'A row no document states is marked PROPOSAL and says so. A level that is this tool\u2019s arithmetic on a documented figure is marked DERIVED, which is what the table above marks it too. '+
+     'Nothing here tells you what to do: the block says what a trial at these figures would be expected to show and what result would prove it wrong.</details></div></div></div>';
+
+  /* 1. the active level */
   if(documented){
     h+='<div class="wgi" data-propstate="document"><div class="wgt"><span class="rkind guideline" data-kind="doc">document</span> The active level is a document\u2019s</div><div class="wgd">'+
-       '<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(pct,2)+'% w/w</b> of the tablet: <span class="cite" data-cite="'+esc(docTxt)+'">'+esc(docTxt)+'</span></div>'+
-       '<div class="ownline">Nothing is proposed for that level. The excipient levels are a different matter, and the trial below is where they are tested.</div></div></div>';
+       '<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet: <span class="cite" data-cite="'+esc(docTxt)+'">'+esc(docTxt)+'</span></div>'+
+       '<div class="ownline">Nothing is proposed for that level.</div></div></div>';
+  } else if(sameDose){
+    h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
+    h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
+    h+='<div class="ownline">The strength is a document\u2019s: <span class="cite" data-cite="Glucophage 500/850 mg SmPC (emc, UK)">Glucophage 500/850 mg SmPC (emc, UK)</span>. '+
+       'The percentage is not a figure any document prints for this product: it is this tool\u2019s arithmetic on that strength and this tablet weight'+
+       (same?'':(arith!=null?(', and the table prints the record\u2019s stored figure '+ownNum(dp,2)+'% where the division on '+fmt(dm)+' mg over '+fmt(tw)+' mg gives '+ownNum(arith,2)+'%'):''))+
+       '. '+(dm!=null?('The mass in the table, '+fmt(dm)+' mg, is the strength the document states.'):'')+'</div>';
+    h+='<div class="ownline">The strength is the one this record is written at.</div></div></div>';
   } else {
-    h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> A trial at these figures, and no document states the active level</div><div class="wgd">';
-    h+='<div class="ownline"><b>No document on this record states the active level as a percentage.</b> The active row carries no document sentence for its level, so the '+
-       ownNum(pct,2)+'% above is this tool\u2019s arithmetic on the strength you entered ('+fmt(dose)+' '+esc(a.doseUnit||'mg')+') and the tablet weight ('+fmt(tw)+' mg): '+
-       fmt(dose)+' \u00f7 '+fmt(tw)+' \u00d7 100 = '+ownNum(pct,2)+'%. '+
-       (sameDose?'The strength is the one this record is written at.':'<b>No document on this record states '+fmt(dose)+' '+esc(a.doseUnit||'mg')+':</b> the record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+', and this is a refit at your figures.')+'</div>';
-    h+='<div class="ownline">The excipient percentages are this tool\u2019s starting range. No document states them for this product; the bands they sit inside are cited row by row in the table above.</div>';
-    h+='<div class="ownline"><b>What a trial at these figures would be expected to show.</b> A tablet that compresses at this weight without capping or sticking and, once you have measured them, sits where your specification puts hardness, friability, disintegration and dissolution. '+
-       'Those are measurements, not predictions: this tool models none of them, it prints no limit of its own for any of them, and it does not say the batch will pass.</div>';
-    h+='<div class="ownline"><b>What would prove this proposal wrong.</b> A batch at these figures that caps or laminates, fails weight uniformity, crumbles in the friabilator, or releases outside the specification. '+
-       'That is a result about the figures you entered, and it is the result the next trial is built from.</div>';
-    h+='<div class="ownline">No report is held for a trial at these figures, and this card has no place to record one yet. When it does, the result you record is the report: it is shown as REPORT, with the trial number and the date.</div>';
-    h+='</div></div>';
+    h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> The active level is this tool\u2019s arithmetic on a strength no figure on this record describes</div><div class="wgd">';
+    var lvl=(arith!=null?arith:dp);
+    h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(lvl,2)+'% w/w</b> at the figures you entered: '+fmt(dose)+' '+esc(a.doseUnit||'mg')+' over a '+fmt(tw)+' mg tablet.</div>';
+    h+='<div class="ownline">The table above prints the record\u2019s own figures on that row ('+ownNum(dp,2)+'% and '+fmt(dm)+' mg), which are the figures for its '+fmt(Number(a.tw))+' mg tablet.</div>';
+    h+='<div class="ownline"><b>This record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+':</b> nothing on it describes '+fmt(dose)+' '+esc(a.doseUnit||'mg')+', so this is a refit at your figures and nothing here is a document\u2019s.</div></div></div>';
   }
-  h+='</div>';
+
+  /* 2. the excipients */
+  h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> The excipient levels are this tool\u2019s</div><div class="wgd">'+
+     '<div class="ownline">No document states them for this product. The bands they sit inside are cited row by row in the table above, and each row says which kind of source its band is.</div></div></div>';
+
+  /* 3. the trial as a whole: neither a document\u2019s formula nor the tool\u2019s invention */
+  h+='<div class="wgi" data-propstate="trial"><div class="wgt">The trial as a whole</div><div class="wgd">';
+  h+='<div class="ownline">'+(documented
+      ? 'Built on a level this document states, with excipient levels this tool proposes.'
+      : (sameDose
+        ? 'Built on a documented strength, with excipient levels this tool proposes. The strength is the document\u2019s and the excipients are a starting range, so this is neither a document\u2019s formula nor the tool\u2019s invention: the trial is what says whether they work at this weight.'
+        : 'Built on a strength you entered, which nothing on this record describes, with excipient levels this tool proposes. Both parts are the tool\u2019s working figures, and the trial is what says whether they work.'))+'</div>';
+  h+='<div class="ownline"><b>What a trial at these figures would be expected to show.</b> A tablet that compresses at this weight without capping or sticking and, once you have measured them, sits where your specification puts hardness, friability, disintegration and dissolution. '+
+     'Those are measurements, not predictions: this tool models none of them, it prints no limit of its own for any of them, and it does not say the batch will pass.</div>';
+  h+='<div class="ownline"><b>What would prove this proposal wrong.</b> A batch at these figures that caps or laminates, fails weight uniformity, crumbles in the friabilator, or releases outside the specification. '+
+     'That is a result about the figures you entered, and it is the result the next trial is built from.</div>';
+  h+='<div class="ownline">No report is held for a trial at these figures, and this card has no place to record one yet. When it does, the result you record is the report: it is shown as REPORT, with the trial number and the date.</div>';
+  h+='</div></div></div>';
   return h;
 }
 window.proposalTabletBlock=proposalTabletBlock;
