@@ -418,6 +418,12 @@ header h1 .wordmark:hover,header h1 .wordmark:focus-visible{text-decoration:unde
 table.mbt tr.refout td{background:#fdf1f1}
 .refhint{font-size:11.5px;color:#8c2b2b;margin:2px 0 0}
 .refsub{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+.ownform{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px;margin:10px 0 4px}
+.ownf{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.ownf input{font:inherit;font-size:13px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px}
+.ownf input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.ownline{font-size:13px;line-height:1.45;color:var(--ink);padding:6px 0;border-top:1px solid var(--line)}
+.ownline:first-child{border-top:0}
 table.mbt.fmt{table-layout:fixed}
 table.mbt.fmt td.nm{max-width:none}
 table.mbt.fmt th:nth-child(1),table.mbt.fmt td:nth-child(1){width:36%}
@@ -2823,7 +2829,7 @@ function outOfRangeBlock(a){
   if(!m.length) return '';
   var h='<div class="wg bad"><div class="wgh">Stored value outside the range recorded for its own row</div>';
   m.forEach(function(x){
-    h+='<div class="wgi"><div class="wgt">'+esc(x.name)+': stored '+f2(x.ref)+'% against a cited range of '+fmt(x.lo)+'-'+fmt(x.hi)+'%</div>'+
+    h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(x.name)+': stored '+f2(x.ref)+'% against a cited range of '+fmt(x.lo)+'-'+fmt(x.hi)+'%</div>'+
        '<div class="wgd">The value sits outside its own cited range, so this row needs checking against its source: either the stored value or the range is wrong. Nothing has been adjusted to make the row fit.</div></div>';
   });
   h+='</div>';
@@ -2997,7 +3003,7 @@ function warnGroups(res){
   if(inputErrs.length){
     h+='<div class="wg bad"><div class="wgh">Input not usable</div>';
     inputErrs.forEach(function(e){
-      h+='<div class="wgi"><div class="wgt">'+esc(e.title)+'</div><div class="wgd">'+esc(e.detail)+'</div>'+(e.math?'<div class="wgm">'+esc(e.math)+'</div>':'')+'</div>';
+      h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(e.title)+'</div><div class="wgd">'+esc(e.detail)+'</div>'+(e.math?'<div class="wgm">'+esc(e.math)+'</div>':'')+'</div>';
     });
     h+='</div>';
   }
@@ -3007,21 +3013,21 @@ function warnGroups(res){
   if((res.concerns||[]).length){
     h+='<div class="wg q"><div class="wgh">Mathematically possible, scientifically questionable</div>';
     res.concerns.forEach(function(c){
-      h+='<div class="wgi"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div>'+(c.math?'<div class="wgm">'+esc(c.math)+'</div>':'')+'</div>';
+      h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div>'+(c.math?'<div class="wgm">'+esc(c.math)+'</div>':'')+'</div>';
     });
     h+='</div>';
   }
   if((res.needs||[]).length){
     h+='<div class="wg need"><div class="wgh">Needs experimental data</div>';
     res.needs.forEach(function(c){
-      h+='<div class="wgi"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div></div>';
+      h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div></div>';
     });
     h+='</div>';
   }
   if((res.notes||[]).length){
     h+='<div class="wg note"><div class="wgh">Notes on this result</div>';
     res.notes.forEach(function(c){
-      h+='<div class="wgi"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div></div>';
+      h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(c.title)+'</div><div class="wgd">'+esc(c.detail)+'</div></div>';
     });
     h+='</div>';
   }
@@ -3142,7 +3148,7 @@ function maillardBlock(a){
   var amine=AMINE_API[a.id];
   if(!lac||!amine) return '';
   return '<div class="wg" data-maillard="1"><div class="wgh">A compatibility risk to check: possible Maillard reaction</div>'+
-    '<div class="wgi"><div class="wgt">This formula contains lactose monohydrate, and '+esc(a.name)+' carries '+esc(amine)+'</div>'+
+    '<div class="wgi" data-analysis="1"><div class="wgt">This formula contains lactose monohydrate, and '+esc(a.name)+' carries '+esc(amine)+'</div>'+
     '<div class="wgd">A reducing sugar such as lactose can react with a primary or secondary amine: the product browns and the assay falls. This is a risk to check, not a finding that the pair is incompatible, and a binary compatibility study of the API with lactose alone, with and without heat and water activity, is what settles it. Nothing in this record has been changed because of it: no stored figure, no band and no badge.</div></div></div>';
 }
 /* ---------------- the gel form ----------------
@@ -3199,14 +3205,14 @@ function gelCard(a){
   var water=0, ethanol=0; rows.forEach(function(r){ if(/water/i.test(r[0])) water+=r[2]||0; if(/ethanol/i.test(r[0])) ethanol+=r[2]||0; });
   var apiPct=apis.reduce(function(s,x){return s+(x.strength||0)},0);
   h+='<div class="wg" data-gelchecks="1"><div class="wgh">What this tool can check, and what it cannot</div>';
-  h+='<div class="wgi"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">Water '+f2(water)+'% and ethanol '+f2(ethanol)+'% of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
+  h+='<div class="wgi" data-analysis="1"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">Water '+f2(water)+'% and ethanol '+f2(ethanol)+'% of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
      'In a gel the vehicle is the formulation: what the APIs are dissolved in is decided by the water, the co-solvent and the alcohol together, not by the thickener.</div></div>';
   /* electrolyte check */
   var el=g.electrolyte;
   if(el){
     h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries an electrolyte: '+f2(el.pct)+'% '+esc(el.salt)+'</div>'+
       '<div class="wgd">'+esc(el.src)+' <b>This tool cannot compute whether that load is tolerable.</b> The guide states the effect and gives no salt-tolerance figure for any grade, so the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
-      '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src">'+esc(el.doc)+'</span></div></div>';
+      '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src" data-rangesrc="'+esc(el.doc)+'">the manufacturer\u2019s guide</span></div></div>';
   }
   /* micelle check */
   apis.forEach(function(x){
@@ -3239,6 +3245,8 @@ function gelCard(a){
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
   h+='</div>';
+  /* the reader's own composition: the same checks, on his figures */
+  h+=ownBlock(a);
   h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
@@ -3246,6 +3254,117 @@ function gelCard(a){
   if(window.trialForm) h+=trialForm(a);
   return h;
 }
+
+/* ---- the reader's own composition -----------------------------------------
+   A card that shows one formula tells a reader what we would make, not what is
+   wrong with what he made. These fields take his levels and the checks run on
+   them. Nothing here proposes a level: every line says where the entered
+   figure stands against a cited constant, and where a check cannot be computed
+   it says so instead of guessing. No number in the output comes from this
+   record once a field has been changed.
+   ------------------------------------------------------------------------- */
+function ownNum(v,dp){ if(!isFinite(v)) return '\u2014'; return (Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp); }
+function ownBlock(a){
+  var g=a.gel||{}, apis=g.apis||[], carb=(a.formula||[]).filter(function(x){return /carbomer/i.test(x[0]);})[0];
+  var val=function(re){var r=(a.formula||[]).filter(function(x){return re.test(x[0]);})[0];return r?r[2]:'';};
+  var f=function(id,label,v,step){return '<label class="ownf"><span>'+esc(label)+'</span><input id="'+id+'" type="number" step="'+(step||0.01)+'" value="'+esc(String(v))+'"></label>';};
+  var grade=carb?String(carb[0]).replace(/^[^(]*\(/,'').replace(/\)\s*$/,''):'';
+  return '<div class="wg" data-own="1"><div class="wgh">Your own composition: the same checks, on your figures</div>'+
+    '<div class="wgi"><div class="wgd">Every field starts at the level in this record. Change one and every result below is recomputed from your figures alone: no number below then comes from this record. '+
+    '<b>This block does not propose a formula.</b> It evaluates what you entered and says where it stands. It does not suggest a level, does not rank your formula against this one, and does not offer an alternative composition. Where a check cannot be computed from what is entered, it says that instead of guessing.</div>'+
+    '<div class="ownform">'+
+      f('o_aescin','Aescin, % w/w',val(/aescin/i))+
+      f('o_deas','Diethylamine salicylate, % w/w',val(/diethylamine/i))+
+      f('o_carb','Carbomer, % w/w',val(/carbomer/i))+
+      '<label class="ownf"><span>Carbomer grade</span><input id="o_grade" type="text" value="'+esc(grade)+'"></label>'+
+      f('o_water','Water, % w/w',val(/water/i))+
+      f('o_eth','Ethanol, % w/w',val(/ethanol|alcohol/i))+
+      f('o_ph','pH you measured',(g.ph!=null?g.ph:7),0.1)+
+    '</div></div><div id="ownOut"></div></div>';
+}
+function ownCalc(a){
+  var q=function(id){var e=document.getElementById(id);return e?parseFloat(e.value):NaN;};
+  var g=a.gel||{}, apis=g.apis||[];
+  var aes=apis.filter(function(x){return x.cmc_mM;})[0], sal=apis.filter(function(x){return x.pka!=null;})[0];
+  var carb=(a.formula||[]).filter(function(x){return /carbomer/i.test(x[0]);})[0];
+  var pct=q('o_aescin'), deas=q('o_deas'), cp=q('o_carb'), wat=q('o_water'), eth=q('o_eth'), ph=q('o_ph');
+  var out='<div class="wgi" data-ownresult="1"><div class="wgt">What the checks say about the figures entered</div><div class="wgd">';
+  var lines=[];
+  if(aes&&isFinite(pct)&&pct>0){
+    var mM=pct*10/1131*1000, lo=aes.cmc_mM[0], hi=aes.cmc_mM[1];
+    var st=mM>hi?'above':(mM<lo?'below':'inside');
+    lines.push('<b>Aescin against its critical micelle concentration: '+
+      (st==='above'?'above it.':(st==='below'?'below it.':'inside the measured range.'))+'</b> '+
+      'Your '+ownNum(pct,2)+'% w/w is '+ownNum(pct*10,2)+' g/L in an aqueous gel; on the same stated assumption the check above uses, beta-escin at 1131 g/mol, '+
+      ownNum(pct*10,2)+' g/L / 1131 g/mol = '+ownNum(mM,2)+' mM. Against the measured 0.32 to 0.38 mM that is '+
+      (st==='above'?(ownNum(mM/0.38,1)+' to '+ownNum(mM/0.32,1)+' times the CMC'):(st==='below'?(ownNum(0.38/mM,1)+' times below the top of the measured range'):'within the measured range'))+'. '+
+      (st==='above'?'Above the CMC the saponin is present as micelles, not as single molecules, so the vehicle is a micellar solution and not a true solution at that level.'
+        :(st==='below'?'Below the CMC the saponin dissolves as single molecules, so micelles are not present at that level and the clarity problem the check above describes does not arise from micelles here.'
+        :'At the measured CMC the system is at the boundary: some of the saponin is in micelles and some is not, and which dominates is not something this tool can compute.')));
+  } else lines.push('<b>Aescin: not computed.</b> Enter a positive percentage to run this check.');
+  if(sal&&isFinite(ph)){
+    var fr=1/(1+Math.pow(10,sal.pka-ph));
+    lines.push('<b>Salicylate at your pH of '+ownNum(ph,2)+': '+ownNum(100*fr,2)+'% ionised.</b> '+
+      '1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+sal.pka+' - '+ownNum(ph,2)+')) = '+ownNum(100*fr,2)+'%. '+
+      'The acid is in solution as the anion at that pH, which is what the salt form relies on; the arithmetic says nothing about how the gel behaves over time.');
+  } else lines.push('<b>Ionisation: not computed.</b> Enter the pH you measured.');
+  if(carb&&isFinite(cp)&&cp>0){
+    var bands=[], main=null;
+    if(carb[5]!=null&&carb[6]!=null){ main={lo:carb[5],hi:carb[6],name:'the gelling-agent band on this record\u2019s carbomer row'}; }
+    var alts=carb[11]||[];
+    var say=[];
+    if(main) say.push((cp>=main.lo-1e-9&&cp<=main.hi+1e-9?'inside':'outside')+' the '+ownNum(main.lo,1)+'-'+ownNum(main.hi,1)+'% gelling-agent band on this record\u2019s carbomer row');
+    alts.forEach(function(al,i){ say.push((cp>=al.lo-1e-9&&cp<=al.hi+1e-9?'inside':'outside')+' the '+ownNum(al.lo,1)+'-'+ownNum(al.hi,1)+'% '+(i===0?'topical-gel band published by the polymer\u2019s manufacturer on the same row':'another cited band on the same row')); });
+    lines.push('<b>Carbomer at your '+ownNum(cp,2)+'%: '+say.join(', and ')+'.</b> '+
+      'Each band is compared on its own and none is merged into another, because they were published for different jobs. '+
+      'The grade entered does not create a band and does not move one: neither cited band names a grade, both were published for Carbopol polymers as a class, and this tool holds no band for any other polymer family. '+
+      (document.getElementById('o_grade')&&document.getElementById('o_grade').value?('Grade entered: '+esc(document.getElementById('o_grade').value)+'.'):''));
+  } else lines.push('<b>Carbomer: not computed.</b> Enter a positive percentage to compare against the cited bands.');
+  if(isFinite(wat)){
+    var med=(wat>50);
+    lines.push('<b>Water at your '+ownNum(wat,2)+'%: '+(med?'a water-continuous vehicle, which is a microbial growth medium.':'below half the batch, so the vehicle is not water-continuous.')+'</b> '+
+      (isFinite(eth)&&eth>0?('Your ethanol at '+ownNum(eth,2)+'% slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No ethanol is entered. ':'Ethanol is not entered. '))+
+      (med?'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.':''));
+  } else lines.push('<b>Water: not computed.</b> Enter the water percentage of your batch.');
+  out+=lines.map(function(t){return '<div class="ownline">'+t+'</div>';}).join('');
+  out+='</div></div>';
+  return out;
+}
+window.ownBlock=ownBlock; window.ownCalc=ownCalc;
+document.addEventListener('input',function(ev){
+  var t=ev.target; if(!t||!t.id||t.id.indexOf('o_')!==0) return;
+  var box=document.getElementById('ownOut'); if(!box) return;
+  var id=(window.S&&window.S.id)||null;
+  var a=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
+  if(!a) return;
+  try{ box.innerHTML=ownCalc(a); }catch(e){}
+});
+/* the block opens filled from the record's own fields, so the reader sees what
+   the checks say before changing anything; every keystroke replaces all of it */
+try{
+  var _ownFill=function(){
+    var box=document.getElementById('ownOut');
+    if(!box||box.getAttribute('data-filled')) return;
+    var id=(window.S&&window.S.id)||null;
+    var a=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
+    if(!a||!document.querySelector('[data-own]')) return;
+    box.setAttribute('data-filled','1');
+    try{ box.innerHTML=ownCalc(a); }catch(e){}
+  };
+  document.addEventListener('change',_ownFill);
+  document.addEventListener('click',_ownFill);
+  setTimeout(_ownFill,80); setTimeout(_ownFill,400);
+  /* the card re-renders on every selection, so the fill follows the DOM rather
+     than a single timer: a new output box is filled before it can be seen empty */
+  try{
+    var _ownTimer=null;
+    new MutationObserver(function(){
+      if(_ownTimer) return;
+      _ownTimer=setTimeout(function(){ _ownTimer=null; _ownFill(); },30);
+    }).observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+}catch(e){}
+
 /* ---- next trial sheet ------------------------------------------------------
    The sheet a person leaves with. Every value on it is one of three things and
    says which: a row of this composition, a document with its page or table, or
@@ -3737,7 +3856,7 @@ function dataFlagBlock(res){
   if(!f.length) return '';
   var h='<div class="wg data"><div class="wgh">Data inconsistency in the stored rows</div>';
   f.forEach(function(d){
-    h+='<div class="wgi"><div class="wgt">'+esc(d.title)+'</div><div class="wgd">'+esc(d.detail)+'</div>'+(d.math?'<div class="wgm">'+esc(d.math)+'</div>':'')+'</div>';
+    h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(d.title)+'</div><div class="wgd">'+esc(d.detail)+'</div>'+(d.math?'<div class="wgm">'+esc(d.math)+'</div>':'')+'</div>';
   });
   h+='</div>';
   return h;
@@ -4974,7 +5093,7 @@ function numberReferences(root){
   var _isGap=!!(root.querySelector('.card.docgap')||root.querySelector('[data-no-formula]'));
   if(!_isGap){
     var _blocks=[];
-    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]','[data-refband]'].forEach(function(sel){
+    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]','[data-refband]','[data-analysis]'].forEach(function(sel){
       Array.prototype.forEach.call(root.querySelectorAll(sel),function(el){ _blocks.push(el); });
     });
     _blocks.forEach(function(block){
