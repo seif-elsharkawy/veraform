@@ -218,12 +218,6 @@ function renderControls(){
      product no document has made. A documented combination is its own record,
      reached from the Combinations filter. comboBlock is left in the file,
      unreachable, until its fate is decided. */
-  if(S.form==='tablet'){
-    h+='<div class="ctl"><div class="lab">Coating</div><div class="seg" id="segcoat">';
-    h+=segBtn('ready',S.coat,'Ready-mix','',false);
-    h+=segBtn('inhouse',S.coat,'In-house','',false);
-    h+='</div></div>';
-  }
   ctl.innerHTML=h;
   Array.prototype.forEach.call(ctl.querySelectorAll('.sbtn'),function(b){
     b.onclick=function(){ var id=b.getAttribute('data-sid'); if(id&&id!==S.id) select(id); };
@@ -287,9 +281,6 @@ function renderControls(){
       if(Math.abs((S.dose||0)-prev)<1e-9) S.dose=next;
       S.form=v; renderControls(); renderCard();
     };
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('#segcoat button'),function(b){
-    b.onclick=function(){ S.coat=b.getAttribute('data-v'); renderControls(); renderCard(); };
   });
 }
 
@@ -1245,6 +1236,10 @@ function apiRowsOf(list){
       var row={key:k,group:g,recs:[a]}; byKey[k]=row; out.push(row);
     });
   });
+  out.forEach(function(r){
+    r.sortKey=String(apiName(r.recs[0])).toLowerCase();
+  });
+  out.sort(function(x,y){ return x.sortKey.localeCompare(y.sortKey,'en',{sensitivity:'base'}); });
   return out;
 }
 function formWord(a){
@@ -1507,6 +1502,7 @@ function renderChips(list){
     var _nrec=DATA.length, _napi=Object.keys(_k).length;
     if(_napi<_nrec) note.textContent+=' The list is one row per substance: '+_nrec+' records across '+_napi+' substances. A substance held in more than one form appears under each of its forms, so the form filters overlap by design.';
   }
+  try{ _paintFormFilters(); }catch(e){}
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
@@ -1523,8 +1519,7 @@ function renderChips(list){
   [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap'],['ffComboN','combo']].forEach(function(p){
     var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.ff'),function(b){ b.className='ff'+(b.getAttribute('data-ff')===S.formFilter?' on':''); });
-  if(S.formFilter) shown=shown.filter(function(a){ return (S.formFilter==='combo')?isCombo(a):(recForm(a)===S.formFilter); });
+  if(S.formFilter) shown=shown.filter(function(a){ return matchForm(a,S.formFilter); });
   var _groups=[['tablet','Tablets'],['capsule','Capsules'],['gel','Gels'],['docgap','Documented compositions, not built here']];
   var _rows=apiRowsOf(shown);
   _groups.forEach(function(g){
@@ -2816,28 +2811,86 @@ rtabPass();
    Below 1100px nothing here runs and the page is the single column it was. */
 /* the form filter row exists only on a wide screen, so the narrow page keeps the
    DOM it had: nothing is added to a phone that the phone cannot use */
+/* one form, sixteen of them: the left list filters by the form a substance is
+   held in, and choosing a form there also opens the card in that form, so the
+   ability to formulate a capsule from a tablet record is not lost with the
+   control that used to carry it */
+function matchForm(a,key){
+  if(!key) return true;
+  if(key==='combo') return isCombo(a);
+  if(key==='docgap') return recForm(a)==='docgap';
+  return formAvailable(a,key);
+}
+function _pickForm(key){
+  S.formFilter=key||null;
+  if(S.id && key && key!=='combo' && key!=='docgap'){
+    var a=byId[S.id];
+    if(a&&formAvailable(a,key)){
+      S.form=key;
+      try{ renderControls(); renderCard(); }catch(e){}
+    }
+  }
+  renderChips(DATA);
+}
+function _paintCoat(){
+  Array.prototype.forEach.call(document.querySelectorAll('#coatseg button'),function(b){
+    b.className=(b.getAttribute('data-v')===S.coat?'on':'');
+  });
+}
+function _paintFormFilters(){
+  try{ _paintCoat(); }catch(e){}
+  var elAll=document.getElementById('ffAllN');
+  if(elAll) elAll.textContent=apiRowsOf(DATA).length;
+  FORMSEL.forEach(function(f){
+    var n=apiRowsOf(DATA.filter(function(a){ return formAvailable(a,f[0]); })).length;
+    var sp=document.querySelector('[data-n="'+f[0]+'"]');
+    if(!sp) return;
+    sp.textContent=n?String(n):'no data yet';
+    var b=sp.parentNode;
+    b.className='ff'+(n?'':' empty')+(S.formFilter===f[0]?' on':'');
+  });
+  var c=document.getElementById('ffComboN'), d=document.getElementById('ffDocgapN');
+  if(c) c.textContent=apiRowsOf(DATA.filter(isCombo)).length;
+  if(d) d.textContent=apiRowsOf(DATA.filter(function(a){ return recForm(a)==='docgap'; })).length;
+  Array.prototype.forEach.call(document.querySelectorAll('#ffilter > .ff'),function(b){
+    var k=b.getAttribute('data-ff')||'';
+    b.className='ff'+(k===''?' all':'')+((S.formFilter||'')===k?' on':'');
+  });
+}
 function _buildFormFilters(){
   var host=document.querySelector('.paneL')||document.querySelector('.wrap');
   if(!host) return;
   var has=document.getElementById('ffilter');
-  if(window.innerWidth<1100){ if(has) has.parentNode.removeChild(has); return; }
-  if(has) return;
+  if(has){ _paintFormFilters(); return; }
   var row=document.createElement('div');
   row.className='ffilter'; row.id='ffilter';
-  row.innerHTML='<button type="button" class="ff" data-ff="tablet">Tablets <span class="n" id="ffTabletN">0</span></button>'+
-    '<button type="button" class="ff" data-ff="capsule">Capsules <span class="n" id="ffCapsuleN">0</span></button>'+
-    '<button type="button" class="ff" data-ff="gel">Gels <span class="n" id="ffGelN">0</span></button>'+
+  row.innerHTML='<button type="button" class="ff all" data-ff="">All substances <span class="n" id="ffAllN">0</span></button>'+
+    '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage forms"></div>'+
+    '<button type="button" class="ff" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>'+
     '<button type="button" class="ff" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>'+
-    '<button type="button" class="ff" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>';
+    /* a setting, not a filter: it carries no count and does not narrow the list.
+       It sits below a rule so it does not read as another way to hide rows. */
+    '<div class="setgrp"><div class="setlab">Coating <span>tablets</span></div>'+
+      '<div class="seg" id="coatseg">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
+    '</div>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
-  Array.prototype.forEach.call(row.querySelectorAll('.ff'),function(b){
-    b.onclick=function(){
-      var f=b.getAttribute('data-ff');
-      S.formFilter=(S.formFilter===f)?null:f;
-      renderChips(DATA);
-    };
+  var sc=row.querySelector('#ffscroll');
+  FORMSEL.forEach(function(f){
+    var b=document.createElement('button');
+    b.type='button'; b.className='ff'; b.setAttribute('data-ff',f[0]);
+    b.innerHTML=esc(f[1])+' <span class="n" data-n="'+f[0]+'">0</span>';
+    b.onclick=function(){ _pickForm(f[0]); };
+    sc.appendChild(b);
   });
+  row.querySelector('.ff.all').onclick=function(){ _pickForm(''); };
+  Array.prototype.forEach.call(row.querySelectorAll('#coatseg button'),function(b){
+    b.onclick=function(){ S.coat=b.getAttribute('data-v'); _paintCoat(); try{ renderControls(); renderCard(); }catch(e){} };
+  });
+  row.querySelector('.ff[data-ff="combo"]').onclick=function(){ _pickForm('combo'); };
+  row.querySelector('.ff[data-ff="docgap"]').onclick=function(){ _pickForm('docgap'); };
+  _paintFormFilters();
+  setTimeout(function(){ try{ _paintFormFilters(); }catch(e){} },0);
 }
 function _mdAuto(){
   try{

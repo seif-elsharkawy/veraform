@@ -54,6 +54,17 @@ header h1 span{font-weight:400;opacity:.75;font-size:14px}
 .ff .n{font-size:11px;color:var(--muted);margin-left:4px}
 .ff.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .ff.on .n{color:#fff;opacity:.8}
+.ffilter{display:block;padding:2px 0 8px}
+.ffilter .ff{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;border-radius:9px;margin:0 0 4px;padding:7px 10px}
+.ffilter .ff.all{font-weight:600}
+.ffscroll{max-height:246px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;margin:4px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:6px}
+.ff.empty{color:var(--muted);background:#fbfcfd}
+.setgrp{margin:2px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+.setlab{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.setlab span{text-transform:none;letter-spacing:0;opacity:.8}
+.setgrp .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ff.empty .n{font-style:normal;letter-spacing:.02em}
+
 .secbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:0 0 10px;background:#fff;border-bottom:1px solid var(--line)}
 .secbar::-webkit-scrollbar{display:none}
 .secbtn{flex:0 0 auto;font:inherit;font-size:12.5px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;min-height:34px}
@@ -462,6 +473,7 @@ table.iid td{padding:4px 5px;border-bottom:1px solid #eef2f5}
 .sstripbtns{display:flex;flex-wrap:wrap;gap:6px}
 .sbtn{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--ink);cursor:pointer;min-height:36px}
 .sbtn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.paneR .formctl{display:none}
 .formctl summary{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;cursor:pointer;list-style:none}
 .formctl summary::-webkit-details-marker{display:none}
 .formctl summary b{font-size:14px}
@@ -812,7 +824,12 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .paneL{grid-column:1;grid-row:2;display:block}
   .paneR{grid-column:2;grid-row:2;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 24px);min-height:420px;border-left:1px solid var(--line);padding-left:18px}
   .paneL .chips{max-height:calc(100vh - 340px);overflow-y:auto}
-  .ffilter{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px}
+  /* the form list is the filter: sixteen forms, each with the number of
+     substances it holds, in a block that scrolls on its own so the search box
+     and All substances stay put */
+  /* the picker moves to the left panel at this width, so the card keeps its
+     form without the control; below 1100 the control is the only way */
+
   .paneL .idxgrp{display:block}
   .paneL .idxhead{position:sticky;top:0;background:#fff;z-index:2}
   .paneL .idxrow{margin:6px 0 0}
