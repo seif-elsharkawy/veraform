@@ -1166,7 +1166,7 @@ function renderCard(){
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
-  try{ buildSectionBar(a); }catch(e){}
+  try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
@@ -3058,3 +3058,78 @@ function _mdAuto(){
 _mdAuto();
 var _mdT=null;
 window.addEventListener('resize',function(){ if(_mdT) clearTimeout(_mdT); _mdT=setTimeout(_mdAuto,150); });
+
+
+/* ---- merged design: one sticky header, six tabs, expandable composition ----
+   The structure comes from the design comp; every figure still comes from the
+   record. Nothing is deleted and nothing is recomputed: the header is the
+   card's own summary moved to the top, and each section is assigned to a tab
+   by the words it already carries. A tab with no section is not drawn. */
+function mergedUI(a){
+  var host=document.querySelector('#card .card');
+  if(!host) return;
+  var h2=host.querySelector('h2'), sub=host.querySelector('.sub'),
+      badges=host.querySelector('.badges'), sum=host.querySelector('.sum');
+  var head=host.querySelector('.rhead');
+  if(!head){ head=document.createElement('div'); head.className='rhead'; host.insertBefore(head,host.firstChild); }
+  [h2,sub,badges,sum].forEach(function(n){ if(n&&n.parentNode!==head) head.appendChild(n); });
+  var cov=null;
+  for(var i=0;i<host.children.length;i++){
+    var c=host.children[i];
+    if(c.classList&&c.classList.contains('msg')&&c.classList.contains('ok')){ cov=c; break; }
+  }
+  if(cov&&cov.previousElementSibling!==head) host.insertBefore(cov,head.nextSibling);
+
+  function tabOf(el){
+    if(el===head||!el.classList) return null;
+    if(el.classList.contains('secbar')) return null;
+    if(el.classList.contains('msg')&&el.classList.contains('ok')) return null;
+    if(el.tagName==='DETAILS'){
+      var t=((el.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim();
+      if(/^Specification/i.test(t)) return 'Composition';
+      if(/^(Saved versions|In-house batch records)/i.test(t)) return 'Development Trials';
+      if(/^Calculation steps/i.test(t)) return 'Calculation & Traceability';
+      if(/^References/i.test(t)) return 'References & Source Records';
+      return 'Composition';
+    }
+    if(el.classList.contains('mbline')||el.classList.contains('calcbox')) return 'Calculation & Traceability';
+    if(el.classList.contains('wg')) return 'Risk Assessment';
+    return 'Composition';
+  }
+  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
+  var present={}, nodes=[];
+  Array.prototype.forEach.call(host.children,function(el){
+    var t=tabOf(el); nodes.push([el,t]); if(t) present[t]=true;
+  });
+  var active=host.getAttribute('data-mdtab')||'Composition';
+  if(!present[active]) active='Composition';
+  var bar=host.querySelector('.secbar');
+  if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
+  bar.innerHTML='';
+  order.forEach(function(name){
+    if(!present[name]) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='secbtn'+(name===active?' on':'');
+    b.textContent=name;
+    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); };
+    bar.appendChild(b);
+  });
+  if(bar.previousElementSibling!==head) host.insertBefore(bar,head.nextSibling);
+  nodes.forEach(function(pair){
+    var el=pair[0], t=pair[1];
+    if(el===bar||el===head) return;
+    el.style.display=(t===null)?'':((t===active)?'':'none');
+  });
+  Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
+    if(tr.getAttribute('data-mdwired')) return;
+    tr.setAttribute('data-mdwired','1');
+    tr.addEventListener('click',function(ev){
+      if(ev.target&&/^(A|BUTTON|INPUT|SELECT|SUMMARY|LABEL)$/.test(ev.target.tagName)) return;
+      var open=!tr.classList.contains('rowopen');
+      if(open) tr.classList.add('rowopen'); else tr.classList.remove('rowopen');
+      var s=tr.nextElementSibling;
+      while(s&&s.classList&&s.classList.contains('det')){ if(open) s.classList.add('detopen'); else s.classList.remove('detopen'); s=s.nextElementSibling; }
+    });
+  });
+}
+window.mergedUI=mergedUI;
