@@ -3895,6 +3895,19 @@ function proposalCalc(a){
 }
 window.proposalBlock=proposalBlock; window.proposalCalc=proposalCalc;
 
+/* the block numbers its own citations, but the numbered list belongs to the
+   card: the number in the sentence has to point at the card's list, not at a
+   second list printed inside this block */
+function propNumber(pb){
+  if(!window.numberReferences) return;
+  try{ numberReferences(pb); }catch(e){ return; }
+  var cardList=document.querySelector('#card .refnumlist');
+  if(!cardList) return;
+  Array.prototype.forEach.call(pb.querySelectorAll('.refnumlist,.refnumhead'),function(el){ if(el.parentNode) el.parentNode.removeChild(el); });
+}
+window.propNumber=propNumber;
+
+
 document.addEventListener('input',function(ev){
   var t=ev.target; if(!t||!t.id||t.id.indexOf('o_')!==0) return;
   var box=document.getElementById('ownOut'); if(!box) return;
@@ -3903,7 +3916,7 @@ document.addEventListener('input',function(ev){
   if(!a) return;
   try{ box.innerHTML=ownCalc(a); }catch(e){}
   var pb=document.getElementById('propOut');
-  if(pb){ try{ pb.innerHTML=proposalCalc(a); if(window.numberReferences) numberReferences(pb); }catch(e){} }
+  if(pb){ try{ pb.innerHTML=proposalCalc(a); propNumber(pb); }catch(e){} }
 });
 /* the block opens filled from the record's own fields, so the reader sees what
    the checks say before changing anything; every keystroke replaces all of it */
@@ -3917,7 +3930,7 @@ try{
     box.setAttribute('data-filled','1');
     try{ box.innerHTML=ownCalc(a); }catch(e){}
     var pb=document.getElementById('propOut');
-    if(pb){ try{ pb.innerHTML=proposalCalc(a); if(window.numberReferences) numberReferences(pb); }catch(e){} }
+    if(pb){ try{ pb.innerHTML=proposalCalc(a); propNumber(pb); }catch(e){} }
   };
   document.addEventListener('change',_ownFill);
   document.addEventListener('click',_ownFill);
