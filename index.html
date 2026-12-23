@@ -6523,7 +6523,11 @@ function renderCard(){
   h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
   h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+'</p>';
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
-  h+='<div class="badges"><span class="b">BCS '+esc(String(a.bcs||'not stated').split(' - ')[0])+'</span><span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+  /* BCS is an oral solid's classification. On a topical gel the badge is not
+     marked not-applicable: it is not rendered at all, the same way the field in
+     Properties is not rendered. A chip that says "not applicable" is still a
+     chip about a field this form does not have. */
+  h+='<div class="badges">'+(S.form==='gel'?'':'<span class="b">BCS '+esc(String(a.bcs||'not stated').split(' - ')[0])+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
 
   if(otherForm){
     h+=formCard(a,S.form);
