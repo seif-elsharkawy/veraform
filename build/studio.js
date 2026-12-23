@@ -648,8 +648,12 @@ function gelCard(a){
   var h='';
   h+='<div class="basisbox" data-basis="gel">';
   h+='<span class="obadge start">Starting range</span>';
-  h+='<div class="bt">A gel formula in % w/w, written by this tool around the problem, not taken from a published formula.</div>';
-  if(a.basis) h+='<div class="bq">'+esc(a.basis)+'</div>';
+  /* the two active levels are a document's numbers; the excipient levels are
+     this tool's proposal. Saying "written by this tool" over both was false on
+     a card whose own paragraph below separated them. */
+  h+='<div class="bt">A gel in % w/w. The two active levels are a published document\u2019s numbers; every excipient level is this tool\u2019s proposal.</div>';
+  if(a.basisHTML&&a.basisHTML.length) h+='<ul class="blist">'+a.basisHTML.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>';
+  else if(a.basis) h+='<div class="bq">'+esc(a.basis)+'</div>';
   h+='</div>';
   /* composition */
   var sum=0, sumg=0;
@@ -698,14 +702,14 @@ function gelCard(a){
   var el=g.electrolyte;
   if(el){
     h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries an electrolyte: '+f2(el.pct)+'% '+esc(el.salt)+'</div>'+
-      '<div class="wgd">'+esc(el.src)+' <b>This tool cannot compute whether that load is tolerable.</b> The guide states the effect and gives no salt-tolerance figure for any grade, so the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
+      '<div class="wgd"><span class="cite" data-cite="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 \'Typical Usage Levels for Carbopol Polymers\' (p.2): topical gels, lotions and creams 0.5-3.0%.">'+esc(el.src)+'</span> <b>This tool cannot compute whether that load is tolerable.</b> The guide states the effect and gives no salt-tolerance figure for any grade, so the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
       '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src" data-rangesrc="'+esc(el.doc)+'">the manufacturer\u2019s guide</span></div></div>';
   }
   /* micelle check */
   apis.forEach(function(x){
     if(!x.cmc_mM) return;
     h+='<div class="wgi" data-check="micelle"><div class="wgt">'+esc(x.name)+' is a saponin, and a saponin above its critical micelle concentration is a micellar solution, not a true solution</div>'+
-      '<div class="wgd">'+esc(x.cmc_src)+' This formula carries '+f2(x.strength)+'% w/w, which is '+
+      '<div class="wgd"><span class="cite" data-cite="Self-Assembly of the Bio-Surfactant Aescin in Solution, Colloids and Interfaces 2019, 3(2), 47">'+esc(x.cmc_src)+'</span> This formula carries '+f2(x.strength)+'% w/w, which is '+
       f2(x.strength*10)+' g/L in an aqueous gel at about 1 g/mL (the density is assumed, not measured here). This tool converts it, and names the assumption: beta-escin, the principal component of the mixture, is taken as 1131 g/mol, so '+
       f2(x.strength*10)+' g/L / 1131 g/mol = '+f2(x.strength*10/1131*1000)+' mM. That is this tool\u2019s arithmetic on a stated assumption, not a figure any document prints for this grade.\n      '+ '<b>Against the measured CMC of 0.32 to 0.38 mM the level is about '+
       Math.round(x.strength*10/1131*1000/0.38)+' to '+Math.round(x.strength*10/1131*1000/0.32)+' times above it, so the system is micellar, not a true solution.</b> The conclusion does not depend on the molecular weight: at 1100 g/mol the level is '+
@@ -716,13 +720,13 @@ function gelCard(a){
     if(x.pka==null) return;
     var f=1/(1+Math.pow(10,x.pka-(g.ph||7)));
     h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at pH '+f2(g.ph||7)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
-      '<div class="wgd">'+esc(x.pka_src)+' Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+(g.ph||7)+')) = '+f2(100*f)+'%. '+
+      '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97 at 25 C">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+(g.ph||7)+')) = '+f2(100*f)+'%. '+
       'That is arithmetic from a cited constant. It says the acid is in solution as the anion at this pH, which is what the salt form relies on; it says nothing about how the gel behaves over time.</div></div>';
   });
   /* volatile base */
   if(g.volatile){
     h+='<div class="wgi" data-check="volatile"><div class="wgt">'+esc(g.volatile.base)+' is a volatile base, and the formula also carries a weakly acidic API</div>'+
-      '<div class="wgd">'+esc(g.volatile.src)+' '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
+      '<div class="wgd"><span class="cite" data-cite="Eastman Chemical Company, technical data sheet for diethylamine">'+esc(g.volatile.src)+'</span> '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
       '<b>The tool does not predict that, and does not claim it happens.</b> The instruction is: measure pH and assay at every stability point, including the accelerated condition, and let the measurements decide.</div></div>';
   }
   /* preservative */
@@ -1722,8 +1726,12 @@ function normaliseRowFigures(res,a){
   var tw=res.tw;
   res.rows.forEach(function(r){
     if(r.pct==null||!(tw>0)) return;
+    /* both columns print what the record holds: the percentage as stored and
+       the mass as stored. Neither is derived from the other, because a round
+       trip between the two manufactures a disagreement the document does not
+       have - on metformin it turned an exact 544.00 into 543.94 */
     r.dispPct=Math.round(r.pct*100)/100;
-    r.dispMg=Math.round(r.dispPct*tw)/100;
+    r.dispMg=(r.mg!=null?r.mg:Math.round(r.pct*tw)/100);
     if(r.refPct!=null) r.refPct=r.dispPct;
   });
   res.mgDec=2;
@@ -2618,6 +2626,15 @@ function numberReferences(root){
       });
     });
   }
+  /* a block that cites by pointer carries the document's name in the attribute
+     and the number in the text: the reader gets the number, the list gets the
+     full entry, and no title sits mid-sentence */
+  Array.prototype.forEach.call(root.querySelectorAll('[data-cite]'),function(sp){
+    if(sp.querySelector('sup.rn')) return;
+    var es=addRefs(sp.getAttribute('data-cite')); if(!es||!es.length) return;
+    var s=document.createElement('sup'); s.className='rn'; s.setAttribute('data-ref',String(es[0].n)); s.textContent='['+es[0].n+']';
+    sp.appendChild(document.createTextNode(' ')); sp.appendChild(s);
+  });
   var old=root.querySelector('.refnumlist'); if(old) old.parentNode.removeChild(old);
   var oldT=root.querySelector('.refnumhead'); if(oldT) oldT.parentNode.removeChild(oldT);
   if(adapted){

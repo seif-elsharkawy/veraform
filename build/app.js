@@ -185,7 +185,7 @@ function renderControls(){
   }
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
-  h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' forms have a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
+  h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
   h+='<div class="formgrid" id="formGrid">';
   FORMSEL.forEach(function(f){
     var ok=formAvailable(a,f[0]);

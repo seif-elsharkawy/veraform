@@ -22,6 +22,16 @@
    entry, or an entry with state "not_swept", prints the not-swept line: a
    record that has not been swept must never look like one that has. */
 var COVERAGE = {
+  "aescin": {
+    records: ["aescin-deas-gel"],
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the Polish register of medicinal products for aescin and diethylamine salicylate gels; no other register or market was searched",
+    layout: "list",
+    strengths: [
+      {label: "1 g aescin + 5 g diethylamine salicylate per 100 g", record: "aescin-deas-gel", note: "Reparil Gel N, summary of product characteristics, section 2"}
+    ]
+  },
   "berberine": {
     records: ["berberine","berberine-100-marketed","berberine-300","berberine-500","berberine-combo"],
     state: "swept",
