@@ -573,25 +573,36 @@ function twPhrase(a,label){
 /* the mass balance, on the main view, before anything is opened */
 function mbStrip(res,label,a){
   var mb=res.mb; if(!mb) return '';
-  var api=0,exc=0,tot=0;
+  /* the strip prints the same figures the table prints: the record's stored
+     percentages and masses, not a second set recomputed from the masses. One
+     row, one displayed number, on every surface of the card. */
+  var _stS={}; try{ _stS=storedRowMap(a||{})||{}; }catch(e){ _stS={}; }
+  function _dp(r){ var t=_stS[String(r.name)]; return (t&&t[0]!=null)?Number(t[0]):Number(r.dispPct!=null?r.dispPct:r.pct); }
+  function _dm(r){ var t=_stS[String(r.name)]; return (t&&t[1]!=null)?Number(t[1]):Number(r.dispMg!=null?r.dispMg:r.mg); }
+  var api=0,exc=0,tot=0,pApi=0,pExc=0,pTot=0;
   (res.rows||[]).forEach(function(r){
-    var m=(r.dispMg!=null?r.dispMg:r.mg)||0;
-    tot+=m; if(r.kind==='api') api+=m; else exc+=m;
+    var m=_dm(r)||0, p=_dp(r); if(!isFinite(p)) p=0;
+    tot+=m; pTot+=p;
+    if(r.kind==='api'){ api+=m; pApi+=p; } else { exc+=m; pExc+=p; }
   });
+  pTot=Math.round(pTot*100)/100; pApi=Math.round(pApi*100)/100; pExc=Math.round(pExc*100)/100;
   var d=(res.mgDec==null?1:res.mgDec);
-  var pct=function(x){ return tot>0?(x/tot*100):null; };
   var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
-  h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
-  h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
+  h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pApi)+'% of the '+label+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pExc)+'% \u00b7 diluents take the remainder</span></div>';
   h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?'closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
-  /* the strip reports the sums the reader can see, not the engine's unrounded
-     ones: a total row that says "adds up" beside 99.99% is the same false
-     assurance as any other */
-  var _pctSum=0; (res.rows||[]).forEach(function(r){ _pctSum+=(r.dispPct!=null?r.dispPct:r.pct); });
-  _pctSum=Math.round(_pctSum*100)/100;
+  /* red is for something the reader can act on. A record whose own percentages
+     add up to 99.90 has nothing to act on: the card prints what the record
+     holds and does not close the gap by arithmetic, so the line says that
+     plainly instead of colouring it as a fault. */
   var _mgGap=Math.round((mb.tw-tot)*100)/100;
-  var _close=(Math.abs(_mgGap)<0.005&&Math.abs(_pctSum-100)<0.005);
-  h+='<div class="mbs">'+(_close?'<span class="okmark">adds up</span>':'<span class="badmark">'+(Math.abs(_mgGap)>=0.005?fmt(Math.abs(_mgGap))+' mg '+( _mgGap>0?'short':'over'):'')+(Math.abs(_mgGap)>=0.005&&Math.abs(_pctSum-100)>=0.005?' and ':'')+(Math.abs(_pctSum-100)>=0.005?f2(_pctSum)+'% against 100%':'')+'</span>')+rowTrace(a,'balance')+'</div>';
+  var _mgBad=Math.abs(_mgGap)>=0.005;
+  var _pctOff=Math.abs(pTot-100)>=0.005;
+  var _line;
+  if(_mgBad) _line='<span class="badmark">'+fmt(Math.abs(_mgGap))+' mg '+(_mgGap>0?'short':'over')+(_pctOff?(' and '+f2(pTot)+'% against 100%'):'')+'</span>';
+  else if(_pctOff) _line='<span class="muted">the record\u2019s own percentages add up to '+f2(pTot)+'%; that is what the record holds, and nothing has been added to make it 100</span>';
+  else _line='<span class="okmark">adds up</span>';
+  h+='<div class="mbs">'+_line+rowTrace(a,'balance')+'</div>';
   h+='</div>';
   if(!mb.ok){
     h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
