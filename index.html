@@ -340,6 +340,12 @@ table.mbt tr.totrow td{border-top:1px solid var(--line);font-weight:650;backgrou
 .rkind.patent{background:#f2ecf7;border-color:#d6c8e4;color:#4b2f6b}
 .rkind.manufacturer{background:#eaf0f7;border-color:#c3d3e6;color:#23476e}
 .rkind.none{background:#f4f5f6;border-color:#dfe3e6;color:#5b666e}
+.rkind.proposal{background:#fdf3e3;border-color:#e8d3a8;color:#6b4a12}
+.rkind.report{background:#eef7fb;border-color:#bfdbe8;color:#155a75}
+.t1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 14px;margin:8px 0 2px}
+.t1cell{border:1px solid var(--line);border-radius:5px;padding:7px 9px;background:var(--bg)}
+.t1cell b{display:block;font-size:12.5px;margin-bottom:2px}
+.t1cell span{font-size:11.5px;color:var(--muted);line-height:1.35}
 .rkind.derived{background:#fbf4e6;border-color:#e8d9b8;color:#5c4415}
 .rkind.remainder{background:#eef1f8;border-color:#ccd4e6;color:#33406b}
 .rkind.noband{background:#f1f0f6;border-color:#d8d5e3;color:#4a4560}
@@ -3195,6 +3201,7 @@ function gelCard(a){
   h+='<div class="bt">A gel in % w/w. The two active levels are a published document\u2019s numbers; every excipient level is this tool\u2019s proposal.</div>';
   if(a.basisHTML&&a.basisHTML.length) h+='<ul class="blist">'+a.basisHTML.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>';
   else if(a.basis) h+='<div class="bq">'+esc(a.basis)+'</div>';
+  h+=trial1Block(a);
   h+='</div>';
   /* composition */
   var sum=0, sumg=0;
@@ -3292,6 +3299,33 @@ function gelCard(a){
   return h;
 }
 
+
+
+/* ---- trial 1 -------------------------------------------------------------
+   The first thing a reader meets: what to make, what to measure, and what
+   each measurement is for. It is one starting point, not the best formula,
+   and the card says so. The observation list is where the units are explained,
+   because a viscosity with no spindle is not a number anyone can compare. */
+function trial1Block(a){
+  var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
+  var h='<div class="wg" data-trial1="1"><div class="wgh">Trial 1: what to make, and what to measure</div>';
+  h+='<div class="wgi"><div class="wgd"><b>Start here.</b> Make the composition below as written. It is one starting point, not a claim that it is the best formula. '+
+     'Record every reading in the trial form at the end of this card: the tool reads the numbers back and says what they rule out, what stays open, and what to try next.</div></div>';
+  h+='<div class="wgi"><div class="wgt">What to measure, and what each measurement is for</div><div class="t1grid">'+
+     '<div class="t1cell"><b>Viscosity, in mPa&middot;s</b><span>with the spindle, the speed and the temperature. A viscosity without those is not a number anyone can compare: the reading depends on all three, so the card asks for them with it.</span></div>'+
+     '<div class="t1cell"><b>pH</b><span>the thickener only builds viscosity in a narrow range. This record\u2019s target is '+target+'.</span></div>'+
+     '<div class="t1cell"><b>Appearance</b><span>on the four-way scale the form uses: transparent, hazy, opaque, gritty. Gritty points at undispersed polymer, which is a different fault from haze.</span></div>'+
+     '<div class="t1cell"><b>Separation</b><span>whether the phases separated. A separated batch is not a stable vehicle, and that is judged before anything else.</span></div>'+
+     '</div></div>';
+  h+='<div class="wgi"><div class="wgd">Change one variable per trial, so a result can be attributed to it. The tool never says a trial succeeded: it prints the number, the band it is compared against, and the difference, and the judgement stays with you.</div></div>';
+  h+='<div class="wgi" data-markers="1"><div class="wgt">Three kinds of thing appear on this card, and they are never merged</div><ul class="blist">'+
+     '<li><span class="rkind guideline">document</span> a figure a published document states, carrying its reference number.</li>'+
+     '<li><span class="rkind proposal">this tool\u2019s proposal</span> a level or a step this tool suggests, with no document behind it.</li>'+
+     '<li><span class="rkind report">report</span> something a person did and saw, with their name and the date.</li>'+
+     '</ul></div>';
+  h+='</div>';
+  return h;
+}
 
 /* ---- reported experience ------------------------------------------------
    A report is not a document. It carries who reported it, when, on what, and
@@ -4319,13 +4353,28 @@ function normaliseRowFigures(res,a){
   var cls=(basisInfo(a).cls||'');
   if(cls==='published'||cls==='adapted-mass'||a.printedRows) return res;
   var tw=res.tw;
+  /* what the record itself stores, by row name: the printed column is the
+     record's figure, and the card names any difference from the total rather
+     than manufacturing agreement */
+  var _st={};
+  (a.formula||[]).forEach(function(r){ if(r&&r[0]!=null) _st[String(r[0])]=[r[2],r[3]]; });
+  res.rows.forEach(function(r){
+    var st=_st[String(r.name)];
+    if(!st) return;
+    if(st[0]!=null) r.dispPct=Math.round(st[0]*100)/100;
+    if(st[1]!=null) r.dispMg=st[1];
+  });
+  res.mgDec=2;
   res.rows.forEach(function(r){
     if(r.pct==null||!(tw>0)) return;
     /* both columns print what the record holds: the percentage as stored and
        the mass as stored. Neither is derived from the other, because a round
        trip between the two manufactures a disagreement the document does not
        have - on metformin it turned an exact 544.00 into 543.94 */
-    r.dispPct=Math.round(r.pct*100)/100;
+    /* the percentage column prints the level the record holds, not one this
+       tool recomputed from the mass: on metformin that is 91.90/4.00/3.00/1.00,
+       which sums to 99.90, and the card says so rather than tidying it to 100 */
+    r.dispPct=Math.round((r.refPct!=null?r.refPct:r.pct)*100)/100;
     r.dispMg=(r.mg!=null?r.mg:Math.round(r.pct*tw)/100);
     if(r.refPct!=null) r.refPct=r.dispPct;
   });
