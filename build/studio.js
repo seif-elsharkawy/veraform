@@ -1019,7 +1019,15 @@ function trial1Block(a){
    as a procedure to follow or as a prediction. */
 function reportedBlock(a){
   var rp=a.reported;
+  var cf=null; try{ cf=confirmedReportHTML(a); }catch(e){}
   if(!rp||!rp.steps||!rp.steps.length){
+    /* a trial recorded and confirmed on this device is reported experience by
+       definition, so it appears here as well as in the proposal block, built
+       from the same reader so the two cannot disagree */
+    if(cf){
+      return '<div class="wg" data-reported="confirmed"><div class="wgh">Reported experience: what someone actually ran</div>'+cf+
+        '<div class="wgi"><div class="wgd">This is the only report held for this record. It is a report of one batch, not a procedure to follow, and the tool does not say the steps caused the outcome.</div></div></div>';
+    }
     return '<div class="wg" data-reported="none"><div class="wgh">Reported experience: what someone actually ran</div>'+
       '<div class="wgi"><div class="wgd"><b>No report is held for this record.</b> Nobody has shared a trial of this formula with this tool, so there is nothing here to show. '+
       'This tool does not write a procedure of its own to fill the gap.</div></div></div>';
@@ -1039,6 +1047,7 @@ function reportedBlock(a){
     }).join('')+'</ol>';
   if(rp.outcome) h+='<div class="refsub" style="margin-top:6px"><b>What was observed:</b> '+esc(rp.outcome)+'</div>';
   h+='</div></div>';
+  if(cf) h+=cf;
   return h;
 }
 /* ---- cautions ------------------------------------------------------------
@@ -1175,12 +1184,42 @@ function proposalEligible(a){
     return /^active$/i.test(String(r[1]||'')) && /^(aescin|diethylamine salicylate)$/i.test(String(r[0]||'').trim());
   });
 }
+
+/* the record's own active levels, in the shape propTrialAt expects: the
+   Reported experience block has no input fields to read, so it asks the same
+   question of the record itself. One trial, one source, two surfaces. */
+function propTrialAtRecord(a){
+  var L=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));})
+    .map(function(r){return {name:String(r[0]),entered:Number(r[2]),rowPct:Number(r[2]),doc:propDocRow(r),docText:String(r[8]||'')};});
+  if(!L.length) return null;
+  return propTrialAt(a,L);
+}
+function confirmedReportHTML(a){
+  var e=null; try{ e=propTrialAtRecord(a); }catch(err){}
+  if(!e||!propWorked(a,e)) return null;
+  var allDoc=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));})
+    .every(function(r){return propDocRow(r);});
+  var h='<div class="wgi" data-confirmed="1"><div class="wgt"><span class="rkind report" data-kind="report">report</span> '+
+    (allDoc?'Documented, and now reproduced':'Tried at these levels, and it worked')+'</div><div class="wgd">';
+  h+='<div class="ownline"><b>Trial '+esc(e.n)+'</b>, recorded '+esc(e.savedAt||'')+', at the levels this record states: a gel that held its shape, pH '+ownNum(e.ph,2)+
+    ' against the target '+ownNum((a.gel&&a.gel.ph!=null)?a.gel.ph:7,2)+', no separation, '+esc(e.appearance||'-')+' appearance, viscosity '+esc(e.visc==null?'-':e.visc)+
+    ' mPa&middot;s ('+esc(e.spindle||'spindle not recorded')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C).</div>';
+  h+='<div class="ownline">'+(allDoc
+    ?'The document states these levels and a trial at them came back as described. The two are kept apart: the document is still the document, and this is one report of one batch.'
+    :'This is a report of one batch at the levels this record states. It does not make them published, and it does not say the next batch will behave the same way.')+'</div>';
+  h+='<div class="ownline">No name is recorded with the trial: the form does not ask for one.</div>';
+  h+='</div></div>';
+  return h;
+}
+window.confirmedReportHTML=confirmedReportHTML;
+
 function proposalBlock(a){
   if(!proposalEligible(a)) return '';
   return '<div class="wg" data-propengine="1"><div class="wgh">The trial this tool proposes, from the figures you enter</div>'+
-    '<div class="wgi"><div class="wgd">This reads the figures above and asks one question first: <b>does a document on this record state the level you entered?</b> '+
-    'If one does, that document is shown with its reference number and nothing is proposed. If none does, the tool proposes a trial at your levels and marks it PROPOSAL. '+
-    'It does not tell you what to do: it says what a trial at these levels would be expected to show, on what basis, and what result would prove the proposal wrong.</div></div>'+
+    '<div class="wgi"><div class="wgd">One question first: <b>does a document on this record state the level you entered?</b> '+
+    '<details class="prophelp"><summary>what this does</summary>'+
+    'If a document states the level, it is shown with its reference number and nothing is proposed. If none does, the tool proposes a trial at your levels and marks it PROPOSAL. '+
+    'It does not tell you what to do: it says what a trial at these levels would be expected to show, on what basis, and what result would prove it wrong.</details></div></div>'+
     '<div id="propOut"></div></div>';
 }
 function proposalCalc(a){
@@ -1300,12 +1339,14 @@ function proposalResultHTML(a,L,anyDoc,anyProp){
     var docAll=anyDoc&&!anyProp;
     h+='<div class="wgi" data-propstate="'+(docAll?'reproduced':'worked')+'"><div class="wgt"><span class="rkind report" data-kind="report">report</span> '+
       (docAll?'Documented, and now reproduced':'Tried at these levels, and it worked')+'</div><div class="wgd">';
-    h+='<div class="ownline"><b>Trial '+esc(e.n)+'</b>, recorded '+esc(e.savedAt||'')+', came back with a gel that held its shape, pH '+ownNum(e.ph,2)+' against the record\u2019s target of '+ownNum((a.gel&&a.gel.ph!=null)?a.gel.ph:7,2)+
-      ', no separation, and a transparent appearance. Viscosity '+esc(e.visc==null?'-':e.visc)+' mPa&middot;s ('+esc(e.spindle||'spindle not recorded')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C).</div>';
+    /* one trial, one report: the readings are printed once, in Reported
+       experience, which is where a reader looks for them. This block points at
+       that report by trial number and date rather than printing a second copy
+       of it in different words. */
+    h+='<div class="ownline"><b>Trial '+esc(e.n)+'</b>, recorded '+esc(e.savedAt||'')+', came back as described. The readings are printed once, in <b>Reported experience</b>, and this line refers to that report rather than repeating it.</div>';
     h+='<div class="ownline">'+(docAll
-      ? 'That is stronger than a proposal and stronger than a document on its own: the document states these levels, and a trial at them came back as described. The two are not merged: the document is still the document, and this is one report of one batch.'
-      : 'This is a report of one batch at the levels you entered. It is not a document, it does not make the levels published, and it does not say the next batch will behave the same way.')+'</div>';
-    h+='<div class="ownline">No name is recorded with the trial: the form does not ask for one. The stamp therefore carries the trial number and the date it was saved, and nothing more.</div>';
+      ? 'The document states these levels and a trial at them came back as described. The two are not merged: the document is still the document, and that is one report of one batch.'
+      : 'That is a report of one batch at the levels you entered. It is not a document, it does not make the levels published, and it does not say the next batch will behave the same way.')+'</div>';
     h+='</div></div>';
     return h;
   }
