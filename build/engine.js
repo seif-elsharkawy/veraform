@@ -422,6 +422,29 @@ function tablet(inp){
   (inp.excipients||[]).forEach(function(x){
     var ref=num(x.ref), lo=num(x.lo), hi=num(x.hi);
     var alts=(x.alts&&x.alts.length)?x.alts:[];
+    /* Is this row the tablet's diluent, or is it the compression aid? The
+       Handbook's 20-90% is its tablet binder/diluent band: it describes an
+       excipient carrying the tablet's bulk. On a card where the API substance
+       is most of the tablet, or where another diluent row is itself inside
+       that band, this row cannot be the diluent - nothing is being diluted -
+       and the band is not the band for the use the row is in. Such a row is
+       not measured against it; it says so instead of printing a verdict. */
+    var _dilRole=/diluent|filler/i.test(String(x.role||''));
+    /* the excipient list starts after the API row, so the API's share comes
+       from the API mass and the weight this record is built at */
+    var _tw0=num(inp.targetWeight);
+    var _apiShare=(_tw0>0&&A_>0)?(100*A_/_tw0):0;
+    var _peerIn=null;
+    if(_dilRole){
+      (inp.excipients||[]).forEach(function(y){
+        if(y===x) return;
+        if(!/diluent|filler/i.test(String(y.role||''))) return;
+        var _yp=num(y.ref),_yl=num(y.lo),_yh=num(y.hi);
+        if(_yp!=null&&_yl!=null&&_yh!=null&&_yp>=_yl-1e-9&&_yp<=_yh+1e-9&&(!_peerIn||_yp>(num(_peerIn.ref)||0))) _peerIn=y;
+      });
+    }
+    var _compAid=!!(_dilRole&&ref!=null&&lo!=null&&ref<lo-1e-9&&/^Handbook of Pharmaceutical Excipients/.test(String(x.rsrc||''))&&(_apiShare>=50||_peerIn));
+    var _aidWhy=_compAid?(_apiShare>=50?('the API substance is '+nf(_apiShare,1)+'% of the tablet'):(String(_peerIn.name)+' at '+nf(num(_peerIn.ref)||0,1)+'% is the row inside that band')):'';
     /* a row may carry no band at all, on purpose: a filler whose share is what
        the rest of the formula leaves, or a row the source does not cover. Such
        a row states why, and it neither constrains the formula nor is measured
@@ -452,6 +475,9 @@ function tablet(inp){
        no tablet weight, cannot be compared with a percentage: it does not
        constrain the formula and the row says so instead of printing a verdict */
     if(x.unitIssue){ loE=null; hiE=null; }
+    /* the row is not measured against the band (see useNote below); the band
+       still constrains the formula exactly as it did before, so no number on
+       any card moves because of this. */
     var fromStored=(x.stored!==false);   /* a range recorded with a source, not typed in just now */
     var citedBand=/^Handbook of Pharmaceutical Excipients|CN1682720A|^Pharmaceutical Dosage Forms: Tablets|^Reynir Eyjolfsson|^Bull\. Korean Chem\. Soc\.|^IJPAR|^World Journal of Pharmaceutical Research/.test(String(x.rsrc||''));
     /* a band with no published basis is shown but cannot constrain the record:
@@ -494,7 +520,8 @@ function tablet(inp){
     items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,refBand:x.refBand||'',
                 bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,
                 coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',refBand:x.refBand||'',levelFrom:x.levelFrom||'',note:x.note||'',fixed:(lo!=null&&hi!=null&&Math.abs(hi-lo)<1e-9),
-                alts:alts,noBand:noBand,altIn:!!altIn});
+                alts:alts,noBand:noBand,altIn:!!altIn,
+                useNote:(_compAid?('This row is the compression aid on this tablet, not its diluent: '+_aidWhy+'. The '+nf(lo,2)+'-'+nf(hi,2)+'% is the Handbook\u2019s tablet binder/diluent band, for an excipient carrying the tablet\u2019s bulk, so it is not the band for the use this row is in and no below/above verdict is printed for it.'):'')});
     if(noBand) hasNoBand=true;      /* a filler takes the remainder: no ceiling */
     if(loE!=null) Smin+=loE;
     if(hiE!=null) Smax+=hiE;
@@ -609,7 +636,7 @@ function tablet(inp){
     rows.push({name:p.name,fn:'Active',pct:share,mg:p.sub,refPct:(i===0?(num(inp.refApiPct)||null):null),refMg:null,lo:null,hi:null,coat:0,kind:'api',origin:inp.origin||'theoretical'});
   });
   items.forEach(function(x,i){
-    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:/active/i.test(x.role||'')?'api':'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,bound:(function(){
+    rows.push({name:x.name,fn:x.role,pct:pctE[i],mg:TW*pctE[i]/100,refPct:x.ref,refMg:null,lo:x.lo,hi:x.hi,coat:x.coat,wgLo:x.wgLo,wgHi:x.wgHi,kind:/active/i.test(x.role||'')?'api':'exc',fixed:!!x.fixed,origin:inp.origin||'theoretical',refOut:x.refOut,useNote:x.useNote||'',rounding:x.rounding,refBand:x.refBand||'',levelFrom:x.levelFrom||'',bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,bound:(function(){
       if(x.lo==null||x.hi==null) return null;
       if(Math.abs(pctE[i]-x.lo)<1e-6) return 'min';
       if(Math.abs(pctE[i]-x.hi)<1e-6) return 'max';

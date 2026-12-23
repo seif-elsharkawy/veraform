@@ -2386,6 +2386,8 @@ function mbTable(res,label,a){
       sub=(gain!=null?('this formula '+fmt(gain)+'% weight gain ('+f2(r.refPct)+'% of the finished tablet) &middot; '):'')+
           (single?('stored as a single '+fmt(r.wgLo)+'% weight gain ('+f2(r.lo)+'% of the finished tablet)')
                  :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
+    } else if(r.useNote){
+      sub='stored range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; the row below says why it is not measured against it';
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
       sub='this row\'s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
@@ -2423,7 +2425,7 @@ function mbTable(res,label,a){
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
       stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
-        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
+        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc((r.refOut&&!r.useNote)?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc((r.refOut&&!r.useNote)?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
         '<span class="chkpair"><span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></span></div>';
       var _inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
       var _ins=[],_outs=[];
@@ -2446,6 +2448,8 @@ function mbTable(res,label,a){
     var chk='';
     if(r.unitIssue){
       chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
+    } else if(r.useNote){
+      chk='<span class="muted">compression aid, not the diluent</span>';
     } else if(r.refOut){
       var _ck=srcKind(r.rsrc);
       chk='<span class="muted">'+(r.pct>r.hi?'above':'below')+(_ck==='guideline'?' the cited band':(_ck==='patent'?' the band the patent states':(_ck==='manufacturer'?" the manufacturer's recommended band":' the band recorded for this row')))+'</span>';
@@ -2468,6 +2472,7 @@ function mbTable(res,label,a){
     var bandNote='';
     if(r.levelFrom&&!_lvOne) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(bandPointer(r.refBand))+'</div>';
+    if(r.useNote) bandNote+='<div class="refsub" data-usenote="1" style="margin-top:3px">'+esc(r.useNote)+'</div>';
     /* the numbers keep their columns; everything the row explains about its own
        sources hangs below all four of them at full width, so a band sentence
        reads on one or two lines instead of six in a narrow strip */
@@ -2487,7 +2492,7 @@ function mbTable(res,label,a){
     /* the row says the state the engine block names, from the same function */
     var _stR2=(a&&a.formula)?(a.formula.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
