@@ -3100,8 +3100,8 @@ function mergedUI(a){
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';
     if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
-    if(cl.indexOf('colkey')>-1) return 'Calculation & Traceability';
-    if(t==='b') return 'Calculation & Traceability';
+    if(cl.indexOf('colkey')>-1) return 'Composition';
+    if(t==='b') return 'Composition';
     if(t==='table') return 'Composition';
     if(cl.indexOf('refnumhead')>-1) return 'References & Source Records';
     if(t==='ol') return 'References & Source Records';
