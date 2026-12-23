@@ -1120,7 +1120,12 @@ function renderChips(list){
 }
 function select(id){
   var a=byId[id]; if(!a) return;
-  S.id=id; S.dose=a.refDose; S.tw=null; S.form=a.gel?'gel':((a.capsule&&a.capsule.primary)?'capsule':'tablet'); S.coat='ready';
+  /* the form a record opens on is the form its own document describes: a
+     record whose composition is a capsule fill opens as a capsule, one whose
+     composition is a tablet opens as a tablet, and a capsule product the tool
+     holds no fill for does not pretend to be one */
+  var _cap=a.capsule||{};
+  S.id=id; S.dose=a.refDose; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
