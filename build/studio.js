@@ -2734,6 +2734,42 @@ function specShort(txt){
   if(m) return m[1];
   return t.split('.')[0];
 }
+/* ---- a method from a public database, with no limit attached -------------
+   The USP database publishes conditions and never a Q; the FDA database
+   publishes methods and no acceptance criteria for any drug. So this block
+   carries conditions and says, in a sentence before the tables, that no limit
+   is on this card and where the limit has to come from. There is deliberately
+   no Q column: an empty one would read as "no limit applies".
+   ---------------------------------------------------------------------- */
+function methodsBlock(a){
+  var m=a&&a.methods; if(!m) return '';
+  if(window.S&&S.form&&m.form&&S.form!==m.form) return '';
+  var h='<details class="spec" data-methods="1"><summary>Dissolution method from the public databases: conditions only, and no limit on this card</summary><div class="body">';
+  h+='<div class="msg warn" data-noLimit="1" style="margin:0 0 10px"><b>No acceptance criterion is on this card for this product.</b> '+esc(String(m.absent||'').replace(/^No acceptance criterion is on this card for this product\.\s*/,''))+'</div>';
+  var u=m.usp;
+  if(u&&u.rows&&u.rows.length){
+    h+='<p class="small"><span class="cite" data-cite="'+esc(u.src)+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
+    h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th>pH</th><th class="num">Volume</th><th>Time</th><th>Procedure</th></tr></thead><tbody>';
+    u.rows.forEach(function(r){
+      h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.app)+'</td><td>'+esc(r.speed)+'</td><td>'+esc(r.med)+'</td><td>'+esc(r.ph||'-')+'</td><td class="num">'+esc(r.vol)+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.proc)+'</td></tr>';
+      if(r.exc) h+='<tr class="det"><td colspan="8"><div class="refsub">Exception recorded in the database: '+esc(r.exc)+'</div></td></tr>';
+    });
+    h+='</tbody></table>';
+  }
+  var f=m.fda;
+  if(f&&f.rows&&f.rows.length){
+    h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+    h+='<table class="mbt fmt spect"><thead><tr><th>Drug</th><th>Dosage form</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th class="num">Volume</th><th>Sampling</th><th>Row updated</th></tr></thead><tbody>';
+    f.rows.forEach(function(r){
+      h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.upd||'-')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+  }
+  h+='<p class="small">This tool computes the mass balance and the drug load. It cannot predict dissolution and prints no predicted value for it. A method is what a laboratory runs; a limit is what a specification sets, and only the monograph for this product can set it.</p>';
+  h+='</div></details>';
+  return h;
+}
+window.methodsBlock=methodsBlock;
 function specBlock(a){
   var sp=a&&a.spec; if(!sp||!sp.rows||!sp.rows.length) return '';
   var h='<details class="spec" data-spec="1"><summary>Specification: every test, its limit, and what this tool cannot tell you</summary><div class="body">';
@@ -2842,6 +2878,7 @@ function tabletResultHTML(res,a,list){
      printed from, so the two cannot disagree about a figure */
   try{ h+=proposalTabletBlock(a,res); }catch(e){}
   try{ h+=specBlock(a); }catch(e){}
+  try{ h+=methodsBlock(a); }catch(e){}
   h+='<div class="stack2">';
   h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
   h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
@@ -2873,6 +2910,7 @@ function capsuleResultHTML(res,a){
     return h;
   }
   h+=basisBlock(a);
+  try{ h+=methodsBlock(a); }catch(e){}
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.status)+'</span></div>';
   /* the API mass in the head is the one the rows print, not a second figure
      derived from the label claim: on azithromycin those differ by 0.4 mg because
