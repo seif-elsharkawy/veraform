@@ -2742,28 +2742,43 @@ function specShort(txt){
    no Q column: an empty one would read as "no limit applies".
    ---------------------------------------------------------------------- */
 function methodsBlock(a){
-  var m=a&&a.methods; if(!m) return '';
-  if(window.S&&S.form&&m.form&&S.form!==m.form) return '';
+  var all=a&&a.methods; if(!all) return '';
+  var m=all[(window.S&&S.form)||'tablet'];
+  if(!m) return '';
+  if(m.none){
+    return '<details class="spec" data-methods="1" data-methodsNone="1"><summary>Dissolution method: nothing recorded in either public database for this product and form</summary><div class="body">'+
+      '<div class="msg warn" style="margin:0 0 10px"><b>No dissolution method is on this card for this product and dosage form.</b> '+esc(m.none)+
+      ' The limit, if a monograph sets one, has to come from the monograph for this product.</div>'+
+      '<p class="small">This tool computes the mass balance and the drug load. It cannot predict dissolution and prints no predicted value for it.</p>'+
+      '</div></details>';
+  }
   var h='<details class="spec" data-methods="1"><summary>Dissolution method from the public databases: conditions only, and no limit on this card</summary><div class="body">';
-  h+='<div class="msg warn" data-noLimit="1" style="margin:0 0 10px"><b>No acceptance criterion is on this card for this product.</b> '+esc(String(m.absent||'').replace(/^No acceptance criterion is on this card for this product\.\s*/,''))+'</div>';
+  h+='<div class="msg warn" data-noLimit="1" style="margin:0 0 10px"><b>No acceptance criterion is on this card for this product.</b> '+
+     'Neither database publishes a limit: the USP database carries conditions and never a Q, and the FDA database carries no acceptance criteria for any drug. '+
+     'The limit has to come from the monograph for this product, and the monograph has not been opened for this card.</div>';
   var u=m.usp;
   if(u&&u.rows&&u.rows.length){
     h+='<p class="small"><span class="cite" data-cite="'+esc(u.src)+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
     h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th>pH</th><th class="num">Volume</th><th>Time</th><th>Procedure</th></tr></thead><tbody>';
     u.rows.forEach(function(r){
-      h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.app)+'</td><td>'+esc(r.speed)+'</td><td>'+esc(r.med)+'</td><td>'+esc(r.ph||'-')+'</td><td class="num">'+esc(r.vol)+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.proc)+'</td></tr>';
+      h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td>'+esc(r.ph||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.proc||'-')+'</td></tr>';
       if(r.exc) h+='<tr class="det"><td colspan="8"><div class="refsub">Exception recorded in the database: '+esc(r.exc)+'</div></td></tr>';
     });
     h+='</tbody></table>';
   }
   var f=m.fda;
-  if(f&&f.rows&&f.rows.length){
-    h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
-    h+='<table class="mbt fmt spect"><thead><tr><th>Drug</th><th>Dosage form</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th class="num">Volume</th><th>Sampling</th><th>Row updated</th></tr></thead><tbody>';
-    f.rows.forEach(function(r){
-      h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.upd||'-')+'</td></tr>';
-    });
-    h+='</tbody></table>';
+  if(f){
+    if(f.rows&&f.rows.length){
+      h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+      h+='<table class="mbt fmt spect"><thead><tr><th>Drug</th><th>Dosage form</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th class="num">Volume</th><th>Sampling</th><th>Row updated</th></tr></thead><tbody>';
+      f.rows.forEach(function(r){
+        h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.upd||'-')+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    } else {
+      /* a row with no conditions of its own is one sentence, not a table of dashes */
+      h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+    }
   }
   h+='<p class="small">This tool computes the mass balance and the drug load. It cannot predict dissolution and prints no predicted value for it. A method is what a laboratory runs; a limit is what a specification sets, and only the monograph for this product can set it.</p>';
   h+='</div></details>';
