@@ -1087,10 +1087,15 @@ function renderChips(list){
      dose carries the adapted badge and is not claimed as published here */
   var _openAdapted=(S.id&&byId[S.id]&&typeof doseAdapted==='function')?doseAdapted(byId[S.id]):false;
   var _adNote=_openAdapted?' The record on screen is shown at a dose it was not written for, so its badge reads adapted by this tool, not published.':'';
+  /* a record can print a published formula's percentages while computing the
+     masses itself at another strength: it is badged adapted, so it is not in
+     the published count, and the line says where it went */
+  var _massRecs=DATA.filter(function(a){ var r=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(a.id):null; return !!(r&&r.massesFromTool); }).length;
+  var _massNote=_massRecs?(' '+(1===_massRecs?'One more record prints':'Further records print')+' a published formula\'s percentages but computes the masses at a strength the document does not print, so '+(1===_massRecs?'it is':'they are')+' badged adapted rather than published.'):'';
   var _dg=docGapCount();
   var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not modelled and prints no formula.'):'';
   var _counts=_dg?(all+' modelled records, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not modelled.'):'';
-  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' modelled records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' modelled records rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts)+_adNote;
+  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' modelled records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' modelled records rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);

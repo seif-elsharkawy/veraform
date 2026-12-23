@@ -168,7 +168,18 @@ function basisInfo(a){
   var _dose=doseAdapted(a), _wt=weightAdapted(a);
   var _adapted=(cls==='published'&&(_dose||_wt));
   if(_adapted) cls='adapted';
+  /* A record can print a document's own percentages while computing the masses
+     itself at a different strength. Then the percentages are the document's and
+     the masses are not, and the badge says adapted for the same reason it does
+     when a dose is refitted: the numbers beside the badge are not all the
+     document's. */
+  var _massTool=(cls==='published'&&_rec&&_rec.massesFromTool)?String(_rec.massesFromTool):'';
+  if(_massTool) cls='adapted-mass';
   var _meta=(BASIS_CLASS[cls]||BASIS_CLASS.unclassified);
+  if(_massTool){
+    _meta={key:'adapted-mass',label:'Published formula, adapted by this tool',cls:'ada',
+      what:'The percentages below are the document\'s own figures, printed unchanged. The masses are this tool\'s arithmetic at the strength on screen, not the document\'s own tablet weight. '+_massTool+' The tablet has not been tested.'};
+  }
   if(_adapted){
     _meta={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
       what:(_wt&&!_dose
@@ -225,6 +236,8 @@ function basisBlock(a){
     h+='<div class="bd"><span class="small">A document that lists which excipients a product contains is not a formula: it does not state how much of each. The amounts here are this tool\'s starting figures; each row says where its band comes from, and a row with no band from any document says that in so many words.</span></div>';
   } else if(b.cls==='adapted'){
     h+='<div class="bd"><span class="small">The percentages are therefore this tool\'s adaptation, not the source\'s printed formula. Where the source\'s own figures are available, the sentence says how they were changed.</span></div>';
+  } else if(b.cls==='adapted-mass'){
+    h+='<div class="bd"><span class="small">The percentages are the source\'s printed formula, unchanged; only the masses are this tool\'s arithmetic, because the record is shown at a strength the document does not itself print. The document\'s own strength and tablet weight are named in the sentence above.</span></div>';
   }
   if(b.doseAdapted){
     h+='<div class="bd" data-dose-adapted="1" style="margin-top:4px"><b>At this '+(b.weightAdapted?'dose and weight':'dose')+':</b> the excipient system is the reference one, refitted to a different drug share. The tablet has not been tested.</div>';
@@ -281,7 +294,7 @@ function markChip(a){
   var b=basisInfo(a);
   if(b.cls==='user') return '<i class="pmk usr">Your entry</i>';
   if(b.cls==='published') return '<i class="pmk pub">Published</i>';
-  if(b.cls==='adapted') return '<i class="pmk pub">Published (adapted)</i>';
+  if(b.cls==='adapted'||b.cls==='adapted-mass') return '<i class="pmk pub">Published (adapted)</i>';
   if(b.cls==='starting') return '<i class="pmk start">Starting range</i>';
   return '<i class="pmk none">Basis not stated</i>';
 }
