@@ -766,6 +766,7 @@ function gelCard(a){
   h+=reportedBlock(a);
   h+=cautionsBlock(a);
   h+=ownBlock(a);
+  h+=proposalBlock(a);
   h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
@@ -991,8 +992,8 @@ window.unknownsBlock=unknownsBlock;
 
 function trial1Block(a){
   var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
-  var h='<div class="wg" data-trial1="1"><div class="wgh">Trial 1: what to make, and what to measure</div>';
-  h+='<div class="wgi"><div class="wgd"><b>Start here.</b> Make the composition below as written. It is one starting point, not a claim that it is the best formula. '+
+  var h='<div class="wg" data-trial1="1"><div class="wgh">The first trial: the composition, and what to measure</div>';
+  h+='<div class="wgi"><div class="wgd"><b>The composition below is one starting point,</b> not a claim that it is the best formula. '+
      'Record every reading in the trial form at the end of this card: the tool reads the numbers back and says what they rule out, what stays open, and what to try next.</div></div>';
   h+='<div class="wgi"><div class="wgt">What to measure, and what each measurement is for</div><div class="t1grid">'+
      '<div class="t1cell"><b>Viscosity, in mPa&middot;s</b><span>with the spindle, the speed and the temperature. A viscosity without those is not a number anyone can compare: the reading depends on all three, so the card asks for them with it.</span></div>'+
@@ -1135,6 +1136,112 @@ function ownCalc(a){
   return out;
 }
 window.ownBlock=ownBlock; window.ownCalc=ownCalc;
+/* ---- the proposal engine ------------------------------------------------
+   What this block is. The reader's figures are already on the card; this reads
+   them and asks one question before it says anything else: does a document on
+   this record state the level he entered? If one does, the document is shown,
+   with its number, and nothing is proposed. If none does, the tool proposes a
+   trial built from his figures, marked PROPOSAL, and says in the same breath
+   that no document backs it. It never states a level a document did not and
+   never dresses a proposal as a document.
+   It does not tell him what to do. It says what a trial at these levels would
+   be expected to show, on what basis, and what result would prove it wrong.
+   ---------------------------------------------------------------------- */
+var PROPOSAL_TOL=0.005;
+function propDocRow(r){
+  var t=String((r&&r[8])||'');
+  if(!t) return false;
+  return !/^this tool's proposal/i.test(t) && !/^remainder, not a band/i.test(t);
+}
+function propActives(a){
+  var out=[];
+  (a.formula||[]).forEach(function(r){
+    if(!/^active$/i.test(String(r[1]||''))) return;
+    var id=/aescin/i.test(r[0])?'o_aescin':(/diethylamine/i.test(r[0])?'o_deas':null);
+    if(!id) return;
+    var e=document.getElementById(id);
+    out.push({id:id,name:String(r[0]),el:e,entered:e?parseFloat(e.value):NaN,
+      rowPct:Number(r[2]),doc:propDocRow(r),docText:String(r[8]||'')});
+  });
+  return out;
+}
+function proposalBlock(a){
+  return '<div class="wg" data-proposal="1"><div class="wgh">The trial this tool proposes, from the figures you enter</div>'+
+    '<div class="wgi"><div class="wgd">This reads the figures above and asks one question first: <b>does a document on this record state the level you entered?</b> '+
+    'If one does, that document is shown with its reference number and nothing is proposed. If none does, the tool proposes a trial at your levels and marks it PROPOSAL. '+
+    'It does not tell you what to do: it says what a trial at these levels would be expected to show, on what basis, and what result would prove the proposal wrong.</div></div>'+
+    '<div id="propOut"></div></div>';
+}
+function proposalCalc(a){
+  var L=propActives(a);
+  if(!L.length) return '';
+  var h='', anyDoc=false, anyProp=false, missing=[];
+  L.forEach(function(x){
+    if(!isFinite(x.entered)||x.entered<=0){ missing.push(x); return; }
+    if(x.doc && Math.abs(x.entered-x.rowPct)<=PROPOSAL_TOL){ anyDoc=true; }
+    else { anyProp=true; }
+  });
+  if(missing.length){
+    h+='<div class="wgi" data-propstate="waiting"><div class="wgd">Enter a percentage for '+
+      missing.map(function(x){return esc(x.name);}).join(' and ')+' above, and this block says whether a document states it.</div></div>';
+    if(!anyDoc&&!anyProp) return h;
+  }
+  if(anyDoc){
+    h+='<div class="wgi" data-propstate="document"><div class="wgt"><span class="rkind guideline" data-kind="doc">document</span> '+
+      (function(){var n=0;L.forEach(function(x){if(isFinite(x.entered)&&x.entered>0&&x.doc&&Math.abs(x.entered-x.rowPct)<=PROPOSAL_TOL)n++;});
+        return n>1?'The levels you entered are the levels this document states':'The level you entered is the level this document states';})()+'</div><div class="wgd">';
+    /* one document, one citation: two actives from the same section of the same
+       SmPC are one reference, not two copies of the same sentence */
+    var groups=[], byText={};
+    L.forEach(function(x){
+      if(!isFinite(x.entered)||x.entered<=0) return;
+      if(!(x.doc && Math.abs(x.entered-x.rowPct)<=PROPOSAL_TOL)) return;
+      var k=x.docText;
+      if(!byText[k]){ byText[k]={text:k,items:[]}; groups.push(byText[k]); }
+      byText[k].items.push(x);
+    });
+    groups.forEach(function(gp){
+      var names=gp.items.map(function(x){return '<b>'+esc(x.name)+' at '+ownNum(x.entered,2)+'% w/w</b>';});
+      var list=names.length>1?(names.slice(0,-1).join(', ')+' and '+names[names.length-1]):names[0];
+      h+='<div class="ownline">'+list+(names.length>1?' are the levels':' is the level')+' this document states: '+
+        '<span class="cite" data-cite="'+esc(gp.text)+'">'+esc(gp.text)+'</span></div>';
+    });
+    h+='<div class="ownline">Nothing is proposed for that level, because a document already states it. The excipient levels are a different matter: no document states them for this product, and they stay this tool\u2019s proposal.</div>';
+    h+='</div></div>';
+  }
+  if(anyProp){
+    var prop=L.filter(function(x){return isFinite(x.entered)&&x.entered>0&&!(x.doc&&Math.abs(x.entered-x.rowPct)<=PROPOSAL_TOL);});
+    h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> A trial at your levels, and no document states them</div><div class="wgd">';
+    h+='<div class="ownline">'+
+      prop.map(function(x){return '<b>'+esc(x.name)+' at '+ownNum(x.entered,2)+'% w/w</b> is not a level any document on this record states'+
+        (x.doc?(' (the document states '+ownNum(x.rowPct,2)+'%)'):'')+'.';}).join(' ')+
+      ' The trial below is built from your figures, and it is this tool\u2019s proposal: nothing published backs the levels you entered, and nothing here says they will work.</div>';
+    var g=a.gel||{}, apis=g.apis||[];
+    var aes=apis.filter(function(x){return x.cmc_mM;})[0], sal=apis.filter(function(x){return x.pka!=null;})[0];
+    var pct=null; prop.forEach(function(x){ if(/aescin/i.test(x.name)) pct=x.entered; });
+    var phEl=document.getElementById('o_ph'), ph=phEl?parseFloat(phEl.value):NaN;
+    if(aes&&pct&&isFinite(pct)){
+      var mM=pct*10/1131*1000, lo=aes.cmc_mM[0], hi=aes.cmc_mM[1];
+      var st=mM>hi?'above':(mM<lo?'below':'inside');
+      h+='<div class="ownline"><b>What it would be expected to show, on the aescin side.</b> At '+ownNum(pct,2)+'% w/w the aescin works out to '+ownNum(mM,2)+
+        ' mM in the aqueous gel (the same arithmetic the checks above use: '+ownNum(pct*10,2)+' g/L at about 1 g/mL, over 1131 g/mol). '+
+        'That is '+(st==='above'?'above the measured critical micelle concentration of 0.32 to 0.38 mM, so the saponin would be present as micelles':(st==='below'?'below the measured critical micelle concentration of 0.32 to 0.38 mM, so it would be present as single molecules':'inside the measured critical micelle concentration of 0.32 to 0.38 mM'))+'. '+
+        'If the batch comes out with the clarity and the viscosity you are aiming for at that level, the proposal stands at those figures; if it does not, the level is the first thing to change, one variable at a time.</div>';
+    }
+    if(sal&&isFinite(ph)){
+      var fr=1/(1+Math.pow(10,sal.pka-ph));
+      h+='<div class="ownline"><b>On the salicylate side.</b> At the pH you entered, '+ownNum(ph,2)+', the arithmetic puts '+ownNum(100*fr,2)+'% of the salicylate in the ionised form. '+
+        'A trial at these levels would be expected to stay clear while that holds; a fall in pH moves it towards the free acid, which is far less soluble in water. The tool does not predict when that happens.</div>';
+    }
+    h+='<div class="ownline"><b>What would prove this proposal wrong.</b> A batch at these figures that separates, stays opaque, or reads below the viscosity you need, measured with the spindle, speed and temperature recorded. '+
+      'That is a result about the levels you entered, not about the document\u2019s, and it is the result the next trial is built from.</div>';
+    h+='<div class="ownline">No report is held for a trial at these levels. Once you have run one, the result you record is the report: it is shown as REPORT, with your name and the date, and never as a document.</div>';
+    h+='</div></div>';
+  }
+  return h;
+}
+window.proposalBlock=proposalBlock; window.proposalCalc=proposalCalc;
+
 document.addEventListener('input',function(ev){
   var t=ev.target; if(!t||!t.id||t.id.indexOf('o_')!==0) return;
   var box=document.getElementById('ownOut'); if(!box) return;
@@ -1142,6 +1249,8 @@ document.addEventListener('input',function(ev){
   var a=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
   if(!a) return;
   try{ box.innerHTML=ownCalc(a); }catch(e){}
+  var pb=document.getElementById('propOut');
+  if(pb){ try{ pb.innerHTML=proposalCalc(a); if(window.numberReferences) numberReferences(pb); }catch(e){} }
 });
 /* the block opens filled from the record's own fields, so the reader sees what
    the checks say before changing anything; every keystroke replaces all of it */
@@ -1154,6 +1263,8 @@ try{
     if(!a||!document.querySelector('[data-own]')) return;
     box.setAttribute('data-filled','1');
     try{ box.innerHTML=ownCalc(a); }catch(e){}
+    var pb=document.getElementById('propOut');
+    if(pb){ try{ pb.innerHTML=proposalCalc(a); if(window.numberReferences) numberReferences(pb); }catch(e){} }
   };
   document.addEventListener('change',_ownFill);
   document.addEventListener('click',_ownFill);
@@ -2807,6 +2918,7 @@ function insertSupAfterText(root,needle,n){
   }
   return false;
 }
+window.numberReferences=numberReferences;
 function numberReferences(root){
   if(!root||!root.querySelector) return;
   var badge=root.querySelector('.obadge');
