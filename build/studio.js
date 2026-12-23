@@ -2742,7 +2742,7 @@ function specShort(txt){
    no Q column: an empty one would read as "no limit applies".
    ---------------------------------------------------------------------- */
 function methodsBlock(a){
-  var all=a&&a.methods; if(!all) return '';
+  var all=(a&&a.methods)||{};
   var m=all[(window.S&&S.form)||'tablet'];
   /* a form the databases do not describe gets the same named absence, never a silent omission */
   if(!m) m={none:'No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists.'};
