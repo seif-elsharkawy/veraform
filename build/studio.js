@@ -734,7 +734,7 @@ function gelCard(a){
     h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+stat+'</td>'+
       '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td></tr>';
   });
-  h+='<tr class="totrow"><td class="nm">Total</td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td></tr>';
+  h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td></tr>';
   h+='</tbody></table>';
   h+='<p class="small">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Each row is a weighed percentage of the batch, so the grams follow from it and the batch size.</p>';
@@ -2477,9 +2477,12 @@ function mbTable(res,label,a){
        sources hangs below all four of them at full width, so a band sentence
        reads on one or two lines instead of six in a narrow strip */
     var _rn=r.note||'', _disp=r.name;
-    if(a&&a.formula){
-      for(var _q=0;_q<a.formula.length;_q++){
-        var _f=a.formula[_q]; if(!_f) continue;
+    /* the note and the state chip come from the same form the card is
+       rendering: a capsule row must not carry the tablet row's note */
+    var _fr=((label==='fill weight'&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]));
+    if(_fr.length){
+      for(var _q=0;_q<_fr.length;_q++){
+        var _f=_fr[_q]; if(!_f) continue;
         var _fn=String(_f[0]||''), _base=_fn.replace(/\s*\(.*\)$/,'');
         if(_fn===String(r.name)||(r.kind==='api'&&/active/i.test(String(_f[1]||''))&&(_base===String(r.name)||_base===String(r.name).replace(/\s*\(.*\)$/,'')))){
           if(r.kind==='api') _disp=_fn;
@@ -2490,7 +2493,7 @@ function mbTable(res,label,a){
     }
     var _rnote=(_rn?'<div class="refsub" data-rownote="1" style="margin-top:3px">'+esc(_rn)+'</div>':'');
     /* the row says the state the engine block names, from the same function */
-    var _stR2=(a&&a.formula)?(a.formula.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
+    var _stR2=(_fr.length)?(_fr.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
     h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
@@ -2498,7 +2501,27 @@ function mbTable(res,label,a){
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
-  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){var _gap=Math.round((mb.tw-sm)*100)/100,_pg=Math.abs(sp-100);if(Math.abs(_gap)<0.005&&_pg<0.005) return '<span class="okmark">column adds up</span>';var _t=[];if(Math.abs(_gap)>=0.005)_t.push(f2(Math.abs(_gap))+' mg '+(_gap>0?'short':'over'));if(_pg>=0.005)_t.push(f2(sp)+'%');return '<span class="badmark">'+_t.join(' and ')+'</span>';})()+_totNote+'</td></tr>';
+  if(a&&a.totalNote) _totNote+='<div class="refsub" data-totalnote="1">'+esc(a.totalNote)+'</div>';
+  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){
+      /* The verdict is decided once, with a tolerance, and the reason is said
+         in words: a reader must never have to work out whether 99.90 is
+         rounding in the stored percentages or a row that went missing. The
+         figures themselves are never rounded to 100.00 to hide it. */
+      if(a&&a.totalNote) return '<span class="muted">printed as the document gives it</span>';
+      var _hasTw=(mb.tw!=null), _gap=_hasTw?Math.round((mb.tw-sm)*100)/100:null, _pg=Math.abs(sp-100);
+      var _absG=(_gap==null?0:Math.abs(_gap));
+      if((! _hasTw || _absG<0.005) && _pg<0.005) return '<span class="okmark">column adds up</span>';
+      if(_absG<=0.11 && _pg<=0.11){
+        var _w=[];
+        if(_pg>0.005) _w.push('the '+f2(_pg)+' is rounding in the stored percentages');
+        if(_absG>0.005) _w.push('the '+f2(_absG)+' mg is rounding in the stored masses');
+        return '<span class="okmark">column adds up &middot; '+_w.join(', and ')+'</span>';
+      }
+      var _t=[];
+      if(_absG>=0.005) _t.push(f2(_absG)+' mg '+(_gap>0?'short':'over'));
+      if(_pg>=0.005) _t.push(f2(sp)+'%');
+      return '<span class="badmark">'+_t.join(' and ')+'</span>';
+    })()+_totNote+'</td></tr>';
   h+='</tbody></table></div>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'

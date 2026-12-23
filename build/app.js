@@ -2011,7 +2011,7 @@ function select(id){
      wherever the last card happened to end */
   if(S.id) { try{ _scrollMem[S.id]=_paneScroll(); }catch(e){} }
   S.comboNotice=null;
-  S.id=id; S.dose=a.refDose; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.coat='ready';
+  S.id=id; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.dose=formDefaultDose(a,S.form); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
