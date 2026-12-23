@@ -2813,6 +2813,13 @@ function markText(a){
   return 'basis not stated';
 }
 function isPublished(a){ var c=basisInfo(a).cls; return c==='published'||c==='adapted'; }
+/* Two different claims live on one row and they must not be read as one:
+   the VALUE chip says where the percentage came from, and the RANGE line says
+   where the band came from. A starting-range row can carry a numbered band -
+   a guideline's page - while its value is still this tool's own figure. That
+   is two true statements about two different things, not a contradiction. An
+   audit that flags "numbered row, starting figure" as a stale sentence is
+   wrong, and the chip is about the value. */
 /* the status of one stored percentage and its range, stated at the row */
 function rowSource(a,row){
   var b=basisInfo(a);
