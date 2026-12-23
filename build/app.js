@@ -3149,6 +3149,17 @@ function mergedUI(a){
     host.appendChild(pn); panels[name]=pn;
   });
   items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
+  /* the reference heading and its list can arrive inside a wrapper: re-home
+     them so the References tab holds them and Composition does not */
+  var refP=panels['References & Source Records'];
+  if(refP){
+    Array.prototype.forEach.call(host.querySelectorAll('.refnumhead'),function(h){
+      var ol=h.nextElementSibling;
+      if(refP.contains(h)) return;
+      refP.appendChild(h);
+      if(ol&&ol.tagName&&ol.tagName.toLowerCase()==='ol') refP.appendChild(ol);
+    });
+  }
   /* 6. the tabs: pills, one selected */
   if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
   bar.innerHTML='';
