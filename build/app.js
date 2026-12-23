@@ -1113,6 +1113,7 @@ function renderCard(){
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
+  try{ buildSectionBar(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
@@ -1245,6 +1246,63 @@ function cardSummary(a,res,isCap){
     '<div class="sumline">'+esc(line)+'</div></div>';
 }
 window.cardSummary=cardSummary;
+
+
+/* ---- the section bar ---------------------------------------------------------
+   Six jumps, nothing moved: every section stays where it was and in the order
+   it was in, so a reader who ignores the bar reads exactly the card they read
+   before. The bar only opens a section and scrolls to it. */
+function _secFind(card,re){
+  var ds=card.querySelectorAll('details');
+  for(var i=0;i<ds.length;i++){
+    var s=ds[i].querySelector('summary');
+    if(s&&re.test(String(s.textContent||'').replace(/\s+/g,' ').trim())) return ds[i];
+  }
+  return null;
+}
+function buildSectionBar(a){
+  var host=document.querySelector('#card .card');
+  if(!host||host.querySelector('.secbar')) return;
+  var defs=[
+    ['Composition',function(c){ return c.querySelector('.formula-head')||c.querySelector('.mbstrip')||c.querySelector('.sum'); }],
+    ['Checks',function(c){ return c.querySelector('.mbline')||c.querySelector('.wg.q'); }],
+    ['Specification',function(c){ return _secFind(c,/^Specification/i); }],
+    ['Trials',function(c){ return _secFind(c,/^(Saved versions|In-house batch records)/i); }],
+    ['Calculation',function(c){ return _secFind(c,/^Calculation steps/i); }],
+    ['References',function(c){ return _secFind(c,/^References/i); }]
+  ];
+  var bar=document.createElement('nav');
+  bar.className='secbar'; bar.setAttribute('data-secbar','1'); bar.setAttribute('aria-label','Sections of this card');
+  var any=false;
+  defs.forEach(function(d){
+    var t=null; try{ t=d[1](host); }catch(e){ t=null; }
+    if(!t) return;
+    any=true;
+    var b=document.createElement('button');
+    b.type='button'; b.className='secbtn'; b.textContent=d[0];
+    b.onclick=function(){
+      try{
+        if(t.tagName==='DETAILS') t.open=true;
+        /* the bar wraps to two rows on a phone, so the offset is its measured
+           height rather than a number: the section's own summary must clear it */
+        var off=(bar.getBoundingClientRect().height||44)+10;
+        var y=t.getBoundingClientRect().top+window.scrollY-off;
+        window.scrollTo({top:Math.max(0,y),behavior:'auto'});
+        Array.prototype.forEach.call(bar.querySelectorAll('.secbtn'),function(x){ x.className='secbtn'; });
+        b.className='secbtn on';
+      }catch(e){}
+    };
+    bar.appendChild(b);
+  });
+  if(!any) return;
+  /* under the summary, so the card still opens with its name and its five-second
+     figures and the bar takes over once they scroll away */
+  var anchor=host.querySelector('[data-summary]')||host.querySelector('.badges')||host.firstChild;
+  if(anchor&&anchor.nextSibling) host.insertBefore(bar,anchor.nextSibling);
+  else if(anchor) host.appendChild(bar);
+  else host.insertBefore(bar,host.firstChild);
+}
+window.buildSectionBar=buildSectionBar;
 
 function renderChips(list){
   chips.innerHTML='';
