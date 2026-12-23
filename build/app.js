@@ -929,7 +929,8 @@ document.addEventListener('click',function(e){
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
-    card.innerHTML='<div class="card">'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+'</div>';
+    card.innerHTML='<div class="card">'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
+      (typeof methodsBlock==='function'?methodsBlock(a):'')+'</div>';
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
@@ -988,6 +989,9 @@ function renderCard(){
         h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
       }
     h+='<details><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>';
+    /* a gel is not a tablet or a capsule, so no engine section renders one: the
+       methods section still appears, and says what the databases hold or do not */
+    if(S.form==='gel'&&window.methodsBlock){ try{ h+=methodsBlock(a); }catch(e){} }
   h+=verSection(a);
     var rid=a.refs.slice();
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';

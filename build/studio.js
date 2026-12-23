@@ -2921,12 +2921,12 @@ function capsuleResultHTML(res,a){
   h+=maillardBlock(a);
   h+=dataFlagBlock(res);
   h+=warnGroups(res);
+  try{ h+=methodsBlock(a); }catch(e){}
   if(!res.ok){
     h+='<div class="refuse">No capsule size is printed for this request. The arithmetic above says why.</div>';
     return h;
   }
   h+=basisBlock(a);
-  try{ h+=methodsBlock(a); }catch(e){}
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.status)+'</span></div>';
   /* the API mass in the head is the one the rows print, not a second figure
      derived from the label claim: on azithromycin those differ by 0.4 mg because
