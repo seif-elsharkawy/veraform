@@ -2750,11 +2750,29 @@ function specBlock(a){
   if(d){
     h+='<div class="wgh" style="margin-top:12px">Dissolution: there is no single Q</div>';
     h+='<p class="small">'+esc(d.rule)+'</p>';
+    h+='<p class="small"><b>1. The compendial tests, with their Q from the monograph.</b></p>';
     h+='<table class="mbt fmt spect"><thead><tr><th>Test</th><th>Apparatus</th><th>Medium</th><th>Time</th><th class="num">Q</th><th>Detection</th></tr></thead><tbody>';
     (d.tests||[]).forEach(function(t){
       h+='<tr><td class="nm">'+esc(t.n)+'</td><td>'+esc(t.app)+'</td><td>'+esc(t.med)+'</td><td>'+esc(t.t)+'</td><td class="num"><b>'+esc(t.q)+'</b></td><td>'+esc(t.det)+'</td></tr>';
     });
     h+='</tbody></table>';
+    if(d.uspDb){
+      h+='<p class="small"><b>2. The same conditions in the USP dissolution methods database, which carries no Q.</b> <span class="cite" data-cite="'+esc(d.uspDb.src)+'">USP Dissolution Methods Database</span> '+esc(d.uspDb.note)+'</p>';
+      h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Medium</th><th>Time</th><th>Detection</th></tr></thead><tbody>';
+      (d.uspDb.rows||[]).forEach(function(t){
+        h+='<tr><td class="nm">'+esc(t.n)+'</td><td>'+esc(t.app)+'</td><td>'+esc(t.med)+'</td><td>'+esc(t.t)+'</td><td>'+esc(t.det)+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    }
+    if(d.fda){
+      h+='<p class="small"><b>3. A recommended method from the FDA database, which is not a requirement and sets no limit.</b> <span class="cite" data-cite="'+esc(d.fda.src)+'">FDA Dissolution Methods Database</span> <span class="cite" data-cite="'+esc(d.fda.src2)+'">FDA dissolution guidance (2018)</span> '+esc(d.fda.note)+'</p>';
+      h+='<table class="mbt fmt spect"><thead><tr><th>Row</th><th>Apparatus and speed</th><th>Medium</th><th>Criteria the guidance states</th><th>Status</th></tr></thead><tbody>';
+      (d.fda.rows||[]).forEach(function(t){
+        h+='<tr><td class="nm">'+esc(t.n)+'</td><td>'+esc(t.app)+'</td><td>'+esc(t.med)+'</td><td>'+esc(t.t)+'</td><td>'+esc(t.det)+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    }
+    if(d.compare) h+='<p class="small" data-disscompare="1"><b>Where the two disagree, and why it matters.</b> '+esc(d.compare)+'</p>';
   }
   h+='<p class="small">What this tool computes is the mass balance and the drug load. It cannot predict dissolution, disintegration, assay, impurities, friability or uniformity, and it prints no predicted value for any of them. A specification is met by a measurement on a batch, and this card is not that measurement.</p>';
   h+='</div></details>';

@@ -2284,7 +2284,9 @@ function bsSteps(c){
     st.push({t:'Encapsulation',
       ch:'Fill '+fmt(c.tw)+' mg of the blend into each capsule (size '+esc(((a.capsule&&a.capsule.size)||'-'))+').',
       chk:'Fill weight on 20 capsules; lock length; appearance',
-      tg:bsCapMassLimit(c.tw)+'. Check the fill weight at the start, the middle and the end of the run.'});
+      tg:bsCapMassLimit(c.tw)+'. Check the fill weight at the start, the middle and the end of the run. '+
+         'Disintegration: the criterion is set by the monograph for this product, and the general chapter gives the criterion for the dosage form. '+
+         '<b>This build does not cite a capsule disintegration time, so none is printed here</b>: that is a sourcing gap on this card, and the limit has to come from the monograph before it is used.'});
   } else {
     st.push({t:'Compression',
       ch:'Compress at <b>'+fmt(c.coreMg)+' mg per tablet</b>, the uncoated core.'+(c.coatMg>0?(' After coating the finished tablet is '+fmt(c.tw)+' mg, which is '+fmt(c.coatMg)+' mg more: do not set the press to that number.'):(c.filmMg>0?(c.coatOptional?' The film, if you apply it, adds about '+fmt(c.filmMg)+' mg on top.':' The '+(c.coatKind==='enteric'?'enteric coat':'film')+' adds about '+fmt(c.filmMg)+' mg on top, so the finished tablet is about '+fmt(c.coreMg+c.filmMg)+' mg.'):''))+' Set the pre-compression, main compression and turret speed, and record them.',
