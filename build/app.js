@@ -3162,6 +3162,12 @@ function mergedUI(a){
     host.appendChild(pn); panels[name]=pn;
   });
   items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
+  /* the composition table opens the tab, the way the comp reads */
+  var compP=panels['Composition'];
+  if(compP){
+    var tb=compP.querySelector('table.mbt');
+    if(tb&&compP.firstElementChild!==tb) compP.insertBefore(tb,compP.firstElementChild);
+  }
   /* the reference heading and its list can arrive inside a wrapper: re-home
      them so the References tab holds them and Composition does not */
   var refP=panels['References & Source Records'];
