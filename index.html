@@ -420,10 +420,13 @@ table.mbt tr.refout td{background:#fdf1f1}
 .refsub{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
 table.mbt.fmt{table-layout:fixed}
 table.mbt.fmt td.nm{max-width:none}
-table.mbt.fmt th:nth-child(1),table.mbt.fmt td:nth-child(1){width:44%}
-table.mbt.fmt th:nth-child(2),table.mbt.fmt td:nth-child(2){width:9%;white-space:nowrap}
-table.mbt.fmt th:nth-child(3),table.mbt.fmt td:nth-child(3){width:9%;white-space:nowrap}
-table.mbt.fmt th:nth-child(4),table.mbt.fmt td:nth-child(4){width:38%}
+table.mbt.fmt th:nth-child(1),table.mbt.fmt td:nth-child(1){width:36%}
+table.mbt.fmt th:nth-child(2),table.mbt.fmt td:nth-child(2){width:20%;white-space:nowrap}
+table.mbt.fmt th:nth-child(3),table.mbt.fmt td:nth-child(3){width:20%;white-space:nowrap}
+table.mbt.fmt th:nth-child(4),table.mbt.fmt td:nth-child(4){width:24%}
+table.mbt.fmt th.num{text-align:right}
+table.mbt.fmt th .coltag{display:block;margin:0 0 3px 0;font-size:9.5px;padding:1px 4px}
+table.mbt.fmt th .thlab{display:block}
 table.mbt.fmt tr.det td{width:auto}
 table.mbt.fmt th{vertical-align:bottom}
 .colkey{font-size:11.5px;color:var(--muted);margin:0 0 4px 2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -3088,7 +3091,14 @@ function mbStrip(res,label,a){
   h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
   h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
   h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?'closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
-  h+='<div class="mbs">'+(mb.ok?'<span class="okmark">adds up</span>':'<span class="badmark">short</span>')+rowTrace(a,'balance')+'</div>';
+  /* the strip reports the sums the reader can see, not the engine's unrounded
+     ones: a total row that says "adds up" beside 99.99% is the same false
+     assurance as any other */
+  var _pctSum=0; (res.rows||[]).forEach(function(r){ _pctSum+=(r.dispPct!=null?r.dispPct:r.pct); });
+  _pctSum=Math.round(_pctSum*100)/100;
+  var _mgGap=Math.round((mb.tw-tot)*100)/100;
+  var _close=(Math.abs(_mgGap)<0.005&&Math.abs(_pctSum-100)<0.005);
+  h+='<div class="mbs">'+(_close?'<span class="okmark">adds up</span>':'<span class="badmark">'+(Math.abs(_mgGap)>=0.005?fmt(Math.abs(_mgGap))+' mg '+( _mgGap>0?'short':'over'):'')+(Math.abs(_mgGap)>=0.005&&Math.abs(_pctSum-100)>=0.005?' and ':'')+(Math.abs(_pctSum-100)>=0.005?f2(_pctSum)+'% against 100%':'')+'</span>')+rowTrace(a,'balance')+'</div>';
   h+='</div>';
   if(!mb.ok){
     h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
@@ -3792,8 +3802,8 @@ function mbTable(res,label,a){
   /* a sentence every row would repeat is said once, above the table */
   var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
   var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
-  var h='<div class="colkey">% w/w '+colTag(_colPct)+' &middot; mg '+colTag(_colMg)+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
-  h+='<table class="mbt fmt"><thead><tr><th>Component</th><th class="num">% w/w'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">mg'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
+  var h='<div class="colkey">'+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
+  h+='<table class="mbt fmt"><thead><tr><th>Component</th><th class="num">'+colTag(_colPct)+'<span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num">'+colTag(_colMg)+'<span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
@@ -3813,7 +3823,7 @@ function mbTable(res,label,a){
                  :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
-      sub='this row\'s level '+f2(r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
+      sub='this row\'s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
     } else if(r.bandMgLo!=null){
       /* the document gives milligrams per tablet; the row shows its figure and
          the share of this tablet it works out to, so the two can be read together */
@@ -3824,12 +3834,12 @@ function mbTable(res,label,a){
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
     } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
       var _kn0=srcKind(r.rsrc);
-      sub=(r.refPct!=null?'this row\u2019s level '+(Math.round(r.refPct*100)/100)+'% &middot; ':'')+
+      sub=(r.refPct!=null?'this row\u2019s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% &middot; ':'')+
           (_kn0==='remainder'?'the remainder of the tablet weight; no band is claimed for this row':'no band is claimed for this row');
     }
     else if(r.kind==='api'){ sub='active'; }
     else { sub='no range stated'; }
-    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null) sub='this row\u2019s level '+(Math.round(r.refPct*100)/100)+'% &middot; '+sub;
+    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null) sub='this row\u2019s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% &middot; '+sub;
     var stat='';
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
@@ -3888,7 +3898,7 @@ function mbTable(res,label,a){
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
-  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(mb.ok?'<span class="okmark">column adds up</span>':'<span class="badmark">'+fmt(mb.unallocated)+' mg short</span>')+_totNote+'</td></tr>';
+  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){var _gap=Math.round((mb.tw-sm)*100)/100,_pg=Math.abs(sp-100);if(Math.abs(_gap)<0.005&&_pg<0.005) return '<span class="okmark">column adds up</span>';var _t=[];if(Math.abs(_gap)>=0.005)_t.push(f2(Math.abs(_gap))+' mg '+(_gap>0?'short':'over'));if(_pg>=0.005)_t.push(f2(sp)+'%');return '<span class="badmark">'+_t.join(' and ')+'</span>';})()+_totNote+'</td></tr>';
   h+='</tbody></table>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
@@ -4091,7 +4101,25 @@ function coverageBlock(a){
   return h+'</div>';
 }
 
+/* the percentage is the stored value and the milligram is derived from it:
+   one number rendered twice, never two rounded copies. Published masses keep
+   the document's own figures and are not overwritten. */
+function normaliseRowFigures(res,a){
+  if(!res||!res.rows||!a) return res;
+  var cls=(basisInfo(a).cls||'');
+  if(cls==='published'||cls==='adapted-mass'||a.printedRows) return res;
+  var tw=res.tw;
+  res.rows.forEach(function(r){
+    if(r.pct==null||!(tw>0)) return;
+    r.dispPct=Math.round(r.pct*100)/100;
+    r.dispMg=Math.round(r.dispPct*tw)/100;
+    if(r.refPct!=null) r.refPct=r.dispPct;
+  });
+  res.mgDec=2;
+  return res;
+}
 function tabletResultHTML(res,a,list){
+  res=normaliseRowFigures(res,a);
   var h='';
   h+=maillardBlock(a);
   h+=dataFlagBlock(res);
