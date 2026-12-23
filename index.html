@@ -3207,8 +3207,7 @@ function gelCard(a){
   if(a.basisHTML&&a.basisHTML.length) h+='<ul class="blist">'+a.basisHTML.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>';
   else if(a.basis) h+='<div class="bq">'+esc(a.basis)+'</div>';
   h+=trial1Block(a);
-  h+='<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Printable brief (one page)</button>'+
-     '<span class="small">A4, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
+  h+=briefBar(a);
   h+='</div>';
   /* composition */
   var sum=0, sumg=0;
@@ -3316,6 +3315,10 @@ function gelCard(a){
    in colour. It carries the same scope statement the card does, because a brief
    that leaves without it would be the one page where the tool stops being
    honest. */
+function briefBar(a){
+  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Printable brief (one page)</button>'+
+    '<span class="small">A4, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
+}
 function briefHTML(){
   var card=document.getElementById('card');
   if(!card) return '';
@@ -3373,9 +3376,19 @@ function briefHTML(){
   /* checks: the claim each one makes, one line each */
   var checks='';
   Array.prototype.forEach.call(card.querySelectorAll('[data-check] .wgt, [data-check] .wgh'),function(e){ checks+='<li>'+esc2(e.innerText.replace(/\s+/g,' '))+'.</li>'; });
-  var mbEl=card.querySelector('.mbline'); var mbTxt=mbEl?esc2(mbEl.innerText.replace(/\s+/g,' ')):'';
+  /* the balance line on a tablet card also carries the audit trail; the brief
+     takes the statement, not the whole derivation */
+  var mbEl=card.querySelector('.mbline'); var mbRaw=mbEl?mbEl.innerText.replace(/\s+/g,' '):'';
+  var _cut=mbRaw.indexOf('This checks that');
+  if(_cut>0){ var _tail=mbRaw.slice(_cut); var _end=_tail.indexOf('. It says'); mbRaw=mbRaw.slice(0,_cut)+(_end>0?_tail.slice(0,_end+1):_tail.slice(0,120)); }
+  if(mbRaw.length>420) mbRaw=mbRaw.slice(0,417).replace(/\s+\S*$/,'')+'\u2026';
+  var mbTxt=esc2(mbRaw);
   /* cautions: the label and the first sentence of each */
   var caut='';
+  if(!card.querySelector('[data-cautions]')&&a.cautions&&a.cautions.length){
+    a.cautions.forEach(function(t){ var tt=String(t).replace(/\s+/g,' ').trim();
+      caut+='<li>'+esc2(tt.length>300?(tt.slice(0,297).replace(/\s+\S*$/,'')+'\u2026'):tt)+'</li>'; });
+  }
   Array.prototype.forEach.call(card.querySelectorAll('[data-cautions] li'),function(li){
     var t=li.innerText.replace(/\s+/g,' ').trim();
     /* the label and the substance, not the label alone: a caution printed as
@@ -3391,18 +3404,19 @@ function briefHTML(){
   var cov=covEl?esc2(covEl.innerText.replace(/\s+/g,' ').slice(0,300)):'';
   var css=''+
    '@page{size:A4;margin:9mm 10mm}'+
-   'body{font:8.6pt/1.28 Georgia,serif;color:#000;margin:0}'+
+   'body{font:8.1pt/1.2 Georgia,serif;color:#000;margin:0}'+
    'h1{font-size:13pt;margin:0 0 1.5mm}'+
    '.scope{border:1.5pt solid #000;padding:1.8mm 2.2mm;margin:0 0 2.4mm;font-size:8.2pt}'+
-   'h2{font-size:9.4pt;margin:2.6mm 0 1mm;border-bottom:0.8pt solid #000;padding-bottom:0.6mm}'+
+   'h2{font-size:9pt;margin:1.9mm 0 0.7mm;border-bottom:0.8pt solid #000;padding-bottom:0.4mm}'+
    'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
-   'th,td{border-bottom:0.4pt solid #999;padding:0.7mm 1mm;text-align:left;vertical-align:top;overflow-wrap:anywhere}'+
+   'th,td{border-bottom:0.4pt solid #999;padding:0.5mm 0.9mm;text-align:left;vertical-align:top;overflow-wrap:anywhere}'+
    'th{border-bottom:1pt solid #000;font-size:8pt;white-space:nowrap}'+
    'td.n{text-align:right;width:14mm}td.k{width:24mm;font-size:7.2pt}'+
    '.mk{display:inline-block;border:0.7pt solid #000;padding:0 0.8mm;font-size:6.6pt;letter-spacing:.02em}'+
    '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
    '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
-   'ul,ol{margin:0.6mm 0 0 4.5mm;padding:0}li{margin:0 0 0.5mm}'+
+   'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
+   '.refs li{font-size:7.2pt}'+
    '.key{font-size:7.4pt;margin:0 0 2mm}'+
    '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}';
   var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose)).slice(0,80)):'')+'</h1>'+
@@ -3414,7 +3428,7 @@ function briefHTML(){
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
   if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
   if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
-  if(refs) body+='<h2>References</h2><ol style="list-style:none;margin-left:0">'+refs+'</ol>';
+  if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
   body+='<div class="foot">Trial 1 and the observation list are on the card. The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
   return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body>'+head+body+'</body></html>';
 }
@@ -4536,6 +4550,7 @@ function normaliseRowFigures(res,a){
 function tabletResultHTML(res,a,list){
   res=normaliseRowFigures(res,a);
   var h='';
+  h+=briefBar(a);
   h+=maillardBlock(a);
   h+=dataFlagBlock(res);
   h+=warnGroups(res);
