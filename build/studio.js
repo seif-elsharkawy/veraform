@@ -2306,7 +2306,10 @@ function rowStateTag(r,a){
   if(r[8]){
     if(isActive) docLevel=true;
     else { var cls=''; try{ cls=(rowSource(a||{}).valueCls||''); }catch(e){ cls=''; }
-           docLevel=(cls==='published'||cls==='adapted'||cls==='adapted-mass'); }
+           /* 'src' is the value rowSource returns for a published record's cited
+              row; without it here every published card chips its document's own
+              amounts as this tool's proposal under a badge that says otherwise */
+           docLevel=(cls==='published'||cls==='adapted'||cls==='adapted-mass'||cls==='src'); }
   }
   var tag=docLevel?'DOCUMENT':((kind==='remainder')?'REMAINDER':((kind==='noband')?'NO BAND':''));
   if(/this tool['\u2019]?s proposal/i.test(String(r[8]||''))) tag='PROPOSAL';
