@@ -3404,14 +3404,26 @@ function briefHTML(){
   Array.prototype.forEach.call(card.querySelectorAll('.refnumlist li'),function(li,i){
     refs+='<li><b>['+(i+1)+']</b> '+esc2(li.innerText.replace(/\s+/g,' '))+'</li>';
   });
+  /* coverage is three facts per strength - what state it is in, what strength,
+     and which document says so - so it prints as three columns, not a sentence
+     that repeats itself */
   var covEl=card.querySelector('[data-coverage]');
   var cov='';
   if(covEl){
     var _head=covEl.querySelector('.covhead');
-    var _items=Array.prototype.map.call(covEl.querySelectorAll('.covlist > *'),function(x){return x.innerText.replace(/\s+/g,' ').trim();}).filter(function(x){return x;});
-    cov=(_head?esc2(_head.innerText.replace(/\s+/g,' ').trim()):'')+
-        (_items.length?(' Strengths and states: '+_items.map(function(t){return esc2(t);}).join(' &middot; ')):'');
-    if(!_head&&!_items.length) cov=esc2(covEl.innerText.replace(/\s+/g,' ').trim());
+    var _st=covEl.querySelectorAll('.covlist .covstate'),
+        _sp=covEl.querySelectorAll('.covlist .covstr'),
+        _nt=covEl.querySelectorAll('.covlist .covnote');
+    cov=(_head?('<div>'+esc2(_head.innerText.replace(/\s+/g,' ').trim())+'</div>'):'');
+    if(_st.length){
+      var _rows='';
+      for(var i=0;i<_st.length;i++){
+        _rows+='<tr><td class="cvs">'+esc2((_st[i].innerText||'').trim())+'</td><td class="cvt">'+esc2((_sp[i]?_sp[i].innerText:'').trim())+'</td><td>'+esc2((_nt[i]?_nt[i].innerText:'').trim())+'</td></tr>';
+      }
+      cov+='<table class="cov"><thead><tr><th class="cvs">State</th><th class="cvt">Strength</th><th>Source</th></tr></thead><tbody>'+_rows+'</tbody></table>';
+    } else if(!_head) {
+      cov=esc2(covEl.innerText.replace(/\s+/g,' ').trim());
+    }
   }
   var css=''+
    '@page{size:A4;margin:9mm 10mm}'+
@@ -3427,6 +3439,9 @@ function briefHTML(){
    '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
    '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
    '.mk.derived{border-style:double;border-width:1.6pt}'+
+   '.covwrap{font-size:7.6pt;margin:0 0 2mm}'+
+   'table.cov td,table.cov th{padding:0.35mm 0.9mm;font-size:7.4pt}'+
+   'table.cov .cvs{width:26mm}table.cov .cvt{width:28mm}'+
    'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
    '.refs li{font-size:7.2pt}'+
    '.key{font-size:7.4pt;margin:0 0 2mm}'+
@@ -3435,7 +3450,7 @@ function briefHTML(){
    '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
    '<b>The checks say nothing about whether the formulation is sound.</b></div>'+
    '<div class="key"><span class="mk">DOCUMENT</span> a published document\u2019s figure, numbered &nbsp; <span class="mk derived">DERIVED</span> this tool\u2019s arithmetic on a documented figure, such as a percentage from a stated strength &nbsp; <span class="mk proposal">PROPOSAL</span> this tool\u2019s own suggestion &nbsp; <span class="mk report">REPORT</span> what a person did and saw, with the date. Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
-   (cov?('<div class="key">'+cov+'</div>'):'');
+   (cov?('<h2>Coverage</h2><div class="covwrap">'+cov+'</div>'):'');
   var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Basis</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
   if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
@@ -5270,6 +5285,13 @@ function numberReferences(root){
     }
     return null;
   }
+  /* NUMBERS ARE PER CARD, NOT GLOBAL.
+     A document takes the number its first citation on THIS card gives it, so the
+     same paper is [1] on one record and [4] on another. Never write a reference
+     number into prose by hand: it would be wrong the moment either card gains a
+     reference. Cite by pointer (data-cite) and let this mint the number, and if a
+     sentence must point at another card's list, write "the reference on the
+     atorvastatin card" rather than a number. */
   function addRefs(raw,forceUnv,kindHint){
     if(!raw) return [];
     var out=[], unv=!!forceUnv||/Unverified/i.test(raw);
