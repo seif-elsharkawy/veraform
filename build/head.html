@@ -1637,6 +1637,150 @@ tr.totrow td,table.mbt tr.totrow td{background:#f7f9fb!important;border-top:1px 
   .secbtn{white-space:nowrap!important}
 }
 
+
+/* ==========================================================================
+   MERGED DESIGN v2 - the comp's visual language, this tool's data.
+   Navy rail, a white record band with four tinted figure chips, pill tabs,
+   status tints used for meaning only, cards with one radius and one shadow.
+   ========================================================================== */
+:root{
+  --navy:#101c2e; --navy2:#182a43; --navy3:#22374f;
+  --acc:#2b6cb0; --acc-t:#e8f0fa; --acc-d:#1d4e86;
+  --warn:#b7791f; --warn-t:#fdf4e3;
+  --ok:#0f6b5c; --ok-t:#e7f3ef;
+  --ink:#16202a; --mut:#5b6a72; --line:#e2e8ee; --line2:#eef2f6;
+  --page:#f2f5f8; --card:#fff;
+  --r:7px; --sh:0 1px 2px rgba(16,28,46,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body{background:var(--page)!important;color:var(--ink)!important}
+/* ---------- the dark rail ---------- */
+@media(min-width:1100px){
+  .wrap{grid-template-columns:330px minmax(0,1fr)!important;column-gap:16px!important;max-width:1580px!important;padding:12px 16px 34px!important}
+  .paneL{background:var(--navy)!important;border:0!important;border-radius:var(--r)!important;padding:12px 12px 16px!important;position:sticky!important;top:12px!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important;box-shadow:var(--sh)!important}
+  .paneL *{color:#cfd9e4!important}
+  .paneR{position:sticky!important;top:12px!important;height:calc(100vh - 24px)!important;overflow-y:auto!important;border:0!important;padding:0!important}
+  .paneL::-webkit-scrollbar{width:8px}
+  .paneL::-webkit-scrollbar-thumb{background:#33495f;border-radius:8px}
+}
+.searchbox input{background:var(--navy2)!important;border:1px solid #2b405a!important;border-radius:6px!important;color:#eaf1f8!important}
+.searchbox input::placeholder{color:#8ba0b6!important}
+.toolbar>.tbtn{background:var(--navy2)!important;border:1px solid #2b405a!important;border-radius:6px!important;color:#dbe6f1!important}
+.toolbar>.tbtn.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.toolpanel{background:var(--navy2)!important;border:1px solid #2b405a!important;border-radius:6px!important}
+.tbtn.tp{background:transparent!important;border:1px solid #2b405a!important;color:#cfd9e4!important}
+.tbtn.tp .n{color:#fff!important}
+.tgh{color:#7e93a9!important}
+.lfilter .lf{background:var(--navy2)!important;border:1px solid #2b405a!important;color:#cfd9e4!important;border-radius:6px!important}
+.lfilter .lf.on{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.lfilter .lf.on .n{color:#fff!important}
+.lfsum,.lffull,.legend,.statecap{color:#8ba0b6!important}
+.lffull{background:var(--navy2)!important;border:1px solid #2b405a!important}
+.ffilter .ff{background:var(--navy2)!important;border:1px solid #2b405a!important;color:#cfd9e4!important;border-radius:6px!important}
+.ffilter .ff .n{color:#8ba0b6!important}
+.ffilter .ff.on{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.ffilter .ff.on .n{color:#fff!important;opacity:.9}
+.ffscroll{gap:5px!important}
+.statelab{color:#7e93a9!important}
+.statepills{border-top:1px solid #2b405a!important}
+.statepills .ff.state{border-style:dashed!important}
+.idxhead{border-bottom:1px solid #2b405a!important}
+.idxname{color:#7e93a9!important}
+.idxn{color:#7e93a9!important}
+.idxrow{background:transparent!important;border:1px solid transparent!important;border-radius:6px!important;box-shadow:none!important}
+.idxrow:hover{background:var(--navy2)!important}
+.idxrow.on{background:var(--navy3)!important;border-color:#33506e!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+.idxrow.on .idxnme{color:#fff!important;font-weight:750!important}
+.idxrow.on .idxst,.idxrow.on .idxstr{color:#c3d2e2!important}
+.idxnme{color:#e6eef6!important;font-weight:600!important}
+.idxst{color:#8ba0b6!important}
+.idxstr{color:#a9bccd!important}
+.chipsel{background:var(--navy2)!important;border:1px solid #2b405a!important;color:#eaf1f8!important}
+/* ---------- the record band ---------- */
+.card,#card .card{border-radius:var(--r)!important;border:1px solid var(--line)!important;background:var(--card)!important;box-shadow:var(--sh)!important;padding:0 0 10px!important}
+.rhead{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:18px!important;padding:14px 16px 12px!important;border-bottom:1px solid var(--line)!important;background:var(--card)!important}
+.rhead .mdid{min-width:0}
+.rhead h2,#card .rhead h2{font-size:22px!important;font-weight:750!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin:0!important}
+.rhead .sub{margin:2px 0 7px!important;font-size:11.5px!important;color:var(--mut)!important}
+.rhead .badges{margin:0!important;display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+.rhead .sum{display:flex!important;gap:8px!important;border:0!important;background:none!important;padding:0!important;margin:0!important;grid-template-columns:none!important;flex:0 0 auto!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+.rhead .sumcell{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:104px!important;padding:7px 11px 8px!important;border:1px solid var(--line)!important;border-radius:6px!important;background:#f7f9fb!important;border-left:0!important}
+.rhead .sumcell b{font-size:19px!important;font-weight:750!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;color:var(--ink)!important;order:2!important;line-height:1.15!important}
+.rhead .sumcell span{font-size:8.5px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:var(--mut)!important;font-weight:800!important;order:1!important;margin:0 0 3px!important;white-space:nowrap!important}
+.rhead .sumline{display:none!important}
+/* the four chips carry one small mark each, drawn, not an icon font */
+.rhead .sumcell:before{content:"";display:block;width:14px;height:2px;border-radius:2px;background:var(--acc);margin:0 0 5px}
+.rhead .sumcell:nth-child(2):before{background:var(--ok)}
+.rhead .sumcell:nth-child(3):before{background:var(--navy)}
+.rhead .sumcell:nth-child(4):before{background:var(--warn)}
+/* the summary sentence stays visible under the band, it is the honest line */
+.mdsumline{font-size:10.5px!important;color:var(--mut)!important;background:#f7f9fb!important;border-bottom:1px solid var(--line)!important;padding:6px 16px!important;line-height:1.45!important}
+/* pill tabs */
+.secbar{display:flex!important;flex-wrap:wrap!important;gap:6px!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;padding:9px 12px!important;margin:0!important}
+.secbtn{background:#eef2f6!important;border:1px solid transparent!important;border-radius:999px!important;font-size:11.5px!important;font-weight:700!important;color:#4a5b68!important;padding:6px 12px!important;min-height:0!important}
+.secbtn.on{background:var(--navy)!important;border-color:var(--navy)!important;color:#fff!important}
+.secbtn:hover{background:#e3eaf1!important;color:var(--ink)!important}
+.secbtn.on:hover{background:var(--navy)!important;color:#fff!important}
+/* panels */
+.mdpanel{padding:0 0 4px!important}
+.mdpanel[hidden]{display:none!important}
+/* status chips: tint, and only for meaning */
+.b{border-radius:999px!important;font-size:10px!important;font-weight:750!important;padding:3px 9px!important;background:#eef2f6!important;border:1px solid #dde5ec!important;color:#42525c!important}
+.b.grey{background:#eef2f6!important;border-color:#dde5ec!important;color:#42525c!important}
+.b.ver{background:var(--ok-t)!important;border-color:#c2ded6!important;color:var(--ok)!important}
+.obadge{border-radius:999px!important;font-size:10px!important;font-weight:750!important;padding:3px 9px!important}
+.obadge.pub{background:var(--acc-t)!important;border-color:#c6dbf3!important;color:var(--acc-d)!important}
+.obadge.usr{background:var(--ok-t)!important;border-color:#c2ded6!important;color:var(--ok)!important}
+.obadge.start,.obadge.ada,.obadge.theo{background:var(--warn-t)!important;border-color:#eddcbc!important;color:#7a5200!important}
+.obadge.un{background:#f6eaea!important;border-color:#e6cdcd!important;color:#8c2b2b!important}
+.pmk,.rkind,.rstat,.tag,.v{border-radius:999px!important;font-size:9.5px!important;font-weight:750!important;padding:2px 7px!important}
+.pmk.pub{background:var(--acc-t)!important;color:var(--acc-d)!important;border-color:#c6dbf3!important}
+.pmk.start,.pmk.usr,.pmk.dg{background:var(--warn-t)!important;color:#7a5200!important;border-color:#eddcbc!important}
+.pmk.none{background:#f6eaea!important;color:#8c2b2b!important;border-color:#e6cdcd!important}
+.rkind.guideline{background:var(--ok-t)!important;border-color:#c2ded6!important;color:var(--ok)!important}
+.rkind.manufacturer{background:var(--acc-t)!important;border-color:#c6dbf3!important;color:var(--acc-d)!important}
+.rkind.patent{background:#eef0f7!important;border-color:#d3d8e8!important;color:#3b3f63!important}
+.rkind.proposal{background:var(--warn-t)!important;border-color:#eddcbc!important;color:#7a5200!important}
+.v.ok{background:var(--ok-t)!important;border-color:#c2ded6!important;color:var(--ok)!important}
+.v.warn{background:var(--warn-t)!important;border-color:#eddcbc!important;color:#7a5200!important}
+.v.bad{background:#f6eaea!important;border-color:#e6cdcd!important;color:#8c2b2b!important}
+/* cards with one radius and one shadow */
+.wg,.mbline,.basisbox,.formula-head,.calcbox,.iidpanel,.studiobar,.bsbtnrow,.mdpanel>details{border-radius:var(--r)!important;border:1px solid var(--line)!important;background:var(--card)!important;box-shadow:var(--sh)!important;margin:10px 14px!important;padding:11px 13px!important}
+.wg{border-left:1px solid var(--line)!important}
+.wg.q{border-top:2px solid var(--warn)!important}
+.wg.bad{border-top:2px solid #8c2b2b!important}
+.wg.need{border-top:2px solid var(--acc)!important}
+.wg.note{border-top:2px solid var(--navy)!important}
+.wgh{font-size:9.5px!important;letter-spacing:.12em!important;color:var(--mut)!important;font-weight:800!important;margin:0 0 7px!important}
+.wgt{font-size:12.5px!important;font-weight:750!important;margin:0 0 2px!important}
+.wgd{font-size:12px!important;line-height:1.5!important;color:#33424a!important}
+.mbline{border-top:1px solid var(--line)!important}
+.mdpanel>details{background:var(--card)!important;border-top:1px solid var(--line)!important}
+.mdpanel>details>summary{padding:10px 13px!important;font-size:12px!important;font-weight:700!important}
+.mdpanel>details>.body{padding:0 13px 12px!important}
+.mdpanel>h3{margin:14px 14px 6px!important;font-size:9.5px!important;letter-spacing:.13em!important;color:#3d4a51!important;font-weight:800!important}
+.mdpanel>p.small{margin:6px 14px 10px!important}
+.mdpanel>table{margin:10px 14px!important;width:calc(100% - 28px)!important;border-radius:6px!important;overflow:hidden!important}
+.mdpanel>.msg.ok{margin:10px 14px!important}
+/* tables inside cards */
+th,table.mbt th{background:#f7f9fb!important;border-bottom:1px solid var(--line)!important;font-size:9px!important;letter-spacing:.08em!important;color:#3d4a51!important;font-weight:800!important;text-transform:uppercase!important;padding:6px!important}
+td,table.mbt td{border-bottom:1px solid var(--line2)!important;padding:6px!important}
+table.mbt tbody tr.det.detopen{display:table-row!important}
+table.mbt tbody tr.det td{background:#fafbfd!important}
+tr.totrow td,table.mbt tr.totrow td{background:#f7f9fb!important;border-top:1px solid var(--line)!important;font-weight:750!important}
+@media(max-width:1099px){
+  .paneL{background:var(--navy)!important;border-radius:var(--r)!important;padding:12px!important}
+  .rhead{flex-direction:column!important;gap:10px!important;position:static!important}
+  .rhead .sum{justify-content:flex-start!important}
+  .rhead .sumcell{min-width:0!important;flex:1 1 44%!important}
+  .secbar{flex-wrap:nowrap!important;overflow-x:auto!important}
+  .secbtn{white-space:nowrap!important}
+}
+
+.ffscroll{max-height:none!important;overflow:visible!important}
+.paneL .idxhead{background:transparent!important;position:static!important}
+.paneL .ff.empty{color:#8ba0b6!important}
+
 </style>
 </head>
 <body>

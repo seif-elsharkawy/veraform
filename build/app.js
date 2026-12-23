@@ -3127,13 +3127,11 @@ function mergedUI(a){
     return 'Composition';
   }
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var skip={};
-  [head,sumline,cov].forEach(function(n){ if(n) skip[n]=1; });
-  var bar=host.querySelector('.secbar');
-  if(bar) skip[bar]=1;
+  var skipList=[head,sumline,cov,host.querySelector('.secbar')];
+  var skip=function(n){ return skipList.indexOf(n)>-1; };
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
-    if(skip[el]) { if(el!==head&&el!==sumline) prev=el; return; }
+    if(skip(el)) { if(el!==head&&el!==sumline) prev=el; return; }
     var t=tabOf(el,prev); prev=el; items.push([el,t]);
   });
   var present={};
