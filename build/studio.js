@@ -2331,7 +2331,7 @@ window.rowStateTag=rowStateTag;
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
-  srcAll.stored=storedRowMap(a);
+  srcAll.stored=storedRowMap(a,label==='fill weight');
   /* a record whose percentages are the tool's own starting figures carries the
      marker on the percentage column too: a computed percentage must not read as
      a document's printed one */
@@ -2710,9 +2710,15 @@ function coverageBlock(a){
    where it does not close. Row identity here is the component name, which is
    the only identity the data carries; two rows sharing a name would collide,
    so the map keeps the last and the caller is told. */
-function storedRowMap(a){
+function storedRowMap(a,capsule){
   var m={};
-  (a&&a.formula||[]).forEach(function(r){ if(r&&r[0]!=null) m[String(r[0])]=[r[2],r[3]]; });
+  /* the map follows the form the card is rendering: a capsule card takes the
+     capsule formula's own figures, never the tablet's. Reading the tablet rows
+     on a capsule card put a tablet percentage against a capsule row, and a row
+     that exists only in the tablet formula was lost from the capsule total
+     altogether. */
+  var rows=((capsule&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]));
+  rows.forEach(function(r){ if(r&&r[0]!=null) m[String(r[0])]=[r[2],r[3]]; });
   return m;
 }
 function normaliseRowFigures(res,a){
