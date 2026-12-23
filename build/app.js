@@ -932,7 +932,7 @@ function renderCard(){
     /* the rule the section is built on, said once at the top of it */
     h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
     h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
-    [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],['Process for the tablet form',a.process]].forEach(function(x){
+    [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]].forEach(function(x){
       /* an empty field says which kind of empty it is: this tool has not
          recorded it, it does not apply, or no such data exists. A blank is not
          an allowed state. */
@@ -944,7 +944,10 @@ function renderCard(){
     });
     h+='</div></div></details>';
     h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
-    a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
+    /* a caution that cites a document cites by pointer, so the number is the
+       card's own and not a number typed by hand into the data */
+    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+c+'</li>'; }); }
+    else { a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); }
     h+='</ul></div></details>';
       if(S.form==='gel'){
         /* the Orange Book lists products approved in the United States and rates
@@ -953,7 +956,7 @@ function renderCard(){
            nothing" instead of "this instrument does not cover this product". */
         h+='<details><summary>Regulatory registers</summary><div class="body">'+
            '<p class="small"><b>The Orange Book does not apply to this form.</b> It lists products approved in the United States and rates their therapeutic equivalence, so it holds nothing for a topical gel without a US registration. That is the instrument not covering the product, not a search that found nothing.</p>'+
-           '<div class="kv"><div><b>Where this product would be listed</b>Europe: the national competent authority register of the country of filing - the Polish register (Rejestr Produktow Leczniczych) is the one this record cites. Egypt: the Egyptian Drug Authority database. United Kingdom: emc, the electronic medicines compendium.</div>'+
+           '<div class="kv"><div><b>Where this product would be listed</b>Europe: the national competent authority register of the country of filing - the Polish register (Rejestr Produktów Leczniczych) is the one this record cites. Egypt: the Egyptian Drug Authority database. United Kingdom: emc, the electronic medicines compendium.</div>'+
            '<div><b>What is held here</b>'+esc(a.id==='aescin-deas-gel'?'One marketed gel: Reparil Gel N, summary of product characteristics, Polish register, section 2.':'No register entry is held for this record.')+'</div></div>'+
            '</div></details>';
       } else {
