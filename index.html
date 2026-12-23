@@ -2704,7 +2704,7 @@ function basisBlock(a){
   } else if(b.cited&&b.cited.length){
     h+='<div class="bd"><b>References this record cites:</b> ';
     h+=b.cited.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
-    h+='</div><div class="bd"><span class="small">The basis sentence names its document rather than numbering it, so the whole list is shown rather than one picked for it.</span></div>';
+    h+='</div><div class="bd"><span class="small">The basis sentence names its document in words; the whole list of references is shown rather than one picked from it.</span></div>';
   } else if(!a.user){
     h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
   }
@@ -2815,7 +2815,10 @@ function rowSource(a,row){
   var b=basisInfo(a);
   var rsrc=(row&&row.rsrc)?String(row.rsrc):'';
   function range(){ return rsrc?{range:rsrc,rangeCls:'src'}:{range:'no source recorded',rangeCls:'none'}; }
-  if(b.cls==='published'){ var p=range(); p.value='published formula'; p.valueCls='src'; return p; }
+  /* an adapted-mass record prints the document's own percentages and only the
+     masses are this tool's: the value chip is the document's, not a starting
+     figure */
+  if(b.cls==='published'||b.cls==='adapted-mass'){ var p=range(); p.value='published formula'; p.valueCls='src'; return p; }
   if(b.cls==='adapted'){
     /* at an adapted dose the row's own range is a band, not a level the
        document states: the document is still named, the claim about what it
@@ -3941,7 +3944,17 @@ function coverageBlock(a){
     h+='Documented: '+st.map(function(x){
       return '<b>'+esc(x.label||'')+'</b>'+(x.note?' ('+esc(x.note)+')':'');
     }).join('; ')+'. ';
-    if(st.length>1) h+='Each strength is its own record from its own document: they are not merged, scaled or averaged. ';
+    if(st.length>1){
+      var _allDocs=true;
+      st.forEach(function(x){
+        if(!x.record) return;
+        var _r=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(x.record):null;
+        if(!_r||_r.sourceType!=='published') _allDocs=false;
+      });
+      h+=_allDocs
+        ? 'Each strength is its own record from its own document: they are not merged, scaled or averaged. '
+        : 'Each strength is its own record, and where one is a starting range rather than a formula from a document the entry above says so: they are not merged, scaled or averaged. ';
+    }
   }
   if(c.found) h+='<b>Found:</b> '+esc(c.found)+'.';
   return h+'</div>';
