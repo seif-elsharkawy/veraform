@@ -610,7 +610,22 @@ function mbBlock(res,label,a){
        weight: both numbers are printed and the difference is named as rounding */
     h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is this record\u2019s row sum; the document prints '+fmtMg(a.twDoc,res.mgDec)+' mg, and the '+fmt(Math.abs(res.mb.tw-a.twDoc))+' mg difference is rounding. The displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
   } else if(mb.ok){
-    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, '+twPhrase(a,label)+', and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
+    /* the row sum and the target weight are two different numbers: the sum is
+       what the printed column adds up to, the weight is the record's own. The
+       difference is named only when there is one, its reason is rounding only
+       when it is within half a hundredth per row, and anything larger is
+       reported as a finding rather than explained away. */
+    var tw=mb.tw, nRows=(res.rows||[]).length, allow=Math.round(0.005*nRows*1000)/1000;
+    var diff=Math.round(Math.abs(sm-tw)*Math.pow(10,res.mgDec||2))/Math.pow(10,res.mgDec||2);
+    var sent;
+    if(diff<=allow+1e-9){
+      sent=(diff<1e-9)
+        ? ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is the tablet weight of '+fmtMg(tw,res.mgDec)+' mg, and the displayed percentages add up to '+f2(sp)+'%.')
+        : ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg from rounding at two decimals across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg), and the displayed percentages add up to '+f2(sp)+'%.');
+    } else {
+      sent=('<span class="badmark">the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg, which is more than rounding at two decimals can account for across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg). That difference is reported here as a finding, not explained away.</span> and the displayed percentages add up to '+f2(sp)+'%.');
+    }
+    h='<div class="mbline ok"><b>Mass balance check:</b> '+sent+' This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.';
   } else {
     h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,res.mgDec)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
   }
@@ -737,12 +752,66 @@ function gelCard(a){
   }
   h+='</div>';
   /* the reader's own composition: the same checks, on his figures */
+  /* what a person reports doing, kept apart from what a document states. It is
+     a report, with its conditions and its outcome; it is not a procedure this
+     tool recommends, and it makes no prediction about a repeat. */
+  h+=reportedBlock(a);
+  h+=cautionsBlock(a);
   h+=ownBlock(a);
   h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
   h+=trialSheet(a);
   if(window.trialForm) h+=trialForm(a);
+  return h;
+}
+
+
+/* ---- reported experience ------------------------------------------------
+   A report is not a document. It carries who reported it, when, on what, and
+   what was observed, and the card never lets the two read as one: the heading,
+   the tag and the wording all say report. Nothing enters here from a private
+   session without the person having released it, and a report is never shown
+   as a procedure to follow or as a prediction. */
+function reportedBlock(a){
+  var rp=a.reported;
+  if(!rp||!rp.steps||!rp.steps.length){
+    return '<div class="wg" data-reported="none"><div class="wgh">Reported experience: what someone actually ran</div>'+
+      '<div class="wgi"><div class="wgd"><b>No report is held for this record.</b> Nobody has shared a trial of this formula with this tool, so there is nothing here to show. '+
+      'This tool does not write a procedure of its own to fill the gap.</div></div></div>';
+  }
+  var h='<div class="wg" data-reported="yes"><div class="wgh">Reported experience: what someone actually ran</div>';
+  h+='<div class="wgi"><div class="wgd"><span class="rkind report" data-kind="report">Report</span> This is one report of what a person did, under the conditions listed, and what was observed. '+
+     '<b>It is not a procedure to follow.</b> The tool does not say the steps caused the outcome, and does not say the same steps will work again.</div>';
+  h+='<div class="refsub" style="margin-top:4px">Reported by '+esc(rp.by||'')+(rp.date?(' on '+esc(rp.date)):'')+(rp.where?(' &middot; '+esc(rp.where)):'')+'</div>';
+  if(rp.conditions&&rp.conditions.length){
+    h+='<div class="refsub" style="margin-top:6px"><b>Conditions</b></div><ul class="blist">'+
+      rp.conditions.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul>';
+  }
+  h+='<div class="refsub" style="margin-top:6px"><b>What was done</b></div><ol class="blist">'+
+    rp.steps.map(function(st){
+      var t=esc(st.what||'');
+      return '<li>'+t+(st.condition?(' <span class="muted">&mdash; condition: '+esc(st.condition)+'</span>'):'')+'</li>';
+    }).join('')+'</ol>';
+  if(rp.outcome) h+='<div class="refsub" style="margin-top:6px"><b>What was observed:</b> '+esc(rp.outcome)+'</div>';
+  h+='</div></div>';
+  return h;
+}
+/* ---- cautions ------------------------------------------------------------
+   Each caution is a caution in its own right, not a line inside a check: the
+   reader who skips the arithmetic still meets them. */
+function cautionsBlock(a){
+  var c=a.cautionsHTML||null;
+  if(!c&&(!a.cautions||!a.cautions.length)) return '';
+  var h='<div class="wg" data-cautions="1"><div class="wgh">Cautions for this formula</div>';
+  h+='<div class="wgi"><div class="wgd"><ul class="blist">'+
+    (c?c.map(function(t){return '<li>'+t+'</li>';}).join(''):(a.cautions||[]).map(function(t){return '<li>'+esc(t)+'</li>';}).join(''))+
+    '</ul></div></div>';
+  if(a.possibleHTML&&a.possibleHTML.length){
+    h+='<div class="wgi" data-possible="1"><div class="wgt">Is this even possible? Yes: a marketed product carries the same levels</div><div class="wgd">'+
+      a.possibleHTML.map(function(t){return t;}).join(' ')+'</div></div>';
+  }
+  h+='</div>';
   return h;
 }
 
