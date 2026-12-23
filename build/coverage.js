@@ -26,7 +26,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "patent databases, journal literature, the Chinese NMPA register and the Egyptian market for berberine tablets and combinations",
-    found: "five documented tablet compositions (100 mg dispersible patent, 100 mg marketed label, 300 mg patent, 500 mg patent, and an EP combination example), a 552.5 mg journal formulation not built here, and a set of actives-only products that state no amounts",
+    found: "five documented tablet compositions (100 mg dispersible patent, 100 mg marketed label, 300 mg patent, 500 mg patent, and an EP combination example), a 552.5 mg journal formulation not built here, and a set of actives-only products that state no amounts; a 552.5 mg journal formulation also exists and is not built here, because it states no label claim, contradicts itself about which formula was optimised, and its assay assumes a 100 mg tablet",
     strengths: [
       {label: "100 mg", record: "berberine-100-marketed", note: "approved label, 国药准字 H44021349"},
       {label: "100 mg", record: "berberine", note: "CN1682720A dispersible tablet"},
@@ -55,5 +55,42 @@ var COVERAGE = {
     searched: "the BASF Generic Drug Formulations collection and journal literature for paracetamol tablet compositions",
     found: "six documented formulas: two 500 mg direct-compression variants, a 500 mg wet-granulation core, a 200 mg children's tablet, a 300 mg chewable and a 500 mg effervescent. One is modelled here",
     strengths: [ {label: "500 mg", record: "paracetamol", note: "BASF Generic Drug Formulations No. 1"} ]
+  },
+  "metformin": {
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the BASF formulary, patents and the UK SmPC for metformin tablet compositions",
+    found: "two strengths with a complete composition (500 mg immediate release in the BASF formulary and in a wet-granulation paper, and 1000 mg immediate release in US 6,667,054 B2), three extended-release strengths with percentages only (US 6,676,966 B1), an 850 mg immediate release with excipients named and no amounts, and ten or more fixed combinations that publish no excipient-level composition",
+    strengths: [
+      {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not yet modelled"},
+      {label: "1000 mg IR", note: "US 6,667,054 B2, five variants - not modelled"},
+      {label: "500, 850, 1000 mg ER", note: "US 6,676,966 B1, percentages only - no mg per tablet"},
+      {label: "850 mg IR", note: "excipients named, no amounts"}
+    ]
+  },
+  "ibuprofen": {
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the BASF formulary, patents, the Health Canada monograph and the UK market for ibuprofen tablet compositions",
+    found: "five tablet strengths (150, 200, 400, 600 and 800 mg), complete compositions for 150 mg and for 400 mg in four variants (two direct compression, two wet granulation), a sound 200 mg record already on the tool, and no quantified composition for 600 mg or 800 mg",
+    strengths: [
+      {label: "200 mg", record: "ibuprofen", note: "the record this build models"},
+      {label: "150 mg", note: "BASF, children's tablets - not modelled"},
+      {label: "400 mg", note: "BASF, four variants - not modelled"},
+      {label: "600 mg", note: "excipients named, no amounts"},
+      {label: "800 mg", note: "US 4,609,675 gives ranges and a granulate, no per-tablet formula"}
+    ]
+  },
+  "diclofenac": {
+    state: "swept",
+    swept_on: "2026-12-23",
+    searched: "the BASF formulary, patents, a manufacturer formulation sheet and labels for diclofenac tablet compositions",
+    found: "four strengths with a complete composition (50 mg in two BASF formulas plus the enteric-coated record on this tool, 75 mg extended release from a Lubrizol sheet, and 100 mg and 125 mg sustained release in US 5,874,107), a 25 mg strength that is marketed with no quantified composition, and combinations with misoprostol and omeprazole that are actives-only in every source found",
+    strengths: [
+      {label: "50 mg", record: "diclofenac", note: "the record this build models, enteric coated"},
+      {label: "75 mg ER", note: "Lubrizol formulation sheet, Carbopol 971P - not modelled"},
+      {label: "100 mg SR and 125 mg SR", note: "US 5,874,107 - not modelled"},
+      {label: "25 mg", note: "marketed, excipients named only"}
+    ]
   }
 };

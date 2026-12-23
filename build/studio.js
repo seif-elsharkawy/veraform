@@ -250,7 +250,8 @@ function basisBlock(a){
         body='table: '+esc(c.table||'')+' Text: '+esc(c.text||'');
       }
       var _ef=String(c.effect||'');
-      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+body+(_ef?((/[.!?)]$/.test(body)?' ':',. ')+esc(_ef)):'')+'</li>';
+      var _b=String(body).replace(/[\s,;]+$/,'');
+      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+_b+(_ef?((/[.!?]$/.test(_b)?' ':'. ')+esc(_ef)):'')+'</li>';
     });
     h+='</ul></div>';
   }
@@ -1449,9 +1450,9 @@ function coverageBlock(a){
       'What follows is the record it holds, not a statement that no other strength or formulation exists: '+
       'another document may describe this API at a different dose, and nobody has looked yet.</div>';
   }
-  var h='<div class="msg ok" data-coverage="swept"><b>Coverage: swept on '+esc(c.swept_on)+'.</b> ';
-  h+=esc(c.searched||('The documented strengths of '+a.name+' were searched for in patents, papers and labels.'));
-  h+=' ';
+  var h='<div class="msg ok" data-coverage="swept"><b>Coverage: swept on '+esc(c.swept_on)+'</b>';
+  h+=(c.searched?(' in '+esc(c.searched)):'')+'. ';
+  h+='';
   var st=(c.strengths||[]);
   if(st.length){
     h+='Documented: '+st.map(function(x){
@@ -1459,7 +1460,7 @@ function coverageBlock(a){
     }).join('; ')+'. ';
     if(st.length>1) h+='Each strength is its own record from its own document: they are not merged, scaled or averaged. ';
   }
-  h+=esc(c.found||'');
+  if(c.found) h+='<b>Found:</b> '+esc(c.found)+'.';
   return h+'</div>';
 }
 
