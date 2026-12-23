@@ -117,6 +117,9 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 .tbtn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .tbtn .n{background:rgba(0,0,0,.09);border-radius:999px;padding:1px 7px;font-size:12px}
 .tbtn.primary .n{background:rgba(255,255,255,.24)}
+/* .tbtn sets display:inline-flex, which beats the browser's [hidden] rule:
+   a button the script hides (Drafts at zero) stayed on screen until this line */
+.tbtn[hidden]{display:none}
 .tbtn .caret{font-size:11px;opacity:.75;margin-left:2px}
 .toolpanel{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 12px 13px;margin:1px 0 3px}
 .toolpanel[hidden]{display:none}
