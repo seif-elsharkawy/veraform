@@ -474,6 +474,15 @@ table.mbt.fmt th{vertical-align:bottom}
   table.rtab td[data-label]:not([data-label=""]){display:grid;grid-template-columns:40% 1fr;gap:8px;align-items:baseline}
   table.rtab td[data-label]:not([data-label=""])::before{content:attr(data-label);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.45}
   table.rtab tr.det{padding:6px 10px 8px}
+  /* a chip is as wide as its word plus padding: stretched across the value
+     column it reads as a section header rather than a value */
+  table.rtab td[data-label]:not([data-label=""])>.rtag,
+  table.rtab td[data-label]:not([data-label=""])>span.rkind{justify-self:start;align-self:start;width:auto;max-width:100%}
+  table.rtab .rstat,table.rtab .rkind{max-width:100%}
+  /* a chip and the sentence it labels are one unit: they wrap together, never
+     with the chip stranded on a line of its own */
+  .chkpair{display:inline-block;max-width:100%;margin:0 8px 2px 0;vertical-align:top}
+  .chkpair>.rkind,.chkpair>.rstat{margin-right:5px}
   table.rtab tr.det td{display:block;grid-template-columns:none}
   table.rtab tr.det td[data-label]:not([data-label=""]){display:block}
   table.rtab tr.det td[data-label]:not([data-label=""])::before{display:none}

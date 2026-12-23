@@ -930,7 +930,7 @@ function briefHTML(){
    /* the mark: one instance, centred, behind the content, monochrome. Its tone
       is set for paper, not for a screen: light enough not to fight the text,
       dark enough that a bad printer still shows it. */
-   '.wm{position:absolute;top:132mm;left:50%;white-space:nowrap;font:700 74pt Georgia,serif;letter-spacing:.05em;color:#000;opacity:.10;z-index:-1;pointer-events:none;transform:translate(-50%,-50%) rotate(-33deg);transform-origin:center}'+
+   '.wm{position:absolute;top:148mm;left:50%;white-space:nowrap;font:700 186pt Georgia,serif;letter-spacing:.05em;color:#000;opacity:.055;z-index:-1;pointer-events:none;transform:translate(-50%,-50%) rotate(-33deg);transform-origin:center}'+
    'body{position:relative}';
   var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose))):'')+'</h1>'+
    '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
@@ -1774,15 +1774,29 @@ function mbTable(res,label,a){
       sub=(r.refPct!=null?'this row\u2019s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% &middot; ':'')+
           (_kn0==='remainder'?'the remainder of the tablet weight; no band is claimed for this row':'no band is claimed for this row');
     }
-    else if(r.kind==='api'){ sub='active'; }
+    else if(r.kind==='api'){ sub=''; }
     else { sub='no range stated'; }
-    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null) sub='this row\u2019s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% &middot; '+sub;
+    if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null){
+      var _shown=(dp!=null?dp:(r.dispPct!=null?r.dispPct:r.pct));
+      var _lvl='this row\u2019s level '+f2(_shown)+'%';
+      /* the recorded percentage and the percentage the mass works out to are
+         not always the same number (a document may print 4.0% against a mass
+         rounded to 0.5 mg). One of them is the row's level; the other is said
+         out loud with its arithmetic rather than printed as a second, silent
+         figure for the same row. */
+      var _tw=(r.tw||res.tw||0), _m=(dm!=null?dm:r.mg);
+      if(_tw&&_m!=null&&isFinite(_m)){
+        var _byMass=Math.round(_m/_tw*10000)/100;
+        if(Math.abs(_byMass-_shown)>0.005) _lvl+=' &middot; the stored mass works out to '+f2(_byMass)+'% ('+fmt(_m)+' mg of '+fmt(_tw)+' mg)';
+      }
+      sub=_lvl+' &middot; '+sub;
+    }
     var stat='';
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
-      stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
-        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span>'+
-        '<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></div>';
+      stat='<div class="refsub" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
+        '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc(r.refOut?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc(r.refOut?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
+        '<span class="chkpair"><span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></span></div>';
       var _inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
       var _ins=[],_outs=[];
       (r.alts||[]).forEach(function(al){
@@ -1843,7 +1857,7 @@ function mbTable(res,label,a){
     }
     var _rnote=(_rn?'<div class="refsub" data-rownote="1" style="margin-top:3px">'+esc(_rn)+'</div>':'');
     h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+(r.refOut?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
-    var _det=_rnote+'<div class="refsub lvl">'+sub+'</div>'+bandNote+stat;
+    var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
