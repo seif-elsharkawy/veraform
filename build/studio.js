@@ -754,7 +754,8 @@ function ownNum(v,dp){ if(!isFinite(v)) return '\u2014'; return (Math.round(v*Ma
 function ownBlock(a){
   var g=a.gel||{}, apis=g.apis||[], carb=(a.formula||[]).filter(function(x){return /carbomer/i.test(x[0]);})[0];
   var val=function(re){var r=(a.formula||[]).filter(function(x){return re.test(x[0]);})[0];return r?r[2]:'';};
-  var f=function(id,label,v,step){return '<label class="ownf"><span>'+esc(label)+'</span><input id="'+id+'" type="number" step="'+(step||0.01)+'" value="'+esc(String(v))+'"></label>';};
+  var f=function(id,label,v,step){var sv=(typeof v==='number'&&isFinite(v))?v.toFixed(2):String(v);
+    return '<label class="ownf"><span>'+esc(label)+'</span><input id="'+id+'" type="number" step="'+(step||0.01)+'" value="'+esc(sv)+'"></label>';};
   var grade=carb?String(carb[0]).replace(/^[^(]*\(/,'').replace(/\)\s*$/,''):'';
   return '<div class="wg" data-own="1"><div class="wgh">Your own composition: the same checks, on your figures</div>'+
     '<div class="wgi"><div class="wgd">Every field starts at the level in this record. Change one and every result below is recomputed from your figures alone: no number below then comes from this record. '+
@@ -766,7 +767,7 @@ function ownBlock(a){
       '<label class="ownf"><span>Carbomer grade</span><input id="o_grade" type="text" value="'+esc(grade)+'"></label>'+
       f('o_water','Water, % w/w',val(/water/i))+
       f('o_eth','Ethanol, % w/w',val(/ethanol|alcohol/i))+
-      f('o_ph','pH you measured',(g.ph!=null?g.ph:7),0.1)+
+      f('o_ph','pH you measured',(g.ph!=null?g.ph:7),0.01)+
     '</div></div><div id="ownOut"></div></div>';
 }
 function ownCalc(a){
