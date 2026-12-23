@@ -1608,6 +1608,18 @@ function renderChips(list){
   else if(S.formFilter==='combo') _headName='Combinations';
   else if(S.formFilter==='docgap') _headName='Documented compositions, not built here';
   else _headName=formLabel(S.formFilter);
+  /* an empty form still gets its heading and a sentence: a pill that is
+     clicked and produces nothing at all reads as a broken control */
+  if(!_rows.length&&S.formFilter){
+    var ew=document.createElement('div'); ew.className='idxgrp'; ew.setAttribute('data-idxgrp',S.formFilter);
+    var eh=document.createElement('div'); eh.className='idxhead';
+    eh.innerHTML='<span class="idxname">'+esc(_headName)+'</span><span class="idxn">0</span>';
+    ew.appendChild(eh);
+    var em2=document.createElement('div'); em2.className='chipempty';
+    em2.textContent='No substance in this tool has a sourced '+_headName.toLowerCase()+' composition yet.';
+    ew.appendChild(em2);
+    chips.appendChild(ew);
+  }
   if(_rows.length){
     var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',S.formFilter||'all');
     var head=document.createElement('div'); head.className='idxhead';
