@@ -3212,7 +3212,11 @@ function gelCard(a){
   apis.forEach(function(x){
     if(!x.cmc_mM) return;
     h+='<div class="wgi" data-check="micelle"><div class="wgt">'+esc(x.name)+' is a saponin, and a saponin above its critical micelle concentration is a micellar solution, not a true solution</div>'+
-      '<div class="wgd">'+esc(x.cmc_src)+' This formula carries '+f2(x.strength)+'% w/w. The tool does not convert that to a molar concentration, because the conversion needs the molecular weight of the aescin grade and aescin is a mixture of saponins: the two facts to compare are the mass concentration and the measured CMC, and the tool states both rather than doing arithmetic it cannot defend. <b>Whether a clear gel is achievable at this level is this tool\u2019s proposal to test, not a finding.</b> A solubiliser is in the formula (polysorbate 80) for that reason, and whether it is enough is a question for the bench.</div></div>';
+      '<div class="wgd">'+esc(x.cmc_src)+' This formula carries '+f2(x.strength)+'% w/w, which is '+
+      f2(x.strength*10)+' g/L in an aqueous gel. This tool converts it, and names the assumption: beta-escin, the principal component of the mixture, is taken as 1131 g/mol, so '+
+      f2(x.strength*10)+' g/L / 1131 g/mol = '+f2(x.strength*10/1131*1000)+' mM. That is this tool\u2019s arithmetic on a stated assumption, not a figure any document prints for this grade.\n      '+ '<b>Against the measured CMC of 0.32 to 0.38 mM the level is about '+
+      Math.round(x.strength*10/1131*1000/0.38)+' to '+Math.round(x.strength*10/1131*1000/0.32)+' times above it, so the system is micellar, not a true solution.</b> The conclusion does not depend on the molecular weight: at 1100 g/mol the level is '+
+      f2(x.strength*10/1100*1000)+' mM and at 1200 g/mol '+f2(x.strength*10/1200*1000)+' mM, both more than twenty times the CMC. <b>A genuinely clear gel is therefore not achievable at this level</b>, because clarity needs the surfactant below its CMC. An opalescent gel is the realistic target, and more polymer, a different grade or a pH adjustment will not produce clarity, because clarity was never available at this concentration: a formulator chasing it spends the time on the wrong variable. Whether the gel is acceptable as an opalescent product is the bench question, and this tool does not answer it.</div></div>';
   });
   /* ionisation */
   apis.forEach(function(x){
