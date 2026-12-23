@@ -2935,11 +2935,22 @@ rtabPass();
    held in, and choosing a form there also opens the card in that form, so the
    ability to formulate a capsule from a tablet record is not lost with the
    control that used to carry it */
-function matchForm(a,key){
-  if(!key) return true;
+/* a form is only counted, and only listed, where the tool holds a composition
+   for it: a published formula, a proposal, an adapted formula, or a sourced
+   label composition. A brands_only, qualitative, pellets or softgel entry that
+   carries no composition is not a dosage form the tool holds, and printing a
+   number for it would be a number with nothing inside it. */
+function formHeld(a,key){
   if(key==='combo') return isCombo(a);
   if(key==='docgap') return recForm(a)==='docgap';
-  return formAvailable(a,key);
+  if(key==='tablet'){ var f=recForm(a); return a.kind!=='docgap' && f!=='docgap' && f!=='gel'; }
+  if(key==='capsule') return ((a.capsule||{}).state)==='full';
+  if(key==='gel') return !!(a.gel || (FORMS[a.id]||{}).gel);
+  return !!(FORMS[a.id] && FORMS[a.id][key]);
+}
+function matchForm(a,key){
+  if(!key) return true;
+  return formHeld(a,key);
 }
 function _pickForm(key){
   S.formFilter=key||null;
@@ -2962,7 +2973,9 @@ function _paintFormFilters(){
   var elAll=document.getElementById('ffAllN');
   if(elAll) elAll.textContent=apiRowsOf(DATA).length;
   FORMSEL.forEach(function(f){
-    var n=apiRowsOf(DATA.filter(function(a){ return formAvailable(a,f[0]); })).length;
+    /* the number on a pill is the number of substances the tool holds that form
+       for, which is the same test the list under it uses */
+    var n=apiRowsOf(DATA.filter(function(a){ return formHeld(a,f[0]); })).length;
     var sp=document.querySelector('[data-n="'+f[0]+'"]');
     if(!sp) return;
     sp.textContent=n?String(n):'\u2014';
