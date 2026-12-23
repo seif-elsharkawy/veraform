@@ -1256,6 +1256,18 @@ function bandLabel(r){
   if(k==='paper') return "the span the paper's own formulations use";
   return 'the band recorded for this row, which has no guideline basis';
 }
+/* a row's band sentence cites by pointer: the citation is replaced by "the
+   cited band" and its number, and the full entry stays in the reference list.
+   A page range or an edition inside a row is a bibliography where a pointer
+   belongs, and it was the widest thing in that column. */
+function bandPointer(text){
+  var t=String(text||'');
+  var m=t.match(/^(.{12,240}?)\s+(gives|states|reports|lists|puts|recommends)\s+/i);
+  if(m) return 'The cited band '+m[2].toLowerCase()+' '+t.slice(m[0].length);
+  var m2=t.match(/^([^:]{12,240}?):\s+/);
+  if(m2) return 'The cited band: '+t.slice(m2[0].length);
+  return t;
+}
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -1356,7 +1368,7 @@ function mbTable(res,label,a){
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     var bandNote='';
     if(r.levelFrom) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
-    if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(r.refBand)+'</div>';
+    if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(bandPointer(r.refBand))+'</div>';
     h+='<tr'+(i<(res.pcts?res.pcts.length:1)?' class="act"':'')+(r.refOut?' class="refout"':'')+'><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(r.name)+'<div class="refsub">'+sub+'</div>'+bandNote+stat+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
@@ -2310,8 +2322,8 @@ function numberReferences(root){
       var k=box?box.querySelector('[data-kind]'):null;
       return k?(k.getAttribute('data-kind')||''):'';
     }
-    var texts=srcs.map(function(s){return {t:s.getAttribute('data-rangesrc')||'',k:kindOf(s)};})
-      .concat(alts.map(function(s){ var t=(s.textContent||'').replace(/^\s*range:\s*/i,''); return {t:t,k:kindOf(s)}; }));
+    var texts=srcs.map(function(s){return {el:s,t:s.getAttribute('data-rangesrc')||'',k:kindOf(s)};})
+      .concat(alts.map(function(s){ var t=(s.textContent||'').replace(/^\s*range:\s*/i,''); return {el:s,t:t,k:kindOf(s)}; }));
     if(!texts.length){
       /* a documented composition states its source inside the row, with no
          band attribute to read it from: take the row's own source line */
@@ -2337,10 +2349,15 @@ function numberReferences(root){
     }
     texts=texts.filter(function(o){ return /\d/.test(o.t)&&(/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d|ed\.|\(\d{4}\)|\b(WO|EP|CN|US|JP|KR)\s?\d{4,}/i.test(o.t)||!!srcFor(o.t)); });
     if(!texts.length) return;
+    /* one number per document, computed once and written where the source is
+       cited: the chip for a band, never a second time against the component
+       name. Two passes over the same citation used to mint two numbers. */
     var nums=[];
     texts.forEach(function(o){
       var src=srcFor(o.t);
-      addRefs(src?src[0]:o.t,null,src?null:o.k).forEach(function(e){ if(nums.indexOf(e.n)<0) nums.push(e.n); });
+      var es=addRefs(src?src[0]:o.t,null,src?null:o.k);
+      o.ns=es.map(function(e){return e.n;});
+      o.ns.forEach(function(n){ if(nums.indexOf(n)<0) nums.push(n); });
     });
     if(adapted&&!cell.querySelector('.chipadapt')){
       var ch=document.createElement('span'); ch.className='chipadapt'; ch.textContent='adapted by this tool'; cell.appendChild(ch);
@@ -2353,20 +2370,17 @@ function numberReferences(root){
         return k==='patent'?'the document\u2019s band':(k==='manufacturer'?'the manufacturer\u2019s band':'the cited band');
       }
       srcs.concat(alts).forEach(function(el){
-        var raw=String(el.getAttribute('data-rangesrc')||el.getAttribute('data-altrange')||(el.textContent||'').replace(/^\s*range:\s*/i,''));
-        var kk=kindOf(el), src=srcFor(raw);
-        var es=addRefs(src?src[0]:raw,null,src?null:kk);
-        if(!es.length) return;
-        var html='range: '+shortPhrase(kk)+' '+sups(es.map(function(e){return e.n;}));
-        el.innerHTML=html;
+        var kk=kindOf(el);
+        var o=null;
+        texts.forEach(function(x){ if(!o&&x.el===el) o=x; });
+        if(!o||!o.ns||!o.ns.length) return;
+        el.innerHTML='range: '+shortPhrase(kk)+' '+sups(o.ns);
       });
       /* the number sits beside the name, above the citation blocks, so the row
          reads as one line: component [n], then the documents behind it */
-      var first=cell.querySelector('.refsub');
-      if(first){
-        var tmp=document.createElement('span'); tmp.innerHTML=sups(nums);
-        while(tmp.firstChild) cell.insertBefore(tmp.firstChild,first);
-      } else cell.insertAdjacentHTML('beforeend',sups(nums));
+      /* the rule: a number is printed where its source is cited, in the chip or
+         the prose, and never again beside the component name. The name carries
+         no numbers, so the three sets cannot drift apart. */
     }
   });
   /* a documented composition states its figures in boxes rather than rows */
@@ -2389,7 +2403,7 @@ function numberReferences(root){
   var _isGap=!!(root.querySelector('.card.docgap')||root.querySelector('[data-no-formula]'));
   if(!_isGap){
     var _blocks=[];
-    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]'].forEach(function(sel){
+    ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]','[data-refband]'].forEach(function(sel){
       Array.prototype.forEach.call(root.querySelectorAll(sel),function(el){ _blocks.push(el); });
     });
     _blocks.forEach(function(block){
@@ -2407,7 +2421,19 @@ function numberReferences(root){
         if(!_verbatim&&normSrc(low).indexOf(normSrc(needle))<0) return;
         var es=addRefs(src[0]);
         if(!es.length) return;
-        if(!insertSupAfterText(block,needle,es[0].n)) insertSupAfterTextLoose(block,needle,es[0].n);
+        var _done=insertSupAfterText(block,needle,es[0].n)||insertSupAfterTextLoose(block,needle,es[0].n);
+        /* a row's band sentence cites by pointer too: the number is the citation,
+           the entry is in the list, and the page range does not sit in the row */
+        if(_done&&block.hasAttribute&&block.hasAttribute('data-refband')){
+          Array.prototype.forEach.call(block.querySelectorAll('sup.rn'),function(sp){
+            var prev=sp.previousSibling;
+            if(prev&&prev.nodeType===3){
+              var txt=prev.nodeValue;
+              var i=txt.toLowerCase().lastIndexOf(needle.toLowerCase());
+              if(i>=0) prev.nodeValue=txt.slice(0,i)+'the cited band';
+            }
+          });
+        }
       });
     });
   }
