@@ -1166,7 +1166,7 @@ function renderCard(){
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
-  try{ buildSectionBar(a); }catch(e){}
+  try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
@@ -3058,3 +3058,183 @@ function _mdAuto(){
 _mdAuto();
 var _mdT=null;
 window.addEventListener('resize',function(){ if(_mdT) clearTimeout(_mdT); _mdT=setTimeout(_mdAuto,150); });
+
+
+/* ---- merged design: one sticky header, six tabs, expandable composition ----
+   The structure comes from the design comp; every figure still comes from the
+   record. Nothing is deleted and nothing is recomputed: the header is the
+   card's own summary moved to the top, and each section is assigned to a tab
+   by the words it already carries. A tab with no section is not drawn. */
+function mergedUI(a){
+  var host=document.querySelector('#card .card');
+  if(!host) return;
+  /* 1. the record band: identity on the left, four figure chips on the right */
+  var h2=host.querySelector('h2'), sub=host.querySelector('.sub'),
+      badges=host.querySelector('.badges'), sum=host.querySelector('.sum'),
+      sumline=host.querySelector('.sumline');
+  var head=host.querySelector('.rhead');
+  if(!head){ head=document.createElement('div'); head.className='rhead'; host.insertBefore(head,host.firstChild); }
+  var id=host.querySelector('.mdid');
+  if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
+  [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
+  if(sum&&sum.parentNode!==head) head.appendChild(sum);
+  if(sumline){
+    if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
+    if(sumline.previousElementSibling!==head) host.insertBefore(sumline,head.nextSibling);
+  }
+  /* 2. the coverage block stays outside every tab, directly under the band */
+  var cov=null;
+  for(var i=0;i<host.children.length;i++){
+    var c=host.children[i];
+    if(c.classList&&c.classList.contains('msg')&&c.classList.contains('ok')&&!c.getAttribute('data-mdtrial')){ cov=c; break; }
+  }
+  var anchorEl=(sumline||head);
+  if(cov&&cov.previousElementSibling!==anchorEl) host.insertBefore(cov,anchorEl.nextSibling);
+  /* 3. unwrap the one wrapper the card's sections were built inside */
+  var mb=host.querySelector(':scope > .mbline');
+  if(mb){
+    while(mb.firstChild){
+      var n=mb.firstChild;
+      /* a bare text node would fall outside every panel and read as an
+         orphan under the tabs: wrap it so it travels with its section */
+      if(n.nodeType===3&&n.nodeValue&&n.nodeValue.trim()){
+        var w=document.createElement('span'); w.className='mdtxt';
+        mb.replaceChild(w,n); w.appendChild(n); n=w;
+      }
+      host.insertBefore(n,mb);
+    }
+    host.removeChild(mb);
+  }
+  /* 4. every section goes to exactly one tab, by the words it already carries */
+  function tabOf(el,prev){
+    var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
+    var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if(cl.indexOf('wg')>-1) return 'Risk Assessment';
+    if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
+    if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
+    if(cl.indexOf('colkey')>-1) return 'Composition';
+    if(t==='b') return 'Composition';
+    if(t==='table') return 'Composition';
+    if(cl.indexOf('refnumhead')>-1) return 'References & Source Records';
+    if(t==='ol') return 'References & Source Records';
+    if(cl.indexOf('stack2')>-1) return 'Calculation & Traceability';
+    if(cl.indexOf('bsbtnrow')>-1) return 'Development Trials';
+    if(cl.indexOf('studiobar')>-1) return 'Development Trials';
+    if(cl.indexOf('batchrow')>-1) return 'Development Trials';
+    if(t==='h3') return 'Development Trials';
+    if(t==='details'){
+      var sm=((el.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim();
+      if(/^Specification/i.test(sm)) return 'Composition';
+      if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
+      if(/^Process parameters/i.test(sm)) return 'Development Trials';
+      if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
+      if(/^(References|US regulatory|Chemical data)/i.test(sm)) return 'References & Source Records';
+      if(/^Cautions/i.test(sm)) return 'Risk Assessment';
+      return 'Composition';
+    }
+    if(t==='p'&&cl.indexOf('small')>-1){
+      return (prev&&prev.tagName.toLowerCase()==='details'&&/^Process parameters/i.test(((prev.querySelector('summary')||{}).textContent||'')))?'Development Trials':'References & Source Records';
+    }
+    if(cl.indexOf('msg')>-1&&cl.indexOf('ok')>-1){ el.setAttribute('data-mdtrial','1'); return 'Development Trials'; }
+    return 'Composition';
+  }
+  /* any bare text node left at the top level would sit outside every panel:
+     wrap it so it travels with the section it belongs to */
+  Array.prototype.slice.call(host.childNodes).forEach(function(n){
+    if(n.nodeType===3&&n.nodeValue&&n.nodeValue.trim()){
+      var w=document.createElement('span'); w.className='mdtxt';
+      host.replaceChild(w,n); w.appendChild(n);
+    }
+  });
+  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
+  var skipList=[head,sumline,cov,host.querySelector('.secbar')];
+  var skip=function(n){ return skipList.indexOf(n)>-1; };
+  var bar=host.querySelector('.secbar');
+  var items=[], prev=null;
+  Array.prototype.forEach.call(host.children,function(el){
+    if(skip(el)) { if(el!==head&&el!==sumline) prev=el; return; }
+    var t=tabOf(el,prev); prev=el; items.push([el,t]);
+  });
+  var present={};
+  items.forEach(function(p){ present[p[1]]=true; });
+  /* 5. panels, built once per render, in tab order */
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){ host.removeChild(pn); });
+  var active=host.getAttribute('data-mdtab')||'Composition';
+  if(!present[active]) active=order.filter(function(n){return present[n];})[0]||'Composition';
+  var panels={};
+  order.forEach(function(name){
+    if(!present[name]) return;
+    var pn=document.createElement('div');
+    pn.className='mdpanel'; pn.setAttribute('data-tab',name);
+    if(name!==active) pn.setAttribute('hidden','hidden');
+    host.appendChild(pn); panels[name]=pn;
+  });
+  items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
+  /* the composition table opens the tab, the way the comp reads */
+  var compP=panels['Composition'];
+  if(compP){
+    var tb=compP.querySelector('table.mbt');
+    if(tb&&compP.firstElementChild!==tb) compP.insertBefore(tb,compP.firstElementChild);
+  }
+  /* the reference heading and its list can arrive inside a wrapper: re-home
+     them so the References tab holds them and Composition does not */
+  var refP=panels['References & Source Records'];
+  try{
+  if(refP){
+    Array.prototype.forEach.call(host.querySelectorAll('.refnumhead'),function(h){
+      var ol=h.nextElementSibling;
+      if(refP.contains(h)) return;
+      refP.appendChild(h);
+      if(ol&&ol.tagName&&ol.tagName.toLowerCase()==='ol') refP.appendChild(ol);
+    });
+  }
+  }catch(e){}
+  /* 6. the tabs: pills, one selected */
+  if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
+  bar.innerHTML='';
+  order.forEach(function(name){
+    if(!present[name]) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='secbtn'+(name===active?' on':'');
+    b.textContent=name;
+    b.onclick=function(){ host.setAttribute('data-mdtab',name); mergedUI(a); };
+    bar.appendChild(b);
+  });
+  if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
+  else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
+  /* a coverage notice nested inside the wrapper comes out here, after the bar
+     exists, so it sits directly under the figures on every record */
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg'),function(m){
+    if(/^Coverage/i.test((m.textContent||'').replace(/\s+/g,' ').trim())) host.insertBefore(m,bar);
+  });
+  /* the Coating box is the last of the four, as he asked; its contents and the
+     other three boxes' order are untouched */
+  var ctl=document.querySelector('#controls');
+  if(ctl){
+    var coat=null;
+    Array.prototype.forEach.call(ctl.children,function(c){
+      var lab=c.querySelector?c.querySelector('.lab'):null;
+      if(lab&&/^Coating/i.test((lab.textContent||'').replace(/\s+/g,' ').trim())) coat=c;
+    });
+    if(coat){
+      var note=ctl.querySelector('.ctlrowNote');
+      var fc=ctl.querySelector('.formctl');
+      if(note) ctl.insertBefore(coat,note);
+      else if(fc) ctl.insertBefore(coat,fc);
+      else ctl.appendChild(coat);
+    }
+  }
+  /* 7. composition rows open and close */
+  Array.prototype.forEach.call(host.querySelectorAll('table.mbt tbody tr.main'),function(tr){
+    if(tr.getAttribute('data-mdwired')) return;
+    tr.setAttribute('data-mdwired','1');
+    tr.addEventListener('click',function(ev){
+      if(ev.target&&/^(A|BUTTON|INPUT|SELECT|SUMMARY|LABEL)$/.test(ev.target.tagName)) return;
+      var open=!tr.classList.contains('rowopen');
+      if(open) tr.classList.add('rowopen'); else tr.classList.remove('rowopen');
+      var s=tr.nextElementSibling;
+      while(s&&s.classList&&s.classList.contains('det')){ if(open) s.classList.add('detopen'); else s.classList.remove('detopen'); s=s.nextElementSibling; }
+    });
+  });
+}
+window.mergedUI=mergedUI;
