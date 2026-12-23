@@ -2211,15 +2211,26 @@ function numberReferences(root){
         }
       });
     }
-    texts=texts.filter(function(o){ return /\d/.test(o.t)&&/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d|ed\.|\(\d{4}\)/i.test(o.t); });
+    /* a row that names a document this build holds a reference for is a
+       citation even when it names no page: the number is the point */
+    function srcFor(t){
+      var hit=null;
+      SRC.forEach(function(src){
+        if(hit||!src||!src[0]) return;
+        var f=String(src[0]).split(/\s+[\u2014-]\s+/)[0].trim();
+        if(f.length>=10&&String(t).indexOf(f)>=0) hit=src;
+      });
+      return hit;
+    }
+    texts=texts.filter(function(o){ return /\d/.test(o.t)&&(/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d|ed\.|\(\d{4}\)|\b(WO|EP|CN|US|JP|KR)\s?\d{4,}/i.test(o.t)||!!srcFor(o.t)); });
     if(!texts.length) return;
     var nums=[];
-    texts.forEach(function(o){ addRefs(o.t,null,o.k).forEach(function(e){ if(nums.indexOf(e.n)<0) nums.push(e.n); }); });
-    if(adapted){
-      if(!cell.querySelector('.chipadapt')){
-        var ch=document.createElement('span'); ch.className='chipadapt'; ch.textContent='adapted by this tool'; cell.appendChild(ch);
-      }
-      return;
+    texts.forEach(function(o){
+      var src=srcFor(o.t);
+      addRefs(src?src[0]:o.t,null,src?null:o.k).forEach(function(e){ if(nums.indexOf(e.n)<0) nums.push(e.n); });
+    });
+    if(adapted&&!cell.querySelector('.chipadapt')){
+      var ch=document.createElement('span'); ch.className='chipadapt'; ch.textContent='adapted by this tool'; cell.appendChild(ch);
     }
     if(nums.length){
       /* the number sits beside the name, above the citation blocks, so the row
@@ -2249,7 +2260,7 @@ function numberReferences(root){
      named. Documents that are not in this build's reference list cannot be
      numbered, and are left alone rather than given an invented number. */
   var _isGap=!!(root.querySelector('.card.docgap')||root.querySelector('[data-no-formula]'));
-  if(!adapted&&!_isGap){
+  if(!_isGap){
     var _blocks=[];
     ['[data-basis]','[data-coverage]','[data-docconflict]','[data-process]','[data-saltbasis]'].forEach(function(sel){
       Array.prototype.forEach.call(root.querySelectorAll(sel),function(el){ _blocks.push(el); });
@@ -2260,8 +2271,10 @@ function numberReferences(root){
       var low=txt.toLowerCase();
       SRC.forEach(function(src){
         if(!src||!src[0]) return;
-        var raw=(String(src[0]).match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*(?:\s?[A-Z]\d)?/i)||[])[0];
-        var needle=raw||String(src[0]).split(/[\u2014-]/)[0].slice(0,42);
+        var raw=(String(src[0]).match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*(?:\s?[A-Z]\d*(?!\w))?/i)||[])[0];
+        var _full=String(src[0]).split(/\s+[\u2014-]\s+/)[0].trim();
+        if(_full.length>90) _full=_full.slice(0,90).replace(/\s+\S*$/,'');
+        var needle=raw||_full;
         if(!needle||needle.length<6) return;
         if(low.indexOf(needle.toLowerCase())<0) return;
         var es=addRefs(src[0]);
@@ -2272,7 +2285,17 @@ function numberReferences(root){
   }
   var old=root.querySelector('.refnumlist'); if(old) old.parentNode.removeChild(old);
   var oldT=root.querySelector('.refnumhead'); if(oldT) oldT.parentNode.removeChild(oldT);
-  if(!entries.length||adapted) return;
+  if(adapted){
+    /* the percentages are the document's, the masses are this tool's: say which
+       column is which, beside the numbers themselves */
+    Array.prototype.forEach.call(root.querySelectorAll('.mbt tbody tr'),function(tr){
+      var mgc=tr.querySelectorAll('td.num')[1];
+      if(!mgc||mgc.querySelector('.mgmine')) return;
+      var sp=document.createElement('span'); sp.className='mgmine'; sp.textContent=' our arithmetic';
+      mgc.appendChild(sp);
+    });
+  }
+  if(!entries.length) return;
   var head=document.createElement('div'); head.className='sec refnumhead'; head.textContent='References';
   var ol=document.createElement('ol'); ol.className='reflist refnumlist';
   entries.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){
