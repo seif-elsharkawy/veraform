@@ -1523,7 +1523,7 @@ function coverageBlock(a){
               :(state==='not-built'?'<span class="covstate notbuilt">documented, not built yet</span>'
               :(state==='record'?'<span class="covstate onrecord">the record on this tool</span>'
               :'<span class="covstate">no record</span>'));
-      hh+='<div class="covline">'+chip+'<span class="covstr">'+esc(x.label||'')+'</span>'+(x.note?'<span class="covnote">'+esc(x.note)+'</span>':'')+'</div>';
+      hh+=chip+'<span class="covstr">'+esc(x.label||'')+'</span><span class="covnote">'+(x.note?esc(x.note):'')+'</span>';
     });
     hh+='</div>';
     if(c.foot) hh+='<div class="covfoot">'+esc(c.foot)+'</div>';
@@ -2204,6 +2204,7 @@ function refSplit(text){
 /* a document's stable token: the patent or publication number when there is
    one, otherwise the leading words of its title. Two mentions of the same
    document share a token, so they share a number. */
+function normSrc(t){ return String(t||'').replace(/[\s\/]/g,'').toUpperCase(); }
 function docToken(text){
   var t=String(text||'');
   var m=t.match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*/i);
@@ -2212,6 +2213,36 @@ function docToken(text){
   return m2?m2[0].toLowerCase().replace(/[^a-z0-9]+/g,' ').trim():'';
 }
 /* put a number immediately after the first place a document is named */
+/* the same, but insensitive to the spaces and slashes a document number is
+   written with: a source list writes "CN 1682720 A" and a sentence writes
+   "CN1682720A", and both name one document. Without this the number is
+   silently dropped wherever the spelling differs. */
+function insertSupAfterTextLoose(root,needle,n){
+  if(!root||!needle) return false;
+  var norm=function(t){ return String(t).replace(/[\s\/]/g,'').toUpperCase(); };
+  var target=norm(needle);
+  if(target.length<6) return false;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false), node;
+  while((node=walker.nextNode())){
+    var txt=node.nodeValue||''; var nt=norm(txt);
+    var at=nt.indexOf(target);
+    if(at<0) continue;
+    /* map the normalised match back to a position in the original text */
+    var seen=0,start=-1,end=-1;
+    for(var i=0;i<txt.length;i++){
+      if(start<0&&seen===at) start=i;
+      if(/[\s\/]/.test(txt[i])) continue;
+      seen++;
+      if(seen===at+target.length){ end=i+1; break; }
+    }
+    if(start<0||end<0) continue;
+    var after=node.splitText(end);
+    var sup=document.createElement('sup'); sup.className='rn'; sup.setAttribute('data-ref',n); sup.textContent='['+n+']';
+    after.parentNode.insertBefore(sup,after);
+    return true;
+  }
+  return false;
+}
 function insertSupAfterText(root,needle,n){
   if(!root||!needle) return false;
   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false), node;
@@ -2358,10 +2389,11 @@ function numberReferences(root){
         if(_full.length>90) _full=_full.slice(0,90).replace(/\s+\S*$/,'');
         var needle=raw||_full;
         if(!needle||needle.length<6) return;
-        if(low.indexOf(needle.toLowerCase())<0) return;
+        var _verbatim=(low.indexOf(needle.toLowerCase())>=0);
+        if(!_verbatim&&normSrc(low).indexOf(normSrc(needle))<0) return;
         var es=addRefs(src[0]);
         if(!es.length) return;
-        insertSupAfterText(block,needle,es[0].n);
+        if(!insertSupAfterText(block,needle,es[0].n)) insertSupAfterTextLoose(block,needle,es[0].n);
       });
     });
   }
