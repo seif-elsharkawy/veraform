@@ -558,6 +558,7 @@ function rowTrace(a,step){
    case, worded separately, because "no document states it" would be misleading
    where the document exists and is silent on this one point. */
 function twWho(a){
+  if(a&&a.twDoc!=null) return 'rowsum-doc';
   if(a&&a.twSource==='document') return 'document';
   var rec=(window.SRCREC&&window.SRCREC.get&&a)?window.SRCREC.get(a.id):null;
   return (rec&&rec.sourceType==='published')?'tool-silent':'tool-nostated';
@@ -565,6 +566,7 @@ function twWho(a){
 function twPhrase(a,label){
   var k=twWho(a);
   if(k==='document') return 'the '+label+' the document prints';
+  if(k==='rowsum-doc') return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(Math.abs(a.tw-a.twDoc))+' mg difference is rounding';
   if(k==='tool-silent') return 'this tool\u2019s target '+label+', which the document does not print';
   return 'this tool\u2019s target '+label+', which no document states';
 }
@@ -581,7 +583,7 @@ function mbStrip(res,label,a){
   var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
   h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
   h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
-  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label)):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?'closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
   h+='<div class="mbs">'+(mb.ok?'<span class="okmark">adds up</span>':'<span class="badmark">short</span>')+rowTrace(a,'balance')+'</div>';
   h+='</div>';
   if(!mb.ok){
@@ -596,7 +598,11 @@ function mbBlock(res,label,a){
   (res.rows||[]).forEach(function(r){ sp+=(r.dispPct!=null?r.dispPct:r.pct); sm+=(r.dispMg!=null?r.dispMg:r.mg); });
   sp=Math.round(sp*100)/100; sm=Math.round(sm*Math.pow(10,res.mgDec||1))/Math.pow(10,res.mgDec||1);
   var h;
-  if(mb.ok){
+  if(mb.ok && twWho(a)==='rowsum-doc'){
+    /* the record carries its own row sum and the document prints a different
+       weight: both numbers are printed and the difference is named as rounding */
+    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is this record\u2019s row sum; the document prints '+fmtMg(a.twDoc,res.mgDec)+' mg, and the '+fmt(Math.abs(res.mb.tw-a.twDoc))+' mg difference is rounding. The displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
+  } else if(mb.ok){
     h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, '+twPhrase(a,label)+', and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
   } else {
     h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,res.mgDec)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
