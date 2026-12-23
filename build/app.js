@@ -3172,9 +3172,11 @@ function mergedUI(a){
   items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
   /* the coverage block can arrive nested inside the wrapper: it belongs
      outside every tab, under the figures it qualifies */
-  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg.ok'),function(m){
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel .msg'),function(m){
     if(/^Coverage/i.test((m.textContent||'').replace(/\s+/g,' ').trim())){
-      host.insertBefore(m,(host.querySelector('.mdsumline')||head).nextSibling);
+      var _anchor=(host.querySelector('.mdsumline')||head);
+      var _bar=host.querySelector('.secbar');
+      host.insertBefore(m,_bar||_anchor.nextSibling);
     }
   });
   /* the composition table opens the tab, the way the comp reads */
