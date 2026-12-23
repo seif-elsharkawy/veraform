@@ -3092,7 +3092,19 @@ function mergedUI(a){
   if(cov&&cov.previousElementSibling!==anchorEl) host.insertBefore(cov,anchorEl.nextSibling);
   /* 3. unwrap the one wrapper the card's sections were built inside */
   var mb=host.querySelector(':scope > .mbline');
-  if(mb){ while(mb.firstChild) host.insertBefore(mb.firstChild,mb); host.removeChild(mb); }
+  if(mb){
+    while(mb.firstChild){
+      var n=mb.firstChild;
+      /* a bare text node would fall outside every panel and read as an
+         orphan under the tabs: wrap it so it travels with its section */
+      if(n.nodeType===3&&n.nodeValue&&n.nodeValue.trim()){
+        var w=document.createElement('span'); w.className='mdtxt';
+        mb.replaceChild(w,n); w.appendChild(n); n=w;
+      }
+      host.insertBefore(n,mb);
+    }
+    host.removeChild(mb);
+  }
   /* 4. every section goes to exactly one tab, by the words it already carries */
   function tabOf(el,prev){
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
