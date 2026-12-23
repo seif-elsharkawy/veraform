@@ -1076,7 +1076,7 @@ function renderCard(){
   var h='';
   h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
   h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
-  h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+'</p>';
+  h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+(a.strength?(' &middot; <b>'+esc(a.strength)+'</b>'):'')+'</p>';
   h+='<!--SUMSLOT-->';
   if(S.comboNotice&&S.comboNotice.length){
     var _cn=S.comboNotice.map(function(id){ return byId[id]?esc(byId[id].name):esc(id); }).join(' + ');
@@ -1112,6 +1112,10 @@ function renderCard(){
      Properties is not rendered. A chip that says "not applicable" is still a
      chip about a field this form does not have. */
   h+='<div class="badges">'+(S.form==='gel'?'':'<span class="b">BCS '+esc(String(a.bcs||'not stated').split(' - ')[0])+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+  /* a BCS class with nothing behind it is a bare claim: the note names the row
+     or the report the class rests on, and where the sources disagree it prints
+     both rather than choosing for the reader */
+  if(a.bcsNote) h+='<p class="small" data-bcsnote="1">BCS: '+esc(a.bcsNote)+'</p>';
 
   if(otherForm){
     h+=formCard(a,S.form);
@@ -1161,7 +1165,15 @@ function renderCard(){
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
     h+='</div>';
     card.innerHTML=h;
+    /* a card drawn for a non-tablet form takes the same shell as every other
+       record: the five tabs, the references re-homed, the combination state and
+       the print control. Leaving this branch out is what made the gel the one
+       card without tabs. */
+    try{ mergedUI(a); }catch(e){}
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
+    try{ mdRefHome(card); }catch(e){}
+    try{ mdComboState(a); }catch(e){}
+    try{ if(typeof mdEnsurePrint==='function') mdEnsurePrint(); }catch(e){}
     var _eb2=document.getElementById('editMe'), _db2=document.getElementById('delMe');
     if(_eb2) _eb2.onclick=function(){ openForm(byId[S.id]); };
     if(_db2) _db2.onclick=function(){ deleteEntry(S.id); };
@@ -1279,29 +1291,9 @@ function renderCard(){
   try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   try{ mdRefHome(card); }catch(e){}
-  /* the combination state is read off the rendered card, not off the data: what
-     matters is whether a reference actually landed in the list and whether the
-     excipient rows actually carry a document's figures or this tool's proposal */
-  try{
-    var _slot=document.getElementById('comboState');
-    if(_slot){
-      var _list=(typeof others==='function')?others():[];
-      var _actives=(a.formula||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); }).length;
-      var _nrefs=document.querySelectorAll('#card ol.reflist li').length;
-      var _propRows=document.querySelectorAll('#card table.mbt tbody .rkind.proposal, #card table.mbt tbody [data-kind="proposal"]').length;
-      var _k='', _t='';
-      if(_list.length){ _k='none'; _t='Nothing published for this set of APIs. No source this tool holds gives a formula, a dissolution profile or a compatibility study for them together; the design below is a proposal to test.'; }
-      else if(_actives>=2&&_nrefs===0){ _k='notheld'; _t='Published together, but the reference is not held: this record names the combination and its reference list is empty, so nothing on this card can be traced to a source.'; }
-      else if(_actives>=2&&_propRows>0){ _k='actives'; _t='The actives are published together in a named document; the excipient levels on this card are this tool\u2019s proposal, not that document\u2019s figures.'; }
-      else if(_actives>=2){ _k='held'; _t='Published together, with the reference held: this record carries the document its formula comes from, and it is listed on the References tab.'; }
-      if(_k){
-        _slot.setAttribute('data-combostate',_k);
-        _slot.className='msg '+(_k==='held'?'ok':(_k==='actives'?'':'warn'));
-        _slot.style.display='';
-        _slot.innerHTML='<b>Combination state.</b> '+esc(_t);
-      }
-    }
-  }catch(e){}
+  try{ mdComboState(a); }catch(e){}
+  try{ if(typeof mdEnsurePrint==='function') mdEnsurePrint(); }catch(e){}
+
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
   if(_db) _db.onclick=function(){ deleteEntry(S.id); };
@@ -1450,6 +1442,9 @@ function activeMassOf(a){
   return {parts:parts,tot:tot};
 }
 function strengthLabel(a){
+  /* a topical or per-gram product states its strength per gram or per 100 g,
+     and a milligram figure would be the batch, not the strength */
+  if(a&&a.strength) return String(a.strength);
   var unit=(/\biu\b/i.test(String(a.dose||''))&&!/\bmg\b/i.test(String(a.dose||'')))?' IU':' mg';
   var rows=(a.formula||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); });
   /* a combination states the actives it carries, in the document's order */
@@ -1517,6 +1512,7 @@ function idxStatus(a){
   return 'no published level';
 }
 function idxStrength(a){
+  if(a&&a.strength) return String(a.strength);
   var f=recForm(a), t=Number(a.refDose)||null, c=Number((a.capsule||{}).refDose)||null;
   /* the unit is the record's own: a record dosed in international units must not
      have its number printed as milligrams by the index */
@@ -3260,6 +3256,50 @@ function rtabPass(){
    arrive in the card's own flow and be classified into Composition on a later
    pass. This moves it, and the heading that goes with it, into the References
    panel every time it is called. */
+/* the combination state is read off the rendered card, not off the data: what
+   matters is whether a reference actually landed in the list and whether the
+   excipient rows actually carry a document's figures or this tool's proposal */
+function mdComboState(a){
+  try{
+    var _slot=document.getElementById('comboState');
+    if(!_slot) return;
+    var _list=(typeof others==='function')?others():[];
+    var _actives=((a&&a.formula)||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); }).length;
+    var _nrefs=document.querySelectorAll('#card ol.reflist li').length;
+    var _propRows=document.querySelectorAll('#card table.mbt tbody .rkind.proposal, #card table.mbt tbody [data-kind="proposal"]').length;
+    var _k='', _t='';
+    if(_list.length){ _k='none'; _t='Nothing published for this set of APIs. No source this tool holds gives a formula, a dissolution profile or a compatibility study for them together; the design below is a proposal to test.'; }
+    else if(_actives>=2&&_nrefs===0){ _k='notheld'; _t='Published together, but the reference is not held: this record names the combination and its reference list is empty, so nothing on this card can be traced to a source.'; }
+    else if(_actives>=2&&_propRows>0){ _k='actives'; _t='The actives are published together in a named document; the excipient levels on this card are this tool\u2019s proposal, not that document\u2019s figures.'; }
+    else if(_actives>=2){ _k='held'; _t='Published together, with the reference held: this record carries the document its formula comes from, and it is listed on the References tab.'; }
+    if(_k){
+      _slot.setAttribute('data-combostate',_k);
+      _slot.className='msg '+(_k==='held'?'ok':(_k==='actives'?'':'warn'));
+      _slot.style.display='';
+      _slot.innerHTML='<b>Combination state.</b> '+esc(_t);
+    }
+  }catch(e){}
+}
+/* the print control and its masthead, on any card */
+function mdEnsurePrint(){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return;
+    if(!host.querySelector('#mdPrintHead')){
+      var _ph=document.createElement('div');
+      _ph.id='mdPrintHead';
+      _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span> &middot; printed <span class="pm-date"></span></div>';
+      host.insertBefore(_ph,host.firstChild);
+    }
+    if(!host.querySelector('#mdPrint')){
+      var bar=host.querySelector('.secbar');
+      var _pb=document.createElement('button');
+      _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
+      _pb.textContent='Print this tab';
+      _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); window.print(); }catch(e){} };
+      if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+    }
+  }catch(e){}
+}
 function mdRefHome(host){
   try{
     host=host||document.querySelector('#card .card');
