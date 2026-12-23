@@ -336,7 +336,7 @@ function markChip(a){
   return '<i class="pmk none">Basis not stated</i>';
 }
 function markText(a){
-  if(a&&a.kind==='docgap') return 'documented composition, not modelled';
+  if(a&&a.kind==='docgap') return 'documented composition, not built here';
   var b=basisInfo(a);
   if(b.cls==='user') return 'your entry';
   if(b.cls==='published') return 'published formula';
@@ -700,7 +700,7 @@ function gelCard(a){
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
   h+='</div>';
-  h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not model</div><div class="wgi"><div class="wgd">'+
+  h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
   h+=trialSheet(a);
@@ -1125,7 +1125,7 @@ window.CLOUD=CLOUD;
 
 
 /* ---------- a documented composition with a published gap ----------
-   This record is not a formula and is not modelled: the documents state two
+   This record is not a formula and is not built here: the documents state two
    amounts, name three excipients without amounts, and publish no tablet
    weight. Nothing here is calculated, and no percentage is printed, because a
    percentage would need a denominator the documents do not give. */
@@ -1187,7 +1187,7 @@ function docGapCard(a){
     h+='<li><b>'+esc(r.name)+'</b> \u2014 '+esc(r.note||'')+(r.flag?' <span class="rstat none" data-flag="'+esc(r.flag)+'">'+esc(r.flag)+'</span>':'')+'</li>';
   });
   h+='</ul></div></details>';
-  h+='<p class="small" style="margin-top:10px">This record is listed so that a search for it ends somewhere honest. It is not one of the modelled records, it carries no badge that claims a formula, and nothing on it is calculated.</p>';
+  h+='<p class="small" style="margin-top:10px">This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool, it carries no badge that claims a formula, and nothing on it is calculated.</p>';
   h+='</div>';
   return h;
 }
@@ -1492,7 +1492,7 @@ function coverageBlock(a){
     h+='Strengths searched: '+st.map(function(x){
       var state=x.state||(x.record?'found':'not-built');
       var tag=state==='nothing'?' <span class="covstate nothing">searched, nothing usable</span>'
-             :(state==='not-built'?' <span class="covstate notbuilt">documented, not modelled</span>':'');
+             :(state==='not-built'?' <span class="covstate notbuilt">documented, not built yet</span>':'');
       return '<b>'+esc(x.label||'')+'</b>'+tag+(x.note?' ('+esc(x.note)+')':'');
     }).join('; ')+'. ';
     if(st.length>1){

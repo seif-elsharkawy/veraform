@@ -16,7 +16,7 @@ try{ var _raw=localStorage.getItem(USER_KEY); if(_raw){ var _arr=JSON.parse(_raw
 USR.forEach(function(u){ u.user=true; DATA.push(u); });
 var byId={}; DATA.forEach(function(a){byId[a.id]=a;});
 /* a record that is a documented composition with a published gap is listed and
-   explained, but it is not modelled: it is not a formula, so it is kept out of
+   explained, but it is not built here: it is not a formula, so it is kept out of
    every count of formulas and out of the published badge. */
 DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
 function isModelled(a){ return !!(a&&a.modelled); }
@@ -1093,9 +1093,9 @@ function renderChips(list){
   var _massRecs=DATA.filter(function(a){ var r=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(a.id):null; return !!(r&&r.massesFromTool); }).length;
   var _massNote=_massRecs?(' '+(1===_massRecs?'One more record prints':'Further records print')+' a published formula\'s percentages but computes the masses at a strength the document does not print, so '+(1===_massRecs?'it is':'they are')+' badged adapted rather than published.'):'';
   var _dg=docGapCount();
-  var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not modelled and prints no formula.'):'';
-  var _counts=_dg?(all+' modelled records, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not modelled.'):'';
-  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' modelled records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' modelled records rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
+  var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not built here and prints no formula.'):'';
+  var _counts=_dg?(all+' records built on this tool, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not built here.'):'';
+  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' records on this tool rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
@@ -1112,7 +1112,7 @@ function renderChips(list){
   if(sel){
     var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
     shown.forEach(function(a){
-      opts.push('<option value="'+esc(a.id)+'"'+(a.id===S.id?' selected':'')+'>'+esc(a.name)+(a.kind==='docgap'?' \u2014 documented composition, not modelled':(isPublished(a)?' \u2014 published formula':' \u2014 starting range'))+'</option>');
+      opts.push('<option value="'+esc(a.id)+'"'+(a.id===S.id?' selected':'')+'>'+esc(a.name)+(a.kind==='docgap'?' \u2014 documented composition, not built here':(isPublished(a)?' \u2014 published formula':' \u2014 starting range'))+'</option>');
     });
     sel.innerHTML=opts.join('');
     sel.onchange=function(){ if(this.value) select(this.value); };
@@ -1134,7 +1134,7 @@ function select(id){
 function search(){
   var t=norm(q.value);
   if(!t){ renderChips(DATA); ctl.innerHTML=''; S.id=null;
-    card.innerHTML='<div class="empty">'+modelledCount()+' modelled APIs. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
+    card.innerHTML='<div class="empty">'+modelledCount()+' APIs on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
   var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
   renderChips(hits);
   if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
@@ -1165,7 +1165,7 @@ q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.query
     return;
   }
   renderChips(DATA);
-  card.innerHTML='<div class="empty">'+modelledCount()+' modelled APIs. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>';
+  card.innerHTML='<div class="empty">'+modelledCount()+' APIs on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>';
 })();
 
 /* ================= v5: your own APIs ================= */

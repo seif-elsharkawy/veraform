@@ -41,7 +41,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "journal literature and patents for metronidazole tablet compositions, the UK SmPC for the 400 mg film-coated tablet, and patents for the 50 mg enteric-coated pellet capsule",
-    found: "two documented 200 mg tablet formulas (a published reference batch modelled here, and a patent example listed on that card as an alternate), a 50 mg enteric-coated pellet capsule whose formulation tables are images and are therefore a documented strength with no readable composition, a 400 mg strength with no quantitative composition published, and 250 and 500 mg strengths whose labels name excipients without amounts",
+    found: "two documented 200 mg tablet formulas (a published reference batch built here, and a patent example listed on that card as an alternate), a 50 mg enteric-coated pellet capsule whose formulation tables are images and are therefore a documented strength with no readable composition, a 400 mg strength with no quantitative composition published, and 250 and 500 mg strengths whose labels name excipients without amounts",
     strengths: [
       {label: "200 mg", record: "metronidazole-200", note: "Ars Pharmaceutica Table 1, batch II - the reference formula"},
       {label: "50 mg enteric-coated capsule", record: "metronidazole-50ec", note: "WO 2013/186191 A1 - composition not readable (image tables)"},
@@ -60,7 +60,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "the BASF Generic Drug Formulations collection and journal literature for paracetamol tablet compositions",
-    found: "six documented formulas: two 500 mg direct-compression variants, a 500 mg wet-granulation core, a 200 mg children's tablet, a 300 mg chewable and a 500 mg effervescent. One is modelled here",
+    found: "six documented formulas: two 500 mg direct-compression variants, a 500 mg wet-granulation core, a 200 mg children's tablet, a 300 mg chewable and a 500 mg effervescent. One is built here",
     strengths: [ {label: "500 mg", record: "paracetamol", note: "BASF Generic Drug Formulations No. 1"} ]
   },
   "metformin": {
@@ -69,7 +69,7 @@ var COVERAGE = {
     searched: "the BASF formulary, patents and the UK SmPC for metformin tablet compositions",
     found: "two strengths with a complete composition (500 mg immediate release in the BASF formulary and in a wet-granulation paper, and 1000 mg immediate release in US 6,667,054 B2), three extended-release strengths with percentages only (US 6,676,966 B1), an 850 mg immediate release with excipients named and no amounts, and ten or more fixed combinations that publish no excipient-level composition",
     strengths: [
-      {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not yet modelled"},
+      {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not built yet"},
       {label: "1000 mg IR", state: "not-built", note: "US 6,667,054 B2, five variants"},
       {label: "500, 850, 1000 mg ER", state: "not-built", note: "US 6,676,966 B1, percentages only, no mg per tablet"},
       {label: "850 mg IR", state: "nothing", note: "excipients named, no amounts"}
@@ -81,7 +81,7 @@ var COVERAGE = {
     searched: "the BASF formulary, patents, the Health Canada monograph and the UK market for ibuprofen tablet compositions",
     found: "five tablet strengths (150, 200, 400, 600 and 800 mg), complete compositions for 150 mg and for 400 mg in four variants (two direct compression, two wet granulation), a sound 200 mg record already on the tool, and no quantified composition for 600 mg or 800 mg",
     strengths: [
-      {label: "200 mg", record: "ibuprofen", note: "the record this build models"},
+      {label: "200 mg", record: "ibuprofen", note: "the record built on this tool"},
       {label: "150 mg", state: "not-built", note: "BASF, children's tablets"},
       {label: "400 mg", state: "not-built", note: "BASF, four variants"},
       {label: "600 mg", state: "nothing", note: "excipients named, no amounts"},
@@ -92,7 +92,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "the BASF formulary, patents, a manufacturer formulation sheet and labels for diclofenac tablet compositions",
-    found: "four strengths with a complete composition (50 mg in two BASF formulas plus the enteric-coated record on this tool, 75 mg extended release from a Lubrizol sheet, and 100 mg and 125 mg sustained release in US 5,874,107), a 25 mg strength that is marketed with no quantified composition, and combinations with misoprostol and omeprazole that are actives-only in every source found",
+    found: "four strengths with a complete composition. The 50 mg strength has three separate documents: BASF's wet-granulation core formula, BASF's direct-compression formula, and the enteric-coated formula from Muca et al. that the record on this tool is built from - three documents, not one counted twice. The 75 mg extended release is from a Lubrizol sheet, and 100 mg and 125 mg sustained release are in US 5,874,107. A 25 mg strength is marketed with no quantified composition, and the combinations with misoprostol and omeprazole are actives-only in every source found",
     strengths: [
       {label: "50 mg", record: "diclofenac", state: "found", note: "the record on this tool, enteric coated"},
       {label: "75 mg ER", state: "not-built", note: "Lubrizol formulation sheet, Carbopol 971P matrix - a full composition"},

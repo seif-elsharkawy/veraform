@@ -861,7 +861,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "journal literature and patents for metronidazole tablet compositions, the UK SmPC for the 400 mg film-coated tablet, and patents for the 50 mg enteric-coated pellet capsule",
-    found: "two documented 200 mg tablet formulas (a published reference batch modelled here, and a patent example listed on that card as an alternate), a 50 mg enteric-coated pellet capsule whose formulation tables are images and are therefore a documented strength with no readable composition, a 400 mg strength with no quantitative composition published, and 250 and 500 mg strengths whose labels name excipients without amounts",
+    found: "two documented 200 mg tablet formulas (a published reference batch built here, and a patent example listed on that card as an alternate), a 50 mg enteric-coated pellet capsule whose formulation tables are images and are therefore a documented strength with no readable composition, a 400 mg strength with no quantitative composition published, and 250 and 500 mg strengths whose labels name excipients without amounts",
     strengths: [
       {label: "200 mg", record: "metronidazole-200", note: "Ars Pharmaceutica Table 1, batch II - the reference formula"},
       {label: "50 mg enteric-coated capsule", record: "metronidazole-50ec", note: "WO 2013/186191 A1 - composition not readable (image tables)"},
@@ -880,7 +880,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "the BASF Generic Drug Formulations collection and journal literature for paracetamol tablet compositions",
-    found: "six documented formulas: two 500 mg direct-compression variants, a 500 mg wet-granulation core, a 200 mg children's tablet, a 300 mg chewable and a 500 mg effervescent. One is modelled here",
+    found: "six documented formulas: two 500 mg direct-compression variants, a 500 mg wet-granulation core, a 200 mg children's tablet, a 300 mg chewable and a 500 mg effervescent. One is built here",
     strengths: [ {label: "500 mg", record: "paracetamol", note: "BASF Generic Drug Formulations No. 1"} ]
   },
   "metformin": {
@@ -889,7 +889,7 @@ var COVERAGE = {
     searched: "the BASF formulary, patents and the UK SmPC for metformin tablet compositions",
     found: "two strengths with a complete composition (500 mg immediate release in the BASF formulary and in a wet-granulation paper, and 1000 mg immediate release in US 6,667,054 B2), three extended-release strengths with percentages only (US 6,676,966 B1), an 850 mg immediate release with excipients named and no amounts, and ten or more fixed combinations that publish no excipient-level composition",
     strengths: [
-      {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not yet modelled"},
+      {label: "500 mg IR", record: "metformin", note: "the record on this tool is the tool's starting range around that paper's excipient list; the BASF formula is documented and not built yet"},
       {label: "1000 mg IR", state: "not-built", note: "US 6,667,054 B2, five variants"},
       {label: "500, 850, 1000 mg ER", state: "not-built", note: "US 6,676,966 B1, percentages only, no mg per tablet"},
       {label: "850 mg IR", state: "nothing", note: "excipients named, no amounts"}
@@ -901,7 +901,7 @@ var COVERAGE = {
     searched: "the BASF formulary, patents, the Health Canada monograph and the UK market for ibuprofen tablet compositions",
     found: "five tablet strengths (150, 200, 400, 600 and 800 mg), complete compositions for 150 mg and for 400 mg in four variants (two direct compression, two wet granulation), a sound 200 mg record already on the tool, and no quantified composition for 600 mg or 800 mg",
     strengths: [
-      {label: "200 mg", record: "ibuprofen", note: "the record this build models"},
+      {label: "200 mg", record: "ibuprofen", note: "the record built on this tool"},
       {label: "150 mg", state: "not-built", note: "BASF, children's tablets"},
       {label: "400 mg", state: "not-built", note: "BASF, four variants"},
       {label: "600 mg", state: "nothing", note: "excipients named, no amounts"},
@@ -912,7 +912,7 @@ var COVERAGE = {
     state: "swept",
     swept_on: "2026-12-23",
     searched: "the BASF formulary, patents, a manufacturer formulation sheet and labels for diclofenac tablet compositions",
-    found: "four strengths with a complete composition (50 mg in two BASF formulas plus the enteric-coated record on this tool, 75 mg extended release from a Lubrizol sheet, and 100 mg and 125 mg sustained release in US 5,874,107), a 25 mg strength that is marketed with no quantified composition, and combinations with misoprostol and omeprazole that are actives-only in every source found",
+    found: "four strengths with a complete composition. The 50 mg strength has three separate documents: BASF's wet-granulation core formula, BASF's direct-compression formula, and the enteric-coated formula from Muca et al. that the record on this tool is built from - three documents, not one counted twice. The 75 mg extended release is from a Lubrizol sheet, and 100 mg and 125 mg sustained release are in US 5,874,107. A 25 mg strength is marketed with no quantified composition, and the combinations with misoprostol and omeprazole are actives-only in every source found",
     strengths: [
       {label: "50 mg", record: "diclofenac", state: "found", note: "the record on this tool, enteric coated"},
       {label: "75 mg ER", state: "not-built", note: "Lubrizol formulation sheet, Carbopol 971P matrix - a full composition"},
@@ -2804,7 +2804,7 @@ function markChip(a){
   return '<i class="pmk none">Basis not stated</i>';
 }
 function markText(a){
-  if(a&&a.kind==='docgap') return 'documented composition, not modelled';
+  if(a&&a.kind==='docgap') return 'documented composition, not built here';
   var b=basisInfo(a);
   if(b.cls==='user') return 'your entry';
   if(b.cls==='published') return 'published formula';
@@ -3168,7 +3168,7 @@ function gelCard(a){
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
   h+='</div>';
-  h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not model</div><div class="wgi"><div class="wgd">'+
+  h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
   h+=trialSheet(a);
@@ -3593,7 +3593,7 @@ window.CLOUD=CLOUD;
 
 
 /* ---------- a documented composition with a published gap ----------
-   This record is not a formula and is not modelled: the documents state two
+   This record is not a formula and is not built here: the documents state two
    amounts, name three excipients without amounts, and publish no tablet
    weight. Nothing here is calculated, and no percentage is printed, because a
    percentage would need a denominator the documents do not give. */
@@ -3655,7 +3655,7 @@ function docGapCard(a){
     h+='<li><b>'+esc(r.name)+'</b> \u2014 '+esc(r.note||'')+(r.flag?' <span class="rstat none" data-flag="'+esc(r.flag)+'">'+esc(r.flag)+'</span>':'')+'</li>';
   });
   h+='</ul></div></details>';
-  h+='<p class="small" style="margin-top:10px">This record is listed so that a search for it ends somewhere honest. It is not one of the modelled records, it carries no badge that claims a formula, and nothing on it is calculated.</p>';
+  h+='<p class="small" style="margin-top:10px">This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool, it carries no badge that claims a formula, and nothing on it is calculated.</p>';
   h+='</div>';
   return h;
 }
@@ -3960,7 +3960,7 @@ function coverageBlock(a){
     h+='Strengths searched: '+st.map(function(x){
       var state=x.state||(x.record?'found':'not-built');
       var tag=state==='nothing'?' <span class="covstate nothing">searched, nothing usable</span>'
-             :(state==='not-built'?' <span class="covstate notbuilt">documented, not modelled</span>':'');
+             :(state==='not-built'?' <span class="covstate notbuilt">documented, not built yet</span>':'');
       return '<b>'+esc(x.label||'')+'</b>'+tag+(x.note?' ('+esc(x.note)+')':'');
     }).join('; ')+'. ';
     if(st.length>1){
@@ -4831,7 +4831,7 @@ try{ var _raw=localStorage.getItem(USER_KEY); if(_raw){ var _arr=JSON.parse(_raw
 USR.forEach(function(u){ u.user=true; DATA.push(u); });
 var byId={}; DATA.forEach(function(a){byId[a.id]=a;});
 /* a record that is a documented composition with a published gap is listed and
-   explained, but it is not modelled: it is not a formula, so it is kept out of
+   explained, but it is not built here: it is not a formula, so it is kept out of
    every count of formulas and out of the published badge. */
 DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
 function isModelled(a){ return !!(a&&a.modelled); }
@@ -5908,9 +5908,9 @@ function renderChips(list){
   var _massRecs=DATA.filter(function(a){ var r=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(a.id):null; return !!(r&&r.massesFromTool); }).length;
   var _massNote=_massRecs?(' '+(1===_massRecs?'One more record prints':'Further records print')+' a published formula\'s percentages but computes the masses at a strength the document does not print, so '+(1===_massRecs?'it is':'they are')+' badged adapted rather than published.'):'';
   var _dg=docGapCount();
-  var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not modelled and prints no formula.'):'';
-  var _counts=_dg?(all+' modelled records, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not modelled.'):'';
-  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' modelled records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' modelled records rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
+  var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not built here and prints no formula.'):'';
+  var _counts=_dg?(all+' records built on this tool, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not built here.'):'';
+  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' records on this tool rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){ b.className='lf'+(((b.getAttribute('data-f')==='pub')===!!S.pubOnly)?' on':''); });
   var shown=(S.pubOnly?base.filter(isPublished):base);
@@ -5927,7 +5927,7 @@ function renderChips(list){
   if(sel){
     var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
     shown.forEach(function(a){
-      opts.push('<option value="'+esc(a.id)+'"'+(a.id===S.id?' selected':'')+'>'+esc(a.name)+(a.kind==='docgap'?' \u2014 documented composition, not modelled':(isPublished(a)?' \u2014 published formula':' \u2014 starting range'))+'</option>');
+      opts.push('<option value="'+esc(a.id)+'"'+(a.id===S.id?' selected':'')+'>'+esc(a.name)+(a.kind==='docgap'?' \u2014 documented composition, not built here':(isPublished(a)?' \u2014 published formula':' \u2014 starting range'))+'</option>');
     });
     sel.innerHTML=opts.join('');
     sel.onchange=function(){ if(this.value) select(this.value); };
@@ -5949,7 +5949,7 @@ function select(id){
 function search(){
   var t=norm(q.value);
   if(!t){ renderChips(DATA); ctl.innerHTML=''; S.id=null;
-    card.innerHTML='<div class="empty">'+modelledCount()+' modelled APIs. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
+    card.innerHTML='<div class="empty">'+modelledCount()+' APIs on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
   var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
   renderChips(hits);
   if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
@@ -5980,7 +5980,7 @@ q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.query
     return;
   }
   renderChips(DATA);
-  card.innerHTML='<div class="empty">'+modelledCount()+' modelled APIs. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>';
+  card.innerHTML='<div class="empty">'+modelledCount()+' APIs on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>';
 })();
 
 /* ================= v5: your own APIs ================= */
