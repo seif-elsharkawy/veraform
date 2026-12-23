@@ -7720,21 +7720,32 @@ function cardSummary(a,res,isCap){
     if(dp!=null) sp+=dp;
     if(r.kind==='api'){ apiMg=dm; apiPct=dp; }
   });
-  var tags=(res.rows||[]).map(function(r){ return rowStateTag(r,a); });
+  /* the row chips are computed over the record's own formula rows, so the
+     summary counts the same rows with the same function; counting the engine's
+     row objects instead reads the wrong fields and calls every row a proposal */
+  var frows=(a.formula||[]).filter(function(r){ return !!r; });
+  var tags=frows.map(function(r){ return rowStateTag(r,a); });
+  var n=tags.length||m;
   var doc=tags.filter(function(t){return t==='DOCUMENT';}).length;
-  var prop=tags.filter(function(t){return t==='PROPOSAL';}).length;
   var der=tags.filter(function(t){return t==='DERIVED';}).length;
+  var prop=n-doc-der;
+  var apiIdx=-1;
+  frows.forEach(function(r,i){ if(/^active$/i.test(String(r[1]||''))) apiIdx=i; });
+  var derOnlyActive=(der===1)&&apiIdx>=0&&tags[apiIdx]==='DERIVED';
   var line;
-  if(doc===m) line='Every one of the '+m+' rows carries a published source.';
-  else if(doc>0) line=doc+' of the '+m+' rows carry a published source; the rest are this tool\u2019s own figures.';
-  else line='No row on this card carries a published level: the figures are this tool\u2019s proposal and its arithmetic from the record\u2019s own masses.';
+  if(doc===n) line='Every one of the '+n+' rows carries a published source.';
+  else if(doc>0) line=doc+' of the '+n+' rows carry a published source; the rest are this tool\u2019s own figures.';
+  else if(derOnlyActive&&prop>0) line='No row carries a published level: the active level is this tool\u2019s arithmetic on the strength the record states, and the excipient levels are its proposal.';
+  else if(der>0&&prop===0) line='No row carries a published level: every row is this tool\u2019s arithmetic on the strength the record states.';
+  else if(der>0) line='No row carries a published level: '+der+' of the '+n+' rows are this tool\u2019s arithmetic on the strength the record states and '+prop+' are its proposal.';
+  else line='No row carries a published level: the figures are this tool\u2019s proposal.';
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
   return '<div class="sum" data-summary="1">'+
     cell((apiPct!=null?f2(apiPct):'-')+'%','drug load')+
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg','active mass')+
-    cell(f2(sp)+'%','total')+
+    cell(f2(sp)+'%','total of the rows')+
     '<div class="sumline">'+esc(line)+'</div></div>';
 }
 window.cardSummary=cardSummary;
