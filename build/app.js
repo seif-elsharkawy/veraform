@@ -2298,7 +2298,11 @@ function rtabPass(){
     if(!head) continue;
     var labels=[], ths=head.children, n=0;
     for(var j=0;j<ths.length;j++){
-      var txt=(ths[j].textContent||'').replace(/\s+/g,' ').trim();
+      /* the column head can carry a chip ("our arithmetic") and a lock icon
+         before the unit; the label a stacked row shows is the unit alone, not
+         the chip text run into it */
+      var _lab=ths[j].querySelector?ths[j].querySelector('.thlab'):null;
+      var txt=((_lab?_lab.textContent:ths[j].textContent)||'').replace(/\s+/g,' ').trim();
       labels.push(txt==='#'?'':txt);
       if(ths[j].tagName==='TH') n++;
     }

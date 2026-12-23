@@ -363,7 +363,7 @@ table.mbt tr.totrow td{border-top:1px solid var(--line);font-weight:650;backgrou
 .asn{flex:0 0 22px;height:22px;border-radius:50%;background:var(--acc2);color:var(--acc);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .asb{flex:1;min-width:0}
 .ast{font-size:13.5px;font-weight:650}
-.aseq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#33454f;margin:3px 0;overflow-x:auto}
+.aseq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#33454f;margin:3px 0;overflow-x:auto;overflow-wrap:anywhere}
 .assub{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);margin:0 0 3px;overflow-x:auto}
 .asres{font-size:13px;font-weight:650;color:var(--acc)}
 .asnote{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
@@ -382,6 +382,9 @@ table.provt td{padding:5px;border-bottom:1px solid #eef2f5;vertical-align:top}
 table.provt tr.pnote td{font-size:12px;color:var(--muted);padding:0 5px 6px}
 table.provt a{color:var(--acc)}
 .sstatus{font-size:11px;padding:2px 6px;border-radius:5px;white-space:nowrap;border:1px solid}
+/* a status label longer than its column was pushing 8px past the table edge on a
+   phone: inside a narrow column it wraps instead of overflowing */
+@media (max-width:720px){.sstatus{white-space:normal;display:inline-block;max-width:100%}.astep{flex-wrap:wrap}.asb{min-width:0}}
 .sstatus.s1{background:#e8f4ec;border-color:#bfdcc9;color:#1d5a34}
 .sstatus.s2{background:#eaf1f8;border-color:#c3d7ea;color:#1d4770}
 .sstatus.s3{background:#f0edf9;border-color:#d3cbea;color:#4a3a7a}
@@ -470,6 +473,10 @@ table.mbt.fmt th{vertical-align:bottom}
   table.rtab td,table.rtab th{display:block;border:0;padding:2px 0;text-align:left!important;white-space:normal!important;font-size:14px;overflow-wrap:break-word;max-width:none!important;width:auto!important}
   table.rtab td[data-label]:not([data-label=""]){display:grid;grid-template-columns:40% 1fr;gap:8px;align-items:baseline}
   table.rtab td[data-label]:not([data-label=""])::before{content:attr(data-label);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.45}
+  table.rtab tr.det{padding:6px 10px 8px}
+  table.rtab tr.det td{display:block;grid-template-columns:none}
+  table.rtab tr.det td[data-label]:not([data-label=""]){display:block}
+  table.rtab tr.det td[data-label]:not([data-label=""])::before{display:none}
   table.rtab td.rtfirst{font-size:15px;font-weight:650;padding:0 0 5px;line-height:1.35}
   table.rtab td.rtfirst::before{display:none}
   table.rtab td.wcol,table.rtab td.wini{width:auto!important;min-height:26px;background:#fcfdfd}
