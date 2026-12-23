@@ -100,6 +100,7 @@ def main():
     head = read("head.html")
     data = read("data-blocks.html")
     prov = read("prov.js")
+    cover = read("coverage.js")
     eng = read("engine.js").replace(
         "if(typeof module!=='undefined'&&module.exports) module.exports=ENG;\n", "")
     studio = read("studio.js")
@@ -116,6 +117,7 @@ def main():
     out = (
         head.rstrip("\n") + "\n" + data + "\n" + draft_block + "\n"
         + "<script>\n" + prov + "\n</script>\n"
+        + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
         + "<script>\n" + app + "\n</script>\n"

@@ -910,7 +910,7 @@ document.addEventListener('click',function(e){
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
-    card.innerHTML=(typeof docGapCard==='function')?docGapCard(a):'';
+    card.innerHTML='<div class="card">'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+'</div>';
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
@@ -922,6 +922,7 @@ function renderCard(){
   h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
   h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
   h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+'</p>';
+  h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   h+='<div class="badges"><span class="b">BCS '+esc(String(a.bcs||'not stated').split(' - ')[0])+'</span><span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
 
   if(otherForm){

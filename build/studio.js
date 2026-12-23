@@ -1385,6 +1385,44 @@ function namedNotQuantifiedBlock(a){
   h+='</div>';
   return h;
 }
+/* ---------------- coverage line ----------------
+   Printed above the formula on every card, for every API, in one of two
+   states. It is the answer to "does this tool know, or does it know one
+   thing?", so it comes before the numbers rather than after them. */
+function coverageBlock(a){
+  if(!a) return '';
+  var c=null;
+  if(typeof COVERAGE!=='undefined'&&COVERAGE){
+    c=COVERAGE[a.id]||null;
+    /* an API with more than one documented strength keeps one coverage entry,
+       naming the records it covers, so the state is stated once and not once
+       per strength */
+    if(!c) Object.keys(COVERAGE).forEach(function(k){
+      var v=COVERAGE[k];
+      if(!c&&v&&(v.records||[]).indexOf(a.id)>=0) c=v;
+    });
+  }
+  var swept=!!(c&&c.state==='swept'&&c.swept_on);
+  if(!swept){
+    return '<div class="msg warn" data-coverage="not-swept">'+
+      '<b>Coverage: not swept.</b> This tool has not searched for the documented strengths of '+esc(a.name)+'. '+
+      'What follows is the record it holds, not a statement that no other strength or formulation exists: '+
+      'another document may describe this API at a different dose, and nobody has looked yet.</div>';
+  }
+  var h='<div class="msg ok" data-coverage="swept"><b>Coverage: swept on '+esc(c.swept_on)+'.</b> ';
+  h+=esc(c.searched||('The documented strengths of '+a.name+' were searched for in patents, papers and labels.'));
+  h+=' ';
+  var st=(c.strengths||[]);
+  if(st.length){
+    h+='Documented: '+st.map(function(x){
+      return '<b>'+esc(x.label||'')+'</b>'+(x.note?' ('+esc(x.note)+')':'');
+    }).join('; ')+'. ';
+    if(st.length>1) h+='Each strength is its own record from its own document: they are not merged, scaled or averaged. ';
+  }
+  h+=esc(c.found||'');
+  return h+'</div>';
+}
+
 function tabletResultHTML(res,a,list){
   var h='';
   h+=maillardBlock(a);
