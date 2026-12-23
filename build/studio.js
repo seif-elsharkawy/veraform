@@ -553,6 +553,21 @@ function rowTrace(a,step){
   if(!a||!a.id) return '';
   return '<button type="button" class="rowtrace" data-trid="'+esc(a.id)+'" data-tstep="'+esc(step)+'" title="Open the calculation trace at this step" aria-label="Open the calculation trace at this step">i</button>';
 }
+/* whose number is the tablet weight: the document's printed figure, or this
+   tool's target. A published record whose document prints no weight is a third
+   case, worded separately, because "no document states it" would be misleading
+   where the document exists and is silent on this one point. */
+function twWho(a){
+  if(a&&a.twSource==='document') return 'document';
+  var rec=(window.SRCREC&&window.SRCREC.get&&a)?window.SRCREC.get(a.id):null;
+  return (rec&&rec.sourceType==='published')?'tool-silent':'tool-nostated';
+}
+function twPhrase(a,label){
+  var k=twWho(a);
+  if(k==='document') return 'the '+label+' the document prints';
+  if(k==='tool-silent') return 'this tool\u2019s target '+label+', which the document does not print';
+  return 'this tool\u2019s target '+label+', which no document states';
+}
 /* the mass balance, on the main view, before anything is opened */
 function mbStrip(res,label,a){
   var mb=res.mb; if(!mb) return '';
@@ -566,25 +581,25 @@ function mbStrip(res,label,a){
   var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
   h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pct(api))+'% of the '+label+'</span></div>';
   h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pct(exc))+'% \u00b7 diluents take the remainder</span></div>';
-  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: the stated '+label+'.')+'</span><span class="mbp">'+(mb.ok?'closes to the stated '+label:'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label)):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
   h+='<div class="mbs">'+(mb.ok?'<span class="okmark">adds up</span>':'<span class="badmark">short</span>')+rowTrace(a,'balance')+'</div>';
   h+='</div>';
   if(!mb.ok){
-    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against a stated '+label+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
+    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
   }
   return h;
 }
 
-function mbBlock(res,label){
+function mbBlock(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var sp=0,sm=0;
   (res.rows||[]).forEach(function(r){ sp+=(r.dispPct!=null?r.dispPct:r.pct); sm+=(r.dispMg!=null?r.dispMg:r.mg); });
   sp=Math.round(sp*100)/100; sm=Math.round(sm*Math.pow(10,res.mgDec||1))/Math.pow(10,res.mgDec||1);
   var h;
   if(mb.ok){
-    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, the stated '+label+' is '+fmtMg(mb.tw,res.mgDec)+' mg, and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
+    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, '+twPhrase(a,label)+', and the displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
   } else {
-    h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against a stated '+label+' of '+fmtMg(mb.tw,res.mgDec)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
+    h='<div class="mbline bad"><b>Mass balance check fails:</b> the rounded component masses add up to '+fmtMg(sm,res.mgDec)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,res.mgDec)+' mg ('+fmt(mb.unallocated)+' mg unallocated), and the displayed percentages add up to '+f2(sp)+'%. A table that does not add up is not shown as a result.</div>';
   }
   return h;
 }
@@ -1543,7 +1558,7 @@ function tabletResultHTML(res,a,list){
      '<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
   h+=mbStrip(res,'tablet weight',a);
-  h+=mbBlock(res,'tablet weight');
+  h+=mbBlock(res,'tablet weight',a);
   h+=mbTable(res,'tablet weight',a);
   h+='<div class="stack2">';
   h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
@@ -1739,7 +1754,7 @@ function stRender(){
   } else {
     h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.basis==='min'?'smallest feasible weight':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>';
     h+='<b>'+fmtMg(res.tw,res.mgDec)+' mg per tablet</b><br>Drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b> \u00b7 API substance <b>'+fmt(res.apiMg)+' mg</b> \u00b7 excipients <b>'+fmt(res.tw-res.apiMg)+' mg</b></div>';
-    h+=mbBlock(res,'tablet weight');
+    h+=mbBlock(res,'tablet weight',a);
     h+=mbTable(res,'tablet weight',a);
     h+='<div class="interval"><b>Every tablet weight these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
       '<br><span class="small">Lower bound: '+esc(res.interval.lbWhy)+'. Upper bound: '+esc(res.interval.ubWhy||'nothing limits it')+'.</span></div>';
