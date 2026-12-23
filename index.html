@@ -794,6 +794,7 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
         <button type="button" class="tbtn tp" id="btnTrace">How this was calculated</button>
         <button type="button" class="tbtn tp" id="btnTest">Self-checks</button>
         <button type="button" class="tbtn tp" id="btnDemand">Searches that found nothing</button>
+        <button type="button" class="tbtn tp" id="btnOwner" style="opacity:.75">Owner</button>
       </div>
     </div>
   </div>
@@ -3941,6 +3942,104 @@ function askSend(a){
     .catch(function(err){ a.error=String(err&&err.message||err).slice(0,120); return a; });
 }
 window.demandSend=demandSend; window.askSend=askSend;
+
+/* ---- the owner's own view ------------------------------------------------
+   He is the only person who can read the demand list and the questions, and
+   the rules say so. This is the sign-in that produces the token those rules
+   check, and nothing else on the page uses it: trials keep hanging off the
+   anonymous uid exactly as before, and a visitor who never presses this sees
+   nothing at all. Signed in as anyone else, the control does nothing - no
+   error, no message, no difference from not being signed in.
+   ---------------------------------------------------------------------- */
+var OWNER_EMAIL='eseif033@gmail.com', OWNER_KEY='veraform.owner.v1';
+function ownerRaw(){ try{ return JSON.parse(localStorage.getItem(OWNER_KEY)||'null'); }catch(e){ return null; } }
+function ownerSave(o){ try{ o?localStorage.setItem(OWNER_KEY,JSON.stringify(o)):localStorage.removeItem(OWNER_KEY); }catch(e){} }
+function ownerIs(){ var o=ownerRaw(); return !!(o&&o.token&&o.email===OWNER_EMAIL); }
+function ownerSignIn(email,password){
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(CLOUD.apiKey),
+    {method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({email:email,password:password,returnSecureToken:true})})
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); return j; }); })
+    .then(function(j){
+      var o={token:j.idToken,refresh:j.refreshToken,exp:Date.now()+(parseInt(j.expiresIn,10)||3600)*1000-60000,
+             email:String(j.email||email).toLowerCase(),uid:j.localId};
+      /* a signed-in account that is not the owner is treated as not signed in:
+         it is not remembered, so nothing about it can surface later */
+      if(o.email!==OWNER_EMAIL) return {ok:false,notOwner:true};
+      ownerSave(o); return {ok:true,o:o};
+    });
+}
+function ownerToken(){
+  var o=ownerRaw();
+  if(!o||!o.refresh) return Promise.reject(new Error('not signed in'));
+  if(o.token&&o.exp&&o.exp>Date.now()) return Promise.resolve(o.token);
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(CLOUD.apiKey),
+    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(o.refresh)})
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); return j; }); })
+    .then(function(j){
+      o.token=j.id_token; o.refresh=j.refresh_token||o.refresh;
+      o.exp=Date.now()+(parseInt(j.expires_in,10)||3600)*1000-60000; ownerSave(o); return o.token;
+    });
+}
+function ownerRead(col){
+  return ownerToken().then(function(tok){
+    return fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
+      '/databases/(default)/documents/'+encodeURIComponent(col)+'?pageSize=300',
+      {headers:{'Authorization':'Bearer '+tok}})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error('HTTP '+r.status); return (j.documents||[]).map(function(d){
+        var f={}; Object.keys(d.fields||{}).forEach(function(k){ f[k]=d.fields[k].stringValue||d.fields[k].integerValue||''; }); return f; }); }); });
+  });
+}
+function ownerSheet(){
+  if(!ownerIs()){ openSheet('Owner', ownerFormHTML()); return; }
+  openSheet('Owner', '<div class="iidp">Reading the lists.</div>');
+  Promise.all([ownerRead('demand'),ownerRead('asks')]).then(function(res){
+    var dem=res[0], asks=res[1];
+    var by={}; dem.forEach(function(d){ var k=String(d.query||'').trim(); if(!k) return;
+      by[k]=by[k]||{q:k,n:0,last:''}; by[k].n++; if(String(d.ts||'')>by[k].last) by[k].last=String(d.ts||''); });
+    var list=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){ return b.n-a.n || a.q.localeCompare(b.q); });
+    var h='<div class="iidp">Every search that found nothing, across everyone who has used this tool, most searched first. The count is the build queue: it says what to add next, in the order people asked for it.</div>';
+    if(!list.length) h+='<div class="iidp">No searches recorded yet.</div>';
+    else { h+='<table class="mbt fmt"><thead><tr><th>Search</th><th class="num">Times</th><th>Last</th></tr></thead><tbody>';
+      list.forEach(function(x){ h+='<tr><td class="nm">'+esc(x.q)+'</td><td class="num">'+x.n+'</td><td>'+esc(String(x.last).slice(0,16).replace('T',' '))+'</td></tr>'; });
+      h+='</tbody></table>'; }
+    h+='<h3 style="margin-top:14px">Questions sent to you</h3>';
+    if(!asks.length) h+='<div class="iidp">None yet.</div>';
+    else asks.slice().reverse().forEach(function(a){
+      h+='<div class="refsub" style="margin-top:6px"><b>'+esc(String(a.text||''))+'</b><div class="tcite">'+esc(String(a.ts||'').slice(0,16).replace('T',' '))+
+        (a.contact?(' &middot; '+esc(String(a.contact))):' &middot; no contact left')+'</div></div>';
+    });
+    h+='<div class="askbtns" style="margin-top:12px"><button type="button" class="btn ghost" id="owner_out">Sign out of the owner view</button></div>';
+    openSheet('Owner', h);
+    var b=document.getElementById('owner_out');
+    if(b) b.onclick=function(){ ownerSave(null); openSheet('Owner', ownerFormHTML()); };
+  }).catch(function(err){
+    /* only ever seen by him, and it says what happened without pretending */
+    openSheet('Owner','<div class="iidp">The lists could not be read just now: '+esc(String(err&&err.message||err))+
+      '. The rules allow only the owner to read them, so if this persists the account may not be the owner account.</div>'+ownerFormHTML(true));
+  });
+}
+function ownerFormHTML(signedOut){
+  return '<div class="askform"><div class="asknote">The owner view. Signing in here reads the two lists and nothing else; a trial you save is still attached to this device, not to this account.</div>'+
+    (signedOut?'<div class="tcite" style="margin-bottom:8px">Signed out, or that account is not the owner account.</div>':'')+
+    '<label class="askf"><span>Email</span><input id="own_email" type="email" autocomplete="username" value=""></label>'+
+    '<label class="askf"><span>Password</span><input id="own_pass" type="password" autocomplete="current-password" value=""></label>'+
+    '<div class="askbtns"><button type="button" class="btn" id="own_go">Sign in</button></div>'+
+    '<div id="own_out"></div></div>';
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#own_go'):null;
+  if(!t) return;
+  var em=document.getElementById('own_email'), pw=document.getElementById('own_pass'), out=document.getElementById('own_out');
+  if(out) out.innerHTML='<div class="tcite">Signing in.</div>';
+  ownerSignIn(em?em.value:'', pw?pw.value:'').then(function(r){
+    if(r.ok){ ownerSheet(); return; }
+    if(out) out.innerHTML='<div class="tcite">That account cannot open the owner view.</div>';
+  }).catch(function(){ if(out) out.innerHTML='<div class="tcite">That did not sign in.</div>'; });
+});
+window.ownerSheet=ownerSheet; window.ownerIs=ownerIs; window.ownerRead=ownerRead; window.ownerSignIn=ownerSignIn;
+
 
 
 function askBlock(prefill,fromRecord){
@@ -8396,6 +8495,7 @@ document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
 (function(){var b=document.getElementById('btnDemand'); if(b) b.onclick=function(){ if(window.demandSheet) demandSheet(); };})();
+(function(){var b=document.getElementById('btnOwner'); if(b) b.onclick=function(){ if(window.ownerSheet) ownerSheet(); };})();
 /* ---------- the Tools panel: one control, three groups ---------- */
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');

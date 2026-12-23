@@ -2323,6 +2323,7 @@ document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
 (function(){var b=document.getElementById('btnDemand'); if(b) b.onclick=function(){ if(window.demandSheet) demandSheet(); };})();
+(function(){var b=document.getElementById('btnOwner'); if(b) b.onclick=function(){ if(window.ownerSheet) ownerSheet(); };})();
 /* ---------- the Tools panel: one control, three groups ---------- */
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
