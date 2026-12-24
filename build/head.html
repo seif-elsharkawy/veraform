@@ -1411,7 +1411,7 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 </style>
 <style>
 /* the Tools panel: one column, one row per item, label left and count right */
-.toolpanel{width:276px!important;max-width:calc(100vw - 24px)!important;padding:6px 0!important;border-radius:12px!important}
+.toolpanel{display:block!important;width:276px!important;max-width:calc(100vw - 24px)!important;padding:6px 0!important;border-radius:12px!important}
 .toolpanel .tgroup{display:block!important;padding:4px 0!important}
 .toolpanel .tgroup+.tgroup{border-top:1px solid var(--line)!important}
 .toolpanel .tgh{display:block!important;padding:6px 12px 4px!important;font-size:9.5px!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--muted)!important;font-weight:800!important}
@@ -1448,21 +1448,21 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
       <div class="tgroup">
         <div class="tgh">Your work</div>
         <button type="button" class="tbtn tp" id="btnMine">My saved APIs <span class="n" id="mineN">0</span></button>
-        <button type="button" class="tbtn tp" id="btnVer">Only records I have trials for</button>
+        <button type="button" class="tbtn tp" id="btnVer">Records with my trials</button>
         <button type="button" class="tbtn tp" id="btnDrafts" hidden>Drafts <span class="n" id="draftsN">0</span></button>
       </div>
       <div class="tgroup">
         <div class="tgh">Reference</div>
         <button type="button" class="tbtn tp" id="btnChk">What to gather first</button>
         <button type="button" class="tbtn tp" id="btnExc">Excipients</button>
-        <button type="button" class="tbtn tp" id="btnSrc">Sources and data quality</button>
-        <button type="button" class="tbtn tp" id="btnSrcRec">How each record was built</button>
+        <button type="button" class="tbtn tp" id="btnSrc">Sources and quality</button>
+        <button type="button" class="tbtn tp" id="btnSrcRec">How a record is built</button>
       </div>
       <div class="tgroup">
         <div class="tgh">About the tool</div>
-        <button type="button" class="tbtn tp" id="btnTrace">How this was calculated</button>
+        <button type="button" class="tbtn tp" id="btnTrace">Calculations</button>
         <button type="button" class="tbtn tp" id="btnTest">Self-checks</button>
-        <button type="button" class="tbtn tp" id="btnDemand">Searches that found nothing</button>
+        <button type="button" class="tbtn tp" id="btnDemand">Empty searches</button>
         <button type="button" class="tbtn tp" id="btnOwner" style="opacity:.75">Owner</button>
       </div>
     </div>
