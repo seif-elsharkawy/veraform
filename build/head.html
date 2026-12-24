@@ -1468,7 +1468,8 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      The scroller is the wrapper, so the controls are never over a row and never
      scroll away */
   .paneL{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 52px)!important;overflow:hidden!important}
-  .paneL>.sideScroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+  .paneL>.sideScroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;order:1!important}
+  .paneL>.sidefoot{order:2!important}
   .paneL #chips{max-height:none!important;overflow:visible!important}
   .sidefoot{flex:0 0 auto!important;position:static!important;margin-top:2px!important}
 }
