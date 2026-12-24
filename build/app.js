@@ -1101,6 +1101,11 @@ function srcWord(a){
     window.__srcBasisKinds=_bk;
     if(_bk.length===1) return _bk[0];
     if(_bk.length>1) return 'document';
+    /* no fallback to the reference list: it is assembled later than the first
+       paint, which made the word differ between the first render and the
+       settled one. The basis sentence is record data and is there from the
+       start, so the word is the same on every paint. */
+    return 'document';
     var b=(typeof basisInfo==='function')?basisInfo(a||{}):null;
     if(!b) return 'document';
     var names=[];
@@ -1188,6 +1193,9 @@ function srcSubNodes(root,a){
     if(skip) return;
     /* the one-word provenance chip: "document" there labels where a level came
        from, so it takes the same name as the copy around it */
+    if(t.nodeValue&&t.nodeValue.trim()==='DOCUMENT'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('mk')){
+      t.nodeValue=t.nodeValue.replace('DOCUMENT',w.toUpperCase()); c++; return;
+    }
     if(t.nodeValue&&t.nodeValue.trim()==='document'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('rkind')){
       t.nodeValue=t.nodeValue.replace('document',w); c++; return;
     }
@@ -3947,6 +3955,30 @@ function _wireLegendQ(){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!full.hidden){ set(false); } });
   set(false);
 }
+/* the record's name is display text: when its source type is established, the
+   name reads with that noun everywhere - rail, card title, strip, print - from
+   one place, so the surfaces cannot disagree. Ids are the key and are never
+   touched. */
+function applySrcNames(){
+  try{
+    (window.DATA||[]).forEach(function(a){
+      if(!a||a.user) return;
+      var w=srcWord(a);
+      if(w==='document') return;
+      if(a.name&&/\bdocument\b/i.test(a.name)){
+        var nn=srcSubText(a.name,w);
+        if(nn!==a.name){ a.name=nn; if(a.label&&/\bdocument\b/i.test(a.label)) a.label=srcSubText(a.label,w); }
+      }
+    });
+    if(typeof norm==='function'){
+      (window.DATA||[]).forEach(function(a){
+        if(!a||!a.aliases) return;
+        a._n=norm(a.name+' '+a.aliases.join(' ')+' '+a.cls+' ');
+      });
+    }
+  }catch(e){}
+}
+applySrcNames();
 function _mdAuto(){
   try{
     _buildListCtl();
