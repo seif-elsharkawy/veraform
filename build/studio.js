@@ -2340,10 +2340,13 @@ function rowStateTag(r,a){
   if(!tag) tag='PROPOSAL';
   return tag;
 }
-function rowStateChip(tag){
+function rowStateChip(tag,a){
   if(!tag) return '';
   var k=tag.toLowerCase().replace(/\s+/g,'');
-  return '<span class="pmk st '+k+'" data-rowstate="'+esc(k)+'">'+esc(tag)+'</span>';
+  /* the marker names the record's own source where its type is established;
+     the class stays as it was, so the chip keeps its size and colour */
+  var txt=(tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag;
+  return '<span class="pmk st '+k+'" data-rowstate="'+esc(k)+'">'+esc(txt)+'</span>';
 }
 window.rowStateTag=rowStateTag;
 /* the percentage a row's column shows: its own printed mass over the record's
@@ -2595,7 +2598,7 @@ function mbTable(res,label,a){
     /* the row says the state the engine block names, from the same function */
     var _stR2=(_fr.length)?(_fr.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a)+'</td><td class="num '+_colPct+'">'+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
