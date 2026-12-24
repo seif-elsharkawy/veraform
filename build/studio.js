@@ -378,20 +378,21 @@ function rowSource(a,row){
 }
 
 /* ---------------- adapters: stored row -> engine input ---------------- */
-/* the weight a record's percentages are over. For a capsule that is the mass
-   the capsule holds: where the record carries a fill weight, that is the
-   denominator, not a tablet weight left on the record from an earlier form.
-   Every other record keeps its own tablet weight. */
-function recordPctWeight(a){
+/* the weight a table's percentages are over, for the form being shown: a
+   capsule's rows are shares of the mass the capsule holds, a tablet's are
+   shares of the tablet. A record can carry both forms, and each keeps its own
+   denominator; nothing is shared between them. */
+function recordPctWeight(a,form){
   if(!a) return 0;
-  if(a.capsule&&a.capsule.state==='full'&&a.capsule.fill!=null&&Number(a.capsule.fill)>0) return Number(a.capsule.fill);
+  var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
+  if(isCap&&a.capsule&&a.capsule.fill!=null&&Number(a.capsule.fill)>0) return Number(a.capsule.fill);
   if(a.tw!=null&&Number(a.tw)>0) return Number(a.tw);
   if(a.capsule&&a.capsule.fill!=null&&Number(a.capsule.fill)>0) return Number(a.capsule.fill);
   return 0;
 }
 window.recordPctWeight=recordPctWeight;
 function refExcipients(a){
-  var tw=recordPctWeight(a), out=[], bu=(a.bandUnits||{});
+  var tw=a.tw||0, out=[], bu=(a.bandUnits||{});
   (a.formula||[]).slice(1).forEach(function(r){
     /* the reference percentage is derived from the milligram amount, because
        the stored percentages are rounded. The stored range is passed through
@@ -2415,11 +2416,11 @@ function nobandPointer(txt){
    record's own weight, and the leftover hundredths go to the largest
    remainders. Returns null where the calculation does not apply, so the header
    falls back to the stored sum. */
-function toolAllocTotal(a){
+function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
     var rows=((a.capsule&&a.capsule.state==='full'&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
-    var tw=recordPctWeight(a);
+    var tw=recordPctWeight(a,form);
     if(!rows.length||!(tw>0)) return null;
     var ex=rows.map(function(r){ var m=Number(r[3]); return (isFinite(m)&&m>0)?(m/tw*100):null; });
     if(!ex.every(function(v){ return v!=null; })) return null;
@@ -2491,7 +2492,7 @@ function mbTable(res,label,a){
   try{
     if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
       var _srcRows=((label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
-      var _tw0=recordPctWeight(a);
+      var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):recordPctWeight(a));
       if(_srcRows.length && _srcRows.length===(res.rows||[]).length && _tw0>0){
         var _ex=_srcRows.map(function(r0){ var mg=Number(r0[3]); return (isFinite(mg)&&mg>0)?(mg/_tw0*100):null; });
         if(_ex.every(function(v){return v!=null;})){

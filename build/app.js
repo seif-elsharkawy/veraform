@@ -1896,7 +1896,7 @@ function cardSummary(a,res,isCap){
     cell((apiPct!=null?f2(apiPct):'-')+'%',(nAct>1?('drug load, '+nAct+' actives (printed rows)'):'drug load'))+
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
-    cell(f2((function(){ var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a):null; return (_ta!=null?_ta:sp); })())+'%','total of the rows')+
+    cell(f2((function(){ var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null; return (_ta!=null?_ta:sp); })())+'%','total of the rows')+
     '<div class="sumline">'+esc(line)+'</div></div>';
 }
 window.cardSummary=cardSummary;
