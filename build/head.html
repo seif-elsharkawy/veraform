@@ -838,7 +838,10 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   table.mbt.fmt.spect th,table.mbt.fmt.spect td{white-space:normal;overflow-wrap:break-word;width:auto;max-width:none}
 }
 @media(min-width:1100px){
-  .wrap{max-width:1460px;display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);column-gap:26px;align-items:start;padding:0 20px 40px}
+  /* the rail is a proportion of the page, not a fixed width: the card is where
+     the formula lives, so it takes the room the rail gives up. The floor is the
+     width the A-Z index needs before its letters wrap again. */
+  .wrap{max-width:1460px;display:grid;grid-template-columns:minmax(248px,22%) minmax(0,1fr);column-gap:24px;align-items:start;padding:0 20px 40px}
   .rely{grid-column:1/-1;grid-row:1}
   .paneL{grid-column:1;grid-row:2;display:block}
   .paneR{grid-column:2;grid-row:2;display:flex;flex-direction:column;position:sticky;top:8px;height:calc(100vh - 24px);min-height:420px;border-left:1px solid var(--line);padding-left:18px}
@@ -961,7 +964,7 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
 @media(min-width:1100px){.relyl{columns:2!important;column-gap:30px!important}.relyl li{break-inside:avoid!important}}
 /* ---------- layout ---------- */
 @media(min-width:1100px){
-  .wrap{grid-template-columns:minmax(320px,400px) minmax(0,1fr)!important;column-gap:16px!important;max-width:1580px!important;padding:12px 20px 34px!important}
+  .wrap{grid-template-columns:minmax(248px,22%) minmax(0,1fr)!important;column-gap:20px!important;max-width:1580px!important;padding:12px 20px 34px!important}
   .paneR{position:sticky!important;top:10px!important;height:calc(100vh - 20px)!important;overflow-y:auto!important;border-left:0!important;padding-left:0!important;display:flex!important;flex-direction:column!important}
   #controls{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:0 0 10px!important}
   #controls>.ctl{height:104px!important;min-height:104px!important;border:1px solid var(--line)!important;border-radius:4px!important;background:var(--card)!important;padding:7px 9px!important}
@@ -1108,7 +1111,7 @@ ol.refs li,ol.reflist li{margin:3px 0!important}
 body{background:#f2f5f8!important}
 /* ---------- the dark rail ---------- */
 @media(min-width:1100px){
-  .wrap{grid-template-columns:minmax(320px,400px) minmax(0,1fr)!important;column-gap:16px!important;max-width:1580px!important;padding:12px 20px 34px!important}
+  .wrap{grid-template-columns:minmax(248px,22%) minmax(0,1fr)!important;column-gap:20px!important;max-width:1580px!important;padding:12px 20px 34px!important}
   .paneR{position:sticky!important;top:12px!important;height:calc(100vh - 24px)!important;overflow-y:auto!important;border:0!important;padding:0!important}
 }
 /* ---------- the record band ---------- */
