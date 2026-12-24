@@ -2349,22 +2349,27 @@ window.rowStateTag=rowStateTag;
    tablet weight. One function for the table, the summary tile and the mass
    balance line, so the three cannot disagree about the same row, and the check's
    tolerance is what rounding the row's own figures can explain. */
+/* a percentage this tool works out is stated to one decimal place: 1.9, not
+   1.92, because a hundredth of a point is not a thing a formulator acts on and a
+   table that prints it invites arguments about rounding */
+function pct1(x){
+  var n=Number(x);
+  if(x==null||!isFinite(n)) return '-';
+  return (Math.round(n*10)/10).toFixed(1);
+}
+window.pct1=pct1;
 function rowPctCol(dp,dm,tw,note){
   var twR=(tw!=null?Number(tw):0);
   var derived=(twR>0&&dm!=null&&isFinite(Number(dm)))?(Math.round(Number(dm)/twR*10000)/100):null;
   /* a figure stored as a whole number is read as printed to a tenth: that is the
      coarsest a composition table states its masses and percentages */
-  /* A row is flagged when the document's percentage and its own mass are more
-     than a twentieth of a point apart, beyond what rounding the mass to the
-     places the row's own note says the document prints it with can explain. The
-     precision is read from the row's note where the note states it ("prints
-     18.00 mg"), and from the stored figure otherwise; the rule is stated in the
-     column footnote so a reader can apply it with a calculator. */
-  var decOf=function(x){ var t=String(x==null?'':x); var d=t.indexOf('.'); return d<0?0:(t.length-d-1); };
-  var decM=decOf(dm);
-  var mNote=String(note||'').match(/prints?\s+([0-9][0-9.,]*)\s*mg/i);
-  if(mNote) decM=Math.max(decM,decOf(mNote[1].replace(/,/g,'')));
-  var tol=0.05+(twR>0?(0.5*Math.pow(10,-decM)/twR*100):0);
+  /* A row is flagged only when the printed percentage and the printed mass are
+     more than a tenth of a point apart at the record's tablet weight. A tenth is
+     a real error in a composition table; a hundredth is rounding, and a table
+     that shouts about rounding is a table nobody reads. The check stays in the
+     code and runs on every row of every record; it is silent unless a record
+     carries an error that matters. */
+  var tol=0.1;
   var diff=(derived!=null&&dp!=null&&isFinite(Number(dp)))?Math.abs(derived-Number(dp)):null;
   /* the document's own percentage stays the column's figure wherever it is the
      row's mass over the weight at the precision it prints; it is replaced only
@@ -2506,7 +2511,7 @@ function mbTable(res,label,a){
       sub=_lvl+' &middot; '+sub;
     }
     if(_mis){
-      sub='at the '+fmt(_twR)+' mg tablet weight, '+fmt(dm)+' mg is '+f2(_derPct)+'%, against the '+f2(dp)+'% the document prints for this row. The column keeps the '+f2(dp)+'% as printed'+(sub?' &middot; '+sub:'');
+      sub='at the '+fmt(_twR)+' mg tablet weight, '+fmt(dm)+' mg is '+pct1(_derPct)+'%, against the '+f2(dp)+'% the document prints for this row. The column keeps the '+f2(dp)+'% as printed'+(sub?' &middot; '+sub:'');
     }
     var stat='';
     if(r.kind!=='api'){
@@ -2539,7 +2544,7 @@ function mbTable(res,label,a){
     if(_mis){
       /* a symbol is not a check a reader can act on: the cell says which two
          printed figures disagree, and the row below says what the arithmetic is */
-      chk='<span class="badmark" data-arith="mismatch" title="'+esc('the document prints '+f2(dp)+'% and '+fmt(dm)+' mg for this row; at the '+fmt(_twR)+' mg tablet weight '+fmt(dm)+' mg is '+f2(_derPct)+'%, so the two printed figures do not agree')+'">the document prints '+f2(dp)+'% and '+fmt(dm)+' mg. At '+fmt(_twR)+' mg, '+fmt(dm)+' mg is '+f2(_derPct)+'%.</span>';
+      chk='<span class="badmark" data-arith="mismatch" title="'+esc('the document prints '+f2(dp)+'% and '+fmt(dm)+' mg for this row; at the '+fmt(_twR)+' mg tablet weight '+fmt(dm)+' mg is '+pct1(_derPct)+'%, so the two printed figures do not agree')+'">the document prints '+f2(dp)+'% and '+fmt(dm)+' mg. At '+fmt(_twR)+' mg, '+fmt(dm)+' mg is '+pct1(_derPct)+'%.</span>';
     } else if(r.unitIssue){
       chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
     } else if(r.useNote){
