@@ -3338,7 +3338,7 @@ function mdEnsurePrint(){
     if(!host.querySelector('#mdPrintHead')){
       var _ph=document.createElement('div');
       _ph.id='mdPrintHead';
-      _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span> &middot; printed <span class="pm-date"></span></div>';
+      _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span></div>';
       host.insertBefore(_ph,host.firstChild);
     }
     if(!host.querySelector('#mdPrint')){
@@ -3390,10 +3390,9 @@ function mdPrintHead(){
     var h=document.getElementById('mdPrintHead'); if(!h) return;
     var a=byId[S.id]||null;
     var tab=document.querySelector('.secbtn.on');
-    var api=h.querySelector('.pm-api'), tb=h.querySelector('.pm-tab'), dt=h.querySelector('.pm-date');
+    var api=h.querySelector('.pm-api'), tb=h.querySelector('.pm-tab');
     if(api) api.textContent=a?a.name:'';
     if(tb) tb.textContent=tab?tab.textContent.trim():'';
-    if(dt){ var d=new Date(); dt.textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   }catch(e){}
 }
 /* a cell whose whole content is the expander glyph or the info glyph is a
@@ -3839,7 +3838,7 @@ function mergedUI(a){
   if(!host.querySelector('#mdPrintHead')){
     var _ph=document.createElement('div');
     _ph.id='mdPrintHead';
-    _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span> &middot; printed <span class="pm-date"></span></div>';
+    _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span></div>';
     host.insertBefore(_ph,host.firstChild);
   }
   /* a coverage notice nested inside the wrapper comes out here, after the bar
