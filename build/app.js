@@ -165,14 +165,23 @@ function formDefaultDose(a,form){
   return a.refDose;
 }
 /* the weight field answers one question - what would the drug load be at a
-   tablet this heavy - and it answers only that. It does not rebuild the formula,
-   it does not move the tablet weight in the head, it does not refuse, and it
-   changes no row: the rows on this card are the record's own figures at the
-   record's own weight, and a reader must not be able to believe otherwise. */
+   tablet this heavy - and it says what the card is doing with the number. The
+   card is the record's own figures until a weight is entered; from then on the
+   table's column is computed for that weight, on a different basis from this
+   readout, and the sentence says so instead of claiming nothing changes. */
 function twReadout(a){
   var rec=Number(a&&a.tw);
   var typed=(window.S&&S.tw!=null)?Number(S.tw):null;
-  if(typed==null||!isFinite(typed)||!(typed>0)) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>. Type another weight to see the drug load at it; nothing else on this card changes.';
+  if(typed==null||!isFinite(typed)||!(typed>0)) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>. This card is the record\u2019s own figures; nothing has been recomputed.';
+  /* what the table below is actually doing, so the readout cannot claim the
+     card is unchanged while the column beside it is a computed one */
+  var _calcState='idle';
+  try{
+    if(window.VF_CALC && typeof recordCalcInputs==='function'){
+      var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,null,null,null);
+      if(_ci) _calcState=window.VF_CALC.state(_ci.tw,_ci.masses);
+    }
+  }catch(e){ _calcState='idle'; }
   var api=0, any=false;
   [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
     if(p[1]&&!S[p[1]]) return;
@@ -180,9 +189,13 @@ function twReadout(a){
   });
   var load=(any&&typed>0)?(api/typed*100):null;
   var recLoad=(function(){ var sum=null; (a.formula||[]).forEach(function(r){ if(!/^active$/i.test(String(r[1]||''))) return; var v=Number(r[2]); if(isFinite(v)) sum=(sum==null?0:sum)+v; }); return sum; })();
+  var _tail = (_calcState==='ok')
+    ? ('The table below has recomputed its column for the '+fmt(typed)+' mg you entered, so its figures and this readout are on different bases.')
+    : ((_calcState==='error')
+      ? 'The table below is showing the record\u2019s own figures because the calculation is unavailable, and this readout is the record\u2019s own figure at its own tablet weight.'
+      : 'The table below recomputes its column for the weight you enter, on a different basis from this readout.');
   return 'At <b>'+fmt(typed)+' mg</b> the drug load would be '+(load!=null?('<b>'+f2(load)+'%</b>'):'-')+' &middot; '+
-    'the record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+
-    'This is a readout: the formula, the rows and the total on this card are the record\u2019s own figures and do not change.';
+    'the record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+_tail;
 }
 window.twReadout=twReadout;
 /* the live readout: the same figure the card's summary prints, recomputed for
