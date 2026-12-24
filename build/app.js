@@ -4281,23 +4281,22 @@ function mergedUI(a){
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
-  /* the reference product sits directly under the four numbers */
+  /* the reference product sits directly under the four numbers, between the
+     section bar and the tab panel: inside the panel its head would be covered by
+     the sticky bar, and at the panel's end it would be below the composition */
   try{
-    var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
+    var _card=(host.closest?host.closest('.card'):null)||host;
+    var _oldRb=_card.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
     var _rb=refBlock(a);
     if(_rb){
-      /* the reference product is not part of the pinned block: it scrolls with
-         the card, directly under the section bar */
-      var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
-      var _wrap=host.querySelector('.refwrap');
+      var _wrap=_card.querySelector('.refwrap');
       if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap'; }
-      /* between the section bar and the tab panel, never inside the panel: the
-         panel's first lines sit under the sticky bar, so a block placed there
-         loses its own head */
-      var _bar=host.querySelector('.secbar'), _panel=host.querySelector('.mdpanel');
-      var _anchor=(_panel&&_panel.parentNode===host)?_panel:((_bar&&_bar.parentNode===host)?_bar.nextSibling:head.nextSibling);
-      if(_wrap.parentNode!==host||_wrap.nextSibling!==_anchor) host.insertBefore(_wrap,_anchor);
+      var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
+      while(_wrap.firstChild) _wrap.removeChild(_wrap.firstChild);
       while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
+      var _bar=_card.querySelector('.secbar'), _panel=_card.querySelector('.mdpanel');
+      var _anchor=_panel||(_bar?_bar.nextSibling:null);
+      if(_wrap.parentNode!==_card||_wrap.nextElementSibling!==_anchor) _card.insertBefore(_wrap,_anchor);
     }
   }catch(e){}
   if(sumline){
