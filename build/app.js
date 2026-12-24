@@ -1980,7 +1980,31 @@ function barH(){ var b=barEl(); return b?Math.ceil(b.getBoundingClientRect().hei
    head sticks for the whole card rather than for a short parent's height. */
 function stackH(){ return headH()+barH(); }
 function stripH(){ return 0; }
+/* the four cells stay in the pinned head only when they sit on the name's own
+   line. When the head is too narrow for that, they leave the pinned block and
+   sit in the scrolling part above the table: one copy, in flow, never both. */
+function placeCells(){
+  var host=document.querySelector('#card .card'); if(!host) return 'none';
+  var head=host.querySelector('.rhead'); if(!head) return 'none';
+  var sum=head.querySelector('.sum'), out=host.querySelector('.sumout');
+  if(!sum) return 'none';
+  if(out&&out.parentNode&&out.querySelector('.sum')){
+    var line=head.querySelector('.sumline');
+    head.insertBefore(sum,line||null);
+    if(!out.firstChild&&out.parentNode) out.parentNode.removeChild(out);
+    out=host.querySelector('.sumout');
+  }
+  var h2=head.querySelector('h2');
+  var wrapped=!!(h2&&sum&&sum.getBoundingClientRect().top>h2.getBoundingClientRect().top+6);
+  if(wrapped){
+    if(!out){ out=document.createElement('div'); out.className='sumout'; host.insertBefore(out,head.nextSibling); }
+    out.appendChild(sum);
+  } else if(out&&out.parentNode&&!out.firstChild){ out.parentNode.removeChild(out); }
+  return wrapped?'out':'in';
+}
+window.placeCells=placeCells;
 function syncPin(){
+  try{ placeCells(); }catch(e){}
   var host=document.querySelector('#card .card'); if(!host) return;
   var head=headEl(), bar=barEl();
   if(!head) return;
