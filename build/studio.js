@@ -2449,28 +2449,25 @@ function mbTable(res,label,a){
   h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
   /* A record whose percentages are this tool's own construction prints a column
-     that adds to exactly 100.00: the masses are the stored figures, each row's
-     percentage is its mass over the record's tablet weight, and the hundredths
-     are allocated by largest remainder so the column closes on 100.00 instead
-     of carrying the residue of six independent roundings. A record whose
-     figures are a document's is never touched here: its shortfall is the
+     that closes on exactly 100.00: the masses are the stored figures, each row's
+     percentage is its mass over the record's own weight, and the leftover
+     hundredths go to the rows with the largest remainders. A record whose
+     figures are a document's is never touched here - its shortfall is the
      document's own and is said in words on the total row. */
   var _toolAlloc=null;
   try{
     if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
-      var _ex=[];
-      (res.rows||[]).forEach(function(r,i){
-        var _stR0=(srcAll.stored||{})[String(r.name)];
-        var _dm0=(_stR0&&_stR0[1]!=null)?_stR0[1]:(r.dispMg!=null?r.dispMg:r.mg);
-        var _tw0=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
-        if(_tw0>0&&_dm0!=null&&isFinite(Number(_dm0))) _ex.push(Number(_dm0)/_tw0*100); else _ex.push(null);
-      });
-      if(_ex.length&&_ex.every(function(v){return v!=null;})){
-        var _fl=_ex.map(function(v){return Math.floor(v*100+1e-9);});
-        var _left=Math.round(10000-_fl.reduce(function(s2,v){return s2+v;},0));
-        var _order=_ex.map(function(v,i){return {i:i,r:v*100-_fl[i]};}).sort(function(p1,p2){return p2.r-p1.r;});
-        for(var _k=0;_k<_left&&_k<_order.length;_k++) _fl[_order[_k].i]+=1;
-        _toolAlloc=_fl.map(function(v){return v/100;});
+      var _srcRows=((label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
+      var _tw0=(a.tw!=null?Number(a.tw):((a.capsule&&a.capsule.fill!=null)?Number(a.capsule.fill):0));
+      if(_srcRows.length && _srcRows.length===(res.rows||[]).length && _tw0>0){
+        var _ex=_srcRows.map(function(r0){ var mg=Number(r0[3]); return (isFinite(mg)&&mg>0)?(mg/_tw0*100):null; });
+        if(_ex.every(function(v){return v!=null;})){
+          var _fl=_ex.map(function(v){return Math.floor(v*100+1e-9);});
+          var _left=Math.round(10000-_fl.reduce(function(s2,v){return s2+v;},0));
+          var _order=_ex.map(function(v,i){return {i:i,r:v*100-_fl[i]};}).sort(function(p1,p2){return p2.r-p1.r;});
+          for(var _k=0;_k<_left&&_k<_order.length;_k++) _fl[_order[_k].i]+=1;
+          _toolAlloc=_fl.map(function(v){return v/100;});
+        }
       }
     }
   }catch(e){ _toolAlloc=null; }
