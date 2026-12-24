@@ -2398,6 +2398,20 @@ function nobandPointer(txt){
   var m=s.match(/^(.*?,\s*Table\s*\d+)/i)||s.match(/^([^,]{4,60})/);
   return m?m[1].replace(/\s+$/,''):s;
 }
+/* the total the header cell and the table's total row must agree on: a
+   tool-built record's column closes on 100.00 by allocation, a document's is
+   whatever the document printed */
+function toolAllocTotal(a){
+  try{
+    if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
+    var rows=((a.capsule&&a.capsule.state==='full'&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
+    var tw=(a.tw!=null?Number(a.tw):((a.capsule&&a.capsule.fill!=null)?Number(a.capsule.fill):0));
+    if(!rows.length||!(tw>0)) return null;
+    if(!rows.every(function(r){ var m=Number(r[3]); return isFinite(m)&&m>0; })) return null;
+    return 100;
+  }catch(e){ return null; }
+}
+window.toolAllocTotal=toolAllocTotal;
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
