@@ -103,6 +103,7 @@ def main():
     cover = read("coverage.js")
     eng = read("engine.js").replace(
         "if(typeof module!=='undefined'&&module.exports) module.exports=ENG;\n", "")
+    calc = read("calcapi.js")
     studio = read("studio.js")
     app = read("app.js")
     trace = read("trace.js")
@@ -121,6 +122,7 @@ def main():
         + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"
         + "<script>\n" + refp + "\n</script>\n"
+        + "<script>\n" + calc + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
         + "<script>\n" + app + "\n</script>\n"
         + "<script>\n" + trace + "\n</script>\n"

@@ -2419,20 +2419,14 @@ function nobandPointer(txt){
 function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
-    /* the rows of the form being shown, never the other form's: a record can
-       carry a tablet composition and a capsule fill, and the two have their own
-       masses and their own denominator */
+    if(!window.VF_CALC) return null;
     var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
     var rows=(isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]);
     var tw=recordPctWeight(a,form);
     if(!rows.length||!(tw>0)) return null;
-    var ex=rows.map(function(r){ var m=Number(r[3]); return (isFinite(m)&&m>0)?(m/tw*100):null; });
-    if(!ex.every(function(v){ return v!=null; })) return null;
-    var fl=ex.map(function(v){ return Math.floor(v*100+1e-9); });
-    var left=Math.round(10000-fl.reduce(function(s2,v){ return s2+v; },0));
-    var order=ex.map(function(v,i){ return {i:i,r:v*100-fl[i]}; }).sort(function(p1,p2){ return p2.r-p1.r; });
-    for(var k=0;k<left&&k<order.length;k++) fl[order[k].i]+=1;
-    return fl.reduce(function(s2,v){ return s2+v; },0)/100;
+    var masses=rows.map(function(r){ return Number(r[3]); });
+    if(!masses.every(function(m){ return isFinite(m)&&m>0; })) return null;
+    return window.VF_CALC.total(tw,masses);
   }catch(e){ return null; }
 }
 window.toolAllocTotal=toolAllocTotal;
@@ -2492,23 +2486,26 @@ function mbTable(res,label,a){
      hundredths go to the rows with the largest remainders. A record whose
      figures are a document's is never touched here - its shortfall is the
      document's own and is said in words on the total row. */
-  var _toolAlloc=null;
+  /* The percentage column is not computed in this page any more: it is asked of
+     the Worker, which returns the allocated figures. Nothing is allocated here,
+     so when the Worker cannot answer the column keeps the record's stored
+     figures and the table says the calculation is unavailable - it never prints
+     a number the page made up. */
+  var _toolAlloc=null, _calcState='idle', _calcNote=null;
   try{
-    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
+    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC){
       var _srcRows=((label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
       var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):recordPctWeight(a));
       if(_srcRows.length && _srcRows.length===(res.rows||[]).length && _tw0>0){
-        var _ex=_srcRows.map(function(r0){ var mg=Number(r0[3]); return (isFinite(mg)&&mg>0)?(mg/_tw0*100):null; });
-        if(_ex.every(function(v){return v!=null;})){
-          var _fl=_ex.map(function(v){return Math.floor(v*100+1e-9);});
-          var _left=Math.round(10000-_fl.reduce(function(s2,v){return s2+v;},0));
-          var _order=_ex.map(function(v,i){return {i:i,r:v*100-_fl[i]};}).sort(function(p1,p2){return p2.r-p1.r;});
-          for(var _k=0;_k<_left&&_k<_order.length;_k++) _fl[_order[_k].i]+=1;
-          _toolAlloc=_fl.map(function(v){return v/100;});
+        var _masses=_srcRows.map(function(r0){ return Number(r0[3]); });
+        if(_masses.every(function(m0){ return isFinite(m0)&&m0>0; })){
+          _calcState=window.VF_CALC.state(_tw0,_masses);
+          _toolAlloc=window.VF_CALC.percents(_tw0,_masses);
+          _calcNote=window.VF_CALC.note(_tw0,_masses);
         }
       }
     }
-  }catch(e){ _toolAlloc=null; }
+  }catch(e){ _toolAlloc=null; _calcState='error'; }
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
@@ -2705,6 +2702,9 @@ function mbTable(res,label,a){
       return '<span class="badmark">'+_t.join(' and ')+'</span>';
     })()+_totNote+'</td></tr>';
   h+='</tbody></table></div>';
+  if(_calcState==='pending') h+='<div class="colkey" data-calc="pending"><span class="lvonce">percentages: asking the calculation server&hellip; the figures above are the record\u2019s stored ones until it answers</span></div>';
+  else if(_calcState==='error') h+='<div class="colkey" data-calc="error"><span class="badmark">calculation unavailable: the server did not answer, so the figures above are the record\u2019s stored ones and no percentage was computed here</span></div>';
+  else if(_calcState==='ok'&&_calcNote) h+='<div class="colkey" data-calc="note"><span class="muted">'+esc(String(_calcNote))+'</span></div>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
     : 'No range in this build carries a per-row source, and none is implied.')+
