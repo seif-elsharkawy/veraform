@@ -1256,7 +1256,9 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 #mdPrint:hover{border-color:var(--acc);color:var(--acc)}
 #mdPrintHead{display:none}
 @media print{
-  @page{size:A4;margin:14mm 12mm}
+  /* the running masthead sits in the top margin, so it repeats on every page
+     without covering the sheet and without anything being cloned per page */
+  @page{size:A4;margin:13mm 12mm 11mm}
   html,body{background:#fff!important}
   header,.rely,.paneL,.toolbar,.searchbox,#controls,.secbar,#mdPrint,.sheet,#bsheet,.chipselwrap,.legend{display:none!important}
   .wrap{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
@@ -1266,14 +1268,35 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   /* nothing clickable prints: an expander or an info icon on paper is a dead
      symbol that promises something can be opened */
   button{display:none!important}
-  .rowtrace,.wgi,.hint,.studiobar,.bsbtnrow,.mini,.chipselwrap,.tl{display:none!important}
+  .rowtrace,.hint,.studiobar,.bsbtnrow,.mini,.chipselwrap,.tl{display:none!important}
   td.act,th.act{display:none!important}
   /* the expander and the fold marker are drawn as ::after content, so they are
      switched off here rather than removed from the DOM */
   table.mbt tbody tr.main>td:first-child::after{content:none!important}
   details>summary::after{content:none!important}
   details>summary{list-style:none}
-  #mdPrintHead{display:block!important;margin:0 0 8mm;border-bottom:1px solid #999;padding:0 0 3mm}
+  #mdPrintHead{display:block!important;margin:0 0 6mm;border-bottom:1px solid #999;padding:0 0 2mm}
+  /* the print wrapper: a thead is repeated by the browser on every page */
+  table.mdprintwrap{width:100%;border-collapse:collapse;margin:0}
+  table.mdprintwrap>thead{display:table-header-group}
+  table.mdprintwrap>tbody>tr{break-inside:auto!important;page-break-inside:auto!important}
+  table.mdprintwrap>thead>tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  table.mdprintwrap>thead>tr>td,table.mdprintwrap>tbody>tr>td{padding:0;border:0;vertical-align:top}
+  /* a section that is closed on screen does not print, and neither does one
+     with nothing in it: an empty bordered box on paper promises content that
+     is not there. An open section prints expanded, its content inside its box. */
+  #card details:not([open]){display:none!important}
+  #card details.prophelp{display:none!important}
+  /* the test list is a sibling of the specification box, not inside it: it
+     prints only when that box is open, and then under its own heading */
+  #card details.spec:not([open]) + .specform{display:none!important}
+  /* a section heading never sits alone at the foot of a page with its content
+     overleaf: the box would print with nothing in it */
+  #card details>summary{break-after:avoid;page-break-after:avoid}
+  #card details[open]{break-inside:auto}
+  #card .wg .wgi{break-inside:avoid;page-break-inside:avoid}
+  #card .basisbox .bq,#card .basisbox .bt,#card .basisbox .bd,#card .basisbox li{font-size:11px;line-height:1.35}
+  #card .small{font-size:10.5px}
   #mdPrintHead .pm-row{display:flex;align-items:center;gap:8px}
   #mdPrintHead .pm-mark svg{width:26px;height:26px;display:block}
   #mdPrintHead .pm-brand{font-size:15px;font-weight:700;letter-spacing:.01em;color:#12232e}

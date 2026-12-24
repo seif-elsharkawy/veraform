@@ -3304,7 +3304,7 @@ function mdEnsurePrint(){
       var _pb=document.createElement('button');
       _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
       _pb.textContent='Print this tab';
-      _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); window.print(); }catch(e){} };
+      _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
       if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
     }
   }catch(e){}
@@ -3370,8 +3370,36 @@ function mdPrintClean(on){
     });
   }catch(e){}
 }
-window.addEventListener('beforeprint',function(){ mdPrintHead(); mdPrintClean(true); });
-window.addEventListener('afterprint',function(){ mdPrintClean(false); });
+/* a running masthead that repeats on every printed page: the sheet is put in a
+   table whose header row carries the masthead, and the browser repeats a
+   thead on each page. Nothing is cloned per page; the nodes are moved once
+   for the print and put back afterwards. */
+function mdPrintWrap(on){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return;
+    var tbl=document.getElementById('mdprintwrap');
+    if(on){
+      if(tbl) return;
+      var head=host.querySelector('#mdPrintHead');
+      var nodes=[],n;
+      for(n=host.firstChild;n;n=n.nextSibling) nodes.push(n);
+      tbl=document.createElement('table'); tbl.id='mdprintwrap'; tbl.className='mdprintwrap';
+      var thead=document.createElement('thead'), trh=document.createElement('tr'), tdh=document.createElement('td');
+      trh.appendChild(tdh); thead.appendChild(trh); tbl.appendChild(thead);
+      var tbody=document.createElement('tbody'), trb=document.createElement('tr'), tdb=document.createElement('td');
+      trb.appendChild(tdb); tbody.appendChild(trb); tbl.appendChild(tbody);
+      nodes.forEach(function(x){ if(x===head) tdh.appendChild(x); else tdb.appendChild(x); });
+      host.appendChild(tbl);
+    } else if(tbl){
+      var back=tbl.querySelector('tbody td'), hd=tbl.querySelector('thead td');
+      if(hd&&hd.firstChild) host.insertBefore(hd.firstChild,tbl);
+      while(back&&back.firstChild) host.insertBefore(back.firstChild,tbl);
+      if(tbl.parentNode) tbl.parentNode.removeChild(tbl);
+    }
+  }catch(e){}
+}
+window.addEventListener('beforeprint',function(){ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); });
+window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); });
 var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} try{ mdEnsure(); }catch(e){} },60); }
 if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
@@ -3763,7 +3791,7 @@ function mergedUI(a){
     var _pb=document.createElement('button');
     _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
     _pb.textContent='Print this tab';
-    _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); window.print(); }catch(e){} };
+    _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
     if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
   }
   if(!host.querySelector('#mdPrintHead')){
