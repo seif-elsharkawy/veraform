@@ -2649,7 +2649,7 @@ function mbTable(res,label,a){
       if(a&&a.totalNote) return '<span class="muted">printed as the document gives it</span>';
       var _hasTw=(mb.tw!=null), _gap=_hasTw?Math.round((mb.tw-sm)*100)/100:null, _pg=Math.abs(sp-100);
       var _absG=(_gap==null?0:Math.abs(_gap));
-      if((! _hasTw || _absG<0.005) && _pg<0.005) return '<span class="okmark">column adds up</span>';
+      if((! _hasTw || _absG<0.005) && _pg<0.005) return '<span class="okmark">column adds up'+(_toolAlloc?' &middot; the last hundredth was allocated by largest remainder, so the column closes on 100.00':'')+'</span>';
       if(_absG<=0.11 && _pg<=0.11){
         var _w=[];
         var _isDoc=false; try{ _isDoc=(typeof basisInfo==='function'&&basisInfo(a).cls==='published'); }catch(e){}
