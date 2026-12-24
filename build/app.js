@@ -1316,9 +1316,6 @@ function renderCard(){
     }
   }catch(e){}
   h+='<div class="msg" id="comboState" style="display:none;margin:0 0 12px"></div>';
-  /* the reference product is the first thing in the card's body: what the
-     registered product actually contains, above this tool's own reading */
-  try{ if(typeof refBlock==='function') h+=refBlock(a); }catch(e){}
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   if(_linked.length){
     _linked.forEach(function(o){
@@ -4284,8 +4281,22 @@ function mergedUI(a){
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
-  /* the reference product is rendered inside the composition section itself
-     (studio.js), so it keeps its place through every re-render of the tabs */
+  /* the reference product sits directly under the four numbers */
+  try{
+    var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
+    var _rb=refBlock(a);
+    if(_rb){
+      /* the reference product is not part of the pinned block: it scrolls with
+         the card, directly under the section bar */
+      var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
+      var _wrap=host.querySelector('.refwrap');
+      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap';
+        var _bar=host.querySelector('.secbar');
+        if(_bar&&_bar.parentNode===host) host.insertBefore(_wrap,_bar.nextSibling);
+        else host.insertBefore(_wrap,head.nextSibling); }
+      while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
+    }
+  }catch(e){}
   if(sumline){
     if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
     /* the sentence that explains the basis is not part of the pinned block: it
