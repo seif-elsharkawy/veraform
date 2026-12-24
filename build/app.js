@@ -1792,14 +1792,21 @@ function _buildListCtl(){
   all.textContent='All';
   all.onclick=function(){ S.letter=''; renderChips(_listBase()); };
   row1.appendChild(all);
-  LETTERS.forEach(function(L){
+  /* two rows of letters, 14 and 13, spelled out rather than left to flex
+     wrapping: with All in the first row, the split is All + A-M, then N-Z */
+  function addLetter(host,L){
     var b=document.createElement('button');
     b.type='button'; b.className='lt'; b.setAttribute('data-l',L); b.textContent=L;
     b.setAttribute('aria-label','Substances starting with '+L);
     b.onclick=function(){ if(this.classList.contains('empty')) return; S.letter=(S.letter===L?'':L); renderChips(_listBase()); };
-    row1.appendChild(b);
-  });
+    host.appendChild(b);
+  }
+  LETTERS.slice(0,13).forEach(function(L){ addLetter(row1,L); });
   box.appendChild(row1);
+  var row1b=document.createElement('div');
+  row1b.className='lrow'; row1b.setAttribute('role','group'); row1b.setAttribute('aria-label','Substances starting with N to Z');
+  LETTERS.slice(13).forEach(function(L){ addLetter(row1b,L); });
+  box.appendChild(row1b);
   var row2=document.createElement('div');
   row2.className='lrow';
   var lab=document.createElement('label');
@@ -1817,9 +1824,10 @@ function _buildListCtl(){
   var note=document.createElement('div');
   note.className='lnote'; note.id='lctlNote';
   box.appendChild(note);
+  /* the count shares the Sort row instead of taking a row of its own */
   var win=document.createElement('div');
   win.className='lwin'; win.id='lctlWin';
-  box.appendChild(win);
+  row2.appendChild(win);
   host.insertBefore(box,chipsEl);
   _paintListCtl(apiRowsOf(DATA),apiRowsOf(DATA));
 }
@@ -1852,7 +1860,7 @@ function _paintListCtl(allRows,shownRows){
   var win=document.getElementById('lctlWin');
   if(win){
     var n=(shownRows||[]).length, m=(allRows||[]).length;
-    win.textContent=(n>10)?('Showing 10 of '+n+' \u2014 scroll the list for the rest.'):(n?'Showing '+n+(n===m?'':' of '+m)+'.':'');
+    win.textContent=(n>10)?('10 of '+n+' \u2014 scroll for the rest'):(n?'Showing '+n+(n===m?'':' of '+m)+'.':'');
   }
 }
 function _fitList(){
