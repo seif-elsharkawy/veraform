@@ -1304,7 +1304,7 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   /* sized in mm, not %: in print a fixed element resolves percentages against the
      screen layout viewport, which put the mark off centre to the right. These are
      the A4 page minus the @page margins above (210-2x12 by 297-13-11). */
-  #mdPrintMark{display:block!important;position:fixed;top:0;left:-18.6mm;width:223.2mm;height:273mm;z-index:0;pointer-events:none;opacity:.08}
+  #mdPrintMark{display:block!important;position:fixed;top:0;left:-18.6mm;width:223.2mm;height:273mm;z-index:99;pointer-events:none;opacity:.08}
   /* the word runs along the printable area at 30 degrees. Its length is set in mm
      here, not as a percentage: at 30 degrees a word of L mm spans L*cos30 mm of
      page width, so the longest word that fits the 186 mm content width without
