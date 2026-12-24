@@ -1197,6 +1197,39 @@ function srcSubNodes(root,a){
   window.__srcCount=c;
   return c;
 }
+/* the card is built, then partly rebuilt again - panels on a tab click, row
+   notes, the total line - so naming the source once is not enough: a watcher
+   names whatever arrives later, and re-arms on every render for the record on
+   screen. Text that already names its source is left alone, so a second pass
+   costs nothing. */
+var _srcObs=null;
+function srcWatch(a){
+  try{
+    if(_srcObs){ _srcObs.disconnect(); _srcObs=null; }
+    var host=document.querySelector('#card .card');
+    if(!host) return;
+    var w=srcWord(a);
+    if(w==='document'){ window.__srcWord=w; return; }
+    srcSubNodes(host,a);
+    if(!window.MutationObserver) return;
+    _srcObs=new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var m=muts[i];
+        if(m.type==='childList'){
+          for(var j=0;j<m.addedNodes.length;j++){
+            var n=m.addedNodes[j];
+            if(n.nodeType===3){ var o=srcSubText(n.nodeValue,w); if(o!==n.nodeValue) n.nodeValue=o; }
+            else if(n.nodeType===1){ try{ srcSubNodes(n,a); }catch(e){} }
+          }
+        } else if(m.type==='characterData'){
+          var t=m.target, o2=srcSubText(t.nodeValue,w);
+          if(o2!==t.nodeValue) t.nodeValue=o2;
+        }
+      }
+    });
+    _srcObs.observe(host,{childList:true,subtree:true,characterData:true});
+  }catch(e){}
+}
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
@@ -1307,7 +1340,7 @@ function renderCard(){
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
     h+='</div>';
     card.innerHTML=h;
-  try{ srcSubNodes(card,a); }catch(e){}
+  try{ srcWatch(a); }catch(e){}
     /* a card drawn for a non-tablet form takes the same shell as every other
        record: the five tabs, the references re-homed, the combination state and
        the print control. Leaving this branch out is what made the gel the one
@@ -1431,7 +1464,7 @@ function renderCard(){
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
-  try{ srcSubNodes(card,a); }catch(e){}
+  try{ srcWatch(a); }catch(e){}
   try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   try{ mdRefHome(card); }catch(e){}
