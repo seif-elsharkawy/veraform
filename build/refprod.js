@@ -57,6 +57,12 @@ var REFPROD={
     "type": "internal reference dataset",
     "name": "Veraform excipient reference, function field (excref.fn)",
     "note": "the function labels this tool already uses in its formula rows; not a page-level handbook citation"
+   },
+   "zithromax-label": {
+    "type": "regulator-approved product labelling (Pfizer)",
+    "name": "ZITHROMAX 500 mg Tablets, product labelling (Pfizer)",
+    "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=1062",
+    "retrieved": "2026-12-24"
    }
   }
  },
@@ -3021,7 +3027,9 @@ var REFPROD={
        {
         "n": "Sodium lauryl sulphate 90/10 blend",
         "f": null,
-        "fr": "the tool's excipient reference records no entry for this blend"
+        "fr": "the tool's excipient reference records no entry for this blend",
+        "what": "The Zithromax labelling names the blend's two components: magnesium stearate and sodium lauryl sulphate. It prints no ratio between them, so the 90/10 in the name is not attributed to either.",
+        "wsrc": "zithromax-label"
        },
        {
         "n": "Purified water",

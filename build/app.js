@@ -4176,7 +4176,10 @@ function rbField(label, f){
   if(Array.isArray(v)&&v.length&&v[0]&&typeof v[0]==='object'&&v[0].n){
     body='<ul class="rbcomp">'+v.map(function(x){
       return '<li><b>'+esc(x.n)+'</b>'+(x.f?(' <span class="rbfn">'+esc(x.f)+'</span>'):'')+
-        (x.fr?(' <span class="rbnull">'+esc(x.fr)+'</span>'):'')+'</li>';
+        (x.fr?(' <span class="rbnull">'+esc(x.fr)+'</span>'):'')+
+        /* what a named blend is made of, when a source states it: the source's
+           own words, and a line saying where they come from */
+        (x.what?('<div class="rbwhat">'+esc(x.what)+(x.wsrc?rbSrcLine(x.wsrc):'')+'</div>'):'')+'</li>';
     }).join('')+'</ul>';
   } else body=rbText(v);
   /* where the source's own note divides the composition - tablet core against
