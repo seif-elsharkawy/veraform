@@ -3482,8 +3482,32 @@ function mdPrintMark(){
   }catch(e){}
 }
 mdPrintMark();
-window.addEventListener('beforeprint',function(){ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); });
-window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); });
+/* the print dialog takes the file name from document.title, and the tab has to
+   keep showing the record. So the title is swapped for the length of the print
+   and put back afterwards, with a second restore on visibilitychange in case
+   afterprint never fires. Slug: lowercase, words and salt forms hyphenated,
+   nothing a Windows file name cannot hold. */
+function mdSlug(s){
+  var t=String(s||'').toLowerCase().replace(/[\u2010-\u2015]/g,'-').replace(/[^a-z0-9]+/g,'-')
+    .replace(/-+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
+  if(!t) t='record';
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(t)) t='x-'+t;
+  return t;
+}
+function mdPrintFileName(){
+  var a=byId[S.id]||null, tb=document.querySelector('.secbtn.on');
+  var tab=tb?tb.textContent.trim():'';
+  return mdSlug(a?a.name:'veraform')+'-veraform'+(tab?'-'+mdSlug(tab):'');
+}
+function mdTitleRestore(){
+  if(window.__mdTitle!=null){ try{ document.title=window.__mdTitle; }catch(e){} window.__mdTitle=null; }
+}
+window.addEventListener('beforeprint',function(){
+  mdPrintHead(); mdPrintClean(true); mdPrintWrap(true);
+  try{ if(window.__mdTitle==null) window.__mdTitle=document.title; document.title=mdPrintFileName(); }catch(e){}
+});
+window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); mdTitleRestore(); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') mdTitleRestore(); });
 var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} try{ mdEnsure(); }catch(e){} },60); }
 if(window.MutationObserver){ new MutationObserver(rtabSoon).observe(document.documentElement,{childList:true,subtree:true}); }
