@@ -2398,17 +2398,24 @@ function nobandPointer(txt){
   var m=s.match(/^(.*?,\s*Table\s*\d+)/i)||s.match(/^([^,]{4,60})/);
   return m?m[1].replace(/\s+$/,''):s;
 }
-/* the total the header cell and the table's total row must agree on: a
-   tool-built record's column closes on 100.00 by allocation, a document's is
-   whatever the document printed */
+/* the total the header cell and the table's total row must agree on. One
+   calculation, used by both: the column is each row's stored mass over the
+   record's own weight, and the leftover hundredths go to the largest
+   remainders. Returns null where the calculation does not apply, so the header
+   falls back to the stored sum. */
 function toolAllocTotal(a){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
     var rows=((a.capsule&&a.capsule.state==='full'&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
     var tw=(a.tw!=null?Number(a.tw):((a.capsule&&a.capsule.fill!=null)?Number(a.capsule.fill):0));
     if(!rows.length||!(tw>0)) return null;
-    if(!rows.every(function(r){ var m=Number(r[3]); return isFinite(m)&&m>0; })) return null;
-    return 100;
+    var ex=rows.map(function(r){ var m=Number(r[3]); return (isFinite(m)&&m>0)?(m/tw*100):null; });
+    if(!ex.every(function(v){ return v!=null; })) return null;
+    var fl=ex.map(function(v){ return Math.floor(v*100+1e-9); });
+    var left=Math.round(10000-fl.reduce(function(s2,v){ return s2+v; },0));
+    var order=ex.map(function(v,i){ return {i:i,r:v*100-fl[i]}; }).sort(function(p1,p2){ return p2.r-p1.r; });
+    for(var k=0;k<left&&k<order.length;k++) fl[order[k].i]+=1;
+    return fl.reduce(function(s2,v){ return s2+v; },0)/100;
   }catch(e){ return null; }
 }
 window.toolAllocTotal=toolAllocTotal;
