@@ -4301,10 +4301,17 @@ function mergedUI(a){
          the card, directly under the section bar */
       var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
       var _wrap=host.querySelector('.refwrap');
-      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap';
+      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap'; }
+      /* into the Composition panel as its first child: the panel is built by the
+         tab classifier after this runs, so an anchor inside the card would be
+         unwrapped and re-sorted behind the table */
+      var _comp=host.querySelector('.mdpanel[data-tab="Composition"]');
+      if(_comp){ if(_wrap.parentNode!==_comp||_wrap!==_comp.firstElementChild) _comp.insertBefore(_wrap,_comp.firstChild); }
+      else {
         var _bar=host.querySelector('.secbar');
         if(_bar&&_bar.parentNode===host) host.insertBefore(_wrap,_bar.nextSibling);
-        else host.insertBefore(_wrap,head.nextSibling); }
+        else if(head&&head.parentNode) host.insertBefore(_wrap,head.nextSibling);
+      }
       while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
     }
   }catch(e){}
