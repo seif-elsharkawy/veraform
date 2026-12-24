@@ -4471,7 +4471,11 @@ function mergedUI(a){
          the table alone would leave its legend stranded below it. */
       var move=[], pv=tb.previousElementSibling;
       while(pv&&pv.classList&&pv.classList.contains('colkey')){ move.unshift(pv); pv=pv.previousElementSibling; }
-      compP.insertBefore(tb,compP.firstElementChild);
+      /* the reference block keeps the head of the section: the table opens the
+         tab only where no block is there to say what the registered product
+         contains */
+      var _rbw=compP.querySelector('.refwrap');
+      compP.insertBefore(tb,(_rbw&&_rbw.parentNode===compP)?_rbw:compP.firstElementChild);
       move.forEach(function(k){ compP.insertBefore(k,tb); });
     }
   }
