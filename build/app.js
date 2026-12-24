@@ -4509,7 +4509,11 @@ function mergedUI(a){
          tab only where no block is there to say what the registered product
          contains */
       var _rbw=compP.querySelector('.refwrap');
-      compP.insertBefore(tb,(_rbw&&_rbw.parentNode===compP)?_rbw:compP.firstElementChild);
+      /* the block keeps the head of the section: the table goes after it, not
+         before it, or a fresh load and a re-render disagree about which comes
+         first */
+      if(_rbw&&_rbw.parentNode===compP) compP.insertBefore(tb,_rbw.nextSibling);
+      else compP.insertBefore(tb,compP.firstElementChild);
       move.forEach(function(k){ compP.insertBefore(k,tb); });
     }
   }
