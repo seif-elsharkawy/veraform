@@ -4033,8 +4033,10 @@ function _buildFormFilters(){
     if(hp) hp.onclick=function(){ if(window.askOpen) askOpen('',null); };
   }
   try{
-    var ft=document.getElementById('sideFoot'), ch=document.getElementById('chips');
-    if(ft&&ch) ch.style.paddingBottom=Math.round(ft.getBoundingClientRect().height)+6+'px';
+    /* the inset goes on the scroll column itself, so every last line in the
+       sidebar clears the two controls, not only the record list */
+    var ft=document.getElementById('sideFoot'), pane=document.querySelector('.paneL');
+    if(ft&&pane) pane.style.paddingBottom=Math.round(ft.getBoundingClientRect().height)+10+'px';
   }catch(e){}
   /* the record filters are a different unit from the substance filters; each
      block says which unit it counts so the two are not read as one list */
