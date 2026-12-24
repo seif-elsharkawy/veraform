@@ -1754,7 +1754,7 @@ function buildSectionBar(a){
         if(t.tagName==='DETAILS') t.open=true;
         /* the bar wraps to two rows on a phone, so the offset is its measured
            height rather than a number: the section's own summary must clear it */
-        var off=(bar.getBoundingClientRect().height||44)+10;
+        var off=(stackH()||((bar.getBoundingClientRect().height||44)+stripH()))+10;
         _scrollToEl(t,off);
         Array.prototype.forEach.call(bar.querySelectorAll('.secbtn'),function(x){ x.className='secbtn'; });
         b.className='secbtn on';
@@ -1769,8 +1769,81 @@ function buildSectionBar(a){
   if(anchor&&anchor.nextSibling) host.insertBefore(bar,anchor.nextSibling);
   else if(anchor) host.appendChild(bar);
   else host.insertBefore(bar,host.firstChild);
+  try{ buildNameStrip(); }catch(e){}
 }
 window.buildSectionBar=buildSectionBar;
+
+/* ---- the name strip --------------------------------------------------------
+   While a card scrolls, the record it belongs to has to stay on screen: the
+   name sits in its own row, printed exactly as the card prints it (the
+   parenthetical included, wrapping rather than being cut), and the section bar
+   sits directly under it. Both live in ONE sticky wrapper, so they can never
+   cross: two separately sticky rows engage at different scroll positions and
+   the lower one rides up over the upper one. The wrapper's height is measured,
+   never assumed, because it changes when the name wraps on a narrow screen. */
+function stackEl(){
+  return document.querySelector('#card .card .stickstack');
+}
+function stackH(){
+  var s=stackEl();
+  return s?Math.ceil(s.getBoundingClientRect().height):0;
+}
+function stripH(){
+  var s=document.querySelector('#card .card .namestrip');
+  return s?Math.ceil(s.getBoundingClientRect().height):0;
+}
+function syncStrip(){
+  var host=document.querySelector('#card .card');
+  if(!host) return;
+  var st=host.querySelector('.stickstack');
+  var h=st?Math.ceil(st.getBoundingClientRect().height):0;
+  if(h>0) host.style.setProperty('--stack-h',h+'px');
+}
+function buildNameStrip(){
+  var host=document.querySelector('#card .card');
+  if(!host) return;
+  var h2=host.querySelector('.rhead h2')||host.querySelector('h2');
+  if(!h2) return;
+  var name=String(h2.textContent||'').replace(/\s+/g,' ').trim();
+  if(!name) return;
+  var bar=host.querySelector('.secbar');
+  if(!bar) return;
+  var stack=host.querySelector('.stickstack');
+  var old=host.querySelector('.namestrip');
+  if(old&&old.getAttribute('data-name')===name&&stack&&stack.parentNode&&stack.contains(bar)){
+    syncStrip(); return;
+  }
+  if(old&&old.parentNode) old.parentNode.removeChild(old);
+  var strip=document.createElement('div');
+  strip.className='namestrip'; strip.setAttribute('data-namestrip','1');
+  strip.setAttribute('data-name',name);
+  strip.setAttribute('aria-label','Record');
+  var html='<span class="nsname">'+esc(name)+'</span>';
+  /* a name that already carries its strength keeps it where the card prints it;
+     a name that does not gets the card's own active-mass figure beside it, in
+     the card's own words, so the strip never says a number the card does not */
+  if(!/\d\s*(mg|g|mcg|ml)\b/i.test(name)){
+    var cells=host.querySelectorAll('[data-summary] .sumcell');
+    for(var i=0;i<cells.length;i++){
+      var lab=String(((cells[i].querySelector('span')||{}).textContent)||'').trim();
+      var val=String(((cells[i].querySelector('b')||{}).textContent)||'').trim();
+      if(/^active mass/i.test(lab)&&val){
+        html+='<span class="nsstr">'+esc(val)+'</span><span class="nslab">'+esc(lab.toLowerCase())+'</span>';
+        break;
+      }
+    }
+  }
+  strip.innerHTML=html;
+  if(!stack){ stack=document.createElement('div'); stack.className='stickstack'; stack.setAttribute('data-stickstack','1'); }
+  if(bar.parentNode!==stack){
+    if(bar.parentNode) bar.parentNode.insertBefore(stack,bar);
+    else host.appendChild(stack);
+    stack.appendChild(bar);
+  }
+  stack.insertBefore(strip,stack.firstChild);
+  syncStrip();
+}
+window.buildNameStrip=buildNameStrip;
 
 
 /* the scrolling element is the right pane on a wide screen and the window on a
@@ -3749,7 +3822,8 @@ function _mdShowPanel(name){
   var pane=document.querySelector('.paneR'), cs=pane?getComputedStyle(pane):null;
   var paneScrolls=!!(pane&&cs&&(cs.overflowY==='auto'||cs.overflowY==='scroll')&&pane.scrollHeight>pane.clientHeight+2);
   var base=paneScrolls?pane.getBoundingClientRect().top:0;
-  var want=base+8+rowH+10;
+  /* both rows are pinned above the panel, in one wrapper: clear the whole stack */
+  var want=base+(stackH()||(stripH()+rowH))+8+10;
   var have=pn.getBoundingClientRect().top;
   var delta=have-want;
   if(Math.abs(delta)<6) return;
@@ -3928,7 +4002,7 @@ function mergedUI(a){
     }
   });
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var skipList=[head,sumline,cov,host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
+  var skipList=[head,sumline,cov,host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
   /* A tab click re-renders the card, so this function runs on DOM it has
@@ -4097,5 +4171,16 @@ function mergedUI(a){
       while(s&&s.classList&&s.classList.contains('det')){ if(open) s.classList.add('detopen'); else s.classList.remove('detopen'); s=s.nextElementSibling; }
     });
   });
+  try{
+    buildNameStrip();
+    if(!window._stripWatch){
+      window._stripWatch=1;
+      window.addEventListener('resize',function(){ try{ syncStrip(); }catch(e){} });
+      window.addEventListener('orientationchange',function(){ try{ syncStrip(); }catch(e){} });
+      if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
+        document.fonts.ready.then(function(){ try{ syncStrip(); }catch(e){} });
+      }
+    }
+  }catch(e){}
 }
 window.mergedUI=mergedUI;
