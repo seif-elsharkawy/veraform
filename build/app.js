@@ -1514,11 +1514,63 @@ function strengthLabel(a){
   if(m) return m[1]+' '+m[2];
   return 'strength not stated';
 }
+/* what a record actually is, beyond its substance: a sustained-release tablet is
+   not another strength of a gastro-retentive one, and a four-active combination
+   is not a strength of a single-ingredient product. Both facts are read from the
+   record itself - the capsule state, and the words its own title uses - so the
+   strip never has to be told which records to group. */
+function relOf(a){
+  if(!a) return 'immediate';
+  var c=a.capsule||{};
+  if(/sr_pellets|enteric/i.test(String(c.state||''))) return 'enteric-coated pellets';
+  var t=String(a.name||'')+' '+((a.aliases||[]).join(' '));
+  var m=t.match(/gastro-?\s?retentive|sustained[\s-]?release|extended[\s-]?release|modified[\s-]?release|delayed[\s-]?release|prolonged[\s-]?release|enteric/i);
+  return m?String(m[0]).toLowerCase().replace(/\s+/g,' '):'immediate';
+}
+/* one active is one active: the salt form does not make a different product, so
+   the key is the count, and a combination carries its actives by name */
+function activesKey(a){
+  var rows=((a&&a.formula)||[]).filter(function(r){ return r&&/^active$/i.test(String(r[1]||'')); });
+  if(rows.length<=1) return '1';
+  return rows.length+'|'+rows.map(function(r){ return String(r[0]||'').toLowerCase().replace(/\s*\(.*\)$/,'').trim(); }).sort().join('+');
+}
+/* a strength is another record of the same API, in the same dosage form and the
+   same release type, carrying the same actives: it differs in strength only */
+function strengthSiblings(a){
+  if(!a) return [];
+  var form=recForm(a), rel=relOf(a), act=activesKey(a);
+  return apiSiblings(a).filter(function(x){
+    return recForm(x)===form && relOf(x)===rel && activesKey(x)===act;
+  });
+}
+function otherSiblings(a){
+  var st=strengthSiblings(a);
+  return apiSiblings(a).filter(function(x){ return st.indexOf(x)<0; });
+}
+function activeCount(a){ return ((a&&a.formula)||[]).filter(function(r){ return r&&/^active$/i.test(String(r[1]||'')); }).length; }
+/* why this record is not another strength: the form it is built in, its release,
+   or the actives it carries */
+function sibWhy(a,x){
+  var bits=[];
+  if(recForm(x)!==recForm(a)) bits.push(formWord(x));
+  if(relOf(x)!==relOf(a)) bits.push(relOf(x));
+  /* a record that is not built here carries no formula, so its active count says
+     nothing about the product and is not compared */
+  var na=activeCount(a), nx=activeCount(x);
+  if(na&&nx){
+    if(na!==nx) bits.push(nx+' active'+(nx===1?'':'s')+' against '+na);
+    else if(nx>1&&activesKey(x)!==activesKey(a)) bits.push('a different combination');
+  }
+  return bits.join(', ');
+}
 /* the strip says which strength is open and what each one is: a bare number is
    not enough where 50 mg is a capsule and 400 mg is a tablet */
 function strengthStrip(a){
-  var sib=apiSiblings(a);
-  if(sib.length<2) return '';
+  var sib=strengthSiblings(a), others=otherSiblings(a);
+  if(sib.length<2 && !others.length) return '';
+  /* one strength is not a choice: with no sibling to switch to, the strip shows
+     no buttons, only the records of this substance that are not strengths */
+  var _btns=(sib.length>=2);
   var forms={}; sib.forEach(function(x){ forms[recForm(x)]=1; });
   var mixed=Object.keys(forms).length>1;
   var h='<div class="sstrip" id="sstrip"><span class="sstriplab">'+esc(apiStripName(a))+(sib.length>2?(' \u00b7 '+sib.length+' strengths'):'')+'</span><div class="sstripbtns">';
@@ -1528,6 +1580,7 @@ function strengthStrip(a){
   var _labs=sib.map(function(x){ return strengthLabel(x)+(mixed?(' \u00b7 '+formWord(x)):''); });
   var _dup={}; _labs.forEach(function(l){ _dup[l]=(_dup[l]||0)+1; });
   sib.forEach(function(x,i){
+    if(!_btns) return;
     var lbl=_labs[i];
     if(_dup[lbl]>1){
       var pm=String(x.name||'').match(/\(([^)]+)\)/);
@@ -1536,7 +1589,17 @@ function strengthStrip(a){
     }
     h+='<button type="button" class="sbtn'+(x.id===S.id?' on':'')+'" data-sid="'+esc(x.id)+'">'+esc(lbl)+'</button>';
   });
-  h+='</div></div>';
+  h+='</div>';
+  /* the records of this substance that are not strengths are still reachable,
+     and are named for what they are: a different form, a different release, or
+     a combination, never a strength they do not have */
+  if(others.length){
+    h+='<div class="sstripalt" data-sibalt="1">Also recorded under '+esc(apiStripName(a).toLowerCase())+': '+others.map(function(x){
+      var w=sibWhy(a,x);
+      return '<button type="button" class="sbtn alt'+(x.id===S.id?' on':'')+'" data-sid="'+esc(x.id)+'">'+esc(String(x.name||'').replace(/\s*\(.*\)$/,''))+'</button>'+(w?' <span class="sibwhy">('+esc(w)+')</span>':'');
+    }).join(' &middot; ')+'. Not a strength of this record.</div>';
+  }
+  h+='</div>';
   return h;
 }
 function idxStatus(a){
@@ -1571,7 +1634,11 @@ function idxStrength(a){
   var iu=(/\biu\b/i.test(txt)&&!/\bmg\b/i.test(txt))?' IU':' mg';
   if(f==='capsule'&&c) return fmt(c)+' mg capsule';
   if(t&&c&&Math.abs(t-c)>0.001) return fmt(t)+' mg tablet \u00b7 '+fmt(c)+' mg capsule';
-  return t?(fmt(t)+iu):'strength not stated';
+  if(t) return fmt(t)+iu;
+  /* a record with no reference dose still states its strength in its own title:
+     the index reads that rather than saying it states none */
+  var m=String(a.name||'').match(/(\d+(?:\.\d+)?)\s*(mg|IU|g)\b/i);
+  return m?(m[1]+' '+m[2]):'strength not stated';
 }
 /* the five-second summary at the top of a card: four figures the card prints
    below, taken from the same fields the table prints them from, and one line of
@@ -1602,7 +1669,8 @@ function cardSummary(a,res,isCap){
     var dp=(s&&s[0]!=null)?s[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(s&&s[1]!=null)?s[1]:(r.dispMg!=null?r.dispMg:r.mg);
     m++;
-    if(dp!=null) sp+=dp;
+    /* the tile adds the same column the table prints, from the same function */
+    if(dp!=null) sp+=(typeof rowPctCol==='function'?rowPctCol(dp,dm,(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0)),r.note).col:dp);
     /* a combination has more than one active row: the summary then adds the
        actives the table prints rather than showing the last one and calling it
        the drug load */
@@ -2008,8 +2076,9 @@ function renderChips(list){
       b.type='button'; b.className='idxrow'+(sib.some(function(x){return x.id===S.id;})?' on':''); b.setAttribute('data-id',openRec.id);
       if(sib.length>1) b.setAttribute('data-api',r.key);
       var nm=esc(apiName(openRec));
-      var strTxt=(sib.length>1)
-        ? (sib.length+' strength'+(sib.length===1?'':'s')+' \u00b7 '+sib.map(function(x){ return strengthLabel(x); }).join(' / '))
+      var _st=strengthSiblings(openRec);
+      var strTxt=(_st.length>1)
+        ? (_st.length+' strengths \u00b7 '+_st.map(function(x){ return strengthLabel(x); }).join(' / '))
         : idxStrength(openRec);
       b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
                   '<span class="idxstr">'+esc(strTxt)+'</span>'+

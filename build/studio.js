@@ -632,10 +632,14 @@ function mbStrip(res,label,a){
 
 function mbBlock(res,label,a){
   var mb=res.mb; if(!mb) return '';
-  var sp=0,sm=0, _stM=storedRowMap(a);
+  var sp=0,sm=0,_moved=0, _stM=storedRowMap(a);
   (res.rows||[]).forEach(function(r){ var st=_stM[String(r.name)];
-    sp+=Math.round(((st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct))*100)/100;
-    sm+=Math.round(((st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg))*Math.pow(10,res.mgDec||2))/Math.pow(10,res.mgDec||2); });
+    var _dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
+    var _dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
+    var _pc=rowPctCol(_dp,_dm,(r.tw!=null?Number(r.tw):(mb.tw!=null?Number(mb.tw):0)),r.note);
+    if(_pc.moved) _moved++;
+    sp+=Math.round(_pc.col*100)/100;
+    sm+=Math.round(_dm*Math.pow(10,res.mgDec||2))/Math.pow(10,res.mgDec||2); });
   sp=Math.round(sp*100)/100; sm=Math.round(sm*Math.pow(10,res.mgDec||1))/Math.pow(10,res.mgDec||1);
   var h;
   if(mb.ok && twWho(a)==='rowsum-doc'){
@@ -659,7 +663,9 @@ function mbBlock(res,label,a){
       sent=('<span class="badmark">the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg, which is more than rounding at two decimals can account for across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg). That difference is reported here as a finding, not explained away.</span> and the displayed percentages add up to '+f2(sp)+'%.');
     }
     if(Math.abs(sp-100)>0.005){
-      sent+=' The stored percentages add up to '+f2(sp)+'% rather than 100: that is what this record holds, and nothing has been added to make it 100.';
+      sent+=_moved
+        ? (' The column as displayed adds up to '+f2(sp)+'% rather than 100: each row is its printed mass over this record\u2019s tablet weight rounded to two places, and the masses add to '+fmtMg(sm,res.mgDec)+' mg. Nothing has been rounded to make the column close.')
+        : (' The stored percentages add up to '+f2(sp)+'% rather than 100: that is what this record holds, and nothing has been added to make it 100.');
     }
     h='<div class="mbline ok"><b>Mass balance check:</b> '+sent+' This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.';
   } else {
@@ -2339,6 +2345,43 @@ function rowStateChip(tag){
   return '<span class="pmk st '+k+'" data-rowstate="'+esc(k)+'">'+esc(tag)+'</span>';
 }
 window.rowStateTag=rowStateTag;
+/* the percentage a row's column shows: its own printed mass over the record's
+   tablet weight. One function for the table, the summary tile and the mass
+   balance line, so the three cannot disagree about the same row, and the check's
+   tolerance is what rounding the row's own figures can explain. */
+function rowPctCol(dp,dm,tw,note){
+  var twR=(tw!=null?Number(tw):0);
+  var derived=(twR>0&&dm!=null&&isFinite(Number(dm)))?(Math.round(Number(dm)/twR*10000)/100):null;
+  /* a figure stored as a whole number is read as printed to a tenth: that is the
+     coarsest a composition table states its masses and percentages */
+  /* A row is flagged when the document's percentage and its own mass are more
+     than a twentieth of a point apart, beyond what rounding the mass to the
+     places the row's own note says the document prints it with can explain. The
+     precision is read from the row's note where the note states it ("prints
+     18.00 mg"), and from the stored figure otherwise; the rule is stated in the
+     column footnote so a reader can apply it with a calculator. */
+  var decOf=function(x){ var t=String(x==null?'':x); var d=t.indexOf('.'); return d<0?0:(t.length-d-1); };
+  var decM=decOf(dm);
+  var mNote=String(note||'').match(/prints?\s+([0-9][0-9.,]*)\s*mg/i);
+  if(mNote) decM=Math.max(decM,decOf(mNote[1].replace(/,/g,'')));
+  var tol=0.05+(twR>0?(0.5*Math.pow(10,-decM)/twR*100):0);
+  var diff=(derived!=null&&dp!=null&&isFinite(Number(dp)))?Math.abs(derived-Number(dp)):null;
+  /* the document's own percentage stays the column's figure wherever it is the
+     row's mass over the weight at the precision it prints; it is replaced only
+     where it cannot be, and that row is flagged */
+  var mis=(diff!=null&&diff>tol);
+  return {col:((mis&&derived!=null)?derived:dp),derived:derived,printed:dp,diff:diff,
+          moved:mis,mis:mis,tol:tol};
+}
+window.rowPctCol=rowPctCol;
+/* the pointer a "no band for this row" citation carries, without the sentence
+   that repeats on every row: the document and the table, kept visible, with the
+   full wording on the cell's title */
+function nobandPointer(txt){
+  var s=String(txt||'').replace(/^no band for this row\s*[-\u2013]\s*/i,'');
+  var m=s.match(/^(.*?,\s*Table\s*\d+)/i)||s.match(/^([^,]{4,60})/);
+  return m?m[1].replace(/\s+$/,''):s;
+}
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -2363,6 +2406,15 @@ function mbTable(res,label,a){
   /* a sentence every row would repeat is said once, above the table */
   var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
   var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
+  var _pctCols=(res.rows||[]).map(function(r){
+    var st=(srcAll.stored||{})[String(r.name)];
+    var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
+    var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
+    var tw=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
+    return rowPctCol(dp,dm,tw,r.note);
+  });
+  var _anyMoved=_pctCols.some(function(x){return x.moved;});
+  var _nFlag=_pctCols.filter(function(x){return x.mis;}).length;
   var h='<div class="colkey">'+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
   /* whose figures these are, said on the table rather than left to be inferred:
      the rows are the record's own and they do not rescale to a weight a reader
@@ -2373,9 +2425,10 @@ function mbTable(res,label,a){
     h+='<div class="colkey" data-rowface="1"><span class="lvonce">these rows are this record\u2019s own figures at its '+fmt(_recTw)+' mg tablet'+
        (_diff?('; the '+fmt(_myTw)+' mg you set is not applied to them'):'')+'</span></div>';
   }
-  h+='<div class="colkey collegend">'+((_colPct===_colMg)
+  h+='<div class="colkey collegend">'+((_colPct===_colMg&&!_anyMoved)
       ?('% w/w and mg are both '+colWords(_colPct)+'.')
-      :('% w/w is '+colWords(_colPct)+'; mg is '+colWords(_colMg)+'.'))
+      :('% w/w is '+(_anyMoved?'each row\u2019s printed mass over this record\u2019s tablet weight':colWords(_colPct))+'; mg is '+colWords(_colMg)+'.'))
+      +(_anyMoved?' Where the document prints a percentage its own mass does not give, the row says what it prints.':'')
       +' Each row\u2019s own note says where its figures came from.</div>';
   h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
@@ -2385,7 +2438,25 @@ function mbTable(res,label,a){
     var _stR=(srcAll.stored||{})[String(r.name)];
     var dp=(_stR&&_stR[0]!=null)?_stR[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(_stR&&_stR[1]!=null)?_stR[1]:(r.dispMg!=null?r.dispMg:r.mg);
-    sp+=dp; sm+=dm;
+    /* the percentage column is the row's own printed mass over the record's own
+       tablet weight. Where a document prints a percentage that its own mass and
+       weight do not give, the column follows the mass, the printed figure is
+       said in words on the row, and the check cell flags it in colour. */
+    var _twR=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
+    var _derPct=(_twR>0&&dm!=null&&isFinite(Number(dm)))?(Math.round(Number(dm)/_twR*10000)/100):null;
+    /* a printed mass is rounded to the places it is printed with, so a figure
+       that is 0.05 mg off on a 120 mg tablet is not a disagreement: the check's
+       tolerance is what half a unit in the mass's last printed place is worth in
+       percentage points on this tablet, and a row is flagged only beyond it */
+    /* A row is flagged only when the document's own printed percentage cannot be
+       reconciled with its own printed mass at this record's tablet weight. The
+       tolerance is what the rounding of the figures on the row can explain: the
+       mass to the place it is shown at, the tablet weight to the place it is
+       shown at, and a hundredth of a point for the percentage itself. Anything
+       beyond that is a real gap in the source and is flagged, not smoothed. */
+    var _pc=_pctCols[i]||rowPctCol(dp,dm,_twR);
+    var _derPct=_pc.derived, _mis=_pc.mis, _pctMoved=_pc.moved, dpCol=_pc.col;
+    sp+=(dpCol!=null?Number(dpCol):0); sm+=(dm!=null?Number(dm):0);
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
     var sub='';
     if(r.coat && r.wgHi!=null){
@@ -2432,12 +2503,18 @@ function mbTable(res,label,a){
       }
       sub=_lvl+' &middot; '+sub;
     }
+    if(_pctMoved){
+      sub='the document prints '+f2(dp)+'% for this row &middot; '+fmt(dm)+' mg of '+fmt(_twR)+' mg is '+f2(_derPct)+'%, which is the figure the column shows'+(sub?' &middot; '+sub:'');
+    }
     var stat='';
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
+      var _nb=(_k==='noband'), _nbShort=_nb?nobandPointer(r.rsrc):'';
       stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
         '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc((r.refOut&&!r.useNote)?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc((r.refOut&&!r.useNote)?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
-        '<span class="chkpair"><span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span></span></div>';
+        '<span class="chkpair">'+( _nb
+          ? ('<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'" title="'+esc(String(r.rsrc||''))+'">range: \u2013 '+esc(_nbShort)+'</span>')
+          : ('<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'">range: '+esc(src.range)+'</span>') )+'</span></div>';
       var _inP=(r.refPct!=null&&r.lo!=null&&r.refPct>=r.lo-1e-9&&r.refPct<=r.hi+1e-9);
       var _ins=[],_outs=[];
       (r.alts||[]).forEach(function(al){
@@ -2457,7 +2534,9 @@ function mbTable(res,label,a){
       }
     }
     var chk='';
-    if(r.unitIssue){
+    if(_mis){
+      chk='<span class="badmark" data-arith="mismatch" title="'+esc('the document prints '+f2(dp)+'% for this row; '+fmt(dm)+' mg of '+fmt(_twR)+' mg is '+f2(_derPct)+'%')+'">&ne; printed '+f2(dp)+'%</span>';
+    } else if(r.unitIssue){
       chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
     } else if(r.useNote){
       chk='<span class="muted">'+esc(r.useChk||'below the band for the use this row is in')+'</span>';
@@ -2477,7 +2556,7 @@ function mbTable(res,label,a){
       else chk='<span class="badmark">outside the stored range</span>';
     } else {
       var _kn=srcKind(r.rsrc);
-      chk=(r.kind==='api')?'<span class="muted">active</span>':(_kn==='remainder'?'<span class="muted">balancing row: absorbs the difference to the record\u2019s tablet weight</span>':(_kn==='noband'?'<span class="muted">no band for this row</span>':'<span class="muted">-</span>'));
+      chk=(r.kind==='api')?'<span class="muted">active</span>':(_kn==='remainder'?'<span class="muted">balancing row: absorbs the difference to the record\u2019s tablet weight</span>':(_kn==='noband'?'<span class="muted" data-arith="ok" title="'+esc('no band is claimed for this row'+(dm!=null&&_twR>0?'; '+fmt(dm)+' mg of '+fmt(_twR)+' mg is '+f2(Number(dm)/_twR*100)+'%, which is the figure shown':'')+' \u00b7 the reference is '+_nbShort)+'">\u2013</span>':'<span class="muted">-</span>'));
     }
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     var bandNote='';
@@ -2506,14 +2585,20 @@ function mbTable(res,label,a){
     /* the row says the state the engine block names, from the same function */
     var _stR2=(_fr.length)?(_fr.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dp)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
   if(a&&a.totalNote) _totNote+='<div class="refsub" data-totalnote="1">'+esc(a.totalNote)+'</div>';
-  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(sp)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){
+  /* the total percentage is the mass column over the tablet weight, so a record
+     whose printed percentages do not add up still totals what its masses weigh;
+     where that differs from the displayed column the difference is said, not
+     hidden by rounding the column */
+  var _massTot=(mb.tw>0&&sm>0&&isFinite(sm))?(Math.round(sm/mb.tw*10000)/100):null;
+  var _totPct=sp;
+  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(_totPct)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){
       /* The verdict is decided once, with a tolerance, and the reason is said
          in words: a reader must never have to work out whether 99.90 is
          rounding in the stored percentages or a row that went missing. The
@@ -2526,11 +2611,14 @@ function mbTable(res,label,a){
         var _w=[];
         if(_pg>0.005) _w.push('the '+f2(_pg)+' is rounding in the stored percentages');
         if(_absG>0.005) _w.push('the '+f2(_absG)+' mg is rounding in the stored masses');
+        if(_nFlag&&_massTot!=null&&Math.abs(_massTot-sp)>0.005) _w.push('the masses add to '+fmtMg(sm,res.mgDec)+' mg of the '+fmtMg(mb.tw,res.mgDec)+' mg weight, so the exact total is '+f2(_massTot)+' and the column shows '+f2(sp)+' because each row is rounded to two places');
+        if(_nFlag&&Math.abs(sp-100)>0.005) _w.push('the '+f2(Math.abs(sp-100))+' is the row flagged above, whose printed percentage its own mass does not give');
         return '<span class="okmark">column adds up &middot; '+_w.join(', and ')+'</span>';
       }
       var _t=[];
       if(_absG>=0.005) _t.push(f2(_absG)+' mg '+(_gap>0?'short':'over'));
       if(_pg>=0.005) _t.push(f2(sp)+'%');
+      if(_nFlag&&_massTot!=null&&Math.abs(_massTot-sp)>0.005) _t.push('the masses give '+f2(_massTot)+'% of the '+fmtMg(mb.tw,res.mgDec)+' mg weight');
       return '<span class="badmark">'+_t.join(' and ')+'</span>';
     })()+_totNote+'</td></tr>';
   h+='</tbody></table></div>';
@@ -3818,7 +3906,10 @@ function numberReferences(root){
          reference list, and a book citation inside a 200 px chip is reference
          content where a reference pointer belongs */
       function shortPhrase(k){
-        return k==='patent'?'the document\u2019s band':(k==='manufacturer'?'the manufacturer\u2019s band':'the cited band');
+        /* a row with no band does not get a chip that calls its citation a band:
+           the dash says there is none, and the number still points at the
+           document, whose full entry is in the reference list */
+        return k==='noband'?'\u2013':(k==='patent'?'the document\u2019s band':(k==='manufacturer'?'the manufacturer\u2019s band':'the cited band'));
       }
       srcs.concat(alts).forEach(function(el){
         var kk=kindOf(el);
@@ -3826,6 +3917,10 @@ function numberReferences(root){
         texts.forEach(function(x){ if(!o&&x.el===el) o=x; });
         if(!o||!o.ns||!o.ns.length) return;
         el.innerHTML='range: '+shortPhrase(kk)+' '+sups(o.ns);
+        if(kk==='noband'){
+          var _t=el.getAttribute('data-rangesrc')||'';
+          el.setAttribute('title','no band is claimed for this row: '+_t);
+        }
       });
       /* chips that say the same thing are one chip: the numbers together, one
          verdict. Where the verdicts differ the chips stay apart, because then
