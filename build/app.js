@@ -1097,7 +1097,11 @@ function srcWord(a){
   try{
     /* the document the copy means is the one the record's own basis sentence
        names: that is where "the document" comes from in the first place */
-    var _bk=srcKindsOf(String((a&&a.basis)||''));
+    /* a record with no basis sentence of its own (the docgap records) is
+       classified on its own account of its source, not on nothing */
+    var _bt=String((a&&a.basis)||'');
+    if(!_bt&&a&&a.docgap) _bt=String(a.docgap.what||'')+' '+String(a.docgap.whyNoFormula||'');
+    var _bk=srcKindsOf(_bt);
     window.__srcBasisKinds=_bk;
     if(_bk.length===1) return _bk[0];
     if(_bk.length>1) return 'document';
@@ -1211,6 +1215,12 @@ function srcSubNodes(root,a){
    screen. Text that already names its source is left alone, so a second pass
    costs nothing. */
 var _srcObs=null;
+/* the row chip is a marker, not prose: same casing and size, the noun only */
+function srcChipWord(a){
+  var w=srcWord(a);
+  return (w==='document')?'DOCUMENT':w.toUpperCase();
+}
+window.srcChipWord=srcChipWord;
 function srcWatch(a){
   try{
     if(_srcObs){ _srcObs.disconnect(); _srcObs=null; }

@@ -876,7 +876,8 @@ function briefHTML(){
          the name being present rather than on an exact string */
       Object.keys(numMap).some(function(k){ if(k.indexOf(_key)>=0||_key.indexOf(k)>=0){ _nums=numMap[k]; return true; } return false; });
     }
-    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k"><span class="mk '+tag.toLowerCase().replace(/\s+/g,'')+'">'+tag+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'')+'</td></tr>';
+    var _chipTxt=(tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag;
+    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k"><span class="mk '+tag.toLowerCase().replace(/\s+/g,'')+'">'+_chipTxt+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'')+'</td></tr>';
   });
   /* checks: the claim each one makes, one line each */
   var checks='';
