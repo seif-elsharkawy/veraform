@@ -2420,6 +2420,9 @@ function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
     if(!window.VF_CALC) return null;
+    /* the same rule as the table: a record at its own dose and its own weight
+       needs nothing from the server */
+    if(!((typeof doseAdapted==='function'&&doseAdapted(a))||(typeof weightAdapted==='function'&&weightAdapted(a)))) return null;
     var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
     var rows=(isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]);
     var tw=recordPctWeight(a,form);
