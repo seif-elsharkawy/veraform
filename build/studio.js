@@ -2370,8 +2370,10 @@ function rowPctCol(dp,dm,tw,note){
      row's mass over the weight at the precision it prints; it is replaced only
      where it cannot be, and that row is flagged */
   var mis=(diff!=null&&diff>tol);
-  return {col:((mis&&derived!=null)?derived:dp),derived:derived,printed:dp,diff:diff,
-          moved:mis,mis:mis,tol:tol};
+  /* the column always prints the document's own figure: a derived number never
+     stands in for a printed one. What the check adds is a sentence saying the
+     printed percentage and the printed mass do not agree. */
+  return {col:dp,derived:derived,printed:dp,diff:diff,moved:false,mis:mis,tol:tol};
 }
 window.rowPctCol=rowPctCol;
 /* the pointer a "no band for this row" citation carries, without the sentence
@@ -2503,8 +2505,8 @@ function mbTable(res,label,a){
       }
       sub=_lvl+' &middot; '+sub;
     }
-    if(_pctMoved){
-      sub='the document prints '+f2(dp)+'% for this row &middot; '+fmt(dm)+' mg of '+fmt(_twR)+' mg is '+f2(_derPct)+'%, which is the figure the column shows'+(sub?' &middot; '+sub:'');
+    if(_mis){
+      sub='at the '+fmt(_twR)+' mg tablet weight, '+fmt(dm)+' mg is '+f2(_derPct)+'%, against the '+f2(dp)+'% the document prints for this row. The column keeps the '+f2(dp)+'% as printed'+(sub?' &middot; '+sub:'');
     }
     var stat='';
     if(r.kind!=='api'){
@@ -2535,7 +2537,9 @@ function mbTable(res,label,a){
     }
     var chk='';
     if(_mis){
-      chk='<span class="badmark" data-arith="mismatch" title="'+esc('the document prints '+f2(dp)+'% for this row; '+fmt(dm)+' mg of '+fmt(_twR)+' mg is '+f2(_derPct)+'%')+'">&ne; printed '+f2(dp)+'%</span>';
+      /* a symbol is not a check a reader can act on: the cell says which two
+         printed figures disagree, and the row below says what the arithmetic is */
+      chk='<span class="badmark" data-arith="mismatch" title="'+esc('the document prints '+f2(dp)+'% and '+fmt(dm)+' mg for this row; at the '+fmt(_twR)+' mg tablet weight '+fmt(dm)+' mg is '+f2(_derPct)+'%, so the two printed figures do not agree')+'">the document prints '+f2(dp)+'% and '+fmt(dm)+' mg. At '+fmt(_twR)+' mg, '+fmt(dm)+' mg is '+f2(_derPct)+'%.</span>';
     } else if(r.unitIssue){
       chk='<span class="badmark">'+esc(r.unitIssue)+'</span>';
     } else if(r.useNote){
@@ -2585,7 +2589,7 @@ function mbTable(res,label,a){
     /* the row says the state the engine block names, from the same function */
     var _stR2=(_fr.length)?(_fr.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag)+'</td><td class="num '+_colPct+'">'+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
