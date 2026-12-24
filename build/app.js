@@ -1158,6 +1158,8 @@ function srcSubText(s,w){
     .replace(/\bA document\b/g,'A '+w)
     .replace(/\ba document\b/g,'a '+w)
     .replace(/\bNo document\b/g,'No '+w)
+    .replace(/\bThe cited document\b/g,'The cited '+w)
+    .replace(/\bthe cited document\b/g,'the cited '+w)
     .replace(/\bany document\b/g,'any '+w)
     .replace(/\bAny document\b/g,'Any '+w)
     .replace(/\bno document\b/g,'no '+w)
@@ -4303,6 +4305,9 @@ function mergedUI(a){
   });
   try{
     buildNameStrip();
+    /* the copy is rebuilt by this function and by the panels it opens, so the
+       naming pass runs again at the end, after everything is in place */
+    srcSubNodes(host,a);
     if(!window._stripWatch){
       window._stripWatch=1;
       window.addEventListener('resize',function(){ try{ syncStrip(); }catch(e){} });
