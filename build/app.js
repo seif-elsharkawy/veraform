@@ -3497,10 +3497,12 @@ function mdSlug(s){
 function mdPrintFileName(){
   var a=byId[S.id]||null, tb=document.querySelector('.secbtn.on');
   var tab=tb?tb.textContent.trim():'';
-  var api=mdSlug(a?a.name:'');
-  /* no record open: the name is the tool's own, so it is not repeated */
-  if(!api||api==='veraform') return 'veraform'+(tab?'-'+mdSlug(tab):'');
-  return api+'-veraform'+(tab?'-'+mdSlug(tab):'');
+  /* no record open: the name is the tool's own, so it is not repeated. The
+     check is on the record's name, not on the slug, because an empty name
+     slugs to "record" and that is not a name */
+  var nm=a?String(a.name||'').trim():'';
+  if(!nm||mdSlug(nm)==='veraform') return 'veraform'+(tab?'-'+mdSlug(tab):'');
+  return mdSlug(nm)+'-veraform'+(tab?'-'+mdSlug(tab):'');
 }
 function mdTitleRestore(){
   if(window.__mdTitle!=null){ try{ document.title=window.__mdTitle; }catch(e){} window.__mdTitle=null; }
