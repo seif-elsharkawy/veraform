@@ -1316,6 +1316,9 @@ function renderCard(){
     }
   }catch(e){}
   h+='<div class="msg" id="comboState" style="display:none;margin:0 0 12px"></div>';
+  /* the reference product is the first thing in the card's body: what the
+     registered product actually contains, above this tool's own reading */
+  try{ if(typeof refBlock==='function') h+=refBlock(a); }catch(e){}
   h+=(typeof coverageBlock==='function'?coverageBlock(a):'');
   if(_linked.length){
     _linked.forEach(function(o){
