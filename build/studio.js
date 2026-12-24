@@ -2922,7 +2922,12 @@ function storedRowMap(a,capsule){
      on a capsule card put a tablet percentage against a capsule row, and a row
      that exists only in the tablet formula was lost from the capsule total
      altogether. */
-  var rows=((capsule&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]));
+  /* with no flag, follow the form the card is showing: a capsule card takes the
+     capsule formula's figures even on a record that also carries a tablet
+     composition, and the tablet card takes the tablet's */
+  var wantCap=capsule;
+  if(wantCap==null) wantCap=!!(typeof window!=='undefined'&&window.S&&window.S.form==='capsule');
+  var rows=((wantCap&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]));
   rows.forEach(function(r){ if(r&&r[0]!=null) m[String(r[0])]=[r[2],r[3]]; });
   return m;
 }
