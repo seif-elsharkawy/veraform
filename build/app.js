@@ -4281,31 +4281,8 @@ function mergedUI(a){
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
-  /* the reference product sits directly under the four numbers, at the top of the
-     card's tab panel and above the composition table. The panel's first lines sit
-     under the sticky section bar, so the wrap carries a top inset of the bar's
-     own height (set below from the measured bar) and its head is not covered. */
-  try{
-    var _card=(host.closest?host.closest('.card'):null)||host;
-    var _oldRb=_card.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
-    var _rb=refBlock(a);
-    if(_rb){
-      var _panel=_card.querySelector('.mdpanel');
-      var _wrap=_card.querySelector('.refwrap');
-      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap'; }
-      var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
-      while(_wrap.firstChild) _wrap.removeChild(_wrap.firstChild);
-      while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
-      /* placed straight after the head: the tab classifier walks the card in
-         document order, so this is what makes it the first thing in Composition */
-      var _anchor=(sumline&&sumline.parentNode===_card)?sumline.nextSibling:head.nextSibling;
-      if(_wrap.parentNode!==_card||_wrap!==_anchor) _card.insertBefore(_wrap,_anchor);
-      /* the panel's first lines sit under the sticky section bar, so the wrap
-         carries the bar's own height as a top inset and its head stays visible */
-      var _barH=(typeof barH==='function')?barH():50;
-      _wrap.style.paddingTop=Math.max(0,Math.round(_barH)-6)+'px';
-    }
-  }catch(e){}
+  /* the reference product is rendered inside the composition section itself
+     (studio.js), so it keeps its place through every re-render of the tabs */
   if(sumline){
     if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
     /* the sentence that explains the basis is not part of the pinned block: it

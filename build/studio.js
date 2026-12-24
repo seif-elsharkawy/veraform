@@ -3184,6 +3184,9 @@ function tabletResultHTML(res,a,list){
     h+='<div class="studiobar"><button type="button" class="tbtn primary" data-studio="'+esc(a.id)+'">Formula studio</button><span class="small">Change the weight basis, the drug loading range or any excipient range, and watch the mass balance.</span></div>';
     return h;
   }
+  /* the reference product leads the composition section: what the registered
+     product actually contains, above this tool's own reading of the record */
+  try{ if(typeof refBlock==='function') h+=refBlock(a); }catch(e){}
   h+=basisBlock(a);
   h+=namedNotQuantifiedBlock(a);
   /* a weight the reader set does not become a formula: the rows below are the
@@ -3265,6 +3268,9 @@ function capsuleResultHTML(res,a){
     h+='<div class="refuse">No capsule size is printed for this request. The arithmetic above says why.</div>';
     return h;
   }
+  /* the reference product leads the composition section: what the registered
+     product actually contains, above this tool's own reading of the record */
+  try{ if(typeof refBlock==='function') h+=refBlock(a); }catch(e){}
   h+=basisBlock(a);
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.status)+'</span></div>';
   /* the API mass in the head is the one the rows print, not a second figure
