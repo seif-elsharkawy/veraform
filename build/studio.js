@@ -2186,7 +2186,7 @@ function docGapCard(a){
   var _cap=(a.capsule&&a.capsule.primary);
   var _formName=a.formLabel||(a.gel?'Gel':(_cap?'Capsule':'Tablet'));
   var _wtTerm=a.gel?'gel weight':(_cap?'capsule fill weight':'tablet weight');
-  h+='<div class="badges"><span class="b grey">'+esc(a.bcs)+'</span><span class="b grey">'+esc(_formName)+'</span></div>';
+  h+='<div class="badges"><span class="b grey">'+esc((typeof bcsChip==='function')?bcsChip(a.bcs):String(a.bcs||'not stated'))+'</span><span class="b grey">'+esc(_formName)+'</span></div>';
   h+='<div class="basisbox" data-basis="docgap">';
   h+='<span class="obadge dg" data-basis="docgap">'+esc(d.badge||'Documented composition, gap published')+'</span>';
   h+='<div class="bt">'+esc(d.what||'')+'</div>';
@@ -2466,7 +2466,7 @@ function mbTable(res,label,a){
       var inR=(r.pct>=r.lo-1e-6&&r.pct<=r.hi+1e-6);
       var _altIn=0,_altAll=0;
       (r.alts||[]).forEach(function(al){ _altAll++; if(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9) _altIn++; });
-      if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?' ('+r.bound+')':'')+(r.bandMgLo!=null?' ('+f2(r.pct/100*r.tw)+' mg against '+fmt(r.bandMgLo)+'-'+fmt(r.bandMgHi)+' mg)':'')+'</span>';
+      if(inR) chk='<span class="okmark">inside the stored range'+(r.bound?(', at its '+(r.bound==='min'?'minimum':'maximum')):'')+(r.bandMgLo!=null?' ('+f2(r.pct/100*r.tw)+' mg against '+fmt(r.bandMgLo)+'-'+fmt(r.bandMgHi)+' mg)':'')+'</span>';
       else if(r.rounding){ var g=(r.pct>r.hi?r.pct-r.hi:r.lo-r.pct); chk='<span class="okmark">rounding: '+(Math.round(g*100)/100)+' pt over</span>'; }
       else if(_altIn) chk='<span class="muted">outside the first band, inside '+(_altIn===1?'another':'one of the others')+'</span>';
       else if(_altAll) chk='<span class="badmark">outside every cited band</span>';
