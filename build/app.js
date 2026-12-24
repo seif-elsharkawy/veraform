@@ -4281,22 +4281,26 @@ function mergedUI(a){
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
-  /* the reference product sits directly under the four numbers, between the
-     section bar and the tab panel: inside the panel its head would be covered by
-     the sticky bar, and at the panel's end it would be below the composition */
+  /* the reference product sits directly under the four numbers, at the top of the
+     card's tab panel and above the composition table. The panel's first lines sit
+     under the sticky section bar, so the wrap carries a top inset of the bar's
+     own height (set below from the measured bar) and its head is not covered. */
   try{
     var _card=(host.closest?host.closest('.card'):null)||host;
     var _oldRb=_card.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
     var _rb=refBlock(a);
     if(_rb){
+      var _panel=_card.querySelector('.mdpanel');
       var _wrap=_card.querySelector('.refwrap');
       if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap'; }
       var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
       while(_wrap.firstChild) _wrap.removeChild(_wrap.firstChild);
       while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
-      var _bar=_card.querySelector('.secbar'), _panel=_card.querySelector('.mdpanel');
-      var _anchor=_panel||(_bar?_bar.nextSibling:null);
-      if(_wrap.parentNode!==_card||_wrap.nextElementSibling!==_anchor) _card.insertBefore(_wrap,_anchor);
+      if(_panel){
+        if(_wrap.parentNode!==_panel||_wrap!==_panel.firstElementChild) _panel.insertBefore(_wrap,_panel.firstChild);
+        var _barH=(typeof barH==='function')?barH():50;
+        _wrap.style.paddingTop=Math.max(0,Math.round(_barH)-6)+'px';
+      } else if(_wrap.parentNode!==_card){ _card.appendChild(_wrap); }
     }
   }catch(e){}
   if(sumline){
