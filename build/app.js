@@ -198,6 +198,19 @@ function twReadout(a){
     'the record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+_tail;
 }
 window.twReadout=twReadout;
+/* the readout is redrawn when the calculation answers: the sentence depends on
+   whether the table's column is the server's or the record's, and that changes
+   after the request, not while the field is being typed into */
+window.refreshTwNote=function(){
+  try{
+    var note=document.getElementById('twNote'); if(!note) return;
+    var a=null;
+    if(typeof DATA!=='undefined'&&window.S&&S.id){
+      for(var i=0;i<DATA.length;i++){ if(DATA[i].id===S.id){ a=DATA[i]; break; } }
+    }
+    if(a) note.innerHTML=twReadout(a);
+  }catch(e){}
+};
 /* the live readout: the same figure the card's summary prints, recomputed for
    the dose in the field. Where the record states no strength, or the form has
    no quantitative formula, it says so instead of showing a number. */

@@ -60,6 +60,7 @@
     }).then(function(){
       inFlight--;
       if(typeof window.renderCard==='function') window.renderCard();
+      if(typeof window.refreshTwNote==='function') window.refreshTwNote();
     });
     return entry;
   }
