@@ -82,8 +82,43 @@ function draftHtml(d){
   return h;
 }
 
-function openDrafts(){
-  var h='';
+/* Drafts and the searches that found nothing are two outcomes of the same
+   lookup, so they are two views of one sheet rather than two rows in the Tools
+   list. */
+function openDrafts(view){
+  view=view||'drafts';
+  var tabs='<div class="seg" id="draftTabs" style="margin:0 0 10px">'+
+    '<button type="button" class="sbtn'+(view==='drafts'?' on':'')+'" data-dv="drafts">Drafts</button>'+
+    '<button type="button" class="sbtn'+(view==='searches'?' on':'')+'" data-dv="searches">Searches that found nothing</button></div>';
+  if(view==='searches'){
+    var list=demandRanked(), h2='';
+    h2+='<div class="iidp">Searches on this device that found nothing, most searched first. A name is written here only when you press Enter on it, never while you type. Only the words and a timestamp are kept, on this device alone. Any row can be deleted.</div>';
+    if(!list.length) h2+='<div class="iidp">Nothing recorded yet.</div>';
+    else {
+      h2+='<div class="verbar"><button type="button" class="btn ghost" data-demclear="1">Clear all</button></div>';
+      h2+='<table class="mbt fmt"><thead><tr><th>Search</th><th class="num">Times</th><th>Last</th><th></th></tr></thead><tbody>';
+      list.forEach(function(x){ h2+='<tr><td class="nm">'+esc(x.q)+'</td><td class="num">'+esc(x.n||1)+'</td><td>'+esc(String(x.last||'').slice(0,16).replace('T',' '))+'</td><td class="num"><button type="button" class="btn ghost" data-demdel="'+esc(x.k)+'">Delete</button></td></tr>'; });
+      h2+='</tbody></table>';
+    }
+    var asks=asksAll();
+    h2+='<h3 style="margin-top:14px">Questions sent to the owner</h3>';
+    if(!asks.length) h2+='<div class="iidp">None yet.</div>';
+    else asks.slice().reverse().forEach(function(a){
+      h2+='<div class="refsub" style="margin-top:6px"><b>'+esc(a.text)+'</b><div class="tcite">'+esc(a.at||'')+
+        (a.contact?(' &middot; contact left: '+esc(a.contact)):' &middot; no contact left')+
+        (a.sent?' &middot; sent':(' &middot; '+(a.queued?'queued, will retry':'kept on this device')))+'</div></div>';
+    });
+    openSheet('Drafts \u2014 not published', tabs+h2);
+    var tb2=document.getElementById('draftTabs');
+    if(tb2) tb2.onclick=function(e){ var b=e.target.closest?e.target.closest('[data-dv]'):null; if(b) openDrafts(b.getAttribute('data-dv')); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-demdel]'),function(b){
+      b.onclick=function(){ demandDelete(b.getAttribute('data-demdel')); openDrafts('searches'); };
+    });
+    var c=document.querySelector('[data-demclear]');
+    if(c) c.onclick=function(){ demandClear(); openDrafts('searches'); };
+    return;
+  }
+  var h=tabs;
   if(!DRAFTS.length){
     h+='<div class="iidp">No drafts. A draft appears here when the lookup finds an open-access paper about an API that is not in the 35.</div>';
   } else {
@@ -100,5 +135,5 @@ function openDrafts(){
   var n=document.getElementById('draftsN');
   if(n) n.textContent=String(DRAFTS.length);
   b.hidden = DRAFTS.length===0;
-  b.onclick=openDrafts;
+  b.onclick=function(){ openDrafts('drafts'); };
 })();

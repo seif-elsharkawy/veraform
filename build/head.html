@@ -1451,6 +1451,20 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .refblock ul.rbsplit{margin:2px 0 0!important;padding-left:15px!important}
 .refblock ul.rbsplit li{margin:0 0 1px!important}
 .refblock .rbwhat{color:var(--mut)!important;font-size:10.5px!important;margin:2px 0 0!important}
+
+/* the two quiet controls at the foot of the sidebar: small, underlined, no fill,
+   pinned at 1440 and in flow at 390. The list they sit over carries a bottom
+   inset equal to their height (set from the measured element), so the last row
+   is never hidden behind them. */
+.sidefoot{display:flex!important;align-items:center!important;gap:18px!important;padding:8px 2px 7px!important;background:#fff!important;border-top:1px solid var(--line)!important}
+.sidefoot .sfoot{appearance:none!important;background:none!important;border:0!important;padding:0!important;margin:0!important;font:inherit!important;font-size:12px!important;line-height:1.3!important;color:var(--mut)!important;text-decoration:underline!important;text-underline-offset:2px!important;cursor:pointer!important}
+.sidefoot .sfoot:hover{color:var(--ink)!important}
+@media (min-width:900px){
+  .sidefoot{position:sticky!important;bottom:0!important;z-index:6!important}
+}
+@media (max-width:899px){
+  .sidefoot{position:static!important;border-top:1px solid var(--line)!important;margin:8px 0 2px!important}
+}
 </style>
 </head>
 <body>
@@ -1479,7 +1493,6 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
       <div class="tgroup">
         <div class="tgh">Your work</div>
         <button type="button" class="tbtn tp" id="btnMine">My saved APIs <span class="n" id="mineN">0</span></button>
-        <button type="button" class="tbtn tp" id="btnVer">Records with my trials</button>
         <button type="button" class="tbtn tp" id="btnDrafts" hidden>Drafts <span class="n" id="draftsN">0</span></button>
       </div>
       <div class="tgroup">
@@ -1491,16 +1504,14 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
       </div>
       <div class="tgroup">
         <div class="tgh">About the tool</div>
-        <button type="button" class="tbtn tp" id="btnTrace">Calculations</button>
         <button type="button" class="tbtn tp" id="btnTest">Self-checks</button>
-        <button type="button" class="tbtn tp" id="btnDemand">Empty searches</button>
-        <button type="button" class="tbtn tp" id="btnOwner" style="opacity:.75">Owner</button>
       </div>
     </div>
   </div>
   <div class="lfilter" id="lfilter">
     <button type="button" class="lf on" data-f="all">All records <span class="n" id="lfAllN">35</span></button>
     <button type="button" class="lf" data-f="pub">Published formula <span class="n" id="lfPubN">7</span></button>
+    <button type="button" class="lf" data-f="trials" id="lfTrials">Records with my trials</button>
     <button type="button" class="lfq" id="lfQ" aria-expanded="false" aria-controls="lfNote" title="How these counts are counted">?</button>
   </div>
   <div class="lfsum" id="lfSum"></div>

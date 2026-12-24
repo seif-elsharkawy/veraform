@@ -3661,7 +3661,7 @@ function openTests(){
 }
 
 /* ---------------- what changed in this build ---------------- */
-function openAbout(){
+function aboutNotesHTML(){
   var h='';
   h+='<div class="iidpanel"><div class="iidpt">What this file is</div>';
   h+='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification, no regulatory approval and no claim that a formula in it is correct. A formula here is a starting point for a trial, and the trial decides.</div>';
@@ -3694,7 +3694,7 @@ function openAbout(){
   missing.forEach(function(m){ h+='<div class="iidp">'+esc(m)+'</div>'; });
   h+='<div class="sec">Your saved data</div>';
   h+='<div class="iidp">A JSON exported by an earlier build imports unchanged: the fields of a saved API are the same. What changed is the calculation. An older export carries the reference drug loading implicitly through the tablet weight; this build reads that weight as a target to check, so an old entry can now produce a refusal where it used to produce a number. The entry itself is not modified, and the import says when a file came from an older version.</div>';
-  openSheet('About this build',h);
+  return h;
 }
 
 /* ---------------- loading a saved version back into the studio ---------------- */
@@ -4160,3 +4160,39 @@ function numberReferences(root){
     root.appendChild(head); root.appendChild(ol);
   }
 }
+
+/* About: what the tool is, in the same voice as the block at the top of the page,
+   then the owner view that used to be its own row in the Tools list, then the
+   build notes folded away so nothing is lost. */
+function aboutSheet(){
+  var st='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification and no regulatory approval, and a formula in it is a starting point for a trial. The trial decides.</div>'+
+         '<div class="iidp">One HTML file, and it works offline. Your entries, your measured densities and your saved versions stay in this browser on this device; the JSON export is the copy that leaves it.</div>';
+  var h=st+'<div class="sec">The owner view</div>';
+  if(!ownerIs()){
+    h+='<div class="iidp">The questions people leave for the person who maintains this tool are readable only from the owner account.</div>'+ownerFormHTML();
+    openSheet('About',h); return;
+  }
+  h+='<div id="aboutAsks"><div class="iidp">Reading the lists.</div></div>';
+  h+='<details class="aboutmore"><summary>What this build changed, and what it left out</summary>'+aboutNotesHTML()+'</details>';
+  h+='<div class="askbtns" style="margin-top:12px"><button type="button" class="btn ghost" id="about_out">Sign out of the owner view</button></div>';
+  openSheet('About',h);
+  var out=document.getElementById('about_out');
+  if(out) out.onclick=function(){ ownerSave(null); aboutSheet(); };
+  Promise.all([ownerRead('asks')]).then(function(res){
+    var asks=res[0]||[], box=document.getElementById('aboutAsks');
+    if(!box) return;
+    var a='<div class="iidp">Questions people left for you. Searches are no longer collected here: a search that finds nothing stays on the device that typed it, where that person can read and delete it.</div>';
+    a+='<h3 style="margin-top:12px">Questions sent to you</h3>';
+    if(!asks.length) a+='<div class="iidp">None yet.</div>';
+    else asks.slice().reverse().forEach(function(x){
+      a+='<div class="refsub" style="margin-top:6px"><b>'+esc(String(x.text||''))+'</b><div class="tcite">'+esc(String(x.ts||'').slice(0,16).replace('T',' '))+
+        (x.contact?(' &middot; '+esc(String(x.contact))):' &middot; no contact left')+'</div></div>';
+    });
+    box.innerHTML=a;
+  }).catch(function(err){
+    var box=document.getElementById('aboutAsks');
+    if(box) box.innerHTML='<div class="iidp">The lists could not be read just now: '+esc(String(err&&err.message||err))+'. The rules allow only the owner to read them, so if this persists the account may not be the owner account.</div>';
+  });
+}
+function openAbout(){ openSheet('About this build', aboutNotesHTML()); }
+window.aboutSheet=aboutSheet; window.openAbout=openAbout;

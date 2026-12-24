@@ -2330,6 +2330,7 @@ function renderChips(list){
     /* "All records" carries data-f="all"; the state it stands for is the empty
        one, so it is on when no published/proposal choice is made */
     var _k=b.getAttribute('data-f')||''; if(_k==='all') _k='';
+    if(_k==='trials'){ b.className='lf'+(S.verOnly?' on':''); return; }
     b.className='lf'+((_k===(S.pubMode||''))?' on':'');
   });
   /* published and proposal are one question with three answers, and both
@@ -3644,7 +3645,6 @@ document.getElementById('btnNew').onclick=function(){ openForm(null); };
 document.getElementById('btnMine').onclick=openMine;
 document.getElementById('btnChk').onclick=openChecklist;
 document.getElementById('btnExc').onclick=openExcRef;
-document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this.className='tbtn tp'+(S.verOnly?' primary':''); renderChips(DATA); };
 (function(){
   var lf=document.getElementById('lfilter');
   if(!lf) return;
@@ -3652,6 +3652,14 @@ document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this
     var b=ev.target&&ev.target.closest?ev.target.closest('.lf'):null;
     if(!b) return;
     var _f=b.getAttribute('data-f')||'';
+    /* "Records with my trials" is a filter over the same list, so it toggles and
+       leaves the published/proposal choice where it was */
+    if(_f==='trials'){
+      S.verOnly=!S.verOnly;
+      var qq0=document.getElementById('q');
+      renderChips(qq0&&qq0.value?DATA.filter(function(a){return a._n.indexOf(norm(qq0.value))>=0;}):DATA);
+      return;
+    }
     S.pubMode=(_f==='pub'||_f==='prop')?_f:'';
     S.pubOnly=(S.pubMode==='pub');
     var qq=document.getElementById('q');
@@ -3661,8 +3669,6 @@ document.getElementById('btnVer').onclick=function(){ S.verOnly=!S.verOnly; this
 document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
-(function(){var b=document.getElementById('btnDemand'); if(b) b.onclick=function(){ if(window.demandSheet) demandSheet(); };})();
-(function(){var b=document.getElementById('btnOwner'); if(b) b.onclick=function(){ if(window.ownerSheet) ownerSheet(); };})();
 /* ---------- the Tools panel: one control, three groups ---------- */
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
@@ -4012,6 +4018,24 @@ function _buildFormFilters(){
     '</div>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
+  /* the two quiet controls at the foot of the sidebar, in flow under STATES at
+     390 and pinned to the bottom edge at 1440; the list above them carries a
+     bottom inset equal to their height so its last row is never hidden */
+  if(!document.getElementById('sideFoot')){
+    var foot=document.createElement('div');
+    foot.className='sidefoot'; foot.id='sideFoot';
+    foot.innerHTML='<button type="button" class="sfoot" id="btnAboutFoot">About</button>'+
+                   '<button type="button" class="sfoot" id="btnHelpFoot">Help and feedback</button>';
+    host.insertBefore(foot,row.nextSibling);
+    var ab=document.getElementById('btnAboutFoot');
+    if(ab) ab.onclick=function(){ if(window.aboutSheet) aboutSheet(); else if(window.openAbout) openAbout(); };
+    var hp=document.getElementById('btnHelpFoot');
+    if(hp) hp.onclick=function(){ if(window.askOpen) askOpen('',null); };
+  }
+  try{
+    var ft=document.getElementById('sideFoot'), ch=document.getElementById('chips');
+    if(ft&&ch) ch.style.paddingBottom=Math.round(ft.getBoundingClientRect().height)+6+'px';
+  }catch(e){}
   /* the record filters are a different unit from the substance filters; each
      block says which unit it counts so the two are not read as one list */
 
