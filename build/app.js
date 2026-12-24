@@ -4127,47 +4127,121 @@ function _mdShowPanel(name){
    excipient names come from the EDA-approved leaflet, which prints no amounts.
    No reference is a result: the block says so in one sentence rather than
    disappearing, and a record nobody has looked up yet says exactly that. */
+/* THE REFERENCE PRODUCT. The registered originator product for this API at this
+   strength, and what it actually contains: composition, physical description,
+   strengths, packaging, shelf life, storage and dissolution, each with the source
+   it came from and that source's retrieval date. A field nothing establishes says
+   so with its reason rather than going blank, two sources that disagree are both
+   printed, and no reference is a sentence rather than a gap. Collapsed to the
+   product line by default: the block sits above the composition table and must not
+   push it off the first screen. */
+function rbSrc(k){
+  var m=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)||{};
+  return m[k]||null;
+}
+function rbSrcLine(k){
+  var s=rbSrc(k);
+  if(!s) return '';
+  var t=(s.name||k)+(s.type?(' \u00b7 '+s.type):'')+(s.retrieved?(' \u00b7 retrieved '+s.retrieved):'');
+  return '<span class="rbsrcnote">'+esc(t)+'</span>';
+}
+function rbText(v){
+  if(v==null) return '';
+  if(typeof v==='string'||typeof v==='number') return esc(String(v));
+  if(Array.isArray(v)) return '<ul>'+v.map(function(x){ return '<li>'+rbText(x)+'</li>'; }).join('')+'</ul>';
+  if(typeof v==='object'){
+    if(v.text) {
+      var extra=[];
+      ['shape','colour','imprint','score','coat'].forEach(function(k){
+        if(v[k]!=null&&v[k]!=='') extra.push('<span class="rbkv"><i>'+esc(k)+'</i> '+esc(String(v[k]))+'</span>');
+      });
+      return esc(String(v.text))+(extra.length?'<div class="rbkvs">'+extra.join('')+'</div>':'');
+    }
+    var parts=[];
+    Object.keys(v).forEach(function(k){
+      if(v[k]==null||v[k]==='') return;
+      parts.push('<div class="rbkv2"><i>'+esc(k)+'</i> '+rbText(v[k])+'</div>');
+    });
+    return parts.join('');
+  }
+  return esc(String(v));
+}
+function rbField(label, f){
+  if(!f) return '';
+  var v=f.v;
+  if(v==null||(Array.isArray(v)&&!v.length)){
+    return '<div class="rbrow"><span class="rbk">'+esc(label)+'</span><span class="rbv"><span class="rbnull">Not established. '+esc(f.reason||'no source states it')+'</span></span></div>';
+  }
+  var body;
+  if(Array.isArray(v)&&v.length&&v[0]&&typeof v[0]==='object'&&v[0].n){
+    body='<ul class="rbcomp">'+v.map(function(x){
+      return '<li><b>'+esc(x.n)+'</b>'+(x.f?(' <span class="rbfn">'+esc(x.f)+'</span>'):'')+
+        (x.fr?(' <span class="rbnull">'+esc(x.fr)+'</span>'):'')+'</li>';
+    }).join('')+'</ul>';
+  } else body=rbText(v);
+  return '<div class="rbrow"><span class="rbk">'+esc(label)+'</span><span class="rbv">'+body+
+    (f.note?'<div class="rbnote">'+esc(f.note)+'</div>':'')+
+    (f.src?rbSrcLine(f.src):'')+'</span></div>';
+}
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
   var r=REFPROD.byId[a.id];
   var m=REFPROD.meta||{};
-  var when=m.generated?('EDA register, retrieved '+m.generated):'EDA register';
-  var h='<div class="refblock" data-ref="'+(r?(r.state||'found'):'unlooked')+'">';
-  h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">'+esc(when)+'</span></div>';
   if(!r){
-    h+='<div class="rbmsg">No EDA reference lookup has been made for this API yet.</div></div>';
+    return '<div class="refblock" data-ref="unlooked"><div class="rbhead"><span class="rblab">Reference product</span>'+
+      '<span class="rbsrc">'+(m.generated?('EDA register, retrieved '+esc(m.generated)):'EDA register')+'</span></div>'+
+      '<div class="rbmsg">No reference lookup has been made for this API yet.</div></div>';
+  }
+  var ref=r.ref||{};
+  var eda=ref.eda||{};
+  var when=ref.retrieved||r.retrieved||m.generated||'';
+  var h='<div class="refblock" data-ref="'+esc(r.state||eda.state||'found')+'">';
+  h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'</span></div>';
+  if((r.state||eda.state)!=='found'){
+    var finding=r.finding||eda.finding||'';
+    h+='<div class="rbmsg">No reference product at this strength is registered, so this record has none to compare against.</div>';
+    if(finding) h+='<details class="rbdet"><summary class="rbsum">What the search returned</summary>'+
+      '<div class="rbsec"><div class="rbtxt">'+esc(finding)+'</div>'+(eda.src?rbSrcLine(eda.src):'')+'</div></details>';
+    h+='</div>';
     return h;
   }
-  if(r.state!=='found'){
-    h+='<div class="rbmsg">'+esc(refSentence(r))+'</div></div>';
-    return h;
-  }
-  var st=(r.mkt||'').toLowerCase()==='not marketed';
-  h+='<div class="rbtop"><b>'+esc(r.trade)+'</b><span class="rbsep">·</span>'+esc(refStrength(r))+
-     (r.form?'<span class="rbsep">·</span>'+esc(r.form):'')+
-     (r.mkt?'<span class="rbstat'+(st?' off':'')+'">'+esc(r.mkt)+'</span>':'')+'</div>';
-  h+='<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(r.applicant||'not printed')+'</span></div>';
-  if(r.licensor&&r.licensor.length) h+='<div class="rbrow"><span class="rbk">Licensor holder</span><span class="rbv">'+esc(r.licensor.join('; '))+'</span></div>';
-  h+='<div class="rbrow"><span class="rbk">Registration</span><span class="rbv">'+esc(r.reg||'')+
-     (r.regType?' · '+esc(r.regType):'')+(r.mktType?' · '+esc(r.mktType):'')+'</span></div>';
-  if(r.caution&&/^caution/i.test(r.caution)){
-    /* the record's own warning, printed whole: cutting it at the first full stop
-       drops the facts it exists to carry */
-    var c=r.caution.replace(/^CAUTION:\s*/i,'').trim();
-    c=c.charAt(0).toUpperCase()+c.slice(1);
-    h+='<div class="rbwarn">'+esc(c)+'</div>';
-  }
-  if(r.excipients&&r.excipients.length){
-    h+='<div class="rbexc"><div class="rbk">Excipients, from the EDA-approved leaflet (names only; the leaflet prints no amounts)</div><ul>';
-    r.excipients.forEach(function(g){
-      h+='<li>'+(g.group?'<b>'+esc(g.group)+':</b> ':'')+esc(g.items.join(', '))+'</li>';
-    });
-    h+='</ul></div>';
-  } else {
-    h+='<div class="rbexc"><div class="rbk">Excipients</div><div class="rbv muted">The leaflet PDF is a scan with no text layer, so its excipient list was not captured.</div></div>';
-  }
-  h+='<div class="rbfoot">'+(r.leaflet?'<a href="'+esc(r.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> · ':'')+'retrieved '+esc(r.retrieved||m.generated||'')+'</div>';
+  var us=ref.usRld||{};
+  var f=ref.fields||{};
+  var comp=(f.qualitativeComposition&&f.qualitativeComposition.v)||null;
+  var nExc=Array.isArray(comp)?comp.length:0;
+  var st=(eda.mktStatus&&eda.mktStatus.length)?eda.mktStatus.join(' \u00b7 '):'';
+  var line=(eda.trade?'<b>'+esc(eda.trade)+'</b>':'<b>'+esc(a.name||a.id)+'</b>')+
+    (eda.strength?'<span class="rbsep">\u00b7</span>'+esc(eda.strength):'')+
+    (eda.dosageForm?'<span class="rbsep">\u00b7</span>'+esc(eda.dosageForm):'')+
+    (eda.route?'<span class="rbsep">\u00b7</span>'+esc(eda.route):'');
+  h+='<details class="rbdet"><summary class="rbtop">'+line+
+     (nExc?('<span class="rbsep">\u00b7</span><span class="rbmore">'+nExc+' excipients named</span>'):'')+
+     '<span class="rbopen">What it contains</span></summary>';
+  h+='<div class="rbsec">';
+  h+=rbField('Composition',f.qualitativeComposition);
+  h+=rbField('Physical',f.physical);
+  h+=rbField('Form and route',f.dosageFormRoute);
+  h+=rbField('Strengths',f.availableStrengths);
+  h+=rbField('Packaging',f.packaging);
+  h+=rbField('Shelf life',f.shelfLife);
+  h+=rbField('Storage',f.storage);
+  h+=rbField('Dissolution',f.dissolution);
+  if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
+  if(ref.conflicts&&ref.conflicts.length){
+    h+='<div class="rbsec rbconf"><div class="rbk2">Two sources, both recorded</div><ul>'+
+      ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
+  }
+  h+='<div class="rbsec"><div class="rbk2">Product</div>'+
+     '<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(eda.manufacturer||'not printed')+'</span></div>'+
+     (eda.licensor&&eda.licensor.length?'<div class="rbrow"><span class="rbk">Licensor</span><span class="rbv">'+esc(eda.licensor.join('; '))+'</span></div>':'')+
+     '<div class="rbrow"><span class="rbk">Registration</span><span class="rbv">'+esc(eda.reg||'')+(eda.regType?' \u00b7 '+esc(eda.regType):'')+(eda.country?' \u00b7 '+esc(eda.country):'')+'</span></div>'+
+     (st?'<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(st)+'</span></div>':'')+
+     (us&&us.state==='found'?('<div class="rbrow"><span class="rbk">US RLD</span><span class="rbv">'+esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+(us.rld?(' \u00b7 RLD '+esc(us.rld)):'')+(us.obStatus?(' \u00b7 '+esc(us.obStatus)):'')+rbSrcLine('ob')+'</span></div>'):'')+
+     (eda.note?'<div class="rbnote">'+esc(eda.note)+'</div>':'')+
+     '</div>';
+  h+='<div class="rbfoot">'+(eda.leaflet?'<a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> \u00b7 ':'')+'retrieved '+esc(when)+'</div>';
+  h+='</details></div>';
   return h;
 }
 function refStrength(r){

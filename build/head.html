@@ -1420,6 +1420,33 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .toolpanel .tp:focus-visible{outline:2px solid var(--acc,#0f6b5c)!important;outline-offset:-2px!important}
 .toolpanel .tp .n{margin-left:auto!important;font-variant-numeric:tabular-nums!important;color:var(--muted)!important;font-size:12px!important;flex:0 0 auto!important}
 @media(max-width:520px){.toolpanel{left:0!important;right:auto!important;width:min(276px,calc(100vw - 24px))!important}}
+
+/* the reference product block, expanded: collapsed to the product line by default
+   so it never pushes the composition table off the first screen */
+.refblock details.rbdet{margin:0!important}
+.refblock details.rbdet>summary{list-style:none!important;cursor:pointer!important;display:block!important}
+.refblock details.rbdet>summary::-webkit-details-marker{display:none!important}
+.refblock .rbmore{color:var(--mut)!important;font-size:10.5px!important;margin-left:6px!important}
+.refblock .rbopen{float:right!important;font-size:10px!important;letter-spacing:.05em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--acc)!important}
+.refblock details[open] .rbopen::after{content:" \2212"}
+.refblock details:not([open]) .rbopen::after{content:" +"}
+.refblock .rbsec{margin:7px 0 0!important;padding-top:6px!important;border-top:1px solid var(--line)!important}
+.refblock .rbk2{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--mut)!important;margin:0 0 3px!important}
+.refblock .rbnote{color:var(--mut)!important;font-size:10.5px!important;margin-top:2px!important}
+.refblock .rbsrcnote{display:block!important;color:var(--mut)!important;font-size:10px!important;margin-top:2px!important}
+.refblock .rbnull{color:#8a4b00!important}
+.refblock .rbtxt{white-space:pre-wrap!important}
+.refblock ul.rbcomp{margin:2px 0 0!important;padding-left:15px!important}
+.refblock ul.rbcomp li{margin:0 0 1px!important}
+.refblock .rbfn{color:var(--mut)!important;font-size:10px!important;text-transform:uppercase!important;letter-spacing:.04em!important}
+.refblock .rbkvs{margin-top:3px!important}
+.refblock .rbkv{display:inline-block!important;margin:0 8px 0 0!important;font-size:10.5px!important}
+.refblock .rbkv i{font-style:normal!important;color:var(--mut)!important;text-transform:uppercase!important;font-size:9px!important;letter-spacing:.05em!important;margin-right:3px!important}
+.refblock .rbkv2{margin:1px 0!important}
+.refblock .rbkv2 i{font-style:normal!important;color:var(--mut)!important;text-transform:uppercase!important;font-size:9px!important;letter-spacing:.05em!important;margin-right:5px!important}
+.refblock .rbconf ul{margin:2px 0 0!important;padding-left:15px!important}
+.refblock .rbconf li{margin:0 0 2px!important}
+@media (max-width:600px){.refblock .rbopen{float:none!important;display:block!important;margin-top:3px!important}}
 </style>
 </head>
 <body>
