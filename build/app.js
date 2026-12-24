@@ -1824,12 +1824,11 @@ function _buildListCtl(){
   var note=document.createElement('div');
   note.className='lnote'; note.id='lctlNote';
   box.appendChild(note);
-  /* the count keeps its own row: beside Sort it does not fit at 264-280 px, and
-     a line that is neither beside the control nor a clean row of its own is the
-     worst of the three */
+  /* the count sits under the Sort control, left-aligned: it describes the list
+     below it, so it belongs to the control that shapes that list */
   var win=document.createElement('div');
   win.className='lwin'; win.id='lctlWin';
-  box.appendChild(win);
+  row2.appendChild(win);
   host.insertBefore(box,chipsEl);
   _paintListCtl(apiRowsOf(DATA),apiRowsOf(DATA));
 }
@@ -1861,8 +1860,11 @@ function _paintListCtl(allRows,shownRows){
   }
   var win=document.getElementById('lctlWin');
   if(win){
-    var n=(shownRows||[]).length, m=(allRows||[]).length;
-    win.textContent=(n>10)?('10 of '+n+' \u2014 scroll for the rest'):(n?'Showing '+n+(n===m?'':' of '+m)+'.':'');
+    /* the count describes the list on screen, not a set passed in from a caller
+       that may be the unfiltered one: it is read from the rows actually rendered */
+    var rowsNow=document.querySelectorAll('#chips .idxrow').length;
+    var n=rowsNow||(shownRows||[]).length;
+    win.textContent=(n>10)?('Showing 10 of '+n+' \u2014 scroll for the rest'):(n?(n+(n===1?' record':' records')):'');
   }
 }
 function _fitList(){
@@ -3475,7 +3477,7 @@ function mdPrintMark(){
        The viewBox is tight around the word, so the image's width IS the word's
        length and the length can be set in mm in the stylesheet. */
     var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000" preserveAspectRatio="xMidYMid meet">'
-      +'<g transform="rotate(-45 990 954)"><text x="990" y="954" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-size="216" letter-spacing="21" fill="#1c4f7c">VERAFORM</text></g>'
+      +'<g transform="rotate(-55 952 956)"><text x="952" y="956" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-size="228" letter-spacing="22" fill="#1c4f7c">VERAFORM</text></g>'
       +'</svg>';
     d.innerHTML='<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)+'">';
     document.body.appendChild(d);
