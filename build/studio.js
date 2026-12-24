@@ -369,7 +369,12 @@ function rowSource(a,row){
     if(d.rangeCls==='src'){ d.range='the document\'s band, '+d.range; }
     d.value='this tool\'s proportional refit inside the document\'s band'; d.valueCls='src'; d.adapted=true; return d; }
   if(b.cls==='user') return {value:'entered by you',valueCls:'src',range:'as entered',rangeCls:'none'};
-  var t=range(); t.value='this tool\'s starting figure, no document states it'; t.valueCls='none'; return t;
+  var t=range();
+  /* the source named on this row is the record's own source, named by its type:
+     built here rather than left to the render pass, so the first paint and every
+     later paint say the same thing */
+  var _sw=(typeof srcWord==='function')?srcWord(a):'document';
+  t.value='this tool\'s starting figure, no '+_sw+' states it'; t.valueCls='none'; return t;
 }
 
 /* ---------------- adapters: stored row -> engine input ---------------- */

@@ -1172,6 +1172,8 @@ function srcSubText(s,w){
     .replace(/\bany document\b/g,'any '+w)
     .replace(/\bAny document\b/g,'Any '+w)
     .replace(/\bno document\b/g,'no '+w)
+    .replace(/\bits document\b/g,'its '+w)
+    .replace(/\bnamed document\b/g,'named '+w)
     .replace(/\bdocument\u2019s\b/g,w+'\u2019s')
     .replace(/\bdocument's\b/g,w+"'s");
   keep.forEach(function(k){ out=out.split(k[0]).join(k[1]); });
