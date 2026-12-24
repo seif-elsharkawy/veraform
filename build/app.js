@@ -1067,6 +1067,134 @@ document.addEventListener('click',function(e){
   var dl=t.getAttribute('data-del'); if(dl){ if(confirm('Delete this in-house record?')){ VER=VER.filter(function(x){return x.id!==dl;}); verSave(); renderCard(); } }
 });
 
+/* ---- the record's own source, named by what it actually is -----------------
+   "the document" says nothing a reader can act on. Each record's copy names its
+   source by type instead - leaflet, label, paper, guideline, patent - and keeps
+   "document" where the record's own metadata does not establish a single type.
+   A wrong type is worse than a vague word, so anything mixed or unrecognised
+   stays "document". The generic copy (the scope box, the chip legend, the
+   proposal help) is not touched: it speaks about sources in general. */
+function srcKindOf(name){
+  var s=String(name||'');
+  if(/\b(US|EP|CN|WO|JP|KR)\s?[\d][\d,\/\.]{4,}|\bpatent\b/i.test(s)) return 'patent';
+  if(/(summary of product characteristics|\bsmpc\b|package leaflet|patient information leaflet|\bleaflet\b)/i.test(s)) return 'leaflet';
+  if(/(prescribing information|product label|product labelling|product labeling|\bdailymed\b|\bopenfda\b)/i.test(s)) return 'label';
+  if(/(\bguidance\b|\bguideline\b|\bich\b|\btrs\s*\d)/i.test(s)) return 'guideline';
+  if(/(journal|et al\.|\bpmc\b|peer.?reviewed|\bj pharm\b|int j pharm|pharm res|pharmaceutics|acta pharm|rev cienc|quim nova|iistj|chem eng|proceedings|conference|dissolution technol)/i.test(s)) return 'paper';
+  return null;
+}
+function srcKindsOf(text){
+  var t=String(text||''), out={};
+  [['patent',/\b(US|EP|CN|WO|JP|KR)\s?[\d][\d,\/\.]{4,}|\bpatent\b/i],
+   ['leaflet',/summary of product characteristics|\bsmpc\b|package leaflet|patient information leaflet|\bleaflet\b/i],
+   ['label',/prescribing information|product label|product labelling|product labeling|\bdailymed\b|\bopenfda\b|\bFDA label\b/i],
+   ['guideline',/\bguidance\b|\bguideline\b|\bich\b|\btrs\s*\d/i],
+   ['paper',/\bpaper\b|\bjournal\b|\bstudy\b|\bet al\.|\bpmc\b|peer.?reviewed|\bmonograph\b/i]
+  ].forEach(function(k){ if(k[1].test(t)) out[k[0]]=1; });
+  return Object.keys(out);
+}
+function srcWord(a){
+  try{
+    /* the document the copy means is the one the record's own basis sentence
+       names: that is where "the document" comes from in the first place */
+    var _bk=srcKindsOf(String((a&&a.basis)||''));
+    window.__srcBasisKinds=_bk;
+    if(_bk.length===1) return _bk[0];
+    if(_bk.length>1) return 'document';
+    var b=(typeof basisInfo==='function')?basisInfo(a||{}):null;
+    if(!b) return 'document';
+    var names=[];
+    /* the document the formula rests on first: that is what the copy means by
+       "the document". The full reference list is the fallback only when the
+       record names no basis document. */
+    (b.docs||[]).forEach(function(d){ if(d&&d.name) names.push(String(d.name)); });
+    if(!names.length) (b.cited||[]).forEach(function(d){ if(d&&d.name) names.push(String(d.name)); });
+    window.__srcDocs=names.slice(0,4);
+    if(!names.length) return 'document';
+    var kinds={}, n=0;
+    names.forEach(function(x){ var k=srcKindOf(x); if(k){ kinds[k]=1; n++; } });
+    var keys=Object.keys(kinds);
+    /* every cited source has to classify, and to the same type: one unclassified
+       name could be the one the sentence is about */
+    if(keys.length===1&&n===names.length) return keys[0];
+    return 'document';
+  }catch(e){ return 'document'; }
+}
+/* the copy that speaks about sources in general, or about a document as a
+   concept, and must not be renamed */
+var SRC_KEEP=[
+ 'not a regulatory document',
+ 'a document with its page',
+ 'no document gives it and this is the tool\u2019s proposal',
+ 'no document gives it and this is the tool\'s proposal',
+ 'a figure a published document states',
+ 'with no document behind it',
+ 'no document behind it',
+ 'A document that lists which excipients',
+ 'does a document on this record state',
+ 'a document already states',
+ 'is not a document',
+ 'not a document,'
+];
+function srcSubText(s,w){
+  if(!s||!/document/i.test(s)) return s;
+  var keep=[], i=0, prot=s;
+  SRC_KEEP.forEach(function(p){
+    var idx=prot.indexOf(p);
+    while(idx>-1){
+      var tok='\u0001K'+(i++)+'\u0001';
+      prot=prot.slice(0,idx)+tok+prot.slice(idx+p.length);
+      keep.push([tok,p]);
+      idx=prot.indexOf(p,idx+tok.length);
+    }
+  });
+  var out=prot
+    .replace(/\bThe document\b/g,'The '+w)
+    .replace(/\bthe document\b/g,'the '+w)
+    .replace(/\bThis document\b/g,'This '+w)
+    .replace(/\bthis document\b/g,'this '+w)
+    .replace(/\bThat document\b/g,'That '+w)
+    .replace(/\bthat document\b/g,'that '+w)
+    .replace(/\bA document\b/g,'A '+w)
+    .replace(/\ba document\b/g,'a '+w)
+    .replace(/\bNo document\b/g,'No '+w)
+    .replace(/\bany document\b/g,'any '+w)
+    .replace(/\bAny document\b/g,'Any '+w)
+    .replace(/\bno document\b/g,'no '+w)
+    .replace(/\bdocument\u2019s\b/g,w+'\u2019s')
+    .replace(/\bdocument's\b/g,w+"'s");
+  keep.forEach(function(k){ out=out.split(k[0]).join(k[1]); });
+  return out;
+}
+function srcSubNodes(root,a){
+  var w=srcWord(a);
+  window.__srcWord=w;
+  if(w==='document'){ window.__srcCount=0; return 0; }
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false), nodes=[], n;
+  while((n=walker.nextNode())) nodes.push(n);
+  var c=0;
+  nodes.forEach(function(t){
+    /* the record's name is its identifier: it reads the same in the rail and on
+       the card, so it is not renamed here */
+    var p=t.parentNode, skip=false;
+    while(p&&p!==root){
+      var cl=(p.className||'').toString();
+      if(/\bnamestrip\b/.test(cl)||(/\brhead\b/.test(cl)&&p.querySelector&&p.querySelector('h2')&&p.contains(t)&&/^H2$/.test(t.parentNode.tagName))){ skip=true; break; }
+      if(/^H2$/.test(p.tagName)&&p.parentNode&&/\bmdid\b/.test((p.parentNode.className||'').toString())){ skip=true; break; }
+      p=p.parentNode;
+    }
+    if(skip) return;
+    /* the one-word provenance chip: "document" there labels where a level came
+       from, so it takes the same name as the copy around it */
+    if(t.nodeValue&&t.nodeValue.trim()==='document'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('rkind')){
+      t.nodeValue=t.nodeValue.replace('document',w); c++; return;
+    }
+    var s=t.nodeValue, o=srcSubText(s,w);
+    if(o!==s){ t.nodeValue=o; c++; }
+  });
+  window.__srcCount=c;
+  return c;
+}
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
@@ -1177,6 +1305,7 @@ function renderCard(){
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
     h+='</div>';
     card.innerHTML=h;
+  try{ srcSubNodes(card,a); }catch(e){}
     /* a card drawn for a non-tablet form takes the same shell as every other
        record: the five tabs, the references re-homed, the combination state and
        the print control. Leaving this branch out is what made the gel the one
@@ -1300,6 +1429,7 @@ function renderCard(){
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
+  try{ srcSubNodes(card,a); }catch(e){}
   try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
   try{ mdRefHome(card); }catch(e){}
