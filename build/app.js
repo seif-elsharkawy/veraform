@@ -1950,9 +1950,11 @@ function buildSectionBar(a){
   if(!any) return;
   /* under the summary, so the card still opens with its name and its five-second
      figures and the bar takes over once they scroll away */
-  var anchor=host.querySelector('[data-summary]')||host.querySelector('.badges')||host.firstChild;
-  if(anchor&&anchor.nextSibling) host.insertBefore(bar,anchor.nextSibling);
-  else if(anchor) host.appendChild(bar);
+  /* the bar is a direct child of the card, right under the pinned head: a bar
+     nested inside a short parent would only stick for that parent's height */
+  var head=host.querySelector('.rhead');
+  if(head&&head.nextSibling) host.insertBefore(bar,head.nextSibling);
+  else if(head) host.appendChild(bar);
   else host.insertBefore(bar,host.firstChild);
   try{ buildNameStrip(); }catch(e){}
 }
@@ -1969,14 +1971,49 @@ window.buildSectionBar=buildSectionBar;
 function stackEl(){
   return document.querySelector('#card .card .stickstack');
 }
-function stackH(){
-  var s=stackEl();
-  return s?Math.ceil(s.getBoundingClientRect().height):0;
+function headEl(){ return document.querySelector('#card .card .rhead'); }
+function headH(){ var h=headEl(); return h?Math.ceil(h.getBoundingClientRect().height):0; }
+function barEl(){ return document.querySelector('#card .card .secbar'); }
+function barH(){ var b=barEl(); return b?Math.ceil(b.getBoundingClientRect().height):0; }
+/* the pinned block is the record head; the section bar pins directly under it,
+   at the head's measured height. Both are direct children of the card, so the
+   head sticks for the whole card rather than for a short parent's height. */
+function stackH(){ return headH()+barH(); }
+function stripH(){ return 0; }
+function syncPin(){
+  var host=document.querySelector('#card .card'); if(!host) return;
+  var head=headEl(), bar=barEl();
+  if(!head) return;
+  var hh=headH();
+  host.style.setProperty('--head-h',hh+'px');
+  if(bar) bar.style.setProperty('top',hh+'px');
+  host.style.setProperty('--stack-h',(hh+(bar?barH():0))+'px');
 }
-function stripH(){
-  var s=document.querySelector('#card .card .namestrip');
-  return s?Math.ceil(s.getBoundingClientRect().height):0;
+/* one switch: whether the subtitle and the chips stay inside the pinned head
+   (full) or drop out of it and scroll away with the rest of the card (lean) */
+window.PIN_HEAD_FULL=true;
+function applyPinMode(){
+  var host=document.querySelector('#card .card'); if(!host) return;
+  var head=host.querySelector('.rhead'), id=host.querySelector('.mdid');
+  if(!head||!id) return;
+  var sub=head.querySelector('.sub'), badges=head.querySelector('.badges');
+  var meta=host.querySelector('.headmeta');
+  if(window.PIN_HEAD_FULL){
+    if(meta&&meta.parentNode){
+      while(meta.firstChild) id.appendChild(meta.firstChild);
+      meta.parentNode.removeChild(meta);
+    }
+    return;
+  }
+  if(!meta){
+    meta=document.createElement('div'); meta.className='headmeta';
+    head.parentNode.insertBefore(meta,head.nextSibling);
+  }
+  if(sub&&sub.parentNode!==meta) meta.appendChild(sub);
+  if(badges&&badges.parentNode!==meta) meta.appendChild(badges);
 }
+window.applyPinMode=applyPinMode;
+window.syncPin=syncPin;
 function syncStrip(){
   var host=document.querySelector('#card .card');
   if(!host) return;
@@ -1985,50 +2022,22 @@ function syncStrip(){
   if(h>0) host.style.setProperty('--stack-h',h+'px');
 }
 function buildNameStrip(){
-  var host=document.querySelector('#card .card');
-  if(!host) return;
-  var h2=host.querySelector('.rhead h2')||host.querySelector('h2');
-  if(!h2) return;
-  var name=String(h2.textContent||'').replace(/\s+/g,' ').trim();
-  if(!name) return;
-  var bar=host.querySelector('.secbar');
-  if(!bar) return;
+  /* the thin name strip is gone: the record head itself is the pinned block, so
+     the name is printed once, in the head, at the size the card has always used
+     for it. Any strip or wrapper an earlier build left behind is removed. */
+  var host=document.querySelector('#card .card'); if(!host) return;
+  var old=host.querySelector('.namestrip'); if(old&&old.parentNode) old.parentNode.removeChild(old);
   var stack=host.querySelector('.stickstack');
-  var old=host.querySelector('.namestrip');
-  if(old&&old.getAttribute('data-name')===name&&stack&&stack.parentNode&&stack.contains(bar)){
-    syncStrip(); return;
+  var bar=host.querySelector('.secbar');
+  if(stack){
+    if(bar&&stack.contains(bar)) host.insertBefore(bar,stack);
+    if(stack.parentNode) stack.parentNode.removeChild(stack);
   }
-  if(old&&old.parentNode) old.parentNode.removeChild(old);
-  var strip=document.createElement('div');
-  strip.className='namestrip'; strip.setAttribute('data-namestrip','1');
-  strip.setAttribute('data-name',name);
-  strip.setAttribute('aria-label','Record');
-  var html='<span class="nsname">'+esc(name)+'</span>';
-  /* a name that already carries its strength keeps it where the card prints it;
-     a name that does not gets the card's own active-mass figure beside it, in
-     the card's own words, so the strip never says a number the card does not */
-  if(!/\d\s*(mg|g|mcg|ml)\b/i.test(name)){
-    var cells=host.querySelectorAll('[data-summary] .sumcell');
-    for(var i=0;i<cells.length;i++){
-      var lab=String(((cells[i].querySelector('span')||{}).textContent)||'').trim();
-      var val=String(((cells[i].querySelector('b')||{}).textContent)||'').trim();
-      if(/^active mass/i.test(lab)&&val){
-        html+='<span class="nsstr">'+esc(val)+'</span><span class="nslab">'+esc(lab.toLowerCase())+'</span>';
-        break;
-      }
-    }
-  }
-  strip.innerHTML=html;
-  if(!stack){ stack=document.createElement('div'); stack.className='stickstack'; stack.setAttribute('data-stickstack','1'); }
-  if(bar.parentNode!==stack){
-    if(bar.parentNode) bar.parentNode.insertBefore(stack,bar);
-    else host.appendChild(stack);
-    stack.appendChild(bar);
-  }
-  stack.insertBefore(strip,stack.firstChild);
-  syncStrip();
+  try{ applyPinMode(); }catch(e){}
+  try{ syncPin(); }catch(e){}
 }
 window.buildNameStrip=buildNameStrip;
+
 
 
 /* the scrolling element is the right pane on a wide screen and the window on a
@@ -3837,10 +3846,11 @@ function mdTitleRestore(){
   if(window.__mdTitle!=null){ try{ document.title=window.__mdTitle; }catch(e){} window.__mdTitle=null; }
 }
 window.addEventListener('beforeprint',function(){
+  try{ }catch(e){}
   mdPrintHead(); mdPrintClean(true); mdPrintWrap(true);
   try{ if(window.__mdTitle==null) window.__mdTitle=document.title; document.title=mdPrintFileName(); }catch(e){}
 });
-window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); mdTitleRestore(); });
+window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); mdTitleRestore(); try{ syncPin(); }catch(e){} });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') mdTitleRestore(); });
 var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} try{ mdEnsure(); }catch(e){} },60); }
@@ -4133,7 +4143,9 @@ function mergedUI(a){
   }catch(e){}
   if(sumline){
     if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
-    if(sumline.previousElementSibling!==head) host.insertBefore(sumline,head.nextSibling);
+    /* the sentence that explains the basis is not part of the pinned block: it
+       sits directly under the head and scrolls away with the card */
+    if(sumline.parentNode!==host) host.insertBefore(sumline,head.nextSibling);
   }
   /* 2. the coverage block stays outside every tab, directly under the band */
   var cov=null;
@@ -4387,10 +4399,10 @@ function mergedUI(a){
     srcSubNodes(host,a);
     if(!window._stripWatch){
       window._stripWatch=1;
-      window.addEventListener('resize',function(){ try{ syncStrip(); }catch(e){} });
-      window.addEventListener('orientationchange',function(){ try{ syncStrip(); }catch(e){} });
+      window.addEventListener('resize',function(){ try{ syncPin(); }catch(e){} try{ syncPin(); }catch(e){} });
+      window.addEventListener('orientationchange',function(){ try{ syncPin(); }catch(e){} try{ syncPin(); }catch(e){} });
       if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
-        document.fonts.ready.then(function(){ try{ syncStrip(); }catch(e){} });
+        document.fonts.ready.then(function(){ try{ syncPin(); }catch(e){} });
       }
     }
   }catch(e){}

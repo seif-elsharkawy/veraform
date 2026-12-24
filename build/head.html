@@ -1387,6 +1387,26 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .stickstack .secbar{position:static!important;top:auto!important;z-index:auto!important;border-bottom:0!important;background:#fff!important}
 @media(max-width:520px){.namestrip{padding:8px 11px!important;font-size:13px!important;gap:6px!important}}
 </style>
+<style>
+/* ---- the pinned record head -------------------------------------------------
+   The head row itself is the sticky block, so the name is printed once, at the
+   size the card has always used. It is a direct child of the card, and so is
+   the section bar, which pins directly under it at the head's measured height.
+   A sticky element nested inside a shorter parent leaves with that parent. */
+.rhead{position:sticky!important;top:0!important;z-index:41!important;background:#fff!important;border-bottom:1px solid var(--line)!important;border-radius:5px 5px 0 0!important}
+.secbar{position:sticky!important;top:var(--head-h,120px)!important;z-index:40!important;background:#fff!important}
+.rhead h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.headmeta{padding:8px 14px 0!important;background:#fff!important;border-bottom:1px solid var(--line)!important}
+.headmeta .sub{margin:0 0 4px!important}
+.headmeta .badges{margin:0 0 6px!important}
+/* the summary sentence scrolls; it is not part of the pinned block */
+.mdsumline{display:block!important}
+@media(max-width:900px){
+  .rhead{padding:8px 12px 0!important}
+  .rhead h2{font-size:18px!important}
+  .secbar{overflow-x:auto!important}
+}
+</style>
 </head>
 <body>
 <header><div class="in">
