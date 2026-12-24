@@ -1256,23 +1256,35 @@ function demandAll(){ try{ var v=JSON.parse(localStorage.getItem(DEMAND_KEY)||'[
 function demandSave(a){ try{ localStorage.setItem(DEMAND_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
 function demandLog(text){
   var t=String(text||'').trim(); if(t.length<3) return null;
-  var k=norm(t), list=demandAll();
+  var k=norm(t), list=demandAll(), now=new Date().toISOString();
+  /* one substance is one entry: a longer term already on the list keeps the
+     count, and a term this one covers is dropped rather than sitting beside it */
+  var longer=list.filter(function(x){ return x.k!==k && x.k.indexOf(k)===0; })[0];
+  if(longer){ longer.n=(longer.n||1)+1; longer.last=now; demandSave(list); return longer; }
+  list=list.filter(function(x){ return x.k===k || k.indexOf(x.k)!==0; });
   var hit=list.filter(function(x){return x.k===k;})[0];
-  if(hit){ hit.n=(hit.n||1)+1; hit.last=new Date().toISOString(); }
-  else { hit={k:k,q:t,n:1,first:new Date().toISOString(),last:new Date().toISOString()}; list.push(hit); }
+  if(hit){ hit.n=(hit.n||1)+1; hit.last=now; }
+  else { hit={k:k,q:t,n:1,first:now,last:now}; list.push(hit); }
   demandSave(list);
   return hit;
 }
+function demandHas(text){
+  var k=norm(String(text||'')); if(!k) return false;
+  return demandAll().some(function(x){ return x.k===k || x.k.indexOf(k)===0; });
+}
+function demandDelete(k){ demandSave(demandAll().filter(function(x){ return x.k!==k; })); }
+function demandClear(){ demandSave([]); }
 function demandRanked(){
   return demandAll().slice().sort(function(a,b){ return (b.n||1)-(a.n||1) || String(a.q).localeCompare(String(b.q)); });
 }
 function demandSheet(){
   var list=demandRanked(), h='';
-  h+='<div class="iidp">Searches on this device that found nothing, most searched first. The count is the point: it says what to build next, in the order the people looking for it arrived. Only the words typed and a timestamp are kept.</div>';
+  h+='<div class="iidp">Searches on this device that found nothing, most searched first. A name is written here only when you press Enter on it, never while you type, so a half-typed word is never an entry. Only the words and a timestamp are kept, on this device alone. Any row can be deleted.</div>';
   if(!list.length) h+='<div class="iidp">Nothing recorded yet.</div>';
   else {
-    h+='<table class="mbt fmt"><thead><tr><th>Search</th><th class="num">Times</th><th>Last</th></tr></thead><tbody>';
-    list.forEach(function(x){ h+='<tr><td class="nm">'+esc(x.q)+'</td><td class="num">'+esc(x.n||1)+'</td><td>'+esc(String(x.last||'').slice(0,16).replace('T',' '))+'</td></tr>'; });
+    h+='<div class="verbar"><button type="button" class="btn ghost" data-demclear="1">Clear all</button></div>';
+    h+='<table class="mbt fmt"><thead><tr><th>Search</th><th class="num">Times</th><th>Last</th><th></th></tr></thead><tbody>';
+    list.forEach(function(x){ h+='<tr><td class="nm">'+esc(x.q)+'</td><td class="num">'+esc(x.n||1)+'</td><td>'+esc(String(x.last||'').slice(0,16).replace('T',' '))+'</td><td class="num"><button type="button" class="btn ghost" data-demdel="'+esc(x.k)+'">Delete</button></td></tr>'; });
     h+='</tbody></table>';
   }
   var asks=asksAll();
@@ -1284,17 +1296,16 @@ function demandSheet(){
       (a.sent?' &middot; sent':(' &middot; '+(a.queued?'queued, will retry':'kept on this device')))+'</div></div>';
   });
   openSheet('Searches that found nothing',h);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-demdel]'),function(b){
+    b.onclick=function(){ demandDelete(b.getAttribute('data-demdel')); demandSheet(); };
+  });
+  var c=document.querySelector('[data-demclear]');
+  if(c) c.onclick=function(){ demandClear(); demandSheet(); };
 }
-window.demandLog=demandLog; window.demandSheet=demandSheet;
-/* demand and questions go to their own collections, with their own rules: a
-   count lives forever, a message may be answered and then removed. Both are
-   create-only and neither is readable from the page. */
-function demandSend(row){
-  if(!cfConfigured()) return Promise.resolve({skipped:'not configured'});
-  var docId='d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-  return cfSend(docId,{query:String(row.q||'').slice(0,120),ts:new Date().toISOString(),
-    source:'search',install:cfInstall()},'demand').then(function(){ row.sent=true; return row; });
-}
+window.demandLog=demandLog; window.demandSheet=demandSheet; window.demandHas=demandHas;
+/* a question is a message: it is sent, with its own rules, and it is the only
+   thing this page sends anywhere. A search that found nothing stays on the
+   device that typed it - it is that person's list, not a queue on a server. */
 function askSend(a){
   if(!cfConfigured()) return Promise.resolve({skipped:'not configured'});
   var docId='a-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
@@ -1303,7 +1314,7 @@ function askSend(a){
     .then(function(){ a.sent=true; asksSave(asksAll().map(function(x){return x.id===a.id?a:x;})); return a; })
     .catch(function(err){ a.error=String(err&&err.message||err).slice(0,120); return a; });
 }
-window.demandSend=demandSend; window.askSend=askSend;
+window.askSend=askSend;
 
 /* ---- the owner's own view ------------------------------------------------
    He is the only person who can read the demand list and the questions, and
@@ -1363,16 +1374,9 @@ function ownerRead(col){
 function ownerSheet(){
   if(!ownerIs()){ openSheet('Owner', ownerFormHTML()); return; }
   openSheet('Owner', '<div class="iidp">Reading the lists.</div>');
-  Promise.all([ownerRead('demand'),ownerRead('asks')]).then(function(res){
-    var dem=res[0], asks=res[1];
-    var by={}; dem.forEach(function(d){ var k=String(d.query||'').trim(); if(!k) return;
-      by[k]=by[k]||{q:k,n:0,last:''}; by[k].n++; if(String(d.ts||'')>by[k].last) by[k].last=String(d.ts||''); });
-    var list=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){ return b.n-a.n || a.q.localeCompare(b.q); });
-    var h='<div class="iidp">Every search that found nothing, across everyone who has used this tool, most searched first. The count is the build queue: it says what to add next, in the order people asked for it.</div>';
-    if(!list.length) h+='<div class="iidp">No searches recorded yet.</div>';
-    else { h+='<table class="mbt fmt"><thead><tr><th>Search</th><th class="num">Times</th><th>Last</th></tr></thead><tbody>';
-      list.forEach(function(x){ h+='<tr><td class="nm">'+esc(x.q)+'</td><td class="num">'+x.n+'</td><td>'+esc(String(x.last).slice(0,16).replace('T',' '))+'</td></tr>'; });
-      h+='</tbody></table>'; }
+  Promise.all([ownerRead('asks')]).then(function(res){
+    var asks=res[0];
+    var h='<div class="iidp">Questions people left for you. Searches are no longer collected here: a search that finds nothing stays on the device that typed it, where that person can read and delete it.</div>';
     h+='<h3 style="margin-top:14px">Questions sent to you</h3>';
     if(!asks.length) h+='<div class="iidp">None yet.</div>';
     else asks.slice().reverse().forEach(function(a){

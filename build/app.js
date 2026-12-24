@@ -2087,17 +2087,18 @@ function search(){
   renderChips(hits);
   if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
   else if(!hits.length){
-    /* a search that finds nothing is the most useful thing this tool can learn:
-       it is recorded as demand, and the screen says so rather than leaving the
-       person at a dead end */
+    /* nothing is written while he types. A name becomes an entry only when he
+       commits to it, which is Enter on a search that found nothing - see the
+       keydown handler below - so a half-typed word is never recorded */
     var typed=q.value;
-    var _row=null;
-    if(window.demandLog) try{ _row=demandLog(typed); }catch(e){}
-    if(_row&&window.demandSend&&!window.__demandSent){ try{ window.__demandSent={}; }catch(e){} }
-    if(_row&&window.demandSend){ try{ var k=window.__demandSent||{}; if(!k[_row.k]){ k[_row.k]=1; window.__demandSent=k; demandSend(_row); } }catch(e){} }
+    var onList=false;
+    if(window.demandHas) try{ onList=demandHas(typed); }catch(e){}
     card.innerHTML='<div class="empty">Nothing matches "'+esc(typed)+'". Try the INN name, a brand, or an alias. This version covers '+DATA.length+' APIs.'+
-      '<div class="nores" data-nores="1"><b>This tool does not have that record yet.</b> Your search has been noted, with the words you typed, so it counts towards what gets built next. '+
-      '<button type="button" class="btn ghost" data-ask="'+esc(typed)+'">Ask about it</button></div></div>';
+      '<div class="nores" data-nores="1"><b>This tool does not have that record yet.</b> '+
+      (onList
+        ? 'This name is on your list of searches that found nothing, on this device only. It is not sent anywhere.'
+        : 'Press Enter to put this name on the list of searches that found nothing, kept on this device only. Nothing is sent anywhere.')+
+      ' <button type="button" class="btn ghost" data-ask="'+esc(typed)+'">Ask about it</button></div></div>';
     ctl.innerHTML='';
   }
 }
@@ -2111,7 +2112,16 @@ document.addEventListener('click',function(e){
   if(!t) return;
   if(window.askOpen) askOpen(t.getAttribute('data-ask'),(window.S&&S.id)||null);
 });
-q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var f=chips.querySelector('.chip'); if(f) f.click(); }});
+q.addEventListener('keydown',function(e){
+  if(e.key!=='Enter') return;
+  /* Enter is the commit: it either opens the result he picked, or it writes the
+     typed name to the not-found list. Typing alone writes nothing. */
+  var typed=(q.value||'').trim(), t=norm(typed);
+  if(!t) return;
+  var hits=DATA.filter(function(a){ return a._n.indexOf(t)>=0; });
+  if(hits.length){ if(S.id!==hits[0].id) select(hits[0].id); q.value=''; return; }
+  if(typed.length>=3 && window.demandLog){ try{ demandLog(typed); }catch(err){} search(); }
+});
 (function(){
   var doOpen=/[#&]open=1/.test(location.hash);
   var m=/[#&]api=([^&]+)/.exec(location.hash);
