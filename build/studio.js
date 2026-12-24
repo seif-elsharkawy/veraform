@@ -712,7 +712,7 @@ function gelCard(a){
   /* composition */
   var sum=0, sumg=0;
   h+='<h3>Composition, per '+fmt(batch)+' g batch</h3>';
-  h+='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w</th><th class="num">g per '+fmt(batch)+' g</th></tr></thead><tbody>';
+  h+='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">gm per '+fmt(batch)+' gm</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;

@@ -116,6 +116,14 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
 td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* a header whose unit is written in words keeps its own case: the blanket
+   uppercase on th is !important and outranks a plain class, so this one has to
+   match it and win on specificity */
+table th.lc,table.mbt th.lc{text-transform:none!important}
+/* the letter-space after the last glyph of a header pushed its text 0.5 pt
+   left of the numbers under it. The header's right padding gives that back, so
+   the header text and the number end on the same edge. */
+table.mbt th.num{padding-right:calc(6px - .08em)!important}
 td.nm{font-weight:550}
 tr.act td{background:#fbfdfc}
 .formula-head{background:var(--acc2);border:1px solid #d2e7e0;border-radius:9px;padding:9px 11px;margin:0 0 8px;font-size:14px;line-height:1.55}
@@ -536,6 +544,7 @@ table.mbt.fmt th:nth-child(2),table.mbt.fmt td:nth-child(2){width:20%;white-spac
 table.mbt.fmt th:nth-child(3),table.mbt.fmt td:nth-child(3){width:20%;white-space:nowrap}
 table.mbt.fmt th:nth-child(4),table.mbt.fmt td:nth-child(4){width:24%}
 table.mbt.fmt th.num{text-align:right}
+table.mbt td.num{font-weight:600;color:var(--ink)}
 table.mbt.fmt th .coltag{display:block;margin:0 0 3px 0;font-size:9.5px;padding:1px 4px}
 table.mbt.fmt th .thlab{display:block}
 table.mbt.fmt tr.det td{width:auto}
@@ -652,7 +661,7 @@ table.mbt.fmt th{vertical-align:bottom}
 .sdtab{width:100%;border-collapse:collapse;font-size:12px}
 .sdtab th{text-align:left;font-weight:600;color:#4a5f6a;padding:4px 8px 4px 0;vertical-align:top;width:26%}
 .sdtab td{padding:4px 0;vertical-align:top;word-break:break-word}
-.sdtab td.num,.sdtab th.num{text-align:right;padding-inline-end:10px}
+.sdtab td.num,th.num,.sdtab th.num{text-align:right;padding-inline-end:10px}
 .sdtab td.miss{color:#9b2c22;font-weight:700}
 .svals th{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .svals td,.svals th{border-bottom:1px solid var(--line);padding:5px 8px 5px 0}

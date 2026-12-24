@@ -1906,7 +1906,7 @@ function renderChips(list){
   if(note){
     var _k={}; DATA.forEach(function(x){ _k[apiKey(x)]=1; });
     var _nrec=DATA.length, _napi=Object.keys(_k).length;
-    if(_napi<_nrec) note.textContent+=' The list is one row per substance: '+_nrec+' records across '+_napi+' substances. A substance held in more than one form appears under each of its forms, so the form filters overlap by design.';
+    if(_napi<_nrec) note.textContent+=' The list is one row each: '+_nrec+' records across '+_napi+' substances. A substance held in more than one form appears under each of its forms, so the form filters overlap by design.';
   }
   try{ _paintFormFilters(); }catch(e){}
   var _sumEl=document.getElementById('lfSum');
@@ -1914,7 +1914,7 @@ function renderChips(list){
     var _ku={}; DATA.forEach(function(x){ _ku[apiKey(x)]=1; });
     var _rs=_railSource();
     var _nr=_rs.filter(isModelled).length, _ns=apiRowsOf(_rs).length;
-    _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+_nr+(1===_nr?' record':' records')+' \u00b7 '+_ns+(1===_ns?' substance':' substances')+' \u00b7 one row per substance';
+    _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+_nr+(1===_nr?' record':' records')+' \u00b7 '+_ns+(1===_ns?' substance':' substances')+' \u00b7 one row each';
   }
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){
@@ -3497,7 +3497,10 @@ function mdSlug(s){
 function mdPrintFileName(){
   var a=byId[S.id]||null, tb=document.querySelector('.secbtn.on');
   var tab=tb?tb.textContent.trim():'';
-  return mdSlug(a?a.name:'veraform')+'-veraform'+(tab?'-'+mdSlug(tab):'');
+  var api=mdSlug(a?a.name:'');
+  /* no record open: the name is the tool's own, so it is not repeated */
+  if(!api||api==='veraform') return 'veraform'+(tab?'-'+mdSlug(tab):'');
+  return api+'-veraform'+(tab?'-'+mdSlug(tab):'');
 }
 function mdTitleRestore(){
   if(window.__mdTitle!=null){ try{ document.title=window.__mdTitle; }catch(e){} window.__mdTitle=null; }
