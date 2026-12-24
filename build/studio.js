@@ -2493,7 +2493,11 @@ function mbTable(res,label,a){
      a number the page made up. */
   var _toolAlloc=null, _calcState='idle', _calcNote=null;
   try{
-    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC){
+    /* only when a figure has actually been entered: a record opened at its own
+       dose and its own weight needs no calculation at all, and its stored
+       percentages are what it renders */
+    var _calcNeeded=((typeof doseAdapted==='function'&&doseAdapted(a))||(typeof weightAdapted==='function'&&weightAdapted(a)));
+    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC && _calcNeeded){
       var _srcRows=((label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
       var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):recordPctWeight(a));
       if(_srcRows.length && _srcRows.length===(res.rows||[]).length && _tw0>0){
