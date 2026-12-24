@@ -3449,6 +3449,29 @@ function mdPrintWrap(on){
     }
   }catch(e){}
 }
+/* the printed watermark: the mark, drawn as SVG so it stays sharp at any page
+   size, rotated about 30 degrees and centred. It is a fixed element, so Chrome
+   paints it on every printed page, and it sits behind the content at low
+   opacity - it is a mark on the paper, not a layer over the numbers. */
+function mdPrintMark(){
+  try{
+    if(document.getElementById('mdPrintMark')) return;
+    var d=document.createElement('div');
+    d.id='mdPrintMark'; d.setAttribute('aria-hidden','true');
+    /* the mark is an image, not an inline <svg>: a fixed box repeats on every
+       printed page, but Chrome paints an inline SVG child of it only on the
+       first page. An <img> is content, so it repeats and it prints without the
+       reader having to switch on background graphics. */
+    var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">'
+      +'<g transform="translate(-89 -99) rotate(-30 500 500)" fill="none" stroke="#1c4f7c" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">'
+      +'<path d="M320 320 500 760 680 320"/><path d="M368 556h264"/></g>'
+      +'<g transform="translate(-89 -99) rotate(-30 500 500)"><text x="500" y="880" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="104" letter-spacing="10" fill="#1c4f7c">VERAFORM</text></g>'
+      +'</svg>';
+    d.innerHTML='<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)+'">';
+    document.body.appendChild(d);
+  }catch(e){}
+}
+mdPrintMark();
 window.addEventListener('beforeprint',function(){ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); });
 window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); });
 var rtabT=null;

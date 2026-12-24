@@ -347,11 +347,12 @@ details.sub>summary:after{font-size:17px}
 .bsdoc table.bssteps td b{font-size:11.5px}
 @media print{
   @page{size:A4 portrait;margin:11mm}
-  html,body{background:#fff}
+  html{background:#fff}
+  body{background:transparent}
   body.bs-on header,body.bs-on .wrap{display:none!important}
-  body.bs-on #bsheet{position:static;display:block;overflow:visible;background:#fff}
+  body.bs-on #bsheet{position:relative;z-index:1;display:block;overflow:visible;background:transparent}
   body.bs-on .bsbar,body.bs-on .bssplit{display:none!important}
-  body.bs-on .bsdoc{max-width:none;margin:0;border:0;box-shadow:none;padding:0;font-size:9.5pt}
+  body.bs-on .bsdoc{max-width:none;margin:0;border:0;box-shadow:none;padding:0;font-size:9.5pt;background:transparent}
   body.bs-on .bsdoc table{font-size:8.4pt}
   body.bs-on .bsdoc table.bssteps td{font-size:8pt}
   body.bs-on .bsdoc h1{font-size:14pt}
@@ -840,7 +841,7 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
 @media(min-width:1100px){
   /* the rail is a proportion of the page, not a fixed width: the card is where
      the formula lives, so it takes the room the rail gives up. The floor is the
-     width the A-Z index needs before its letters wrap again. */
+     width the A-Z index needs before its letters wrap into a second row. */
   .wrap{max-width:1460px;display:grid;grid-template-columns:minmax(248px,22%) minmax(0,1fr);column-gap:24px;align-items:start;padding:0 20px 40px}
   .rely{grid-column:1/-1;grid-row:1}
   .paneL{grid-column:1;grid-row:2;display:block}
@@ -1258,15 +1259,23 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 #mdPrint{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:650;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 10px;cursor:pointer}
 #mdPrint:hover{border-color:var(--acc);color:var(--acc)}
 #mdPrintHead{display:none}
+#mdPrintMark{display:none}
 @media print{
   /* the running masthead sits in the top margin, so it repeats on every page
      without covering the sheet and without anything being cloned per page */
   @page{size:A4;margin:13mm 12mm 11mm}
-  html,body{background:#fff!important}
+  html{background:#fff!important}body{background:transparent!important}
+  /* the printed mark sits at z-index -1, so the page-level surfaces must not paint
+     over it: the white comes from html alone. */
+  #bsheet,.bsdoc,.paneR,.card,.wrap{background:transparent!important}
   header,.rely,.paneL,.toolbar,.searchbox,#controls,.secbar,#mdPrint,.sheet,#bsheet,.chipselwrap,.legend{display:none!important}
   .wrap{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
-  .paneR{display:block!important;position:static!important;height:auto!important;min-height:0!important;overflow:visible!important;border:0!important;padding:0!important;box-shadow:none!important}
-  .card{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:#fff!important}
+  .paneR{display:block!important;position:relative!important;z-index:1!important;height:auto!important;min-height:0!important;overflow:visible!important;border:0!important;padding:0!important;box-shadow:none!important}
+  .card{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:transparent!important}
+  /* the same two surfaces restated where they are declared with an id, so the mark
+     at z-index 0 is not painted over by a white card or a white sticky cell */
+  #card .card{background:transparent!important}
+  #card .tblwrap thead th:first-child,#card .tblwrap tbody td.nm{background:transparent!important;position:static!important}
   .mdpanel[hidden]{display:none!important}
   /* nothing clickable prints: an expander or an info icon on paper is a dead
      symbol that promises something can be opened */
@@ -1279,6 +1288,12 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   details>summary::after{content:none!important}
   details>summary{list-style:none}
   #mdPrintHead{display:block!important;margin:0 0 6mm;border-bottom:1px solid #999;padding:0 0 2mm}
+  /* the watermark: behind everything, on every page, print only */
+  /* sized in mm, not %: in print a fixed element resolves percentages against the
+     screen layout viewport, which put the mark off centre to the right. These are
+     the A4 page minus the @page margins above (210-2x12 by 297-13-11). */
+  #mdPrintMark{display:block!important;position:fixed;top:0;left:0;width:186mm;height:273mm;z-index:0;pointer-events:none;opacity:.08}
+  #mdPrintMark svg,#mdPrintMark img{width:100%;height:100%;display:block}
   /* the print wrapper: a thead is repeated by the browser on every page */
   table.mdprintwrap{width:100%;border-collapse:collapse;margin:0}
   table.mdprintwrap>thead{display:table-header-group}
