@@ -1991,7 +1991,7 @@ function syncPin(){
 }
 /* one switch: whether the subtitle and the chips stay inside the pinned head
    (full) or drop out of it and scroll away with the rest of the card (lean) */
-window.PIN_HEAD_FULL=true;
+window.PIN_HEAD_FULL=false;
 function applyPinMode(){
   var host=document.querySelector('#card .card'); if(!host) return;
   var head=host.querySelector('.rhead'), id=host.querySelector('.mdid');
