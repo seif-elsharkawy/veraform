@@ -11955,7 +11955,17 @@ function mergedUI(a){
   try{
     var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
     var _rb=refBlock(a);
-    if(_rb){ var _tmp=document.createElement('div'); _tmp.innerHTML=_rb; while(_tmp.firstChild) head.appendChild(_tmp.firstChild); }
+    if(_rb){
+      /* the reference product is not part of the pinned block: it scrolls with
+         the card, directly under the section bar */
+      var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
+      var _wrap=host.querySelector('.refwrap');
+      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap';
+        var _bar=host.querySelector('.secbar');
+        if(_bar&&_bar.parentNode===host) host.insertBefore(_wrap,_bar.nextSibling);
+        else host.insertBefore(_wrap,head.nextSibling); }
+      while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
+    }
   }catch(e){}
   if(sumline){
     if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
