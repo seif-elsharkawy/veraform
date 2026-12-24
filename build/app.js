@@ -4296,11 +4296,14 @@ function mergedUI(a){
       var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
       while(_wrap.firstChild) _wrap.removeChild(_wrap.firstChild);
       while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
-      if(_panel){
-        if(_wrap.parentNode!==_panel||_wrap!==_panel.firstElementChild) _panel.insertBefore(_wrap,_panel.firstChild);
-        var _barH=(typeof barH==='function')?barH():50;
-        _wrap.style.paddingTop=Math.max(0,Math.round(_barH)-6)+'px';
-      } else if(_wrap.parentNode!==_card){ _card.appendChild(_wrap); }
+      /* placed straight after the head: the tab classifier walks the card in
+         document order, so this is what makes it the first thing in Composition */
+      var _anchor=(sumline&&sumline.parentNode===_card)?sumline.nextSibling:head.nextSibling;
+      if(_wrap.parentNode!==_card||_wrap!==_anchor) _card.insertBefore(_wrap,_anchor);
+      /* the panel's first lines sit under the sticky section bar, so the wrap
+         carries the bar's own height as a top inset and its head stays visible */
+      var _barH=(typeof barH==='function')?barH():50;
+      _wrap.style.paddingTop=Math.max(0,Math.round(_barH)-6)+'px';
     }
   }catch(e){}
   if(sumline){
