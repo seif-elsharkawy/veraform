@@ -1010,6 +1010,33 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
 .rhead .sumcell b{font-size:21px!important;font-weight:750!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;order:2!important;white-space:nowrap!important;line-height:1.1!important}
 .rhead .sumcell span{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:var(--mut)!important;font-weight:800!important;order:1!important;line-height:1.2!important;margin:0 0 2px!important}
 .rhead .sumline{order:9!important;grid-column:1/-1!important;background:#f8fafb!important;border-top:1px solid var(--line2)!important;padding:5px 0!important;font-size:10.5px!important;color:#3d4a51!important;line-height:1.4!important;margin:0!important}
+/* the reference product block, under the four numbers */
+.rhead{flex-wrap:wrap!important}
+/* the numbers keep their place beside the title; only the reference block takes a full row */
+.rhead .mdid{flex:1 1 0!important;min-width:0!important}
+.rhead .sum{flex:0 0 auto!important}
+.refblock{flex:1 0 100%!important;border-top:1px solid var(--line)!important;padding:8px 14px 9px!important;background:#f8fafb!important;font-size:11.5px!important;line-height:1.45!important;color:var(--ink)!important}
+.refblock .rbhead{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:8px!important;margin:0 0 4px!important}
+.refblock .rblab{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--mut)!important}
+.refblock .rbsrc{font-size:10px!important;color:var(--mut)!important}
+.refblock .rbtop{font-size:13px!important;margin:0 0 3px!important}
+.refblock .rbtop b{font-weight:750!important}
+.refblock .rbsep{color:var(--mut)!important;margin:0 5px!important}
+.refblock .rbstat{margin-left:6px!important;font-size:9.5px!important;letter-spacing:.06em!important;text-transform:uppercase!important;font-weight:800!important;color:#0f6b5c!important;background:#e8f2ef!important;border-radius:4px!important;padding:1px 5px!important}
+.refblock .rbstat.off{color:#8a4b00!important;background:#fff6e8!important}
+.refblock .rbrow{display:flex!important;gap:8px!important;margin:1px 0!important}
+.refblock .rbk{flex:0 0 104px!important;color:var(--mut)!important;font-size:10px!important;text-transform:uppercase!important;letter-spacing:.05em!important;font-weight:700!important;padding-top:2px!important}
+.refblock .rbv{flex:1 1 auto!important;min-width:0!important}
+.refblock .rbexc{margin:5px 0 0!important}
+.refblock .rbexc ul{margin:2px 0 0!important;padding-left:16px!important}
+.refblock .rbexc li{margin:0!important}
+.refblock .rbfoot{margin:5px 0 0!important;font-size:10.5px!important;color:var(--mut)!important}
+.refblock .rbfoot a{color:var(--acc)!important}
+.refblock .rbwarn{margin:5px 0 0!important;color:#8a4b00!important;background:#fff6e8!important;border:1px solid #f0d9b5!important;border-radius:5px!important;padding:5px 7px!important;font-size:11px!important}
+@media (max-width:520px){
+  .refblock .rbrow{display:block!important}
+  .refblock .rbk{display:block!important;flex:none!important;padding:2px 0 0!important}
+}
 /* mockup order: tablet weight, drug load, API mass, mass balance */
 .rhead .sumcell:nth-child(1){order:2!important}
 .rhead .sumcell:nth-child(2){order:1!important}

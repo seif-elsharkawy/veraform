@@ -3756,6 +3756,79 @@ function _mdShowPanel(name){
   if(paneScrolls) pane.scrollTop+=delta;
   else window.scrollTo(0,Math.max(0,window.scrollY+delta));
 }
+/* THE REFERENCE PRODUCT. The EDA-registered originator product for this API at this
+   strength, when one exists. It is a different thing from the tool's own record:
+   the applicant may be a local licensee, the licensor is the originator, and the
+   excipient names come from the EDA-approved leaflet, which prints no amounts.
+   No reference is a result: the block says so in one sentence rather than
+   disappearing, and a record nobody has looked up yet says exactly that. */
+function refBlock(a){
+  if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
+  var r=REFPROD.byId[a.id];
+  var m=REFPROD.meta||{};
+  var when=m.generated?('EDA register, retrieved '+m.generated):'EDA register';
+  var h='<div class="refblock" data-ref="'+(r?(r.state||'found'):'unlooked')+'">';
+  h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">'+esc(when)+'</span></div>';
+  if(!r){
+    h+='<div class="rbmsg">No EDA reference lookup has been made for this API yet.</div></div>';
+    return h;
+  }
+  if(r.state!=='found'){
+    h+='<div class="rbmsg">'+esc(refSentence(r))+'</div></div>';
+    return h;
+  }
+  var st=(r.mkt||'').toLowerCase()==='not marketed';
+  h+='<div class="rbtop"><b>'+esc(r.trade)+'</b><span class="rbsep">·</span>'+esc(refStrength(r))+
+     (r.form?'<span class="rbsep">·</span>'+esc(r.form):'')+
+     (r.mkt?'<span class="rbstat'+(st?' off':'')+'">'+esc(r.mkt)+'</span>':'')+'</div>';
+  h+='<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(r.applicant||'not printed')+'</span></div>';
+  if(r.licensor&&r.licensor.length) h+='<div class="rbrow"><span class="rbk">Licensor holder</span><span class="rbv">'+esc(r.licensor.join('; '))+'</span></div>';
+  h+='<div class="rbrow"><span class="rbk">Registration</span><span class="rbv">'+esc(r.reg||'')+
+     (r.regType?' · '+esc(r.regType):'')+(r.mktType?' · '+esc(r.mktType):'')+'</span></div>';
+  if(r.caution&&/^caution/i.test(r.caution)){
+    /* the record's own warning, printed whole: cutting it at the first full stop
+       drops the facts it exists to carry */
+    var c=r.caution.replace(/^CAUTION:\s*/i,'').trim();
+    c=c.charAt(0).toUpperCase()+c.slice(1);
+    h+='<div class="rbwarn">'+esc(c)+'</div>';
+  }
+  if(r.excipients&&r.excipients.length){
+    h+='<div class="rbexc"><div class="rbk">Excipients, from the EDA-approved leaflet (names only; the leaflet prints no amounts)</div><ul>';
+    r.excipients.forEach(function(g){
+      h+='<li>'+(g.group?'<b>'+esc(g.group)+':</b> ':'')+esc(g.items.join(', '))+'</li>';
+    });
+    h+='</ul></div>';
+  } else {
+    h+='<div class="rbexc"><div class="rbk">Excipients</div><div class="rbv muted">The leaflet PDF is a scan with no text layer, so its excipient list was not captured.</div></div>';
+  }
+  h+='<div class="rbfoot">'+(r.leaflet?'<a href="'+esc(r.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> · ':'')+'retrieved '+esc(r.retrieved||m.generated||'')+'</div>';
+  h+='</div>';
+  return h;
+}
+function refStrength(r){
+  var s=String(r.strength||'');
+  var m=s.match(/^([0-9.]+)\s*mg$/);
+  return m?(String(Number(m[1]))+' mg'):s;
+}
+/* one sentence, from what the EDA search actually returned */
+function refSentence(r){
+  var api=String(r.api||'').toLowerCase();
+  if(/^no eda registration found/i.test(String(r.finding||'')))
+    return 'No '+api+' product is registered in Egypt: the EDA register returns nothing for its trade name and nothing for its generic name.';
+  if(/^not located/i.test(String(r.finding||'')))
+    return 'No '+api+' product at this strength was located in the EDA register in this search, so this record has no reference product.';
+  if(/^no innovator registered/i.test(String(r.finding||'')))
+    return 'No innovator product is registered in Egypt for '+api+': '+refNoInnovatorTail(r);
+  return String(r.finding||'No reference product is registered in Egypt for this API.').split(/(?<=\.)\s/)[0];
+}
+function refNoInnovatorTail(r){
+  var api=String(r.api||'').toLowerCase();
+  if(api==='ciprofloxacin') return 'the Cipro brand here belongs to Memphis, an Egyptian manufacturer.';
+  if(api==='amoxicillin') return 'Amoxil, the originator brand, is not registered.';
+  if(api==='omeprazole') return 'no single-ingredient 20 mg product is registered either.';
+  return 'the products registered are local or imported generics, which are not the reference product.';
+}
+window.refBlock=refBlock;
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
@@ -3769,6 +3842,12 @@ function mergedUI(a){
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
+  /* the reference product sits directly under the four numbers */
+  try{
+    var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
+    var _rb=refBlock(a);
+    if(_rb){ var _tmp=document.createElement('div'); _tmp.innerHTML=_rb; while(_tmp.firstChild) head.appendChild(_tmp.firstChild); }
+  }catch(e){}
   if(sumline){
     if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
     if(sumline.previousElementSibling!==head) host.insertBefore(sumline,head.nextSibling);
