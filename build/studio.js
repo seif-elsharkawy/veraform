@@ -2416,6 +2416,28 @@ function nobandPointer(txt){
    record's own weight, and the leftover hundredths go to the largest
    remainders. Returns null where the calculation does not apply, so the header
    falls back to the stored sum. */
+/* the weight and the row masses the calculation column is computed from: one
+   place, so the table, the header and the request all use the same figures */
+function recordCalcInputs(a,form,res,label,twOverride){
+  try{
+    if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
+    var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
+    var rows=(label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula
+            :((isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]));
+    var tw=(twOverride!=null&&Number(twOverride)>0)?Number(twOverride)
+          :((res&&res.tw!=null&&Number(res.tw)>0)?Number(res.tw):recordPctWeight(a,form));
+    if(!rows.length||!(tw>0)) return null;
+    var masses=rows.map(function(r){ return Number(r[3]); });
+    if(!masses.every(function(m){ return isFinite(m)&&m>0; })) return null;
+    return {tw:tw,masses:masses};
+  }catch(e){ return null; }
+}
+window.recordCalcInputs=recordCalcInputs;
+/* has a figure been entered, so that a percentage has to be computed at all */
+function calcNeededFor(a){
+  try{ return (typeof doseAdapted==='function'&&doseAdapted(a))||(typeof weightAdapted==='function'&&weightAdapted(a)); }catch(e){ return false; }
+}
+window.calcNeededFor=calcNeededFor;
 function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
@@ -2501,15 +2523,12 @@ function mbTable(res,label,a){
        percentages are what it renders */
     var _calcNeeded=((typeof doseAdapted==='function'&&doseAdapted(a))||(typeof weightAdapted==='function'&&weightAdapted(a)));
     if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC && _calcNeeded){
-      var _srcRows=((label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
-      var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):recordPctWeight(a));
-      if(_srcRows.length && _srcRows.length===(res.rows||[]).length && _tw0>0){
-        var _masses=_srcRows.map(function(r0){ return Number(r0[3]); });
-        if(_masses.every(function(m0){ return isFinite(m0)&&m0>0; })){
-          _calcState=window.VF_CALC.state(_tw0,_masses);
-          _toolAlloc=window.VF_CALC.percents(_tw0,_masses);
-          _calcNote=window.VF_CALC.note(_tw0,_masses);
-        }
+      var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):null);
+      var _ci=recordCalcInputs(a,null,res,label,_tw0);
+      if(_ci && _ci.masses.length===(res.rows||[]).length){
+        _calcState=window.VF_CALC.state(_ci.tw,_ci.masses);
+        _toolAlloc=window.VF_CALC.percents(_ci.tw,_ci.masses);
+        _calcNote=window.VF_CALC.note(_ci.tw,_ci.masses);
       }
     }
   }catch(e){ _toolAlloc=null; _calcState='error'; }
@@ -2708,10 +2727,12 @@ function mbTable(res,label,a){
       if(_nFlag&&_massTot!=null&&Math.abs(_massTot-sp)>0.005) _t.push('the masses give '+f2(_massTot)+'% of the '+fmtMg(mb.tw,res.mgDec)+' mg weight');
       return '<span class="badmark">'+_t.join(' and ')+'</span>';
     })()+_totNote+'</td></tr>';
+  /* the calculation's own line belongs under the column it describes, inside
+     the table and directly below the total row, not at the foot of the block */
+  if(_calcState==='pending') h+='<tr class="calcrow" data-calc="pending"><td colspan="4"><span class="muted">percentages: asking the calculation server&hellip; the figures above are the record\u2019s stored ones until it answers</span></td></tr>';
+  else if(_calcState==='error') h+='<tr class="calcrow" data-calc="error"><td colspan="4"><span class="badmark">calculation unavailable: the server did not answer, so the figures above are the record\u2019s stored ones and no percentage was computed here</span></td></tr>';
+  else if(_calcState==='ok'&&_calcNote) h+='<tr class="calcrow" data-calc="note"><td colspan="4"><span class="muted">'+esc(String(_calcNote))+'</span></td></tr>';
   h+='</tbody></table></div>';
-  if(_calcState==='pending') h+='<div class="colkey" data-calc="pending"><span class="lvonce">percentages: asking the calculation server&hellip; the figures above are the record\u2019s stored ones until it answers</span></div>';
-  else if(_calcState==='error') h+='<div class="colkey" data-calc="error"><span class="badmark">calculation unavailable: the server did not answer, so the figures above are the record\u2019s stored ones and no percentage was computed here</span></div>';
-  else if(_calcState==='ok'&&_calcNote) h+='<div class="colkey" data-calc="note"><span class="muted">'+esc(String(_calcNote))+'</span></div>';
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
     : 'No range in this build carries a per-row source, and none is implied.')+

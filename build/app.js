@@ -1892,12 +1892,30 @@ function cardSummary(a,res,isCap){
   else line='No row carries a published level: the figures are this tool\u2019s proposal.';
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  /* the drug load cell follows the column beside it: when the table is printing
+     the server's figures, the header prints the same figure and its label says
+     which basis it is on, so the two cannot disagree on one screen */
+  var _dlPct=apiPct, _dlLab=(nAct>1?('drug load, '+nAct+' actives (printed rows)'):'drug load');
+  try{
+    if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof calcNeededFor==='function' && calcNeededFor(a)){
+      var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,res,null,null);
+      if(_ci && apiIdx>=0){
+        var _ps=window.VF_CALC.percents(_ci.tw,_ci.masses);
+        if(_ps && _ps[apiIdx]!=null){
+          _dlPct=_ps[apiIdx];
+          _dlLab=(nAct>1?('drug load, '+nAct+' actives (computed here)'):'drug load (computed here)');
+        }else if(window.VF_CALC.state(_ci.tw,_ci.masses)!=='ok'){
+          _dlLab=(nAct>1?('drug load, '+nAct+' actives (record figure)'):'drug load (record figure)');
+        }
+      }
+    }
+  }catch(e){}
   return '<div class="sum" data-summary="1">'+
     /* the drug load cell prints the figure the table prints: for a combination
        that is the sum of the actives' printed percentages, and the label says
        so, because the masses divided give 61.67% and a reader who divides must
        not be left to think one of the two is wrong */
-    cell((apiPct!=null?f2(apiPct):'-')+'%',(nAct>1?('drug load, '+nAct+' actives (printed rows)'):'drug load'))+
+    cell((_dlPct!=null?f2(_dlPct):'-')+'%',_dlLab)+
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
     cell(f2((function(){ var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null; return (_ta!=null?_ta:sp); })())+'%','total of the rows')+
