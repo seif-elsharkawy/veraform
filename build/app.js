@@ -4179,9 +4179,20 @@ function rbField(label, f){
         (x.fr?(' <span class="rbnull">'+esc(x.fr)+'</span>'):'')+'</li>';
     }).join('')+'</ul>';
   } else body=rbText(v);
+  /* where the source's own note divides the composition - tablet core against
+     film coat - its sentence is set as the source wrote it, one part per line,
+     because a formulator reads the coat apart from the core. The words are the
+     note's own: nothing is regrouped and nothing is added. */
+  var noteHtml='';
+  if(f.note){
+    var seg=String(f.note).split(/;\s*/).filter(function(t){ return t.length; });
+    if(seg.length>1&&/core|coating|coat/i.test(f.note)){
+      noteHtml='<div class="rbnote"><span class="rbk2">As the source divides it</span><ul class="rbsplit">'+
+        seg.map(function(t){ return '<li>'+esc(t.replace(/\.$/,''))+'</li>'; }).join('')+'</ul></div>';
+    } else noteHtml='<div class="rbnote">'+esc(f.note)+'</div>';
+  }
   return '<div class="rbrow"><span class="rbk">'+esc(label)+'</span><span class="rbv">'+body+
-    (f.note?'<div class="rbnote">'+esc(f.note)+'</div>':'')+
-    (f.src?rbSrcLine(f.src):'')+'</span></div>';
+    noteHtml+(f.src?rbSrcLine(f.src):'')+'</span></div>';
 }
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
@@ -4432,6 +4443,16 @@ function mergedUI(a){
     }
     host.appendChild(pn); panels[name]=pn;
   });
+  /* The reference product leads the composition section: it is what the
+     registered product actually contains, and a reader who wants the tool's own
+     reading can read on below it. Done here, in the classifier, so it holds on
+     every render and for any block added later - the panel is rebuilt each time,
+     so placement anywhere else is undone by this function. */
+  try{
+    var _rb=host.querySelector('.refwrap');
+    if(_rb&&panels['Composition']&&_rb.parentNode!==panels['Composition'])
+      panels['Composition'].insertBefore(_rb,panels['Composition'].firstChild);
+  }catch(e){}
   items.forEach(function(p){ if(panels[p[1]]) panels[p[1]].appendChild(p[0]); });
   /* the composition table opens the tab, the way the comp reads */
   var compP=panels['Composition'];
