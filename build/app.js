@@ -4290,10 +4290,13 @@ function mergedUI(a){
          the card, directly under the section bar */
       var _tmp=document.createElement('div'); _tmp.innerHTML=_rb;
       var _wrap=host.querySelector('.refwrap');
-      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap';
-        var _bar=host.querySelector('.secbar');
-        if(_bar&&_bar.parentNode===host) host.insertBefore(_wrap,_bar.nextSibling);
-        else host.insertBefore(_wrap,head.nextSibling); }
+      if(!_wrap){ _wrap=document.createElement('div'); _wrap.className='refwrap'; }
+      /* between the section bar and the tab panel, never inside the panel: the
+         panel's first lines sit under the sticky bar, so a block placed there
+         loses its own head */
+      var _bar=host.querySelector('.secbar'), _panel=host.querySelector('.mdpanel');
+      var _anchor=(_panel&&_panel.parentNode===host)?_panel:((_bar&&_bar.parentNode===host)?_bar.nextSibling:head.nextSibling);
+      if(_wrap.parentNode!==host||_wrap.nextSibling!==_anchor) host.insertBefore(_wrap,_anchor);
       while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
     }
   }catch(e){}
