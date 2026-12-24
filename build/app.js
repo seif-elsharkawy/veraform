@@ -216,7 +216,10 @@ function _updateDl(a){
 }
 function renderControls(){
   var a=byId[S.id]; if(!a){ctl.innerHTML='';return;}
-  if(a.kind==='docgap'){ ctl.innerHTML=''; return; }
+  /* a documented composition is not built here, so it has no controls - but it
+     still belongs to a substance, and the strip is navigation, not a control:
+     standing on the 50 mg you must be able to get back to the 400 mg */
+  if(a.kind==='docgap'){ ctl.innerHTML=strengthStrip(a); return; }
   var c=a.capsule||{state:'none'};
   var capOK=(c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets');
   var capTitle=capOK?'':(c.reason||'No capsule data for this API');
@@ -1368,20 +1371,25 @@ function idxTags(a){
    on metformin who wants the 200 should not go back to the index and hunt.
    The map is explicit: an identity parsed out of a title is a guess, and two
    records of one molecule must never end up apart because their titles differ. */
-var APIGROUPS={
-  metronidazole:['metronidazole','metronidazole-200','metronidazole-50ec'],
-  atorvastatin:['atorvastatin','atorvastatin-80'],
-  losartan:['losartan','losartan-100'],
-  berberine:['berberine','berberine-100-marketed','berberine-300','berberine-500','berberine-combo'],
-  lacosamide:['lacosamide-gr','lacosamide-sr'],
-  valsartan:['valsartan','valsartan-hctz']
-};
+/* the group is read from the data, not written by hand: two records belong to
+   one substance when they share an alias, and the alias list is a field every
+   record carries. A hand-written list is a rule that only reaches the records
+   someone remembered to add to it. */
 var _apiOf=null;
 function apiMap(){
   if(_apiOf) return _apiOf;
+  var par={}, byAlias={};
+  DATA.forEach(function(a){ par[a.id]=a.id; });
+  function root(x){ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; }
+  DATA.forEach(function(a){
+    (a.aliases||[]).forEach(function(al){
+      var k=String(al||'').trim().toLowerCase(); if(!k) return;
+      if(byAlias[k]){ var r1=root(byAlias[k]), r2=root(a.id); if(r1!==r2) par[r1]=r2; }
+      else byAlias[k]=a.id;
+    });
+  });
   _apiOf={};
-  Object.keys(APIGROUPS).forEach(function(k){ APIGROUPS[k].forEach(function(id){ _apiOf[id]=k; }); });
-  DATA.forEach(function(a){ if(!_apiOf[a.id]) _apiOf[a.id]=a.id; });
+  DATA.forEach(function(a){ _apiOf[a.id]=root(a.id); });
   return _apiOf;
 }
 function apiKey(a){ return apiMap()[a.id]||a.id; }
@@ -1389,6 +1397,40 @@ function apiRecord(a){
   var k=apiKey(a), sib=apiSiblings(a);
   for(var i=0;i<sib.length;i++){ if(sib[i].id===k) return sib[i]; }
   return sib[0]||a;
+}
+/* the group's first record in the data, which is the one the substance is
+   listed under: the strip says "this tool" against it and the index row takes
+   its name */
+function apiBase(a){
+  var k=apiKey(a), sib=apiSiblings(a);
+  return sib[0]||a;
+}
+/* what the strip calls the substance: the alias every record of the group
+   shares, so a card that says its salt form is not stated is not labelled with
+   another record's salt */
+function apiStripName(a){
+  var sib=apiSiblings(a), inter=null;
+  sib.forEach(function(x){
+    var set={}; (x.aliases||[]).forEach(function(al){ var t=String(al||'').trim().toLowerCase(); if(t) set[t]=1; });
+    if(inter===null){ inter=set; return; }
+    Object.keys(inter).forEach(function(t){ if(!set[t]) delete inter[t]; });
+  });
+  /* the label is Latin script: an Arabic alias is a name the tool holds, not the
+     name to head a strip with when a Latin one is shared too */
+  var base=apiBase(a), tok=null, any=null;
+  ((base.aliases)||[]).forEach(function(al){
+    var t=String(al||'').trim().toLowerCase(); if(!inter||!inter[t]) return;
+    if(!any) any=t;
+    if(!tok && /^[a-z][a-z0-9 .\-\/]*$/.test(t)) tok=t;
+  });
+  tok=tok||null;
+  if(!tok){
+    /* no Latin alias is shared by every record of the group: the base record's
+       own name is the substance, and it is Latin */
+    return String(apiBase(a).name||a.name||'').replace(/\s*\(.*\)$/,'');
+  }
+  if(!tok) return String(base.name||a.name||'').replace(/\s*\(.*\)$/,'');
+  return tok.charAt(0).toUpperCase()+tok.slice(1);
 }
 function apiName(a){
   return String(apiRecord(a).name||a.name||'').replace(/\s*\(.*\)$/,'');
@@ -1479,7 +1521,7 @@ function strengthStrip(a){
   if(sib.length<2) return '';
   var forms={}; sib.forEach(function(x){ forms[recForm(x)]=1; });
   var mixed=Object.keys(forms).length>1;
-  var h='<div class="sstrip" id="sstrip"><span class="sstriplab">'+esc(apiName(a))+(sib.length>2?(' \u00b7 '+sib.length+' strengths'):'')+'</span><div class="sstripbtns">';
+  var h='<div class="sstrip" id="sstrip"><span class="sstriplab">'+esc(apiStripName(a))+(sib.length>2?(' \u00b7 '+sib.length+' strengths'):'')+'</span><div class="sstripbtns">';
   /* two records of one API can share a strength (a patent formula and the
      marketed label at 100 mg). A strip of two identical buttons is not a choice,
      so a repeated label carries the word that tells them apart. */
@@ -1489,7 +1531,7 @@ function strengthStrip(a){
     var lbl=_labs[i];
     if(_dup[lbl]>1){
       var pm=String(x.name||'').match(/\(([^)]+)\)/);
-      var tag=pm?pm[1].split(/[ ,]/).slice(0,2).join(' '):(apiKey(x)===x.id?'this tool':'variant');
+      var tag=pm?pm[1].split(/[ ,]/).slice(0,2).join(' '):(x.id===apiBase(x).id?'this tool':'variant');
       lbl+=' \u00b7 '+tag;
     }
     h+='<button type="button" class="sbtn'+(x.id===S.id?' on':'')+'" data-sid="'+esc(x.id)+'">'+esc(lbl)+'</button>';
