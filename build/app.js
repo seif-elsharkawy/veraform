@@ -701,13 +701,17 @@ var FMETA={
 };
 function formAvailable(a,k){
   if(a.gel) return (k==='gel');
-  if(k==='tablet') return true;
+  /* a tablet form is offered only where the record actually holds a tablet
+     composition: a capsule record whose tablet half was removed has no tablet
+     to show, and a button that opens an empty card is not a form */
+  if(k==='tablet') return !!((a.formula&&a.formula.length)||a.tw!=null);
   if(k==='capsule'){ var c=a.capsule||{state:'none'}; return (c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets'); }
   if(k==='gel'&&a.gel) return true;
   return !!(FORMS[a.id]&&FORMS[a.id][k]);
 }
 function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) return FORMSEL[i][1]; } return k; }
 function noDataReason(a,k){
+  if(k==='tablet') return 'No tablet composition is held for this API: its composition is a capsule fill, and no tablet source is recorded for it.';
   if(k==='nasal') return 'None of the APIs in this tool has a nasal product in the US listing set used for this snapshot, so there is no sourced nasal composition to show.';
   if(k==='drops_ear') return 'No single-ingredient ear drop of this API is in the US listing set: the ear products that exist are combinations (ciprofloxacin with dexamethasone or hydrocortisone).';
   return 'No single-ingredient '+esc(short(a))+' product in this form with a label composition was found in the US listing set (openFDA, snapshot '+esc(SNAPD.dl)+').';
@@ -1457,7 +1461,7 @@ function renderCard(){
   var refRows=(refRes&&refRes.ok)?refRes.rows:null;
   h+='<p class="small"><b>Stored figures</b> are what this row records. <b>Recalculated</b> is the same row computed at its own reference dose by this tool, which rounds each percentage and mass; where the two differ, both are shown and the calculated table above is the one the arithmetic uses.</p>';
   h+='<div class="stack">';
-  a.formula.forEach(function(f,i){
+  (a.formula||[]).forEach(function(f,i){
     var cr=(refRows&&refRows[i])?refRows[i]:null, extra='';
     if(cr){
       var dp=(cr.dispPct!=null?cr.dispPct:cr.pct), dm=(cr.dispMg!=null?cr.dispMg:cr.mg);
@@ -2841,7 +2845,7 @@ function exportCSV(){
   var head=['id','name','aliases','drug_class','bcs','usual_dose','formula_dose_mg','salt_factor','solubility','ph_stability','main_challenge','process','formula_basis','coating','cautions','source','added_at','updated_at','excipients'];
   var lines=[head.map(csvCell).join(',')];
   USR.forEach(function(a){
-    var exc=a.formula.slice(1).map(function(r){ return [r[0],r[1],r[2],(r[5]==null?'':r[5]),(r[6]==null?'':r[6]),r[4]].join(' ~ '); }).join(' || ');
+    var exc=(a.formula||[]).slice(1).map(function(r){ return [r[0],r[1],r[2],(r[5]==null?'':r[5]),(r[6]==null?'':r[6]),r[4]].join(' ~ '); }).join(' || ');
     lines.push([a.id,a.name,(a.aliases||[]).join('; '),a.cls,a.bcs,a.dose,a.refDose,a.factor,a.sol,a.ph,a.challenge,a.process,a.basis,a.coatName,(a.cautions||[]).join(' | '),a.source,a.addedAt,a.updatedAt,exc].map(csvCell).join(','));
   });
   download('my-apis-'+stamp()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv');
