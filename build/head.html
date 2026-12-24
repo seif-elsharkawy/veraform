@@ -1464,9 +1464,13 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      bottom edge and stay there: the column scrolls under them, and the list
      carries a bottom inset equal to their height (set from the measured
      element) so its last row is never hidden behind them */
-  .paneL{max-height:calc(100vh - 52px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+  /* a column of three parts: everything that scrolls, then the two controls.
+     The scroller is the wrapper, so the controls are never over a row and never
+     scroll away */
+  .paneL{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 52px)!important;overflow:hidden!important}
+  .paneL>.sideScroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
   .paneL #chips{max-height:none!important;overflow:visible!important}
-  .sidefoot{position:sticky!important;bottom:0!important;z-index:6!important;margin-top:2px!important}
+  .sidefoot{flex:0 0 auto!important;position:static!important;margin-top:2px!important}
 }
 @media (max-width:899px){
   .sidefoot{position:static!important;border-top:1px solid var(--line)!important;margin:8px 0 2px!important}

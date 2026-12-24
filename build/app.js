@@ -4033,10 +4033,21 @@ function _buildFormFilters(){
     if(hp) hp.onclick=function(){ if(window.askOpen) askOpen('',null); };
   }
   try{
-    /* the inset goes on the scroll column itself, so every last line in the
-       sidebar clears the two controls, not only the record list */
+    /* everything above the two controls lives in one scroller, so the controls
+       hold the bottom edge of the sidebar and no row can hide behind them */
     var ft=document.getElementById('sideFoot'), pane=document.querySelector('.paneL');
-    if(ft&&pane) pane.style.paddingBottom=Math.round(ft.getBoundingClientRect().height)+10+'px';
+    if(ft&&pane){
+      var sc=pane.querySelector('.sideScroll');
+      if(!sc){
+        sc=document.createElement('div'); sc.className='sideScroll';
+        while(pane.firstElementChild&&pane.firstElementChild!==ft){ sc.appendChild(pane.firstElementChild); }
+        pane.insertBefore(sc,ft);
+      } else {
+        var n=sc.nextElementSibling;
+        while(n&&n!==ft){ sc.appendChild(n); n=sc.nextElementSibling; }
+      }
+      pane.style.paddingBottom='';
+    }
   }catch(e){}
   /* the record filters are a different unit from the substance filters; each
      block says which unit it counts so the two are not read as one list */
