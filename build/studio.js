@@ -2419,7 +2419,11 @@ function nobandPointer(txt){
 function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
-    var rows=((a.capsule&&a.capsule.state==='full'&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
+    /* the rows of the form being shown, never the other form's: a record can
+       carry a tablet composition and a capsule fill, and the two have their own
+       masses and their own denominator */
+    var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
+    var rows=(isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]);
     var tw=recordPctWeight(a,form);
     if(!rows.length||!(tw>0)) return null;
     var ex=rows.map(function(r){ var m=Number(r[3]); return (isFinite(m)&&m>0)?(m/tw*100):null; });
