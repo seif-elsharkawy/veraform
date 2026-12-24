@@ -3468,14 +3468,14 @@ function mdPrintMark(){
     if(document.getElementById('mdPrintMark')) return;
     var d=document.createElement('div');
     d.id='mdPrintMark'; d.setAttribute('aria-hidden','true');
-    /* the mark is an image, not an inline <svg>: a fixed box repeats on every
-       printed page, but Chrome paints an inline SVG child of it only on the
-       first page. An <img> is content, so it repeats and it prints without the
-       reader having to switch on background graphics. */
-    var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">'
-      +'<g transform="translate(-89 -99) rotate(-30 500 500)" fill="none" stroke="#1c4f7c" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">'
-      +'<path d="M320 320 500 760 680 320"/><path d="M368 556h264"/></g>'
-      +'<g transform="translate(-89 -99) rotate(-30 500 500)"><text x="500" y="880" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="104" letter-spacing="10" fill="#1c4f7c">VERAFORM</text></g>'
+    /* the word alone, no glyph. The drawing is an <img> and not an inline <svg>:
+       a fixed box repeats on every printed page, but Chrome paints an inline SVG
+       child of it only on the first page. An image is content, so it repeats and
+       it prints without the reader switching on background graphics.
+       The viewBox is tight around the word, so the image's width IS the word's
+       length and the length can be set in mm in the stylesheet. */
+    var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1468" preserveAspectRatio="xMidYMid meet">'
+      +'<g transform="rotate(-30 600 750)"><text x="600" y="750" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-size="240" letter-spacing="23" fill="#1c4f7c">VERAFORM</text></g>'
       +'</svg>';
     d.innerHTML='<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)+'">';
     document.body.appendChild(d);
