@@ -123,6 +123,15 @@ function calcCapsule(a,dose){
 }
 
 /* ---------- rendering ---------- */
+/* A single roman numeral in a 10px chip reads as nothing at all, so the chip
+   says the word "class" when the value is a numeral, and keeps the record's own
+   words when it is a sentence. */
+function bcsChip(v){
+  var t=String(v==null?'':v).split(' - ')[0].trim();
+  if(!t) return 'BCS not stated';
+  if(/^(I{1,3}V?|IV|V|[0-9]+)(\s*\/\s*(I{1,3}V?|IV|V|[0-9]+))?(\s*(at|up to)\b.*)?$/i.test(t)) return 'BCS class '+t;
+  return 'BCS: '+t;
+}
 function segBtn(val,cur,label,sub,dis,title){
   return '<button type="button" data-v="'+val+'" class="'+(cur===val?'on':'')+'"'+(dis?' disabled title="'+esc(title||'')+'"':'')+'>'+label+(sub?'<small>'+sub+'</small>':'')+'</button>';
 }
@@ -235,7 +244,7 @@ function renderControls(){
      composition is then this tool's refit at that weight. */
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
     h+='<div class="ctl edit"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
-    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(String(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
+    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc((function(v){var n=Number(v);return isFinite(n)?String(Math.round(n*10)/10):String(v);})(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
     h+='<div class="small" id="twCap"></div>';
     h+='</div>';
   }
@@ -1111,7 +1120,7 @@ function renderCard(){
      marked not-applicable: it is not rendered at all, the same way the field in
      Properties is not rendered. A chip that says "not applicable" is still a
      chip about a field this form does not have. */
-  h+='<div class="badges">'+(S.form==='gel'?'':'<span class="b">BCS '+esc(String(a.bcs||'not stated').split(' - ')[0])+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+  h+='<div class="badges">'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
   /* a BCS class with nothing behind it is a bare claim: the note names the row
      or the report the class rests on, and where the sources disagree it prints
      both rather than choosing for the reader */

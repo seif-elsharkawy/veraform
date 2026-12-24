@@ -2409,7 +2409,7 @@ function mbTable(res,label,a){
     } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
       var _kn0=srcKind(r.rsrc);
       sub=(r.refPct!=null?'this row\u2019s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% &middot; ':'')+
-          (_kn0==='remainder'?'the remainder of the tablet weight; no band is claimed for this row':'no band is claimed for this row');
+          (_kn0==='remainder'?'balancing row: it absorbs the difference to the record\u2019s tablet weight, and no band is claimed for it':'no band is claimed for this row');
     }
     else if(r.kind==='api'){ sub=''; }
     else { sub='no range stated'; }
@@ -2473,7 +2473,7 @@ function mbTable(res,label,a){
       else chk='<span class="badmark">outside the stored range</span>';
     } else {
       var _kn=srcKind(r.rsrc);
-      chk=(r.kind==='api')?'<span class="muted">active</span>':(_kn==='remainder'?'<span class="muted">the remainder</span>':(_kn==='noband'?'<span class="muted">no band for this row</span>':'<span class="muted">-</span>'));
+      chk=(r.kind==='api')?'<span class="muted">active</span>':(_kn==='remainder'?'<span class="muted">balancing row: absorbs the difference to the record\u2019s tablet weight</span>':(_kn==='noband'?'<span class="muted">no band for this row</span>':'<span class="muted">-</span>'));
     }
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     var bandNote='';
