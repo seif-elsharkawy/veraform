@@ -2448,6 +2448,32 @@ function mbTable(res,label,a){
       +' Each row\u2019s own note says where its figures came from.</div>';
   h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0;
+  /* A record whose percentages are this tool's own construction prints a column
+     that adds to exactly 100.00: the masses are the stored figures, each row's
+     percentage is its mass over the record's tablet weight, and the hundredths
+     are allocated by largest remainder so the column closes on 100.00 instead
+     of carrying the residue of six independent roundings. A record whose
+     figures are a document's is never touched here: its shortfall is the
+     document's own and is said in words on the total row. */
+  var _toolAlloc=null;
+  try{
+    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
+      var _ex=[];
+      (res.rows||[]).forEach(function(r,i){
+        var _stR0=(srcAll.stored||{})[String(r.name)];
+        var _dm0=(_stR0&&_stR0[1]!=null)?_stR0[1]:(r.dispMg!=null?r.dispMg:r.mg);
+        var _tw0=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
+        if(_tw0>0&&_dm0!=null&&isFinite(Number(_dm0))) _ex.push(Number(_dm0)/_tw0*100); else _ex.push(null);
+      });
+      if(_ex.length&&_ex.every(function(v){return v!=null;})){
+        var _fl=_ex.map(function(v){return Math.floor(v*100+1e-9);});
+        var _left=Math.round(10000-_fl.reduce(function(s2,v){return s2+v;},0));
+        var _order=_ex.map(function(v,i){return {i:i,r:v*100-_fl[i]};}).sort(function(p1,p2){return p2.r-p1.r;});
+        for(var _k=0;_k<_left&&_k<_order.length;_k++) _fl[_order[_k].i]+=1;
+        _toolAlloc=_fl.map(function(v){return v/100;});
+      }
+    }
+  }catch(e){ _toolAlloc=null; }
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
@@ -2472,6 +2498,8 @@ function mbTable(res,label,a){
        beyond that is a real gap in the source and is flagged, not smoothed. */
     var _pc=_pctCols[i]||rowPctCol(dp,dm,_twR);
     var _derPct=_pc.derived, _mis=_pc.mis, _pctMoved=_pc.moved, dpCol=_pc.col;
+    /* on a tool-built record the column is the allocated figure, so the column closes */
+    if(_toolAlloc&&_toolAlloc[i]!=null) dpCol=_toolAlloc[i];
     sp+=(dpCol!=null?Number(dpCol):0); sm+=(dm!=null?Number(dm):0);
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
     var sub='';
@@ -2627,10 +2655,12 @@ function mbTable(res,label,a){
       if((! _hasTw || _absG<0.005) && _pg<0.005) return '<span class="okmark">column adds up</span>';
       if(_absG<=0.11 && _pg<=0.11){
         var _w=[];
-        if(_pg>0.005) _w.push('the '+f2(_pg)+' is rounding in the stored percentages');
+        var _isDoc=false; try{ _isDoc=(typeof basisInfo==='function'&&basisInfo(a).cls==='published'); }catch(e){}
+        if(_pg>0.005) _w.push(_isDoc?('the document\u2019s own figures sum to '+f2(sp)+', printed as the document gives them'):('the '+f2(_pg)+' is rounding in the stored percentages'));
         if(_absG>0.005) _w.push('the '+f2(_absG)+' mg is rounding in the stored masses');
         if(_nFlag&&_massTot!=null&&Math.abs(_massTot-sp)>0.005) _w.push('the masses add to '+fmtMg(sm,res.mgDec)+' mg of the '+fmtMg(mb.tw,res.mgDec)+' mg weight, so the exact total is '+f2(_massTot)+' and the column shows '+f2(sp)+' because each row is rounded to two places');
         if(_nFlag&&Math.abs(sp-100)>0.005) _w.push('the '+f2(Math.abs(sp-100))+' is the row flagged above, whose printed percentage its own mass does not give');
+        if(_toolAlloc) _w.push('the last hundredth was allocated by largest remainder, so the column closes on 100.00');
         return '<span class="okmark">column adds up &middot; '+_w.join(', and ')+'</span>';
       }
       var _t=[];
