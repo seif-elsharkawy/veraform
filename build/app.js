@@ -1903,6 +1903,14 @@ function cardSummary(a,res,isCap){
   var prop=n-doc-der;
   var apiIdx=-1;
   frows.forEach(function(r,i){ if(/^active$/i.test(String(r[1]||''))) apiIdx=i; });
+  /* the allocation comes back in the order of the rows the table prints. On a
+     capsule record those are the capsule's rows, not a.formula's, which is the
+     tablet's list and may be empty: looking the active up in frows left the
+     index at -1 and the drug-load chip kept the stored figure while the table
+     printed the allocated one. */
+  var calcIdx=-1;
+  (res.rows||[]).forEach(function(r,i){ if(calcIdx<0&&r.kind==='api') calcIdx=i; });
+  if(calcIdx<0) calcIdx=apiIdx;
   var derOnlyActive=(der===1)&&apiIdx>=0&&tags[apiIdx]==='DERIVED';
   var line;
   var _cls=''; try{ _cls=(basisInfo(a)||{}).cls||''; }catch(e){ _cls=''; }
@@ -1931,11 +1939,11 @@ function cardSummary(a,res,isCap){
        before they trust anything else on the card. */
     if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
       var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,res,null,null);
-      if(_ci && apiIdx>=0){
+      if(_ci && calcIdx>=0){
         var _ps=window.VF_CALC.percents(_ci.tw,_ci.masses);
-        if(_ps && _ps[apiIdx]!=null){
-          _dlPct=_ps[apiIdx];
-          _dlLab=(Math.abs(_ps[apiIdx]-(apiPct==null?0:apiPct))>0.005)
+        if(_ps && _ps[calcIdx]!=null){
+          _dlPct=_ps[calcIdx];
+          _dlLab=(Math.abs(_ps[calcIdx]-(apiPct==null?0:apiPct))>0.005)
             ?(nAct>1?('drug load, '+nAct+' actives (computed here)'):'drug load (computed here)')
             :_dlLab;
         }else if(window.VF_CALC.state(_ci.tw,_ci.masses)!=='ok'){
