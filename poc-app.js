@@ -4245,6 +4245,54 @@ function rbField(label, f){
   return '<div class="rbrow"><span class="rbk">'+esc(label)+'</span><span class="rbv">'+body+
     noteHtml+(f.src?rbSrcLine(f.src):'')+'</span></div>';
 }
+/* A reference product approved outside Egypt: named in full, with its regulator,
+   its authorisation number and the regulator's own document, because it is not an
+   Egyptian registration and the block must never read as one. */
+function rbForeign(fr){
+  if(!fr||!fr.product) return '';
+  var p=fr.product||{};
+  var h='<div class="rbsec rbext"><div class="rbk2">Reference product outside Egypt</div>';
+  h+='<div class="rbrow"><span class="rbk">Product</span><span class="rbv"><b>'+esc(p.tradeName||'')+'</b>'+
+    (p.strength?('<span class="rbsep">\u00b7</span>'+esc(p.strength)):'')+
+    (p.form?('<span class="rbsep">\u00b7</span>'+esc(p.form)):'')+
+    (p.activeIngredient?('<span class="rbsep">\u00b7</span>'+esc(p.activeIngredient)):'')+'</span></div>';
+  h+='<div class="rbrow"><span class="rbk">Holder</span><span class="rbv">'+esc(p.holder||'not printed')+'</span></div>';
+  h+='<div class="rbrow"><span class="rbk">Regulator</span><span class="rbv">'+esc(fr.regulator||'not printed')+
+    (fr.jurisdiction?(' \u00b7 '+esc(fr.jurisdiction)):'')+'</span></div>';
+  h+='<div class="rbrow"><span class="rbk">Authorisation</span><span class="rbv">'+esc(p.approvalNumber||'')+
+    (p.approvalType?(' \u00b7 '+esc(p.approvalType)):'')+
+    (p.approvalDate?(' \u00b7 '+esc(p.approvalDate)):'')+'</span></div>';
+  if(p.status) h+='<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(p.status)+'</span></div>';
+  if(fr.registeredInEgypt===false) h+='<div class="rbrow"><span class="rbk">In Egypt</span><span class="rbv">not registered at this strength</span></div>';
+  if(fr.whyThisProduct) h+='<div class="rbnote">'+esc(fr.whyThisProduct)+'</div>';
+  if(fr.note) h+='<div class="rbnote">'+esc(fr.note)+'</div>';
+  if(p.sourceUrl) h+='<div class="rbfoot"><a href="'+esc(p.sourceUrl)+'" target="_blank" rel="noopener">The regulator\u2019s document</a>'+
+    (p.retrieved?(' \u00b7 retrieved '+esc(p.retrieved)):'')+'</div>';
+  h+='</div>';
+  return h;
+}
+
+/* A registered supplement, for the actives that have no approved reference product
+   anywhere. The register publishes the composition; it is not an approved medicine
+   and the block says so in its own words before it prints anything. */
+function rbSupplement(sup, fields){
+  if(!sup||!sup.product) return '';
+  var p=sup.product||{};
+  var h='<div class="rbsec rbext"><div class="rbk2">Registered supplement, not an approved medicine</div>';
+  if(sup.warning) h+='<div class="rbmsg">'+esc(sup.warning)+'</div>';
+  h+='<div class="rbrow"><span class="rbk">Product</span><span class="rbv"><b>'+esc(p.tradeName||'')+'</b>'+
+    (p.dosageForm?('<span class="rbsep">\u00b7</span>'+esc(p.dosageForm)):'')+
+    (p.route?('<span class="rbsep">\u00b7</span>'+esc(p.route)):'')+'</span></div>';
+  h+='<div class="rbrow"><span class="rbk">Sponsor</span><span class="rbv">'+esc(p.sponsor||'not printed')+'</span></div>';
+  h+='<div class="rbrow"><span class="rbk">Register</span><span class="rbv">'+esc(sup.register||'')+
+    (p.registrationNumber?(' \u00b7 '+esc(p.registrationNumber)):'')+'</span></div>';
+  if(p.status) h+='<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(p.status)+(p.market?(' \u00b7 '+esc(p.market)):'')+'</span></div>';
+  h+=rbField('Composition, as the register lists it', (fields||{}).supplementComposition);
+  if(sup.note) h+='<div class="rbnote">'+esc(sup.note)+'</div>';
+  h+='</div>';
+  return h;
+}
+
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
   var r=REFPROD.byId[a.id];
@@ -4259,11 +4307,35 @@ function refBlock(a){
   var when=ref.retrieved||r.retrieved||m.generated||'';
   var h='<div class="refblock" data-ref="'+esc(r.state||eda.state||'found')+'">';
   h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'</span></div>';
-  if((r.state||eda.state)!=='found'){
+  var state=r.state||eda.state||'found';
+  if(state!=='found'){
     var finding=r.finding||eda.finding||'';
-    h+='<div class="rbmsg">No reference product at this strength is registered, so this record has none to compare against.</div>';
+    var rr=r.ref||{};
+    var fr=rr.foreignRef, sup=rr.supplementRef, ff=rr.fields||{};
+    if(state==='foreign_reference'){
+      h+='<div class="rbmsg">No originator product is registered in Egypt at this strength. The reference below is approved by a regulator outside Egypt and is marked as such: it is not an Egyptian registration.</div>';
+    } else {
+      h+='<div class="rbmsg">No reference product was found in Egypt or outside it, so this record has none to compare against.</div>';
+    }
     if(finding) h+='<details class="rbdet"><summary class="rbsum">What the search returned</summary>'+
       '<div class="rbsec"><div class="rbtxt">'+esc(finding)+'</div>'+(eda.src?rbSrcLine(eda.src):'')+'</div></details>';
+    if(fr) h+=rbForeign(fr);
+    if(sup) h+=rbSupplement(sup, ff);
+    if(fr||sup){
+      h+='<details class="rbdet"><summary class="rbsum">What the reference states</summary><div class="rbsec">';
+      h+=rbField('Composition',ff.qualitativeComposition);
+      h+=rbField('Physical',ff.physical);
+      h+=rbField('Form and route',ff.dosageFormRoute);
+      h+=rbField('Strengths',ff.availableStrengths);
+      h+=rbField('Packaging',ff.packaging);
+      h+=rbField('Shelf life',ff.shelfLife);
+      h+=rbField('Storage',ff.storage);
+      h+=rbField('Dissolution',ff.dissolution);
+      if(ff.labData&&ff.labData.v!=null) h+=rbField('Lab data',ff.labData);
+      h+='</div></details>';
+    }
+    if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
+    if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
     h+='</div>';
     return h;
   }
@@ -4302,6 +4374,8 @@ function refBlock(a){
      (us&&us.state==='found'?('<div class="rbrow"><span class="rbk">US RLD</span><span class="rbv">'+esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+(us.rld?(' \u00b7 RLD '+esc(us.rld)):'')+(us.obStatus?(' \u00b7 '+esc(us.obStatus)):'')+rbSrcLine('ob')+'</span></div>'):'')+
      (eda.note?'<div class="rbnote">'+esc(eda.note)+'</div>':'')+
      '</div>';
+  if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
+  if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
   h+='<div class="rbfoot">'+(eda.leaflet?'<a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> \u00b7 ':'')+'retrieved '+esc(when)+'</div>';
   h+='</details></div>';
   return h;

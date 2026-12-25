@@ -1,18 +1,29 @@
-/* EDA reference products, merged from the 2026-12-24 EDA pull (final3).
+/* EDA reference products, merged from the 2026-12-25 pass (final).
    One block per tool record, keyed by the record id. The pull's provisional key
    azithromycin-250-capsule is the record now called azithromycin-250, mapped here.
    Only the pull's ref blocks are kept: its copies of formula, tw and name are stale
-   and the build's own record data governs. */
+   and the build's own record data governs.
+
+   state says where the reference comes from:
+     found             an originator product registered in Egypt, leaflet read
+     foreign_reference no Egyptian originator at this strength; ref.foreignRef names
+                       the product as approved by a regulator outside Egypt
+     none              no reference product in Egypt or outside it
+   Berberine carries ref.supplementRef: a registered supplement, not an approved
+   medicine, and its composition sits in ref.fields.supplementComposition. */
 var REFPROD={
  "meta": {
   "title": "EDA reference product (RLD) record per API",
-  "generated": "2026-12-24",
+  "generated": "2026-12-25",
   "market": "Egypt",
   "source": "Egyptian Drug Authority public register, https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
   "caveats": [
    "Cozaar 50 mg and Cozaar 100 mg leaflet PDFs are scans whose text layer is empty and whose Arabic pages render with broken glyphs, so their excipient lists were not captured in this run.",
-   "Metronidazole 400 mg, the second page of the ciprofloxacin and amoxicillin result sets, and the herbal-medicine register for berberine remain open."
+   "Berberine is the one record set where the reference product is an approved medicine outside Egypt rather than a supplement: China approves berberine hydrochloride tablets and publishes the excipients in the approved insert. The Australian ARTG supplement and the Egyptian herbal registration are kept alongside it, marked as supplements, because the Chinese product is 0.1 g only."
   ],
+  "pass": "all records with no innovator in Egypt now carry a foreign reference or an explicit no-reference finding: the four sourced earlier (metronidazole 400, omeprazole 20, ciprofloxacin 500, amoxicillin 500), the five berberine records (China NMPA), and the thirteen that still said none",
+  "shape": "additive: every existing key in byId is kept unchanged; each record gains a 'ref' block",
+  "fieldRule": "each field object carries v (the value) and src (a key in meta.sources); a field with no source has v:null and a reason instead",
   "sources": {
    "eda-register": {
     "type": "national medicines register",
@@ -58,18 +69,118 @@ var REFPROD={
     "name": "Veraform excipient reference, function field (excref.fn)",
     "note": "the function labels this tool already uses in its formula rows; not a page-level handbook citation"
    },
-   "zithromax-label": {
-    "type": "regulator-approved product labelling (Pfizer)",
-    "name": "ZITHROMAX 500 mg Tablets, product labelling (Pfizer)",
-    "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=1062",
-    "retrieved": "2026-12-24"
+   "hpra": {
+    "type": "regulatory product information (SmPC, PDF)",
+    "name": "Health Products Regulatory Authority (Ireland), published product information",
+    "url": "per record, see ref.foreignRef.product.sourceUrl",
+    "retrieved": "2026-12-25"
+   },
+   "ema": {
+    "type": "regulatory referral outcome (harmonised SmPC, PDF)",
+    "name": "European Medicines Agency, Article 30 referral, Annex III harmonised product information",
+    "url": "per record, see ref.foreignRef.product.sourceUrl",
+    "retrieved": "2026-12-25"
+   },
+   "emc": {
+    "type": "regulatory product information (SmPC)",
+    "name": "emc (medicines.org.uk), MHRA-licensed UK product information",
+    "url": "per record, see ref.foreignRef.product.sourceUrl or ref.sources_extra.emc.url",
+    "retrieved": "2026-12-25"
+   },
+   "fda-drugsfda": {
+    "type": "regulatory database",
+    "name": "FDA Drugs@FDA application data (via the openFDA drugsfda endpoint)",
+    "url": "https://api.fda.gov/drug/drugsfda.json",
+    "retrieved": "2026-12-25"
+   },
+   "tga-artg": {
+    "type": "supplement register (listed medicines)",
+    "name": "Therapeutic Goods Administration, Australian Register of Therapeutic Goods (ARTG), public summary PDF",
+    "url": "per record, see ref.supplementRef.product.sourceUrl",
+    "retrieved": "2026-12-25"
+   },
+   "eda-herbal": {
+    "type": "national herbal register",
+    "name": "Egyptian Drug Authority register, Herbal Medicine search",
+    "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "retrieved": "2026-12-25"
+   },
+   "nmpa": {
+    "type": "national drug regulator (approval record and approved package insert)",
+    "name": "National Medical Products Administration (NMPA), China: drug approval number and the manufacturer approved package insert",
+    "url": "per record, see ref.foreignRef.product.sourceUrl",
+    "retrieved": "2026-12-25"
+   },
+   "ipc": {
+    "type": "pharmacopoeia reference-standard catalogue",
+    "name": "Indian Pharmacopoeia Commission, list of IP Reference Substances",
+    "url": "https://ipc.gov.in/shop/index.php?route=product/search&search=berberine",
+    "retrieved": "2026-12-25"
+   },
+   "fda-label": {
+    "type": "regulatory product label (FDA approved labeling, PDF)",
+    "name": "US FDA approved labeling, published on accessdata.fda.gov",
+    "url": "per record, see ref.foreignRef.product.sourceUrl",
+    "retrieved": "2026-12-25"
+   },
+   "anm": {
+    "type": "regulatory product information (SmPC, national agency)",
+    "name": "Romanian National Agency for Medicines and Medical Devices (ANM), SmPC (Rezumatul caracteristicilor produsului)",
+    "url": "per record, see ref.foreignRef.product.sourceUrl",
+    "retrieved": "2026-12-25"
    }
-  }
+  },
+  "notes": [
+   "Lab measurements (weight, thickness, diameter, hardness, disintegration, dissolution profile) are Seif's own bench data and were not collected or estimated in this pass; every record states that in fields.labData.",
+   "Excipient functions come from the tool's own excipient reference dataset. Where that dataset has no entry, or its only entry is a purpose from a different product context (polysorbate 80 is recorded there as 'Preservative'), the function is left null with a reason rather than filled from memory.",
+   "Qualitative composition is names only. No leaflet or label in this set prints quantities, and none of the records invents one."
+  ],
+  "stateValues": {
+   "found": "an originator product is registered in Egypt and its own EDA-approved leaflet was read",
+   "foreign_reference": "no originator product is registered in Egypt at this strength; the reference product comes from a regulator outside Egypt and is marked as such in ref.foreignRef",
+   "none": "no reference product was found in Egypt or outside it (berberine only)"
+  },
+  "foreignReferenceRule": "Where the EDA register holds no originator product at the record’s strength, the record leads with that fact and then names the originator product as approved by a regulator outside Egypt: trade name, holder, strength and form, regulator, approval or application number, source URL and retrieval date, with the qualitative excipient list taken from that regulator’s own label or SmPC. ref.foreignRef.registeredInEgypt is false on every such record, so nothing implies an Egyptian registration.",
+  "supplementRule": "Berberine has no approved reference product in any regulator checked, so its records carry a registered supplement instead: a product on a public supplement register (the Australian ARTG listed-medicine register, or Egypt’s EDA herbal register) whose composition the register itself publishes. Every such block says isRegisteredSupplement true and isApprovedMedicine false, and its content sits in ref.fields.supplementComposition, never in qualitativeComposition, so the tool cannot read it as a reference product."
  },
  "byId": {
   "metformin": {
    "state": "found",
+   "api": "Metformin",
+   "strengthRequested": "500 mg (immediate release)",
+   "trade": "Glucophage 500 mg",
+   "strength": "500.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Minapharm company for pharmaceuticals and chemical industries",
+   "licensor": [],
+   "reg": "23436",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "Tablet core",
+     "items": [
+      "Povidone K30",
+      "Magnesium stearate"
+     ]
+    },
+    {
+     "group": "Film-coating",
+     "items": [
+      "Hypromellose",
+      "Purified water"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6.1 of the EDA-approved leaflet (English only).",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/110087196_15101229482025221.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Company table has no Licensor Holder row: Minapharm appears as Manufacturer and Storage Site only. Registration status is \"Applied for Re-Registration\". Generics table lists both METFORMIN HYDROCHLORIDE 500 mg and METFORMIN 390 mg.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -203,7 +314,46 @@ var REFPROD={
   },
   "atorvastatin": {
    "state": "found",
+   "api": "Atorvastatin",
+   "strengthRequested": "20 mg",
+   "trade": "LIPITOR",
+   "strength": "20.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Viatris Egypt",
+   "licensor": [
+    "Pfizer PFE Switzerland GmbH"
+   ],
+   "reg": "21800",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "",
+     "items": [
+      "calcium carbonate",
+      "croscarmellose sodium",
+      "hydroxypropyl cellulose",
+      "lactose monohydrate",
+      "magnesium stearate",
+      "microcrystalline cellulose",
+      "Opadry White YS-1-7040 (hypromellose",
+      "polyethylene glycol",
+      "talc",
+      "titanium dioxide)",
+      "polysorbate 80",
+      "simethicone emulsion"
+     ]
+    }
+   ],
+   "excipNote": "Both language versions are printed in this leaflet: the English PIL lists inactive ingredients and the Arabic PIL lists المواد غير الفعالة. Both copied verbatim.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/76427624_612147332025369.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Storage Conditions field renders on the EDA page as \" °C\" (the value is missing from the page itself, not from this record). Registration status \"Applied for Re-Registration\". Licensor Holder is Pfizer PFE Switzerland GmbH.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -371,7 +521,46 @@ var REFPROD={
   },
   "atorvastatin-80": {
    "state": "found",
+   "api": "Atorvastatin",
+   "strengthRequested": "80 mg",
+   "trade": "Lipitor * 80 mg",
+   "strength": "80.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Viatris Egypt",
+   "licensor": [
+    "Viatris Pharma GmbH (Switzerland)"
+   ],
+   "reg": "25106",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "",
+     "items": [
+      "calcium carbonate",
+      "croscarmellose sodium",
+      "hydroxypropyl cellulose",
+      "lactose monohydrate",
+      "magnesium stearate",
+      "microcrystalline cellulose",
+      "Opadry White YS-1-7040 (hypromellose",
+      "polyethylene glycol",
+      "talc",
+      "titanium dioxide)",
+      "polysorbate 80",
+      "simethicone emulsion"
+     ]
+    }
+   ],
+   "excipNote": "Both language versions are printed in this leaflet: the English PIL lists inactive ingredients and the Arabic PIL lists المواد غير الفعالة. Both copied verbatim.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/147830304_612149272025425.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Licensor Holder is Viatris Pharma GmbH (Switzerland); all four other company roles are Viatris Egypt. Registration status \"Applied for Re-Registration\". Pack is 1 or 2 blisters of 7 in Al/(OPA-film/PVC).",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -541,7 +730,25 @@ var REFPROD={
   },
   "losartan": {
    "state": "found",
+   "api": "Losartan",
+   "strengthRequested": "50 mg",
+   "trade": "COZAAR 50 mg",
+   "strength": "50.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Organon pharmaceuticals Egypt LLC",
+   "licensor": [],
+   "reg": "19460",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [],
+   "excipNote": "Not captured. The EDA leaflet PDF for this record is a scan whose Arabic pages render with broken glyphs and whose text layer is empty, so the excipient list could not be read mechanically in this run. The PDF URL is recorded so it can be read manually.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/2673-COZAAR%2050%20mg.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Two Egyptian Storage Sites: Sovico Pharm and El-Motaheda. Manufacturer Organon Pharma (UK) Ltd; Packager Merck Sharp and Dohme International Services B.V. (Netherlands).",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -697,7 +904,27 @@ var REFPROD={
   },
   "losartan-100": {
    "state": "found",
+   "api": "Losartan",
+   "strengthRequested": "100 mg",
+   "trade": "Cozaar",
+   "strength": "100.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Global NAPI Pharmaceuticals - GNP",
+   "licensor": [
+    "Organon"
+   ],
+   "reg": "194",
+   "regType": "Secondary Bulk",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [],
+   "excipNote": "Not captured. Same scanned-leaflet problem as Cozaar 50 mg; the PDF URL is recorded for manual reading.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/8077120256_101552719202390.pdf",
    "retrieved": "2026-12-24",
+   "caution": "CAUTION: this is not an Organon-applicant record. Applicant is Global NAPI Pharmaceuticals (GNP), Registration Type is \"Secondary Bulk\" (not Imported/Under License/Local/F-Toll), and GNP is the Storage Site. N.V. Organon is the Licensor Holder and Organon Pharma (UK) Ltd the Manufacturer, so the product is Organon's Cozaar 100 mg packed by GNP. Treat it as a reference candidate, not as the plain innovator record.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -854,7 +1081,45 @@ var REFPROD={
   },
   "letrozole": {
    "state": "found",
+   "api": "Letrozole",
+   "strengthRequested": "2.5 mg",
+   "trade": "Femara",
+   "strength": "2.5 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Novartis Pharma",
+   "licensor": [
+    "Novartis Pharma Schweiz AG (Switzerland)"
+   ],
+   "reg": "19964",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [],
+   "excipients": [
+    {
+     "group": "Tablets content",
+     "items": [
+      "lactose monohydrate",
+      "cellulose microcrystalline",
+      "maize starch",
+      "sodium starch glycolate",
+      "magnesium stearate and silica colloidal anhydrous"
+     ]
+    },
+    {
+     "group": "Coating",
+     "items": [
+      "hypromellose",
+      "talc",
+      "macrogol 8000",
+      "titanium dioxide (E 171) and iron oxide yellow (E 172)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6.1 of the EDA-approved leaflet. This leaflet prints the list in English only; it carries no Arabic list, so no Arabic text is recorded.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/3135-Femara%202.5mgtablet-10042021095652.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -1025,7 +1290,41 @@ var REFPROD={
   },
   "aescin-deas-gel": {
    "state": "found",
+   "api": "Aescin with diethylamine salicylate",
+   "strengthRequested": "gel (aescin 1 g + diethylamine salicylate 5 g per 40 g tube)",
+   "trade": "Reparil-Gel N",
+   "strength": "0.000 comb",
+   "form": "Topical Gel",
+   "applicant": "Chemical Industries Development (CID)",
+   "licensor": [
+    "Meda Pharma GmbH & Co"
+   ],
+   "reg": "24521",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "",
+     "items": [
+      "Lavender oil",
+      "Orange-flower oil (neroli oil)",
+      "carbomer 980",
+      "Macrogol-6-glycerol caprylocaprate",
+      "Disodium edetate",
+      "Trometamol",
+      "Isopropyl alcohol",
+      "Purified water"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6.1 of the EDA-approved leaflet (English only on that page).",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/135407316_114106522026498.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Two Licensor Holder rows: Meda Pharma GmbH & Co. KG (Sweden) and Cooper Consumer Health Deutschland GmbH (Germany). CID is Manufacturer, Packager, Batch Releaser and Storage Site. The record is Under License, Marketed; pack is a 40 g tube, price 58.00 EGP at retrieval.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -1163,22 +1462,26 @@ var REFPROD={
    }
   },
   "metronidazole": {
-   "state": "none",
-   "finding": "Not located in this run. A trade-name search for \"Flagyl\" returned only the oral suspension and the 500 mg film-coated tablet; a generic search for metronidazole returned 50 rows on page 1 with no 400 mg tablet, and page 2 was not captured before the run ended.",
+   "state": "foreign_reference",
+   "api": "Metronidazole",
+   "strength": "400 mg",
+   "finding": "No metronidazole 400 mg product of any kind is registered in Egypt: the register’s 94 metronidazole rows hold no 400 mg strength, and Flagyl itself is registered there only at 500 mg. The reference product at this strength is Flagyl 400mg Tablets, authorised in Ireland by the HPRA (PA0814/003/002), and it is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://assets.hpra.ie/products/Human/18031/Licence_PA0814-003-002_19092025103931.pdf"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
-     "finding": "No metronidazole 400 mg product is registered. A generic-name search for 'METRONIDAZOLE' in the human-pharmaceutical register returned 37 products; every oral film-coated tablet in that set is 250 mg or 500 mg (Flagyl 500 mg Sanofi Egypt, Flagellat Forte 500 MUP, Metrozole 500 Memphis, Metrogypton 500 Gypto, Metronidazole-Mepaco 250, plus spiramycin combinations). A trade-name search for 'Flagyl' returned only Flagyl 2.5 g oral suspension and Flagyl 500 mg film-coated tablets, both Sanofi Egypt. The originator brand is registered in Egypt, but at 500 mg, not at this record's 400 mg.",
+     "finding": "No metronidazole 400 mg product of any dosage form is registered in Egypt. The generic-name search returned 94 rows over two pages; every one is 125, 200, 250, 375, 500, 750 mg or 1 g, a suspension, a gel, a cream or an infusion, and no 400 mg strength appears. A trade-name search for “Flagyl” returns only Flagyl 500 mg film-coated tablets and Flagyl oral suspension, both Sanofi Egypt. The originator brand is registered in Egypt, but at 500 mg, not at this record’s 400 mg.",
      "queries": [
-      "generic=METRONIDAZOLE (37 rows)",
-      "trade=Flagyl (2 rows)"
+      "generic=METRONIDAZOLE (94 rows, pages 1-2)",
+      "trade=Flagyl (2 rows: 500 mg tablets, oral suspension)"
      ],
-     "src": "eda-register"
+     "src": "eda-register",
+     "retrieved": "2026-12-25"
     },
     "usRld": {
      "state": "found",
@@ -1204,68 +1507,89 @@ var REFPROD={
     },
     "fields": {
      "dosageFormRoute": {
-      "v": "Film-coated tablet, oral (the 500 mg Egyptian product and the US 250/500 mg tablets are all oral tablets; no 400 mg product exists in either market)",
-      "src": "ob"
+      "v": "Film-coated tablet, oral",
+      "src": "hpra",
+      "note": "Section 3 of the HPRA SmPC for Flagyl 400mg Tablets."
      },
      "availableStrengths": {
       "v": [
-       "Egypt: oral film-coated tablets 250 mg and 500 mg; oral suspension 2.5 g; plus I.V. infusion forms and combination products",
-       "US: oral tablets 250 mg and 500 mg; oral capsule 375 mg"
+       "Egypt: oral film-coated tablets 250 mg and 500 mg, oral suspension 2.5 g, I.V. infusion; no 400 mg of any kind",
+       "US: oral tablets 250 mg and 500 mg (Flagyl, NDA 012623, discontinued); oral capsule 375 mg",
+       "Ireland: Flagyl 400 mg film-coated tablets (PA0814/003/002)"
       ],
       "src": "eda-register"
      },
      "qualitativeComposition": {
       "v": [
        {
-        "n": "Povidone",
-        "f": "Binder",
-        "fs": "excref"
-       },
-       {
-        "n": "Magnesium stearate",
-        "f": "Lubricant",
-        "fs": "excref"
-       },
-       {
-        "n": "Colloidal anhydrous silica",
-        "f": "Glidant",
-        "fs": "excref"
+        "n": "Calcium hydrogen phosphate dihydrate",
+        "f": "Diluent",
+        "fs": "excref",
+        "fn": "Dibasic calcium phosphate dihydrate"
        },
        {
         "n": "Maize starch",
-        "f": "Diluent / binder",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref"
+       },
+       {
+        "n": "Povidone",
+        "f": "Binder; Polymer / binder / film",
+        "fs": "excref",
+        "fn": "Povidone (PVP)"
+       },
+       {
+        "n": "Magnesium stearate",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref"
+       },
+       {
+        "n": "Hypromellose",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "Macrogol 400",
+        "f": "Solubiliser / base",
+        "fs": "excref",
+        "fn": "Polyethylene glycol 400"
+       },
+       {
+        "n": "Talc",
+        "f": "Anti-tacking; Anti-tacking / glidant; Excipient; Glidant; Glidant / anti-tacking; Glidant / antiadherent; Suspending agent",
         "fs": "excref"
        }
       ],
-      "src": "emc",
-      "note": "Section 6.1 of the SmPC. Names only, no quantities. This is a UK product, not an Egyptian or US one."
+      "src": "hpra",
+      "note": "Section 6.1 of the HPRA SmPC for Flagyl 400mg Tablets. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
       "v": {
-       "text": "Off-white, round, biconvex uncoated tablet engraved MZ 400 with a break line on one side and plain on the other",
-       "shape": "round, biconvex",
-       "colour": "off-white",
-       "imprint": "MZ 400",
-       "score": "break line",
-       "coat": "uncoated"
+       "text": "White to off-white biconvex, capsule-shaped film-coated tablet imprinted ‘Flagyl 400’, plain on the reverse",
+       "shape": "capsule-shaped",
+       "colour": "white to off-white",
+       "imprint": "Flagyl 400",
+       "score": "none stated",
+       "coat": "film-coated"
       },
-      "src": "emc",
-      "note": "Section 3 of the SmPC."
+      "src": "hpra",
+      "note": "Section 3 of the HPRA SmPC."
      },
      "packaging": {
-      "v": "HDPE containers with polythene caps in 28 to 1000 tablets; PP containers with polythene bellows and/or polyurethane wads and/or polythene film in 28 to 1000 tablets; PVdC-coated PVC/aluminium blisters of 7, 14, 15, 21, 28, 42, 56, 70 and 84 tablets",
-      "src": "emc",
-      "note": "Section 6.5 of the SmPC."
+      "v": "PVDC-coated uPVC/aluminium foil blister packs (opaque white film) of 14 tablets; securitainers of 100 tablets",
+      "src": "hpra",
+      "note": "Section 6.5 of the HPRA SmPC."
      },
      "shelfLife": {
-      "v": "2 years in HDPE or PP containers; 3 years in PVdC-coated PVC/aluminium blisters",
-      "src": "emc",
-      "note": "Section 6.3 of the SmPC. The shelf life depends on the container, so both figures are kept."
+      "v": "3 years",
+      "src": "hpra",
+      "note": "Section 6.3 of the HPRA SmPC."
      },
      "storage": {
-      "v": "Do not store above 25 C. Containers: store in the original container and keep tightly closed. Blisters: store in the original package",
-      "src": "emc",
-      "note": "Section 6.4 of the SmPC."
+      "v": "Store below 30 °C in the original packaging in order to protect from light",
+      "src": "hpra",
+      "note": "Section 6.4 of the HPRA SmPC."
      },
      "dissolution": {
       "v": {
@@ -1281,8 +1605,9 @@ var REFPROD={
      }
     },
     "conflicts": [
-     "Strength mismatch across markets: Egypt registers 250 and 500 mg metronidazole tablets, the US registers 250 and 500 mg tablets plus a 375 mg capsule, and this record is 400 mg. Nothing was substituted. The 400 mg fields come from a UK SmPC, named and tagged as the fourth source.",
-     "Coating conflict inside the tool: this record's own coat line says \"Section 3 of the UK SmPC describes the marketed 400 mg tablet as film-coated\", but the UK SmPC for Metronidazole Tablets BP 400 mg (emc 12817) describes an UNCOATED tablet. Either the tool cites a different product or the coat line is wrong. Not changed here: recorded as found, for Seif to decide."
+     "Strength mismatch across markets: Egypt registers 250 and 500 mg metronidazole tablets, the US 250 and 500 mg tablets plus a 375 mg capsule, and this record is 400 mg. The 400 mg fields now come from Flagyl 400mg Tablets under the Irish HPRA licence, a foreign reference named as such, and nothing was substituted.",
+     "Coating, resolved: the tool’s coat line says a UK SmPC describes the marketed 400 mg tablet as film-coated. Flagyl 400 mg is described by the HPRA SmPC as a film-coated tablet, so that line is consistent with the reference product. The source used in the previous pass, emc product 12817 (Metronidazole Tablets BP 400 mg), is a different, uncoated generic 400 mg tablet; its four-excipient list (povidone, magnesium stearate, colloidal anhydrous silica, maize starch) is kept here for comparison and is no longer the source of this record’s fields.",
+     "Excipient lists differ between the two 400 mg products and both are kept: Flagyl 400 mg (calcium hydrogen phosphate dihydrate, maize starch, povidone, magnesium stearate, hypromellose, macrogol 400, talc) and the uncoated UK generic (povidone, magnesium stearate, colloidal anhydrous silica, maize starch)."
     ],
     "saltBasis": {
      "statedOn": "not stated",
@@ -1292,32 +1617,66 @@ var REFPROD={
      "rule": "written as the source states it; no conversion applied"
     },
     "sources_extra": {
+     "hpra": {
+      "type": "regulatory product information (SmPC)",
+      "name": "Flagyl 400mg Tablets, HPRA (Ireland)",
+      "url": "https://assets.hpra.ie/products/Human/18031/Licence_PA0814-003-002_19092025103931.pdf",
+      "retrieved": "2026-12-25"
+     },
      "emc": {
       "type": "regulatory product information (SmPC)",
-      "name": "Metronidazole Tablets BP 400 mg, Summary of Product Characteristics, emc (UK)",
+      "name": "Metronidazole Tablets BP 400 mg, emc (UK)",
       "url": "https://www.medicines.org.uk/emc/product/12817/smpc",
       "retrieved": "2026-12-24",
-      "note": "Fourth source, allowed by the user on 2026-12-24. UK product information for a 400 mg metronidazole tablet, used because neither Egypt nor the US registers one."
+      "note": "Superseded as the source of this record’s fields by the Flagyl 400 mg HPRA SmPC; kept visible for comparison."
      }
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "Ireland",
+     "regulator": "Health Products Regulatory Authority (HPRA), Ireland",
+     "product": {
+      "tradeName": "Flagyl 400mg Tablets",
+      "holder": "Fidia Farmaceutici S.p.A., Abano Terme (Padova), Italy",
+      "strength": "400 mg metronidazole per tablet",
+      "form": "Film-coated tablet",
+      "activeIngredient": "metronidazole (no salt)",
+      "approvalNumber": "PA0814/003/002",
+      "approvalType": "national marketing authorisation (Ireland)",
+      "approvalDate": "first authorised 01 April 1977; last renewed 01 April 2007",
+      "textRevised": "September 2025",
+      "status": "authorised (listed on the HPRA authorised-medicines register)",
+      "sourceUrl": "https://assets.hpra.ie/products/Human/18031/Licence_PA0814-003-002_19092025103931.pdf",
+      "productPageUrl": "https://www.hpra.ie/find-a-medicine/for-human-use/authorised-medicines/details/18031",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Flagyl is the originator metronidazole brand and this is its 400 mg film-coated tablet: the same strength and the same form as this record. Egypt registers no 400 mg metronidazole at all, and the US Flagyl tablets are 250 and 500 mg only.",
+     "note": "Foreign reference, not an Egyptian registration. The Irish marketing authorisation is held by Fidia Farmaceutici S.p.A.; Flagyl’s originator is Sanofi, which holds the Egyptian 500 mg registration (Sanofi Egypt, Reg 18585)."
     }
    }
   },
   "omeprazole": {
-   "state": "none",
-   "finding": "No innovator registered, and no single-ingredient omeprazole 20 mg product registered either. The full generic search for \"omeprazole\" returned 43 rows, all of them either esomeprazole products, single-ingredient omeprazole 40 mg capsules or I.V. forms, or fixed combinations that happen to contain omeprazole 20 mg. Losec and Prilosec are not registered in Egypt.",
+   "state": "foreign_reference",
+   "api": "Omeprazole",
+   "strength": "20 mg",
+   "finding": "No originator omeprazole is registered in Egypt: Losec and Prilosec are not in the register and no AstraZeneca applicant appears among its 162 omeprazole rows. Single-ingredient omeprazole 20 mg capsules do exist there, all Egyptian-manufactured (seven products; the closest licensed brand is GASEC, Acino Egypt). The reference product is Losec Capsules 20mg, the originator brand, authorised in the UK (PL 45043/0101), and it is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.medicines.org.uk/emc/product/1509/smpc"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
-     "finding": "No single-ingredient omeprazole 20 mg product is registered. A generic-name search for 'OMEPRAZOLE' in the human-pharmaceutical register returned 43 products: every single-ingredient omeprazole in that set is 40 mg (Epirazole 40 mg EIPICO, Napizole 40 mg GNP, Omegastazole 40 mg RIVA, all hard capsules of enteric-coated pellets; Glasbopump 40 mg/1680 mg sachet; Omez and Gastromedzole as I.V. forms), and the rest are esomeprazole products or fixed combinations in which omeprazole 20 mg is one component (Heli-cure 500/20/500, Peptic Care). No omeprazole 20 mg monotherapy exists in the Egyptian register, so there is no Egyptian reference product at this record's strength.",
+     "finding": "No originator (AstraZeneca) omeprazole is registered in Egypt: a trade-name search for “Losec” returned “No Data Found” and no AstraZeneca applicant appears among the 162 omeprazole rows. Single-ingredient omeprazole 20 mg capsules are registered from seven Egyptian manufacturers: EPIRAZOLE 20 mg (EIPICO), Estohalt 20 mg (Amriya), FASTCURE (October Pharma), Gastrazole (European Egyptian), Healsec 20 mg (Borg), Napizole 20 mg (GNP) and GASEC 20 mg (Acino Egypt, Reg 18990, manufactured by MUP; the EDA page gives 36 months shelf life, “Gastro resistant capsules”, a plastic bottle of 7 or 14 capsules, and no leaflet attachment). None of them is an originator product.",
      "queries": [
-      "generic=OMEPRAZOLE (43 rows)"
+      "generic=OMEPRAZOLE (162 rows, pages 1-4)",
+      "trade=Losec (No Data Found)",
+      "product detail page GASEC 20 mg (Reg 18990)"
      ],
-     "src": "eda-register"
+     "src": "eda-register",
+     "retrieved": "2026-12-25"
     },
     "usRld": {
      "state": "found",
@@ -1338,44 +1697,211 @@ var REFPROD={
     },
     "label": {
      "state": "none",
-     "finding": "No Prilosec (omeprazole) 20 mg delayed-release capsule label in DailyMed. A drug_name search for 'prilosec' returned 8 SPLs: Prilosec OTC (omeprazole magnesium) delayed-release tablets from Procter & Gamble and repackagers, Prilosec (omeprazole magnesium) granules from Covis Pharma, and one Prilosec (omeprazole magnesium) capsule from a 2010 repackager. None is the AstraZeneca omeprazole 20 mg capsule. Generic omeprazole 20 mg capsule labels exist in DailyMed but they are other manufacturers' products, not the RLD, so nothing was taken from them.",
-     "src": "dailymed"
+     "finding": "No Prilosec (omeprazole) 20 mg delayed-release capsule label is published in DailyMed: a drug_name search returns only Prilosec OTC (omeprazole magnesium) tablets and granules from Procter & Gamble, Covis and repackagers. Re-checked 2026-12-25. The originator label used for this record is the UK SmPC of the same brand, see ref.foreignRef.",
+     "src": "dailymed",
+     "retrieved": "2026-12-25"
     },
     "fields": {
      "dosageFormRoute": {
-      "v": "Delayed-release (gastro-resistant) oral capsule, oral (US RLD form); the Egyptian single-ingredient products at 40 mg are hard capsules of enteric-coated pellets",
-      "src": "ob"
+      "v": "Gastro-resistant capsule, hard; oral",
+      "src": "emc",
+      "note": "Section 3 of the Losec Capsules 20mg SmPC."
      },
      "availableStrengths": {
       "v": [
-       "Egypt: omeprazole 40 mg as the only single-ingredient strength; omeprazole 20 mg only inside fixed combinations",
-       "US: Prilosec 10, 20 and 40 mg delayed-release capsules; Prilosec OTC 20 mg (omeprazole magnesium) tablets"
+       "Egypt: omeprazole 20 mg single-ingredient capsules from seven Egyptian manufacturers (EIPICO, Amriya, October Pharma, European Egyptian, Borg, GNP, Acino Egypt); no originator product",
+       "US: Prilosec 10, 20 and 40 mg delayed-release capsules (NDA 019810, discontinued); Prilosec OTC 20 mg omeprazole magnesium tablets (a different product)",
+       "UK: Losec 20 mg gastro-resistant capsules (PL 45043/0101)"
       ],
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No source for this record's product: no Egyptian 20 mg product exists to have a leaflet, and the US RLD label is not published in DailyMed. A generic omeprazole capsule label is a different manufacturer's product, so nothing was copied from it."
+      "v": [
+       {
+        "n": "Disodium hydrogen phosphate dihydrate",
+        "g": "Capsule contents",
+        "f": "Excipient",
+        "fs": "excref",
+        "fn": "Sodium phosphate dibasic"
+       },
+       {
+        "n": "Low-substituted hydroxypropylcellulose",
+        "g": "Capsule contents",
+        "f": "Disintegrant",
+        "fs": "excref",
+        "fn": "Low-substituted hydroxypropyl cellulose"
+       },
+       {
+        "n": "Hypromellose",
+        "g": "Capsule contents",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "Lactose anhydrous",
+        "g": "Capsule contents",
+        "f": null,
+        "fr": "the reference dataset has lactose monohydrate only; a different hydrate is not substituted"
+       },
+       {
+        "n": "Magnesium stearate",
+        "g": "Capsule contents",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref"
+       },
+       {
+        "n": "Mannitol",
+        "g": "Capsule contents",
+        "f": "Diluent; Sweetener / tonicity",
+        "fs": "excref"
+       },
+       {
+        "n": "Methacrylic acid-ethyl acrylate copolymer",
+        "g": "Capsule contents",
+        "f": "Enteric polymer",
+        "fs": "excref"
+       },
+       {
+        "n": "Cellulose microcrystalline",
+        "g": "Capsule contents",
+        "f": "Diluent; Diluent / disintegrant; Diluent / dry binder; Diluent, binder, disintegrant, lubricant; Suspending / filler; Suspending / thickening agent",
+        "fs": "excref",
+        "fn": "Microcrystalline cellulose"
+       },
+       {
+        "n": "Macrogol (polyethylene glycol 400)",
+        "g": "Capsule contents",
+        "f": "Solubiliser / base",
+        "fs": "excref",
+        "fn": "Polyethylene glycol 400"
+       },
+       {
+        "n": "Sodium laurilsulfate",
+        "g": "Capsule contents",
+        "f": "Surfactant / wetting agent; Wetting agent",
+        "fs": "excref",
+        "fn": "Sodium lauryl sulfate"
+       },
+       {
+        "n": "Iron oxide, yellow (E172)",
+        "g": "Capsule shell",
+        "f": null,
+        "fr": "the tool’s excipient reference has no iron oxide entry"
+       },
+       {
+        "n": "Titanium dioxide",
+        "g": "Capsule shell",
+        "f": "Colour",
+        "fs": "excref"
+       },
+       {
+        "n": "Gelatine",
+        "g": "Capsule shell",
+        "f": "Shell / capsule material",
+        "fs": "excref",
+        "fn": "Gelatin"
+       },
+       {
+        "n": "Magnesium stearate",
+        "g": "Capsule shell",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref"
+       },
+       {
+        "n": "Sodium laurilsulfate",
+        "g": "Capsule shell",
+        "f": "Surfactant / wetting agent; Wetting agent",
+        "fs": "excref",
+        "fn": "Sodium lauryl sulfate"
+       },
+       {
+        "n": "Shellac (E904)",
+        "g": "Printing ink",
+        "f": null,
+        "fr": "the tool’s excipient reference has no shellac entry"
+       },
+       {
+        "n": "Ammonia",
+        "g": "Printing ink",
+        "f": null,
+        "fr": "the tool’s excipient reference has an entry for Ammonia solution but records no function for it"
+       },
+       {
+        "n": "Potassium hydroxide",
+        "g": "Printing ink",
+        "f": "pH adjuster",
+        "fs": "excref"
+       },
+       {
+        "n": "Iron oxide, black (E172)",
+        "g": "Printing ink",
+        "f": null,
+        "fr": "the tool’s excipient reference has no iron oxide entry"
+       },
+       {
+        "n": "Propylene glycol",
+        "g": "Printing ink",
+        "f": "Co-solvent / humectant",
+        "fs": "excref"
+       },
+       {
+        "n": "Silicon antifoam",
+        "g": "Printing ink",
+        "f": null,
+        "fr": "the tool’s excipient reference has no entry for this printing-ink component"
+       },
+       {
+        "n": "Lecithin soyabean",
+        "g": "Printing ink",
+        "f": "Emulsifier",
+        "fs": "excref",
+        "fn": "Lecithin"
+       },
+       {
+        "n": "Silica colloidal anhydrous",
+        "g": "Printing ink",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref",
+        "fn": "Colloidal silicon dioxide"
+       },
+       {
+        "n": "Paraffin liquid",
+        "g": "Printing ink",
+        "f": "Lipid base / vehicle",
+        "fs": "excref",
+        "fn": "Mineral oil"
+       }
+      ],
+      "src": "emc",
+      "note": "Section 6.1 of the Losec Capsules 20mg SmPC, kept in the three groups the SmPC prints (capsule contents, capsule shell, printing ink). Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "Gastro-resistant capsule, hard",
+       "form": "gastro-resistant capsule, hard"
+      },
+      "src": "emc",
+      "note": "Section 3 of the SmPC gives the pharmaceutical form only; it prints no colour, size or imprint description, so none is recorded."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "HDPE bottle with a tight-fitting polypropylene screw cap and a desiccant capsule, 7, 14, 28 and 30 capsules; PVC/aluminium/PA blister, 14x1 and 28x1 capsules in perforated unit-dose blisters (not all pack sizes marketed)",
+      "src": "emc",
+      "note": "Section 6.5 of the SmPC."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "3 years",
+      "src": "emc",
+      "note": "Section 6.3 of the SmPC."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "Do not store above 30 °C. Bottle: keep the container tightly closed in order to protect from moisture. Blister: store in the original package in order to protect from moisture",
+      "src": "emc",
+      "note": "Section 6.4 of the SmPC."
      },
      "dissolution": {
       "v": null,
-      "reason": "This tool's existing methods field records no method from either the USP or the FDA dissolution database for this product and dosage form; it was not re-checked in this pass, so no conditions are claimed."
+      "reason": "Not looked up in this pass. This tool’s methods field records no method for omeprazole delayed-release capsules, and the USP and FDA databases were not queried for this record, so no conditions are claimed."
      },
      "labData": {
       "v": null,
@@ -1383,7 +1909,8 @@ var REFPROD={
      }
     },
     "conflicts": [
-     "Strength mismatch: the record is omeprazole 20 mg gastro-resistant, Egypt registers only 40 mg as a single ingredient, and the US RLD is 20 mg but discontinued. Nothing was substituted."
+     "Strength and status across markets: Egypt registers only 20 mg single-ingredient omeprazole, all from Egyptian manufacturers, with no originator; the US RLD Prilosec 20 mg is discontinued; the UK Losec 20 mg capsule is authorised. Nothing was substituted.",
+     "Correction to the previous pass: the earlier statement that no single-ingredient omeprazole 20 mg product is registered in Egypt was wrong. Seven are registered; they sit on pages 2-4 of the register search, not page 1 (corrected 2026-12-25)."
     ],
     "saltBasis": {
      "statedOn": "not stated",
@@ -1391,26 +1918,61 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United Kingdom",
+     "regulator": "MHRA (Medicines and Healthcare products Regulatory Agency), product information published on emc",
+     "product": {
+      "tradeName": "Losec Capsules 20mg",
+      "holder": "Neon Healthcare Ltd, Hertford, United Kingdom",
+      "strength": "20 mg omeprazole per capsule",
+      "form": "Gastro-resistant capsule, hard",
+      "activeIngredient": "omeprazole (no salt)",
+      "approvalNumber": "PL 45043/0101",
+      "approvalType": "national marketing authorisation (United Kingdom)",
+      "approvalDate": "first authorised 28/02/2011 (UK)",
+      "textRevised": "12/02/2026",
+      "status": "authorised",
+      "sourceUrl": "https://www.medicines.org.uk/emc/product/1509/smpc",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Losec is the omeprazole brand originated by AstraZeneca, and this is its 20 mg gastro-resistant capsule: the same strength and form as this record. The US RLD, Prilosec 20 mg (applicant ASTRAZENECA, NDA 019810), is the same originator product but is discontinued and its label is not published in DailyMed, so the UK SmPC of the same brand is the source.",
+     "brandOriginatorNote": "The SmPC names only Neon Healthcare Ltd and does not mention AstraZeneca. The AstraZeneca origin is taken from the Orange Book applicant for Prilosec (NDA 019810, see usRld) and from the AdisInsight drug record that lists omeprazole as AstraZeneca/Tanabe Pharma with Losec and Prilosec among its alternative names (https://adisinsight.springer.com/drugs/800009351).",
+     "note": "Foreign reference, not an Egyptian registration. The UK marketing authorisation for Losec Capsules 20mg is held by Neon Healthcare Ltd, which now owns the brand; AstraZeneca is the originator."
+    },
+    "sources_extra": {
+     "emc": {
+      "type": "regulatory product information (SmPC)",
+      "name": "Losec Capsules 20mg, emc (UK)",
+      "url": "https://www.medicines.org.uk/emc/product/1509/smpc",
+      "retrieved": "2026-12-25"
+     }
     }
    }
   },
   "ciprofloxacin": {
-   "state": "none",
-   "finding": "No innovator registered: the page-1 result set of 50 rows (page 2 of 2 not captured) contains no Bayer or originator applicant, and every 500 mg tablet on it is from an Egyptian manufacturer. The trade name Cipro belongs to Memphis in Egypt.",
+   "state": "foreign_reference",
+   "api": "Ciprofloxacin",
+   "strength": "500 mg",
+   "finding": "No Bayer ciprofloxacin is registered in Egypt: the trade name Cipro there belongs to Memphis (Reg 26654, local, marketed) and every 500 mg tablet in the register is from an Egyptian manufacturer or scientific office. The reference product is CIPRO 500 mg film-coated tablets (Bayer HealthCare Pharmaceuticals, FDA NDA 019537), and it is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
-     "finding": "No originator product is registered. A generic-name search for 'CIPROFLOXACIN' returned only Egyptian-manufacturer products; 500 mg film-coated tablets are made by Memphis (CIPRO 500 mg), ED Pharma, EGPI, HP Pharma, Riva (Ciproriv), Gypto (Quinospan 500), Nali, Mash, Hero (Heroxacin), Spimaco Misr, Egyptian Canadian and SEA Pharm, among others. A trade-name search for 'Ciprobay', Bayer's brand, returned 'No Data Found'. So the Bayer product is not registered in Egypt and there is no Egyptian reference product; the nearest name match, CIPRO 500 mg by Memphis, is a local brand, not the originator.",
+     "finding": "No originator (Bayer) ciprofloxacin is registered in Egypt. All 180 rows of the generic search were read (4 pages): every 500 mg tablet is from an Egyptian manufacturer or an Egyptian scientific office and no Bayer applicant appears. The trade name Cipro belongs to Memphis (Reg 26654, Registration Type Local, Marketed, 53.00 EGP per 10 tablets). A trade-name search for “Ciprobay”, Bayer’s brand, returned “No Data Found”.",
      "queries": [
-      "generic=CIPROFLOXACIN",
-      "trade=Ciprobay (No Data Found)"
+      "generic=CIPROFLOXACIN (180 rows, pages 1-4)",
+      "trade=Ciprobay (No Data Found)",
+      "product detail page CIPRO 500 mg, Memphis (Reg 26654)"
      ],
-     "src": "eda-register"
+     "src": "eda-register",
+     "retrieved": "2026-12-25"
     },
     "usRld": {
      "state": "found",
@@ -1441,7 +2003,8 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed",
+      "note": "Bayer’s own US label, section 16."
      },
      "availableStrengths": {
       "v": [
@@ -1494,7 +2057,7 @@ var REFPROD={
        }
       ],
       "src": "dailymed",
-      "note": "DailyMed section 11, names only. The label prints one list for the tablets; the oral suspension has a separate composition that is not recorded here."
+      "note": "DailyMed section 11, names only, from Bayer’s own label. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
       "v": {
@@ -1505,11 +2068,13 @@ var REFPROD={
        "score": "functionally scored",
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed",
+      "note": "Bayer’s own US label, section 16."
      },
      "packaging": {
       "v": "US: bottles of 100 (500 mg, NDC 50419-754-01)",
-      "src": "dailymed"
+      "src": "dailymed",
+      "note": "Bayer’s own US label, section 16: bottles of 100."
      },
      "shelfLife": {
       "v": null,
@@ -1517,7 +2082,8 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at 20-25 C (68-77 F); excursions permitted to 15-30 C",
-      "src": "dailymed"
+      "src": "dailymed",
+      "note": "Bayer’s own US label, section 16."
      },
      "dissolution": {
       "v": {
@@ -1540,26 +2106,51 @@ var REFPROD={
      "basisOf": "the record's own active row, which gives the salt amount and the base it delivers",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "CIPRO (ciprofloxacin hydrochloride) Tablets",
+      "holder": "Bayer HealthCare Pharmaceuticals Inc.",
+      "strength": "500 mg, expressed as ciprofloxacin base (582 mg ciprofloxacin hydrochloride delivers 500 mg base)",
+      "form": "Film-coated tablet",
+      "activeIngredient": "ciprofloxacin hydrochloride",
+      "approvalNumber": "NDA 019537",
+      "approvalType": "new drug application (FDA)",
+      "approvalDate": "22 October 1987",
+      "status": "prescription, marketed (250 mg and 500 mg; the 750 mg tablet is discontinued)",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
+      "labelPublished": "2026-03-04",
+      "retrieved": "2026-12-24, re-verified 2026-12-25"
+     },
+     "whyThisProduct": "Cipro is Bayer’s originator ciprofloxacin and its 500 mg film-coated tablet is the same strength and form as this record. Egypt registers no Bayer product at all; the local Cipro is a different company’s brand.",
+     "note": "Foreign reference, not an Egyptian registration. The Orange Book row for this product is RLD Yes, RS Yes, TE code AB."
     }
    }
   },
   "amoxicillin": {
-   "state": "none",
-   "finding": "No originator amoxicillin product is registered in Egypt. A trade search for 'Amoxil' returned only two Amoxilanic products (D.B.K), which are amoxicillin/clavulanate suspensions, not amoxicillin. The generic search shows the 500 mg market is local: capsules from CID (Amoxicid), October Pharma, ADCO, SEDICO (Biomox) and EIPICO (E-Mox), and tablets at 250 to 1000 mg from Alexandria, EPCI, SEDICO, Stada and others. So there is no Egyptian reference product; the reference exists only in the US.",
+   "state": "foreign_reference",
+   "api": "Amoxicillin trihydrate",
+   "strength": "see ref",
+   "finding": "No originator amoxicillin is registered in Egypt: a trade search for “Amoxil” returns only two D.B.K “Amoxilanic” clavulanate suspensions, GSK appears only with Augmentin, and the only plain 500 mg product is NEOMOXIBACT (RIVA PHARMA). The reference product is Amoxil 500 mg capsules, the originator brand, whose EU product information was harmonised by an EMA Article 30 referral (completed 25 June 2015) and which was authorised nationally in Ireland (PA1077/033/002); it is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.ema.europa.eu/en/documents/referral/amoxil-article-30-referral-annex-iii_en.pdf"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
-     "finding": "No originator amoxicillin product is registered in Egypt. A trade search for 'Amoxil' returned only two Amoxilanic products (D.B.K), which are amoxicillin/clavulanate suspensions, not amoxicillin. The generic search shows the 500 mg market is local: capsules from CID (Amoxicid), October Pharma, ADCO, SEDICO (Biomox) and EIPICO (E-Mox), and tablets at 250 to 1000 mg from Alexandria, EPCI, SEDICO, Stada and others. So there is no Egyptian reference product; the reference exists only in the US.",
+     "finding": "No originator amoxicillin product is registered in Egypt. A trade-name search for “Amoxil” returns only two Amoxilanic products (D.B.K), which are amoxicillin/clavulanate suspensions; GSK appears in the register only with Augmentin combinations. Among 181 amoxicillin rows the only single-ingredient 500 mg product is NEOMOXIBACT 500 mg capsules from RIVA PHARMA; everything else is a combination or a suspension.",
      "queries": [
       "trade=Amoxil (2 rows, both Amoxilanic amox/clav)",
-      "generic=AMOXICILLIN"
+      "generic=AMOXICILLIN (181 rows, pages 1-4)"
      ],
-     "src": "eda-register"
+     "src": "eda-register",
+     "retrieved": "2026-12-25"
     },
     "usRld": {
      "state": "found",
@@ -1579,93 +2170,109 @@ var REFPROD={
      "note": "Two RLD rows at 500 mg: this capsule (N050459, DISCN) and AMOXIL 500MG TABLET (US ANTIBIOTICS, N050754, Jul 10 1998, DISCN). Both are discontinued but both remain RLDs."
     },
     "label": {
-     "state": "found",
+     "state": "superseded",
+     "usedForFields": false,
      "title": "AMOXIL (amoxicillin) tablet, film coated",
      "labeler": "DIRECT RX (repackager)",
      "setid": "375cdfd0-7996-5a42-e054-00144ff88e88",
      "published": "2023-01-12",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=375cdfd0-7996-5a42-e054-00144ff88e88",
      "src": "dailymed",
-     "note": "Repackager's version of the Amoxil film-coated tablet label. It is an older label format with no numbered sections, so physical description, packaging and storage could not be read from it."
+     "note": "A repackager’s copy of the Amoxil film-coated TABLET label, not the originator’s own publication and not the capsule. Kept visible; it is no longer the source of this record’s fields, which now come from the Amoxil 500 mg capsule product information in ref.foreignRef. Status set to superseded: a repackager is not the reference, and this record’s fields come from the Amoxil 500 mg capsule product information in ref.foreignRef."
     },
     "fields": {
      "dosageFormRoute": {
-      "v": "Capsule or film-coated tablet, oral (both forms are registered at 500 mg in the US and in Egypt)",
-      "src": "ob"
+      "v": "Capsule, hard; oral",
+      "src": "ema",
+      "note": "Section 3 of the harmonised SmPC (EMA Annex III)."
      },
      "availableStrengths": {
       "v": [
-       "Egypt: capsules 500 mg; tablets 250, 500, 750, 875 and 1000 mg; plus suspensions",
-       "US: AMOXIL capsules 250 and 500 mg; tablets 500 and 875 mg; chewable 125, 200, 250 and 400 mg; suspensions"
+       "Egypt: 500 mg capsules and 250-1000 mg tablets from Egyptian manufacturers; no originator product (the only plain 500 mg product is NEOMOXIBACT, RIVA PHARMA)",
+       "EU: Amoxil 250 mg and 500 mg hard capsules, 750 mg and 1 g dispersible tablets, oral suspensions and parenteral forms (EMA Annex I)",
+       "US: Amoxil capsules NDA 050459 (GSK, RLD, discontinued); Amoxil tablets NDA 050754 (discontinued)"
       ],
       "src": "eda-register"
      },
      "qualitativeComposition": {
       "v": [
        {
-        "n": "Colloidal silicon dioxide",
-        "f": "Glidant",
+        "n": "Magnesium stearate",
+        "g": "Capsule contents",
+        "f": "Lubricant; Lubricant / wetting agent",
         "fs": "excref"
        },
        {
-        "n": "Crospovidone",
-        "f": "Disintegrant",
+        "n": "Gelatin",
+        "g": "Capsule shell",
+        "f": "Shell / capsule material",
         "fs": "excref"
        },
        {
-        "n": "D&C Red No. 30 aluminium lake",
+        "n": "Erythrosine (E127)",
+        "g": "Capsule shell",
+        "f": null,
+        "fr": "the tool’s excipient reference has no erythrosine entry"
+       },
+       {
+        "n": "Titanium dioxide",
+        "g": "Capsule shell",
         "f": "Colour",
         "fs": "excref"
        },
        {
-        "n": "Hypromellose",
-        "f": "Polymer / binder / film",
-        "fs": "excref"
-       },
-       {
-        "n": "Magnesium stearate",
-        "f": "Lubricant",
-        "fs": "excref"
-       },
-       {
-        "n": "Microcrystalline cellulose",
-        "f": "Diluent",
-        "fs": "excref"
-       },
-       {
-        "n": "Polyethylene glycol",
+        "n": "Indigotine (E132)",
+        "g": "Capsule shell",
         "f": null,
-        "fr": "no exact entry in the tool's excipient reference for this grade"
+        "fr": "the tool’s excipient reference has no indigotine (indigo carmine) entry"
        },
        {
-        "n": "Sodium starch glycolate",
-        "f": "Disintegrant",
-        "fs": "excref"
+        "n": "Iron oxide, yellow (E172)",
+        "g": "Capsule shell",
+        "f": null,
+        "fr": "the tool’s excipient reference has no iron oxide entry"
+       },
+       {
+        "n": "Shellac (E904)",
+        "g": "Printing ink",
+        "f": null,
+        "fr": "the tool’s excipient reference has no shellac entry"
        },
        {
         "n": "Titanium dioxide",
+        "g": "Printing ink",
         "f": "Colour",
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
-      "note": "This is the film-coated tablet's list. The capsule has a different composition and the Egyptian 500 mg capsules have their own; none of those are recorded here because no Egyptian leaflet exists for a reference product and the US capsule label is not in DailyMed."
+      "src": "ema",
+      "note": "Section 6.1 of the harmonised SmPC (EMA Annex III), kept in the groups it prints. The Irish SmPC (HPRA) prints the same list. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
-      "v": null,
-      "reason": "The repackager label has no physical-description section, and there is no Egyptian reference product to describe."
+      "v": {
+       "text": "Maroon and gold capsules with ‘GS JVL’ printed in white on the cap and body, containing a white powder",
+       "colour": "maroon and gold",
+       "imprint": "GS JVL",
+       "form": "hard capsule",
+       "contents": "white powder"
+      },
+      "src": "hpra",
+      "note": "Section 3 of the Irish SmPC; the harmonised EMA text gives the form only."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason: no packaging section in the label that could be read and no Egyptian reference product."
+      "v": "Aluminium PVC/PVC-PVdC blister strips packed into a cardboard carton, packs of 3, 6, 8, 10, 12, 16, 18, 20, 21, 24, 30, 32, 50, 100 and 500 capsules (not all pack sizes marketed). The Irish SmPC also lists polypropylene containers of 100 capsules and PVC/aluminium blisters of 21",
+      "src": "ema",
+      "note": "Section 6.5 of the harmonised SmPC and of the Irish SmPC."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "No source: the label states none and there is no Egyptian reference product."
+      "v": "3 years",
+      "src": "ema",
+      "note": "Section 6.3 of the harmonised SmPC; the Irish SmPC states the same."
      },
      "storage": {
-      "v": null,
-      "reason": "No source: the label states none and there is no Egyptian reference product."
+      "v": "Do not store above 25 °C; store in the original package in order to protect from moisture",
+      "src": "ema",
+      "note": "Section 6.4 of the harmonised SmPC; the Irish SmPC states the same."
      },
      "dissolution": {
       "v": {
@@ -1680,7 +2287,9 @@ var REFPROD={
      }
     },
     "conflicts": [
-     "The record is amoxicillin trihydrate 500 mg; the US RLD at 500 mg exists as both a capsule and a tablet, both discontinued. Nothing in Egypt is an originator product, so the Egyptian side of this record is empty by fact, not by failure."
+     "Form: this record’s capsule row is the qualitative one. The reference product is the originator’s 500 mg hard capsule, so the capsule fields now have a label behind them. The US Amoxil capsule (NDA 050459) and the US Amoxil tablet (NDA 050754) are both discontinued.",
+     "The tool’s own brand table lists “Amoxil 500 mg — MUP > SMITHKLINE BEECHAM”, but the EDA register has no Amoxil registration today (the trade search returns only Amoxilanic). Both are recorded; the register is the authority on whether it is registered in Egypt now.",
+     "Previous pass used DirectRx’s repackaged copy of the Amoxil film-coated tablet label for the composition. That is a different form from this record and not the originator’s own publication; it is kept visible under ref.label and is no longer the source of the fields."
     ],
     "saltBasis": {
      "statedOn": "base",
@@ -1688,18 +2297,45 @@ var REFPROD={
      "basisOf": "the record's own active row, which gives the salt amount and the base it delivers",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "European Union (harmonised product information) with the national authorisation in Ireland",
+     "regulator": "European Medicines Agency (Article 30 referral, completed 25 June 2015) and the Health Products Regulatory Authority, Ireland",
+     "product": {
+      "tradeName": "Amoxil 500 mg Capsules",
+      "holder": "GlaxoSmithKline (Ireland) Limited (originator GlaxoSmithKline)",
+      "strength": "500 mg amoxicillin (as amoxicillin trihydrate) per capsule",
+      "form": "Capsule, hard",
+      "activeIngredient": "amoxicillin trihydrate",
+      "approvalNumber": "PA1077/033/002 (Ireland); EMA referral completed 25 June 2015",
+      "approvalType": "national marketing authorisation, harmonised through an EMA Article 30 referral",
+      "approvalDate": "EMA review completed 25 June 2015",
+      "status": "the Irish licence is listed by the HPRA under withdrawn medicines; the EMA referral and its harmonised product information remain published",
+      "sourceUrl": "https://www.ema.europa.eu/en/documents/referral/amoxil-article-30-referral-annex-iii_en.pdf",
+      "sourceUrl2": "https://assets.hpra.ie/products/Human/24480/LicenseSPC_PA1077-033-002_28012011112023.pdf",
+      "referralPageUrl": "https://www.ema.europa.eu/en/medicines/human/referrals/amoxil",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Amoxil is GSK’s originator amoxicillin and the 500 mg hard capsule is the same strength and form as this record. The EMA referral lists Amoxil 500 mg capsules among the products it harmonised, and the Irish SmPC is that product’s own label. Egypt registers no Amoxil at all.",
+     "note": "Foreign reference, not an Egyptian registration. Both the EU harmonised text and the Irish SmPC give the same excipient list; the harmonised text is cited for the fields and the Irish SmPC for the capsule’s appearance."
     }
    }
   },
   "berberine": {
-   "state": "none",
-   "finding": "No berberine monotherapy is registered, in either the human-pharmaceutical or the herbal register. The herbal-medicine search for 'BERBERINE' returned one product: Adjuventa (Majestic Biopharma), a hard gelatin capsule containing licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg, which is a four-active combination and not a berberine product.",
+   "state": "foreign_reference",
+   "api": "Berberine hydrochloride",
+   "strength": "see ref",
+   "finding": "No berberine monotherapy is registered, in either the human-pharmaceutical or the herbal register. The herbal-medicine search for 'BERBERINE' returned one product: Adjuventa (Majestic Biopharma), a hard gelatin capsule containing licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg, which is a four-active combination and not a berberine product. Outside Egypt, berberine hydrochloride IS an approved medicine in China: 盐酸小檗碱片 (Berberine Hydrochloride Tablets), 0.1 g, NMPA approval 国药准字 H37022447, held by Shandong Xinhua Pharmaceutical Co., Ltd, whose approved insert prints the excipient list. That is the reference product for this record. It is not registered in Egypt. This record is a 100 mg berberine hydrochloride tablet, the same strength as the reference product.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+    "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+    "https://www.tga.gov.au/resources/artg/534225"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
      "finding": "No berberine monotherapy is registered, in either the human-pharmaceutical or the herbal register. The herbal-medicine search for 'BERBERINE' returned one product: Adjuventa (Majestic Biopharma), a hard gelatin capsule containing licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg, which is a four-active combination and not a berberine product.",
@@ -1721,8 +2357,9 @@ var REFPROD={
     },
     "fields": {
      "dosageFormRoute": {
-      "v": null,
-      "reason": "No registered finished product to describe in either market."
+      "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
+      "src": "nmpa",
+      "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
       "v": [
@@ -1732,24 +2369,70 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No finished-product label exists: the Egyptian entry is a combination product and the US SPL is a bulk granule."
+      "v": [
+       {
+        "n": "淀粉 (starch)",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref",
+        "fn": "Maize starch",
+        "note": "the insert says starch without naming the source grain; the reference dataset entry is maize starch"
+       },
+       {
+        "n": "羟丙甲纤维素 (hypromellose)",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "微粉硅胶 (colloidal silicon dioxide)",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref",
+        "fn": "Colloidal silicon dioxide"
+       },
+       {
+        "n": "硬脂酸镁 (magnesium stearate)",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref",
+        "fn": "Magnesium stearate"
+       },
+       {
+        "n": "羧甲基淀粉钠 (sodium starch glycolate)",
+        "f": "Disintegrant",
+        "fs": "excref",
+        "fn": "Sodium starch glycolate"
+       },
+       {
+        "n": "包衣粉 (coating powder)",
+        "f": null,
+        "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
+       }
+      ],
+      "src": "nmpa",
+      "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed",
+       "colour": "yellow (core and coat)",
+       "coat": "sugar-coated or film-coated"
+      },
+      "src": "nmpa",
+      "note": "Section [性状] of the approved insert."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
+      "src": "nmpa",
+      "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "36 个月 (36 months)",
+      "src": "nmpa",
+      "note": "Section [有效期] of the approved insert."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "遮光，密封保存 - protect from light, store sealed",
+      "src": "nmpa",
+      "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
       "v": null,
@@ -1758,27 +2441,227 @@ var REFPROD={
      "labData": {
       "v": null,
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
+     },
+     "supplementComposition": {
+      "v": [
+       {
+        "n": "calcium hydrogen phosphate dihydrate"
+       },
+       {
+        "n": "Carnauba Wax"
+       },
+       {
+        "n": "colloidal anhydrous silica"
+       },
+       {
+        "n": "croscarmellose sodium"
+       },
+       {
+        "n": "crospovidone"
+       },
+       {
+        "n": "glyceryl mono and dicaprylocaprate"
+       },
+       {
+        "n": "iron oxide red"
+       },
+       {
+        "n": "magnesium stearate"
+       },
+       {
+        "n": "maltodextrin"
+       },
+       {
+        "n": "microcrystalline cellulose"
+       },
+       {
+        "n": "polyvinyl alcohol"
+       },
+       {
+        "n": "povidone"
+       },
+       {
+        "n": "purified talc"
+       },
+       {
+        "n": "sodium lauryl sulfate"
+       },
+       {
+        "n": "titanium dioxide"
+       }
+      ],
+      "src": "tga-artg",
+      "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
-    "conflicts": [],
+    "conflicts": [
+     "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
+     "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
+     "Strength: the Chinese approval found is 0.1 g. A 25 mg approval from the same manufacturer exists (H37022448). No approved berberine hydrochloride tablet at 300 mg or 500 mg was found in any register checked, so those records are matched by composition, not by strength."
+    ],
     "saltBasis": {
      "statedOn": "base",
      "statement": "The label claim on this card is berberine hydrochloride, the salt: the 100 mg strength is 100 mg of the hydrochloride as the label writes it, and no base conversion is applied because the claim is written on the salt. A product that states its strength as berberine base would need a different factor, and this tool would say so on the row.",
      "basisOf": "the record's own saltBasis field",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "China",
+     "regulator": "National Medical Products Administration (NMPA), China",
+     "product": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "holder": "山东新华制药股份有限公司 (Shandong Xinhua Pharmaceutical Co., Ltd), Zibo, Shandong",
+      "strength": "0.1 g berberine hydrochloride per tablet",
+      "form": "片剂 (糖衣片、薄膜衣片) - tablet, sugar-coated or film-coated; oral",
+      "activeIngredient": "berberine hydrochloride (盐酸小檗碱)",
+      "approvalNumber": "国药准字 H37022447",
+      "approvalType": "NMPA drug approval (chemical drug); Class A OTC (甲类非处方药)",
+      "approvalDate": "insert first approved 2007.04.06, revised 2010.10.01 and 2015.12.01; current registration record dated 2025-02-17 (one listing gives 2015-03-20 for the same number)",
+      "standard": "Chinese Pharmacopoeia 2015 edition, Part II",
+      "status": "approved and listed (approval valid)",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+      "sourceType": "the manufacturer’s approved package insert, published on the manufacturer’s own site",
+      "recordUrl": "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+      "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "alsoApproved": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "strength": "25 mg per tablet",
+      "approvalNumber": "国药准字 H37022448",
+      "holder": "same manufacturer",
+      "excipientsVerbatimZh": "淀粉、羟丙甲纤维素、微粉硅胶、硬脂酸镁、蔗糖、滑石粉、糊精，色素：柠檬黄",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/a59c1706-8d7d-482d-808c-87d894e68d9d.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "checkedElsewhere": {
+      "unitedStates": "no FDA-approved berberine (Orange Book zero rows; Drugs@FDA zero applications)",
+      "unitedKingdom": "no UK licensed product (emc search) and no traditional herbal registration (MHRA THR list, 29 October 2026)",
+      "europeanUnion": "the EMA centrally authorised list could not be queried from here; no claim is made beyond the national registers checked",
+      "egypt": "no berberine product in the human pharmaceutical register; one herbal combination (Adjuventa) only"
+     },
+     "note": "Foreign reference, not an Egyptian registration. This is an approved medicine in China, not a supplement: the approval number is an NMPA chemical-drug approval and the insert carries the Chinese Pharmacopoeia standard.",
+     "india": {
+      "result": "no usable reference",
+      "pharmacopoeia": "the Indian Pharmacopoeia Commission catalogue lists a Berberine CHLORIDE reference standard (IPRS lot 18/17) and no berberine hydrochloride monograph entry was found, so the premise that the hydrochloride is in the IP is not confirmed",
+      "products": "berberine hydrochloride 500 mg tablets are marketed in India (for example Berbeshine, Akumentis Healthcare; I-Berine 500 mg, Ilac Healthcare) but no approved package insert or licence record publishing the excipients was found, and a pharmacy listing is not an official record, so nothing was taken from them",
+      "sourceUrl": "https://ipc.gov.in/shop/index.php?route=product/search&search=berberine",
+      "retrieved": "2026-12-25"
+     }
+    },
+    "supplementRef": {
+     "isRegisteredSupplement": true,
+     "isApprovedMedicine": false,
+     "warning": "Registered supplement, not an approved medicine. Berberine is not an approved drug in the US, the UK or Egypt, so this is not a reference product in the regulatory sense used for the other records, and nothing here should be read as an approval.",
+     "register": "Therapeutic Goods Administration (TGA), Australian Register of Therapeutic Goods (ARTG): listed medicine",
+     "product": {
+      "tradeName": "Swisse Ultispan High Strength Berberine",
+      "sponsor": "Swisse Wellness Pty Ltd, Collingwood, Victoria, Australia",
+      "artgId": "534225",
+      "registrationNumber": "ARTG ID 534225 (licence category LI, listed medicine)",
+      "artgStartDate": "3 December 2026",
+      "status": "Active",
+      "market": "Australia",
+      "dosageForm": "Tablet, film coated",
+      "route": "Oral",
+      "activeIngredient": "Berberis vulgaris root extract dry concentrate 625 mg, equivalent to 6.88 g of Berberis vulgaris (dry)",
+      "berberineForm": "Berberis vulgaris root dry extract (a botanical extract, not berberine hydrochloride); the register states no berberine content for it",
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/534225",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=534225&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25"
+     },
+     "excipientsVerbatim": [
+      "calcium hydrogen phosphate dihydrate",
+      "Carnauba Wax",
+      "colloidal anhydrous silica",
+      "croscarmellose sodium",
+      "crospovidone",
+      "glyceryl mono and dicaprylocaprate",
+      "iron oxide red",
+      "magnesium stearate",
+      "maltodextrin",
+      "microcrystalline cellulose",
+      "polyvinyl alcohol",
+      "povidone",
+      "purified talc",
+      "sodium lauryl sulfate",
+      "titanium dioxide"
+     ],
+     "excipientsNote": "Copied verbatim from the “Other Ingredients (Excipients)” list of the ARTG public summary PDF for 534225, produced 25.12.2026. The register prints names only, no quantities, and does not say which excipient sits in the core and which in the film coat.",
+     "alsoRegistered": {
+      "tradeName": "Caruso's BERBERINE 500",
+      "sponsor": "Caruso's Natural Health Pty Ltd",
+      "artgId": "430001",
+      "registrationNumber": "ARTG ID 430001 (licence category LI, listed medicine)",
+      "artgStartDate": "6 December 2023",
+      "dosageForm": "Tablet, film coated",
+      "activeIngredient": "Berberis aristata root extract dry concentrate 1000 mg, equivalent to 90 g of Berberis aristata (dry)",
+      "excipientsVerbatim": [
+       "calcium hydrogen phosphate dihydrate",
+       "Carnauba Wax",
+       "colloidal anhydrous silica",
+       "croscarmellose sodium",
+       "crospovidone",
+       "hypromellose",
+       "macrogol 400",
+       "macrogol 8000",
+       "magnesium stearate",
+       "microcrystalline cellulose",
+       "povidone"
+      ],
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/430001",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=430001&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25",
+      "note": "Second registered option, kept because it is also a single-active film-coated tablet with a full excipient list published by the register."
+     },
+     "egyptHerbalRegister": {
+      "tradeName": "Adjuventa",
+      "registrationNumber": "505H/2026",
+      "register": "Egyptian Drug Authority, Herbal Medicine register",
+      "applicant": "Majestic Biopharma",
+      "dosageForm": "Hard gelatin capsules, oral",
+      "status": "Valid",
+      "composition": "LICORICE 200 mg; ALOE 100 mg; berberine stem dry extract 100 mg; BISMUTH CITRATE 120 mg",
+      "shelfLife": "24 months",
+      "packs": "Carton box containing 1, 2 or 3 (Al/PVC) strips of 10 hard gelatin capsules",
+      "physical": "H.G.C size 00, opaque blue cap and white body, containing off-white to light gray powder",
+      "excipients": null,
+      "excipientsNote": "The EDA record carries no leaflet attachment and the register prints no excipient list, so this registered Egyptian herbal product has no published composition beyond its four active ingredients.",
+      "sourceUrl": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+      "retrieved": "2026-12-25",
+      "note": "Registered Egyptian herbal product and the only Egyptian registration containing berberine, but it is a four-active combination, so it is recorded as the Egyptian registered option, not as a berberine reference."
+     },
+     "pharmacopoeia": {
+      "source": "Chinese Pharmacopoeia, Part II, monograph “Berberine Hydrochloride” (盐酸小檗碱), item 1435 in the 2020 edition; also carried in the 2025 edition",
+      "content": "Yellow crystalline powder; C20H18ClNO4 as the dihydrate, 5,6-dihydro-9,10-dimethoxybenzo[g]-1,3-benzodioxolo[5,6-a]quinolizinium chloride dihydrate; assay not less than 97.0% (extracted) or 98.0% (synthetic) calculated on the anhydrous basis",
+      "status": "Specification source only. It is a monograph for the API, not a product composition, and it is not a marketing authorisation.",
+      "readFrom": "a secondary reproduction of the monograph text (antpedia, https://www.antpedia.com/?action-pharmdetail-id-3705=), not from the official Pharmacopoeia",
+      "retrieved": "2026-12-25"
+     },
+     "notUsed": {
+      "unitedStates": "The United States has no supplement registration or approval: a US Supplement Facts label is not a regulatory reference, so none is used. For the record, a US single-ingredient berberine hydrochloride product with a full published label was found (Nutricost Berberine 1,200 mg, berberine hydrochloride 1,200 mg per 2 capsules, other ingredients hypromellose, silica, olive oil, magnesium stearate, microcrystalline cellulose; NIH Dietary Supplement Label Database entry 316999, retrieved 2026-12-25) and is deliberately not used here."
+     },
+     "status": "secondary: kept because the register publishes a full composition, but the primary reference for this record is the Chinese approved medicine in ref.foreignRef, which matches the berberine hydrochloride salt this record uses"
     }
    }
   },
   "berberine-500": {
-   "state": "none",
-   "finding": "No berberine product at 500 mg, or at any strength as a single ingredient. The only Egyptian entry containing berberine is the Adjuventa herbal combination (berberine stem dry extract 100 mg plus licorice, aloe and bismuth citrate).",
+   "state": "foreign_reference",
+   "api": "Berberine 500 mg (salt form not stated by the document)",
+   "strength": "see ref",
+   "finding": "No berberine product at 500 mg, or at any strength as a single ingredient. The only Egyptian entry containing berberine is the Adjuventa herbal combination (berberine stem dry extract 100 mg plus licorice, aloe and bismuth citrate). Outside Egypt, berberine hydrochloride IS an approved medicine in China: 盐酸小檗碱片 (Berberine Hydrochloride Tablets), 0.1 g, NMPA approval 国药准字 H37022447, held by Shandong Xinhua Pharmaceutical Co., Ltd, whose approved insert prints the excipient list. That is the reference product for this record. It is not registered in Egypt. The reference product is 0.1 g (100 mg). No NMPA-approved berberine hydrochloride tablet at 500 mg was found, so this record strength is not matched by the reference; the composition is the same product at a lower strength.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+    "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+    "https://www.tga.gov.au/resources/artg/534225"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
      "finding": "No berberine product at 500 mg, or at any strength as a single ingredient. The only Egyptian entry containing berberine is the Adjuventa herbal combination (berberine stem dry extract 100 mg plus licorice, aloe and bismuth citrate).",
@@ -1800,8 +2683,9 @@ var REFPROD={
     },
     "fields": {
      "dosageFormRoute": {
-      "v": null,
-      "reason": "No registered finished product in either market."
+      "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
+      "src": "nmpa",
+      "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
       "v": [
@@ -1811,24 +2695,70 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No finished-product label exists. The record's own source document does not even state which berberine salt it is, so nothing could be matched to a label anyway."
+      "v": [
+       {
+        "n": "淀粉 (starch)",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref",
+        "fn": "Maize starch",
+        "note": "the insert says starch without naming the source grain; the reference dataset entry is maize starch"
+       },
+       {
+        "n": "羟丙甲纤维素 (hypromellose)",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "微粉硅胶 (colloidal silicon dioxide)",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref",
+        "fn": "Colloidal silicon dioxide"
+       },
+       {
+        "n": "硬脂酸镁 (magnesium stearate)",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref",
+        "fn": "Magnesium stearate"
+       },
+       {
+        "n": "羧甲基淀粉钠 (sodium starch glycolate)",
+        "f": "Disintegrant",
+        "fs": "excref",
+        "fn": "Sodium starch glycolate"
+       },
+       {
+        "n": "包衣粉 (coating powder)",
+        "f": null,
+        "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
+       }
+      ],
+      "src": "nmpa",
+      "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed",
+       "colour": "yellow (core and coat)",
+       "coat": "sugar-coated or film-coated"
+      },
+      "src": "nmpa",
+      "note": "Section [性状] of the approved insert."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
+      "src": "nmpa",
+      "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "36 个月 (36 months)",
+      "src": "nmpa",
+      "note": "Section [有效期] of the approved insert."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "遮光，密封保存 - protect from light, store sealed",
+      "src": "nmpa",
+      "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
       "v": null,
@@ -1837,10 +2767,64 @@ var REFPROD={
      "labData": {
       "v": null,
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
+     },
+     "supplementComposition": {
+      "v": [
+       {
+        "n": "calcium hydrogen phosphate dihydrate"
+       },
+       {
+        "n": "Carnauba Wax"
+       },
+       {
+        "n": "colloidal anhydrous silica"
+       },
+       {
+        "n": "croscarmellose sodium"
+       },
+       {
+        "n": "crospovidone"
+       },
+       {
+        "n": "glyceryl mono and dicaprylocaprate"
+       },
+       {
+        "n": "iron oxide red"
+       },
+       {
+        "n": "magnesium stearate"
+       },
+       {
+        "n": "maltodextrin"
+       },
+       {
+        "n": "microcrystalline cellulose"
+       },
+       {
+        "n": "polyvinyl alcohol"
+       },
+       {
+        "n": "povidone"
+       },
+       {
+        "n": "purified talc"
+       },
+       {
+        "n": "sodium lauryl sulfate"
+       },
+       {
+        "n": "titanium dioxide"
+       }
+      ],
+      "src": "tga-artg",
+      "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
     "conflicts": [
-     "Salt form is unknown for this record: the source document states only 'berberine 500 mg'. Neither market has a product to resolve it against."
+     "Salt form is unknown for this record: the source document states only 'berberine 500 mg'. Neither market has a product to resolve it against.",
+     "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
+     "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
+     "Strength: the Chinese approval found is 0.1 g. A 25 mg approval from the same manufacturer exists (H37022448). No approved berberine hydrochloride tablet at 300 mg or 500 mg was found in any register checked, so those records are matched by composition, not by strength."
     ],
     "saltBasis": {
      "statedOn": "salt",
@@ -1848,18 +2832,163 @@ var REFPROD={
      "basisOf": "the record's own saltBasis field",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "China",
+     "regulator": "National Medical Products Administration (NMPA), China",
+     "product": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "holder": "山东新华制药股份有限公司 (Shandong Xinhua Pharmaceutical Co., Ltd), Zibo, Shandong",
+      "strength": "0.1 g berberine hydrochloride per tablet",
+      "form": "片剂 (糖衣片、薄膜衣片) - tablet, sugar-coated or film-coated; oral",
+      "activeIngredient": "berberine hydrochloride (盐酸小檗碱)",
+      "approvalNumber": "国药准字 H37022447",
+      "approvalType": "NMPA drug approval (chemical drug); Class A OTC (甲类非处方药)",
+      "approvalDate": "insert first approved 2007.04.06, revised 2010.10.01 and 2015.12.01; current registration record dated 2025-02-17 (one listing gives 2015-03-20 for the same number)",
+      "standard": "Chinese Pharmacopoeia 2015 edition, Part II",
+      "status": "approved and listed (approval valid)",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+      "sourceType": "the manufacturer’s approved package insert, published on the manufacturer’s own site",
+      "recordUrl": "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+      "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "alsoApproved": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "strength": "25 mg per tablet",
+      "approvalNumber": "国药准字 H37022448",
+      "holder": "same manufacturer",
+      "excipientsVerbatimZh": "淀粉、羟丙甲纤维素、微粉硅胶、硬脂酸镁、蔗糖、滑石粉、糊精，色素：柠檬黄",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/a59c1706-8d7d-482d-808c-87d894e68d9d.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "checkedElsewhere": {
+      "unitedStates": "no FDA-approved berberine (Orange Book zero rows; Drugs@FDA zero applications)",
+      "unitedKingdom": "no UK licensed product (emc search) and no traditional herbal registration (MHRA THR list, 29 October 2026)",
+      "europeanUnion": "the EMA centrally authorised list could not be queried from here; no claim is made beyond the national registers checked",
+      "egypt": "no berberine product in the human pharmaceutical register; one herbal combination (Adjuventa) only"
+     },
+     "note": "Foreign reference, not an Egyptian registration. This is an approved medicine in China, not a supplement: the approval number is an NMPA chemical-drug approval and the insert carries the Chinese Pharmacopoeia standard.",
+     "india": {
+      "result": "no usable reference",
+      "pharmacopoeia": "the Indian Pharmacopoeia Commission catalogue lists a Berberine CHLORIDE reference standard (IPRS lot 18/17) and no berberine hydrochloride monograph entry was found, so the premise that the hydrochloride is in the IP is not confirmed",
+      "products": "berberine hydrochloride 500 mg tablets are marketed in India (for example Berbeshine, Akumentis Healthcare; I-Berine 500 mg, Ilac Healthcare) but no approved package insert or licence record publishing the excipients was found, and a pharmacy listing is not an official record, so nothing was taken from them",
+      "sourceUrl": "https://ipc.gov.in/shop/index.php?route=product/search&search=berberine",
+      "retrieved": "2026-12-25"
+     }
+    },
+    "supplementRef": {
+     "isRegisteredSupplement": true,
+     "isApprovedMedicine": false,
+     "warning": "Registered supplement, not an approved medicine. Berberine is not an approved drug in the US, the UK or Egypt, so this is not a reference product in the regulatory sense used for the other records, and nothing here should be read as an approval.",
+     "register": "Therapeutic Goods Administration (TGA), Australian Register of Therapeutic Goods (ARTG): listed medicine",
+     "product": {
+      "tradeName": "Swisse Ultispan High Strength Berberine",
+      "sponsor": "Swisse Wellness Pty Ltd, Collingwood, Victoria, Australia",
+      "artgId": "534225",
+      "registrationNumber": "ARTG ID 534225 (licence category LI, listed medicine)",
+      "artgStartDate": "3 December 2026",
+      "status": "Active",
+      "market": "Australia",
+      "dosageForm": "Tablet, film coated",
+      "route": "Oral",
+      "activeIngredient": "Berberis vulgaris root extract dry concentrate 625 mg, equivalent to 6.88 g of Berberis vulgaris (dry)",
+      "berberineForm": "Berberis vulgaris root dry extract (a botanical extract, not berberine hydrochloride); the register states no berberine content for it",
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/534225",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=534225&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25"
+     },
+     "excipientsVerbatim": [
+      "calcium hydrogen phosphate dihydrate",
+      "Carnauba Wax",
+      "colloidal anhydrous silica",
+      "croscarmellose sodium",
+      "crospovidone",
+      "glyceryl mono and dicaprylocaprate",
+      "iron oxide red",
+      "magnesium stearate",
+      "maltodextrin",
+      "microcrystalline cellulose",
+      "polyvinyl alcohol",
+      "povidone",
+      "purified talc",
+      "sodium lauryl sulfate",
+      "titanium dioxide"
+     ],
+     "excipientsNote": "Copied verbatim from the “Other Ingredients (Excipients)” list of the ARTG public summary PDF for 534225, produced 25.12.2026. The register prints names only, no quantities, and does not say which excipient sits in the core and which in the film coat.",
+     "alsoRegistered": {
+      "tradeName": "Caruso's BERBERINE 500",
+      "sponsor": "Caruso's Natural Health Pty Ltd",
+      "artgId": "430001",
+      "registrationNumber": "ARTG ID 430001 (licence category LI, listed medicine)",
+      "artgStartDate": "6 December 2023",
+      "dosageForm": "Tablet, film coated",
+      "activeIngredient": "Berberis aristata root extract dry concentrate 1000 mg, equivalent to 90 g of Berberis aristata (dry)",
+      "excipientsVerbatim": [
+       "calcium hydrogen phosphate dihydrate",
+       "Carnauba Wax",
+       "colloidal anhydrous silica",
+       "croscarmellose sodium",
+       "crospovidone",
+       "hypromellose",
+       "macrogol 400",
+       "macrogol 8000",
+       "magnesium stearate",
+       "microcrystalline cellulose",
+       "povidone"
+      ],
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/430001",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=430001&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25",
+      "note": "Second registered option, kept because it is also a single-active film-coated tablet with a full excipient list published by the register."
+     },
+     "egyptHerbalRegister": {
+      "tradeName": "Adjuventa",
+      "registrationNumber": "505H/2026",
+      "register": "Egyptian Drug Authority, Herbal Medicine register",
+      "applicant": "Majestic Biopharma",
+      "dosageForm": "Hard gelatin capsules, oral",
+      "status": "Valid",
+      "composition": "LICORICE 200 mg; ALOE 100 mg; berberine stem dry extract 100 mg; BISMUTH CITRATE 120 mg",
+      "shelfLife": "24 months",
+      "packs": "Carton box containing 1, 2 or 3 (Al/PVC) strips of 10 hard gelatin capsules",
+      "physical": "H.G.C size 00, opaque blue cap and white body, containing off-white to light gray powder",
+      "excipients": null,
+      "excipientsNote": "The EDA record carries no leaflet attachment and the register prints no excipient list, so this registered Egyptian herbal product has no published composition beyond its four active ingredients.",
+      "sourceUrl": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+      "retrieved": "2026-12-25",
+      "note": "Registered Egyptian herbal product and the only Egyptian registration containing berberine, but it is a four-active combination, so it is recorded as the Egyptian registered option, not as a berberine reference."
+     },
+     "pharmacopoeia": {
+      "source": "Chinese Pharmacopoeia, Part II, monograph “Berberine Hydrochloride” (盐酸小檗碱), item 1435 in the 2020 edition; also carried in the 2025 edition",
+      "content": "Yellow crystalline powder; C20H18ClNO4 as the dihydrate, 5,6-dihydro-9,10-dimethoxybenzo[g]-1,3-benzodioxolo[5,6-a]quinolizinium chloride dihydrate; assay not less than 97.0% (extracted) or 98.0% (synthetic) calculated on the anhydrous basis",
+      "status": "Specification source only. It is a monograph for the API, not a product composition, and it is not a marketing authorisation.",
+      "readFrom": "a secondary reproduction of the monograph text (antpedia, https://www.antpedia.com/?action-pharmdetail-id-3705=), not from the official Pharmacopoeia",
+      "retrieved": "2026-12-25"
+     },
+     "notUsed": {
+      "unitedStates": "The United States has no supplement registration or approval: a US Supplement Facts label is not a regulatory reference, so none is used. For the record, a US single-ingredient berberine hydrochloride product with a full published label was found (Nutricost Berberine 1,200 mg, berberine hydrochloride 1,200 mg per 2 capsules, other ingredients hypromellose, silica, olive oil, magnesium stearate, microcrystalline cellulose; NIH Dietary Supplement Label Database entry 316999, retrieved 2026-12-25) and is deliberately not used here."
+     },
+     "status": "secondary: kept because the register publishes a full composition, but the primary reference for this record is the Chinese approved medicine in ref.foreignRef, which matches the berberine hydrochloride salt this record uses"
     }
    }
   },
   "berberine-100-marketed": {
-   "state": "none",
-   "finding": "No berberine product at any strength. The herbal register holds one product containing berberine, Adjuventa (Majestic Biopharma), a capsule with licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg; the human register holds none.",
+   "state": "foreign_reference",
+   "api": "Berberine hydrochloride",
+   "strength": "100 mg",
+   "finding": "No berberine product at any strength. The herbal register holds one product containing berberine, Adjuventa (Majestic Biopharma), a capsule with licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg; the human register holds none. Outside Egypt, berberine hydrochloride IS an approved medicine in China: 盐酸小檗碱片 (Berberine Hydrochloride Tablets), 0.1 g, NMPA approval 国药准字 H37022447, held by Shandong Xinhua Pharmaceutical Co., Ltd, whose approved insert prints the excipient list. That is the reference product for this record. It is not registered in Egypt. This record is a 100 mg berberine hydrochloride tablet, the same strength as the reference product.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+    "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+    "https://www.tga.gov.au/resources/artg/534225"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
      "api": "Berberine hydrochloride",
@@ -1883,8 +3012,9 @@ var REFPROD={
     },
     "fields": {
      "dosageFormRoute": {
-      "v": null,
-      "reason": "No registered finished product in either market."
+      "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
+      "src": "nmpa",
+      "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
       "v": [
@@ -1894,24 +3024,70 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No finished-product label exists. This record's tablet is a Chinese marketed product and no Egyptian or US label covers it."
+      "v": [
+       {
+        "n": "淀粉 (starch)",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref",
+        "fn": "Maize starch",
+        "note": "the insert says starch without naming the source grain; the reference dataset entry is maize starch"
+       },
+       {
+        "n": "羟丙甲纤维素 (hypromellose)",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "微粉硅胶 (colloidal silicon dioxide)",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref",
+        "fn": "Colloidal silicon dioxide"
+       },
+       {
+        "n": "硬脂酸镁 (magnesium stearate)",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref",
+        "fn": "Magnesium stearate"
+       },
+       {
+        "n": "羧甲基淀粉钠 (sodium starch glycolate)",
+        "f": "Disintegrant",
+        "fs": "excref",
+        "fn": "Sodium starch glycolate"
+       },
+       {
+        "n": "包衣粉 (coating powder)",
+        "f": null,
+        "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
+       }
+      ],
+      "src": "nmpa",
+      "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed",
+       "colour": "yellow (core and coat)",
+       "coat": "sugar-coated or film-coated"
+      },
+      "src": "nmpa",
+      "note": "Section [性状] of the approved insert."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
+      "src": "nmpa",
+      "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "36 个月 (36 months)",
+      "src": "nmpa",
+      "note": "Section [有效期] of the approved insert."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "遮光，密封保存 - protect from light, store sealed",
+      "src": "nmpa",
+      "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
       "v": null,
@@ -1920,27 +3096,227 @@ var REFPROD={
      "labData": {
       "v": null,
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
+     },
+     "supplementComposition": {
+      "v": [
+       {
+        "n": "calcium hydrogen phosphate dihydrate"
+       },
+       {
+        "n": "Carnauba Wax"
+       },
+       {
+        "n": "colloidal anhydrous silica"
+       },
+       {
+        "n": "croscarmellose sodium"
+       },
+       {
+        "n": "crospovidone"
+       },
+       {
+        "n": "glyceryl mono and dicaprylocaprate"
+       },
+       {
+        "n": "iron oxide red"
+       },
+       {
+        "n": "magnesium stearate"
+       },
+       {
+        "n": "maltodextrin"
+       },
+       {
+        "n": "microcrystalline cellulose"
+       },
+       {
+        "n": "polyvinyl alcohol"
+       },
+       {
+        "n": "povidone"
+       },
+       {
+        "n": "purified talc"
+       },
+       {
+        "n": "sodium lauryl sulfate"
+       },
+       {
+        "n": "titanium dioxide"
+       }
+      ],
+      "src": "tga-artg",
+      "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
-    "conflicts": [],
+    "conflicts": [
+     "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
+     "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
+     "Strength: the Chinese approval found is 0.1 g. A 25 mg approval from the same manufacturer exists (H37022448). No approved berberine hydrochloride tablet at 300 mg or 500 mg was found in any register checked, so those records are matched by composition, not by strength."
+    ],
     "saltBasis": {
      "statedOn": "salt",
      "statement": "The active is named as Berberine hydrochloride (the 100 mg is the salt, not the base) and the claim is 100; the record states no base equivalent.",
      "basisOf": "the record's own active row, which names the salt and gives no base equivalent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "China",
+     "regulator": "National Medical Products Administration (NMPA), China",
+     "product": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "holder": "山东新华制药股份有限公司 (Shandong Xinhua Pharmaceutical Co., Ltd), Zibo, Shandong",
+      "strength": "0.1 g berberine hydrochloride per tablet",
+      "form": "片剂 (糖衣片、薄膜衣片) - tablet, sugar-coated or film-coated; oral",
+      "activeIngredient": "berberine hydrochloride (盐酸小檗碱)",
+      "approvalNumber": "国药准字 H37022447",
+      "approvalType": "NMPA drug approval (chemical drug); Class A OTC (甲类非处方药)",
+      "approvalDate": "insert first approved 2007.04.06, revised 2010.10.01 and 2015.12.01; current registration record dated 2025-02-17 (one listing gives 2015-03-20 for the same number)",
+      "standard": "Chinese Pharmacopoeia 2015 edition, Part II",
+      "status": "approved and listed (approval valid)",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+      "sourceType": "the manufacturer’s approved package insert, published on the manufacturer’s own site",
+      "recordUrl": "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+      "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "alsoApproved": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "strength": "25 mg per tablet",
+      "approvalNumber": "国药准字 H37022448",
+      "holder": "same manufacturer",
+      "excipientsVerbatimZh": "淀粉、羟丙甲纤维素、微粉硅胶、硬脂酸镁、蔗糖、滑石粉、糊精，色素：柠檬黄",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/a59c1706-8d7d-482d-808c-87d894e68d9d.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "checkedElsewhere": {
+      "unitedStates": "no FDA-approved berberine (Orange Book zero rows; Drugs@FDA zero applications)",
+      "unitedKingdom": "no UK licensed product (emc search) and no traditional herbal registration (MHRA THR list, 29 October 2026)",
+      "europeanUnion": "the EMA centrally authorised list could not be queried from here; no claim is made beyond the national registers checked",
+      "egypt": "no berberine product in the human pharmaceutical register; one herbal combination (Adjuventa) only"
+     },
+     "note": "Foreign reference, not an Egyptian registration. This is an approved medicine in China, not a supplement: the approval number is an NMPA chemical-drug approval and the insert carries the Chinese Pharmacopoeia standard.",
+     "india": {
+      "result": "no usable reference",
+      "pharmacopoeia": "the Indian Pharmacopoeia Commission catalogue lists a Berberine CHLORIDE reference standard (IPRS lot 18/17) and no berberine hydrochloride monograph entry was found, so the premise that the hydrochloride is in the IP is not confirmed",
+      "products": "berberine hydrochloride 500 mg tablets are marketed in India (for example Berbeshine, Akumentis Healthcare; I-Berine 500 mg, Ilac Healthcare) but no approved package insert or licence record publishing the excipients was found, and a pharmacy listing is not an official record, so nothing was taken from them",
+      "sourceUrl": "https://ipc.gov.in/shop/index.php?route=product/search&search=berberine",
+      "retrieved": "2026-12-25"
+     }
+    },
+    "supplementRef": {
+     "isRegisteredSupplement": true,
+     "isApprovedMedicine": false,
+     "warning": "Registered supplement, not an approved medicine. Berberine is not an approved drug in the US, the UK or Egypt, so this is not a reference product in the regulatory sense used for the other records, and nothing here should be read as an approval.",
+     "register": "Therapeutic Goods Administration (TGA), Australian Register of Therapeutic Goods (ARTG): listed medicine",
+     "product": {
+      "tradeName": "Swisse Ultispan High Strength Berberine",
+      "sponsor": "Swisse Wellness Pty Ltd, Collingwood, Victoria, Australia",
+      "artgId": "534225",
+      "registrationNumber": "ARTG ID 534225 (licence category LI, listed medicine)",
+      "artgStartDate": "3 December 2026",
+      "status": "Active",
+      "market": "Australia",
+      "dosageForm": "Tablet, film coated",
+      "route": "Oral",
+      "activeIngredient": "Berberis vulgaris root extract dry concentrate 625 mg, equivalent to 6.88 g of Berberis vulgaris (dry)",
+      "berberineForm": "Berberis vulgaris root dry extract (a botanical extract, not berberine hydrochloride); the register states no berberine content for it",
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/534225",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=534225&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25"
+     },
+     "excipientsVerbatim": [
+      "calcium hydrogen phosphate dihydrate",
+      "Carnauba Wax",
+      "colloidal anhydrous silica",
+      "croscarmellose sodium",
+      "crospovidone",
+      "glyceryl mono and dicaprylocaprate",
+      "iron oxide red",
+      "magnesium stearate",
+      "maltodextrin",
+      "microcrystalline cellulose",
+      "polyvinyl alcohol",
+      "povidone",
+      "purified talc",
+      "sodium lauryl sulfate",
+      "titanium dioxide"
+     ],
+     "excipientsNote": "Copied verbatim from the “Other Ingredients (Excipients)” list of the ARTG public summary PDF for 534225, produced 25.12.2026. The register prints names only, no quantities, and does not say which excipient sits in the core and which in the film coat.",
+     "alsoRegistered": {
+      "tradeName": "Caruso's BERBERINE 500",
+      "sponsor": "Caruso's Natural Health Pty Ltd",
+      "artgId": "430001",
+      "registrationNumber": "ARTG ID 430001 (licence category LI, listed medicine)",
+      "artgStartDate": "6 December 2023",
+      "dosageForm": "Tablet, film coated",
+      "activeIngredient": "Berberis aristata root extract dry concentrate 1000 mg, equivalent to 90 g of Berberis aristata (dry)",
+      "excipientsVerbatim": [
+       "calcium hydrogen phosphate dihydrate",
+       "Carnauba Wax",
+       "colloidal anhydrous silica",
+       "croscarmellose sodium",
+       "crospovidone",
+       "hypromellose",
+       "macrogol 400",
+       "macrogol 8000",
+       "magnesium stearate",
+       "microcrystalline cellulose",
+       "povidone"
+      ],
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/430001",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=430001&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25",
+      "note": "Second registered option, kept because it is also a single-active film-coated tablet with a full excipient list published by the register."
+     },
+     "egyptHerbalRegister": {
+      "tradeName": "Adjuventa",
+      "registrationNumber": "505H/2026",
+      "register": "Egyptian Drug Authority, Herbal Medicine register",
+      "applicant": "Majestic Biopharma",
+      "dosageForm": "Hard gelatin capsules, oral",
+      "status": "Valid",
+      "composition": "LICORICE 200 mg; ALOE 100 mg; berberine stem dry extract 100 mg; BISMUTH CITRATE 120 mg",
+      "shelfLife": "24 months",
+      "packs": "Carton box containing 1, 2 or 3 (Al/PVC) strips of 10 hard gelatin capsules",
+      "physical": "H.G.C size 00, opaque blue cap and white body, containing off-white to light gray powder",
+      "excipients": null,
+      "excipientsNote": "The EDA record carries no leaflet attachment and the register prints no excipient list, so this registered Egyptian herbal product has no published composition beyond its four active ingredients.",
+      "sourceUrl": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+      "retrieved": "2026-12-25",
+      "note": "Registered Egyptian herbal product and the only Egyptian registration containing berberine, but it is a four-active combination, so it is recorded as the Egyptian registered option, not as a berberine reference."
+     },
+     "pharmacopoeia": {
+      "source": "Chinese Pharmacopoeia, Part II, monograph “Berberine Hydrochloride” (盐酸小檗碱), item 1435 in the 2020 edition; also carried in the 2025 edition",
+      "content": "Yellow crystalline powder; C20H18ClNO4 as the dihydrate, 5,6-dihydro-9,10-dimethoxybenzo[g]-1,3-benzodioxolo[5,6-a]quinolizinium chloride dihydrate; assay not less than 97.0% (extracted) or 98.0% (synthetic) calculated on the anhydrous basis",
+      "status": "Specification source only. It is a monograph for the API, not a product composition, and it is not a marketing authorisation.",
+      "readFrom": "a secondary reproduction of the monograph text (antpedia, https://www.antpedia.com/?action-pharmdetail-id-3705=), not from the official Pharmacopoeia",
+      "retrieved": "2026-12-25"
+     },
+     "notUsed": {
+      "unitedStates": "The United States has no supplement registration or approval: a US Supplement Facts label is not a regulatory reference, so none is used. For the record, a US single-ingredient berberine hydrochloride product with a full published label was found (Nutricost Berberine 1,200 mg, berberine hydrochloride 1,200 mg per 2 capsules, other ingredients hypromellose, silica, olive oil, magnesium stearate, microcrystalline cellulose; NIH Dietary Supplement Label Database entry 316999, retrieved 2026-12-25) and is deliberately not used here."
+     },
+     "status": "secondary: kept because the register publishes a full composition, but the primary reference for this record is the Chinese approved medicine in ref.foreignRef, which matches the berberine hydrochloride salt this record uses"
     }
    }
   },
   "berberine-300": {
-   "state": "none",
-   "finding": "No berberine product at any strength in either register; the single Egyptian entry containing berberine is the Adjuventa herbal combination (100 mg berberine stem dry extract).",
+   "state": "foreign_reference",
+   "api": "Berberine hydrochloride",
+   "strength": "300 mg",
+   "finding": "No berberine product at any strength in either register; the single Egyptian entry containing berberine is the Adjuventa herbal combination (100 mg berberine stem dry extract). Outside Egypt, berberine hydrochloride IS an approved medicine in China: 盐酸小檗碱片 (Berberine Hydrochloride Tablets), 0.1 g, NMPA approval 国药准字 H37022447, held by Shandong Xinhua Pharmaceutical Co., Ltd, whose approved insert prints the excipient list. That is the reference product for this record. It is not registered in Egypt. The reference product is 0.1 g (100 mg). No NMPA-approved berberine hydrochloride tablet at 300 mg was found, so this record strength is not matched by the reference; the composition is the same product at a lower strength.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+    "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+    "https://www.tga.gov.au/resources/artg/534225"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
      "api": "Berberine hydrochloride",
@@ -1964,8 +3340,9 @@ var REFPROD={
     },
     "fields": {
      "dosageFormRoute": {
-      "v": null,
-      "reason": "No registered finished product in either market."
+      "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
+      "src": "nmpa",
+      "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
       "v": [
@@ -1975,24 +3352,70 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No label exists for this film-coated tablet in either market."
+      "v": [
+       {
+        "n": "淀粉 (starch)",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref",
+        "fn": "Maize starch",
+        "note": "the insert says starch without naming the source grain; the reference dataset entry is maize starch"
+       },
+       {
+        "n": "羟丙甲纤维素 (hypromellose)",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "微粉硅胶 (colloidal silicon dioxide)",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref",
+        "fn": "Colloidal silicon dioxide"
+       },
+       {
+        "n": "硬脂酸镁 (magnesium stearate)",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref",
+        "fn": "Magnesium stearate"
+       },
+       {
+        "n": "羧甲基淀粉钠 (sodium starch glycolate)",
+        "f": "Disintegrant",
+        "fs": "excref",
+        "fn": "Sodium starch glycolate"
+       },
+       {
+        "n": "包衣粉 (coating powder)",
+        "f": null,
+        "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
+       }
+      ],
+      "src": "nmpa",
+      "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed",
+       "colour": "yellow (core and coat)",
+       "coat": "sugar-coated or film-coated"
+      },
+      "src": "nmpa",
+      "note": "Section [性状] of the approved insert."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
+      "src": "nmpa",
+      "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "36 个月 (36 months)",
+      "src": "nmpa",
+      "note": "Section [有效期] of the approved insert."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "遮光，密封保存 - protect from light, store sealed",
+      "src": "nmpa",
+      "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
       "v": null,
@@ -2001,27 +3424,227 @@ var REFPROD={
      "labData": {
       "v": null,
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
+     },
+     "supplementComposition": {
+      "v": [
+       {
+        "n": "calcium hydrogen phosphate dihydrate"
+       },
+       {
+        "n": "Carnauba Wax"
+       },
+       {
+        "n": "colloidal anhydrous silica"
+       },
+       {
+        "n": "croscarmellose sodium"
+       },
+       {
+        "n": "crospovidone"
+       },
+       {
+        "n": "glyceryl mono and dicaprylocaprate"
+       },
+       {
+        "n": "iron oxide red"
+       },
+       {
+        "n": "magnesium stearate"
+       },
+       {
+        "n": "maltodextrin"
+       },
+       {
+        "n": "microcrystalline cellulose"
+       },
+       {
+        "n": "polyvinyl alcohol"
+       },
+       {
+        "n": "povidone"
+       },
+       {
+        "n": "purified talc"
+       },
+       {
+        "n": "sodium lauryl sulfate"
+       },
+       {
+        "n": "titanium dioxide"
+       }
+      ],
+      "src": "tga-artg",
+      "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
-    "conflicts": [],
+    "conflicts": [
+     "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
+     "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
+     "Strength: the Chinese approval found is 0.1 g. A 25 mg approval from the same manufacturer exists (H37022448). No approved berberine hydrochloride tablet at 300 mg or 500 mg was found in any register checked, so those records are matched by composition, not by strength."
+    ],
     "saltBasis": {
      "statedOn": "salt",
      "statement": "The active is named as Berberine hydrochloride and the claim is 300; the record states no base equivalent.",
      "basisOf": "the record's own active row, which names the salt and gives no base equivalent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "China",
+     "regulator": "National Medical Products Administration (NMPA), China",
+     "product": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "holder": "山东新华制药股份有限公司 (Shandong Xinhua Pharmaceutical Co., Ltd), Zibo, Shandong",
+      "strength": "0.1 g berberine hydrochloride per tablet",
+      "form": "片剂 (糖衣片、薄膜衣片) - tablet, sugar-coated or film-coated; oral",
+      "activeIngredient": "berberine hydrochloride (盐酸小檗碱)",
+      "approvalNumber": "国药准字 H37022447",
+      "approvalType": "NMPA drug approval (chemical drug); Class A OTC (甲类非处方药)",
+      "approvalDate": "insert first approved 2007.04.06, revised 2010.10.01 and 2015.12.01; current registration record dated 2025-02-17 (one listing gives 2015-03-20 for the same number)",
+      "standard": "Chinese Pharmacopoeia 2015 edition, Part II",
+      "status": "approved and listed (approval valid)",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+      "sourceType": "the manufacturer’s approved package insert, published on the manufacturer’s own site",
+      "recordUrl": "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+      "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "alsoApproved": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "strength": "25 mg per tablet",
+      "approvalNumber": "国药准字 H37022448",
+      "holder": "same manufacturer",
+      "excipientsVerbatimZh": "淀粉、羟丙甲纤维素、微粉硅胶、硬脂酸镁、蔗糖、滑石粉、糊精，色素：柠檬黄",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/a59c1706-8d7d-482d-808c-87d894e68d9d.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "checkedElsewhere": {
+      "unitedStates": "no FDA-approved berberine (Orange Book zero rows; Drugs@FDA zero applications)",
+      "unitedKingdom": "no UK licensed product (emc search) and no traditional herbal registration (MHRA THR list, 29 October 2026)",
+      "europeanUnion": "the EMA centrally authorised list could not be queried from here; no claim is made beyond the national registers checked",
+      "egypt": "no berberine product in the human pharmaceutical register; one herbal combination (Adjuventa) only"
+     },
+     "note": "Foreign reference, not an Egyptian registration. This is an approved medicine in China, not a supplement: the approval number is an NMPA chemical-drug approval and the insert carries the Chinese Pharmacopoeia standard.",
+     "india": {
+      "result": "no usable reference",
+      "pharmacopoeia": "the Indian Pharmacopoeia Commission catalogue lists a Berberine CHLORIDE reference standard (IPRS lot 18/17) and no berberine hydrochloride monograph entry was found, so the premise that the hydrochloride is in the IP is not confirmed",
+      "products": "berberine hydrochloride 500 mg tablets are marketed in India (for example Berbeshine, Akumentis Healthcare; I-Berine 500 mg, Ilac Healthcare) but no approved package insert or licence record publishing the excipients was found, and a pharmacy listing is not an official record, so nothing was taken from them",
+      "sourceUrl": "https://ipc.gov.in/shop/index.php?route=product/search&search=berberine",
+      "retrieved": "2026-12-25"
+     }
+    },
+    "supplementRef": {
+     "isRegisteredSupplement": true,
+     "isApprovedMedicine": false,
+     "warning": "Registered supplement, not an approved medicine. Berberine is not an approved drug in the US, the UK or Egypt, so this is not a reference product in the regulatory sense used for the other records, and nothing here should be read as an approval.",
+     "register": "Therapeutic Goods Administration (TGA), Australian Register of Therapeutic Goods (ARTG): listed medicine",
+     "product": {
+      "tradeName": "Swisse Ultispan High Strength Berberine",
+      "sponsor": "Swisse Wellness Pty Ltd, Collingwood, Victoria, Australia",
+      "artgId": "534225",
+      "registrationNumber": "ARTG ID 534225 (licence category LI, listed medicine)",
+      "artgStartDate": "3 December 2026",
+      "status": "Active",
+      "market": "Australia",
+      "dosageForm": "Tablet, film coated",
+      "route": "Oral",
+      "activeIngredient": "Berberis vulgaris root extract dry concentrate 625 mg, equivalent to 6.88 g of Berberis vulgaris (dry)",
+      "berberineForm": "Berberis vulgaris root dry extract (a botanical extract, not berberine hydrochloride); the register states no berberine content for it",
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/534225",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=534225&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25"
+     },
+     "excipientsVerbatim": [
+      "calcium hydrogen phosphate dihydrate",
+      "Carnauba Wax",
+      "colloidal anhydrous silica",
+      "croscarmellose sodium",
+      "crospovidone",
+      "glyceryl mono and dicaprylocaprate",
+      "iron oxide red",
+      "magnesium stearate",
+      "maltodextrin",
+      "microcrystalline cellulose",
+      "polyvinyl alcohol",
+      "povidone",
+      "purified talc",
+      "sodium lauryl sulfate",
+      "titanium dioxide"
+     ],
+     "excipientsNote": "Copied verbatim from the “Other Ingredients (Excipients)” list of the ARTG public summary PDF for 534225, produced 25.12.2026. The register prints names only, no quantities, and does not say which excipient sits in the core and which in the film coat.",
+     "alsoRegistered": {
+      "tradeName": "Caruso's BERBERINE 500",
+      "sponsor": "Caruso's Natural Health Pty Ltd",
+      "artgId": "430001",
+      "registrationNumber": "ARTG ID 430001 (licence category LI, listed medicine)",
+      "artgStartDate": "6 December 2023",
+      "dosageForm": "Tablet, film coated",
+      "activeIngredient": "Berberis aristata root extract dry concentrate 1000 mg, equivalent to 90 g of Berberis aristata (dry)",
+      "excipientsVerbatim": [
+       "calcium hydrogen phosphate dihydrate",
+       "Carnauba Wax",
+       "colloidal anhydrous silica",
+       "croscarmellose sodium",
+       "crospovidone",
+       "hypromellose",
+       "macrogol 400",
+       "macrogol 8000",
+       "magnesium stearate",
+       "microcrystalline cellulose",
+       "povidone"
+      ],
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/430001",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=430001&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25",
+      "note": "Second registered option, kept because it is also a single-active film-coated tablet with a full excipient list published by the register."
+     },
+     "egyptHerbalRegister": {
+      "tradeName": "Adjuventa",
+      "registrationNumber": "505H/2026",
+      "register": "Egyptian Drug Authority, Herbal Medicine register",
+      "applicant": "Majestic Biopharma",
+      "dosageForm": "Hard gelatin capsules, oral",
+      "status": "Valid",
+      "composition": "LICORICE 200 mg; ALOE 100 mg; berberine stem dry extract 100 mg; BISMUTH CITRATE 120 mg",
+      "shelfLife": "24 months",
+      "packs": "Carton box containing 1, 2 or 3 (Al/PVC) strips of 10 hard gelatin capsules",
+      "physical": "H.G.C size 00, opaque blue cap and white body, containing off-white to light gray powder",
+      "excipients": null,
+      "excipientsNote": "The EDA record carries no leaflet attachment and the register prints no excipient list, so this registered Egyptian herbal product has no published composition beyond its four active ingredients.",
+      "sourceUrl": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+      "retrieved": "2026-12-25",
+      "note": "Registered Egyptian herbal product and the only Egyptian registration containing berberine, but it is a four-active combination, so it is recorded as the Egyptian registered option, not as a berberine reference."
+     },
+     "pharmacopoeia": {
+      "source": "Chinese Pharmacopoeia, Part II, monograph “Berberine Hydrochloride” (盐酸小檗碱), item 1435 in the 2020 edition; also carried in the 2025 edition",
+      "content": "Yellow crystalline powder; C20H18ClNO4 as the dihydrate, 5,6-dihydro-9,10-dimethoxybenzo[g]-1,3-benzodioxolo[5,6-a]quinolizinium chloride dihydrate; assay not less than 97.0% (extracted) or 98.0% (synthetic) calculated on the anhydrous basis",
+      "status": "Specification source only. It is a monograph for the API, not a product composition, and it is not a marketing authorisation.",
+      "readFrom": "a secondary reproduction of the monograph text (antpedia, https://www.antpedia.com/?action-pharmdetail-id-3705=), not from the official Pharmacopoeia",
+      "retrieved": "2026-12-25"
+     },
+     "notUsed": {
+      "unitedStates": "The United States has no supplement registration or approval: a US Supplement Facts label is not a regulatory reference, so none is used. For the record, a US single-ingredient berberine hydrochloride product with a full published label was found (Nutricost Berberine 1,200 mg, berberine hydrochloride 1,200 mg per 2 capsules, other ingredients hypromellose, silica, olive oil, magnesium stearate, microcrystalline cellulose; NIH Dietary Supplement Label Database entry 316999, retrieved 2026-12-25) and is deliberately not used here."
+     },
+     "status": "secondary: kept because the register publishes a full composition, but the primary reference for this record is the Chinese approved medicine in ref.foreignRef, which matches the berberine hydrochloride salt this record uses"
     }
    }
   },
   "berberine-combo": {
-   "state": "none",
-   "finding": "No product matching this combination is registered. The only Egyptian product containing berberine is Adjuventa, a different four-active capsule (licorice, aloe, berberine stem dry extract, bismuth citrate).",
+   "state": "foreign_reference",
+   "api": "Berberine (four-active combination)",
+   "strength": "320 mg berberine chloride claim",
+   "finding": "No product matching this combination is registered. The only Egyptian product containing berberine is Adjuventa, a different four-active capsule (licorice, aloe, berberine stem dry extract, bismuth citrate). Outside Egypt, berberine hydrochloride IS an approved medicine in China: 盐酸小檗碱片 (Berberine Hydrochloride Tablets), 0.1 g, NMPA approval 国药准字 H37022447, held by Shandong Xinhua Pharmaceutical Co., Ltd, whose approved insert prints the excipient list. That is the reference product for this record. It is not registered in Egypt. This record is a four-active combination. The reference product is a single-ingredient berberine hydrochloride tablet, so it is not a match for the combination; it is the reference for the berberine hydrochloride in it.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+    "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+    "https://www.tga.gov.au/resources/artg/534225"
    ],
-   "retrieved": "2026-12-24",
+   "retrieved": "2026-12-25",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
      "api": "Berberine (four-active combination)",
@@ -2045,8 +3668,9 @@ var REFPROD={
     },
     "fields": {
      "dosageFormRoute": {
-      "v": null,
-      "reason": "No registered product in either market."
+      "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
+      "src": "nmpa",
+      "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
       "v": [
@@ -2056,24 +3680,70 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No label exists. The composition in this record comes from patent EP 3117825, which is not a product label and is not a source for excipients."
+      "v": [
+       {
+        "n": "淀粉 (starch)",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref",
+        "fn": "Maize starch",
+        "note": "the insert says starch without naming the source grain; the reference dataset entry is maize starch"
+       },
+       {
+        "n": "羟丙甲纤维素 (hypromellose)",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "微粉硅胶 (colloidal silicon dioxide)",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref",
+        "fn": "Colloidal silicon dioxide"
+       },
+       {
+        "n": "硬脂酸镁 (magnesium stearate)",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref",
+        "fn": "Magnesium stearate"
+       },
+       {
+        "n": "羧甲基淀粉钠 (sodium starch glycolate)",
+        "f": "Disintegrant",
+        "fs": "excref",
+        "fn": "Sodium starch glycolate"
+       },
+       {
+        "n": "包衣粉 (coating powder)",
+        "f": null,
+        "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
+       }
+      ],
+      "src": "nmpa",
+      "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed",
+       "colour": "yellow (core and coat)",
+       "coat": "sugar-coated or film-coated"
+      },
+      "src": "nmpa",
+      "note": "Section [性状] of the approved insert."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
+      "src": "nmpa",
+      "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "36 个月 (36 months)",
+      "src": "nmpa",
+      "note": "Section [有效期] of the approved insert."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "遮光，密封保存 - protect from light, store sealed",
+      "src": "nmpa",
+      "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
       "v": null,
@@ -2082,23 +3752,221 @@ var REFPROD={
      "labData": {
       "v": null,
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
+     },
+     "supplementComposition": {
+      "v": [
+       {
+        "n": "calcium hydrogen phosphate dihydrate"
+       },
+       {
+        "n": "Carnauba Wax"
+       },
+       {
+        "n": "colloidal anhydrous silica"
+       },
+       {
+        "n": "croscarmellose sodium"
+       },
+       {
+        "n": "crospovidone"
+       },
+       {
+        "n": "glyceryl mono and dicaprylocaprate"
+       },
+       {
+        "n": "iron oxide red"
+       },
+       {
+        "n": "magnesium stearate"
+       },
+       {
+        "n": "maltodextrin"
+       },
+       {
+        "n": "microcrystalline cellulose"
+       },
+       {
+        "n": "polyvinyl alcohol"
+       },
+       {
+        "n": "povidone"
+       },
+       {
+        "n": "purified talc"
+       },
+       {
+        "n": "sodium lauryl sulfate"
+       },
+       {
+        "n": "titanium dioxide"
+       }
+      ],
+      "src": "tga-artg",
+      "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
-    "conflicts": [],
+    "conflicts": [
+     "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
+     "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
+     "Strength: the Chinese approval found is 0.1 g. A 25 mg approval from the same manufacturer exists (H37022448). No approved berberine hydrochloride tablet at 300 mg or 500 mg was found in any register checked, so those records are matched by composition, not by strength."
+    ],
     "saltBasis": {
      "statedOn": "salt",
      "statement": "The active is named as Berberine chloride ; Red yeast rice ; Morus alba extract ; Policosanol and the claim is 320; the record states no base equivalent.",
      "basisOf": "the record's own active row, which names the salt and gives no base equivalent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "China",
+     "regulator": "National Medical Products Administration (NMPA), China",
+     "product": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "holder": "山东新华制药股份有限公司 (Shandong Xinhua Pharmaceutical Co., Ltd), Zibo, Shandong",
+      "strength": "0.1 g berberine hydrochloride per tablet",
+      "form": "片剂 (糖衣片、薄膜衣片) - tablet, sugar-coated or film-coated; oral",
+      "activeIngredient": "berberine hydrochloride (盐酸小檗碱)",
+      "approvalNumber": "国药准字 H37022447",
+      "approvalType": "NMPA drug approval (chemical drug); Class A OTC (甲类非处方药)",
+      "approvalDate": "insert first approved 2007.04.06, revised 2010.10.01 and 2015.12.01; current registration record dated 2025-02-17 (one listing gives 2015-03-20 for the same number)",
+      "standard": "Chinese Pharmacopoeia 2015 edition, Part II",
+      "status": "approved and listed (approval valid)",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/665f8a9f-68cc-49ef-88ee-b4173d93c0a4.pdf",
+      "sourceType": "the manufacturer’s approved package insert, published on the manufacturer’s own site",
+      "recordUrl": "https://yaopiwen.com/drug/%E5%B1%B1%E4%B8%9C%E6%96%B0%E5%8D%8E%E5%88%B6%E8%8D%AF%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-%E7%9B%90%E9%85%B8%E5%B0%8F%E6%AA%97%E7%A2%B1%E7%89%87-%E5%9B%BD%E8%8D%AF%E5%87%86%E5%AD%97H37022447.html",
+      "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "alsoApproved": {
+      "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
+      "strength": "25 mg per tablet",
+      "approvalNumber": "国药准字 H37022448",
+      "holder": "same manufacturer",
+      "excipientsVerbatimZh": "淀粉、羟丙甲纤维素、微粉硅胶、硬脂酸镁、蔗糖、滑石粉、糊精，色素：柠檬黄",
+      "sourceUrl": "https://www.xhzy.com/YPSMS/2025-04-17/a59c1706-8d7d-482d-808c-87d894e68d9d.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "checkedElsewhere": {
+      "unitedStates": "no FDA-approved berberine (Orange Book zero rows; Drugs@FDA zero applications)",
+      "unitedKingdom": "no UK licensed product (emc search) and no traditional herbal registration (MHRA THR list, 29 October 2026)",
+      "europeanUnion": "the EMA centrally authorised list could not be queried from here; no claim is made beyond the national registers checked",
+      "egypt": "no berberine product in the human pharmaceutical register; one herbal combination (Adjuventa) only"
+     },
+     "note": "Foreign reference, not an Egyptian registration. This is an approved medicine in China, not a supplement: the approval number is an NMPA chemical-drug approval and the insert carries the Chinese Pharmacopoeia standard.",
+     "india": {
+      "result": "no usable reference",
+      "pharmacopoeia": "the Indian Pharmacopoeia Commission catalogue lists a Berberine CHLORIDE reference standard (IPRS lot 18/17) and no berberine hydrochloride monograph entry was found, so the premise that the hydrochloride is in the IP is not confirmed",
+      "products": "berberine hydrochloride 500 mg tablets are marketed in India (for example Berbeshine, Akumentis Healthcare; I-Berine 500 mg, Ilac Healthcare) but no approved package insert or licence record publishing the excipients was found, and a pharmacy listing is not an official record, so nothing was taken from them",
+      "sourceUrl": "https://ipc.gov.in/shop/index.php?route=product/search&search=berberine",
+      "retrieved": "2026-12-25"
+     }
+    },
+    "supplementRef": {
+     "isRegisteredSupplement": true,
+     "isApprovedMedicine": false,
+     "warning": "Registered supplement, not an approved medicine. Berberine is not an approved drug in the US, the UK or Egypt, so this is not a reference product in the regulatory sense used for the other records, and nothing here should be read as an approval.",
+     "register": "Therapeutic Goods Administration (TGA), Australian Register of Therapeutic Goods (ARTG): listed medicine",
+     "product": {
+      "tradeName": "Swisse Ultispan High Strength Berberine",
+      "sponsor": "Swisse Wellness Pty Ltd, Collingwood, Victoria, Australia",
+      "artgId": "534225",
+      "registrationNumber": "ARTG ID 534225 (licence category LI, listed medicine)",
+      "artgStartDate": "3 December 2026",
+      "status": "Active",
+      "market": "Australia",
+      "dosageForm": "Tablet, film coated",
+      "route": "Oral",
+      "activeIngredient": "Berberis vulgaris root extract dry concentrate 625 mg, equivalent to 6.88 g of Berberis vulgaris (dry)",
+      "berberineForm": "Berberis vulgaris root dry extract (a botanical extract, not berberine hydrochloride); the register states no berberine content for it",
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/534225",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=534225&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25"
+     },
+     "excipientsVerbatim": [
+      "calcium hydrogen phosphate dihydrate",
+      "Carnauba Wax",
+      "colloidal anhydrous silica",
+      "croscarmellose sodium",
+      "crospovidone",
+      "glyceryl mono and dicaprylocaprate",
+      "iron oxide red",
+      "magnesium stearate",
+      "maltodextrin",
+      "microcrystalline cellulose",
+      "polyvinyl alcohol",
+      "povidone",
+      "purified talc",
+      "sodium lauryl sulfate",
+      "titanium dioxide"
+     ],
+     "excipientsNote": "Copied verbatim from the “Other Ingredients (Excipients)” list of the ARTG public summary PDF for 534225, produced 25.12.2026. The register prints names only, no quantities, and does not say which excipient sits in the core and which in the film coat.",
+     "alsoRegistered": {
+      "tradeName": "Caruso's BERBERINE 500",
+      "sponsor": "Caruso's Natural Health Pty Ltd",
+      "artgId": "430001",
+      "registrationNumber": "ARTG ID 430001 (licence category LI, listed medicine)",
+      "artgStartDate": "6 December 2023",
+      "dosageForm": "Tablet, film coated",
+      "activeIngredient": "Berberis aristata root extract dry concentrate 1000 mg, equivalent to 90 g of Berberis aristata (dry)",
+      "excipientsVerbatim": [
+       "calcium hydrogen phosphate dihydrate",
+       "Carnauba Wax",
+       "colloidal anhydrous silica",
+       "croscarmellose sodium",
+       "crospovidone",
+       "hypromellose",
+       "macrogol 400",
+       "macrogol 8000",
+       "magnesium stearate",
+       "microcrystalline cellulose",
+       "povidone"
+      ],
+      "sourceUrl": "https://www.tga.gov.au/resources/artg/430001",
+      "summaryPdfUrl": "https://www.ebs.tga.gov.au/servlet/xmlmillr6?dbid=ebs/PublicHTML/pdfStore.nsf&docid=430001&agid=(PrintDetailsPublic)&actionid=1",
+      "retrieved": "2026-12-25",
+      "note": "Second registered option, kept because it is also a single-active film-coated tablet with a full excipient list published by the register."
+     },
+     "egyptHerbalRegister": {
+      "tradeName": "Adjuventa",
+      "registrationNumber": "505H/2026",
+      "register": "Egyptian Drug Authority, Herbal Medicine register",
+      "applicant": "Majestic Biopharma",
+      "dosageForm": "Hard gelatin capsules, oral",
+      "status": "Valid",
+      "composition": "LICORICE 200 mg; ALOE 100 mg; berberine stem dry extract 100 mg; BISMUTH CITRATE 120 mg",
+      "shelfLife": "24 months",
+      "packs": "Carton box containing 1, 2 or 3 (Al/PVC) strips of 10 hard gelatin capsules",
+      "physical": "H.G.C size 00, opaque blue cap and white body, containing off-white to light gray powder",
+      "excipients": null,
+      "excipientsNote": "The EDA record carries no leaflet attachment and the register prints no excipient list, so this registered Egyptian herbal product has no published composition beyond its four active ingredients.",
+      "sourceUrl": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+      "retrieved": "2026-12-25",
+      "note": "Registered Egyptian herbal product and the only Egyptian registration containing berberine, but it is a four-active combination, so it is recorded as the Egyptian registered option, not as a berberine reference."
+     },
+     "pharmacopoeia": {
+      "source": "Chinese Pharmacopoeia, Part II, monograph “Berberine Hydrochloride” (盐酸小檗碱), item 1435 in the 2020 edition; also carried in the 2025 edition",
+      "content": "Yellow crystalline powder; C20H18ClNO4 as the dihydrate, 5,6-dihydro-9,10-dimethoxybenzo[g]-1,3-benzodioxolo[5,6-a]quinolizinium chloride dihydrate; assay not less than 97.0% (extracted) or 98.0% (synthetic) calculated on the anhydrous basis",
+      "status": "Specification source only. It is a monograph for the API, not a product composition, and it is not a marketing authorisation.",
+      "readFrom": "a secondary reproduction of the monograph text (antpedia, https://www.antpedia.com/?action-pharmdetail-id-3705=), not from the official Pharmacopoeia",
+      "retrieved": "2026-12-25"
+     },
+     "notUsed": {
+      "unitedStates": "The United States has no supplement registration or approval: a US Supplement Facts label is not a regulatory reference, so none is used. For the record, a US single-ingredient berberine hydrochloride product with a full published label was found (Nutricost Berberine 1,200 mg, berberine hydrochloride 1,200 mg per 2 capsules, other ingredients hypromellose, silica, olive oil, magnesium stearate, microcrystalline cellulose; NIH Dietary Supplement Label Database entry 316999, retrieved 2026-12-25) and is deliberately not used here."
+     },
+     "status": "secondary: kept because the register publishes a full composition, but the primary reference for this record is the Chinese approved medicine in ref.foreignRef, which matches the berberine hydrochloride salt this record uses"
     }
    }
   },
   "metronidazole-200": {
-   "state": "none",
-   "finding": "No 200 mg metronidazole tablet is registered. The generic-name search for 'METRONIDAZOLE' (37 human-pharmaceutical products) contains no 200 mg tablet; 200 mg appears only as an oral suspension (Metronidazole-ATCO Pharma, 200 mg/5 mL) and as a strength inside combination products. Oral tablets are registered at 250 mg and 500 mg only.",
+   "state": "foreign_reference",
+   "api": "Metronidazole 200 mg (reference batch formula)",
+   "strength": "see ref",
+   "finding": "No metronidazole 200 mg tablet is registered in Egypt: the register's metronidazole products are 250 and 500 mg tablets, suspensions, infusions, gels and creams. Outside Egypt the reference product at this strength is Flagyl 200mg Tablets, the originator brand, authorised in Ireland (PA0540/100/007) and now listed by the HPRA among withdrawn medicines. It is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://assets.hpra.ie/products/Human/18030/Licence_PA0540-100-007_18042023123241.pdf"
    ],
    "retrieved": "2026-12-24",
    "ref": {
@@ -2134,24 +4002,68 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No source for a 200 mg tablet: no Egyptian product to have a leaflet and no US label in that form."
+      "v": [
+       {
+        "n": "Calcium hydrogen phosphate dihydrate",
+        "f": "Diluent",
+        "fs": "excref",
+        "fn": "Dibasic calcium phosphate dihydrate"
+       },
+       {
+        "n": "Maize starch",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref"
+       },
+       {
+        "n": "Povidone",
+        "f": "Binder; Polymer / binder / film",
+        "fs": "excref",
+        "fn": "Povidone (PVP)"
+       },
+       {
+        "n": "Magnesium stearate",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref"
+       },
+       {
+        "n": "Hypromellose",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "Macrogol 400",
+        "f": "Solubiliser / base",
+        "fs": "excref",
+        "fn": "Polyethylene glycol 400"
+       }
+      ],
+      "src": "hpra",
+      "note": "Section 6.1 of the HPRA SmPC for Flagyl 200mg Tablets. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "White to off-white circular biconvex, film-coated tablet impressed ‘Flagyl 200’ on one side, plain on the reverse",
+       "shape": "circular, biconvex",
+       "colour": "white to off-white",
+       "imprint": "Flagyl 200",
+       "coat": "film-coated"
+      },
+      "src": "hpra",
+      "note": "Section 3 of the HPRA SmPC. Note the tool’s own coat line calls this record an uncoated tablet; the reference product is film-coated, and the difference is recorded rather than copied."
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "White PVDC-coated UPVC/aluminium foil strip packs of 21 tablets; HDPE containers of 250 tablets",
+      "src": "hpra"
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "3 years",
+      "src": "hpra",
+      "note": "Section 6.3 of the HPRA SmPC."
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "Store below 30 °C in the original packaging (protect from light)",
+      "src": "hpra"
      },
      "dissolution": {
       "v": {
@@ -2167,7 +4079,8 @@ var REFPROD={
      }
     },
     "conflicts": [
-     "This record is a 200 mg reference-batch formula, a strength that neither Egypt nor the US registers as a tablet. The record therefore has a dissolution method and no product."
+     "This record is a 200 mg reference-batch formula, a strength that neither Egypt nor the US registers as a tablet. The record therefore has a dissolution method and no product.",
+     "Form: the record’s coat line says no coat, an uncoated tablet; the reference product Flagyl 200 mg is film-coated. Both are recorded; the reference is not edited to match the record."
     ],
     "saltBasis": {
      "statedOn": "not stated",
@@ -2175,11 +4088,32 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "Ireland",
+     "regulator": "Health Products Regulatory Authority (HPRA), Ireland",
+     "product": {
+      "tradeName": "Flagyl 200mg Tablets",
+      "holder": "Sanofi-Aventis Ireland Limited T/A SANOFI",
+      "strength": "200 mg metronidazole per tablet",
+      "form": "Film-coated tablet",
+      "activeIngredient": "metronidazole (no salt)",
+      "approvalNumber": "PA0540/100/007",
+      "approvalType": "national marketing authorisation (Ireland)",
+      "status": "listed by the HPRA under withdrawn medicines; the SmPC remains published",
+      "sourceUrl": "https://assets.hpra.ie/products/Human/18030/Licence_PA0540-100-007_18042023123241.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Flagyl is the originator metronidazole brand and this is its 200 mg tablet, the same strength as this record. No Egyptian or US product exists at 200 mg.",
+     "note": "Foreign reference, not an Egyptian registration. The product is withdrawn in Ireland, which is recorded rather than hidden."
     }
    }
   },
   "metronidazole-50ec": {
    "state": "none",
+   "api": "Metronidazole 50 mg (enteric-coated pellet capsule)",
+   "strength": "see ref",
    "finding": "No metronidazole enteric-coated pellet capsule is registered at any strength. The 37 metronidazole products in the human-pharmaceutical register include hard gelatin capsules only as combination products (bismuth/tetracycline quadruple therapy), never as a single-ingredient enteric-coated pellet capsule.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
@@ -2253,12 +4187,72 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "found": false,
+     "whatWasLookedFor": "a metronidazole 50 mg enteric-coated pellet capsule, as approved by any regulator",
+     "checked": [
+      {
+       "source": "EDA register (Egypt)",
+       "result": "no metronidazole enteric-coated pellet capsule at any strength; the 37 metronidazole products are tablets, suspensions, infusions, gels and creams"
+      },
+      {
+       "source": "FDA Orange Book and Drugs@FDA",
+       "result": "the only metronidazole capsule is Flagyl 375 mg (NDA 020334), a different strength and not enteric-coated pellets; no 50 mg capsule"
+      },
+      {
+       "source": "emc (UK licensed products)",
+       "result": "metronidazole products are tablets, suspensions, gels, cream and infusion; no enteric-coated pellet capsule"
+      }
+     ],
+     "conclusion": "No reference product exists at 50 mg in enteric-coated pellet form in any register checked. The record keeps its empty fields with their reasons rather than borrowing a tablet reference, which would describe a different dosage form.",
+     "registeredInEgypt": false
     }
    }
   },
   "paracetamol": {
    "state": "found",
+   "api": "Paracetamol",
+   "strengthRequested": "500 mg",
+   "trade": "Panadol 500 mg",
+   "strength": "500.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Alexandria Co. For Pharmaceuticals and Chemical Industries",
+   "licensor": [
+    "GLAXO SMITHKLINE CONSUMER HEALTH-IRELAND (IRELAND)"
+   ],
+   "reg": "27330",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "US Tylenol Extra Strength label, section Inactive ingredients (the Egyptian Panadol leaflet is a scan)",
+     "items": [
+      "Carnauba wax",
+      "Corn starch",
+      "FD&C Red No. 40 aluminium lake",
+      "Hypromellose",
+      "Magnesium stearate",
+      "Modified starch",
+      "Polyethylene glycol",
+      "Powdered cellulose",
+      "Pregelatinised starch",
+      "Propylene glycol",
+      "Shellac",
+      "Sodium starch glycolate",
+      "Titanium dioxide"
+     ]
+    }
+   ],
+   "excipNote": "Not from the Egyptian leaflet: that PDF is a scan with an empty text layer. This list is the US Tylenol Extra Strength 500 mg label, recorded in ref.fields.qualitativeComposition with its source.",
+   "leaflet": "https://196.46.22.218/Attachments/178788224_231131653202388.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Prices at retrieval: 1 strip of 6 tablets 1.75 EGP, 2 strips of 12 13.50 EGP. The leaflet PDF is a scan with an empty text layer, so nothing here comes from it.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -2432,7 +4426,43 @@ var REFPROD={
   },
   "ibuprofen": {
    "state": "found",
+   "api": "Ibuprofen",
+   "strengthRequested": "200 mg",
+   "trade": "Brufen 200 mg",
+   "strength": "200.000 mg",
+   "form": "Sugar Coated Tablets",
+   "applicant": "Kahira Pharmaceuticals and Chemical Industries; Gypto Pharma",
+   "licensor": [
+    "Abbott Laboratories (Pakistan) Limited, Landhi, Opposite Radio Pakistan, Transmission Centre, Hyderabad Road Landhi, Karachi West (PAKISTAN)"
+   ],
+   "reg": "17140",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet, section 6.1",
+     "items": [
+      "Maize starch",
+      "Magnesium stearate",
+      "Acacia",
+      "Sucrose",
+      "Calcium sulphate",
+      "Sodium carboxymethylcellulose",
+      "Opalux pink",
+      "Hard paraffin",
+      "Talc"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/5449884_169124572026348.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Prices at retrieval: 1 strip of 10 tablets 16.00 EGP, 1 strip of 15 23.00 EGP.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -2597,7 +4627,49 @@ var REFPROD={
   },
   "diclofenac": {
    "state": "found",
+   "api": "Diclofenac sodium",
+   "strengthRequested": "50 mg",
+   "trade": "Voltaren",
+   "strength": "50.000 mg",
+   "form": "Enteric Coated Tablet",
+   "applicant": "Novartis Pharma (Egypt)",
+   "licensor": [
+    "Novartis Pharma Schweiz AG , 6343 Risch, Switzerland Subsidiary of Novartis Pharma AG Lichtstrasse 35-4056 Basel (SWITZERLAND)"
+   ],
+   "reg": "18722",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet, section 6.1",
+     "items": [
+      "Maize starch",
+      "Lactose monohydrate",
+      "Sodium starch glycolate type A",
+      "Microcrystalline cellulose",
+      "Colloidal anhydrous silica",
+      "Povidone K30",
+      "Magnesium stearate",
+      "Hypromellose",
+      "Talc",
+      "Iron oxide yellow",
+      "Titanium dioxide",
+      "Macrogolglycerol hydroxystearate",
+      "Iron oxide red",
+      "Methacrylic acid - ethyl acrylate copolymer (1:1) dispersion 30%",
+      "Macrogol 8000",
+      "Silicone antifoam emulsion SE 2"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/24660750_101491392026735.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Two attachments: the professional leaflet and the patient leaflet (24660750_2612257212025951.pdf). Price at retrieval: 1 strip of 10 tablets 24.00 EGP. The leaflet states 4.16 mg sodium per 50 mg enteric-coated tablet.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -2639,14 +4711,15 @@ var REFPROD={
      "note": "The 25 mg and 75 mg delayed-release tablets are also RLD Yes and DISCN."
     },
     "label": {
-     "state": "found",
+     "state": "not_used",
      "title": "Diclofenac Sodium D/R (diclofenac sodium) tablet, delayed release",
      "labeler": "DIRECT_RX (repackager)",
      "setid": "32b988ec-61f9-603f-e054-00144ff88e88",
      "published": "2023-04-03",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32b988ec-61f9-603f-e054-00144ff88e88",
      "src": "dailymed",
-     "note": "Novartis's own SPL for the Voltaren delayed-release tablet is not in DailyMed; this is a repackager's version of that label, so the composition is the US product's, but the labeler is not the RLD holder."
+     "note": "A repackager’s copy of a diclofenac sodium delayed-release tablet label. It was never the source of this record’s fields, which come from the Egyptian originator’s EDA leaflet and register page, and it is marked so it cannot be mistaken for the reference.",
+     "usedForFields": false
     },
     "fields": {
      "dosageFormRoute": {
@@ -2794,8 +4867,10 @@ var REFPROD={
    }
   },
   "hctz": {
-   "state": "none",
-   "finding": "No single-ingredient hydrochlorothiazide product is registered in Egypt. The generic-name search returned 50 products and every one is a fixed combination (with valsartan, olmesartan, amlodipine, bisoprolol, losartan, telmisartan or candesartan) at 12.5 or 25 mg. A trade search for 'Esidrex', the originator brand, returned no rows. So there is no Egyptian monotherapy product to use as a reference.",
+   "state": "foreign_reference",
+   "api": "Hydrochlorothiazide",
+   "strength": "see ref",
+   "finding": "No single-ingredient hydrochlorothiazide product is registered in Egypt, so the reference is a US one. The Orange Book names HYDROCHLOROTHIAZIDE (IVAX SUB TEVA PHARMS) 25 mg tablets, ANDA 083177, as the reference listed drug, and the label in this record is that application holder’s own. It is not registered in Egypt.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -2935,12 +5010,67 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "Hydrochlorothiazide Tablets, USP",
+      "holder": "Teva Pharmaceuticals, Inc. (application held by IVAX SUB TEVA PHARMS)",
+      "strength": "25 mg",
+      "form": "Tablet, oral",
+      "activeIngredient": "hydrochlorothiazide",
+      "approvalNumber": "ANDA 083177",
+      "approvalType": "abbreviated new drug application (FDA), reference listed drug",
+      "status": "prescription, marketed; the Orange Book marks this product RLD Yes, TE code AA",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7e03988e-4bc3-4a68-a69c-dab2d568006a",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "For hydrochlorothiazide 25 mg tablets the reference listed drug is this ANDA product: no originator brand remains on the US market, so the RLD holder’s own label is the regulator record.",
+     "note": "Foreign reference, not an Egyptian registration. This is a reference listed drug, not an originator brand; the distinction is stated rather than smoothed over."
     }
    }
   },
   "azithromycin": {
    "state": "found",
+   "api": "Azithromycin dihydrate",
+   "strengthRequested": "500 mg",
+   "trade": "Zithromax",
+   "strength": "500.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Haupt Pharma Latina S.r.l (ITALY)",
+   "licensor": [
+    "Pfizer Italia s.r.l, Via Isonzo, 71-04100 Latina (ITALY)"
+   ],
+   "reg": "34464",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet, section 6.1",
+     "items": [
+      "Pregelatinised starch",
+      "Calcium phosphate dibasic anhydrous",
+      "Carmellose sodium",
+      "Magnesium stearate",
+      "Sodium lauryl sulphate 90/10 blend",
+      "Purified water",
+      "Titanium dioxide",
+      "Lactose (in the coating)",
+      "Hypromellose",
+      "Triacetin"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/35263181184_3141123162026329.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Applicant is Pfizer Biopharmaceuticals Egypt LLC. Storage site is an Egyptian logistics company. Price at retrieval: 1 blister of 3 tablets 160.00 EGP. The leaflet is an EDA translation of the Italian SmPC. EDA route field says I.V. infusion for a tablet record.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -3027,9 +5157,7 @@ var REFPROD={
        {
         "n": "Sodium lauryl sulphate 90/10 blend",
         "f": null,
-        "fr": "the tool's excipient reference records no entry for this blend",
-        "what": "The Zithromax labelling names the blend's two components: magnesium stearate and sodium lauryl sulphate. It prints no ratio between them, so the 90/10 in the name is not attributed to either.",
-        "wsrc": "zithromax-label"
+        "fr": "the tool's excipient reference records no entry for this blend"
        },
        {
         "n": "Purified water",
@@ -3112,7 +5240,27 @@ var REFPROD={
   },
   "vitamind3": {
    "state": "found",
+   "api": "Cholecalciferol (vitamin D3)",
+   "strengthRequested": "1000 IU",
+   "trade": "Cholecalcital 1000 IU",
+   "strength": "1000.000 I.U.",
+   "form": "Film Coated Tablets",
+   "applicant": "Multicare Egypt for Pharmaceutical Industries",
+   "licensor": [
+    "Multicare Egypt for Pharmaceutical Industries (EGYPT)"
+   ],
+   "reg": "35769",
+   "regType": "Local",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/235484-Cholecalcital 1000 IU.pdf",
    "retrieved": "2026-12-24",
+   "caution": "This is a local product, not an originator brand: no vitamin D3 1000 IU originator is registered in Egypt. Price at retrieval: 1 strip of 10 tablets 11.00 EGP. The leaflet PDF is a scan with an empty text layer.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -3211,7 +5359,38 @@ var REFPROD={
   },
   "amlodipine": {
    "state": "found",
+   "api": "Amlodipine besylate",
+   "strengthRequested": "5 mg",
+   "trade": "Norvasc",
+   "strength": "5.000 mg",
+   "form": "Tablets",
+   "applicant": "Viatris Egypt",
+   "licensor": [
+    "UPJOHN UK LIMITED,Ramsgate Road,Sandwich,Kent,CT 13 9NJ (UNITED KINGDOM)"
+   ],
+   "reg": "23114",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Microcrystalline cellulose",
+      "Dibasic calcium phosphate anhydrous",
+      "Sodium starch glycolate",
+      "Magnesium stearate"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/9401016_410101519202364.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Prices at retrieval: 1 blister of 10 tablets 54.00 EGP. A second attachment is the patient leaflet.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -3350,7 +5529,42 @@ var REFPROD={
   },
   "cefixime": {
    "state": "found",
+   "api": "Cefixime",
+   "strengthRequested": "200 mg",
+   "trade": "SUPRAX 200 mg",
+   "strength": "200.000 mg",
+   "form": "Hard Gelatin Capsules",
+   "applicant": "HIKMA SPECIALIZED PHARMACEUTICALS",
+   "licensor": [
+    "Hikma pharmaceutical Jordan (JAPAN)"
+   ],
+   "reg": "18264",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Carmellose calcium (carboxymethylcellulose calcium)",
+      "Magnesium stearate",
+      "Colloidal silicon dioxide (Aerosil 200)",
+      "Azorubine (carmoisine)",
+      "Indigotine (FD&C Blue 2)",
+      "Titanium dioxide",
+      "Gelatin",
+      "Shellac, propylene glycol, sodium hydroxide, povidone (capsule ink)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/18508664_814254192026733.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Price at retrieval: 1 blister of 8 capsules 138.00 EGP. Two storage sites: HIKMA PHARMA and Pharma Overseas Trading.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -3511,10 +5725,13 @@ var REFPROD={
    }
   },
   "cefuroxime": {
-   "state": "none",
-   "finding": "No cefuroxime axetil 250 mg tablet is registered in Egypt. The whole market returns 6 products: the only oral film-coated tablet is ZIMOCEFOX 500 mg (BIOMED), 250 mg exists only as a powder for oral suspension (ZIMOCEFOX 250 mg), and the rest are injections. A trade search for Zinnat, the originator brand, returns nothing, so no originator product is registered either.",
+   "state": "foreign_reference",
+   "api": "Cefuroxime axetil",
+   "strength": "see ref",
+   "finding": "No cefuroxime axetil 250 mg tablet is registered in Egypt. Outside Egypt the reference product is CEFTIN (cefuroxime axetil) 250 mg film-coated tablets, GlaxoSmithKline, FDA NDA 050605, whose own approved labeling supplies the fields. It is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/050605s052,050672s038lbl.pdf"
    ],
    "retrieved": "2026-12-24",
    "ref": {
@@ -3546,14 +5763,15 @@ var REFPROD={
      "note": "125 and 500 mg are the same application; all three strengths are DISCN."
     },
     "label": {
-     "state": "found_other_manufacturer",
+     "state": "superseded",
      "title": "Cefuroxime Axetil Tablets USP",
      "labeler": "AUROBINDO PHARMA LIMITED",
      "setid": "faef39e9-d793-4191-a728-310f6fab759d",
      "published": "2024-05-01",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faef39e9-d793-4191-a728-310f6fab759d",
      "src": "dailymed",
-     "note": "The Ceftin label is no longer published in DailyMed. This is a current US manufacturer's label for the same product and strength, not the RLD's own label, and it is tagged as such."
+     "note": "Aurobindo Pharma’s generic label, used in the earlier pass. Replaced as the source of this record’s fields by the originator Ceftin label from the FDA, because a generic is not the reference. Kept visible.",
+     "usedForFields": false
     },
     "fields": {
      "dosageFormRoute": {
@@ -3571,38 +5789,54 @@ var REFPROD={
       "v": [
        {
         "n": "Colloidal silicon dioxide",
-        "f": "Glidant",
+        "f": "Glidant; Glidant / suspending aid",
         "fs": "excref"
        },
        {
         "n": "Croscarmellose sodium",
-        "f": "Disintegrant",
+        "f": "Disintegrant; Disintegrant / filler",
         "fs": "excref"
        },
        {
         "n": "Hydrogenated vegetable oil",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Lipid base / vehicle",
+        "fs": "excref"
        },
        {
         "n": "Hypromellose",
-        "f": "Polymer / binder / film",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "Methylparaben",
+        "f": "Preservative",
         "fs": "excref"
        },
        {
         "n": "Microcrystalline cellulose",
-        "f": "Diluent",
+        "f": "Diluent; Diluent / disintegrant; Diluent / dry binder; Diluent, binder, disintegrant, lubricant; Suspending / filler; Suspending / thickening agent",
         "fs": "excref"
        },
        {
-        "n": "Polyethylene glycol",
-        "f": null,
-        "fr": "no exact entry in the tool's excipient reference for this grade"
+        "n": "Propylene glycol",
+        "f": "Co-solvent / humectant",
+        "fs": "excref"
+       },
+       {
+        "n": "Propylparaben",
+        "f": "Preservative",
+        "fs": "excref"
+       },
+       {
+        "n": "Sodium benzoate",
+        "f": "Preservative",
+        "fs": "excref"
        },
        {
         "n": "Sodium lauryl sulfate",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Surfactant / wetting agent; Wetting agent",
+        "fs": "excref"
        },
        {
         "n": "Titanium dioxide",
@@ -3610,31 +5844,30 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
-      "note": "From the US manufacturer's label; there is no Egyptian 250 mg product to compare against."
+      "src": "fda-label",
+      "note": "Section 11 of the CEFTIN approved labeling, names only. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
       "v": {
-       "text": "250 mg: white to off-white, film-coated, capsule-shaped tablet with A33 debossed on one side and plain on the other",
+       "text": "250 mg: white, capsule-shaped, film-coated tablet engraved with “GX ES7” on one side and blank on the other",
        "shape": "capsule-shaped",
-       "colour": "white to off-white",
-       "imprint": "A33",
-       "score": null,
+       "colour": "white",
+       "imprint": "GX ES7",
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "fda-label"
      },
      "packaging": {
-      "v": "US: bottles of 20 (NDC 65862-699-20) and 60",
-      "src": "dailymed"
+      "v": "Bottles of 20 tablets (NDC 0173-0387-00)",
+      "src": "fda-label"
      },
      "shelfLife": {
       "v": null,
       "reason": "No Egyptian product at this strength and the US label states no shelf life."
      },
      "storage": {
-      "v": null,
-      "reason": "Not captured from the US label in this pass, and there is no Egyptian product."
+      "v": "Store the tablets between 15 °C and 30 °C (59 °F and 86 °F); replace the cap securely after each opening",
+      "src": "fda-label"
      },
      "dissolution": {
       "v": {
@@ -3657,12 +5890,67 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "CEFTIN (cefuroxime axetil) Tablets",
+      "holder": "GlaxoSmithKline",
+      "strength": "250 mg cefuroxime (as cefuroxime axetil)",
+      "form": "Film-coated tablet, oral",
+      "activeIngredient": "cefuroxime axetil",
+      "approvalNumber": "NDA 050605",
+      "approvalType": "new drug application (FDA)",
+      "approvalDate": "labeling revision 2021 (initial US approval of the application is earlier)",
+      "status": "prescription, marketed (the 2021 labeling is the current one on Drugs@FDA)",
+      "sourceUrl": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/050605s052,050672s038lbl.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Ceftin is GSK’s originator cefuroxime axetil and the 250 mg film-coated tablet is the same strength and form as this record.",
+     "note": "Foreign reference, not an Egyptian registration. The earlier pass used Aurobindo’s generic label for this record; a generic is not the reference, so the fields are re-sourced to the originator’s own approved labeling."
     }
    }
   },
   "levofloxacin": {
    "state": "found",
+   "api": "Levofloxacin hemihydrate",
+   "strengthRequested": "500 mg",
+   "trade": "Tavanic",
+   "strength": "500.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Sanofi-Egypt",
+   "licensor": [
+    "Sanofi-Aventis Deutschland GmbH Brüningstrasse 50 D-65926 Frankfurt am Main (GERMANY)"
+   ],
+   "reg": "20363",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Crospovidone",
+      "Hypromellose",
+      "Microcrystalline cellulose",
+      "Sodium stearyl fumarate",
+      "Titanium dioxide",
+      "Talc",
+      "Macrogol",
+      "Yellow ferric oxide (E 172)",
+      "Red ferric oxide (E 172)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/49244754_1514913572026565.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Price at retrieval: 1 blister of 5 tablets 192.00 EGP. Each tablet contains 512.46 mg levofloxacin hemihydrate, equivalent to 500 mg levofloxacin.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -3820,7 +6108,42 @@ var REFPROD={
   },
   "clarithromycin": {
    "state": "found",
+   "api": "Clarithromycin",
+   "strengthRequested": "500 mg",
+   "trade": "Klacid 500 mg",
+   "strength": "500.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Kahira Pharmaceuticals and Chemical Industries; Global Advanced Pharmaceuticals (GAP)",
+   "licensor": [],
+   "reg": "21844",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Croscarmellose sodium",
+      "Microcrystalline cellulose",
+      "Silicon dioxide",
+      "Povidone K29-32",
+      "Stearic acid",
+      "Magnesium stearate",
+      "Talc",
+      "Hypromellose",
+      "Sorbitan monooleate",
+      "Propylene glycol"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/124351436_141259252025123.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Abbott Scientific Office is the applicant, but the register has no Licensor Holder row for this product. Price at retrieval: 1 pack of 2 strips of 7 tablets 257.00 EGP.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -3981,7 +6304,43 @@ var REFPROD={
   },
   "doxycycline": {
    "state": "found",
+   "api": "Doxycycline hyclate",
+   "strengthRequested": "100 mg",
+   "trade": "Vibramycin",
+   "strength": "100.000 mg",
+   "form": "Hard Gelatin Capsules",
+   "applicant": "Viatris Egypt",
+   "licensor": [
+    "Pfizer Limited (UNITED KINGDOM)"
+   ],
+   "reg": "18050",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Gelatin",
+      "Titanium dioxide",
+      "Quinoline yellow",
+      "Ponceau red",
+      "Brilliant blue",
+      "Lactose monohydrate",
+      "Corn starch",
+      "Alginic acid",
+      "Magnesium stearate",
+      "Sodium lauryl sulfate"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/15820464_109654162024488.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Applicant is Pfizer Biopharmaceuticals Egypt LLC; manufacturer and packager are Viatris Egypt. Price at retrieval: 1 pack of 2 blisters of 5 capsules 65.00 EGP.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -4147,7 +6506,45 @@ var REFPROD={
   },
   "bisoprolol": {
    "state": "found",
+   "api": "Bisoprolol fumarate",
+   "strengthRequested": "5 mg",
+   "trade": "Concor 5mg",
+   "strength": "5.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Amoun Pharmaceutical Company",
+   "licensor": [
+    "Merck Healthcare Germany GmbH Waldstrasse 3 64331 Weiterstadt (GERMANY)"
+   ],
+   "reg": "23899",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Colloidal anhydrous silica",
+      "Magnesium stearate",
+      "Crospovidone",
+      "Microcrystalline cellulose",
+      "Maize starch",
+      "Calcium hydrogen phosphate anhydrous",
+      "Iron oxide yellow",
+      "Dimethicone 100",
+      "Macrogol 400",
+      "Hypromellose",
+      "Titanium dioxide"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/20870516_1014649202026939.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -4321,7 +6718,44 @@ var REFPROD={
   },
   "carvedilol": {
    "state": "found",
+   "api": "Carvedilol",
+   "strengthRequested": "25 mg",
+   "trade": "Dilatrend 25 mg",
+   "strength": "25.000 mg",
+   "form": "Tablets",
+   "applicant": "Delpharm Milano S.r.l (ITALY)",
+   "licensor": [
+    "Cheplapharm Arzneimittel GmbH - Ziegelhof 24 17489 Greifswald (GERMANY)"
+   ],
+   "reg": "18846",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Colloidal silicon dioxide",
+      "Crospovidone",
+      "Hypromellose",
+      "Lactose",
+      "Magnesium stearate",
+      "Polyethylene glycol",
+      "Polysorbate 80",
+      "Povidone",
+      "Sucrose",
+      "Titanium dioxide"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "",
    "retrieved": "2026-12-24",
+   "caution": "The register's Physical Characters field contains only 'x' and its Storage Conditions field only ' C', so both are missing on the register page itself. No leaflet PDF is attached to this registration.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -4488,8 +6922,10 @@ var REFPROD={
    }
   },
   "enalapril": {
-   "state": "none",
-   "finding": "No 10 mg enalapril product under the originator brand. Renitec is registered only at 20 mg (Global NAPI Pharmaceuticals). Single-ingredient enalapril maleate 10 mg is registered by GNP (PRES 10 mg), Apex (Ezapril 10 mg) and El Obour Modern (PRESSLIGHT 10 mg), so the strength exists but no originator product does.",
+   "state": "foreign_reference",
+   "api": "Enalapril maleate",
+   "strength": "see ref",
+   "finding": "No 10 mg enalapril product under the originator brand is registered in Egypt: Renitec is registered only at 20 mg. Outside Egypt the reference product is VASOTEC (enalapril maleate) 10 mg tablets, NDA 018998, whose holder’s own label supplies the fields. It is not registered in Egypt.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -4610,12 +7046,33 @@ var REFPROD={
      "basisOf": "the record's own active row, which names the salt and gives no base equivalent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "VASOTEC (enalapril maleate) Tablets",
+      "holder": "Bausch Health US LLC (the current NDA holder; Merck developed the product)",
+      "strength": "10 mg",
+      "form": "Tablet, oral",
+      "activeIngredient": "enalapril maleate",
+      "approvalNumber": "NDA 018998",
+      "approvalType": "new drug application (FDA)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39631f1f-5d19-43c1-b504-bf56d991ed97",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "Vasotec is the originator enalapril brand and the 10 mg tablet is the same strength as this record. Egypt registers the brand only at 20 mg.",
+     "note": "Foreign reference, not an Egyptian registration. The label is the current NDA holder’s own."
     }
    }
   },
   "valsartan": {
-   "state": "none",
-   "finding": "No valsartan originator product. A trade search for Diovan returns nothing. Single-ingredient valsartan is registered only as local brands: Pressval 40, 80 and 320 mg (Next pharma) and Disartan 320 mg (GNP); the rest of the 50 products are combinations with hydrochlorothiazide and/or amlodipine.",
+   "state": "foreign_reference",
+   "api": "Valsartan",
+   "strength": "see ref",
+   "finding": "No valsartan originator product is registered in Egypt: a trade search for Diovan returns nothing. Outside Egypt the reference product is DIOVAN (valsartan) 80 mg tablets, NDA 021283, whose holder’s own label supplies the fields. It is not registered in Egypt.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -4759,12 +7216,65 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "DIOVAN (valsartan) tablets",
+      "holder": "Novartis Pharmaceuticals Corporation",
+      "strength": "80 mg",
+      "form": "Tablet, oral",
+      "activeIngredient": "valsartan",
+      "approvalNumber": "NDA 021283",
+      "approvalType": "new drug application (FDA)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ddba454-f3e6-43c2-a7a6-58365d297213",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "Diovan is the originator valsartan brand and the 80 mg tablet is the same strength as this record.",
+     "note": "Foreign reference, not an Egyptian registration."
     }
    }
   },
   "glimepiride": {
    "state": "found",
+   "api": "Glimepiride",
+   "strengthRequested": "2 mg",
+   "trade": "Amaryl 2mg",
+   "strength": "2.000 mg",
+   "form": "Tablets",
+   "applicant": "Sanofi (Egypt)",
+   "licensor": [
+    "Sanofi Aventis-Deutschland GmbH Bruningstrasse 50 -D-65926 Frankfurt am Main (GERMANY)"
+   ],
+   "reg": "19397",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Lactose monohydrate",
+      "Sodium starch glycolate grade A",
+      "Povidone (polyvinylpyrrolidone 250000)",
+      "Microcrystalline cellulose PH101",
+      "Magnesium stearate",
+      "Purified water",
+      "Yellow ferric oxide (E 172)",
+      "Indigo carmine aluminium lake (E 132)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/34454756_2110102122024929.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -4921,7 +7431,40 @@ var REFPROD={
   },
   "sitagliptin": {
    "state": "found",
+   "api": "Sitagliptin phosphate monohydrate",
+   "strengthRequested": "100 mg",
+   "trade": "Januvia 100 mg",
+   "strength": "100.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Organon Pharma (UK) Ltd",
+   "licensor": [
+    "Merck Sharp and Dohme B.V. Waarderweg 39 2031 BN Haarlem (The Netherlands)"
+   ],
+   "reg": "26006",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Microcrystalline cellulose",
+      "Calcium hydrogen phosphate (dibasic calcium phosphate anhydrous)",
+      "Croscarmellose sodium",
+      "Magnesium stearate",
+      "Sodium stearyl fumarate",
+      "Propyl gallate (US label only)",
+      "Polyvinyl alcohol, polyethylene glycol, talc, titanium dioxide, red iron oxide, yellow iron oxide (US film coat)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/177410000_31131010192024957.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -5072,7 +7615,44 @@ var REFPROD={
   },
   "empagliflozin": {
    "state": "found",
+   "api": "Empagliflozin",
+   "strengthRequested": "10 mg",
+   "trade": "Jardiance",
+   "strength": "10.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Rottendorf Pharma GmbH (GERMANY)",
+   "licensor": [
+    "Boehringer Ingelheim International GmbH, Binger strasse 173, 55216 Ingelheim am Rhein (GERMANY)"
+   ],
+   "reg": "31479",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Lactose monohydrate",
+      "Microcrystalline cellulose",
+      "Hydroxypropyl cellulose",
+      "Croscarmellose sodium",
+      "Colloidal anhydrous silica",
+      "Magnesium stearate",
+      "Hypromellose",
+      "Titanium dioxide (E171)",
+      "Talc",
+      "Macrogol 400",
+      "Iron oxide yellow (E172)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/15928858164_813819362023980.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -5240,10 +7820,13 @@ var REFPROD={
    }
   },
   "ketoprofen": {
-   "state": "none",
-   "finding": "No ketoprofen 100 mg plain tablet and no originator product at that strength. Profenid is registered only as Bi-profenid 75 mg; ketoprofen 100 mg exists in Egypt only as GESIFAST SR, a sustained-release film-coated tablet (NAPCO). The rest of the 50 products are 25, 50 and 150 mg tablets, injections, syrups, gels and dexketoprofen products.",
+   "state": "foreign_reference",
+   "api": "Ketoprofen",
+   "strength": "see ref",
+   "finding": "No ketoprofen 100 mg plain tablet and no originator product at that strength is registered in Egypt: Profenid is registered only as a gel. Outside Egypt the reference product is Profenid 100 mg film-coated tablets, Sanofi, authorised in Romania (6448/2014/01), whose SmPC supplies the fields. It is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.anm.ro/_/_RCP/RCP_6448_15.05.14.pdf"
    ],
    "retrieved": "2026-12-24",
    "ref": {
@@ -5280,24 +7863,73 @@ var REFPROD={
       "src": "eda-register"
      },
      "qualitativeComposition": {
-      "v": null,
-      "reason": "No product of this form and strength in either market to have a label."
+      "v": [
+       {
+        "n": "Lactose monohydrate",
+        "f": "Diluent; Filler / tonicity",
+        "fs": "excref"
+       },
+       {
+        "n": "Maize starch",
+        "f": "Binder; Diluent / binder; Diluent / disintegrant; Diluent / dry binder",
+        "fs": "excref"
+       },
+       {
+        "n": "Pregelatinised starch",
+        "f": "Diluent / binder; Disintegrant / filler",
+        "fs": "excref"
+       },
+       {
+        "n": "Croscarmellose sodium",
+        "f": "Disintegrant; Disintegrant / filler",
+        "fs": "excref"
+       },
+       {
+        "n": "Magnesium stearate",
+        "f": "Lubricant; Lubricant / wetting agent",
+        "fs": "excref"
+       },
+       {
+        "n": "Colloidal silicon dioxide",
+        "f": "Glidant; Glidant / suspending aid",
+        "fs": "excref"
+       },
+       {
+        "n": "Hypromellose",
+        "f": "Binder (drug layering); Polymer / binder / film; Separating layer",
+        "fs": "excref",
+        "fn": "Hypromellose (HPMC)"
+       },
+       {
+        "n": "Macrogol 6000",
+        "f": null,
+        "fr": "no entry in the tool’s excipient reference under this name"
+       }
+      ],
+      "src": "anm",
+      "note": "Section 6.1 of the Romanian SmPC: lactoză monohidrat, amidon de porumb, amidon pregelatinizat, croscarmeloză sodică, stearat de magneziu, dioxid de siliciu coloidal, hipromeloză, macrogol 6000. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": {
+       "text": "Comprimate filmate rotunde, biconvexe, de culoare alb-crem, inscripţionate cu „100” pe una din feţe - round, biconvex, off-white to cream film-coated tablets engraved “100” on one face",
+       "shape": "round, biconvex",
+       "colour": "off-white to cream",
+       "imprint": "100",
+       "coat": "film-coated"
+      },
+      "src": "anm"
      },
      "packaging": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "Carton with 2 PVC/Al blisters of 15 film-coated tablets",
+      "src": "anm"
      },
      "shelfLife": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "3 ani (3 years)",
+      "src": "anm"
      },
      "storage": {
-      "v": null,
-      "reason": "Same reason as the composition."
+      "v": "No special storage conditions required (the SmPC states none)",
+      "src": "anm"
      },
      "dissolution": {
       "v": {
@@ -5320,12 +7952,64 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "Romania (European Union)",
+     "regulator": "Romanian National Agency for Medicines and Medical Devices (ANM)",
+     "product": {
+      "tradeName": "Profenid 100 mg comprimate filmate",
+      "holder": "SANOFI ROMÂNIA S.R.L., Bucharest",
+      "strength": "100 mg ketoprofen per tablet",
+      "form": "Film-coated tablet, oral",
+      "activeIngredient": "ketoprofen",
+      "approvalNumber": "6448/2014/01",
+      "approvalType": "national marketing authorisation (Romania)",
+      "status": "authorised; last renewed May 2014, text revised June 2023",
+      "sourceUrl": "https://www.anm.ro/_/_RCP/RCP_6448_15.05.14.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Profenid is Sanofi’s originator ketoprofen and the 100 mg film-coated tablet is the same strength and form as this record. The US has no ketoprofen tablet and the UK has only gels, so a European national authorisation is the record used.",
+     "note": "Foreign reference, not an Egyptian registration. The SmPC is in Romanian; the excipient names are translated one for one and kept with the original list in the note."
     }
    }
   },
   "celecoxib": {
    "state": "found",
+   "api": "Celecoxib",
+   "strengthRequested": "200 mg",
+   "trade": "Celebrex 200 mg",
+   "strength": "200.000 mg",
+   "form": "Hard Gelatin Capsules",
+   "applicant": "Viatris Egypt",
+   "licensor": [
+    "Viatris Pharma GmbH,Lutticher strasse 5 53842 troisdrof (GERMANY)"
+   ],
+   "reg": "20704",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Croscarmellose sodium",
+      "Edible inks",
+      "Gelatin",
+      "Lactose monohydrate",
+      "Magnesium stearate",
+      "Povidone",
+      "Sodium lauryl sulfate"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/55300700_710556232025361.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -5474,7 +8158,42 @@ var REFPROD={
   },
   "esomeprazole": {
    "state": "found",
+   "api": "Esomeprazole magnesium trihydrate",
+   "strengthRequested": "20 mg",
+   "trade": "NEXIUM",
+   "strength": "20.000 mg",
+   "form": "Gastro resistant tablet",
+   "applicant": "AstraZeneca Egypt for Pharmaceutical Industries",
+   "licensor": [],
+   "reg": "24210",
+   "regType": "Bulk",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Glyceryl monostearate 40-55",
+      "Hydroxypropyl cellulose",
+      "Hypromellose",
+      "Magnesium stearate",
+      "Methacrylic acid copolymer type C",
+      "Polysorbate 80",
+      "Sugar spheres",
+      "Talc",
+      "Triethyl citrate",
+      "Gelatin and colourants (capsule shell)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/129228504_2515918582025824.pdf",
    "retrieved": "2026-12-24",
+   "caution": "The register's Physical Characters field says only 'gastro resistant tablets' and its Storage Conditions field only ' C'; no leaflet PDF is attached to this registration. The registration type is Bulk.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -5641,7 +8360,47 @@ var REFPROD={
   },
   "pantoprazole": {
    "state": "found",
+   "api": "Pantoprazole sodium sesquihydrate",
+   "strengthRequested": "40 mg",
+   "trade": "Controloc 40mg",
+   "strength": "40.000 mg",
+   "form": "Gastro resistant tablet",
+   "applicant": "Takeda GmbH, Oranienburg (GERMANY)",
+   "licensor": [
+    "Takeda GmbH, Byk-Gulden-Strasse 2,78467 Konstanz (GERMANY)"
+   ],
+   "reg": "19449",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Sodium carbonate anhydrous",
+      "Mannitol",
+      "Crospovidone",
+      "Povidone K90 (core) and K25 (coat)",
+      "Calcium stearate",
+      "Hypromellose 2910",
+      "Titanium dioxide (E171)",
+      "Yellow iron oxide (E172)",
+      "Propylene glycol",
+      "Methacrylic acid-ethyl acrylate copolymer (1:1)",
+      "Polysorbate 80",
+      "Sodium laurilsulfate",
+      "Triethyl citrate",
+      "Shellac and red iron oxide (printing ink)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/35263514_13965312024514.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -5827,7 +8586,43 @@ var REFPROD={
   },
   "rosuvastatin": {
    "state": "found",
+   "api": "Rosuvastatin calcium",
+   "strengthRequested": "10 mg",
+   "trade": "Crestor 10 mg",
+   "strength": "10.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "IPR Pharmaceuticals Inc. (PUERTO RICO)",
+   "licensor": [
+    "AstraZeneca UK Limited- 1 Francis crick avenue, Cambridge biomedical campus, Cambridge, CB2 0AA (UNITED KINGDOM)"
+   ],
+   "reg": "167",
+   "regType": "Bulk",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Lactose monohydrate",
+      "Microcrystalline cellulose",
+      "Calcium phosphate (tribasic)",
+      "Crospovidone",
+      "Magnesium stearate",
+      "Hypromellose",
+      "Glycerol triacetin (triacetin)",
+      "Titanium dioxide (E171)",
+      "Ferric oxide red (E172) - 10, 20 and 40 mg tablets",
+      "Ferric oxide yellow (E172) - 5 mg tablet only"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/141418716_69134322026758.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -5990,8 +8785,10 @@ var REFPROD={
    }
   },
   "simvastatin": {
-   "state": "none",
-   "finding": "No 20 mg simvastatin under the originator brand. Zocor is registered in Egypt only at 10 mg and 40 mg (Global NAPI Pharmaceuticals). Simvastatin 20 mg is registered as other brands, for example Corvast 20 mg (Egyphar), and inside ezetimibe combinations.",
+   "state": "foreign_reference",
+   "api": "Simvastatin",
+   "strength": "see ref",
+   "finding": "No 20 mg simvastatin under the originator brand is registered in Egypt: Zocor is registered there only at 10 mg and 40 mg. Outside Egypt the reference product is ZOCOR (simvastatin) 20 mg film-coated tablets, NDA 019766, whose holder’s own label supplies the fields. It is not registered in Egypt.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -6155,12 +8952,63 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "ZOCOR (simvastatin) tablet, film coated",
+      "holder": "Organon LLC (the current NDA holder; Merck developed the product)",
+      "strength": "20 mg",
+      "form": "Film-coated tablet, oral",
+      "activeIngredient": "simvastatin",
+      "approvalNumber": "NDA 019766",
+      "approvalType": "new drug application (FDA)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "Zocor is the originator simvastatin brand and the 20 mg film-coated tablet is the same strength and form as this record.",
+     "note": "Foreign reference, not an Egyptian registration."
     }
    }
   },
   "cetirizine": {
    "state": "found",
+   "api": "Cetirizine dihydrochloride",
+   "strengthRequested": "10 mg",
+   "trade": "Zyrtec 10mg F.C.T",
+   "strength": "10.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "GlaxoSmithKline (Egypt)",
+   "licensor": [],
+   "reg": "18036",
+   "regType": "Under License",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Microcrystalline cellulose",
+      "Lactose monohydrate",
+      "Colloidal anhydrous silica",
+      "Magnesium stearate",
+      "Hypromellose (US label, film coat)",
+      "Polyethylene glycol (US label, film coat)",
+      "Titanium dioxide (US label, film coat)",
+      "Croscarmellose sodium (US label)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/15635286_113141142025745.pdf",
    "retrieved": "2026-12-24",
+   "caution": "The register has no Licensor Holder row for this product; GlaxoSmithKline appears as manufacturer and storage site.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -6316,7 +9164,45 @@ var REFPROD={
   },
   "desloratadine": {
    "state": "found",
+   "api": "Desloratadine",
+   "strengthRequested": "5 mg",
+   "trade": "Aerius",
+   "strength": "5.000 mg",
+   "form": "Film Coated Tablets",
+   "applicant": "Organon Heist B.V. (BELGIUM)",
+   "licensor": [
+    "N.V.organon,Kloosterstraat 6,5349 AB Oss (The Netherlands)"
+   ],
+   "reg": "23712",
+   "regType": "Imported",
+   "mktType": "Local",
+   "mkt": "Marketed",
+   "status": [
+    "Applied for Re-Registration",
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "From the EDA-approved leaflet",
+     "items": [
+      "Calcium hydrogen phosphate dihydrate",
+      "Microcrystalline cellulose",
+      "Maize starch",
+      "Talc",
+      "Carnauba wax",
+      "White wax",
+      "Lactose monohydrate (coat)",
+      "Hypromellose (coat)",
+      "Titanium dioxide (coat)",
+      "Macrogol 400 (coat)",
+      "Indigotin (E132) (Egyptian coat) / FD&C Blue No. 2 aluminium lake (US coat)"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/Attachments/115833486_2812810162025347.pdf",
    "retrieved": "2026-12-24",
+   "caution": "",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -6486,10 +9372,13 @@ var REFPROD={
    }
   },
   "telmisartan": {
-   "state": "none",
-   "finding": "No telmisartan 20 mg product is registered in Egypt at all, originator or otherwise. Micardis is registered at 40 and 80 mg only (Boehringer Ingelheim), and all 25 telmisartan products in the register are 40 or 80 mg, alone or in combination.",
+   "state": "foreign_reference",
+   "api": "Telmisartan",
+   "strength": "see ref",
+   "finding": "No telmisartan 20 mg product is registered in Egypt at all, originator or otherwise: Micardis is registered there only at higher strengths. Outside Egypt the reference product is MICARDIS (telmisartan) 20 mg tablets, Boehringer Ingelheim, NDA 020850, whose own approved labeling supplies the fields. It is not registered in Egypt.",
    "sources": [
-    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/020850s045lbl.pdf"
    ],
    "retrieved": "2026-12-24",
    "ref": {
@@ -6520,14 +9409,15 @@ var REFPROD={
      "src": "ob"
     },
     "label": {
-     "state": "found_other_manufacturer",
+     "state": "superseded",
      "title": "MICARDIS (telmisartan) tablet",
      "labeler": "PHYSICIANS TOTAL CARE, INC. (repackager of the Boehringer Ingelheim label)",
      "setid": "3bb7bc69-7752-4c16-9c60-e61eb5355a4d",
      "published": "2012-02-28",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3bb7bc69-7752-4c16-9c60-e61eb5355a4d",
      "src": "dailymed",
-     "note": "Boehringer Ingelheim's own SPL for plain Micardis is not in DailyMed; the only plain-Micardis label is this repackager's reproduction of it. Named in full because it is a repackager, not the manufacturer."
+     "note": "Physicians Total Care’s repackaged copy of the Micardis label, used in the earlier pass. A repackager is not the reference, so the fields are re-sourced to Boehringer Ingelheim’s own approved labeling from the FDA. Kept visible.",
+     "usedForFields": false
     },
     "fields": {
      "dosageFormRoute": {
@@ -6545,55 +9435,55 @@ var REFPROD={
       "v": [
        {
         "n": "Sodium hydroxide",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "pH adjuster",
+        "fs": "excref"
        },
        {
         "n": "Meglumine",
         "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "fr": "no entry in the tool’s excipient reference under this name"
        },
        {
         "n": "Povidone",
-        "f": "Binder",
-        "fs": "excref"
+        "f": "Binder; Polymer / binder / film",
+        "fs": "excref",
+        "fn": "Povidone (PVP)"
        },
        {
         "n": "Sorbitol",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Sweetener / tonicity",
+        "fs": "excref"
        },
        {
         "n": "Magnesium stearate",
-        "f": "Lubricant",
+        "f": "Lubricant; Lubricant / wetting agent",
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
-      "note": "Only five excipients, and the label notes the tablets are hygroscopic and need protection from moisture."
+      "src": "fda-label",
+      "note": "Section 11 of the MICARDIS approved labeling, names only. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
       "v": {
-       "text": "20 mg: white or off-white, round, uncoated tablet imprinted with the BI logo on one side and 50 H on the other",
+       "text": "20 mg: white or off-white, round, uncoated tablets imprinted with the Boehringer Ingelheim logo on one side and “50H” on the other",
        "shape": "round",
        "colour": "white or off-white",
-       "imprint": "BI logo / 50 H",
-       "score": null,
+       "imprint": "BI logo / 50H",
        "coat": "uncoated"
       },
-      "src": "dailymed"
+      "src": "fda-label"
      },
      "packaging": {
-      "v": "US: individually blister-sealed cartons of 30 tablets as 3 x 10 cards",
-      "src": "dailymed"
+      "v": "Individually blister-sealed in cartons of 30 tablets as 3 x 10 cards (NDC 0597-0039-37)",
+      "src": "fda-label"
      },
      "shelfLife": {
       "v": null,
-      "reason": "The label states none and Egypt registers no 20 mg product."
+      "reason": "The FDA approved labeling states no shelf life for the tablets."
      },
      "storage": {
-      "v": null,
-      "reason": "The label says only that the tablets are hygroscopic and must be protected from moisture, with no temperature. Not captured further."
+      "v": "Store at 20 °C to 25 °C (68 °F to 77 °F); excursions permitted to 15 °C to 30 °C. Tablets should not be removed from blisters until immediately before administration",
+      "src": "fda-label"
      },
      "dissolution": {
       "v": {
@@ -6616,12 +9506,34 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "MICARDIS (telmisartan) tablets",
+      "holder": "Boehringer Ingelheim",
+      "strength": "20 mg",
+      "form": "Tablet, uncoated, oral",
+      "activeIngredient": "telmisartan",
+      "approvalNumber": "NDA 020850",
+      "approvalType": "new drug application (FDA)",
+      "approvalDate": "labeling revision 2022 (initial US approval 1998)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/020850s045lbl.pdf",
+      "retrieved": "2026-12-25"
+     },
+     "whyThisProduct": "Micardis is the originator telmisartan brand and the 20 mg tablet is the same strength as this record. The EU centrally authorised SmPC now covers only 40 and 80 mg, and the UK lists 40 and 80 mg, so the US approved labeling is the record that covers 20 mg.",
+     "note": "Foreign reference, not an Egyptian registration. The earlier pass used a repackager’s copy of this label; a repackager is not the reference, so the fields are re-sourced to the holder’s own approved labeling."
     }
    }
   },
   "lacosamide-gr": {
-   "state": "none",
-   "finding": "No Vimpat registration in Egypt: a trade search returns nothing. Lacosamide is registered by Egyptian manufacturers only, as 50, 100 and 200 mg film-coated tablets (Cosamidesun by Sun Pharma Egypt, Epilosamide by Zeta, Lacosamet by Inspire, Lacosadelta by Delta Pharma, Lacosanad by INAD) and as an I.V. infusion. No gastro-retentive product of any kind is registered.",
+   "state": "foreign_reference",
+   "api": "Lacosamide (gastro-retentive)",
+   "strength": "see ref",
+   "finding": "No Vimpat registration in Egypt. Outside Egypt the reference product is VIMPAT (lacosamide) 100 mg film-coated tablets, UCB, NDA 022253, whose holder’s own label supplies the fields. It is not registered in Egypt. The record is a floating gastro-retentive tablet and the reference is an immediate-release film-coated tablet, so the form differs and that is recorded.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -6775,11 +9687,32 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "VIMPAT (lacosamide) tablet, film coated",
+      "holder": "UCB, Inc.",
+      "strength": "100 mg",
+      "form": "Film-coated tablet, oral",
+      "activeIngredient": "lacosamide",
+      "approvalNumber": "NDA 022253",
+      "approvalType": "new drug application (FDA)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9e79b42c-38a3-4b2c-a196-a5a1948250e2",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "Vimpat is the originator lacosamide product and the 100 mg film-coated tablet is the same strength as this record. No gastro-retentive lacosamide tablet is approved anywhere, so the reference is the immediate-release tablet.",
+     "note": "Foreign reference, not an Egyptian registration. Form difference stated: the record is a floating gastro-retentive tablet; the reference is immediate release."
     }
    }
   },
   "lacosamide-sr": {
    "state": "none",
+   "api": "Lacosamide (sustained release)",
+   "strength": "see ref",
    "finding": "No sustained-release lacosamide product is registered in Egypt. The 25 lacosamide products are 50, 100 and 200 mg immediate-release film-coated tablets from local manufacturers plus an I.V. infusion; Vimpat itself is not registered.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
@@ -6859,12 +9792,34 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "found": false,
+     "whatWasLookedFor": "a sustained-release lacosamide tablet, as approved by any regulator",
+     "checked": [
+      {
+       "source": "EDA register (Egypt)",
+       "result": "no sustained-release lacosamide product; the 25 lacosamide products are 50, 100 and 200 mg immediate-release tablets and an oral solution"
+      },
+      {
+       "source": "FDA Orange Book",
+       "result": "Vimpat (lacosamide) tablets and oral solution, immediate release only; no sustained-release tablet"
+      },
+      {
+       "source": "DailyMed label for Vimpat (UCB)",
+       "result": "the approved label covers film-coated immediate-release tablets and an oral solution; no modified-release tablet"
+      }
+     ],
+     "conclusion": "No sustained-release lacosamide product is approved in any register checked, so this record has no reference product. Its fields stay empty with reasons rather than being filled from the immediate-release tablet, which dissolves differently.",
+     "registeredInEgypt": false
     }
    }
   },
   "semaglutide": {
-   "state": "none",
-   "finding": "No semaglutide product of any kind is registered in Egypt. A generic-name search returns zero rows and Rybelsus returns zero rows, so neither the originator nor any generic is registered.",
+   "state": "foreign_reference",
+   "api": "Semaglutide (Rybelsus)",
+   "strength": "see ref",
+   "finding": "No semaglutide product of any kind is registered in Egypt: the generic-name search returns zero rows and Rybelsus is not in the register. Outside Egypt the reference product is RYBELSUS (oral semaglutide) 3 mg tablets, Novo Nordisk, NDA 213051, whose holder’s own label supplies the fields. It is not registered in Egypt.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -6985,12 +9940,33 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "RYBELSUS (oral semaglutide) tablet",
+      "holder": "Novo Nordisk Pharmaceuticals, Inc.",
+      "strength": "3 mg",
+      "form": "Tablet, oral",
+      "activeIngredient": "semaglutide",
+      "approvalNumber": "NDA 213051",
+      "approvalType": "new drug application (FDA)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f15fac-7d98-4114-a2ec-92494a91da98",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "Rybelsus is Novo Nordisk’s oral semaglutide and the 3 mg tablet is the starting strength of the same product this record formulates.",
+     "note": "Foreign reference, not an Egyptian registration."
     }
    }
   },
   "valsartan-hctz": {
-   "state": "none",
-   "finding": "No valsartan/hydrochlorothiazide originator product. Searches for Co-Diovan and Diovan return nothing; the 50 valsartan products include many local valsartan/HCT combinations (Pressothioval, Blokatens HCT, Alkapress Trio, and others) but no Boehringer or Novartis product.",
+   "state": "foreign_reference",
+   "api": "Valsartan + hydrochlorothiazide",
+   "strength": "see ref",
+   "finding": "No valsartan/hydrochlorothiazide originator product is registered in Egypt: searches for Co-Diovan and Diovan return nothing. Outside Egypt the reference product is DIOVAN HCT (valsartan and hydrochlorothiazide) 80/12.5 mg film-coated tablets, NDA 020818, whose holder’s own label supplies the fields. It is not registered in Egypt.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
@@ -7139,12 +10115,68 @@ var REFPROD={
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
+    },
+    "foreignRef": {
+     "registeredInEgypt": false,
+     "jurisdiction": "United States",
+     "regulator": "US Food and Drug Administration (FDA)",
+     "product": {
+      "tradeName": "DIOVAN HCT (valsartan and hydrochlorothiazide) tablet, film coated",
+      "holder": "Novartis Pharmaceuticals Corporation",
+      "strength": "80 mg valsartan / 12.5 mg hydrochlorothiazide",
+      "form": "Film-coated tablet, oral",
+      "activeIngredient": "valsartan and hydrochlorothiazide",
+      "approvalNumber": "NDA 020818",
+      "approvalType": "new drug application (FDA)",
+      "status": "prescription, marketed",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d76a0419-05ee-437e-884c-65807aea9569",
+      "retrieved": "2026-12-24"
+     },
+     "whyThisProduct": "Diovan HCT is the originator combination and the 80/12.5 mg film-coated tablet is the strength this record formulates.",
+     "note": "Foreign reference, not an Egyptian registration."
     }
    }
   },
   "azithromycin-250": {
    "state": "found",
+   "api": "Azithromycin dihydrate",
+   "strengthRequested": "250 mg",
+   "trade": "Azithromycin- Zeta Pharma 250 mg",
+   "strength": "250.000 mg",
+   "form": "Hard Gelatin Capsules",
+   "applicant": "Zeta Pharma For Pharmaceutical Industries (Zeta Pharma)",
+   "licensor": [],
+   "reg": "38047",
+   "regType": "Local",
+   "mktType": "Tender&Export",
+   "mkt": "Marketed",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "Capsule contents and shell, from the EDA-approved leaflet",
+     "items": [
+      "Anhydrous lactose",
+      "Magnesium stearate",
+      "Sodium lauryl sulfate",
+      "Partially pregelatinised starch",
+      "Purified talc",
+      "Colloidal silicon dioxide (Aerosil 200)",
+      "Gelatin",
+      "Methylparaben",
+      "Propylparaben",
+      "Titanium dioxide",
+      "Sunset yellow",
+      "Carmoisine red",
+      "Brilliant blue"
+     ]
+    }
+   ],
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
    "retrieved": "2026-12-24",
+   "caution": "Marketing type is Tender&Export, not retail. The capsule is size 0, which is the same size the record's patent source fills.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
