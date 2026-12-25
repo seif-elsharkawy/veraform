@@ -2055,6 +2055,7 @@ function cardSummary(a,res,isCap){
       return cell(f2(_v)+'%',_l);
     })()+
     '<div class="sumline">'+esc(line)+'</div>'+
+    ((a&&a.transcribed)?('<div class="srctrans">'+esc(a.transcribed)+'</div>'):'')+
     ((function(){ var _n=_allocNote(a); return _n?('<div class="sumnote">'+esc(_n.trim())+'</div>'):''; })())+
     '</div>';
 }

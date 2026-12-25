@@ -114,20 +114,18 @@
   function readFirestore() {
     return Promise.all([
       import(SDK + 'firebase-app.js'),
-      import(SDK + 'firebase-app-check.js'),
       import(SDK + 'firebase-firestore.js')
     ]).then(function (mods) {
-      var appMod = mods[0], acMod = mods[1], fsMod = mods[2];
-      /* One default app for the whole page: the trial-result form further down
-         calls getApp() and initializeAppCheck() itself, so it finds this one and
-         reuses its App Check instance instead of creating a second. */
+      var appMod = mods[0], fsMod = mods[1];
+      /* App Check is deliberately NOT initialised here. It is off on the
+         project, so the read does not need a token, and asking for one costs a
+         whole round trip to Google before the query can even start - that was
+         the difference between a cold read landing inside the two-second budget
+         and landing outside it. The trial form further down initialises App
+         Check itself, at the moment a trial is actually written, which is the
+         only place a token is worth the wait. If enforcement is ever turned on
+         for reads, this is the line that has to come back. */
       var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FB);
-      try {
-        acMod.initializeAppCheck(app, {
-          provider: new acMod.ReCaptchaEnterpriseProvider(SITE_KEY),
-          isTokenAutoRefreshEnabled: true
-        });
-      } catch (e) { /* already initialised on this app: fine */ }
       var db = fsMod.getFirestore(app);
       return fsMod.getDocs(fsMod.collection(db, COLLECTION)).then(function (snap) {
         var recs = [];
@@ -151,9 +149,27 @@
     });
   }
 
+  /* the three downloads below are the first thing the page does: they are
+     started before the card is built, so they overlap with the browser's own
+     work instead of queueing behind it */
+  var PRE = null;
+  function preload() {
+    if (!PRE) {
+      try {
+        ['https://www.gstatic.com', 'https://firestore.googleapis.com'].forEach(function (h) {
+          var l = document.createElement('link');
+          l.rel = 'preconnect'; l.href = h; l.crossOrigin = 'anonymous';
+          document.head.appendChild(l);
+        });
+      } catch (e) {}
+      PRE = true;
+    }
+  }
+
   (function () {
     var snap = snapshot();
     var t0 = Date.now();
+    preload();
     var done = false;
     var fsPromise;
 
