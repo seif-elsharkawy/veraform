@@ -1526,7 +1526,7 @@ function tests(){
     var _txt=_items.map(function(x){return x.textContent;}).join(' ');
     add('Before you rely on this','it keeps the six claims',true,
         /not validated software/.test(_txt)&&/carries its basis/.test(_txt)&&/does not predict stability/.test(_txt)&&
-        /does not tell you the best formula/.test(_txt)&&/saved on your device/.test(_txt)&&/saved trial is final/.test(_txt));
+        /does not tell you the best formula/.test(_txt)&&/saved in this browser/.test(_txt)&&/copy is sent to this tool/.test(_txt)&&/saved trial is final/.test(_txt));
     var _q=document.getElementById('q');
     add('Before you rely on this','it sits above the search box',true,!!(_blk&&_q&&(_blk.compareDocumentPosition(_q)&Node.DOCUMENT_POSITION_FOLLOWING)));
   }

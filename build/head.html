@@ -1447,6 +1447,10 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 <style>
 /* the Tools panel: one column, one row per item, label left and count right */
 .toolpanel{display:block!important;width:276px!important;max-width:calc(100vw - 24px)!important;padding:4px 0!important;border-radius:12px!important}
+/* display:block with !important beats the browser's [hidden] rule, which is why
+   the panel was painted open while aria-expanded said closed. The attribute and
+   the paint now agree, and the toggle is the only thing that changes either. */
+.toolpanel[hidden]{display:none!important}
 .toolpanel .tgroup{display:block!important;padding:2px 0!important}
 .toolpanel .tgroup+.tgroup{border-top:1px solid var(--line)!important}
 .toolpanel .tgh{display:block!important;padding:5px 12px 2px!important;font-size:9.5px!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--muted)!important;font-weight:800!important;line-height:1.2!important}
@@ -1554,8 +1558,8 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
     </div>
   </div>
   <div class="lfilter" id="lfilter">
-    <button type="button" class="lf on" data-f="all">All records <span class="n" id="lfAllN">35</span></button>
-    <button type="button" class="lf" data-f="pub">Published formula <span class="n" id="lfPubN">7</span></button>
+    <button type="button" class="lf on" data-f="all">All records <span class="n" id="lfAllN"></span></button>
+    <button type="button" class="lf" data-f="pub">Published formula <span class="n" id="lfPubN"></span></button>
     <button type="button" class="lf" data-f="trials" id="lfTrials">Records with my trials</button>
     <button type="button" class="lfq" id="lfQ" aria-expanded="false" aria-controls="lfNote" title="How these counts are counted">?</button>
   </div>
@@ -1563,7 +1567,7 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   <div class="lffull" id="lfNote" hidden></div>
   <div class="chips" id="chips"></div>
   <div class="chipselwrap"><label for="chipsel">Choose a record</label><select class="chipsel" id="chipsel"></select></div>
-  <div class="legend" id="legend"><b>Published</b>: the formula is published in the document named on the record's card, and the record carries that document's page and table. The badge is computed from the record, not typed: open <i>Source records</i> to see the fields behind it. This tool has not verified it independently, and it is not a pharmacopoeial text. <b>Starting range</b>: a typical starting range written by this tool around a document that lists the excipients, not a published formula.</div>
+  <div class="legend" id="legend"><b>Published</b>: the formula is published in the document named on the record's card, and the record carries that document's page and table. The badge is computed from the record, not typed: open <i>How a record is built</i> to see the fields behind it. This tool has not verified it independently, and it is not a pharmacopoeial text. <b>Starting range</b>: a typical starting range written by this tool around a document that lists the excipients, not a published formula.</div>
   </div>
   <div class="paneR">
   <div id="controls"></div>

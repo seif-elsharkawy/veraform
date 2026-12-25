@@ -21,6 +21,12 @@ var byId={}; DATA.forEach(function(a){byId[a.id]=a;});
 DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
 function isModelled(a){ return !!(a&&a.modelled); }
 function modelledCount(){ return DATA.filter(isModelled).length; }
+/* One number for one fact. The record count and the published count are each
+   computed here once, and every surface that prints them reads these two, so
+   the pills, the note, the empty pane, the empty-search line and the Drafts
+   copy cannot drift apart again. */
+function recordTotal(){ return DATA.length; }
+function publishedTotal(){ return DATA.filter(isPublished).length; }
 function docGapCount(){ return DATA.filter(function(a){return a.kind==='docgap';}).length; }
 var pairIdx={}; (PAIR.pairs||[]).forEach(function(p){pairIdx[p.a+'|'+p.b]=p;});
 var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false,formFilter:null,letter:'',sortMode:'az',pubMode:''};
@@ -1658,14 +1664,22 @@ function idxTags(a){
 var _apiOf=null;
 function apiMap(){
   if(_apiOf) return _apiOf;
-  var par={}, byAlias={};
+  /* Two records are one substance only when they share a name AND are built in
+     the same dosage form. Unioning on the alias alone collapsed a capsule and a
+     tablet of the same API into one row whose label came from one record and
+     whose id followed whichever was open, which left the other form with no way
+     in from the list. A substance held in more than one form now appears under
+     each of its forms, which is what this map was always meant to say. */
+  var par={}, byAliasForm={};
   DATA.forEach(function(a){ par[a.id]=a.id; });
   function root(x){ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; }
   DATA.forEach(function(a){
+    var f=recForm(a);
     (a.aliases||[]).forEach(function(al){
       var k=String(al||'').trim().toLowerCase(); if(!k) return;
-      if(byAlias[k]){ var r1=root(byAlias[k]), r2=root(a.id); if(r1!==r2) par[r1]=r2; }
-      else byAlias[k]=a.id;
+      var kk=k+'\u0001'+f;
+      if(byAliasForm[kk]){ var r1=root(byAliasForm[kk]), r2=root(a.id); if(r1!==r2) par[r1]=r2; }
+      else byAliasForm[kk]=a.id;
     });
   });
   _apiOf={};
@@ -1718,6 +1732,17 @@ function apiName(a){
 function apiSiblings(a){
   var k=apiKey(a);
   return DATA.filter(function(x){ return apiKey(x)===k; });
+}
+/* every record of the same substance in any form: the list itself keeps one row
+   per form, but a sentence about "the lookup we do have" has to be able to name
+   a sibling in another form */
+function apiSiblingsAnyForm(a){
+  var mine={}; (a.aliases||[]).forEach(function(al){ var t=String(al||'').trim().toLowerCase(); if(t) mine[t]=1; });
+  if(!Object.keys(mine).length) return [a];
+  return DATA.filter(function(x){
+    if(x.id===a.id) return true;
+    return (x.aliases||[]).some(function(al){ return mine[String(al||'').trim().toLowerCase()]; });
+  });
 }
 /* a row's state has to be true of every record it stands for: "published
    formula" on a substance whose other strengths are the tool's proposal asserts
@@ -2566,7 +2591,7 @@ function renderChips(list){
   chips.innerHTML='';
   var base=list;
   if(S.verOnly) base=base.filter(function(a){return verFor(a.id).length;});
-  var all=modelledCount(), pub=DATA.filter(isPublished).length;
+  var all=recordTotal(), pub=publishedTotal();
   var nAll=document.getElementById('lfAllN'), nPub=document.getElementById('lfPubN'), note=document.getElementById('lfNote');
   if(nAll) nAll.textContent=all;
   if(nPub) nPub.textContent=pub;
@@ -2582,7 +2607,12 @@ function renderChips(list){
   var _dg=docGapCount();
   var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not built here and prints no formula.'):'';
   var _counts=_dg?(all+' records built on this tool, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not built here.'):'';
-  if(note) note.textContent=(S.pubOnly?('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document, at that record\'s own dose.'):(pub+' of '+all+' records on this tool rest on a published formula, counted at each record\'s own dose.'))+(S.pubOnly?'':' '+_counts+_massNote)+_adNote;
+  /* one number for the record count and one for the published count, both from
+     recordTotal() and publishedTotal(); the records this tool does not build are
+     a qualifier on the same sentence, not a second total */
+  if(note) note.textContent=(S.pubOnly
+    ? ('Showing '+base.filter(isPublished).length+' of '+all+' records: only those whose formula is published in a named document, at that record\'s own dose.')
+    : (pub+' of '+all+' records on this tool rest on a published formula, counted at each record\'s own dose. Of those '+all+', '+modelledCount()+' are built on this tool and '+_dg+' are documented compositions that are not built here.'))+(S.pubOnly?'':' '+_massNote)+_adNote;
   /* two true numbers in one panel: the records are the unit of a formula, the
      substances are the unit of the list, and the sentence says which is which */
   if(note){
@@ -2620,7 +2650,9 @@ function renderChips(list){
   /* the three pills count records inside the letter and search above them, so
      "All records" under C counts the records behind the C rows, not all 48 */
   var _pbase=_listBase();
-  if(S.verOnly) _pbase=_pbase.filter(function(a){ return verFor(a.id).length; });
+  /* the pills count the records under the search and the letter, never under
+     the trials filter: a filter that empties the list must not empty the count
+     that says how many records there are */
   if(S.letter) _pbase=_pbase.filter(function(a){ return _letterOf(a)===S.letter; });
   /* "All records" keeps the meaning it already had: the records this tool
      builds. The documented compositions it does not build are counted
@@ -2778,8 +2810,15 @@ function select(id){
 }
 function search(){
   var t=norm(q.value);
-  if(!t){ renderChips(DATA); ctl.innerHTML=''; S.id=null;
-    card.innerHTML='<div class="empty">'+modelledCount()+' APIs on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
+  if(!t){
+    /* emptying the box is not a way to lose the record you were reading: the
+       selection comes back, and the URL is what remembers it */
+    var m0=/[#&]api=([^&]+)/.exec(location.hash);
+    var back=(S.id&&byId[S.id])?S.id:null;
+    if(!back&&m0){ var _b0=decodeURIComponent(m0[1]); if(byId[_b0]) back=_b0; }
+    if(back){ select(back); return; }
+    renderChips(DATA); ctl.innerHTML=''; S.id=null;
+    card.innerHTML='<div class="empty">'+recordTotal()+' records on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
   var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
   renderChips(hits);
   if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
@@ -3931,7 +3970,11 @@ document.getElementById('btnExc').onclick=openExcRef;
     /* "Records with my trials" is a filter over the same list, so it toggles and
        leaves the published/proposal choice where it was */
     if(_f==='trials'){
+      /* one pill lit at a time: "Records with my trials" is a different question
+         from "published or proposal", so choosing it drops the other choice
+         rather than stacking on top of it */
       S.verOnly=!S.verOnly;
+      S.pubMode=''; S.pubOnly=false;
       var qq0=document.getElementById('q');
       renderChips(qq0&&qq0.value?DATA.filter(function(a){return a._n.indexOf(norm(qq0.value))>=0;}):DATA);
       return;
@@ -4569,7 +4612,7 @@ function refEntry(id){
 function refNoEntryWhy(a){
   var sib=null;
   try{
-    apiSiblings(a).forEach(function(x){
+    apiSiblingsAnyForm(a).forEach(function(x){
       if(sib) return;
       var e=refEntry(x.id);
       if(e&&(e.reg||e.trade)) sib=e;
@@ -4857,21 +4900,26 @@ function mergedUI(a){
      opens and says so. Falling back to the first tab that has content is what
      made those buttons look dead: the click set the tab and this line put the
      reader back on Composition. */
-  if(order.indexOf(active)<0) active='Composition';
+  if(order.indexOf(active)<0||!present[active]){
+    active=null;
+    for(var _oi=0;_oi<order.length;_oi++){ if(present[order[_oi]]){ active=order[_oi]; break; } }
+    if(!active) active='Composition';
+    host.setAttribute('data-mdtab',active);
+    if(typeof S!=='undefined') S.mdtab=active;
+    Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){
+      if(pn.getAttribute('data-tab')===active) pn.removeAttribute('hidden'); else pn.setAttribute('hidden','hidden');
+    });
+  }
   var panels={};
+  /* A tab is offered only for a section this record has. Drawing all five and
+     filling the empty ones with "Nothing in this record belongs to this section"
+     made three of them look broken on a record that has no trials, no calculation
+     and no references; a section with nothing in it is now simply not offered. */
   order.forEach(function(name){
+    if(!present[name]) return;
     var pn=document.createElement('div');
     pn.className='mdpanel'; pn.setAttribute('data-tab',name);
     if(name!==active) pn.setAttribute('hidden','hidden');
-    /* every record gets the same five tabs. A record whose sections do not
-       reach one of them says so in that tab rather than leaving the section
-       loose at the bottom of the card, and rather than hiding the tab and
-       leaving the reader to wonder what else the card is missing. */
-    if(!present[name]){
-      var em=document.createElement('p'); em.className='mdsaid';
-      em.textContent='Nothing in this record belongs to this section.';
-      pn.appendChild(em);
-    }
     host.appendChild(pn); panels[name]=pn;
   });
   /* The reference product leads the composition section: it is what the
@@ -4924,6 +4972,7 @@ function mergedUI(a){
   if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
   bar.innerHTML='';
   order.forEach(function(name){
+    if(!present[name]) return;
     var b=document.createElement('button');
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
     b.textContent=name;

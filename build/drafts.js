@@ -85,6 +85,9 @@ function draftHtml(d){
 /* Drafts and the searches that found nothing are two outcomes of the same
    lookup, so they are two views of one sheet rather than two rows in the Tools
    list. */
+/* the record count is one number in this tool: the pills, the note, the empty
+   pane, the empty-search line and this copy all read the same list */
+function _recTotal(){ try{ return (typeof DATA!=='undefined'&&DATA)?DATA.length:0; }catch(e){ return 0; } }
 function openDrafts(view){
   view=view||'drafts';
   var tabs='<div class="seg" id="draftTabs" style="margin:0 0 10px">'+
@@ -120,9 +123,9 @@ function openDrafts(view){
   }
   var h=tabs;
   if(!DRAFTS.length){
-    h+='<div class="iidp">No drafts. A draft appears here when the lookup finds an open-access paper about an API that is not in the 35.</div>';
+    h+='<div class="iidp">No drafts. A draft appears here when the lookup finds an open-access paper about an API that is not in the '+_recTotal()+'.</div>';
   } else {
-    h+='<div class="iidp">'+DRAFTS.length+' draft'+(DRAFTS.length===1?'':'s')+' waiting. A draft is what the lookup found, not what the tool knows: it is not in the 35, it is not counted as published, and no calculation reads it.</div>';
+    h+='<div class="iidp">'+DRAFTS.length+' draft'+(DRAFTS.length===1?'':'s')+' waiting. A draft is what the lookup found, not what the tool knows: it is not one of the '+_recTotal()+' records, it is not counted as published, and no calculation reads it.</div>';
     DRAFTS.forEach(function(d){ h+=draftHtml(d); });
   }
   if(DRAFTS_REFUSED) h+='<div class="msg" style="border-color:#ed313e;color:#8a1017">'+DRAFTS_REFUSED+' draft file(s) were refused: a draft that claims to count as published is not shown at all.</div>';

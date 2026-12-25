@@ -147,7 +147,10 @@ function render(focus){
   });
   if(!n) h+='<div class="srend">Nothing matches that filter.</div>';
   h+='<div class="srend">Every record was built from the document itself: opened, searched for the table, and the page and the table label taken from what is printed. Where a publisher blocked the file, the record says which document could not be read rather than filling a field to look finished.</div>';
-  openSheet('Source records', h);
+  /* the control in the Tools list says "How a record is built"; the sheet it
+     opens says the same words, so a reader never wonders whether they got the
+     right one */
+  openSheet('How a record is built', h);
   var cb=document.getElementById('srDropPage');
   if(cb) cb.addEventListener('change',function(){ dropPage=cb.checked; render(focus); });
   var fb=document.getElementById('srFind');

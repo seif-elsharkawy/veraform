@@ -3705,7 +3705,7 @@ function aboutNotesHTML(){
   var h='';
   h+='<div class="iidpanel"><div class="iidpt">What this file is</div>';
   h+='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification, no regulatory approval and no claim that a formula in it is correct. A formula here is a starting point for a trial, and the trial decides.</div>';
-  h+='<div class="iidp">One HTML file. Works offline. Nothing is sent anywhere: your entries, your measured densities and your saved versions live in this browser on this device, and the JSON export is the copy that leaves it.</div></div>';
+  h+='<div class="iidp">One HTML file. Works offline. Your entries, your measured densities and your saved versions live in this browser on this device, and the JSON export is the copy that leaves it. A trial you save is the one thing that also goes to this tool&rsquo;s database in Google Cloud, exactly as statement 5 above the search box says: the record and its name, the trial number and time, the batch rows and their percentages, and your readings.</div></div>';
   h+='<div class="sec">How this build behaves</div>';
   var changes=[
    ['Tablet calculation rebuilt around a mass balance','The tablet weight is a target you set (or the smallest weight your constraints allow), not the reference drug loading scaled to a new dose. The composition is then added up and checked against the weight: components, percentages, unallocated mass.'],
