@@ -829,6 +829,13 @@ table th.num,table th.n{text-align:right}
 .tconfirm{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:#5b4a2a;margin:8px 0 2px}
 .tconfirm input{margin-top:2px}
 .rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
+.rely[hidden]{display:none!important}
+/* the one link that opens them: a link to look at, a 44px target to touch */
+.relylink{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-size:13px;color:#bfe3ff;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:5px}
+.relylink:hover{color:#fff}
+.relylink:focus-visible{outline:2px solid #bfe3ff;outline-offset:3px;border-radius:4px}
+.relylink::after{content:"\25BE";font-size:10px;text-decoration:none;display:inline-block;transition:transform .15s}
+.relylink[aria-expanded="true"]::after{transform:rotate(180deg)}
 .relyh{font-weight:700;font-size:13.5px;color:#5b4a2a;margin:0 0 6px}
 .relyl{margin:0;padding-left:18px;font-size:12.6px;line-height:1.45;color:#5b4a2a}
 .relyl li{margin:0 0 3px}
@@ -1520,9 +1527,13 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 <header><div class="in">
   <h1><!--LOGO--><svg class="brandmark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path d="M7.2 6.4 16 25.6 24.8 6.4" fill="none" stroke="#2b6cb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 16.6h12.4" stroke="#2b6cb0" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg><button type="button" class="wordmark" id="btnAbout" title="About this build">Veraform</button></h1>
   <p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
+  <button type="button" class="relylink" id="relyBtn" aria-expanded="false" aria-controls="relyPanel">Before you rely on this</button>
 </div></header>
 <div class="wrap">
-  <div class="rely" data-rely="1">
+  <!-- The six statements are unchanged, word for word. They sit behind one link
+       in the header so the tool is the first thing on the screen; the block is
+       still in the same place in the document, above the search box. -->
+  <div class="rely" data-rely="1" id="relyPanel" hidden>
     <div class="relyh">Before you rely on this</div>
     <ol class="relyl">
       <li data-rely-item="1">This is a decision-support tool, not validated software and not a regulatory document. Every formula it prints is a starting point.</li>

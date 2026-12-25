@@ -4050,6 +4050,23 @@ document.getElementById('btnExc').onclick=openExcRef;
     renderChips(qq&&qq.value?DATA.filter(function(a){return a._n.indexOf(norm(qq.value))>=0;}):DATA);
   });
 })();
+/* the six statements sit behind one link in the header. Every word of them is
+   still in the page, unchanged; the link opens and closes the block, and the
+   attribute it carries is the state a keyboard user and a screen reader read. */
+(function(){
+  var b=document.getElementById('relyBtn'), pn=document.getElementById('relyPanel');
+  if(!b||!pn) return;
+  function setOpen(o){
+    pn.hidden=!o;
+    b.setAttribute('aria-expanded',o?'true':'false');
+  }
+  b.addEventListener('click',function(){ setOpen(pn.hidden); });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape'||pn.hidden) return;
+    setOpen(false);
+    try{ b.focus(); }catch(err){}
+  });
+})();
 document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
