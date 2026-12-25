@@ -2143,11 +2143,21 @@ window.regRows=regRows; window.regBlock=regBlock;
 function uspEntry(a){
   try{
     if(typeof USPDISS==='undefined'||!USPDISS.apis) return null;
-    var apis=USPDISS.apis;
-    for(var k in apis){
-      if(!Object.prototype.hasOwnProperty.call(apis,k)) continue;
-      var v=apis[k];
-      if(v&&v.veraform_records&&v.veraform_records.indexOf(a.id)>=0) return v;
+    var apis=USPDISS.apis, k, v;
+    /* 1. the entry that names this record */
+    for(k in apis){ if(!Object.prototype.hasOwnProperty.call(apis,k)) continue;
+      v=apis[k]; if(v&&v.veraform_records&&v.veraform_records.indexOf(a.id)>=0){ v.__exact=true; return v; } }
+    /* 2. a record whose API was read but whose own form is not named - the
+          celecoxib tablet after the split is the case that produced this rule.
+          The entry was checked, so the record is not silent: it says what the
+          entry says and that its own form is not in it. */
+    var base=String(a.id||'').split('-')[0];
+    for(k in apis){ if(!Object.prototype.hasOwnProperty.call(apis,k)) continue;
+      v=apis[k]; if(!v) continue;
+      var recs=v.veraform_records||[];
+      var hit=false;
+      for(var i=0;i<recs.length;i++){ if(recs[i]===base||recs[i].indexOf(base)===0){ hit=true; break; } }
+      if(hit){ v.__exact=false; return v; }
     }
   }catch(e){}
   return null;
@@ -2159,6 +2169,10 @@ function uspBlock(a){
   var mon=(e.monograph||'');
   var off=(e.monograph_official_as_of&&e.monograph_official_as_of!=='-')?e.monograph_official_as_of:'';
   h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(' \u00b7 official as of '+esc(off)):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
+  if(e.__exact===false){
+    h+='<div class="uspflag">This record\u2019s own dosage form is not named in the USP entry. The entry was read for '+
+       esc(e.api||'this API')+' and is printed below as it stands, so the reason is visible rather than the block being left out.</div>';
+  }
   var tests=e.tests||[];
   if(tests.length){
     h+='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Q</th></tr></thead><tbody>';
