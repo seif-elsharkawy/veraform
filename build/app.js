@@ -2075,7 +2075,22 @@ function regRows(a){
   try{
     var brands=(a&&a.brands)||null;
     var forms=brands?Object.keys(brands).filter(function(k){ return (brands[k]||[]).length; }):[];
-    if(forms.length){
+    /* the EDA layer, when this record has an entry: a registration number, its
+       type, the applicant and the register's own status words. That is a fact
+       from the register, not from a brand list, so it outranks the weaker
+       "brand list on file" line below. */
+    var eda=null;
+    try{ eda=(typeof REFPROD!=='undefined'&&REFPROD.byId)?REFPROD.byId[a.id]:null; }catch(e){ eda=null; }
+    if(eda&&eda.reg){
+      var stt=(eda.status&&eda.status.length)?eda.status.join(' \u00b7 '):(eda.mkt||'');
+      rows.push({country:'Egypt', authority:'EDA (Egyptian Drug Authority)',
+        form:eda.form||(forms.length?forms.map(function(k){ return formLabel(k); }).join(', '):'\u2013'),
+        number:String(eda.reg),
+        status:'registered'+(eda.regType?(' \u00b7 '+eda.regType):'')+(stt?(' \u00b7 '+stt):''),
+        note:(eda.trade?eda.trade+'. ':'')+(eda.applicant?('Applicant: '+eda.applicant+'. '):'')+
+             'From the EDA register'+(eda.retrieved?(', retrieved '+eda.retrieved):'')+'.',
+        tone:'ok'});
+    } else if(forms.length){
       var n=0; forms.forEach(function(k){ n+=(brands[k]||[]).length; });
       rows.push({country:'Egypt', authority:'EDA (Egyptian Drug Authority)',
         form:forms.map(function(k){ return formLabel(k); }).join(', '),
@@ -4609,6 +4624,12 @@ function refBlock(a){
   if(ref.conflicts&&ref.conflicts.length){
     h+='<div class="rbsec rbconf"><div class="rbk2">Two sources, both recorded</div><ul>'+
       ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
+  }
+  if(eda.leaflet||eda.retrieved||eda.excipNote){
+    h+='<div class="rbsec"><div class="rbk2">Where these figures come from</div>';
+    if(eda.leaflet) h+='<div class="rbrow"><span class="rbk">Leaflet</span><span class="rbv"><a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">the EDA-approved leaflet</a>'+(eda.retrieved?(' \u00b7 retrieved '+esc(eda.retrieved)):'')+'</span></div>';
+    if(eda.excipNote) h+='<div class="rbrow"><span class="rbk">Excipients</span><span class="rbv">'+esc(eda.excipNote)+'</span></div>';
+    h+='</div>';
   }
   h+='<div class="rbsec"><div class="rbk2">Product</div>'+
      '<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(eda.manufacturer||'not printed')+'</span></div>'+
