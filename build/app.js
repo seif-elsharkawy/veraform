@@ -2108,7 +2108,10 @@ function idxStrength(a){
   /* the unit is the record's own: a record dosed in international units must not
      have its number printed as milligrams by the index */
   var txt=String(a.dose||'');
-  var iu=(/\biu\b/i.test(txt)&&!/\bmg\b/i.test(txt))?' IU':' mg';
+  /* the unit is the record's own basis, not a fixed mg: a gel written at 100 g
+     was badged 100 mg, a thousand times off, while its rows were w/w */
+  var _u=String(a.doseUnit||'mg');
+  var iu=(/\biu\b/i.test(txt)&&!/\bmg\b/i.test(txt))?' IU':(' '+_u);
   if(f==='capsule'&&c) return fmt(c)+' mg capsule';
   if(t&&c&&Math.abs(t-c)>0.001) return fmt(t)+' mg tablet \u00b7 '+fmt(c)+' mg capsule';
   if(t) return fmt(t)+iu;
