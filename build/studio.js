@@ -1254,15 +1254,15 @@ function ownBlock(a){
     '<div class="ownform">'+
       f('o_aescin','Aescin, % w/w',val(/aescin/i))+
       f('o_deas','Diethylamine salicylate, % w/w',val(/diethylamine/i))+
-      f('o_carb','Carbomer, % w/w',val(/carbomer/i))+
+      f('o_carb','Carbomer, % w/w (this tool\'s proposal)',val(/carbomer/i))+
       '<label class="ownf"><span>Carbomer grade</span><input id="o_grade" type="text" value="'+esc(grade)+'"></label>'+
-      f('o_water','Water, % w/w',val(/water/i))+
-      f('o_eth',alName+', % w/w',val(/alcohol/i))+
+      f('o_water','Water, % w/w (the remainder of the batch)',val(/water/i))+
+      f('o_eth',alName+', % w/w (this tool\'s proposal)',val(/alcohol/i))+
       /* the rows this block does not check still count towards the total: five
          rows worth 2.90% produced no line at all before */
       (a.formula||[]).map(function(x,i){
         if(/aescin|diethylamine|carbomer|water|alcohol/i.test(String(x[0]||''))) return '';
-        return f('o_row'+i,String(x[0]).replace(/\s*\(.*\)\s*$/,'')+', % w/w',x[2]);
+        return f('o_row'+i,String(x[0]).replace(/\s*\(.*\)\s*$/,'')+', % w/w (this tool\'s proposal)',x[2]);
       }).join('')+
       f('o_ph','pH (this record\u2019s target; type your own to test it)',(g.ph!=null?g.ph:7),0.01)+
     '</div></div><div id="ownOut"></div></div>';
@@ -1302,15 +1302,15 @@ function ownCalc(a){
     var say=[];
     if(main) say.push((cp>=main.lo-1e-9&&cp<=main.hi+1e-9?'inside':'outside')+' the '+ownNum(main.lo,1)+'-'+ownNum(main.hi,1)+'% gelling-agent band on this record\u2019s carbomer row');
     alts.forEach(function(al,i){ say.push((cp>=al.lo-1e-9&&cp<=al.hi+1e-9?'inside':'outside')+' the '+ownNum(al.lo,1)+'-'+ownNum(al.hi,1)+'% '+(i===0?'topical-gel band published by the polymer\u2019s manufacturer on the same row':'another cited band on the same row')); });
-    lines.push('<b>Carbomer at your '+ownNum(cp,2)+'%: '+say.join(', and ')+'.</b> '+
+    lines.push('<b>Carbomer at your '+ownNum(cp,2)+'% (a level this tool proposes): '+say.join(', and ')+'.</b> '+
       'Each band is compared on its own and none is merged into another, because they were published for different jobs. '+
       'The grade entered does not create a band and does not move one: neither cited band names a grade, both were published for Carbopol polymers as a class, and this tool holds no band for any other polymer family. '+
       (document.getElementById('o_grade')&&document.getElementById('o_grade').value?('Grade entered: '+esc(document.getElementById('o_grade').value)+'.'):''));
   } else lines.push('<b>Carbomer: not computed.</b> Enter a positive percentage to compare against the cited bands.');
   if(isFinite(wat)){
     var med=(wat>50);
-    lines.push('<b>Water at your '+ownNum(wat,2)+'%: '+(med?'a water-continuous vehicle, which is a microbial growth medium.':'below half the batch, so the vehicle is not water-continuous.')+'</b> '+
-      (isFinite(eth)&&eth>0?('Your '+_alName.toLowerCase()+' at '+ownNum(eth,2)+'% slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No '+_alName.toLowerCase()+' is entered. ':_alName+' is not entered. '))+
+    lines.push('<b>Water at your '+ownNum(wat,2)+'% (the remainder of the batch): '+(med?'a water-continuous vehicle, which is a microbial growth medium.':'below half the batch, so the vehicle is not water-continuous.')+'</b> '+
+      (isFinite(eth)&&eth>0?('Your '+_alName.toLowerCase()+' at '+ownNum(eth,2)+'% (a level this tool proposes) slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No '+_alName.toLowerCase()+' is entered. ':_alName+' is not entered. '))+
       (med?'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.':''));
   } else lines.push('<b>Water: not computed.</b> Enter the water percentage of your batch.');
   /* the rows as a set: what the block promised to recompute, and never checked */
