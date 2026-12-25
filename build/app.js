@@ -238,7 +238,15 @@ window.refreshTwNote=function(){
     if(typeof DATA!=='undefined'&&window.S&&S.id){
       for(var i=0;i<DATA.length;i++){ if(DATA[i].id===S.id){ a=DATA[i]; break; } }
     }
-    if(a) note.innerHTML=twReadout(a);
+    if(a) note.innerHTML=twReadout(a)+((typeof twMgTable==='function')?twMgTable(a):'');
+    var _inp=document.getElementById('tw');
+    if(_inp&&a){
+      var _rec=Number(a.tw), _t=Number(_inp.value);
+      var _same=(_inp.value===''||!isFinite(_t)||Math.abs(_t-_rec)<=0.05);
+      if(_same){ if(_inp.className!=='same') _inp.className='same'; }
+      else if(_inp.className) _inp.className='';
+      if(!_inp.__mgHooked){ _inp.__mgHooked=1; _inp.addEventListener('input',function(){ try{ window.refreshTwNote(); }catch(e){} }); }
+    }
   }catch(e){}
 };
 /* the live readout: the same figure the card's summary prints, recomputed for
