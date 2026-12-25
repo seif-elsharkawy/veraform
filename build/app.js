@@ -4462,6 +4462,10 @@ function matchForm(a,key){
   return formHeld(a,key);
 }
 function _pickForm(key){
+  /* a pill that is already lit is a second click on the same control: it goes
+     back to All records, the way the trials pill does. One control in the
+     panel behaving differently from its neighbours reads as a bug */
+  if(key&&(S.formFilter||'')===key) key='';
   S.formFilter=key||null;
   if(S.id && key && key!=='combo' && key!=='docgap'){
     var a=byId[S.id];
@@ -4919,6 +4923,17 @@ function mergedUI(a){
           var t=(_l||_q);
           if(t){ var y=t.getBoundingClientRect().top+window.scrollY-8; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }
           if(_q) _q.focus({preventScroll:true});
+          /* below 1100 the card sits under the list, so this button reads as
+             "leave this record": it closes the card and clears the hash as well
+             as scrolling, or a refresh reopens the record the reader left */
+          var _narrow=(window.matchMedia?window.matchMedia('(max-width:1099px)').matches:(window.innerWidth<1100));
+          if(_narrow){
+            try{ if(typeof S!=='undefined'){ S.id=null; S.api2=null; S.api3=null; } }catch(e){}
+            var _c=document.getElementById('card'); if(_c) _c.innerHTML='';
+            var _ctl=document.getElementById('controls'); if(_ctl) _ctl.innerHTML='';
+            try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+            try{ renderChips(DATA); }catch(e){}
+          }
         }catch(e){}
       };
       var _id0=host.querySelector('.rhead')||host;
