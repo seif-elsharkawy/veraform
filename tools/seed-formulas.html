@@ -14,7 +14,7 @@
 </head>
 <body>
 <h1>Seed the Firestore proof of concept</h1>
-<p>Reads the formulation records out of the live page and writes the named ones to the
+<p>Reads the records from <code>build/formulas-snapshot.json</code> and writes the named ones to the
 <code>formulas</code> collection in <code>veraform-5dc23</code>, with a <code>_meta</code> block
 (schema, order, source). Add <code>?ids=paracetamol,aescin-deas-gel</code> to choose records.
 This page is a migration script, not part of the tool: once the records are in Firestore the
@@ -36,7 +36,7 @@ const FB = {
 };
 const SDK_SITE_KEY = '6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';
 const SEED = 'poc-2026-12-25-firestore';
-const LIVE = 'https://seif-elsharkawy.github.io/veraform/index.html';
+const SNAPSHOT = new URL('../build/formulas-snapshot.json', location.href).href;
 
 /* Firestore refuses an array whose elements are arrays, and record.formula is a
    list of rows, each row a list of cells. Those become a one-key map {_vfa:[...]}
@@ -69,9 +69,8 @@ window.__SEED = { state: 'running', written: [], errors: [] };
 
 (async () => {
   try {
-    const ids = (new URLSearchParams(location.search).get('ids') || 'paracetamol,aescin-deas-gel')
-      .split(',').map(s => s.trim()).filter(Boolean);
-    log('records wanted: ' + ids.join(', '));
+    const asked = new URLSearchParams(location.search).get('ids');
+    log('records wanted: ' + (asked || 'every record in the snapshot'));
 
     const app = getApps().length ? getApp() : initializeApp(FB);
     try {
@@ -80,26 +79,19 @@ window.__SEED = { state: 'running', written: [], errors: [] };
     } catch (e) { log('App Check: ' + e.message, 'bad'); }
     const db = getFirestore(app);
 
-    log('reading the records out of the live page ...');
-    const html = await fetch(LIVE, { cache: 'no-store' }).then(r => r.text());
-    const m = html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
-    if (!m) throw new Error('no #data block in the live page');
-    const all = JSON.parse(m[1]);
-    log('live page holds ' + all.length + ' records');
+    log('reading build/formulas-snapshot.json ...');
+    const all = await fetch(SNAPSHOT + '?cb=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+    log('the snapshot holds ' + all.length + ' records: ' + all.map(r => r.id).join(', '));
 
+    const ids = asked ? asked.split(',').map(x => x.trim()).filter(Boolean) : all.map(r => r.id);
     for (const id of ids) {
       const i = all.findIndex(r => r.id === id);
       if (i < 0) { log(id + ': not in the live page', 'bad'); window.__SEED.errors.push(id); continue; }
       const rec = JSON.parse(JSON.stringify(all[i]));
-      rec._meta = {
-        schema: 1,
-        schemaName: 'veraform.formula-record',
-        revision: 1,
-        order: i,
+      rec._meta = Object.assign({}, rec._meta, {
         migratedAt: new Date().toISOString(),
-        source: 'veraform index.html, build/data-blocks.html',
         seed: SEED
-      };
+      });
       try {
         await setDoc(doc(db, 'formulas', id), encode(rec));
         log(id + ': written (' + JSON.stringify(rec).length + ' bytes, order ' + i + ')', 'ok');

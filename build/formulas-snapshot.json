@@ -1,0 +1,607 @@
+[
+ {
+  "id": "paracetamol",
+  "name": "Paracetamol (acetaminophen)",
+  "aliases": [
+   "paracetamol",
+   "acetaminophen",
+   "panadol",
+   "adol",
+   "tylenol",
+   "باراسيتامول",
+   "سيتامول"
+  ],
+  "cls": "Analgesic / antipyretic (para-aminophenol derivative)",
+  "bcs": "I/III - high solubility, borderline permeability (WHO list, 1000 mg dose)",
+  "dose": "500-1000 mg per dose every 4-6 h; max 4 g/day (OTC label: 2 x 500 mg every 6 h, max 3 g/day)",
+  "sol": "Highly soluble by BCS criteria at the 1000 mg dose. Solubility rises with temperature; crystallises readily from water.",
+  "ph": "Stable pH 5-7. Hydrolyses to p-aminophenol in strong acid or alkali, faster with heat and moisture. Keep the tablet slightly acidic to neutral.",
+  "challenge": "Crystalline paracetamol flows badly and compresses badly: low melting point, brittle, tends to cap and laminate at high speed. Use a DC grade (coated or granulated) or wet granulation.",
+  "process": "Direct compression with a DC-grade paracetamol; wet granulation if only crystalline grade is available",
+  "basis": "Composition stated by Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg, formula No. 1, printed in milligrams per tablet and used as printed: 500 mg paracetamol at a 500 mg label claim, so this record is the document's own strength, not the tool's refit. The document prints the tablet weight as 699 mg; its own rows add to 700 mg. Both figures are shown, and neither is corrected to the other.",
+  "cautions": [
+   "The printed tablet weight is 699 mg and the printed rows add to 700 mg. The formula table below adds up to 700 mg because that is what the rows sum to; the 699 mg is the document's own figure for the tablet it made.",
+   "No. 2 of the same document is the same drug load with the binder at 20 mg instead of 35 mg, the disintegrant at 15 mg instead of 21 mg, and 15 mg of PEG 6000 added. It releases 73% at ten minutes against No. 1's 84%.",
+   "Dissolution, hardness and friability are the document's own measured values for its trial batches, not specifications.",
+   "Do not over-lubricate: above 1% magnesium stearate, disintegration and dissolution slow down. This formula sits at 0.43%."
+  ],
+  "refs": [
+   0,
+   2,
+   32,
+   122
+  ],
+  "tw": 700.0,
+  "twDoc": 699,
+  "formula": [
+   [
+    "Paracetamol, crystalline",
+    "Active",
+    71.43,
+    500.0,
+    "The formula's active, printed as 500 mg.",
+    null,
+    null,
+    0,
+    null,
+    null,
+    null
+   ],
+   [
+    "Microcrystalline cellulose (Avicel PH102)",
+    "Diluent",
+    19.57,
+    137.0,
+    "Printed as 137 mg: the compression aid that makes a 71% drug load tablettable by direct compression.",
+    null,
+    null,
+    0,
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    null,
+    null
+   ],
+   [
+    "Copovidone (Kollidon VA 64)",
+    "Dry binder",
+    5.0,
+    35.0,
+    "Printed as 35 mg. No. 2 of the same document uses 20 mg of the same binder - see the comparison above.",
+    null,
+    null,
+    0,
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    null,
+    null
+   ],
+   [
+    "Crospovidone (Kollidon CL)",
+    "Disintegrant",
+    3.0,
+    21.0,
+    "Printed as 21 mg. No. 2 uses 15 mg and adds 15 mg of PEG 6000.",
+    null,
+    null,
+    0,
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.43,
+    3.0,
+    "Printed as 3 mg, 0.43%: low enough not to slow disintegration.",
+    null,
+    null,
+    0,
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    null,
+    null
+   ],
+   [
+    "Colloidal silicon dioxide (Aerosil 200)",
+    "Glidant",
+    0.57,
+    4.0,
+    "Printed as 4 mg, 0.57%.",
+    null,
+    null,
+    0,
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    null,
+    null
+   ]
+  ],
+  "doseUnit": "mg",
+  "refDose": 500,
+  "factor": 1.0,
+  "doseMode": "scale",
+  "capsule": {
+   "state": "qualitative",
+   "kind": "Hard capsule",
+   "size": "0",
+   "ingredients": [
+    "Paracetamol 500 mg (label claim)",
+    "Sodium starch glycolate (Type A)",
+    "Pregelatinised starch",
+    "Colloidal anhydrous silica",
+    "Magnesium stearate"
+   ],
+   "shell": "Gelatin, titanium dioxide (E171), ferric oxide red (E172)",
+   "reason": "A 500 mg paracetamol capsule is marketed (size 0), but its SmPC gives the excipients only as a list, with no amounts. No percentage is shown rather than inventing one.",
+   "refs": [
+    40
+   ]
+  },
+  "coatType": "cosmetic",
+  "coatName": "Opadry (HPMC) 2-3% weight gain, or uncoated",
+  "brands": {
+   "tablet": [
+    [
+     "Abimol",
+     "500 mg",
+     "GLAXO SMITHKLINE"
+    ],
+    [
+     "Arkadolow",
+     "500 mg",
+     "UTOPIA"
+    ],
+    [
+     "Cetal",
+     "500 mg",
+     "EIPICO"
+    ],
+    [
+     "Cetamol",
+     "500 mg",
+     "MEMPHIS"
+    ],
+    [
+     "Febrimol",
+     "500 mg",
+     "PHARCO"
+    ],
+    [
+     "Panadol Advance",
+     "500 mg",
+     "ALEXANDRIA > GLAXO SMITHKLINE"
+    ]
+   ]
+  },
+  "brandNote": "",
+  "bandUnits": {
+   "Copovidone (Kollidon VA64)": "%",
+   "Crospovidone": "%",
+   "MCC PH200": "%",
+   "HPC (Klucel EXF)": "%",
+   "PEG 4000": "%",
+   "Magnesium stearate": "%",
+   "Colloidal silicon dioxide": "%"
+  },
+  "methods": {
+   "tablet": {
+    "usp": {
+     "rows": [
+      {
+       "n": "Acetaminophen Tablets",
+       "app": "Apparatus 2",
+       "speed": "50 rpm",
+       "med": "phosphate buffer",
+       "ph": "5.8",
+       "vol": "900 mL",
+       "t": "30 min",
+       "proc": "UV",
+       "exc": ""
+      }
+     ],
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database row names the product and the dosage form, Acetaminophen Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
+    }
+   },
+   "capsule": {
+    "usp": {
+     "rows": [
+      {
+       "n": "Acetaminophen Capsules",
+       "app": "Apparatus 2",
+       "speed": "50 rpm",
+       "med": "water",
+       "ph": "",
+       "vol": "900 mL",
+       "t": "45 min",
+       "proc": "UV",
+       "exc": ""
+      }
+     ],
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database row names the product and the dosage form, Acetaminophen Capsules. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
+    }
+   }
+  },
+  "_meta": {
+   "schema": 1,
+   "schemaName": "veraform.formula-record",
+   "revision": 1,
+   "order": 0,
+   "source": "veraform index.html, build/data-blocks.html"
+  }
+ },
+ {
+  "id": "aescin-deas-gel",
+  "name": "Aescin with diethylamine salicylate",
+  "aliases": [
+   "aescin",
+   "escin",
+   "diethylamine salicylate",
+   "reparil",
+   "ايسين",
+   "ثنائي إيثيل أمين ساليسيلات"
+  ],
+  "cls": "Aescin 10 mg/g with diethylamine salicylate 50 mg/g, topical gel",
+  "bcs": "Not applicable: a topical gel, not an oral product",
+  "dose": "Applied to the affected area, usually two to three times daily",
+  "sol": "Aescin is a saponin and self-assembles into micelles above a critical micelle concentration measured at 0.32-0.38 mM between 10 and 50 C; diethylamine salicylate is a water-soluble salt of salicylic acid with diethylamine.",
+  "ph": "Target pH 7.0. The formula carries a volatile base and a weakly acidic API, so pH is the variable to measure over time, not to predict.",
+  "challenge": "A clear aqueous gel that has to carry a micelle-forming saponin and an electrolyte salt in the same vehicle, thickened with an anionic polymer that the salt works against.",
+  "process": "Hydrate the carbomer in water, neutralise it, then add the glycol and alcohol phase with the APIs dispersed. Adding the electrolyte before neutralisation costs more viscosity than adding it after.",
+  "basis": "",
+  "cautions": [
+   "The two active levels are confirmed by regulatory documents: a marketed gel carries beta-escin 1 g and diethylamine salicylate 5 g per 100 g. The excipient amounts, the polymer grade and the process are this tool’s proposal, and the marketed product’s excipients are not the ones proposed here: section 6.1 of that summary of product characteristics lists carbomer, macrogol 6, disodium edetate, trometamol, isopropyl alcohol, lavender oil, orange-flower oil and purified water. This proposal uses propylene glycol, ethanol, polysorbate 80 and sodium hydroxide instead; none of those four is in the marketed product, and each is a substitution to test, not a figure from the document.",
+   "Carbomer is anionic. The salt in this formula works against it: the manufacturer states that electrolytes lower viscosity and reduce clarity, and gives no tolerance figure, so the only way to know is to make it and measure. The counter-evidence sits in a marketed product: a gel carrying the same 5.00% diethylamine salicylate alongside aescin exists on the market, so this salt load is demonstrably workable in a gel. The effect is a loss to measure, not a bar.",
+   "Aescin is a saponin. Its micelles are a fact about how the aescin is dispersed, not a statement about clarity: a micelle of this kind is about five nanometres across, below the wavelength of light, so a micellar solution can be optically clear. Whether this gel is clear depends on full dissolution and on the vehicle, and that is this tool's proposal to test, not a finding.",
+   "Diethylamine is a volatile base: its boiling point is 55.5 C, so at 40 C it has an appreciable vapour pressure and can be lost from an open or permeable container. If it leaves, the pH falls and free salicylic acid becomes the species in solution. Measure pH and assay at every stability point; this tool does not predict either."
+  ],
+  "refs": [
+   115,
+   116,
+   143
+  ],
+  "tw": 100.0,
+  "formula": [
+   [
+    "Aescin",
+    "Active",
+    1.0,
+    1.0,
+    "The saponin. Above its critical micelle concentration it forms micelles rather than dissolving as single molecules.",
+    null,
+    null,
+    0,
+    "Reparil Gel N (10 mg + 50 mg)/g gel, summary of product characteristics, Polish register of medicinal products, section 2: 100 g of gel contains beta-escin 1 g and diethylamine salicylate 5 g, which is this record's level for that active",
+    null,
+    null,
+    null
+   ],
+   [
+    "Diethylamine salicylate",
+    "Active",
+    5.0,
+    5.0,
+    "The salicylate salt: an electrolyte in the vehicle, and the source of the salicylate ion.",
+    null,
+    null,
+    0,
+    "Reparil Gel N (10 mg + 50 mg)/g gel, summary of product characteristics, Polish register of medicinal products, section 2: 100 g of gel contains beta-escin 1 g and diethylamine salicylate 5 g, which is this record's level for that active",
+    null,
+    null,
+    null
+   ],
+   [
+    "Carbomer (Carbopol 980 NF)",
+    "Thickener",
+    0.8,
+    0.8,
+    "Anionic thickener, neutralised to build viscosity. Its own manufacturer says electrolytes lower viscosity and clarity. The 0.80% sits inside both cited bands: 0.5-2.0 as a gelling agent, and 0.5-3.0 as a topical gel from the polymer's own guide.",
+    0.5,
+    2.0,
+    0,
+    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.111 Table I: gelling agent 0.5-2.0%.",
+    null,
+    null,
+    [
+     {
+      "lo": 0.5,
+      "hi": 3.0,
+      "src": "Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 'Typical Usage Levels for Carbopol Polymers' (p.2): topical gels, lotions and creams 0.5-3.0%."
+     }
+    ]
+   ],
+   [
+    "Propylene glycol",
+    "Co-solvent / humectant",
+    5.0,
+    5.0,
+    "Co-solvent and humectant; also helps wet the carbomer.",
+    null,
+    null,
+    0,
+    "this tool's proposal: no document states this level, and no band is claimed for it",
+    null,
+    null,
+    null
+   ],
+   [
+    "Ethanol (96% grade)",
+    "Solvent / preservative aid",
+    10.0,
+    10.0,
+    "Solvent for the APIs before dispersion, and it slows microbial growth.",
+    null,
+    null,
+    0,
+    "this tool's proposal: no document states this level, and no band is claimed for it",
+    null,
+    null,
+    null
+   ],
+   [
+    "Polysorbate 80",
+    "Solubiliser / surfactant",
+    0.5,
+    0.5,
+    "A surfactant added to see whether the saponin can be carried without haze.",
+    null,
+    null,
+    0,
+    "this tool's proposal: no document states this level, and no band is claimed for it",
+    null,
+    null,
+    null
+   ],
+   [
+    "Sodium hydroxide",
+    "pH adjuster",
+    0.4,
+    0.4,
+    "Neutralises the carbomer and sets the target pH. The amount is a starting figure: it is titrated to pH, not weighed to a target.",
+    null,
+    null,
+    0,
+    "this tool's proposal: no document states this level, and no band is claimed for it",
+    null,
+    null,
+    null
+   ],
+   [
+    "Purified water",
+    "Vehicle (remainder)",
+    77.3,
+    77.3,
+    "The remainder of the batch: water is added to 100%.",
+    null,
+    null,
+    0,
+    "remainder, not a band: water is added to 100%, so this row is whatever the other rows leave. No band is claimed for it and none could be.",
+    null,
+    null,
+    null
+   ]
+  ],
+  "doseUnit": "g",
+  "refDose": 100,
+  "factor": 1.0,
+  "doseMode": "scale",
+  "capsule": {
+   "state": "none",
+   "reason": "This is a topical gel; no capsule form exists.",
+   "refs": []
+  },
+  "coatType": "none",
+  "coatName": "No coat",
+  "brands": {
+   "tablet": [],
+   "capsule": []
+  },
+  "brandNote": "No brand list is recorded for this product in this build.",
+  "gel": {
+   "batch": 100.0,
+   "ph": 7.0,
+   "apis": [
+    {
+     "name": "Aescin",
+     "salt": "aescin (a saponin mixture)",
+     "strength": 1.0,
+     "pka": null,
+     "kind": "saponin",
+     "cmc_mM": [
+      0.32,
+      0.38
+     ],
+     "cmc_src": "The Colloids and Interfaces 2019 paper on aescin self-assembly measured a critical micelle concentration of 0.32-0.38 mM between 10 and 50 C."
+    },
+    {
+     "name": "Diethylamine salicylate",
+     "salt": "diethylamine salt of salicylic acid",
+     "strength": 5.0,
+     "pka": 2.97,
+     "kind": "acid-salt",
+     "pka_src": "The cited pKa for salicylic acid is 2.97.",
+     "mw": 211.26
+    }
+   ],
+   "electrolyte": {
+    "salt": "Diethylamine salicylate",
+    "pct": 5.0,
+    "src": "The manufacturer's guide states that electrolytes and cationics used with Carbopol polymers may lower viscosity, reduce clarity and contribute to precipitation, and gives no salt-tolerance figure for any grade.",
+    "doc": "Lubrizol, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, 20-237402, (c) 2020"
+   },
+   "volatile": {
+    "base": "Diethylamine",
+    "bp": "55.5 C",
+    "note": "55.5 C is above the 40 C of accelerated storage, so it does not boil there; volatility at 40 C is a vapour-pressure effect, not boiling.",
+    "src": "The Eastman technical data sheet for diethylamine gives a boiling point of 55.5 C."
+   }
+  },
+  "trial": {
+   "head": "One variable per trial. Change one thing, measure it, and decide before you change the next thing.",
+   "order": [
+    {
+     "n": 1,
+     "variable": "Neutralisation: bring the batch to the target pH",
+     "from": {
+      "text": "0.40% sodium hydroxide, weighed as a starting figure",
+      "basis": "row",
+      "cite": "Composition row: Sodium hydroxide, 0.40% w/w, pH adjuster."
+     },
+     "to": {
+      "text": "sodium hydroxide titrated to pH 7.00",
+      "basis": "doc",
+      "cite": "Target pH 7.0 from this record; Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, p.5: maximum viscosity is typically achieved at pH 6.0-7.0, and neutralizers should be gradually introduced to allow pH equilibration."
+     },
+     "why": "Because the polymer builds viscosity only once it is neutralised, and the guide puts the usable window at a narrow pH, so nothing else in the batch can be read until the batch is inside it.",
+     "measure": [
+      {
+       "what": "pH",
+       "how": "Meter calibrated against buffers that span the reading, gel stirred gently, reading taken when it stops drifting.",
+       "basis": "proposal",
+       "cite": "The method is this tool's proposal; the target pH itself comes from this record."
+      },
+      {
+       "what": "Viscosity",
+       "how": "Brookfield viscometer at 20 rpm, on the gel at room temperature.",
+       "basis": "doc",
+       "cite": "Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020: viscosity is reported as Brookfield viscosity at 20 rpm. The guide states no spindle and no measurement temperature, so the spindle and the exact temperature are this tool's proposal to fix and record before the first batch."
+      },
+      {
+       "what": "Appearance",
+       "how": "Fill a clear glass vial, view it against a black card and a white card in daylight-equivalent light, and record one of: transparent, hazy, opaque, grit visible.",
+       "basis": "proposal",
+       "cite": "This tool's proposal: the record defines no clarity standard, so the word clear is replaced by these grades and the lighting they are read under."
+      }
+     ],
+     "next": "The batch has thickened into a gel that holds its shape when the vial is inverted, at the target pH.",
+     "stop": "The batch is still liquid at the target pH. The dispersion, not the pH, is then the problem: the guide names grainy or non-uniform appearance and viscosity variation as the signs of a badly prepared dispersion."
+    },
+    {
+     "n": 2,
+     "variable": "The electrolyte: the diethylamine salicylate",
+     "from": {
+      "text": "5.00% diethylamine salicylate present",
+      "basis": "row",
+      "cite": "Composition row: Diethylamine salicylate, 5.00% w/w."
+     },
+     "to": {
+      "text": "the same gel with the salt left out, water making up the difference (a paired placebo)",
+      "basis": "proposal",
+      "cite": "This tool's proposal: a paired placebo is the only way to see the salt's own effect, because the guide gives no salt-tolerance figure for any grade."
+     },
+     "why": "Because the guide states that electrolytes lower viscosity and reduce clarity in these systems and gives no figure for how much, so the size of the effect in this formula can be measured but not calculated.",
+     "measure": [
+      {
+       "what": "Viscosity, appearance, separation",
+       "how": "The same three readings as the previous trial, taken on the placebo and on the salted gel in the same session.",
+       "basis": "proposal",
+       "cite": "This tool's proposal: paired readings in one session are what make the comparison mean anything."
+      },
+      {
+       "what": "Separation",
+       "how": "Stand both vials together and record any water layer, sediment or cloudiness at the top or the bottom.",
+       "basis": "proposal",
+       "cite": "This tool's proposal: the record does not define a separation check."
+      }
+     ],
+     "next": "The salted gel keeps the placebo's appearance and its viscosity does not fall by more than the margin you fixed before the trial.",
+     "stop": "The salted gel loses its structure. The guide's own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted, and the last of those is the order trial below."
+    },
+    {
+     "n": 3,
+     "variable": "The polymer level",
+     "from": {
+      "text": "0.80% carbomer",
+      "basis": "row",
+      "cite": "Composition row: Carbomer (Carbopol 980 NF), 0.80% w/w."
+     },
+     "to": {
+      "text": "1.00% carbomer, still inside the cited band",
+      "basis": "doc",
+      "cite": "Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 (p.2): topical gels, lotions and creams 0.5-3.0%. The cited band also bounds any further increase in this trial series."
+     },
+     "why": "Because raising the polymer is the guide's first listed remedy for a gel that lost viscosity to the electrolyte, and the cited band shows how far it can be raised without leaving the published range.",
+     "measure": [
+      {
+       "what": "Viscosity",
+       "how": "The same Brookfield reading at 20 rpm, same spindle, same temperature, so the two levels can be compared.",
+       "basis": "doc",
+       "cite": "Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020: Brookfield viscosity at 20 rpm. The spindle and temperature stay the ones you fixed in the first trial."
+      },
+      {
+       "what": "Appearance",
+       "how": "The same graded reading as the first trial.",
+       "basis": "proposal",
+       "cite": "This tool's proposal, carried through from the first trial so the comparison holds."
+      }
+     ],
+     "next": "The higher level gives the structure the first two trials did not, and the appearance stays acceptable.",
+     "stop": "The appearance degrades as the level rises, or the level reaches the top of the cited band without the structure improving: the answer is then elsewhere, and the next thing to question is the order of addition."
+    },
+    {
+     "n": 4,
+     "variable": "The point at which the salt enters the batch",
+     "from": {
+      "text": "the salt added after the pH is adjusted, which is the record's process",
+      "basis": "row",
+      "cite": "This record's process: hydrate the carbomer, neutralise it, then add the glycol and alcohol phase with the APIs dispersed."
+     },
+     "to": {
+      "text": "the salt dissolved in the water before the polymer is dispersed, as a comparison batch",
+      "basis": "doc",
+      "cite": "Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, p.11: add electrolytes or cationics after pH is adjusted; p.7: disperse the polymer in water that does not contain salts or alkalis, because the presence or addition of electrolytes will significantly reduce the viscosity of the dispersion."
+     },
+     "why": "Because the guide states the order as a recommendation but gives no figure for what the wrong order costs, and this formula is the one place where the cost can be measured.",
+     "measure": [
+      {
+       "what": "Viscosity and appearance",
+       "how": "The same readings as the previous trials, on the comparison batch and on the record's own order.",
+       "basis": "proposal",
+       "cite": "This tool's proposal: the comparison is only worth reading if every other condition is held."
+      }
+     ],
+     "next": "The comparison batch is clearly worse: that confirms the guide's order in this formula and the order needs no further work.",
+     "stop": "The two batches read the same: the order then does not matter here, and the record should say so rather than repeating the guide's recommendation as if it had been tested."
+    }
+   ],
+   "limits": "No stability prediction and no claim that any of these is the best formula. The sheet proposes what to try and what result would prove it wrong; the measurements decide."
+  },
+  "bandUnits": {
+   "Carbomer (Carbopol 980 NF)": "%"
+  },
+  "basisHTML": [
+   "The carbomer's 0.80% sits inside both bands published for that use: 0.5-2.0% as a gelling agent, <span class=\"cite\" data-cite=\"Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.111 Table I: gelling agent 0.5-2.0%.\">from the excipient handbook</span>, and 0.5-3.0% for topical gels, <span class=\"cite\" data-cite=\"Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 'Typical Usage Levels for Carbopol Polymers' (p.2): topical gels, lotions and creams 0.5-3.0%.\">from the polymer's manufacturer</span>.",
+   "Every other level in this record is this tool's starting proposal, and each of those rows says so. Nothing else here is a document's number.",
+   "Three cited facts back the checks below: the manufacturer's statement about electrolytes and carbomer, the measured critical micelle concentration of aescin, and the pKa of salicylic acid.",
+   "The tool does not predict viscosity, clarity, shelf life or a degradation rate, and says so on the card."
+  ],
+  "cautionsHTML": [
+   "Carbomer and the salt. The thickener is anionic and diethylamine salicylate is an electrolyte: <span class=\"cite\" data-cite=\"Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 'Typical Usage Levels for Carbopol Polymers' (p.2): topical gels, lotions and creams 0.5-3.0%.\">the manufacturer</span> states that electrolytes and cationics lower viscosity and reduce clarity, and gives no tolerance figure, so the only way to know is to make it and measure. The counter-evidence sits in the same product: <span class=\"cite\" data-cite=\"Reparil Gel N (10 mg + 50 mg)/g gel, summary of product characteristics, Polish register of medicinal products, section 2\">a marketed gel carries the same 5.00% diethylamine salicylate alongside aescin in a gel</span>, so this salt load is demonstrably workable in a gel. The effect is a loss to measure, not a bar.",
+   "Order of addition. Diethylamine salicylate is a salt: added before neutralisation it costs viscosity. Hydrate the carbomer in water, neutralise it, then add the glycol and alcohol phase with the actives dispersed.",
+   "The critical micelle concentration. 1.00% aescin is 8.84 mM, about 23 to 28 times the measured critical micelle concentration, <span class=\"cite\" data-cite=\"Self-Assembly of the Bio-Surfactant Aescin in Solution, Colloids and Interfaces 2019, 3(2), 47\">the measurement this card cites</span>, so the aescin is micellar rather than molecularly dissolved. Any calculation that assumes a true solution is wrong for this vehicle.",
+   "Clarity is not predicted. A micelle of this kind is about five nanometres across, below the wavelength of light, so micellar does not mean cloudy; haze comes from larger structures, undissolved particles or the vehicle itself. Nothing on this card says the gel will be clear.",
+   "Water and ethanol. Water at 77.30% is a microbial growth medium, and ethanol at 10.00% slows growth without being a preservative. Either add a preservative and test its efficacy in this vehicle, or state the justification for not doing so.",
+   "The volatile base. Diethylamine boils at 55.5 C, <span class=\"cite\" data-cite=\"Eastman Chemical Company, technical data sheet for diethylamine\">from the cited data sheet</span>, so at 40 C it has an appreciable vapour pressure and can be lost from an open or permeable container. If it leaves, the pH falls and free salicylic acid becomes the species in solution. Measure pH and assay at every stability point: this tool does not predict either.",
+   "Ionisation. At pH 7.00, 99.99% of the salicylate is ionised, <span class=\"cite\" data-cite=\"PubChem CID 338, salicylic acid: pKa 2.97 at 25 C\">from the cited pKa</span>, which is what the salt form relies on."
+  ],
+  "possibleHTML": [
+   "The same two levels are in a marketed product: <span class=\"cite\" data-cite=\"Reparil Gel N (10 mg + 50 mg)/g gel, summary of product characteristics, Polish register of medicinal products, section 2\">Reparil Gel N carries beta-escin 1 g and diethylamine salicylate 5 g per 100 g of gel</span>. Same actives, same levels, a product on the market."
+  ],
+  "unknowns": [
+   "The excipient levels are this tool’s proposal, not a document’s: the two active levels are a marketed product’s, and every excipient level in this record is this tool’s starting point.",
+   "Clarity is not predicted. Micellar does not mean cloudy, and nothing here says the gel will be clear.",
+   "One register was searched - the Polish register of medicinal products - and no other market. A product sold elsewhere would not have been found.",
+   "Every figure that involves the aescin rests on beta-escin taken as 1131 g/mol. A different grade gives different numbers."
+  ],
+  "methods": {
+   "tablet": {
+    "none": "No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists."
+   }
+  },
+  "_meta": {
+   "schema": 1,
+   "schemaName": "veraform.formula-record",
+   "revision": 1,
+   "order": 43,
+   "source": "veraform index.html, build/data-blocks.html"
+  }
+ }
+]

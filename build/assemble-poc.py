@@ -62,17 +62,29 @@ def draft_payload(root):
     return out
 
 
-def empty_data_block(blocks):
-    """Keep the #data block, but with no records in it."""
+def snapshot_data_block(blocks):
+    """The #data block carries the snapshot the build wrote, not the whole data set.
+
+    The page tries Firestore first and falls back to exactly these records, so the
+    snapshot is regenerated on every build from build/formulas-snapshot.json — the
+    same file the Firestore seed writes. It cannot drift from what is in Firestore
+    without the file changing.
+    """
+    with open(os.path.join(HERE, "formulas-snapshot.json"), encoding="utf-8") as f:
+        snap = json.load(f)
+    snap.sort(key=lambda r: (r.get("_meta") or {}).get("order", 0))
+    for r in snap:
+        r.pop("_meta", None)
+    payload = json.dumps(snap, ensure_ascii=False).replace("</", "<\\/")
     return re.sub(
         r'(<script id="data" type="application/json">).*?(</script>)',
-        lambda m: m.group(1) + "[]" + m.group(2),
+        lambda m: m.group(1) + payload + m.group(2),
         blocks, count=1, flags=re.S)
 
 
 def main():
     head = read("head.html")
-    blocks = empty_data_block(read("data-blocks.html"))
+    blocks = snapshot_data_block(read("data-blocks.html"))
     loader = read("firestore-loader.js")
     prov = read("prov.js")
     cover = read("coverage.js")

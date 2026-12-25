@@ -1,0 +1,53 @@
+name: formulas-export
+
+# A second copy of the records, refreshed once a day, so Firestore is never the
+# only place they exist. Writes build/formulas-snapshot.json (the copy the page
+# falls back to) and rebuilds poc.html so the page carries the new snapshot.
+#
+# Needs one repository secret, FIREBASE_SERVICE_ACCOUNT: the JSON key of a
+# service account with roles/datastore.viewer on veraform-5dc23. Without it the
+# job fails and the snapshot is left exactly as it was.
+
+on:
+  schedule:
+    - cron: '10 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Export the records
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npm install --no-save google-auth-library
+          node tools/export-formulas.mjs
+
+      - name: Rebuild the proof-of-concept page from the new snapshot
+        run: python3 build/assemble-poc.py
+
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet -- build/formulas-snapshot.json poc.html; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git config user.name "veraform export"
+          git config user.email "seifelsharkawy76@gmail.com"
+          git add build/formulas-snapshot.json poc.html
+          git commit -m "The records as they stand in Firestore today"
+          git push

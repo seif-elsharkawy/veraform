@@ -1,23 +1,25 @@
 /* ---------------------------------------------------------------------------
    FIRESTORE LOADER (proof of concept)
 
-   The formulation records this page shows are read from Firestore when the
-   page loads, instead of from the <script id="data"> block baked into the file.
+   The records this page shows are read from Firestore when the page loads. If
+   Firestore does not answer within two seconds, or the read fails, the page
+   renders the snapshot built into the file instead. It never goes blank and it
+   never waits on the network without saying so.
 
-   What it does, in order:
-     1. reads every document in the "formulas" collection,
-     2. puts those records into the page's own #data block (so the rest of the
-        page — the list, the card, the search index, the sources — runs exactly
-        as it does today, with no other change),
-     3. then loads the application code (poc-app.js), which parses #data at
-        startup as it always has.
+   Order of events:
+     1. the snapshot in the #data block is read straight away (it is the copy
+        the build wrote, see build/formulas-snapshot.json);
+     2. a card says the records are being read from Firestore and that the
+        built-in copy will be used in two seconds;
+     3. whichever arrives first wins: Firestore, or the two-second timeout;
+     4. the page's own application code (poc-app.js) is loaded, and it parses
+        #data exactly as it always has.
 
-   Everything else stays in the page: the excipient reference, the source
-   records, the registered-product data, the coating table, the drafts and the
-   calculation engine. Only the formulation records moved.
+   ?firestore=off on the URL skips step 2 and goes straight to the snapshot, so
+   the fallback can be shown without waiting for a real outage.
 
-   A small panel in the corner says where the records came from, so a
-   screenshot carries its own evidence.
+   A small panel in the corner says where the records came from, so a screenshot
+   carries its own evidence.
    --------------------------------------------------------------------------- */
 (function () {
   'use strict';
@@ -34,28 +36,45 @@
   var SITE_KEY = '6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';  /* same App Check key as the live page */
   var COLLECTION = 'formulas';
   var APP_SRC = 'poc-app.js';
+  var TIMEOUT_MS = 2000;
+  var OFF = /(\?|&)firestore=off\b/.test(location.search);
 
   var box = document.createElement('div');
   box.id = 'fspoc';
   box.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99999;' +
     'font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#12232e;color:#e8f6ff;' +
     'border:1px solid #3f7d8c;border-left:4px solid #d9a441;border-radius:8px;padding:8px 11px;' +
-    'max-width:330px;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+    'max-width:340px;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+
+  var card = document.createElement('div');
+  card.id = 'fsload';
+  card.style.cssText = 'position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:99998;' +
+    'font:13px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;background:#12232e;color:#e8f6ff;' +
+    'border:1px solid #3f7d8c;border-radius:10px;padding:14px 18px;max-width:420px;' +
+    'box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function mount(el) { if (!el.parentNode && document.body) document.body.appendChild(el); }
   function say(html, colour) {
     box.innerHTML = html;
     if (colour) box.style.borderLeftColor = colour;
-    if (!box.parentNode && document.body) document.body.appendChild(box);
+    mount(box);
   }
   function clock() {
     var d = new Date();
     function p(n) { return (n < 10 ? '0' : '') + n; }
     return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function count(list) { return (list && list.length) || 0; }
+
+  /* The copy the build wrote into this file. */
+  function snapshot() {
+    try { return JSON.parse(document.getElementById('data').textContent) || []; }
+    catch (e) { return []; }
   }
 
   /* Firestore refuses an array whose elements are arrays, and a few record fields
@@ -74,12 +93,8 @@
     return v;
   }
 
-  function bakedCount() {
-    try { return (JSON.parse(document.getElementById('data').textContent) || []).length; }
-    catch (e) { return -1; }
-  }
-
   function boot() {
+    if (card.parentNode) card.parentNode.removeChild(card);
     var s = document.createElement('script');
     s.src = APP_SRC;
     s.onerror = function () {
@@ -88,20 +103,13 @@
     document.body.appendChild(s);
   }
 
-  (async function () {
-    var t0 = Date.now();
-    say('<b>Firestore proof of concept</b><br>reading records from ' +
-      esc(FB.projectId + '/' + COLLECTION) + ' \u2026');
-    var recs = [], err = null;
-
-    try {
-      var mods = await Promise.all([
-        import(SDK + 'firebase-app.js'),
-        import(SDK + 'firebase-app-check.js'),
-        import(SDK + 'firebase-firestore.js')
-      ]);
+  function readFirestore() {
+    return Promise.all([
+      import(SDK + 'firebase-app.js'),
+      import(SDK + 'firebase-app-check.js'),
+      import(SDK + 'firebase-firestore.js')
+    ]).then(function (mods) {
       var appMod = mods[0], acMod = mods[1], fsMod = mods[2];
-
       /* One default app for the whole page: the trial-result form further down
          calls getApp() and initializeAppCheck() itself, so it finds this one and
          reuses its App Check instance instead of creating a second. */
@@ -112,39 +120,86 @@
           isTokenAutoRefreshEnabled: true
         });
       } catch (e) { /* already initialised on this app: fine */ }
-
       var db = fsMod.getFirestore(app);
-      var snap = await fsMod.getDocs(fsMod.collection(db, COLLECTION));
-
-      snap.forEach(function (d) {
-        var r = decode(d.data() || {});
-        var meta = r._meta || {};
-        delete r._meta;
-        r.__order = (meta.order == null ? 1e9 : meta.order);
-        recs.push(r);
+      return fsMod.getDocs(fsMod.collection(db, COLLECTION)).then(function (snap) {
+        var recs = [];
+        snap.forEach(function (d) {
+          var r = decode(d.data() || {});
+          var meta = r._meta || {};
+          delete r._meta;
+          r.__order = (meta.order == null ? 1e9 : meta.order);
+          recs.push(r);
+        });
+        recs.sort(function (a, b) { return a.__order - b.__order; });
+        recs.forEach(function (r) { delete r.__order; });
+        return recs;
       });
-      recs.sort(function (a, b) { return a.__order - b.__order; });
-      recs.forEach(function (r) { delete r.__order; });
-    } catch (e) {
-      err = e;
+    });
+  }
+
+  function timeout(ms) {
+    return new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error('Firestore did not answer within ' + (ms / 1000).toFixed(1) + ' s')); }, ms);
+    });
+  }
+
+  (function () {
+    var snap = snapshot();
+    var t0 = Date.now();
+    var done = false;
+    var fsPromise;
+
+    if (OFF) {
+      card.innerHTML = '<b>The Firestore read is switched off for this view</b><br>' +
+        'Showing the ' + count(snap) + ' records built into this page, as it would if the ' +
+        'database were unreachable.';
+      mount(card);
+      window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap };
+      setTimeout(boot, 600);
+      return;
     }
 
-    var baked = bakedCount();
-    document.getElementById('data').textContent = JSON.stringify(recs);
+    card.innerHTML = '<b>Reading formulation records from Firestore</b><br>' +
+      '<span style="opacity:.8">' + esc(FB.projectId + '/' + COLLECTION) + '</span><br>' +
+      '<span style="opacity:.7">If it does not answer in ' + (TIMEOUT_MS / 1000).toFixed(0) +
+      ' s, this page uses its own copy of the ' + count(snap) + ' records.</span>';
+    mount(card);
+    say('<b>Firestore proof of concept</b><br>asking ' + esc(FB.projectId + '/' + COLLECTION) + ' \u2026');
 
-    if (err) {
-      say('<b>Firestore proof of concept</b><br>read failed: ' + esc(err && err.message || err) +
-        '<br>records in the page\u2019s own JSON block: ' + baked, '#c0392b');
-    } else {
-      say('<b>Firestore proof of concept</b><br>' +
-        '<b>' + recs.length + '</b> records read from ' + esc(FB.projectId + '/' + COLLECTION) +
-        ' in ' + (Date.now() - t0) + ' ms at ' + clock() +
-        '<br>records in the page\u2019s own JSON block: ' + baked +
-        '<br><span style="opacity:.7">' + recs.map(function (r) { return esc(r.id); }).join(', ') + '</span>',
-        '#2f9e6b');
-    }
-
-    window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, records: recs, error: err };
-    boot();
+    fsPromise = readFirestore();
+    Promise.race([fsPromise, timeout(TIMEOUT_MS)]).then(function (recs) {
+      done = true;
+      var ms = Date.now() - t0;
+      if (recs && recs.length) {
+        document.getElementById('data').textContent = JSON.stringify(recs);
+        say('<b>Firestore proof of concept</b><br><b>' + recs.length + '</b> records read from ' +
+          esc(FB.projectId + '/' + COLLECTION) + ' in ' + ms + ' ms at ' + clock() +
+          '<br>built-in snapshot: ' + count(snap) + ' records (not used)',
+          '#2f9e6b');
+        window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'firestore', records: recs, ms: ms };
+      } else {
+        say('<b>Firestore proof of concept</b><br>Firestore answered with no records; showing the ' +
+          count(snap) + ' built-in records', '#d9a441');
+        window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap };
+      }
+      boot();
+    }, function (err) {
+      done = true;
+      var ms = Date.now() - t0;
+      say('<b>Firestore proof of concept</b><br>Firestore did not answer in ' + ms + ' ms: ' +
+        esc(err && err.message || err) + '<br><b>showing the ' + count(snap) +
+        ' records built into this page</b>', '#d9a441');
+      window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap, error: String(err && err.message || err) };
+      boot();
+      /* If the read lands after the page has already started, say so and leave the
+         page alone: swapping the records under an open calculation is worse than a
+         stale banner. */
+      fsPromise.then(function (late) {
+        if (!done) return;
+        say('<b>Firestore proof of concept</b><br>Firestore answered late, after ' +
+          (Date.now() - t0) + ' ms, with ' + count(late) + ' records. This page is running on the ' +
+          'built-in snapshot; reload to use the live ones.', '#d9a441');
+      }, function () { /* already reported */ });
+    });
   })();
 })();
