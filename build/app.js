@@ -811,10 +811,18 @@ function brandsBlock(a,form){
   h+='<div class="stack">';
   list.forEach(function(b){ h+='<div class="sitem"><div class="sname">'+esc(b[0])+'</div>'
     +'<div class="sline"><span class="slab">Strength</span><span class="sval">'+esc(b[1]||'-')+'</span></div>'
-    +'<div class="sline"><span class="slab">Manufacturer</span><span class="sval">'+esc(b[2])+'</span></div></div>'; });
+    +'<div class="sline"><span class="slab">Manufacturer</span><span class="sval">'+esc(b[2])+'</span></div>'
+    +(b[3]?('<div class="sline"><span class="slab">Registration</span><span class="sval">EDA '+esc(b[3])+'</span></div>'):'')
+    +(b[4]?('<div class="sline"><span class="slab">Status</span><span class="sval">'+esc(b[4])+'</span></div>'):'')
+    +'</div>'; });
   h+='</div>';
   if(a.brandNote) h+='<p class="small" style="margin-top:8px">'+esc(a.brandNote)+'</p>';
-  h+='<p class="small">Market snapshot: Egyptian Drug Database (CC0), data as published June 2026. Availability and strengths change, and this is not a regulatory reference: check the product on the EDA database before you quote it. Single-ingredient products only.</p>';
+  /* the line under the list says where the products come from, not which dump
+     they were read out of: this record's list was read off the EDA register on
+     26 December 2026 and other records' lists came from an earlier export of the
+     same register, so the date belongs in the record's own note. "Single-ingredient
+     products only" was not true of a record whose own product is a two-active gel. */
+  h+='<p class="small">Market snapshot: the Egyptian products the EDA register records for this active. Availability and strengths change, and this is not a regulatory reference: check the product on the EDA database before you quote it.</p>';
   return h;
 }
 
@@ -1138,6 +1146,7 @@ function exItem(d){
   var h='<div class="exitem" data-n="'+esc((d.name+' '+(d.grades||[]).join(' ')+' '+(d.fn||[]).join(' ')).toLowerCase())+'">';
   h+='<h4>'+esc(d.name)+'</h4>';
   h+='<p class="sub">'+esc((d.fn||[]).join(' \u00b7 ')||'Function not stated in the tool data')+(d.cid?' \u00b7 PubChem CID '+d.cid:'')+'</p>';
+  if(d.fnsrc) h+='<p class="sub">Where the function comes from: '+esc(d.fnsrc)+'</p>';
   h+='<details><summary>Properties</summary><div class="body">';
   h+=_exRow('Molecular weight',d.mw?'<div class="val">'+esc(d.mw)+' g/mol'+(d.formula?' \u00b7 '+esc(d.formula):'')+'</div><div class="src">PubChem CID '+d.cid+', computed</div>':'<div class="val na">No single molecular weight: this is a polymer or a mixture of variable composition.</div>');
   h+=_exRow('Grade used in the formulas',(d.grades&&d.grades.length)?'<div class="val">'+esc(d.grades.join('; '))+'</div><div class="src">Names as they appear in this tool\u2019s own formulas</div>':'');
@@ -1579,7 +1588,8 @@ function renderCard(){
            the way the Orange Book row on a tablet shows the actual listing */
         h+='<details><summary>Regulatory listing</summary><div class="body">'+
            '<div class="kv"><div><b>Held here</b>'+esc(a.id==='aescin-deas-gel'?'Reparil Gel N (10 mg + 50 mg)/g gel, summary of product characteristics, Polish register of medicinal products (Rejestr Produktów Leczniczych), section 2.':'No register entry is held for this record.')+'</div></div>'+
-           '</div></details>';
+           '</div></details>'+
+           '<details><summary>Brands in Egypt</summary><div class="body">'+brandsBlock(a,S.form)+'</div></details>';
       } else {
         h+='<details><summary>US regulatory (Orange Book)</summary><div class="body">'+usRegBlock(a)+'</div></details>';
       }
@@ -4780,6 +4790,7 @@ function rbField(label, f){
     body='<ul class="rbcomp">'+v.map(function(x){
       return '<li><b>'+esc(x.n)+'</b>'+(x.f?(' <span class="rbfn">'+esc(x.f)+'</span>'):'')+
         (x.fr?(' <span class="rbnull">'+esc(x.fr)+'</span>'):'')+
+        (x.fsrc?('<div class="rbfsrc">'+esc(x.fsrc)+'</div>'):'')+
         /* what a named blend is made of, when a source states it: the source's
            own words, and a line saying where they come from */
         (x.what?('<div class="rbwhat">'+esc(x.what)+(x.wsrc?rbSrcLine(x.wsrc):'')+'</div>'):'')+'</li>';

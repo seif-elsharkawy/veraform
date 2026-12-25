@@ -64,6 +64,19 @@ var REFPROD={
     "note": "recommended methods only, nonbinding, no acceptance criteria; carried from this tool's existing methods field",
     "retrieved": "2026-12-24"
    },
+   "usp-1724": {
+    "type": "pharmacopoeial general chapter",
+    "name": "USP General Chapter <1724> Semisolid Drug Products \u2014 Performance Tests",
+    "note": "the chapter that sets out the diffusion-cell equipment and the parameters of an in vitro release test on a semisolid; the chapter itself is behind a subscription and was not read in full here, so the conditions this record prints are the ones FDA's IVRT guidance restates from it",
+    "retrieved": "2026-12-26"
+   },
+   "fda-ivrt": {
+    "type": "regulatory guidance (draft, non-binding)",
+    "name": "FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs, draft guidance, October 2022 (FDA-2022-D-1859)",
+    "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas",
+    "note": "read in full on 26 December 2026: membrane, receptor solution, sampling times, membrane surface temperature and linearity recommendations for a topical product applied to the skin",
+    "retrieved": "2026-12-26"
+   },
    "excref": {
     "type": "internal reference dataset",
     "name": "Veraform excipient reference, function field (excref.fn)",
@@ -1374,13 +1387,15 @@ var REFPROD={
       "v": [
        {
         "n": "Lavender oil",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Perfume oil",
+        "fs": "excref",
+        "fsrc": "CosIng (European Commission cosmetic ingredient database), LAVANDULA ANGUSTIFOLIA HERB OIL: function PERFUMING"
        },
        {
         "n": "Orange-flower oil (neroli oil)",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Perfume oil",
+        "fs": "excref",
+        "fsrc": "CosIng (European Commission cosmetic ingredient database), CITRUS AURANTIUM AMARA FLOWER OIL: functions FRAGRANCE and SKIN CONDITIONING"
        },
        {
         "n": "Carbomer 980",
@@ -1389,8 +1404,9 @@ var REFPROD={
        },
        {
         "n": "Macrogol-6-glycerol caprylocaprate",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Co-solvent / solubiliser",
+        "fs": "excref",
+        "fsrc": "Gattefosse, Labrasol product page: a nonionic oil-in-water surfactant used as solubilizer and penetration enhancer in topical formulations (the page describes the macrogol-8 grade; the leaflet names the macrogol-6 grade)"
        },
        {
         "n": "Disodium edetate",
@@ -1399,8 +1415,9 @@ var REFPROD={
        },
        {
         "n": "Trometamol",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Neutraliser / buffer",
+        "fs": "excref",
+        "fsrc": "Lubrizol technical data sheet TDS-237, Neutralizing Carbopol and Pemulen in Aqueous and Hydroalcoholic Systems (edition 16 September 2009): tromethamine in the neutralization ratio chart, 3.3 parts to 1.0 of Carbopol polymer"
        },
        {
         "n": "Isopropyl alcohol",
@@ -1409,8 +1426,9 @@ var REFPROD={
        },
        {
         "n": "Purified water",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference"
+        "f": "Vehicle (remainder)",
+        "fs": "excref",
+        "fsrc": "EMA/CHMP/CVMP/QWP/496873/2018, Guideline on the quality of water for pharmaceutical use, section 5.1: water is the most commonly used excipient in medicinal products"
        }
       ],
       "src": "eda-leaflet",
@@ -1441,8 +1459,9 @@ var REFPROD={
       "src": "eda-leaflet"
      },
      "dissolution": {
-      "v": null,
-      "reason": "Not applicable to a topical gel, and neither the USP nor the FDA dissolution database holds a method for it (this tool's existing methods field already records that)."
+      "v": "In-vitro release, not dissolution: a semisolid is measured by the rate at which the drug leaves the gel through a membrane, and that method is published. USP <1724> Semisolid Drug Products, Performance Tests gives the diffusion-cell equipment and its parameters, and FDA's draft guidance of October 2022 sets the working conditions for a product applied to the skin: a synthetic membrane of about 0.45 micrometres pore size, membrane surface held at 32 C within 1 C for 6 hours, receptor solution sampled at least hourly over 6 hours, the released amount plotted against the square root of time and the slope taken as the release rate (r-squared of at least 0.97), and the samples read by a validated HPLC or UPLC method.",
+      "note": "This record carries no such method: no membrane, receptor solution, dose, cell or sampling schedule is recorded here, for Reparil-Gel N or for this formula. That is a gap in this tool's data, not a property of the product.",
+      "src": "fda-ivrt"
      },
      "labData": {
       "v": null,
