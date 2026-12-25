@@ -1524,14 +1524,16 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
    while under 600px it was forced onto a line of its own. It now stays in the
    text flow with a separator before it, at every width: it follows the count
    and wraps with it, and the plus or minus never separates from its label. */
-.refblock .rbopen{font-size:10px!important;letter-spacing:.05em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--acc)!important}
+.refblock .rbtopline{display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;margin:0 0 3px!important}
+.refblock .rbtopline .rbtop{margin:0!important}
+.refblock .rbopen{font:inherit!important;font-size:10px!important;letter-spacing:.05em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--acc)!important;background:none!important;border:0!important;padding:0!important;margin:0!important;cursor:pointer!important}
 .refblock .rbopen::before{content:"\00b7";color:var(--mut)!important;font-weight:400!important;margin:0 6px 0 0}
 /* the page's general rule puts a 20px plus on every details summary; on this
    one the plus belongs to the toggle, so the general marker is turned off here
    rather than leaving two pluses side by side. */
 .refblock details.rbdet>summary::after{content:none!important}
-.refblock details[open] .rbopen::after{content:" \2212"}
-.refblock details:not([open]) .rbopen::after{content:" +"}
+.refblock .rbopen[aria-expanded="true"]::after{content:" \2212"}
+.refblock .rbopen[aria-expanded="false"]::after{content:" +"}
 .refblock .rbsec{margin:7px 0 0!important;padding-top:6px!important;border-top:1px solid var(--line)!important}
 .refblock .rbk2{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--mut)!important;margin:0 0 3px!important}
 .refblock .rbnote{color:var(--mut)!important;font-size:10.5px!important;margin-top:2px!important}

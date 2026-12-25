@@ -4542,6 +4542,17 @@ function mdMarkSVG(){
   }catch(e){ return null; }
 }
 window.mdMarkSVG=mdMarkSVG;
+/* the reference product's only control: the button toggles the panel it names */
+document.addEventListener('click',function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  var b=t.closest('.rbopen[aria-controls]'); if(!b) return;
+  var p=document.getElementById(b.getAttribute('aria-controls')); if(!p) return;
+  if(e.preventDefault) e.preventDefault();
+  if(e.stopPropagation) e.stopPropagation();
+  var open=b.getAttribute('aria-expanded')==='true';
+  b.setAttribute('aria-expanded',open?'false':'true');
+  if(open) p.setAttribute('hidden',''); else p.removeAttribute('hidden');
+});
 function mdPrintMark(){
   try{
     if(document.getElementById('mdPrintMark')) return;
@@ -5003,10 +5014,16 @@ function refBlock(a){
     (eda.strength?'<span class="rbsep">\u00b7</span>'+esc(eda.strength):'')+
     (eda.dosageForm?'<span class="rbsep">\u00b7</span>'+esc(eda.dosageForm):'')+
     (eda.route?'<span class="rbsep">\u00b7</span>'+esc(eda.route):'');
-  h+='<details class="rbdet"><summary class="rbtop">'+line+
+  /* the product line and the count are information; the expander is the only
+     control. They used to sit together inside the summary, so the count was
+     part of the button: clicking it opened the list, and a screen reader read
+     "8 excipients named" as part of the control's name. The count is a span and
+     the expander is a button with aria-expanded, so only the button is
+     focusable and only the button opens the panel. */
+  h+='<div class="rbtopline"><span class="rbtop">'+line+
      (nExc?('<span class="rbsep">\u00b7</span><span class="rbmore">'+nExc+' excipients named</span>'):'')+
-     '<span class="rbopen">What it contains</span></summary>';
-  h+='<div class="rbsec">';
+     '</span><button type="button" class="rbopen" aria-expanded="false" aria-controls="rbContains">What it contains</button></div>';
+  h+='<div class="rbsec" id="rbContains" hidden>';
   h+=rbField('Composition',f.qualitativeComposition);
   h+=rbField('Physical',f.physical);
   h+=rbField('Form and route',f.dosageFormRoute);
@@ -5045,7 +5062,7 @@ function refBlock(a){
   if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
   if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
   h+='<div class="rbfoot">'+(eda.leaflet?'<a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> \u00b7 ':'')+'retrieved '+esc(when)+'</div>';
-  h+='</details></div>';
+  h+='</div>';
   return h;
 }
 function refStrength(r){
