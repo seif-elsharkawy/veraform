@@ -1055,6 +1055,14 @@ function chemBlock(a){
      entry rather than a copy per record */
   var rows=(a.formula||[]).filter(function(r){ return /^active/i.test(String(r[1]||'')); });
   var keys=rows.map(function(r){ return chemSlug(r[0]); });
+  /* a record with no formula table still names its substance in its own title:
+     Metronidazole 50 mg ... is the metronidazole entry, not a substance of its
+     own, so the block follows the name before it gives up */
+  if(!keys.length){
+    var nm0=String(a.name||'');
+    keys.push(chemSlug(nm0.split(/\s+(?:\d|\()/)[0]));
+    (a.aliases||[]).forEach(function(al){ keys.push(chemSlug(al)); });
+  }
   var found=keys.map(function(k){ return CHEM.apis[k]; }).filter(Boolean);
   if(!found.length){ var byRec=CHEM.apis[a.id]; if(byRec) found=[byRec]; }
   if(!found.length){
@@ -1083,7 +1091,8 @@ function chemBlock(a){
      same screen produced a competing number, and for a salt that carries two
      base molecules per formula unit it was wrong by a factor of two. The two
      molecular weights are shown as a check on the record, never as the factor. */
-  var applied=apiFactor(a);
+  var applied=null;
+  try{ applied=apiFactor(a); }catch(e){ applied=null; }
   var fac='<div class="val" data-factor="'+esc(String(applied))+'">'+esc(String(applied))+' mg of the marketed substance per 1 mg of base</div>'+
           '<div class="src">Stored with this row, and the number every calculation in this tool applies to the dose.</div>';
   if(c.basemw&&c.mw){
@@ -1101,7 +1110,7 @@ function chemBlock(a){
     mwRows+='<div class="val">'+esc(it.name)+': '+esc(it.formula||'-')+' \u00b7 '+esc(it.mw||'-')+' g/mol</div><div class="src">PubChem CID '+esc(String(it.cid))+', computed formula and molecular weight</div>';
   });
   h+=_row('Molecular formula and weight',mwRows);
-  h+=_row('Salt / hydrate factor',fac);
+  if(applied!=null) h+=_row('Salt / hydrate factor',fac);
   h+=_row('pKa',_val(c.pka));
   h+=_row('Ionisation across the GI pH range','<div class="val">'+esc(c.ion.txt)+'</div>');
   h+=_row('logP',_val(c.logp));
@@ -1132,6 +1141,7 @@ function chemBlock(a){
   h+='<p class="small" style="margin-top:8px">Every value above is quoted from the named source, and where a source gives several values they are all shown rather than averaged. Values marked "(for the base)" come from the record of the parent substance, because the salt record carries no experimental data. Values were pulled on '+esc(c.pulled||(CHEM.snap&&CHEM.snap.pv?CHEM.snap.pv:'21 December 2026'))+'.</p>';
   return h;
 }
+window.chemBlock=chemBlock;
 function _exRow(label,inner){return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';}
 function _exVal(list){
   if(!list||!list.length) return '';
