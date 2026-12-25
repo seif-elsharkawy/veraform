@@ -38,6 +38,13 @@
   var APP_SRC = 'poc-app.js';
   var TIMEOUT_MS = 2000;
   var OFF = /(\?|&)firestore=off\b/.test(location.search);
+  /* The corner panel and the reading card are evidence for the people who
+     maintain this tool, not something a formulator should have to read. They
+     appear only when the URL asks for them (?debug=1); with the flag present
+     they behave exactly as they always have. Without it a visitor sees
+     nothing about milliseconds, and gets one plain sentence only if the read
+     actually failed. */
+  var DEBUG = /(\?|&)debug=1\b/.test(location.search);
 
   var box = document.createElement('div');
   box.id = 'fspoc';
@@ -58,11 +65,26 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function mount(el) { if (!el.parentNode && document.body) document.body.appendChild(el); }
+  function mount(el) { if (!DEBUG) return; if (!el.parentNode && document.body) document.body.appendChild(el); }
   function say(html, colour) {
+    if (!DEBUG) return;
     box.innerHTML = html;
     if (colour) box.style.borderLeftColor = colour;
     mount(box);
+  }
+  /* one plain sentence, for a visitor, when the read failed outright */
+  function visitorNotice(text) {
+    if (DEBUG) return;
+    var el = document.getElementById('fsnotice');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'fsnotice';
+      el.style.cssText = 'margin:0 0 10px;padding:8px 12px;border:1px solid #e3d5b4;background:#fdf8ec;' +
+        'border-radius:8px;font:12.5px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#6b5416';
+      var host = document.querySelector('main') || document.body;
+      host.insertBefore(el, host.firstChild);
+    }
+    el.textContent = text;
   }
   function clock() {
     var d = new Date();
@@ -231,6 +253,7 @@
         esc(err && err.message || err) + '<br><b>showing the ' + count(snap) +
         ' records built into this page</b>', '#d9a441');
       window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap, error: String(err && err.message || err) };
+      visitorNotice('These records are the copy built into this page. The database could not be reached, so they may not be the newest versions.');
       boot();
       /* If the read lands after the page has already started, say so and leave the
          page alone: swapping the records under an open calculation is worse than a
