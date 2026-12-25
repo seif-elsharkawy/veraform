@@ -5140,6 +5140,12 @@ function mergedUI(a){
         if(el&&!panels['Checks'].contains(el)) panels['Checks'].appendChild(el);
       });
     }
+    /* the coverage panel says which documents were searched and what each one
+       gave: that is a record of the sources, so it belongs with the references,
+       not between the reader and the formula */
+    if(panels['References & Source Records']&&cov&&!panels['References & Source Records'].contains(cov)){
+      panels['References & Source Records'].appendChild(cov);
+    }
   }catch(e){}
   /* the reference heading and its list can arrive inside a wrapper: re-home
      them so the References tab holds them and Composition does not */
