@@ -152,7 +152,7 @@ function weightAdapted(a){
 var ADAPTED_META={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
   what:'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'};
 function basisInfo(a){
-  if(a&&a.user) return {cls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
+  if(a&&a.user) return {cls:'user',rawCls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
   var e=(a&&BASIS_TABLE[a.id])?BASIS_TABLE[a.id]:null;
   var cls=e?e.cls:'unclassified';
   /* the badge comes from the source record, not from this table: BASIS_TABLE
@@ -166,6 +166,12 @@ function basisInfo(a){
      beside it are the document's figures. At any other dose the percentages
      have been refitted, so the badge says so. */
   var _dose=doseAdapted(a), _wt=weightAdapted(a);
+  /* the record's own class, before the badge is adapted. A dose that is not the
+     record's own is exactly what turns 'published' into 'adapted' below, so any
+     caller that needs to know what the record *is* - not what the badge says at
+     this moment - has to read this, or it can never see a published record at
+     another dose. */
+  var _recCls=cls;
   var _adapted=(cls==='published'&&(_dose||_wt));
   if(_adapted) cls='adapted';
   /* A record can print a document's own percentages while computing the masses
@@ -191,7 +197,7 @@ function basisInfo(a){
           ? 'Neither the dose nor the tablet weight on screen is the one this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands.'
           : 'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'))};
   }
-  return {cls:cls,meta:_meta,text:String((a&&a.basis)||''),
+  return {cls:cls,rawCls:_recCls,meta:_meta,text:String((a&&a.basis)||''),
           docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:'',adapted:_adapted,doseAdapted:!!_adapted,weightAdapted:!!_wt};
 }
 document.addEventListener('click',function(e){

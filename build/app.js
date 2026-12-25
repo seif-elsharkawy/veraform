@@ -174,7 +174,9 @@ function others(){
   return out;
 }
 function calcTablet(a,dose,list,over){
-  var res=ENG.tablet(engTabletInput(a,dose,list||{},over||{}));
+  /* list is an array of linked APIs or nothing: an empty object here reached
+     engTabletInput as a list and threw on its forEach */
+  var res=ENG.tablet(engTabletInput(a,dose,list||[],over||{}));
   res.apiName=(a.formula&&a.formula[0])?a.formula[0][0]:a.name;
   return res;
 }
@@ -1439,14 +1441,19 @@ function renderCard(){
   /* A published record's table is the document's own figures. At another dose
      the badge and the basis line would say the figures had been refitted while
      the table still printed the document's, so the card refuses the dose the way
-     the capsule path refuses a fill weight below the API it must contain. */
+     the capsule path refuses a fill weight below the API it must contain.
+     The test is on the record's own class, basisInfo().rawCls, not on the badge
+     class: a dose that is not the record's own is precisely what turns the badge
+     from 'published' into 'adapted', so a gate on cls==='published' is false at
+     every dose it was written to refuse and never fired. */
   try{
     var _bi0=basisInfo(a)||{};
-    var _ownDose=Number(a.refDose!=null?a.refDose:a.dose);
-    if(!isCap&&_bi0.cls==='published'&&isFinite(_ownDose)&&_ownDose>0&&S.dose!=null&&Math.abs(Number(S.dose)-_ownDose)>0.001){
+    var _rawCls=_bi0.rawCls||_bi0.cls;
+    var _ownDose=Number((typeof formDefaultDose==='function')?formDefaultDose(a,S.form):(a.refDose!=null?a.refDose:a.dose));
+    if(!isCap&&a.doseMode!=='fixed'&&_rawCls==='published'&&isFinite(_ownDose)&&_ownDose>0&&S.dose!=null&&Math.abs(Number(S.dose)-_ownDose)>0.001){
       card.innerHTML='<div class="card"><h2>'+esc(a.name)+'</h2>'+
         '<div class="msg warn" data-doserefused="1"><b>This card prints the document\u2019s composition at '+fmt(_ownDose)+' mg.</b> '+
-        'A different dose would be this tool\u2019s refit of the excipients, shown above a table that is still the document\u2019s own figures, so the card does not print one at another dose. '+
+        'You asked for '+fmt(Number(S.dose))+' mg. At another dose the excipient figures would be this tool\u2019s refit, sitting above a table that is still the document\u2019s own figures, so the card does not print one at another dose. '+
         'Set the dose back to '+fmt(_ownDose)+' mg, or open the Formula studio to explore another dose as a proposal.</div></div>';
       try{ mergedUI(a); }catch(e){}
       return;
