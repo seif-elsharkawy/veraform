@@ -1,0 +1,57 @@
+name: Smoke test
+
+# Runs the Playwright suite in tests/ against the built page in this repository
+# on every push to main and on every pull request. The suite asserts behaviour,
+# not appearance: a record card opens at its own dose and prints its composition
+# table, a published record refuses another dose (and the refusal fires on a
+# deep link's first paint), the four head numbers agree with each other, all five
+# section tabs open, a sample of records across the forms opens without refusal,
+# and nothing is thrown. A failed assertion fails the run.
+#
+# The page is served from this folder by python3's http.server, so the tests run
+# against index.html as committed, not against the live site.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the smoke tests
+        run: npx playwright test
+
+      - name: Keep the failure screenshots and trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-${{ github.run_attempt }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
