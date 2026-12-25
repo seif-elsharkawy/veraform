@@ -2164,6 +2164,17 @@ function cfMark(recordId,entryId,state,extra){
 }
 function cfSend(docId,payload,col){
   col=col||CLOUD.collection;
+  /* The rules require the text fields to be strings, and a save with an empty
+     viscosity box sends spindle as null - which the rules refuse, so the whole
+     trial was refused and sat in the outbox saying "will retry" forever. Empty
+     becomes an empty string here, for new saves and for anything already
+     queued from an older build. The numbers stay null when they were not
+     entered: the rules do not type-check those, and a missing reading must not
+     look like a zero. */
+  ['record','recordName','gelFormed','spindle','appearance','separation','toolVersion','install'].forEach(function(k){
+    if(payload[k]===null||payload[k]===undefined) payload[k]='';
+    else if(typeof payload[k]!=='string') payload[k]=String(payload[k]);
+  });
   return cfToken().then(function(a){
     payload.uid=a.uid;
     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
