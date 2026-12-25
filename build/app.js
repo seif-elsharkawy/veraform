@@ -905,10 +905,6 @@ function formCard(a,k){
   if(m.notes&&m.notes.length){ h+='<h3>Formulation points to preserve</h3><ul class="cau">'; m.notes.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
   h+='<p class="small">Source: openFDA drug/NDC record for '+esc(f.brand||'')+' ('+esc(f.lab||'')+', NDC '+esc(f.ndc||'-')+') and its label, set '+esc(f.set||'-')+', effective '+esc(f.eff||'-')+'. Snapshot '+esc(SNAPD.dl)+'.</p>';
   if(a.trial&&window.trialSheet) h+=window.trialSheet(a);
-  /* the trial entry, on every record: the promise that a saved trial is final
-     is printed on every record, so the form that records one has to be there
-     too. Gel records get their own questions, from gelCard */
-  if(window.trialForm&&!(a&&a.gel)) h+=window.trialForm(a);
   return h;
 }
 function usRegBlock(a){
@@ -1657,6 +1653,10 @@ function renderCard(){
   h+='<p class="small">The reference product&rsquo;s drug loading is shown for comparison and is never carried over to a different dose or a different API. The calculation steps above show every equation with its numbers.</p>';
   h+='<p class="small">Capsule sizing uses the measured bulk and tapped density of your blend against the published capsule volumes, and reports the two published volume sets separately where they disagree. Without a measured density no size is estimated.</p>';
   h+='<p class="small">Digits: numbers are shown and calculated in Latin digits. Arabic-Indic digits typed or pasted into a number field are converted on entry.</p></div></details>';
+  /* the trial entry, on every record this tool builds: the promise that a saved
+     trial is final is printed on every record, so the form that records one has
+     to be there too. The gel record draws its own, from gelCard. */
+  try{ if(window.trialForm&&!(a&&a.gel)) h+=window.trialForm(a); }catch(e){}
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
