@@ -2079,17 +2079,31 @@ function regRows(a){
       rows.push({country:'Egypt', authority:'EDA (Egyptian Drug Authority)',
         form:forms.map(function(k){ return formLabel(k); }).join(', '),
         number:'not recorded',
-        status:'registered',
-        note:n+' marketed product'+(n===1?'':'s')+' on this record\u2019s Egyptian brand list',
-        tone:'ok'});
+        status:'marketed in Egypt, brand list on file',
+        note:n+' marketed product'+(n===1?'':'s')+' on this record\u2019s Egyptian brand list; no EDA register entry has been read for it',
+        tone:'part'});
     }
     var all=JSON.stringify(a||{});
     var m=all.match(/\u56fd\u836f\u51c6\u5b57\s*[A-Z]?\d+/);
     if(m){
+      var holder=(all.match(/approved label of ([^\"]{3,60}?)[\u2019']s berberine/)||[])[1]||'';
       rows.push({country:'China', authority:'NMPA', form:(window.S&&S.form)?formLabel(S.form):'tablet',
         number:m[0], status:'approved',
-        note:'the approval number is quoted on this record', tone:'ok'});
+        note:'held by '+(holder||'the holder named on this record')+'; the approval number is quoted on this record', tone:'ok'});
     }
+    try{
+      var rp=(typeof REFPROD!=='undefined'&&REFPROD.byId)?REFPROD.byId[a.id]:null;
+      var sup=rp&&rp.supplementRef;
+      if(sup&&sup.product){
+        var pr=sup.product;
+        rows.push({country:'Australia', authority:'TGA (ARTG)',
+          form:pr.dosageForm||'\u2013',
+          number:pr.registrationNumber||'not recorded',
+          status:'listed medicine (registered supplement)',
+          note:(pr.tradeName?pr.tradeName+', ':'')+(pr.sponsor||'')+'. Not an approved medicine.',
+          tone:'part'});
+      }
+    }catch(e){}
     if(/openFDA|FDA label|US label/i.test(all)){
       rows.push({country:'United States', authority:'FDA', form:(window.S&&S.form)?formLabel(S.form):'\u2013',
         number:'not recorded', status:'label on file',
