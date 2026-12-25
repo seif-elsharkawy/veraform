@@ -5015,7 +5015,7 @@ function mergedUI(a){
       if(/^Process parameters/i.test(sm)) return 'Development Trials';
       if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
       if(/^(References|US regulatory|Chemical data)/i.test(sm)) return 'References & Source Records';
-      if(/^Cautions/i.test(sm)) return 'Risk Assessment';
+      if(/^Cautions/i.test(sm)) return 'Checks';
       return 'Composition';
     }
     if(t==='p'&&cl.indexOf('small')>-1){
