@@ -443,6 +443,9 @@ table.mbt{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 10px}
 table.mbt th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;padding:5px 6px;border-bottom:1px solid var(--line)}
 table.mbt td{padding:6px;border-bottom:1px solid #eef2f5;vertical-align:top}
 table.mbt td.nm{font-weight:550}
+/* the first figure column sits clear of the name cell, which carries the basis
+   sentence: 12 px of air so the numbers and the prose do not read as one block */
+table.mbt td.nm + td.num,table.mbt th.nm + th.num{padding-left:12px}
 table.mbt tr.act td{background:#f7fbf9}
 table.mbt tr.totrow td{border-top:1px solid var(--line);font-weight:650;background:#fafcfd}
 .obadge.pub{color:#0f4c5c;background:#e8f1f4;border-color:#bcd6de}

@@ -1022,7 +1022,9 @@ function briefHTML(){
       them across the column */
    'td.n{text-align:right;width:14mm}th.n{text-align:right;width:14mm}'+
    'td,th{padding-top:0.7mm;padding-bottom:0.7mm}'+
-   'td.k{width:30mm;font-size:7.2pt}th.k{width:30mm}'+
+   /* the source column starts clear of the numbers: 3.5 mm of air between the
+      last figure and the tag, so the two do not read as one block */
+   'td.k{width:30mm;font-size:7.2pt;padding-left:3.5mm}th.k{width:30mm;padding-left:3.5mm}'+
    '.mk{display:inline-block;border:0.7pt solid #000;padding:0.25mm 0.9mm;font-size:6.6pt;line-height:1.25;letter-spacing:.02em;vertical-align:middle}'+
    '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
    '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
@@ -1062,7 +1064,7 @@ function briefHTML(){
    '</tbody></table>'+
    '<div class="key" style="margin-top:0.6mm">Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
    (cov?('<h2>Coverage</h2><div class="covwrap">'+cov+'</div>'):'');
-  var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Basis</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
+  var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Source</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
   if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
   if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
@@ -3588,7 +3590,7 @@ function capsuleResultHTML(res,a){
      (res.size?' \u00b7 size <b>'+esc(res.size)+'</b>'+lockMark('Computed from the blend volume against the published capsule volumes.'):'')+'</div>';
   h+=mbStrip(res,'fill weight',a);
   if(res.cap){
-    h+='<table class="mbt"><thead><tr><th>Measure</th><th class="num">Value</th><th>Basis</th></tr></thead><tbody>';
+    h+='<table class="mbt"><thead><tr><th>Measure</th><th class="num">Value</th><th>Source</th></tr></thead><tbody>';
     h+='<tr><td class="nm">Blend volume at the bulk density</td><td class="num">'+(res.volume==null?'-':fmt(res.volume)+' mL')+'</td><td>fill weight / (1000 x bulk density)</td></tr>';
     h+='<tr><td class="nm">Capsule volume, published range</td><td class="num">'+res.cap.vLo+' - '+res.cap.vHi+' mL</td><td>manufacturers\u2019 figures, kept apart</td></tr>';
     h+='<tr><td class="nm">Estimated capacity at the bulk density</td><td class="num">'+(res.cap.mgLo==null?'-':fmt(res.cap.mgLo)+' - '+fmt(res.cap.mgHi)+' mg')+'</td><td>estimated, not confirmed</td></tr>';
