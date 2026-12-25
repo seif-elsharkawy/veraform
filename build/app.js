@@ -1048,17 +1048,36 @@ function _val(list,apiName,baseName){
 function _row(label,inner){
   return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
 }
+function chemSlug(n){ return String(n||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
 function chemBlock(a){
-  var c=CHEM.apis[a.id];
-  if(!c) return '<p class="small"><b>No chemical record is held for this entry in this build.</b> That is a gap in this tool, not a statement that none exists: no structure, SMILES or InChIKey has been recorded here, and none is implied.</p>';
+  /* the block is keyed on the substance, not on the record: a record with two
+     actives prints both, and a substance shared by several records carries one
+     entry rather than a copy per record */
+  var rows=(a.formula||[]).filter(function(r){ return /^active/i.test(String(r[1]||'')); });
+  var keys=rows.map(function(r){ return chemSlug(r[0]); });
+  var found=keys.map(function(k){ return CHEM.apis[k]; }).filter(Boolean);
+  if(!found.length){ var byRec=CHEM.apis[a.id]; if(byRec) found=[byRec]; }
+  if(!found.length){
+    var who=rows.length?rows.map(function(r){ return String(r[0]).replace(/\s*\(.*\)\s*$/,''); }).join(' and '):String(a.name||a.id);
+    return '<p class="small"><b>No chemical record is held for '+esc(who)+' in this build.</b> That is a gap in this tool, not a statement that none exists: no structure, SMILES or InChIKey has been recorded for '+esc(who)+', and none is implied.</p>';
+  }
+  var c=found[0];
+  if(found.length>1) c=Object.assign({},found[0],{list:found});
   var h='';
-  h+='<div class="structbox">';
-  if(c.png) h+='<img class="struct" alt="Structure of '+esc(c.name)+'" src="data:image/png;base64,'+c.png+'">';
-  h+='<div class="structmeta"><b>'+esc(c.name)+'</b>';
-  h+='<div class="small">2D structure from PubChem CID '+c.cid+'.'+(c.basecid?' Drawn for the salt/hydrate as marketed; the parent substance is CID '+c.basecid+'.':'')+'</div>';
-  if(c.smiles) h+='<div class="small" style="margin-top:5px">SMILES</div><div class="code">'+esc(c.smiles)+'</div>';
-  if(c.inchikey) h+='<div class="small" style="margin-top:5px">InChIKey</div><div class="code">'+esc(c.inchikey)+'</div>';
-  h+='</div></div>';
+  /* A record can carry more than one active. Each one gets its own structure and
+     its own identifiers, and each says what PubChem's record is: one component
+     of a mixture, or a salt whose formula is the sum of its ions. */
+  var items=(c.list&&c.list.length)?c.list:[c];
+  items.forEach(function(it){
+    h+='<div class="structbox">';
+    if(it.png) h+='<img class="struct" alt="Structure of '+esc(it.name)+'" src="data:image/png;base64,'+it.png+'">';
+    h+='<div class="structmeta"><b>'+esc(it.name)+'</b>';
+    h+='<div class="small">2D structure from PubChem CID '+esc(String(it.cid))+(it.basecid?' Drawn for the salt/hydrate as marketed; the parent substance is CID '+esc(String(it.basecid))+'.':'')+(it.pulled?' \u00b7 pulled '+esc(it.pulled):'')+'.</div>';
+    if(it.smiles) h+='<div class="small" style="margin-top:5px">SMILES</div><div class="code">'+esc(it.smiles)+'</div>';
+    if(it.inchikey) h+='<div class="small" style="margin-top:5px">InChIKey</div><div class="code">'+esc(it.inchikey)+'</div>';
+    if(it.note) h+='<div class="small" style="margin-top:6px">'+esc(it.note)+'</div>';
+    h+='</div></div>';
+  });
   /* The factor shown is the factor the calculation applies, read from the same
      field the engine reads. It is never recomputed here: a second method on the
      same screen produced a competing number, and for a salt that carries two
@@ -1077,7 +1096,11 @@ function chemBlock(a){
       }
     }
   }
-  h+=_row('Molecular formula and weight','<div class="val">'+esc(c.formula||'-')+' \u00b7 '+esc(c.mw||'-')+' g/mol</div><div class="src">PubChem CID '+c.cid+', computed formula and molecular weight</div>');
+  var mwRows='';
+  items.forEach(function(it){
+    mwRows+='<div class="val">'+esc(it.name)+': '+esc(it.formula||'-')+' \u00b7 '+esc(it.mw||'-')+' g/mol</div><div class="src">PubChem CID '+esc(String(it.cid))+', computed formula and molecular weight</div>';
+  });
+  h+=_row('Molecular formula and weight',mwRows);
   h+=_row('Salt / hydrate factor',fac);
   h+=_row('pKa',_val(c.pka));
   h+=_row('Ionisation across the GI pH range','<div class="val">'+esc(c.ion.txt)+'</div>');
@@ -1106,7 +1129,7 @@ function chemBlock(a){
     L+='<div class="src">openFDA label for '+esc(c.lab.brand||'')+' ('+esc(c.lab.mfr||'')+'), set '+esc(c.lab.set||'')+', effective '+esc(c.lab.eff||'')+'</div>';
     h+=_row('Statements on the US label',L);
   }
-  h+='<p class="small" style="margin-top:8px">Every value above is quoted from the named source, and where a source gives several values they are all shown rather than averaged. Values marked "(for the base)" come from the record of the parent substance, because the salt record carries no experimental data. Values were pulled on '+esc(CHEM.snap&&CHEM.snap.pv?CHEM.snap.pv:'21 December 2026')+'.</p>';
+  h+='<p class="small" style="margin-top:8px">Every value above is quoted from the named source, and where a source gives several values they are all shown rather than averaged. Values marked "(for the base)" come from the record of the parent substance, because the salt record carries no experimental data. Values were pulled on '+esc(c.pulled||(CHEM.snap&&CHEM.snap.pv?CHEM.snap.pv:'21 December 2026'))+'.</p>';
   return h;
 }
 function _exRow(label,inner){return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';}
