@@ -2586,7 +2586,9 @@ function srcKind(rsrc){
   if(/^remainder,? not a band/.test(rs)) return 'remainder';
   if(/^no band for this row/.test(rs)) return 'noband';
   if(/^this tool's proposal/.test(rs)) return 'proposal';
-  if(/^Handbook of Pharmaceutical Excipients/.test(rs)) return 'guideline';
+  /* the Handbook of Pharmaceutical Excipients is a handbook of monographs: a
+     reader who looks it up does not find a guideline there */
+  if(/^Handbook of Pharmaceutical Excipients/.test(rs)) return 'monograph';
   if(/^Pharmaceutical Dosage Forms: Tablets/.test(rs)) return 'guideline';
   if(/^Reynir Eyjolfsson/.test(rs)) return 'guideline';
   /* a journal paper's own formulation table: a published document that states
@@ -2610,7 +2612,7 @@ function srcKind(rsrc){
   }catch(e){}
   return 'derived';
 }
-var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',named:'Named, amount not published',
+var KIND_LABEL={guideline:'Guideline',monograph:'Monograph',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',named:'Named, amount not published',
   remainder:'Remainder',noband:'No band for this row',none:'No source',paper:'Published paper',proposal:"This tool's proposal",
   leaflet:'SPC',label:'Label'};
 /* the noun a reader sees for a kind of source. "document" is the last resort,
@@ -2620,6 +2622,7 @@ function srcNoun(k){
   if(k==='label') return 'label';
   if(k==='patent') return 'patent';
   if(k==='guideline') return 'guideline';
+  if(k==='monograph') return 'handbook monograph';
   if(k==='paper') return 'paper';
   if(k==='manufacturer') return 'manufacturer';
   return 'document';
@@ -2630,14 +2633,24 @@ function srcNoun(k){
    patent. The row's own citation decides first, the record's source second. */
 function kindLabel(k,rsrc,a){
   if(k!=='derived') return KIND_LABEL[k]||k;
-  var w='';
-  try{ w=srcKindOf(String(rsrc||''))||''; }catch(e){ w=''; }
+  var w='', R=String(rsrc||'');
+  /* the document the band comes from, read off that band's own source: the
+     carbomer's second band is the polymer maker's guide, and calling it a
+     summary of product characteristics because the record is one is the wrong
+     word in the place a reader checks */
+  if(/Lubrizol|technical guide|technical data sheet|TDS-|Gattefosse|Eastman/i.test(R)) w='manufacturer';
+  else if(/^Handbook of Pharmaceutical Excipients|monograph/i.test(R)) w='monograph';
+  else if(/summary of product characteristics|\bSPC\b/i.test(R)) w='leaflet';
+  if(!w){ try{ w=srcKindOf(R)||''; }catch(e){ w=''; } }
   if(!w){ try{ w=srcWord(a||{}); }catch(e){ w='document'; } }
+  if(w==='manufacturer') return 'Derived from the manufacturer\u2019s guide';
+  if(w==='monograph') return 'Derived from the handbook monograph';
   return 'Derived from the '+srcNoun(w);
 }
 function bandLabel(r){
   var k=srcKind(r.rsrc);
   if(k==='guideline') return 'the band this guideline gives for the use';
+  if(k==='monograph') return 'the band this monograph gives for the use';
   if(k==='patent') return 'the band the patent states';
   if(k==='manufacturer') return 'the band the manufacturer recommends';
   if(k==='derived') return 'the band derived from the document';
