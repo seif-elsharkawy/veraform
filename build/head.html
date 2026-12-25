@@ -1521,6 +1521,14 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 @media (max-width:899px){
   .sidefoot{position:static!important;background:transparent!important;border-top:0!important;margin:2px 0 10px!important}
 }
+
+/* ONE RULE FOR THE WHOLE PAGE: an element carrying the hidden attribute is not
+   painted, whatever display a later rule gave its class. This page has produced
+   the same bug three times - the Tools panel, the six statements, and whichever
+   selector is next - so it is fixed once, here, at the end of the stylesheet,
+   where nothing after it can undo it. The hidden attribute is the state; the
+   paint follows it. */
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
