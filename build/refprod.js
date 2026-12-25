@@ -1302,6 +1302,7 @@ var REFPROD={
    }
   },
   "aescin-deas-gel": {
+   "leafletName": "Reparil-Gel N package leaflet, Egyptian Drug Authority-approved",
    "state": "found",
    "api": "Aescin with diethylamine salicylate",
    "strengthRequested": "gel (aescin 1 g + diethylamine salicylate 5 g per 40 g tube)",

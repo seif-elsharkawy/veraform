@@ -4835,8 +4835,16 @@ function rbSrcLine(k){
   /* the document is named in a citation span, so it takes a number and an entry
      in the reference list: a source note that names a document without citing it
      is a document the reader cannot look up from the list */
+  /* the leaflet source is one record serving every product: the entry names the
+     product's own leaflet, which the reference record carries, rather than the
+     placeholder a shared source record has to use */
+  var nm=s.name||k;
+  if(k==='eda-leaflet'){
+    try{ var _e=(typeof S!=='undefined'&&S&&S.id&&typeof refEntry==='function')?refEntry(S.id):null;
+      if(_e&&_e.leafletName) nm=_e.leafletName; }catch(_x){}
+  }
   var t=(s.type?(' \u00b7 '+s.type):'')+(s.retrieved?(' \u00b7 retrieved '+s.retrieved):'');
-  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(s.name||k)+'">'+esc(s.name||k)+'</span>'+esc(t)+'</span>';
+  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(nm)+'">'+esc(nm)+'</span>'+esc(t)+'</span>';
 }
 function rbText(v){
   if(v==null) return '';

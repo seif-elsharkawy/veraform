@@ -4413,7 +4413,7 @@ function numberReferences(root){
   /* the trailing kind is printed only when the entry does not already say what
      kind of source it is: "(proposal)" after a sentence that opens "this tool's
      proposal:" is the same label twice */
-  var KIND_WORD={proposal:"this tool's proposal",derived:'derived',report:'report',named:'named',leaflet:'leaflet',label:'label',patent:'patent',manufacturer:'manufacturer',guideline:'guideline',paper:'paper',remainder:'remainder',noband:'no band',none:'no source'};
+  var KIND_WORD={proposal:"this tool's proposal",derived:'derived',report:'report',named:'named',leaflet:'',label:'label',patent:'patent',manufacturer:'manufacturer',guideline:'guideline',paper:'paper',remainder:'remainder',noband:'no band',none:'no source'};
   function statesKind(text,k){
     if(!k) return true;
     var t=String(text||'').toLowerCase();
@@ -4614,7 +4614,7 @@ function numberReferences(root){
   var ol=document.createElement('ol'); ol.className='reflist refnumlist';
   entries.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){
     var li=document.createElement('li');
-    li.innerHTML=esc(e.text)+((e.kind&&!statesKind(e.text,e.kind))?' <span class="rk">('+esc(e.kind)+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    li.innerHTML=esc(e.text)+(((KIND_WORD[e.kind]||'')&&!statesKind(e.text,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
     ol.appendChild(li);
   });
   var table=root.querySelector('.mbt');
