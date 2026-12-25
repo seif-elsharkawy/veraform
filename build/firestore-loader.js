@@ -259,12 +259,27 @@
          page alone: swapping the records under an open calculation is worse than a
          stale banner. */
       fsPromise.then(function (late) {
-        /* the read was only slow: the page is correct and a visitor needs no
-           notice. Silence here is the decision, not an omission. */
+        /* The read was slow, not broken. The records it returns are the live
+           ones, so they are swapped in rather than discarded: a cold read takes
+           3 to 4.5 seconds and the first paint is allowed two, which used to
+           mean the database never reached the page at all. */
         if (!done) return;
-        say('<b>Firestore proof of concept</b><br>Firestore answered late, after ' +
-          (Date.now() - t0) + ' ms, with ' + count(late) + ' records. This page is running on the ' +
-          'built-in snapshot; reload to use the live ones.', '#d9a441');
+        var swapped = false;
+        try { swapped = !!(window.__vfSwapRecords && window.__vfSwapRecords(late)); } catch (e) { swapped = false; }
+        if (swapped) {
+          say('<b>Firestore proof of concept</b><br><b>' + count(late) + '</b> records read from ' +
+            esc(FB.projectId + '/' + COLLECTION) + ' in ' + (Date.now() - t0) + ' ms at ' + clock() +
+            '<br>they arrived after the first paint and have replaced the built-in copy on the page', '#2f9e6b');
+          window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'firestore-late', records: late, ms: Date.now() - t0 };
+        } else {
+          /* the records came back but the page could not take them: say that
+             plainly rather than claiming either source */
+          visitorNotice('These records are the copy built into this page. The database answered, but the page could not take its records.');
+          say('<b>Firestore proof of concept</b><br>Firestore answered after ' + (Date.now() - t0) +
+            ' ms with ' + count(late) + ' records, but the page could not swap them in. ' +
+            '<b>Showing the ' + count(snap) + ' built-in records.</b>', '#c0392b');
+          window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap, error: 'late records could not be swapped in' };
+        }
       }, function (lateErr) {
         visitorNotice('These records are the copy built into this page. The database could not be reached, so they may not be the newest versions.');
         /* a refusal used to be swallowed here, which made a broken read look

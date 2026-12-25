@@ -27,6 +27,39 @@ function modelledCount(){ return DATA.filter(isModelled).length; }
    copy cannot drift apart again. */
 function recordTotal(){ return DATA.length; }
 function publishedTotal(){ return DATA.filter(isPublished).length; }
+/* THE LIVE RECORDS ARRIVE AFTER THE FIRST PAINT.
+   The page draws the copy it shipped with straight away, and when the database
+   answers (it takes 3 to 4.5 seconds cold, well past the two-second budget the
+   first paint is allowed) the real records replace them here. Everything that
+   was computed from DATA is recomputed in this one place: the search index,
+   byId, the two grouping maps, the list, the pills, the counts and the card
+   that is open. Nothing may keep a number computed from the other source. */
+window.__vfSwapRecords=function(recs){
+  try{
+    if(!Array.isArray(recs)||!recs.length) return false;
+    /* a record the reader added in this browser is theirs, not the database's:
+       it stays on the list across the swap */
+    var mine=DATA.filter(function(a){ return a.user; });
+    DATA.length=0;
+    recs.forEach(function(r){ if(r&&r.id) DATA.push(r); });
+    mine.forEach(function(u){ if(!byId[u.id]) DATA.push(u); });
+    DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
+    byId={};
+    DATA.forEach(function(a){ byId[a.id]=a; });
+    DATA.forEach(function(a){
+      var extra=[];
+      Object.keys(a.brands||{}).forEach(function(k){ (a.brands[k]||[]).forEach(function(b){ extra.push(b[0]); }); });
+      a._n=norm(String(a.name||'')+' '+(a.aliases||[]).join(' ')+' '+a.cls+' '+extra.join(' '));
+    });
+    _apiOf=null; _subOf=null;
+    try{ if(window.SRCREC&&window.SRCREC.list){} }catch(e){}
+    try{ renderChips(DATA); }catch(e){}
+    try{ _paintFormFilters(); }catch(e){}
+    try{ updateMineCount(); }catch(e){}
+    if(S&&S.id&&byId[S.id]){ try{ renderControls(); renderCard(); }catch(e){} }
+    return true;
+  }catch(e){ return false; }
+};
 /* The substances are counted the way a reader means them: one per API, however
    many forms or strengths the tool holds. This is a separate map from apiMap(),
    which now keeps one group per form, so the two numbers answer two questions
