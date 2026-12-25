@@ -5240,7 +5240,12 @@ function mergedUI(a){
          Composition, which is why those buttons looked dead */
       if(ev&&ev.stopPropagation) ev.stopPropagation();
       if(ev&&ev.preventDefault) ev.preventDefault();
+      /* on a phone the bar is one control: the section you are in, opening the
+         five when tapped. Tapping the current one toggles the list */
+      var _narrow=(window.matchMedia?window.matchMedia('(max-width:600px)').matches:(window.innerWidth<=600));
+      if(_narrow&&b.classList.contains('on')&&!bar.classList.contains('open')){ bar.classList.add('open'); return false; }
       S.mdtab=name; host.setAttribute('data-mdtab',name);
+      bar.classList.remove('open');
       mergedUI(a); _mdShowPanel(name);
       return false;
     };

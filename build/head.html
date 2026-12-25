@@ -1193,10 +1193,17 @@ ol.refs li,ol.reflist li{margin:3px 0!important}
   .rhead .sumcell:nth-child(odd){border-left:0!important;padding-left:0!important}
   .rhead .sumcell b{font-size:17px!important}
   /* five labels need 617px of text before padding and the bar is 368px wide on
-     a phone, so a single row can only be truncation or sideways scrolling: the
-     bar wraps to two rows and every label is whole */
-  .secbar{overflow-x:visible!important;flex-wrap:wrap!important;row-gap:6px!important}
-  .secbtn{white-space:nowrap!important;flex:0 0 auto!important;max-width:none!important}
+     a phone, so a single row can only be truncation or sideways scrolling and
+     three rows cost a third of the screen. On the phone the bar is one control
+     showing the section the reader is in, and tapping it opens the five in
+     full. Desktop keeps its five tabs. */
+  .secbar{overflow-x:visible!important;flex-wrap:nowrap!important;row-gap:0!important;align-items:center!important}
+  .secbar .secbtn{display:none!important}
+  .secbar .secbtn.on{display:inline-flex!important;align-items:center!important;gap:7px!important;white-space:nowrap!important;flex:0 0 auto!important;max-width:none!important}
+  .secbar .secbtn.on::after{content:'\25BE';font-size:10px;line-height:1;opacity:.65}
+  .secbar.open{flex-wrap:wrap!important;row-gap:6px!important;padding-bottom:9px!important}
+  .secbar.open .secbtn{display:inline-flex!important;white-space:nowrap!important;flex:0 0 auto!important;max-width:none!important}
+  .secbar.open .secbtn.on::after{content:'\25B4'}
   .wg,.mbline,.card>.msg.ok{margin-left:11px!important;margin-right:11px!important}
   table.mbt tbody tr.det.detopen{display:block!important}
   table.mbt tbody tr.det{display:none!important}
