@@ -5263,6 +5263,15 @@ function mergedUI(a){
       while(s&&s.classList&&s.classList.contains('det')){ if(open) s.classList.add('detopen'); else s.classList.remove('detopen'); s=s.nextElementSibling; }
     });
   });
+  /* last, after the panels and the bar exist: the coverage panel is a record of
+     which documents were searched and what each one gave, so it belongs in the
+     references with the rest of the provenance. Done here so nothing built
+     later in this function can put it back on the face. */
+  try{
+    var _refP2=host.querySelector('.mdpanel[data-tab="References & Source Records"]');
+    var _cv2=host.querySelector('[data-coverage]');
+    if(_refP2&&_cv2&&_cv2.parentNode!==_refP2) _refP2.appendChild(_cv2);
+  }catch(e){}
   try{
     buildNameStrip();
     /* the copy is rebuilt by this function and by the panels it opens, so the
