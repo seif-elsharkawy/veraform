@@ -1331,6 +1331,15 @@ function ownCalc(a){
     else tmsg=('They do not add up to 100.00: the difference is '+ownNum(gap,2)+' points'+(total<100?', so that much of the batch is unaccounted for':' over')+'. Until the rows close on 100.00 they are a set of percentages, not a formula.'+missSay);
     lines.push('<b>Total of the rows: '+ownNum(total,2)+'%.</b> '+tmsg);
   }
+  /* a row this block does not check says so: silence reads as passed, and a
+     reader who sees a number with no verdict assumes there was nothing to
+     find */
+  var _uneval=rowF.filter(function(pr){ return !/^(Aescin|Diethylamine salicylate|Carbomer|Water)$/i.test(String(pr[0])) && !/alcohol/i.test(String(pr[0])); });
+  if(_uneval.length){
+    var _un=_uneval.map(function(pr){ return String(pr[0]); });
+    var _unSay=_un.length>1?(_un.slice(0,-1).join(', ')+' and '+_un[_un.length-1]):_un[0];
+    lines.push('<b>Not evaluated: '+_unSay+'.</b> This block has no check for '+(_un.length>1?'these rows':'this row')+', so nothing here passes or fails '+(_un.length>1?'them':'it')+'. The checks above cover the aescin, the salicylate, the carbomer, the water and the alcohol only.');
+  }
   out+=lines.map(function(t){return '<div class="ownline">'+t+'</div>';}).join('');
   out+='</div></div>';
   return out;
