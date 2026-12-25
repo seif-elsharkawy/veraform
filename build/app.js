@@ -1817,7 +1817,10 @@ function apiRowsOf(list){
 function subName(k){
   var s=null;
   try{ s=DATA.filter(function(x){ return (substanceMap()[x.id]||x.id)===k; })[0]||null; }catch(e){ s=null; }
-  return s?String(s.name||s.id).replace(/\s*\(.*\)$/,''):String(k||'');
+  /* the heading names the substance, not a strength or a form: "Celecoxib
+     200 mg capsule" as a heading over a capsule and a tablet names one form for
+     a group that holds two */
+  return s?String(s.name||s.id).replace(/\s*\(.*\)$/,'').replace(/\s+\d.*$/,''):String(k||'');
 }
 function formWord(a){
   var f=recForm(a);
@@ -2779,7 +2782,10 @@ function renderChips(list){
       /* the label is the record's own name, read from the record this row
          opens. Taking it from the group's root while the id followed another
          record was the lie: a row labelled with one product opened another. */
-      var nm=esc(String(openRec.name||openRec.id||'').replace(/\s*\(.*\)$/,''));
+      /* the record's own name, in full: stripping the parenthetical made the two
+         lacosamide records read the same, which is the hiding this list exists to
+         end */
+      var nm=esc(String(openRec.name||openRec.id||''));
       var _st=(sib.length>1)?strengthSiblings(openRec):[];
       var strTxt=(_st.length>1)
         ? (_st.length+' strengths \u00b7 '+_st.map(function(x){ return strengthLabel(x); }).join(' / '))
