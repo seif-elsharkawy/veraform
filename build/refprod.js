@@ -10176,7 +10176,7 @@ var REFPROD={
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
    "leaflet": "https://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
    "retrieved": "2026-12-24",
-   "caution": "Marketing type is Tender&Export, not retail. The capsule is size 0, which is the same size the record's patent source fills.",
+   "caution": "Marketing type is Tender&Export, not retail. The capsule is size 0, the size this tool's own capsule proposal assumes; no patent source states a capsule size.",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -10199,7 +10199,7 @@ var REFPROD={
      ],
      "mktType": "Tender&Export",
      "leaflet": "https://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
-     "note": "Chosen as the Egyptian 250 mg capsule reference because it is a size 0 capsule, the same size the patent source fills, and its leaflet is readable. Egyptian 250 mg capsules are also made by Memphis (Azithroheal) and jedco (Xithromin)."
+     "note": "Chosen as the Egyptian 250 mg capsule reference because it is a size 0 capsule, the size this tool's own proposal assumes, and its leaflet is readable. Egyptian 250 mg capsules are also made by Memphis (Azithroheal) and jedco (Xithromin)."
     },
     "usRld": {
      "state": "found",
