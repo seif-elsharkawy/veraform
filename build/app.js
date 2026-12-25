@@ -2658,22 +2658,20 @@ function _paintListCtl(allRows,shownRows){
        that may be the unfiltered one: it is read from the rows actually rendered */
     var rowsNow=document.querySelectorAll('#chips .idxrow').length;
     var n=rowsNow||(shownRows||[]).length;
-    win.textContent=(n>10)?('Showing 10 of '+n+' \u2014 scroll for the rest'):(n?(n+(n===1?' record':' records')):'');
+    win.textContent=n?(n+(n===1?' record':' records')):'';
   }
 }
+/* ONE SCROLL FOR THE WHOLE COLUMN. The list used to be a second scroller inside
+   the pane - a 977px box holding ten of fifty-two rows, with its own scrollbar -
+   so a reader had two things to scroll and forty-two rows they could not see
+   without noticing the inner bar. The list now flows inside the pane, and the
+   pane is the only thing that scrolls. */
 function _fitList(){
   var g=document.querySelector('#chips .idxgrp');
   var box=document.getElementById('listctl');
   if(!g){ if(box) box.classList.remove('tight'); return; }
   g.classList.remove('scrollbox');
   g.style.maxHeight='';
-  var rows=g.querySelectorAll('.idxrow');
-  if(rows.length<=10) return;
-  g.classList.add('scrollbox');
-  var top=g.getBoundingClientRect().top;
-  var tenth=rows[9].getBoundingClientRect().bottom;
-  var h=Math.round(tenth-top+8);
-  if(h>0) g.style.maxHeight=h+'px';
 }
 function renderChips(list){
   var _keepScroll=(chips.scrollTop||0);
