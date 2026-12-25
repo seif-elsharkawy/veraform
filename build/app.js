@@ -2793,6 +2793,11 @@ function renderChips(list){
       var strTxt=(_st.length>1)
         ? (_st.length+' strengths \u00b7 '+_st.map(function(x){ return strengthLabel(x); }).join(' / '))
         : idxStrength(openRec);
+      /* the record's own name often already carries the strength and the form
+         ("Celecoxib 200 mg capsule"), and idxStrength prints them again for a
+         capsule: printing both put "200 mg capsule" on the row twice */
+      var _nmRaw=String(openRec.name||'');
+      if(strTxt&&_nmRaw.toLowerCase().indexOf(String(strTxt).toLowerCase())>=0) strTxt='';
       b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
                   '<span class="idxstr">'+esc(strTxt)+'</span>'+
                   '<span class="idxst">'+esc(apiStatus(sib))+'</span>';
