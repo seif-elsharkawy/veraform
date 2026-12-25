@@ -1906,6 +1906,21 @@ function trialNext(a,e,v){
 }
 function trialVerdictHTML(res,entry){
   var h='<div class="tverdict" data-verdict="'+res.status+'">';
+  if(res.status==='readings'){
+    /* a trial on a tablet is a set of measurements against limits the record
+       already prints; nothing here is interpreted beyond the limit it is
+       measured against */
+    h+='<div class="tvt">What the readings say</div>';
+    h+='<table class="tbt"><thead><tr><th>Test</th><th>Limit on this record</th><th class="num">Measured</th><th>Verdict</th></tr></thead><tbody>';
+    res.readings.forEach(function(r){
+      var v=(r.verdict==='pass')?'inside the limit':((r.verdict==='fail')?'outside the limit':(r.limit?'not judged':'no limit to judge it against'));
+      h+='<tr><td class="nm">'+esc(r.test)+'</td><td>'+(r.limit?esc(r.limit):'<span class="muted">none on this record</span>')+'</td><td class="num">'+esc(String(r.value))+'</td><td>'+esc(v)+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    h+='<div class="tcite">'+(res.judged.length?('Measured against the limits printed on this record: '+res.judged.length+' of '+res.readings.length+' readings judged, '+res.outside.length+' outside the limit.'):'No reading here has a limit on this record to be judged against; the values are recorded as measured.')+'</div>';
+    h+='<div class="tcite">A trial is a report of what one batch did. It is not a validation, a release or a transfer approval.</div>';
+    return h+'</div>';
+  }
   if(res.status==='incomplete'){
     h+='<div class="tvt">Not evaluated: the readings are incomplete</div><ul class="tmeas">';
     res.missing.forEach(function(m){ h+='<li>Missing: '+esc(m)+'</li>'; });
@@ -1923,7 +1938,66 @@ function trialVerdictHTML(res,entry){
   h+='</div>';
   return h;
 }
+/* the readings a trial on this record can be judged against: the record's own
+   specification tests, and the dissolution tests the monograph prints. No limit
+   is invented here; where the record has none the row says so. */
+function trialReadingRows(a){
+  var rows=[];
+  try{ if(a&&a.spec&&a.spec.rows) a.spec.rows.forEach(function(r){ rows.push({test:r.test,limit:r.limit||''}); }); }catch(e){}
+  try{
+    var u=(typeof uspEntry==='function')?uspEntry(a):null;
+    (u&&u.tests||[]).forEach(function(t,i){
+      var q=(t.q_percent!=null&&t.q_percent!=='')?(String(t.q_percent)+'%'):'';
+      rows.push({test:'Dissolution, '+(t.test||('test '+(i+1)))+(t.time_min!=null?(' ('+t.time_min+' min)'):''),limit:(q?('Q '+q):'')});
+    });
+  }catch(e){}
+  return rows;
+}
 function trialForm(a){
+  var hasFormula=(a&&a.formula&&a.formula.length)||(a&&a.capsule&&a.capsule.formula&&a.capsule.formula.length);
+  if(!hasFormula){
+    /* nothing to trial: a trial records a batch made from a formula */
+    return '<div class="trialentry" data-trialnone="1"><h3>Record your trial</h3>'+
+      '<p class="tintro">There is no formula on this tool for this record, so there is no batch to record a trial against. This record is a documented composition: the amounts a document states, with nothing built from them.</p></div>';
+  }
+  if(!a.gel) return trialFormGeneral(a);
+  return trialFormGel(a);
+}
+function trialFormGeneral(a){
+  var list=trialsFor(a.id);
+  var rd=trialReadingRows(a);
+  var h='<div class="trialentry" data-trialentry="1">';
+  h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
+  h+='<h3>Record your trial</h3>';
+  h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
+  h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
+  h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
+  (a.formula||[]).forEach(function(r,i){
+    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
+       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'"></td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<h4>Readings</h4>';
+  if(rd.length){
+    h+='<p class="tintro">The tests this record already carries. Enter what you measured; the verdict is against the limit printed beside it, and nothing is judged where the record sets no limit.</p>';
+    h+='<table class="tbt"><thead><tr><th>Test</th><th>Limit on this record</th><th class="num">Measured</th><th>Verdict</th></tr></thead><tbody>';
+    rd.forEach(function(r){
+      h+='<tr><td class="nm">'+esc(r.test)+'</td><td>'+(r.limit?esc(r.limit):'<span class="muted">none on this record</span>')+'</td>'+
+         '<td class="num"><input class="tin rd" data-test="'+esc(r.test)+'" data-limit="'+esc(r.limit||'')+'" placeholder="measured"></td>'+
+         '<td>'+(r.limit?('<select data-vsel="1"><option value="">-</option><option value="pass">inside the limit</option><option value="fail">outside the limit</option></select>'):'<span class="muted">no limit to judge</span>')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+  } else {
+    h+='<p class="tintro">This record prints no test limits, so a reading here is recorded as measured and judged against nothing.</p>';
+    h+='<div class="trow"><b>Measured result</b> <input class="tin rd" data-test="measured result" data-limit="" placeholder="what you measured"></div>';
+  }
+  h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
+  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
+  if(list.length) h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b></div>';
+  return h+'</div>';
+}
+function trialFormGel(a){
   var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
   var h='<div class="trialentry" data-trialentry="1">';
   h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
@@ -1984,16 +2058,33 @@ function trialReadForm(a){
   Array.prototype.forEach.call(document.querySelectorAll('input.pct[data-i]'),function(inp){
     batch.push({name:inp.getAttribute('data-name'),pct:tNum(inp.value)});
   });
-  return {n:tNum(q('t_num')),batch:batch,gelFormed:q('t_gel'),ph:tNum(q('t_ph')),visc:tNum(q('t_visc')),
+  var out={n:tNum(q('t_num')),batch:batch,gelFormed:q('t_gel'),ph:tNum(q('t_ph')),visc:tNum(q('t_visc')),
           spindle:q('t_spindle').trim()||null,speed:tNum(q('t_speed')),temp:tNum(q('t_temp')),
           appearance:q('t_app'),separation:q('t_sep'),notes:q('t_notes').trim()||'',
           savedAt:trialStamp()};
+  /* a tablet or capsule trial records the record's own specification tests, each
+     as a value and a verdict against the limit the record already prints */
+  var rd=[];
+  Array.prototype.forEach.call(document.querySelectorAll('input.rd[data-test]'),function(inp){
+    var sel=inp.parentNode?inp.parentNode.querySelector('select[data-vsel]'):null;
+    rd.push({test:inp.getAttribute('data-test'),limit:inp.getAttribute('data-limit')||null,
+             value:tNum(inp.value),verdict:sel?sel.value:''});
+  });
+  if(rd.length) out.readings=rd;
+  return out;
+}
+function trialReadingsVerdict(e){
+  var filled=(e.readings||[]).filter(function(r){ return r.value!=null; });
+  if(!filled.length) return {status:'incomplete',missing:['at least one reading from the batch'],verdicts:[]};
+  var judged=filled.filter(function(r){ return r.limit&&r.verdict; });
+  var out=judged.filter(function(r){ return r.verdict==='fail'; });
+  return {status:'readings',readings:filled,judged:judged,outside:out,verdicts:[]};
 }
 function trialSaveClick(a){
   var e=trialReadForm(a);
   var list=trialsFor(a.id);
   e.prev=list.length?list[list.length-1]:null;
-  e.result=evalTrial(a,e);
+  e.result=(e.readings&&e.readings.length)?trialReadingsVerdict(e):evalTrial(a,e);
   delete e.prev;
   /* an incomplete entry is not stored: it is not a trial record, and it must
      not become the batch the next trial is compared against */
