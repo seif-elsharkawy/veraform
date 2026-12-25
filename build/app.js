@@ -276,6 +276,21 @@ function _updateDl(a){
     }
     el.textContent=f2(f.pct)+'%';
     if(note) note.textContent=(f.n>1?('Drug load, '+f.n+' actives. '):'')+'Same figure as the card prints for this dose.';
+    /* the tile sits beside the weight field, so it cannot keep printing the
+       record's own load once the weight has been changed: it would contradict
+       the line and the table underneath it */
+    var _twT=(window.S&&S.tw!=null)?Number(S.tw):null;
+    if(_twT!=null&&isFinite(_twT)&&_twT>0&&Math.abs(_twT-Number(a.tw))>0.05){
+      var _d=(f.n===1)?Number(S.dose):null;
+      var _load=(_d!=null&&isFinite(_d))?(_d/_twT*100):null;
+      if(_load!=null){
+        el.textContent=f2(_load)+'%';
+        if(note) note.textContent='This tool\u2019s figure at the '+fmt(_twT)+' mg you typed. The record prints '+f2(f.pct)+'% at its own '+fmt(a.tw)+' mg.';
+      } else if(note){
+        note.textContent='The record prints '+f2(f.pct)+'% at its own '+fmt(a.tw)+' mg; the weight you typed is not carried into this figure.';
+      }
+      return;
+    }
   }catch(e){ el.textContent='\u2013'; }
 }
 function renderControls(){
@@ -395,6 +410,7 @@ function renderControls(){
     if(note) note.innerHTML=twReadout(a)+((typeof twMgTable==='function')?twMgTable(a):'');
     if(_twEl){ var _sameW=(S.tw==null); if(_sameW){ if(_twEl.className!=='same') _twEl.className='same'; } else if(_twEl.className) _twEl.className=''; }
     var wrap=document.getElementById('twResetWrap'); if(wrap) wrap.style.display=(S.tw!=null?'':'none');
+    try{ if(typeof _updateDl==='function') _updateDl(a); }catch(e){}
     renderCard();
     try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
   },null,{});
