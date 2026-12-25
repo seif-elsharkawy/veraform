@@ -4281,6 +4281,27 @@ function numberReferences(root){
     });
     return out;
   }
+  /* a sentence read off a chip is the sentence only: the chip's own kind label
+     and any citation numbers already printed in it are the chip's, not the
+     reference entry's */
+  function refsubText(x){
+    if(!x) return '';
+    var c=x.cloneNode(true);
+    Array.prototype.slice.call(c.querySelectorAll('[data-kind]')).forEach(function(k){ if(k.parentNode) k.parentNode.removeChild(k); });
+    Array.prototype.slice.call(c.querySelectorAll('sup.rn')).forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); });
+    return String(c.textContent||'').replace(/\s+/g,' ').trim();
+  }
+  /* the trailing kind is printed only when the entry does not already say what
+     kind of source it is: "(proposal)" after a sentence that opens "this tool's
+     proposal:" is the same label twice */
+  var KIND_WORD={proposal:"this tool's proposal",derived:'derived',report:'report',named:'named',leaflet:'leaflet',label:'label',patent:'patent',manufacturer:'manufacturer',guideline:'guideline',paper:'paper',remainder:'remainder',noband:'no band',none:'no source'};
+  function statesKind(text,k){
+    if(!k) return true;
+    var t=String(text||'').toLowerCase();
+    var lab=String((typeof KIND_LABEL!=='undefined'&&KIND_LABEL[k])||'').toLowerCase();
+    var w=KIND_WORD[k]||'';
+    return !!((lab&&t.indexOf(lab)>=0)||(w&&t.indexOf(w)>=0));
+  }
   function sups(nums){
     var out='';
     nums.slice().sort(function(a,b){return a-b;}).forEach(function(n){
@@ -4305,7 +4326,7 @@ function numberReferences(root){
          band attribute to read it from: take the row's own source line */
       Array.prototype.slice.call(tr.querySelectorAll('.refsub')).forEach(function(x){
         var cand=Array.prototype.slice.call(x.querySelectorAll('span')).filter(function(sp){return /^\s*source:/i.test(sp.textContent||'');});
-        var raw=((cand.length?cand[0].textContent:x.textContent)||'').replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
+        var raw=((cand.length?cand[0].textContent:refsubText(x))||'').replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
         if(/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d/i.test(raw)&&raw.length>15){
           var kk=x.querySelector('[data-kind]');
           texts.push({t:raw,k:kk?(kk.getAttribute('data-kind')||''):''});
@@ -4396,7 +4417,7 @@ function numberReferences(root){
       if(x.closest&&x.closest('.mbt')) return;
       if(x.offsetParent===null) return;
       var cand=Array.prototype.slice.call(x.querySelectorAll('span')).filter(function(sp){return /^\s*source:/i.test(sp.textContent||'');});
-      var raw=(cand.length?cand[0].textContent:x.textContent||'').replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
+      var raw=(cand.length?cand[0].textContent:refsubText(x)).replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
       if(!/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d/i.test(raw)||raw.length<15) return;
       var es=addRefs(raw,/Unverified/i.test(x.textContent||''));
       if(es.length) x.innerHTML=sups(es.map(function(e){return e.n;}));
@@ -4470,7 +4491,7 @@ function numberReferences(root){
   var ol=document.createElement('ol'); ol.className='reflist refnumlist';
   entries.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){
     var li=document.createElement('li');
-    li.innerHTML=esc(e.text)+(e.kind?' <span class="rk">('+esc(e.kind)+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    li.innerHTML=esc(e.text)+((e.kind&&!statesKind(e.text,e.kind))?' <span class="rk">('+esc(e.kind)+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
     ol.appendChild(li);
   });
   var table=root.querySelector('.mbt');
