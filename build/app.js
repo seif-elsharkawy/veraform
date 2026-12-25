@@ -307,7 +307,7 @@ function renderControls(){
      wants the record's own figures, so the inputs stay shut until asked for */
   var _twOpen=!!window.VF_TWOPEN;
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="ctl twtoggle"><button type="button" class="mini" id="twToggle">'+(_twOpen?'Close and go back to the record\u2019s own figures':'Try another weight')+'</button>'+
+    h+='<div class="twbar"><button type="button" class="mini" id="twToggle">'+(_twOpen?'Close and go back to the record\u2019s own figures':'Try another weight')+'</button>'+
        '<span class="small twtogglenote">'+(_twOpen?'Everything in this bar is this tool\u2019s; the record\u2019s own figures are on the card below, unchanged.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.')+'</span></div>';
   }
   var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
