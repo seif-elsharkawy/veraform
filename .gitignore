@@ -2,3 +2,7 @@
 # evidence; the PDF itself is re-downloadable and is not kept.
 drafts/*/source.pdf
 node_modules/
+
+# Playwright: the run's own output
+test-results/
+playwright-report/
