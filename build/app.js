@@ -275,7 +275,7 @@ function _updateDl(a){
       return;
     }
     el.textContent=f2(f.pct)+'%';
-    if(note) note.textContent=(f.n>1?('Drug load, '+f.n+' actives. '):'')+'Same figure as the card prints for this dose.';
+    if(note) note.textContent=(f.n>1?('Drug load, '+f.n+' actives. '):'')+'Same as the record\u2019s own figure for this dose, at the record\u2019s own tablet weight.';
     /* the tile sits beside the weight field, so it cannot keep printing the
        record's own load once the weight has been changed: it would contradict
        the line and the table underneath it */
@@ -303,8 +303,15 @@ function renderControls(){
   var capOK=(c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets');
   var capTitle=capOK?'':(c.reason||'No capsule data for this API');
   var h=strengthStrip(a);
+  /* the bar is a what-if, not a form to fill in: a reader opening a record
+     wants the record's own figures, so the inputs stay shut until asked for */
+  var _twOpen=!!window.VF_TWOPEN;
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+    h+='<div class="ctl twtoggle"><button type="button" class="mini" id="twToggle">'+(_twOpen?'Close and go back to the record\u2019s own figures':'Try another weight')+'</button>'+
+       '<span class="small twtogglenote">'+(_twOpen?'Everything in this bar is this tool\u2019s; the record\u2019s own figures are on the card below, unchanged.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.')+'</span></div>';
+  }
   var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
-  if(!otherFormCtl){
+  if(!otherFormCtl&&_twOpen){
   h+='<div class="ctl edit"><div class="lab">Dose</div><div class="doserow">';
   var noCapFormula=(S.form==='capsule'&&c.state!=='full');
   h+='<input id="dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(S.dose==null?'':String(S.dose))+'"'+((a.doseMode==='fixed'||noCapFormula)?' disabled':'')+'>';
@@ -332,7 +339,7 @@ function renderControls(){
     h+='</div>';
   }
   }
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'&&_twOpen){
     h+='<div class="ctl read dlcell"><div class="lab">Drug load at this dose</div>'+
        '<div class="dlread"><b id="dlRead">\u2013</b></div>'+
        '<div class="small" id="dlNote">The card prints this for this dose.</div></div>';
@@ -340,7 +347,7 @@ function renderControls(){
   /* the long explanation and the reset belong to the row, not inside one of
      its cells: every cell keeps the same three lines - label, figure, caption -
      and the prose sits under all three, where it explains all three. */
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'&&_twOpen){
     h+='<div class="ctlrowNote" style="grid-column:1/-1">';
     h+='<div class="small" id="twNote">'+twReadout(a)+twMgTable(a)+'</div>';
     h+='<div class="small" style="margin-top:6px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\'s weight</button></div>';
@@ -414,6 +421,8 @@ function renderControls(){
     renderCard();
     try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
   },null,{});
+  var _twTog=document.getElementById('twToggle');
+  if(_twTog) _twTog.onclick=function(){ window.VF_TWOPEN=!window.VF_TWOPEN; if(!window.VF_TWOPEN) S.tw=null; renderControls(); renderCard(); };
   var _twR=document.getElementById('twReset');
   if(_twR) _twR.onclick=function(){ S.tw=null; renderControls(); renderCard(); };
   bindNum(document.getElementById('dose2'),function(v){S.dose2=v; var active=document.getElementById('activeDose2'); if(active) active.textContent=fmt(v)+' '+byId[S.api2].doseUnit; renderCard();},doseBad('activeDose2',function(){return byId[S.api2]?byId[S.api2].doseUnit:'';},'dose2'),{signed:true});
