@@ -10347,7 +10347,7 @@ var REFPROD={
      "rule": "written as the source states it; no conversion applied"
     },
     "conflicts": [
-     "Two different capsule formulations are in play. The record's own capsule variant comes from EP 0 679 400 A1 and is built on lactose, maize starch and a magnesium stearate/sodium lauryl sulfate blend; the Egyptian marketed 250 mg capsule (Zeta Pharma) is built on anhydrous lactose, partially pregelatinised starch, talc and colloidal silicon dioxide with a coloured shell. Both are recorded, neither replaces the other.",
+     "Two different capsule formulations are in play. The record's capsule variant is this tool's proposal, built on lactose, maize starch and a magnesium stearate/sodium lauryl sulfate blend; the Egyptian marketed 250 mg capsule (Zeta Pharma) is built on anhydrous lactose, partially pregelatinised starch, talc and colloidal silicon dioxide with a coloured shell. Both are recorded, neither replaces the other.",
      "Marketing type: the Egyptian reference product is Tender&Export rather than a retail pack."
     ]
    }

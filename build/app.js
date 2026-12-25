@@ -2192,6 +2192,19 @@ function cardSummary(a,res,isCap){
       }
     }
   }catch(e){}
+  /* the total tile and the printed column can differ: the tile adds the rows'
+     masses, the column adds the rows' printed percentages, and each row is
+     rounded. Where they differ the card says both rather than printing one and
+     leaving the reader to divide */
+  try{
+    var _spP=0,_spPN=0;
+    (res.rows||[]).forEach(function(r){ var v=(r.dispPct!=null?r.dispPct:r.pct); if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; } });
+    var _tileV=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
+    if(_tileV==null) _tileV=sp;
+    if(_tileV!=null&&_spPN&&Math.abs(_tileV-_spP)>=0.005){
+      line+=' The total tile adds the rows\u2019 masses and reads '+f2(_tileV)+'%; the printed percentage column adds to '+f2(_spP)+'%, each row rounded as the record gives it.';
+    }
+  }catch(e){}
   return '<div class="sum" data-summary="1">'+
     /* the drug load cell prints the figure the table prints: for a combination
        that is the sum of the actives' printed percentages, and the label says
