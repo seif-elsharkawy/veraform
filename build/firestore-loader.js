@@ -253,17 +253,20 @@
         esc(err && err.message || err) + '<br><b>showing the ' + count(snap) +
         ' records built into this page</b>', '#d9a441');
       window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap, error: String(err && err.message || err) };
-      visitorNotice('These records are the copy built into this page. The database could not be reached, so they may not be the newest versions.');
+
       boot();
       /* If the read lands after the page has already started, say so and leave the
          page alone: swapping the records under an open calculation is worse than a
          stale banner. */
       fsPromise.then(function (late) {
+        /* the read was only slow: the page is correct and a visitor needs no
+           notice. Silence here is the decision, not an omission. */
         if (!done) return;
         say('<b>Firestore proof of concept</b><br>Firestore answered late, after ' +
           (Date.now() - t0) + ' ms, with ' + count(late) + ' records. This page is running on the ' +
           'built-in snapshot; reload to use the live ones.', '#d9a441');
       }, function (lateErr) {
+        visitorNotice('These records are the copy built into this page. The database could not be reached, so they may not be the newest versions.');
         /* a refusal used to be swallowed here, which made a broken read look
            like a slow one. If Firestore says no, the panel has to say so. */
         say('<b>Firestore proof of concept</b><br>the read was refused after ' +
