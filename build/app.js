@@ -4889,7 +4889,15 @@ function mergedUI(a){
   var head=host.querySelector('.rhead');
   if(!head){ head=document.createElement('div'); head.className='rhead'; host.insertBefore(head,host.firstChild); }
   /* the sentence a record without a formula carries is written into that
-     record's own render (docGapCard), so nothing here has to add or remove it */
+     record's own render (docGapCard). Here it is only placed: the section
+     classifier moves every top-level child of the card into a panel, so without
+     this the line travels into the first tab instead of staying on the face
+     where the reader meets the record. Moving an element that is already in the
+     head is a no-op, so this is safe on every render. */
+  try{
+    var _st=host.querySelector('.stubline');
+    if(_st&&_st.parentNode!==id) id.appendChild(_st);
+  }catch(e){}
   var id=host.querySelector('.mdid');
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
