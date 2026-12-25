@@ -2418,6 +2418,19 @@ function nobandPointer(txt){
    falls back to the stored sum. */
 /* the weight and the row masses the calculation column is computed from: one
    place, so the table, the header and the request all use the same figures */
+/* One capsule composition in this build is a document's own figures although
+   its badge still reads as a starting range: azithromycin-250's 250 mg capsule
+   and its 470 mg fill come from EP 0 679 400 A1 (Pfizer), Tables I-II, which
+   the record's own basis names. A document's numbers are printed exactly as it
+   states them, so that column is never allocated: allocating it would move
+   three of the patent's figures by a hundredth and print numbers the document
+   does not state. The badge is a separate open question; this table holds the
+   rule until it is settled. */
+var COMP_FIGURES_FROM_DOCUMENT={'azithromycin-250':true};
+function compFiguresAreDocumented(a){
+  try{ return !!(a&&a.id&&COMP_FIGURES_FROM_DOCUMENT[a.id]); }catch(e){ return false; }
+}
+window.compFiguresAreDocumented=compFiguresAreDocumented;
 function recordCalcInputs(a,form,res,label,twOverride){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
@@ -2441,6 +2454,7 @@ window.calcNeededFor=calcNeededFor;
 function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
+    if(compFiguresAreDocumented(a)) return null;
     if(!window.VF_CALC) return null;
     /* the same rule as the table, on the same terms: a column this tool builds
        is allocated wherever it is drawn and at whatever dose, so the header
@@ -2523,7 +2537,7 @@ function mbTable(res,label,a){
        by allocation wherever its rows sit, in a tablet or in a capsule, at the
        record's own dose as much as at another one. A column that is a document's
        is never asked for and never touched. */
-    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC){
+    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && !compFiguresAreDocumented(a) && window.VF_CALC){
       var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):null);
       var _ci=recordCalcInputs(a,null,res,label,_tw0);
       if(_ci && _ci.masses.length===(res.rows||[]).length){

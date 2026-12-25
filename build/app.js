@@ -1937,7 +1937,8 @@ function cardSummary(a,res,isCap){
        the stored one it was built from. The two were a hundredth apart on the
        doxycycline capsule, which is the kind of disagreement a reader finds
        before they trust anything else on the card. */
-    if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
+    if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof basisInfo==='function' && basisInfo(a).cls==='starting'
+       && !(typeof compFiguresAreDocumented==='function' && compFiguresAreDocumented(a))){
       var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,res,null,null);
       if(_ci && calcIdx>=0){
         var _ps=window.VF_CALC.percents(_ci.tw,_ci.masses);
