@@ -1192,8 +1192,11 @@ ol.refs li,ol.reflist li{margin:3px 0!important}
   .rhead .sum{grid-template-columns:1fr 1fr!important}
   .rhead .sumcell:nth-child(odd){border-left:0!important;padding-left:0!important}
   .rhead .sumcell b{font-size:17px!important}
-  .secbar{overflow-x:auto!important;flex-wrap:nowrap!important}
-  .secbtn{white-space:nowrap!important}
+  /* five labels need 617px of text before padding and the bar is 368px wide on
+     a phone, so a single row can only be truncation or sideways scrolling: the
+     bar wraps to two rows and every label is whole */
+  .secbar{overflow-x:visible!important;flex-wrap:wrap!important;row-gap:6px!important}
+  .secbtn{white-space:nowrap!important;flex:0 0 auto!important;max-width:none!important}
   .wg,.mbline,.card>.msg.ok{margin-left:11px!important;margin-right:11px!important}
   table.mbt tbody tr.det.detopen{display:block!important}
   table.mbt tbody tr.det{display:none!important}
@@ -1297,8 +1300,8 @@ tr.totrow td,table.mbt tr.totrow td{background:#f7f9fb!important;border-top:1px 
   .rhead{flex-direction:column!important;gap:10px!important;position:static!important}
   .rhead .sum{justify-content:flex-start!important}
   .rhead .sumcell{min-width:0!important;flex:1 1 44%!important}
-  .secbar{flex-wrap:nowrap!important;overflow-x:auto!important}
-  .secbtn{white-space:nowrap!important}
+  .secbar{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:6px!important}
+  .secbtn{white-space:nowrap!important;flex:0 0 auto!important;max-width:none!important}
 }
 
 
