@@ -27,6 +27,32 @@ function modelledCount(){ return DATA.filter(isModelled).length; }
    copy cannot drift apart again. */
 function recordTotal(){ return DATA.length; }
 function publishedTotal(){ return DATA.filter(isPublished).length; }
+/* The substances are counted the way a reader means them: one per API, however
+   many forms or strengths the tool holds. This is a separate map from apiMap(),
+   which now keeps one group per form, so the two numbers answer two questions
+   and neither is made to stand for the other. */
+var _subOf=null;
+function substanceMap(){
+  if(_subOf) return _subOf;
+  var par={}, byAlias={};
+  DATA.forEach(function(a){ par[a.id]=a.id; });
+  function root(x){ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; }
+  DATA.forEach(function(a){
+    (a.aliases||[]).forEach(function(al){
+      var k=String(al||'').trim().toLowerCase(); if(!k) return;
+      if(byAlias[k]){ var r1=root(byAlias[k]), r2=root(a.id); if(r1!==r2) par[r1]=r2; }
+      else byAlias[k]=a.id;
+    });
+  });
+  _subOf={};
+  DATA.forEach(function(a){ _subOf[a.id]=root(a.id); });
+  return _subOf;
+}
+function substanceCount(){
+  var k={}; DATA.forEach(function(x){ k[substanceMap()[x.id]||x.id]=1; });
+  return Object.keys(k).length;
+}
+function rowCount(){ return apiRowsOf(DATA).length; }
 function docGapCount(){ return DATA.filter(function(a){return a.kind==='docgap';}).length; }
 var pairIdx={}; (PAIR.pairs||[]).forEach(function(p){pairIdx[p.a+'|'+p.b]=p;});
 var S={id:null,dose:null,form:'tablet',coat:'ready',batch:1000,api2:null,dose2:null,api3:null,dose3:null,verOnly:false,pubOnly:false,formFilter:null,letter:'',sortMode:'az',pubMode:''};
@@ -2616,17 +2642,17 @@ function renderChips(list){
   /* two true numbers in one panel: the records are the unit of a formula, the
      substances are the unit of the list, and the sentence says which is which */
   if(note){
-    var _k={}; DATA.forEach(function(x){ _k[apiKey(x)]=1; });
-    var _nrec=DATA.length, _napi=Object.keys(_k).length;
-    if(_napi<_nrec) note.textContent+=' The list is one row each: '+_nrec+' records across '+_napi+' substances. A substance held in more than one form appears under each of its forms, so the form filters overlap by design.';
+    var _nrec=recordTotal(), _nsub=substanceCount(), _nrow=rowCount();
+    if(_nsub<_nrec) note.textContent+=' '+_nrec+' records, '+_nsub+' substances, '+_nrow+' rows: a substance held in more than one form or strength takes a row of its own, and each row is labelled with the record it opens.';
   }
   try{ _paintFormFilters(); }catch(e){}
   var _sumEl=document.getElementById('lfSum');
   if(_sumEl){
-    var _ku={}; DATA.forEach(function(x){ _ku[apiKey(x)]=1; });
     var _rs=_railSource();
-    var _nr=_rs.length, _ns=apiRowsOf(_rs).length;   /* every record the rail shows, documented gaps included */
-    _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+_nr+(1===_nr?' record':' records')+' \u00b7 '+_ns+(1===_ns?' substance':' substances')+' \u00b7 one row each';
+    var _nr=_rs.length, _nrow=apiRowsOf(_rs).length;   /* every record the rail shows, documented gaps included */
+    var _nsub=(_rs.length===DATA.length)?substanceCount():substanceCount();
+    _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+
+      _nr+(1===_nr?' record':' records')+' \u00b7 '+_nsub+(1===_nsub?' substance':' substances')+' \u00b7 '+_nrow+(1===_nrow?' row':' rows');
   }
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){
@@ -2723,7 +2749,10 @@ function renderChips(list){
       var b=document.createElement('button');
       b.type='button'; b.className='idxrow'+(sib.some(function(x){return x.id===S.id;})?' on':''); b.setAttribute('data-id',openRec.id);
       if(sib.length>1) b.setAttribute('data-api',r.key);
-      var nm=esc(apiName(openRec));
+      /* the label is the record's own name, read from the record this row
+         opens. Taking it from the group's root while the id followed another
+         record was the lie: a row labelled with one product opened another. */
+      var nm=esc(String(openRec.name||openRec.id||'').replace(/\s*\(.*\)$/,''));
       var _st=strengthSiblings(openRec);
       var strTxt=(_st.length>1)
         ? (_st.length+' strengths \u00b7 '+_st.map(function(x){ return strengthLabel(x); }).join(' / '))
