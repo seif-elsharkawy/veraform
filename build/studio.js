@@ -1953,7 +1953,7 @@ function trialForm(a){
       var cs=e.cloud||'local';
       var ctxt=(cs==='sent')?'Upload: sent to the maintainer':
                (cs==='queued')?'Upload: queued, will retry':
-               (cs==='failed')?'Upload: failed, will retry'+(e.cloudError?' ('+e.cloudError.slice(0,80)+')':''):
+               (cs==='failed')?'Upload refused - this trial is on this device only until it goes through. Reason: '+(e.cloudError?e.cloudError.slice(0,120):'no reason given'):
                (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
       h+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
       if(e.result) h+=trialVerdictHTML(e.result,e);
