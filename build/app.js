@@ -4054,17 +4054,29 @@ document.getElementById('btnExc').onclick=openExcRef;
    still in the page, unchanged; the link opens and closes the block, and the
    attribute it carries is the state a keyboard user and a screen reader read. */
 (function(){
-  var b=document.getElementById('relyBtn'), pn=document.getElementById('relyPanel');
-  if(!b||!pn) return;
+  /* One listener on the document, not one on the button: the card renderer
+     rebuilds parts of the page, and a listener bound to the node it found at
+     load stops firing the moment that node is replaced. Enter and Space on a
+     button both fire a click, so the keyboard path is the same code. */
+  function panel(){ return document.getElementById('relyPanel'); }
   function setOpen(o){
+    var pn=panel(), b=document.getElementById('relyBtn');
+    if(!pn) return;
     pn.hidden=!o;
-    b.setAttribute('aria-expanded',o?'true':'false');
+    if(b) b.setAttribute('aria-expanded',o?'true':'false');
   }
-  b.addEventListener('click',function(){ setOpen(pn.hidden); });
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#relyBtn'):null;
+    if(!t) return;
+    var pn=panel(); if(!pn) return;
+    setOpen(pn.hidden);
+  });
   document.addEventListener('keydown',function(e){
-    if(e.key!=='Escape'||pn.hidden) return;
+    if(e.key!=='Escape') return;
+    var pn=panel(); if(!pn||pn.hidden) return;
     setOpen(false);
-    try{ b.focus(); }catch(err){}
+    var b=document.getElementById('relyBtn');
+    try{ if(b) b.focus(); }catch(err){}
   });
 })();
 document.getElementById('btnSrc').onclick=openSources;
