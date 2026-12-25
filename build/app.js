@@ -5129,6 +5129,18 @@ function mergedUI(a){
       move.forEach(function(k){ compP.insertBefore(k,tb); });
     }
   }
+  /* The register entry and the dissolution table are drawn inside the summary
+     block, which the classifier skips, so routing alone never reached them: they
+     stayed on the face in front of the formula. They are moved into Checks here,
+     beside the specification, and they keep every row and every citation. */
+  try{
+    if(panels['Checks']){
+      ['.regbox','.uspbox'].forEach(function(sel){
+        var el=host.querySelector(sel);
+        if(el&&!panels['Checks'].contains(el)) panels['Checks'].appendChild(el);
+      });
+    }
+  }catch(e){}
   /* the reference heading and its list can arrive inside a wrapper: re-home
      them so the References tab holds them and Composition does not */
   var refP=panels['References & Source Records'];
