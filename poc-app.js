@@ -1891,7 +1891,7 @@ function _allocNote(a){
     var rows=(a&&a.formula)||[];
     var sum=0,n=0;
     rows.forEach(function(r){ var p=Number(r[2]); if(isFinite(p)){ sum+=p; n++; } });
-    if(!n||Math.abs(sum-100)<=0.05) return '';
+    if(!n||Math.abs(sum-100)<=0.005) return '';
     return ' This is the record\u2019s own figure: its '+n+' printed percentages add to '+f2(sum)+
       '%, each rounded as the document gives it, and nothing here has been adjusted.';
   }catch(e){ return ''; }
@@ -1989,7 +1989,9 @@ function cardSummary(a,res,isCap){
       var _l=(_ta!=null)?'total of the rows':'total of the rows \u00b7 the record\u2019s own figures';
       return cell(f2(_v)+'%',_l);
     })()+
-    '<div class="sumline">'+esc(line)+esc(_allocNote(a))+'</div></div>';
+    '<div class="sumline">'+esc(line)+'</div>'+
+    ((function(){ var _n=_allocNote(a); return _n?('<div class="sumnote">'+esc(_n.trim())+'</div>'):''; })())+
+    '</div>';
 }
 window.cardSummary=cardSummary;
 
@@ -2366,7 +2368,7 @@ function renderChips(list){
   if(_sumEl){
     var _ku={}; DATA.forEach(function(x){ _ku[apiKey(x)]=1; });
     var _rs=_railSource();
-    var _nr=_rs.filter(isModelled).length, _ns=apiRowsOf(_rs).length;
+    var _nr=_rs.length, _ns=apiRowsOf(_rs).length;   /* every record the rail shows, documented gaps included */
     _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+_nr+(1===_nr?' record':' records')+' \u00b7 '+_ns+(1===_ns?' substance':' substances')+' \u00b7 one row each';
   }
   var lf=document.getElementById('lfilter');

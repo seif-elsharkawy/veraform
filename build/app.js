@@ -2368,7 +2368,7 @@ function renderChips(list){
   if(_sumEl){
     var _ku={}; DATA.forEach(function(x){ _ku[apiKey(x)]=1; });
     var _rs=_railSource();
-    var _nr=_rs.filter(isModelled).length, _ns=apiRowsOf(_rs).length;
+    var _nr=_rs.length, _ns=apiRowsOf(_rs).length;   /* every record the rail shows, documented gaps included */
     _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+_nr+(1===_nr?' record':' records')+' \u00b7 '+_ns+(1===_ns?' substance':' substances')+' \u00b7 one row each';
   }
   var lf=document.getElementById('lfilter');
