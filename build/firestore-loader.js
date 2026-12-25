@@ -154,6 +154,9 @@
         'Showing the ' + count(snap) + ' records built into this page, as it would if the ' +
         'database were unreachable.';
       mount(card);
+      say('<b>Firestore proof of concept</b><br>the Firestore read is switched off for this view ' +
+        '(<code>?firestore=off</code>)<br><b>showing the ' + count(snap) +
+        ' records built into this page</b>', '#d9a441');
       window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap };
       setTimeout(boot, 600);
       return;
