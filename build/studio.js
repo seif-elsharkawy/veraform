@@ -1044,7 +1044,12 @@ function briefHTML(){
    /* the mark: one instance, centred, behind the content, monochrome. Its tone
       is set for paper, not for a screen: light enough not to fight the text,
       dark enough that a bad printer still shows it. */
-   '.wm{position:absolute;top:148mm;left:50%;white-space:nowrap;font:700 186pt Georgia,serif;letter-spacing:.05em;color:#000;opacity:.055;z-index:-1;pointer-events:none;transform:translate(-50%,-50%) rotate(-33deg);transform-origin:center}'+
+   /* the mark is the same drawing the card prints, as an image: a fixed box so
+      it sits on every page, sized to the sheet with even margins, never wider
+      than the paper. It used to be a 186 pt word turned 33 degrees, which is
+      about 280 mm across - the last letter ran past the page edge and printed
+      cut. */
+   '.wm{position:fixed;top:44mm;left:0;right:0;margin:0 auto;width:150mm;height:auto;opacity:.055;z-index:-1;pointer-events:none}'+
    'body{position:relative}';
   var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose))):'')+'</h1>'+
    '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
@@ -1063,7 +1068,9 @@ function briefHTML(){
   if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
   body+='<div class="foot">Trial 1 and the observation list are on the card. The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body><div class="wm" aria-hidden="true">veraform</div>'+head+body+'</body></html>';
+  var _mk=(typeof window.mdMarkSVG==='function')?window.mdMarkSVG():null;
+  var _wm=_mk?('<img class="wm" alt="" aria-hidden="true" src="'+_mk.url+'">'):'';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body>'+_wm+head+body+'</body></html>';
 }
 window.briefHTML=briefHTML;
 function printBrief(){

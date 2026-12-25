@@ -4484,40 +4484,81 @@ function mdPrintWrap(on){
   }catch(e){}
 }
 /* the printed watermark: the mark, drawn as SVG so it stays sharp at any page
-   size, rotated about 30 degrees and centred. It is a fixed element, so Chrome
-   paints it on every printed page, and it sits behind the content at low
-   opacity - it is a mark on the paper, not a layer over the numbers. */
+   size, turned 55 degrees and centred on the sheet. It is a fixed element, so
+   Chrome paints it on every printed page, and it sits behind the content at low
+   opacity - it is a mark on the paper, not a layer over the numbers.
+
+   The geometry is measured from the renderer, never from canvas metrics: the
+   word is drawn once off screen, its own ink box is read back with getBBox(),
+   and the viewBox is that ink box plus a margin at both ends. A viewBox built
+   from measureText() is a few units narrower than the ink the SVG renderer
+   paints, and that is what sliced the last letter of the word at the image
+   edge: a clipped letter still leaves an ink box that stops at the clip, so
+   no print-diff measurement could see it. */
+function mdMarkSVG(){
+  if(window.__mdMarkSVG) return window.__mdMarkSVG;
+  try{
+    var SVGNS='http://www.w3.org/2000/svg', ANGLE=55, FONT=228, TRACK=22, WORD='VERAFORM';
+    var host=document.createElementNS(SVGNS,'svg');
+    host.setAttribute('viewBox','-2500 -2500 5000 5000');
+    host.style.cssText='position:absolute;left:-99999px;top:0;width:600px;height:600px;overflow:visible';
+    var g=document.createElementNS(SVGNS,'g');
+    var tx=document.createElementNS(SVGNS,'text');
+    tx.setAttribute('x','0'); tx.setAttribute('y','0');
+    tx.setAttribute('font-family','Helvetica,Arial,sans-serif');
+    tx.setAttribute('font-size',String(FONT));
+    tx.setAttribute('letter-spacing',String(TRACK));
+    tx.setAttribute('fill','#1c4f7c');
+    tx.appendChild(document.createTextNode(WORD));
+    g.appendChild(tx); host.appendChild(g); document.body.appendChild(host);
+    var tb=tx.getBBox();
+    if(!(tb.width>0&&tb.height>0)){ document.body.removeChild(host); return null; }
+    var cx=tb.x+tb.width/2, cy=tb.y+tb.height/2;
+    g.setAttribute('transform','rotate(-'+ANGLE+' '+cx.toFixed(2)+' '+cy.toFixed(2)+')');
+    var m=g.transform.baseVal.consolidate().matrix;
+    var xs=[], ys=[];
+    [[tb.x,tb.y],[tb.x+tb.width,tb.y],[tb.x,tb.y+tb.height],[tb.x+tb.width,tb.y+tb.height]].forEach(function(p){
+      xs.push(m.a*p[0]+m.c*p[1]+m.e); ys.push(m.b*p[0]+m.d*p[1]+m.f);
+    });
+    var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs);
+    var y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+    var inkW=x1-x0, inkH=y1-y0;
+    var PAD=Math.max(12,0.025*Math.max(inkW,inkH));
+    var boxW=inkW+2*PAD, boxH=inkH+2*PAD;
+    var vb=[x0-PAD,y0-PAD,boxW,boxH].map(function(n){return n.toFixed(2);}).join(' ');
+    document.body.removeChild(host);
+    /* the drawing is written out from the measured numbers, not from the
+       measuring element: serialising that element would carry its off-screen
+       style and its missing namespace into the image, and an image needs both
+       clean. */
+    var art='<svg xmlns="'+SVGNS+'" viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet">'
+      +'<g transform="rotate(-'+ANGLE+' '+cx.toFixed(2)+' '+cy.toFixed(2)+')">'
+      +'<text x="0" y="0" font-family="Helvetica,Arial,sans-serif" font-size="'+FONT+'" letter-spacing="'+TRACK+'" fill="#1c4f7c">'+WORD+'</text>'
+      +'</g></svg>';
+    var res={url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art),
+             inkW:inkW, inkH:inkH, boxW:boxW, boxH:boxH};
+    window.__mdMarkSVG=res;
+    return res;
+  }catch(e){ return null; }
+}
+window.mdMarkSVG=mdMarkSVG;
 function mdPrintMark(){
   try{
     if(document.getElementById('mdPrintMark')) return;
+    var mk=mdMarkSVG(); if(!mk) return;
     var d=document.createElement('div');
     d.id='mdPrintMark'; d.setAttribute('aria-hidden','true');
-    /* the word alone, no glyph. The drawing is an <img> and not an inline <svg>:
-       a fixed box repeats on every printed page, but Chrome paints an inline SVG
-       child of it only on the first page. An image is content, so it repeats and
-       it prints without the reader switching on background graphics.
-       The drawing is the turned word and nothing else: the ink box is measured in
-       this browser (canvas measureText gives the word's real ink, not its em box),
-       the word is turned 55 degrees about the centre of that ink, and the viewBox
-       is set to the turned ink box. So the image IS the mark: no empty canvas
-       around it. The old drawing was a 2000-unit square with the word floating in
-       it, so the image was 372 mm wide with 100 mm of blank canvas either side -
-       wider than the 210 mm sheet, which is what let the print shrink or clip it. */
-    var SVGNS='http://www.w3.org/2000/svg', ANGLE=55, FONT=228, TRACK=22, WORD='VERAFORM';
-    var mctx=document.createElement('canvas').getContext('2d');
-    mctx.font=FONT+'px Helvetica, Arial, sans-serif';
-    var mt=mctx.measureText(WORD);
-    var iw=mt.width+TRACK*(WORD.length-1);
-    var ih=mt.actualBoundingBoxAscent+(mt.actualBoundingBoxDescent||0);
-    if(!(iw>0&&ih>0)) return;
-    var rad=ANGLE*Math.PI/180, co=Math.cos(rad), si=Math.sin(rad);
-    var bw=iw*co+ih*si, bh=iw*si+ih*co;
-    var vx=iw/2-bw/2, vy=ih/2-bh/2;
-    var art='<svg xmlns="'+SVGNS+'" viewBox="'+vx.toFixed(2)+' '+vy.toFixed(2)+' '+bw.toFixed(2)+' '+bh.toFixed(2)+'" preserveAspectRatio="xMidYMid meet">'
-      +'<g transform="rotate(-'+ANGLE+' '+(iw/2).toFixed(2)+' '+(ih/2).toFixed(2)+')">'
-      +'<text x="0" y="'+mt.actualBoundingBoxAscent.toFixed(2)+'" font-family="Helvetica,Arial,sans-serif" font-size="'+FONT+'" letter-spacing="'+TRACK+'" fill="#1c4f7c">'+WORD+'</text></g>'
-      +'</svg>';
-    d.innerHTML='<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)+'">';
+    d.innerHTML='<img alt="" src="'+mk.url+'">';
+    /* the ink is sized to the sheet, not the box: 170 mm of ink across the
+       diagonal leaves 20 mm of paper either side of a 210 mm sheet, and the
+       element is centred on the page area (186 mm wide inside 12 mm margins),
+       so the margin the drawing carries is even at both ends. */
+    var mmPerUnit=170/mk.inkW, w=mk.boxW*mmPerUnit, h=mk.boxH*mmPerUnit;
+    var img=d.querySelector('img');
+    if(img){ img.style.width=w.toFixed(1)+'mm'; img.style.height='auto'; }
+    d.style.width=w.toFixed(1)+'mm';
+    d.style.left=((186-w)/2).toFixed(1)+'mm';
+    d.style.top=((273-h)/2).toFixed(1)+'mm';
     document.body.appendChild(d);
   }catch(e){}
 }

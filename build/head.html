@@ -1412,20 +1412,15 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   details>summary::after{content:none!important}
   details>summary{list-style:none}
   #mdPrintHead{display:block!important;margin:0 0 6mm;border-bottom:1px solid #999;padding:0 0 2mm}
-  /* the watermark: on every page, print only. */
-  /* sized in mm, not %: in print a fixed element resolves percentages against the
-     screen layout viewport, which put the mark off centre to the right. The image
-     is the turned word itself (app.js measures its ink and sets the viewBox to it),
-     so 168 mm of width IS the mark: it lands at 21 mm from each edge of a 210 mm
-     sheet with 12 mm clear inside each margin, and the whole element stays on the
-     paper - the old 372 mm square canvas ran 81 mm past each edge, which is what
-     let a print scale the page down or cut the word at the margin. The offsets are
-     measured, not derived: the image carries a few mm of slack around the ink, so
-     left/top are set from where the ink actually lands, 23.8..186.2 mm across and
-     45.1..251.9 mm down, both centred on the sheet. */
-  #mdPrintMark{display:block!important;position:fixed;top:23.7mm;left:7mm;width:178mm;z-index:99;pointer-events:none;opacity:.08}
-  /* the height follows the drawing's own aspect: the word at 55 degrees is taller
-     than it is wide, so the image is 168 mm across and 223 mm down. */
+  /* the watermark: on every page, print only. The element is a fixed box, so
+     Chrome paints it on every sheet; app.js measures the drawn word with
+     getBBox(), sets the viewBox to that ink plus a margin at both ends, and
+     writes the element's width, left and top inline, so the ink is centred on
+     the page area with even margins. The declarations below are only the
+     fallback before that measurement runs: a fixed element resolves
+     percentages against the screen layout viewport in print, so the geometry
+     is given in mm and centred on the 186 mm page area. */
+  #mdPrintMark{display:block!important;position:fixed;top:20mm;left:4mm;width:178mm;z-index:99;pointer-events:none;opacity:.08}
   #mdPrintMark img{width:178mm;height:auto;display:block}
   /* the semantic boxes keep their own ink: the mark passes behind them instead of
      tinting them, so a green "number from a document" box never prints as a paler
