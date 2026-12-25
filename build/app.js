@@ -865,6 +865,13 @@ function formAvailable(a,k){
   if(k==='gel'&&a.gel) return true;
   return !!(FORMS[a.id]&&FORMS[a.id][k]);
 }
+/* the filter pills, one per form recForm() can return */
+var FORM_FILTERS=[
+  ['tablet','Tablet'],
+  ['capsule','Capsule'],
+  ['gel','Gel'],
+  ['docgap','Not built here']
+];
 function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) return FORMSEL[i][1]; } return k; }
 function noDataReason(a,k){
   if(k==='tablet') return 'No tablet composition is held for this API: its composition is a capsule fill, and no tablet source is recorded for it.';
@@ -2749,15 +2756,10 @@ function renderChips(list){
   /* the buttons count the rows they produce. The rows are APIs now, so the
      buttons count APIs: a filter that says 3 and then shows 5 rows is the defect
      this panel has produced three times. */
-  var _ffc={tablet:0,capsule:0,gel:0,docgap:0,combo:0};
-  var _chipSrc=_railSource();
-  ['tablet','capsule','gel','docgap'].forEach(function(f){
-    _ffc[f]=apiRowsOf(_chipSrc.filter(function(a){ return recForm(a)===f; })).length;
-  });
-  _ffc.combo=apiRowsOf(_chipSrc.filter(isCombo)).length;
-  [['ffTabletN','tablet'],['ffCapsuleN','capsule'],['ffGelN','gel'],['ffDocgapN','docgap'],['ffComboN','combo']].forEach(function(p){
-    var el=document.getElementById(p[0]); if(el) el.textContent=_ffc[p[1]];
-  });
+  /* the form pills paint their own counts in _paintFormFilters, from the same
+     recForm() the card uses; a second counter here is how the two drifted apart
+     before */
+
   if(S.formFilter) shown=shown.filter(function(a){ return matchForm(a,S.formFilter); });
   /* ONE group at a time. The pills above choose a form; under them sits that
      form's name and count and only its substances - never a second group, and
@@ -4400,13 +4402,14 @@ try{ mdEnsure(); }catch(e){}
    label composition. A brands_only, qualitative, pellets or softgel entry that
    carries no composition is not a dosage form the tool holds, and printing a
    number for it would be a number with nothing inside it. */
+/* One question, one answer: is this record the form the pill names? It reads
+   recForm(), the same function the card uses, so the pill and the card cannot
+   disagree. "Combo" is not a form and is not offered as one; it is a state a
+   record can carry in any form. */
 function formHeld(a,key){
+  if(!key) return true;
   if(key==='combo') return isCombo(a);
-  if(key==='docgap') return recForm(a)==='docgap';
-  if(key==='tablet'){ var f=recForm(a); return a.kind!=='docgap' && f!=='docgap' && f!=='gel'; }
-  if(key==='capsule') return ((a.capsule||{}).state)==='full';
-  if(key==='gel') return !!(a.gel || (FORMS[a.id]||{}).gel);
-  return !!(FORMS[a.id] && FORMS[a.id][key]);
+  return recForm(a)===key;
 }
 function matchForm(a,key){
   if(!key) return true;
@@ -4433,20 +4436,16 @@ function _paintFormFilters(){
   var _src=(typeof _railSource==='function')?_railSource():DATA;
   var elAll=document.getElementById('ffAllN');
   if(elAll) elAll.textContent=apiRowsOf(_src).length;
-  FORMSEL.forEach(function(f){
-    /* the number on a pill is the number of substances the tool holds that form
-       for, inside the filters above it, which is the same test the list under it
-       uses */
+  FORM_FILTERS.forEach(function(f){
+    /* the number on a pill is the number of rows that pill produces: one row
+       per record, filtered by the same function the card reads */
     var n=apiRowsOf(_src.filter(function(a){ return formHeld(a,f[0]); })).length;
     var sp=document.querySelector('[data-n="'+f[0]+'"]');
     if(!sp) return;
-    sp.textContent=n?String(n):'\u2014';
+    sp.textContent=String(n);
     var b=sp.parentNode;
-    b.className='ff'+(n?'':' empty')+(S.formFilter===f[0]?' on':'');
+    b.className='ff'+(S.formFilter===f[0]?' on':'');
   });
-  var c=document.getElementById('ffComboN'), d=document.getElementById('ffDocgapN');
-  if(c) c.textContent=apiRowsOf(_src.filter(isCombo)).length;
-  if(d) d.textContent=apiRowsOf(_src.filter(function(a){ return recForm(a)==='docgap'; })).length;
   Array.prototype.forEach.call(document.querySelectorAll('#ffilter > .ff'),function(b){
     var k=b.getAttribute('data-ff')||'';
     b.className='ff'+(k===''?' all':'')+((S.formFilter||'')===k?' on':'');
@@ -4459,14 +4458,9 @@ function _buildFormFilters(){
   if(has){ _paintFormFilters(); return; }
   var row=document.createElement('div');
   row.className='ffilter'; row.id='ffilter';
-  row.innerHTML='<button type="button" class="ff all" data-ff="">All substances <span class="n" id="ffAllN">0</span></button>'+
-    '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage forms"></div>'+
-    '<div class="ffnote" id="ffnote">A dimmed form has no data yet.</div>'+
-    '<div class="statepills"><div class="statelab">States, not forms</div>'+
-      '<button type="button" class="ff state" data-ff="combo">Combinations <span class="n" id="ffComboN">0</span></button>'+
-      '<button type="button" class="ff state" data-ff="docgap">Not built <span class="n" id="ffDocgapN">0</span></button>'+
-      '<div class="statecap">Combinations are records with more than one active; Not built are documented compositions this tool does not calculate. Both count substances already in the list above, so they are states over the same substances, not more forms.</div>'+
-    '</div>';
+  row.innerHTML='<button type="button" class="ff all" data-ff="">All records <span class="n" id="ffAllN">0</span></button>'+
+    '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage form"></div>'+
+    '<div class="ffnote" id="ffnote">Every record has one form, and each record is counted under it: the four pills add up to the number of records.</div>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
   /* the two quiet controls at the foot of the sidebar, in flow under STATES at
@@ -4498,7 +4492,13 @@ function _buildFormFilters(){
      block says which unit it counts so the two are not read as one list */
 
   var sc=row.querySelector('#ffscroll');
-  FORMSEL.forEach(function(f){
+  /* Four pills, one per value recForm() can return, which is the same function
+     the card uses to decide what form a record is. A pill therefore means what
+     it says, and because every record has exactly one form the four counts add
+     up to the number of records. The old pills were a second taxonomy: "tablet"
+     was a catch-all that swallowed every capsule, syrup and suppository, "gel"
+     matched two tablets, and the counts added to 91 over 52 records. */
+  FORM_FILTERS.forEach(function(f){
     var b=document.createElement('button');
     b.type='button'; b.className='ff'; b.setAttribute('data-ff',f[0]);
     b.innerHTML=esc(f[1])+' <span class="n" data-n="'+f[0]+'">0</span>';
@@ -4506,9 +4506,6 @@ function _buildFormFilters(){
     sc.appendChild(b);
   });
   row.querySelector('.ff.all').onclick=function(){ _pickForm(''); };
-
-  row.querySelector('.ff[data-ff="combo"]').onclick=function(){ _pickForm('combo'); };
-  row.querySelector('.ff[data-ff="docgap"]').onclick=function(){ _pickForm('docgap'); };
   _paintFormFilters();
   setTimeout(function(){ try{ _paintFormFilters(); }catch(e){} try{ _wireLegendQ(); }catch(e){} },0);
 }
