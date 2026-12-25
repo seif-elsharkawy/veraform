@@ -86,6 +86,11 @@
     }
     el.textContent = text;
   }
+  /* the visitor's one sentence, removed when the live records land */
+  function visitorClear() {
+    var el = document.getElementById('fsnotice');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
   function clock() {
     var d = new Date();
     function p(n) { return (n < 10 ? '0' : '') + n; }
@@ -254,6 +259,11 @@
         ' records built into this page</b>', '#d9a441');
       window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap, error: String(err && err.message || err) };
 
+      /* the page is showing the copy stored with it while the live records are
+         still on their way: one plain sentence, in the page's own voice, and it
+         goes as soon as they arrive */
+      visitorNotice('These figures are the copy stored with this page. The live records are still loading and will replace them when they arrive.');
+
       boot();
       /* If the read lands after the page has already started, say so and leave the
          page alone: swapping the records under an open calculation is worse than a
@@ -267,6 +277,7 @@
         var swapped = false;
         try { swapped = !!(window.__vfSwapRecords && window.__vfSwapRecords(late)); } catch (e) { swapped = false; }
         if (swapped) {
+          visitorClear();
           say('<b>Firestore proof of concept</b><br><b>' + count(late) + '</b> records read from ' +
             esc(FB.projectId + '/' + COLLECTION) + ' in ' + (Date.now() - t0) + ' ms at ' + clock() +
             '<br>they arrived after the first paint and have replaced the built-in copy on the page', '#2f9e6b');
