@@ -804,7 +804,7 @@ function gelCard(a){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
     var k=srcKind(r[8]);
-    var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>'+
+    var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>'+
       '<span class="rstat none">'+esc(String(r[8]||''))+'</span></div>';
     /* a second published band for the same row: its own kind, its own citation,
        and its own comparison. One reference never stands in for the other. */
@@ -813,7 +813,7 @@ function gelCard(a){
       var ak=srcKind(al.src);
       var inA=(pct>=al.lo-1e-9&&pct<=al.hi+1e-9); if(inA) _ins++;
       _nAll++;
-      stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+ak+'" data-kind="'+ak+'">'+esc(KIND_LABEL[ak]||ak)+'</span>'+
+      stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+ak+'" data-kind="'+ak+'">'+esc(kindLabel(ak,(al&&al.src)||'',a))+'</span>'+
         '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
         '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
     });
@@ -2418,7 +2418,7 @@ function docGapCard(a){
   (d.rows||[]).forEach(function(r){
     var k=r.kind||'none';
     h+='<tr><td class="nm">'+esc(r.name)+'<div class="small">'+esc(r.role)+'</div></td>';
-    h+='<td>'+esc(r.amount)+'<div class="refsub" style="margin-top:4px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>';
+    h+='<td>'+esc(r.amount)+'<div class="refsub" style="margin-top:4px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>';
     h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-src="1">source: '+esc(r.src)+'</span></div></td></tr>';
   });
   h+='</tbody></table>';
@@ -2426,7 +2426,7 @@ function docGapCard(a){
   (d.blocks||[]).forEach(function(b){
     var k=b.kind||'none';
     h+='<div class="wg" data-docgap-block="1"><div class="wgh">'+esc(b.t)+'</div><div class="wgd">'+esc(b.d)+'</div>';
-    h+='<div class="refsub" style="margin-top:5px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(KIND_LABEL[k]||k)+'</span>';
+    h+='<div class="refsub" style="margin-top:5px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(b&&b.s)||'',a))+'</span>';
     if(b.flag) h+='<span class="rstat none" data-flag="'+esc(b.flag)+'">'+esc(b.flag)+'</span>';
     h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-block-src="1">source: '+esc(b.s)+'</span></div></div>';
   });
@@ -2493,10 +2493,43 @@ function srcKind(rsrc){
   if(/^(WO|EP|CN|US|JP|KR)\s?[\d,\/]{5,}/i.test(rs)) return 'patent';
   if(/^no guideline basis/.test(rs)) return 'none';
   if(/^Manufacturer|technical (data )?sheet|brochure|^Colorcon,|^Colorcon /i.test(rs)) return 'manufacturer';
+  /* a citation that names its document in words is that kind of source, not a
+     figure "derived from the document": a summary of product characteristics, a
+     product label or a patent number is what the row's tag has to say. Only
+     these three are read here; the paper and guideline shapes are already
+     matched above, and a wider net would reclassify rows that cite a study in
+     passing. */
+  try{
+    var _wk=(typeof srcKindOf==='function')?srcKindOf(rs):null;
+    if(_wk==='leaflet'||_wk==='label'||_wk==='patent') return _wk;
+  }catch(e){}
   return 'derived';
 }
 var KIND_LABEL={guideline:'Guideline',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',named:'Named, amount not published',
-  remainder:'Remainder',noband:'No band for this row',none:'No source',paper:'Published paper',proposal:"This tool's proposal"};
+  remainder:'Remainder',noband:'No band for this row',none:'No source',paper:'Published paper',proposal:"This tool's proposal",
+  leaflet:'SPC',label:'Label'};
+/* the noun a reader sees for a kind of source. "document" is the last resort,
+   for a record whose own copy names more than one kind or none. */
+function srcNoun(k){
+  if(k==='leaflet') return 'SPC';
+  if(k==='label') return 'label';
+  if(k==='patent') return 'patent';
+  if(k==='guideline') return 'guideline';
+  if(k==='paper') return 'paper';
+  if(k==='manufacturer') return 'manufacturer';
+  return 'document';
+}
+/* The tag under a row names the document that row's figure comes from. It used
+   to read "Derived from the document" on every record, which says nothing: on
+   the aescin gel the document is the product's SmPC, on another record it is a
+   patent. The row's own citation decides first, the record's source second. */
+function kindLabel(k,rsrc,a){
+  if(k!=='derived') return KIND_LABEL[k]||k;
+  var w='';
+  try{ w=srcKindOf(String(rsrc||''))||''; }catch(e){ w=''; }
+  if(!w){ try{ w=srcWord(a||{}); }catch(e){ w='document'; } }
+  return 'Derived from the '+srcNoun(w);
+}
 function bandLabel(r){
   var k=srcKind(r.rsrc);
   if(k==='guideline') return 'the band this guideline gives for the use';
@@ -2864,7 +2897,7 @@ function mbTable(res,label,a){
     if(r.kind!=='api'){
       var _k=srcKind(r.rsrc);
       var _nb=(_k==='noband'), _nbShort=_nb?nobandPointer(r.rsrc):'';
-      stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(KIND_LABEL[_k])+'</span>'+
+      stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair"><span class="rkind '+_k+'" data-kind="'+_k+'">'+esc(kindLabel(_k,r.rsrc,a))+'</span>'+
         '<span class="rstat '+(r.refOut?'none':src.valueCls)+'" data-refsrc="'+esc((r.refOut&&!r.useNote)?(r.refPct>r.hi?'above-cited-band':'below-cited-band'):src.value)+'">value: '+esc((r.refOut&&!r.useNote)?((r.refPct>r.hi?'above':'below')+(/^Handbook of Pharmaceutical Excipients|CN1682720A/.test(String(r.rsrc||''))?' the guideline band':' the band recorded for this row')):src.value)+'</span></span>'+
         '<span class="chkpair">'+( _nb
           ? ('<span class="rstat '+src.rangeCls+'" data-rangesrc="'+esc(src.range)+'" title="'+esc(String(r.rsrc||''))+'">range: \u2013 '+esc(_nbShort)+'</span>')
@@ -2875,7 +2908,7 @@ function mbTable(res,label,a){
         var inA=(r.refPct!=null&&r.refPct>=al.lo-1e-9&&r.refPct<=al.hi+1e-9);
         (inA?_ins:_outs).push(al);
         var _ak=srcKind(al.src);
-        stat+='<div class="refsub srcgroup" style="margin-top:3px" data-alt="1"><span class="chkpair"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(KIND_LABEL[_ak]||_ak)+'</span>'+
+        stat+='<div class="refsub srcgroup" style="margin-top:3px" data-alt="1"><span class="chkpair"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(kindLabel(_ak,(al&&al.src)||'',a))+'</span>'+
           '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span></span>'+
           '<span class="chkpair"><span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></span></div>';
       });

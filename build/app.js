@@ -1298,6 +1298,17 @@ function srcWord(a){
     window.__srcBasisKinds=_bk;
     if(_bk.length===1) return _bk[0];
     if(_bk.length>1) return 'document';
+    /* a record with no basis sentence of its own (the aescin gel carries none)
+       still has a document: the one its active rows cite. That is what "the
+       document" means on such a card, and it is why the gel said "the document"
+       where the reader needed "the SPC". */
+    var _ak={};
+    ((a&&a.formula)||[]).forEach(function(r){
+      if(!r||!/^active$/i.test(String(r[1]||''))) return;
+      var k=srcKindOf(String(r[8]||'')); if(k) _ak[k]=1;
+    });
+    var _akeys=Object.keys(_ak);
+    if(_akeys.length===1) return _akeys[0];
     /* no fallback to the reference list: it is assembled later than the first
        paint, which made the word differ between the first render and the
        settled one. The basis sentence is record data and is there from the
@@ -1373,7 +1384,9 @@ function srcSubText(s,w){
   return out;
 }
 function srcSubNodes(root,a){
-  var w=srcWord(a);
+  /* the word the copy prints is the noun for the kind (SPC, patent, paper), not
+     the internal kind name */
+  var w=(typeof srcNoun==='function')?srcNoun(srcWord(a)):srcWord(a);
   window.__srcWord=w;
   if(w==='document'){ window.__srcCount=0; return 0; }
   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false), nodes=[], n;
@@ -1412,7 +1425,7 @@ function srcSubNodes(root,a){
 var _srcObs=null;
 /* the row chip is a marker, not prose: same casing and size, the noun only */
 function srcChipWord(a){
-  var w=srcWord(a);
+  var w=(typeof srcNoun==='function')?srcNoun(srcWord(a)):srcWord(a);
   return (w==='document')?'DOCUMENT':w.toUpperCase();
 }
 window.srcChipWord=srcChipWord;
