@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- who is asking -----------------------------------------------------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(me()));
+    }
+    function myCompany() {
+      return get(/databases/$(database)/documents/users/$(me())).data.companyId;
+    }
+    function isMember(cid) { return hasProfile() && myCompany() == cid; }
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/staff/$(me()));
+    }
+
+    // ---- the shop window ---------------------------------------------------
+    // Public reference records, built from published sources. Read by anyone,
+    // written by nobody from a client.
+    match /formulas/{recordId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ---- one company -------------------------------------------------------
+    match /companies/{cid} {
+      allow read: if isMember(cid) || isOwner();
+      allow write: if false;
+    }
+
+    // A company's own formulation records. The binding is the users document,
+    // so a record is readable only by the company the account is bound to, and
+    // by the owner. Knowing the path is not enough.
+    match /companies/{cid}/records/{rid} {
+      allow read: if isMember(cid) || isOwner();
+      allow create: if isMember(cid) && request.resource.data.companyId == cid;
+      allow update, delete: if false;
+    }
+
+    // ---- the bindings ------------------------------------------------------
+    // One document per account: which company it belongs to. Written when the
+    // account is made, never by a client, so nobody can move themselves into
+    // another company or make themselves an owner.
+    match /users/{uid} {
+      allow read: if signedIn() && (uid == me() || isOwner());
+      allow write: if false;
+    }
+
+    match /staff/{uid} {
+      allow read: if signedIn() && uid == me();
+      allow write: if false;
+    }
+  }
+}

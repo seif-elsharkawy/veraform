@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veraform - company accounts (proof of concept)</title>
+<style>
+  :root{--ink:#12232e;--paper:#f7f9fa;--line:#d5dee3;--muted:#5d7482;--ok:#2f9e6b;--bad:#c0392b;--amber:#d9a441}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+  header{background:var(--ink);color:#e8f6ff;padding:18px 26px}
+  header h1{margin:0;font-size:18px;font-weight:600}
+  header p{margin:6px 0 0;font-size:12.5px;color:#a9c6d4;max-width:70ch}
+  main{max-width:1000px;margin:0 auto;padding:22px 26px 60px;display:grid;gap:18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+  input{width:100%;max-width:320px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  button{margin-top:10px;padding:8px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;font:inherit;cursor:pointer}
+  button.ghost{background:#fff;color:var(--ink)}
+  button:disabled{opacity:.5;cursor:default}
+  .who{font-size:13px;margin-top:12px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;border:1px solid var(--line);color:var(--muted)}
+  .tag.ok{color:var(--ok);border-color:#bfe3d0}
+  .tag.bad{color:var(--bad);border-color:#eec4bd}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+  pre{background:#0b1720;color:#d7e9f2;padding:12px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.5;margin:10px 0 0}
+  .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .empty{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Veraform - company accounts (proof of concept)</h1>
+  <p>Two fictional companies with their own accounts, one owner account that sees both, and the public reference
+     records shared with everyone. The separation lives in the Firestore rules, not in this page: the test at the
+     bottom asks the database directly for another company's record and prints what the database answers.
+     Every company and record here is invented for the demonstration.</p>
+</header>
+
+<main>
+  <section id="signin-card">
+    <h2>Sign in</h2>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="alpha@veraform-demo.test">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="demo password">
+    <div>
+      <button id="signin">Sign in</button>
+      <button id="signout" class="ghost">Sign out</button>
+    </div>
+    <div class="who" id="who">Not signed in.</div>
+    <p class="note">Demo accounts, fictional tenants:
+      <b>alpha@veraform-demo.test</b> (Acme Formulations),
+      <b>beta@veraform-demo.test</b> (Borealis Labs), owner account held separately.</p>
+  </section>
+
+  <section>
+    <h2>My company's records</h2>
+    <div id="mine" class="empty">Sign in to see the records your account is bound to.</div>
+  </section>
+
+  <section>
+    <h2>Public reference records (shared with everyone)</h2>
+    <div id="pub" class="empty">loading...</div>
+  </section>
+
+  <section>
+    <h2>The test: ask for another company's record</h2>
+    <p class="note">This button asks Firestore for a document that belongs to a company this account is not part of,
+      by its exact path. The page does not hide anything here; the database refuses.</p>
+    <button id="attack">Read Borealis Labs' record bx-201 by its path</button>
+    <pre id="attackOut">not run yet</pre>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app-check.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, collection, getDocs, query, orderBy } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
+
+const FB = {
+  apiKey: "AIzaSyDuOuwNd2pd2f27wMavPYIt2WNy5nm7oGA",
+  authDomain: "veraform-5dc23.firebaseapp.com",
+  projectId: "veraform-5dc23",
+  storageBucket: "veraform-5dc23.firebasestorage.app",
+  messagingSenderId: "590555890361",
+  appId: "1:590555890361:web:9bc5ea1376bd4cb93f9168"
+};
+const SITE_KEY = '6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';
+
+const app = getApps().length ? getApps()[0] : initializeApp(FB);
+try {
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(SITE_KEY), isTokenAutoRefreshEnabled: true });
+} catch (e) { /* already initialised */ }
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PUBLIC_IDS = ['paracetamol', 'aescin-deas-gel'];
+
+function table(rows, cols) {
+  if (!rows.length) return '<div class="empty">No records.</div>';
+  return '<table><thead><tr>' + cols.map(c => '<th>' + esc(c.label) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td>' + c.get(r) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table>';
+}
+
+async function showPublic() {
+  const out = [];
+  for (const id of PUBLIC_IDS) {
+    try {
+      const snap = await getDoc(doc(db, 'formulas', id));
+      if (snap.exists()) out.push(snap.data());
+    } catch (e) { out.push({ id: id, name: 'read failed: ' + e.code }); }
+  }
+  $('pub').innerHTML = table(out, [
+    { label: 'Record', get: r => '<b>' + esc(r.name || r.id) + '</b><br><span class="tag">' + esc(r.id) + '</span>' },
+    { label: 'Class', get: r => esc(r.cls || '') },
+    { label: 'Formula rows', get: r => esc((r.formula || []).length) }
+  ]);
+}
+
+async function showMine(user) {
+  const box = $('mine');
+  if (!user) { box.className = 'empty'; box.textContent = 'Sign in to see the records your account is bound to.'; return; }
+  box.className = '';
+  try {
+    const profile = await getDoc(doc(db, 'users', user.uid));
+    if (!profile.exists()) {
+      box.innerHTML = '<span class="tag bad">no profile</span> This account has no company binding, so the rules deny everything except the public records.';
+      return;
+    }
+    const p = profile.data();
+    const isOwner = await getDoc(doc(db, 'staff', user.uid)).then(s => s.exists()).catch(() => false);
+    const companies = isOwner ? (await getDocs(collection(db, 'companies'))).docs.map(d => d.id) : [p.companyId];
+    const chunks = [];
+    for (const cid of companies) {
+      const csnap = await getDoc(doc(db, 'companies', cid));
+      const cname = csnap.exists() ? csnap.data().name : cid;
+      const recs = (await getDocs(collection(db, 'companies', cid, 'records'))).docs.map(d => d.data());
+      chunks.push('<div style="margin-bottom:14px"><b>' + esc(cname) + '</b> <span class="tag">' + esc(cid) +
+        '</span>' + (isOwner ? ' <span class="tag ok">owner view</span>' : '') + '</div>' +
+        table(recs, [
+          { label: 'Record', get: r => esc(r.name) + '<br><span class="tag">' + esc(r.id) + '</span>' },
+          { label: 'Strength', get: r => esc(r.strength || '') },
+          { label: 'Note', get: r => esc(r.note || '') }
+        ]));
+    }
+    box.innerHTML = chunks.join('');
+  } catch (e) {
+    box.innerHTML = '<span class="tag bad">denied</span> ' + esc(e.code || '') + ' ' + esc(e.message || '');
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    $('who').innerHTML = 'Not signed in.';
+    $('mine').className = 'empty';
+    $('mine').textContent = 'Sign in to see the records your account is bound to.';
+    return;
+  }
+  $('who').innerHTML = 'Signed in as <b>' + esc(user.email) + '</b> <span class="tag">' + esc(user.uid) + '</span>';
+  await showMine(user);
+});
+
+$('signin').onclick = async () => {
+  $('who').textContent = 'signing in...';
+  try {
+    await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value);
+  } catch (e) {
+    $('who').innerHTML = '<span class="tag bad">' + esc(e.code || 'error') + '</span> ' + esc(e.message || '');
+  }
+};
+$('signout').onclick = () => signOut(auth);
+
+$('attack').onclick = async () => {
+  const out = $('attackOut');
+  const me = auth.currentUser;
+  out.textContent = 'asking Firestore for companies/borealis/records/bx-201 ...';
+  const lines = [];
+  lines.push('signed in as: ' + (me ? me.email : 'nobody'));
+  try {
+    const snap = await getDoc(doc(db, 'companies', 'borealis', 'records', 'bx-201'));
+    lines.push('READ SUCCEEDED - the rules did not stop this. Record: ' + JSON.stringify(snap.data()));
+  } catch (e) {
+    lines.push('DENIED by the database: ' + (e.code || '') + ' - ' + (e.message || ''));
+    lines.push('');
+    lines.push('The same request with no page in the way:');
+    lines.push('  GET /projects/veraform-5dc23/databases/(default)/documents/companies/borealis/records/bx-201');
+  }
+  try {
+    const snap = await getDoc(doc(db, 'companies', 'acme', 'records', 'ax-101'));
+    lines.push('control, a record of the other company (acme): ' + (snap.exists() ? 'readable' : 'missing'));
+  } catch (e) {
+    lines.push('control, acme record: ' + (e.code || '') + ' (this account is not acme either)');
+  }
+  out.textContent = lines.join('\n');
+};
+
+showPublic();
+</script>
+</body>
+</html>
