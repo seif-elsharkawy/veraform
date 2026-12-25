@@ -2197,8 +2197,11 @@ function cardSummary(a,res,isCap){
      rounded. Where they differ the card says both rather than printing one and
      leaving the reader to divide */
   try{
+    /* the printed column is the record's own: its stored percentages, not the
+       engine's recomputation, which is what made this line claim 100.00% for a
+       record whose six printed figures add to 99.04% */
     var _spP=0,_spPN=0;
-    (res.rows||[]).forEach(function(r){ var v=(r.dispPct!=null?r.dispPct:r.pct); if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; } });
+    ((a&&a.formula)||[]).forEach(function(r){ var v=r&&r[2]; if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; } });
     var _tileV=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
     if(_tileV==null) _tileV=sp;
     /* the weight tile adds the rows; where the document prints a different
