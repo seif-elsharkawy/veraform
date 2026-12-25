@@ -1436,6 +1436,22 @@ function renderCard(){
     return;
   }
   var res=null, tw=null, isCap=(S.form==='capsule'), cap=a.capsule||{state:'none'};
+  /* A published record's table is the document's own figures. At another dose
+     the badge and the basis line would say the figures had been refitted while
+     the table still printed the document's, so the card refuses the dose the way
+     the capsule path refuses a fill weight below the API it must contain. */
+  try{
+    var _bi0=basisInfo(a)||{};
+    var _ownDose=Number(a.refDose!=null?a.refDose:a.dose);
+    if(!isCap&&_bi0.cls==='published'&&isFinite(_ownDose)&&_ownDose>0&&S.dose!=null&&Math.abs(Number(S.dose)-_ownDose)>0.001){
+      card.innerHTML='<div class="card"><h2>'+esc(a.name)+'</h2>'+
+        '<div class="msg warn" data-doserefused="1"><b>This card prints the document\u2019s composition at '+fmt(_ownDose)+' mg.</b> '+
+        'A different dose would be this tool\u2019s refit of the excipients, shown above a table that is still the document\u2019s own figures, so the card does not print one at another dose. '+
+        'Set the dose back to '+fmt(_ownDose)+' mg, or open the Formula studio to explore another dose as a proposal.</div></div>';
+      try{ mergedUI(a); }catch(e){}
+      return;
+    }
+  }catch(e){}
   var otherForm=(S.form!=='tablet'&&S.form!=='capsule');
   var list=(S.form==='tablet')?others():[];
   /* a linked API is a proposal, never an ingredient: this record's own formula

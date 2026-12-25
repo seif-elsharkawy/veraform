@@ -648,7 +648,13 @@ function mbStrip(res,label,a){
   h+='<div class="mbs">'+_line+rowTrace(a,'balance')+'</div>';
   h+='</div>';
   if(!mb.ok){
-    h+='<div class="msg bad"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. No formula is printed from a table that does not add up.</div>';
+    /* a documented record whose own rows do not close is printed as the record
+       holds it, so this line must not claim no formula is printed while one is
+       on the screen above it */
+    var _docRec=false;
+    try{ _docRec=((basisInfo(a)||{}).cls==='published'); }catch(e){ _docRec=false; }
+    h+='<div class="msg '+(_docRec?'warn':'bad')+'"><b>The mass balance does not close.</b> The components add up to '+fmtMg(tot,d)+' mg against '+twPhrase(a,label)+' of '+fmtMg(mb.tw,d)+' mg, so '+fmt(mb.unallocated)+' mg is unaccounted for. '+
+      (_docRec?'The table is printed as the record holds it, and the gap is shown rather than closed by arithmetic.':'No formula is printed from a table that does not add up.')+'</div>';
   }
   return h;
 }
