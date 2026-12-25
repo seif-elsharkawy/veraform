@@ -830,6 +830,25 @@ table th.num,table th.n{text-align:right}
 .tconfirm input{margin-top:2px}
 .rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
 .rely[hidden]{display:none!important}
+/* ON A PHONE THE SECTION BAR WRAPS. It used to be one scrolling row 719px wide
+   inside a 368px box, with three of the five sections off screen and nothing
+   saying they were there: a reader could not reach Calculation, Trials or
+   References at all. Wrapped, every section is visible, and the sticky offset
+   follows the bar's measured height so nothing hides behind it. */
+@media(max-width:720px){
+  .secbar{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:4px!important}
+  .secbar .secbtn{flex:1 1 auto;min-width:0;font-size:11.5px;padding:6px 8px}
+}
+/* the way back to the list, on a phone only: on a wide screen the list is
+   beside the card and never leaves the screen */
+.backlist{display:none}
+@media(max-width:900px){
+  .backlist{display:inline-flex;align-items:center;gap:5px;margin:0 0 6px;padding:6px 10px;min-height:36px;
+    border:1px solid var(--line);background:#fff;color:var(--acc);border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .backlist:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+}
+/* an empty tab panel reserves height and reads as a hole in the card */
+.mdpanel:empty{display:none!important}
 /* a record the tool does not build says so in one line on its face */
 .stubline{margin:6px 0 4px;font-size:12.8px;line-height:1.5;color:#5b4a2a;background:#fdf8ee;border:1px solid #e6d7b0;border-radius:8px;padding:8px 10px}
 /* the one link that opens them: a link to look at, a 44px target to touch */

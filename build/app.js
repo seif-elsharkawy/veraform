@@ -4893,6 +4893,26 @@ function mergedUI(a){
       sumline=host.querySelector('.sumline');
   var head=host.querySelector('.rhead');
   if(!head){ head=document.createElement('div'); head.className='rhead'; host.insertBefore(head,host.firstChild); }
+  /* a way back to the list from a card, shown only where the list can leave the
+     screen: on a phone the card is under it, and a reader 14 screens down had
+     no way back except the browser's own */
+  try{
+    if(!host.querySelector('.backlist')){
+      var _bk=document.createElement('button');
+      _bk.type='button'; _bk.className='backlist';
+      _bk.textContent='\u2190 Back to the list';
+      _bk.onclick=function(){
+        try{
+          var _q=document.getElementById('q'), _l=document.getElementById('chips');
+          var t=(_l||_q);
+          if(t){ var y=t.getBoundingClientRect().top+window.scrollY-8; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }
+          if(_q) _q.focus({preventScroll:true});
+        }catch(e){}
+      };
+      var _id0=host.querySelector('.rhead')||host;
+      if(_id0.firstChild) _id0.insertBefore(_bk,_id0.firstChild); else _id0.appendChild(_bk);
+    }
+  }catch(e){}
   /* the sentence a record without a formula carries is written into that
      record's own render (docGapCard). Here it is only placed: the section
      classifier moves every top-level child of the card into a panel, so without
