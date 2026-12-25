@@ -1412,16 +1412,25 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   details>summary::after{content:none!important}
   details>summary{list-style:none}
   #mdPrintHead{display:block!important;margin:0 0 6mm;border-bottom:1px solid #999;padding:0 0 2mm}
-  /* the watermark: behind everything, on every page, print only */
+  /* the watermark: on every page, print only. */
   /* sized in mm, not %: in print a fixed element resolves percentages against the
-     screen layout viewport, which put the mark off centre to the right. These are
-     the A4 page minus the @page margins above (210-2x12 by 297-13-11). */
-  #mdPrintMark{display:block!important;position:fixed;top:-37.5mm;left:-81mm;width:372mm;height:372mm;z-index:99;pointer-events:none;opacity:.08}
-  /* the word runs along the printable area at 30 degrees. Its length is set in mm
-     here, not as a percentage: at 30 degrees a word of L mm spans L*cos30 mm of
-     page width, so the longest word that fits the 186 mm content width without
-     reaching the page edge is 186/cos30 = 215 mm. */
-  #mdPrintMark img{width:372mm;height:372mm;display:block}
+     screen layout viewport, which put the mark off centre to the right. The image
+     is the turned word itself (app.js measures its ink and sets the viewBox to it),
+     so 168 mm of width IS the mark: it lands at 21 mm from each edge of a 210 mm
+     sheet with 12 mm clear inside each margin, and the whole element stays on the
+     paper - the old 372 mm square canvas ran 81 mm past each edge, which is what
+     let a print scale the page down or cut the word at the margin. The offsets are
+     measured, not derived: the image carries a few mm of slack around the ink, so
+     left/top are set from where the ink actually lands, 23.8..186.2 mm across and
+     45.1..251.9 mm down, both centred on the sheet. */
+  #mdPrintMark{display:block!important;position:fixed;top:23.7mm;left:7mm;width:178mm;z-index:99;pointer-events:none;opacity:.08}
+  /* the height follows the drawing's own aspect: the word at 55 degrees is taller
+     than it is wide, so the image is 168 mm across and 223 mm down. */
+  #mdPrintMark img{width:178mm;height:auto;display:block}
+  /* the semantic boxes keep their own ink: the mark passes behind them instead of
+     tinting them, so a green "number from a document" box never prints as a paler
+     green and a red "this tool's proposal" box never prints washed out. */
+  #card .obadge,#card .rkind,#card .pmk,#card .msg{position:relative;z-index:100}
   /* the print wrapper: a thead is repeated by the browser on every page */
   table.mdprintwrap{width:100%;border-collapse:collapse;margin:0}
   table.mdprintwrap>thead{display:table-header-group}

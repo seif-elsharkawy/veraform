@@ -4496,10 +4496,26 @@ function mdPrintMark(){
        a fixed box repeats on every printed page, but Chrome paints an inline SVG
        child of it only on the first page. An image is content, so it repeats and
        it prints without the reader switching on background graphics.
-       The viewBox is tight around the word, so the image's width IS the word's
-       length and the length can be set in mm in the stylesheet. */
-    var art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000" preserveAspectRatio="xMidYMid meet">'
-      +'<g transform="rotate(-55 952 956)"><text x="952" y="956" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-size="228" letter-spacing="22" fill="#1c4f7c">VERAFORM</text></g>'
+       The drawing is the turned word and nothing else: the ink box is measured in
+       this browser (canvas measureText gives the word's real ink, not its em box),
+       the word is turned 55 degrees about the centre of that ink, and the viewBox
+       is set to the turned ink box. So the image IS the mark: no empty canvas
+       around it. The old drawing was a 2000-unit square with the word floating in
+       it, so the image was 372 mm wide with 100 mm of blank canvas either side -
+       wider than the 210 mm sheet, which is what let the print shrink or clip it. */
+    var SVGNS='http://www.w3.org/2000/svg', ANGLE=55, FONT=228, TRACK=22, WORD='VERAFORM';
+    var mctx=document.createElement('canvas').getContext('2d');
+    mctx.font=FONT+'px Helvetica, Arial, sans-serif';
+    var mt=mctx.measureText(WORD);
+    var iw=mt.width+TRACK*(WORD.length-1);
+    var ih=mt.actualBoundingBoxAscent+(mt.actualBoundingBoxDescent||0);
+    if(!(iw>0&&ih>0)) return;
+    var rad=ANGLE*Math.PI/180, co=Math.cos(rad), si=Math.sin(rad);
+    var bw=iw*co+ih*si, bh=iw*si+ih*co;
+    var vx=iw/2-bw/2, vy=ih/2-bh/2;
+    var art='<svg xmlns="'+SVGNS+'" viewBox="'+vx.toFixed(2)+' '+vy.toFixed(2)+' '+bw.toFixed(2)+' '+bh.toFixed(2)+'" preserveAspectRatio="xMidYMid meet">'
+      +'<g transform="rotate(-'+ANGLE+' '+(iw/2).toFixed(2)+' '+(ih/2).toFixed(2)+')">'
+      +'<text x="0" y="'+mt.actualBoundingBoxAscent.toFixed(2)+'" font-family="Helvetica,Arial,sans-serif" font-size="'+FONT+'" letter-spacing="'+TRACK+'" fill="#1c4f7c">'+WORD+'</text></g>'
       +'</svg>';
     d.innerHTML='<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)+'">';
     document.body.appendChild(d);
