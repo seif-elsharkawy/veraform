@@ -25,11 +25,24 @@ var REFPROD={
   "shape": "additive: every existing key in byId is kept unchanged; each record gains a 'ref' block",
   "fieldRule": "each field object carries v (the value) and src (a key in meta.sources); a field with no source has v:null and a reason instead",
   "sources": {
+   "plspc": {
+    "type": "summary of product characteristics (national register)",
+    "name": "Reparil-Gel N, summary of product characteristics, Polish register of medicinal products (R/1166), sections 2, 4.4, 6.1, 6.3 and 6.4",
+    "url": "https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/24716/characteristic",
+    "retrieved": "2026-12-26"
+   },
    "eda-register": {
     "type": "national medicines register",
     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical)",
     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
     "retrieved": "2026-12-24"
+   },
+   "openfda": {
+    "type": "regulatory database (public listing)",
+    "name": "openFDA drug listing (NDC directory), queried 2026-12-26: no product containing escin or aescin",
+    "url": "https://api.fda.gov/drug/ndc.json?search=generic_name:%22escin%22",
+    "note": "the listing that would have shown a US product if one existed; the query returned no match for escin or aescin",
+    "retrieved": "2026-12-26"
    },
    "eda-leaflet": {
     "type": "regulator-approved leaflet (PDF)",
@@ -1380,9 +1393,10 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: Reparil-Gel N, aescin 1 g + diethylamine salicylate 5 g per 100 g, 40 g tube (CID). The same applicant also registers Reparil 40 mg enteric-coated tablets (aescin only)",
-       "US: none registered"
+       "US: none registered. The openFDA drug listing, queried 2026-12-26, returns no product containing escin or aescin, so no US listing exists to show here"
       ],
-      "src": "eda-register"
+      "src": "eda-register",
+      "src2": "openfda"
      },
      "qualitativeComposition": {
       "v": [
@@ -1451,13 +1465,22 @@ var REFPROD={
       "src": "eda-leaflet"
      },
      "shelfLife": {
-      "v": "3 years; 6 months after opening the container",
-      "src": "eda-leaflet",
-      "note": "Leaflet section 6.3 is the only document in this set that states a numeric shelf life."
+      "v": [
+       "Aluminium tube: 5 years, and 6 months after the first opening. Laminated tube: 3 years, and 12 months after the first opening (summary of product characteristics, section 6.3, Polish register)",
+       "The EDA-approved leaflet states 3 years, and 6 months after opening the container"
+      ],
+      "src": "plspc",
+      "src2": "eda-leaflet",
+      "note": "The two documents do not give the same shelf life: the SPC separates the aluminium tube from the laminated one, and the leaflet states one figure for the product. Both are printed; neither is chosen over the other."
      },
      "storage": {
-      "v": "Store at a temperature not exceeding 30 C",
-      "src": "eda-leaflet"
+      "v": [
+       "Store below 25 C (summary of product characteristics, section 6.4, Polish register)",
+       "Store at a temperature not exceeding 30 C (the EDA-approved leaflet)"
+      ],
+      "src": "plspc",
+      "src2": "eda-leaflet",
+      "note": "The two documents disagree: 25 C against 30 C. Both are printed, and the stricter one is the one a batch should be held to until the question is settled with the holder."
      },
      "dissolution": {
       "v": "In-vitro release, not dissolution: a semisolid is measured by the rate at which the drug leaves the gel through a membrane, and that method is published. USP <1724> Semisolid Drug Products, Performance Tests gives the diffusion-cell equipment and its parameters, and FDA's draft guidance of October 2022 sets the working conditions for a product applied to the skin: a synthetic membrane of about 0.45 micrometres pore size, membrane surface held at 32 C within 1 C for 6 hours, receptor solution sampled at least hourly over 6 hours, the released amount plotted against the square root of time and the slope taken as the release rate (r-squared of at least 0.97), and the samples read by a validated HPLC or UPLC method.",
@@ -1470,9 +1493,11 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
-    "conflictState": "one-source",
+    "conflictState": "disagree",
     "conflicts": [
-     "None: every field on this card has one source, so no field was compared against a second one and there is nothing to reconcile. The US absence was checked, not assumed: the openFDA drug listing (queried 2026-12-26) returns no product containing escin or aescin, so no US listing exists here to set against the Egyptian one."
+     "Storage: the Polish summary of product characteristics, section 6.4, says store below 25 C, and the EDA-approved leaflet says not exceeding 30 C. Both are printed; neither is chosen.",
+     "Shelf life: the Polish summary of product characteristics, section 6.3, gives the aluminium tube 5 years and 6 months after first opening, and the laminated tube 3 years and 12 months after first opening; the EDA-approved leaflet states 3 years and 6 months after opening for the product. Both are printed.",
+     "The two active levels do not conflict: the SPC, section 2, states 100 g of gel contains beta-escin 1 g and diethylamine salicylate 5 g, and the Egyptian registration row states the same two figures."
     ],
     "saltBasis": {
      "statedOn": "not stated",

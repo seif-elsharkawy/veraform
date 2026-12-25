@@ -1151,7 +1151,9 @@ function chemBlock(a){
     comp+='<div class="src">KEGG DRUG '+esc(c.kegg.id)+' name field. '+(c.kegg.usp?'A USP name is listed, which means a USP monograph exists for this substance. ':'No USP name is listed in this entry. ')+(c.kegg.jp?'A Japanese Pharmacopoeia (JP) name is listed. ':'')+'Ph. Eur. and BP status is not verified in this build: check the current edition before relying on a compendial limit, and note that monograph tests and limits are not reproduced here.</div>';
   } else comp='<div class="val na">No pharmacopoeial name found in the sources consulted, and Ph. Eur./BP status is not verified in this build.</div>';
   h+=_row('Compendial identity',comp);
-  h+=_row('Storage as stated by the source',_val(c.storage));
+  /* this line is about the substance, not the product: the product's own storage and
+     shelf life are in the reference-product block, from the same SPC */
+  h+=_row('Storage of the substance, as stated by the source',_val(c.storage));
   h+=_row('Incompatibilities',_val(c.incompat));
   if(c.lab&&c.lab.lines&&c.lab.lines.length){
     var L='';
@@ -5125,6 +5127,7 @@ function refBlock(a){
        which claims a comparison that never happened */
     var _cstate=ref.conflictState||(_realConf.length?'disagree':'one-source');
     var _chead={disagree:'Sources that disagree, both recorded',
+                agree:'Two sources for the active levels, and they agree',
                 'one-source':'One source per field: nothing was compared',
                 unchecked:'Not checked against a second source'}[_cstate]||'Sources, as they stand';
     h+='<div class="rbsec rbconf" data-cstate="'+esc(_cstate)+'"><div class="rbk2">'+esc(_chead)+'</div><ul>'+

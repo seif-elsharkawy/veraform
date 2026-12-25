@@ -857,14 +857,18 @@ function gelCard(a){
   var alcoholSay=alcohols.length?alcohols.map(function(x){return x.n.toLowerCase()+' '+f2(x.p)+'%';}).join(' and '):'';
   var apiPct=apis.reduce(function(s,x){return s+(x.strength||0)},0);
   h+='<div class="wg" data-gelchecks="1"><div class="wgh">What this tool can check, and what it cannot</div>';
+  /* a level this tool proposes is marked where its number prints, in a short
+     form: a reader must not be able to take a proposed level for a published
+     one, and a sentence at the top of the block saying so is the weaker version */
+  var isProp=function(rr){ return !!(rr&&/^this tool.s proposal/i.test(String(rr[8]||''))); };
   var coRow=rows.filter(function(rr){return /co-solvent|solubilis|macrogol/i.test(String(rr[1]||'')+' '+String(rr[0]||''));})[0];
   /* the co-solvent is named and its level printed: a vehicle sentence that names
      it without a figure leaves the reader to look it up in the table */
   var coName=coRow?String(coRow[0]).replace(/\s*\(.*\)\s*$/,''):'';
-  var vehParts=['Water '+f2(water)+'%'];
-  if(alcoholSay) vehParts.push(alcoholSay);
+  var vehParts=['Water '+f2(water)+'% (the remainder)'];
+  if(alcoholSay) vehParts.push(alcoholSay+' (proposed)');
   else vehParts.push('no alcohol');
-  if(coRow) vehParts.push('the co-solvent '+coName.toLowerCase()+' at '+f2(coRow[2])+'%');
+  if(coRow) vehParts.push('the co-solvent '+coName.toLowerCase()+' at '+f2(coRow[2])+'%'+(isProp(coRow)?' (proposed)':''));
   var vehSay=vehParts.length>2?(vehParts.slice(0,-1).join(', ')+' and '+vehParts[vehParts.length-1]):vehParts.join(' and ');
   h+='<div class="wgi" data-analysis="1"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">'+vehSay+' of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
      'In a gel the vehicle is the formulation: what the APIs are dissolved in is decided by the water, the co-solvent and the alcohol together, not by the thickener.</div></div>';
@@ -875,7 +879,7 @@ function gelCard(a){
        check that named one electrolyte of two, and read a stored copy of its
        level, is the same fault the ethanol line had */
     var salts=rows.filter(function(rr){ return /salicylate|edetate|chloride|citrate|phosphate|sulfate/i.test(String(rr[0]||'')); })
-      .map(function(rr){ return f2(rr[2])+'% '+String(rr[0]).replace(/\s*\(.*\)\s*$/,''); });
+      .map(function(rr){ return f2(rr[2])+'% '+String(rr[0]).replace(/\s*\(.*\)\s*$/,'')+(isProp(rr)?' (proposed)':''); });
     h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries '+(salts.length>1?'electrolytes':'an electrolyte')+': '+esc(salts.join(', ').replace(/, ([^,]*)$/,' and $1'))+'</div>'+
       '<div class="wgd"><span class="cite" data-cite="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 \'Typical Usage Levels for Carbopol Polymers\' (p.2): topical gels, lotions and creams 0.5-3.0%; and the section \'Electrolytes and Cationics\' (p.12): electrolytes or cationics used as co-ingredients with Carbopol polymers may lower viscosity, reduce clarity and contribute to the precipitation of a formulation, and the remedies it lists are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.">'+esc(el.src)+'</span> <b>This tool cannot compute whether that load is tolerable.</b> So the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
       '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src" data-rangesrc="'+esc(el.doc)+'">the manufacturer\u2019s guide</span></div></div>';
@@ -907,7 +911,7 @@ function gelCard(a){
   /* preservative */
   if(water>50){
     h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is '+f2(pH)+'. '+
-      (alcohols.length?('The formula carries '+alcoholSay+', which slows growth but is not a preservative system on its own at that level. '):'')+
+      (alcohols.length?('The formula carries '+alcoholSay+' (proposed), which slows growth but is not a preservative system on its own at that level. '):'')+
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
   h+='</div>';
