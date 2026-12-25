@@ -2678,6 +2678,9 @@ function renderChips(list){
        one, so it is on when no published/proposal choice is made */
     var _k=b.getAttribute('data-f')||''; if(_k==='all') _k='';
     if(_k==='trials'){ b.className='lf'+(S.verOnly?' on':''); return; }
+    /* "All records" is the state of no choice at all, so it is not lit while
+       another pill is: two lit pills read as two filters running at once */
+    if(_k===''){ b.className='lf'+((!S.pubMode&&!S.verOnly)?' on':''); return; }
     b.className='lf'+((_k===(S.pubMode||''))?' on':'');
   });
   /* published and proposal are one question with three answers, and both
