@@ -450,6 +450,23 @@ function engTabletInput(a,dose,list,over){
   (list||[]).forEach(function(o){
     apis.push({name:o.name,dose:o.dose,unit:o.unit||'mg',factor:apiFactor(o.api)});
   });
+  /* A record that carries more than one active row is a fixed-dose combination,
+     and the arithmetic has to cover all of it. The engine was handed the first
+     active only, so the drug-loading step divided one API's mass by the whole
+     tablet weight: 53.333% on valsartan-HCTZ, where the record's own balance
+     says 92.5 mg of API and 61.60%, and 35.556% on the four-active berberine
+     combination against 72.83%. The extra actives are held at the mass the
+     record states, because a combination's ratio is the product, not a
+     variable: the dose field moves the first API and nothing else. */
+  if(!(list||[]).length){
+    var _acts=((a&&a.formula)||[]).filter(function(r){ return /^active$/i.test(String((r&&r[1])||'')); });
+    for(var _i=1;_i<_acts.length;_i++){
+      var _row=_acts[_i];
+      var _mg=Number(_row&&_row[3]);
+      if(!isFinite(_mg)||_mg<=0) continue;
+      apis.push({name:String(_row[0]||''),dose:_mg,unit:'mg',factor:1,fromRecord:true});
+    }
+  }
   var combo=(list||[]).length>0;
   /* A record whose formula is a document's own composition is not a proposal:
      its bands are checks beside the rows, not gates the card must pass. Every

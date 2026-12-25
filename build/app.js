@@ -240,6 +240,14 @@ function apiMassAtDose(a){
     var f=Number(rec&&rec.factor); if(!isFinite(f)||f<=0) f=1;
     m+=v*f; any=true;
   });
+  /* a record that states more than one active is a fixed-dose combination: the
+     dose field moves the first API and the others stay at the mass the record
+     states, which is what the engine now does too */
+  if(!(window.S&&(S.api2||S.api3))){
+    ((a&&a.formula)||[]).filter(function(r){ return /^active$/i.test(String((r&&r[1])||'')); }).slice(1).forEach(function(r){
+      var mg=Number(r&&r[3]); if(isFinite(mg)&&mg>0){ m+=mg; any=true; }
+    });
+  }
   return any?m:null;
 }
 /* the weight field answers one question - what would the drug load be at a
