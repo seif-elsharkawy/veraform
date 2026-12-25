@@ -197,8 +197,8 @@ function twReadout(a){
   if(Math.abs(typed-rec)<=0.05){
     return 'Same as the record: <b>'+fmt(rec)+' mg</b>, so every figure on this card is the record\u2019s own and nothing has been recomputed.';
   }
-  return 'The record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+
-    'At <b>'+fmt(typed)+' mg</b> the drug load would be '+(load!=null?('<b>'+(recLoad!=null?(f2(recLoad)+'% &rarr; '):'')+f2(load)+'%</b>'):'<b>-</b>')+'. '+_tail;
+  return 'The record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(', and the record prints its drug load as <b>'+f2(recLoad)+'%</b> at that weight'):'')+'. '+
+    'At the <b>'+fmt(typed)+' mg</b> you typed, the drug load this tool computes is '+(load!=null?('<b>'+f2(load)+'%</b>'):'<b>-</b>')+'. '+_tail;
 }
 function twMgTable(a){
   try{
@@ -207,7 +207,7 @@ function twMgTable(a){
     if(typed==null||!isFinite(typed)||typed<=0||Math.abs(typed-rec)<=0.05) return '';
     var rows=(a&&a.formula)||[];
     if(!rows.length) return '';
-    var out='<table class="twmg"><thead><tr><th>Row</th><th class="n">Share</th><th class="n">At '+fmt(typed)+' mg</th></tr></thead><tbody>';
+    var out='<table class="twmg"><thead><tr><th>Row</th><th class="n">The record\u2019s own share</th><th class="n">mg at '+fmt(typed)+' mg (computed here)</th></tr></thead><tbody>';
     var any=false;
     rows.forEach(function(r){
       var nm=String((r&&r[0])||'').trim(); if(!nm) return;
@@ -223,7 +223,7 @@ function twMgTable(a){
     });
     out+='</tbody></table>';
     if(!any) return '';
-    return out+'<div class="nopct" style="margin-top:6px">Each row\u2019s share of the record\u2019s own composition, taken to the weight you typed. The record\u2019s printed figures are not changed.</div>';
+    return out+'<div class="nopct" style="margin-top:6px">The share column is the record\u2019s own printed percentage for that row and does not change with the weight. The right-hand column is this tool\u2019s arithmetic: that share taken to the '+fmt(typed)+' mg you typed. Nothing the record prints has been rewritten.</div>';
   }catch(e){ return ''; }
 }
 window.twMgTable=twMgTable;
