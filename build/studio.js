@@ -774,6 +774,28 @@ function gelCard(a){
   h+=trial1Block(a);
   h+=briefBar(a);
   h+='</div>';
+  /* the head strip: the same four numbers the tablet card opens with, on the
+     record's own basis. A gel has no tablet weight, so the second cell is the
+     batch the percentages are taken over, and the third is the actives' mass in
+     that batch. This record prints a composition that totals 100.00 and had no
+     strip at all, which made it the one card a reader could not size up without
+     reading the table. */
+  var _actPct=0,_actG=0,_nAct=0,_allPct=0;
+  rows.forEach(function(r){
+    var p=Number(r[2]); if(!isFinite(p)) return;
+    _allPct+=p;
+    if(/^active$/i.test(String(r[1]||''))){ _actPct+=p; _actG+=p*batch/100; _nAct++; }
+  });
+  if(rows.length){
+    var _nExc=rows.length-_nAct;
+    h+='<div class="sum" data-summary="1">'+
+      '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>drug load'+(_nAct>1?(', '+_nAct+' actives'):'')+' (the record\u2019s own figure)</span></div>'+
+      '<div class="sumcell"><b>'+fmt(batch)+' g</b><span>batch basis</span></div>'+
+      '<div class="sumcell"><b>'+f2(_actG)+' g</b><span>active mass'+(_nAct>1?(', '+_nAct+' actives'):'')+' in the batch</span></div>'+
+      '<div class="sumcell"><b>'+f2(_allPct)+'%</b><span>total of the rows \u00b7 the record\u2019s own figures</span></div>'+
+      '</div>'+
+      '<p class="small">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The drug load is the actives\u2019 share of the batch, and nothing here has been recomputed.</p>';
+  }
   /* composition */
   var sum=0, sumg=0;
   h+='<h3>Composition, per '+fmt(batch)+' g batch</h3>';
