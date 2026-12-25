@@ -2907,7 +2907,7 @@ function mbTable(res,label,a){
     ' The masses are rounded to the precision shown, and one row can carry a rounding unit so the column closes on the stated weight; a row\'s percentage is always its own displayed mass over that weight.</p>';
   return h;
 }
-function auditBlock(res){
+function auditBlock(res,rec){
   var a=res.audit||[]; if(!a.length) return '';
   var h='<div class="audit">';
   a.forEach(function(s){
@@ -2916,6 +2916,13 @@ function auditBlock(res){
     if(s.sub) h+='<div class="assub">'+esc(s.sub)+'</div>';
     if(s.res) h+='<div class="asres">= '+esc(s.res)+'</div>';
     if(s.note) h+='<div class="asnote">'+esc(s.note)+'</div>';
+    /* the head line and the summary tile quote the record's own printed figure;
+       this step is this tool's arithmetic on the same masses. Where the two
+       differ the step says which is which, because a reader who divides one by
+       the other finds the gap and has no way to tell which number is wrong */
+    if(/^Drug loading/i.test(String(s.title||''))&&rec&&rec.load!=null&&res.drug!=null&&Math.abs(Number(rec.load)-Number(res.drug))>=0.005){
+      h+='<div class="asnote">The card quotes the record\u2019s own figure for this quantity, '+f2(Number(rec.load))+'%, on the head line and in the summary tile. This step is this tool\u2019s arithmetic on the record\u2019s masses and gives '+(Math.round(Number(res.drug)*1000)/1000)+'%. Neither is corrected to the other; the figure the card quotes is the record\u2019s.</div>';
+    }
     h+='</div></div>';
   });
   h+='</div>';
@@ -3365,6 +3372,7 @@ function tabletResultHTML(res,a,list){
   /* the drug load the head prints is the one the table's rows print: the record's
      own figures. Printing the recomputed load here would put 91.91% in the head
      and 91.90% on the row it describes. */
+  var _dispRec=false;
   var _dispLoad=(function(){
     var st={}; try{ st=storedRowMap(a)||{}; }catch(e){ st={}; }
     var sum=null;
@@ -3372,6 +3380,7 @@ function tabletResultHTML(res,a,list){
       var isAct=(r.kind==='api')||(a.formula||[]).some(function(f){return String(f[0])===String(r.name)&&/^active$/i.test(String(f[1]||''));});
       if(!isAct) return;
       var v=st[String(r.name)];
+      if(v&&v[0]!=null) _dispRec=true;
       var p=(v&&v[0]!=null)?v[0]:(r.dispPct!=null?r.dispPct:r.pct);
       if(p!=null&&isFinite(p)) sum=(sum==null?0:sum)+Number(p);
     });
@@ -3390,7 +3399,7 @@ function tabletResultHTML(res,a,list){
     });
     return any?sum:null; })();
   var _loadAt=(_apiSum!=null&&_myTw0!=null&&_myTw0>0)?(_apiSum/_myTw0*100):null;
-  var _headLead='<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark('Computed: API mass over tablet weight.')+
+  var _headLead='<b>Formula for '+fmtMg(res.tw,res.mgDec)+' mg per tablet'+lockMark('Computed: the tablet weight this tool solved for from the constraints and the basis.')+'</b><br>Tablet weight <b>'+fmtMg(res.tw,res.mgDec)+' mg</b>'+lockMark('Computed, not typed: change it in the studio.')+' \u00b7 drug load <b>'+f2(_dispLoad)+'%</b>'+lockMark(_dispRec?'The record\u2019s own printed figure, the sum of its active rows; the calculation steps below show this tool\u2019s arithmetic on the same masses.':'Computed: API mass over tablet weight.')+
     (_twDiff?(' \u00b7 <span class="small">your '+fmt(_myTw0)+' mg is a readout'+( _loadAt!=null?(': at that weight the drug load would be '+f2(_loadAt)+'%'):'')+', and nothing on this card is rebuilt to it</span>'):'');
   h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; weight basis: '+esc(twWho(a)==='rowsum-doc'?'this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':(res.basis==='min'?'smallest weight the constraints allow':(res.basis==='load'?'target drug loading':'target tablet weight')))+'</span></div>'+
      _headLead+
@@ -3404,7 +3413,7 @@ function tabletResultHTML(res,a,list){
   try{ h+=specBlock(a); }catch(e){}
   try{ h+=methodsBlock(a); }catch(e){}
   h+='<div class="stack2">';
-  h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';
+  h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res,{load:_dispLoad})+'</div></details>';
   h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
   h+='<details><summary>Saved versions ('+versFor(a.id).length+')</summary><div class="body" id="verList">'+versListHTML(a.id)+'</div></details>';
   h+='<details><summary>Sources and data status</summary><div class="body">'+provTable(a)+'</div></details>';

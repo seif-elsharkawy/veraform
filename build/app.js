@@ -227,49 +227,39 @@ function formDefaultDose(a,form){
   if(form==='capsule'&&a.capsule&&a.capsule.refDose) return a.capsule.refDose;
   return a.refDose;
 }
+/* the mass the dose puts in the tablet: the label claim times the salt factor
+   the engine uses, summed over every API in play. Every drug-load figure in
+   this bar is this one number over a weight; when two places on the panel
+   disagreed, one of them had built the mass a different way. */
+function apiMassAtDose(a){
+  var m=0, any=false;
+  [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
+    if(p[1]&&!(window.S&&S[p[1]])) return;
+    var v=Number(window.S?S[p[0]]:null); if(!isFinite(v)||!(v>0)) return;
+    var rec=(p[1]&&window.byId&&byId[S[p[1]]])?byId[S[p[1]]]:a;
+    var f=Number(rec&&rec.factor); if(!isFinite(f)||f<=0) f=1;
+    m+=v*f; any=true;
+  });
+  return any?m:null;
+}
 /* the weight field answers one question - what would the drug load be at a
    tablet this heavy - and it says what the card is doing with the number. The
-   card is the record's own figures until a weight is entered; from then on the
-   table's column is computed for that weight, on a different basis from this
-   readout, and the sentence says so instead of claiming nothing changes. */
+   card is the record's own figures until a weight is entered; from then on
+   every figure in this bar is this tool's, on one basis: the mass the dose
+   sets, over the weight typed. */
 function twReadout(a){
   var rec=Number(a&&a.tw);
   var typed=(window.S&&S.tw!=null)?Number(S.tw):null;
   if(typed==null||!isFinite(typed)||!(typed>0)) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>. This card is the record\u2019s own figures; nothing has been recomputed.';
-  /* what the table below is actually doing, so the readout cannot claim the
-     card is unchanged while the column beside it is a computed one */
-  var _calcState='idle';
-  try{
-    if(window.VF_CALC && typeof recordCalcInputs==='function'){
-      var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,null,null,null);
-      if(_ci) _calcState=window.VF_CALC.state(_ci.tw,_ci.masses);
-    }
-  }catch(e){ _calcState='idle'; }
-  /* the claim is the label's number; every percentage on the card is computed
-     from the substance mass, so the load here multiplies by the salt factor the
-     way the engine does. Without it the readout and the card disagree on every
-     record whose factor is not 1 */
-  var api=0, any=false;
-  [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
-    if(p[1]&&!S[p[1]]) return;
-    var v=Number(S[p[0]]); if(isFinite(v)&&v>0){
-      var rec=(p[1]&&byId[S[p[1]]])?byId[S[p[1]]]:a;
-      var f=Number(rec&&rec.factor); if(!isFinite(f)||f<=0) f=1;
-      api+=v*f; any=true;
-    }
-  });
-  var load=(any&&typed>0)?(api/typed*100):null;
+  var api=apiMassAtDose(a);
+  var load=(api!=null&&typed>0)?(api/typed*100):null;
   var recLoad=(function(){ var sum=null; (a.formula||[]).forEach(function(r){ if(!/^active$/i.test(String(r[1]||''))) return; var v=Number(r[2]); if(isFinite(v)) sum=(sum==null?0:sum)+v; }); return sum; })();
-  var _tail = (_calcState==='ok')
-    ? ('The table below has recomputed its column for the '+fmt(typed)+' mg you entered, so its figures and this readout are on different bases.')
-    : ((_calcState==='error')
-      ? 'The table below is showing the record\u2019s own figures because the calculation is unavailable, and this readout is the record\u2019s own figure at its own tablet weight.'
-      : 'The table below recomputes its column for the weight you enter, on a different basis from this readout.');
   if(Math.abs(typed-rec)<=0.05){
     return 'Same as the record: <b>'+fmt(rec)+' mg</b>, so every figure on this card is the record\u2019s own and nothing has been recomputed.';
   }
   return 'The record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(', and the record prints its drug load as <b>'+f2(recLoad)+'%</b> at that weight'):'')+'. '+
-    'At the <b>'+fmt(typed)+' mg</b> you typed, the drug load this tool computes is '+(load!=null?('<b>'+f2(load)+'%</b>'):'<b>-</b>')+'. '+_tail;
+    'At the <b>'+fmt(typed)+' mg</b> you typed the drug load is '+(load!=null?('<b>'+f2(load)+'%</b>'):'<b>-</b>')+
+    ', which is the figure the table below prints for the active.';
 }
 function twMgTable(a){
   try{
@@ -278,23 +268,42 @@ function twMgTable(a){
     if(typed==null||!isFinite(typed)||typed<=0||Math.abs(typed-rec)<=0.05) return '';
     var rows=(a&&a.formula)||[];
     if(!rows.length) return '';
+    /* a heavier tablet is more excipient, not more drug. The active's mass is
+       set by the dose, so it is held, and the record's other rows are taken to
+       fill the weight that is left in the record's own proportions. Scaling
+       every row with the weight put 8.7 mg of amlodipine besylate into a 150 mg
+       tablet whose dose carries 6.94 mg. */
+    var apiMass=apiMassAtDose(a);
+    var apiRows=rows.filter(function(r){ return /^active$/i.test(String((r&&r[1])||'')); });
+    if(apiMass==null){
+      apiMass=0;
+      apiRows.forEach(function(r){ var p=Number(r&&r[2]); if(isFinite(p)&&p>0&&isFinite(rec)) apiMass+=p*rec/100; });
+    }
+    var excSum=0;
+    rows.forEach(function(r){ if(/^active$/i.test(String((r&&r[1])||''))) return; var p=Number(r&&r[2]); if(isFinite(p)&&p>0) excSum+=p; });
+    var fill=typed-apiMass;
+    var scale=(excSum>0&&fill>0)?(fill/excSum):null;
+    var mgTxt=function(m){ if(m==null||!isFinite(m)) return '\u2013'; return String(Math.round(m*100)/100); };
     var out='<table class="twmg"><thead><tr><th>Row</th><th class="n">The record\u2019s own share</th><th class="n">mg at '+fmt(typed)+' mg (computed here)</th></tr></thead><tbody>';
     var any=false;
     rows.forEach(function(r){
       var nm=String((r&&r[0])||'').trim(); if(!nm) return;
       var role=String((r&&r[1])||'').trim();
       var pct=Number(r&&r[2]);
+      var isApi=/^active$/i.test(role);
       out+='<tr><td>'+esc(nm)+(role?' <span class="nopct">\u00b7 '+esc(role)+'</span>':'')+'</td>';
       if(isFinite(pct)&&pct>0){
         any=true;
-        out+='<td class="n">'+f2(pct)+'%</td><td class="n">'+fmt(Math.round(pct*typed)/100)+' mg</td></tr>';
+        var mg=isApi?(apiRows.length===1?apiMass:(pct*rec/100)):(scale!=null?pct*scale:null);
+        out+='<td class="n">'+f2(pct)+'%</td><td class="n">'+(mg!=null?mgTxt(mg)+' mg':'\u2013')+(isApi?' <span class="nopct">\u00b7 held at the dose</span>':'')+'</td></tr>';
       } else {
         out+='<td class="n nopct">\u2013</td><td class="n nopct">no printed share, so no mg</td></tr>';
       }
     });
     out+='</tbody></table>';
     if(!any) return '';
-    return out+'<div class="nopct" style="margin-top:6px">The share column is the record\u2019s own printed percentage for that row and does not change with the weight. The right-hand column is this tool\u2019s arithmetic: that share taken to the '+fmt(typed)+' mg you typed. Nothing the record prints has been rewritten.</div>';
+    var apiNote=(apiMass>0&&typed>0)?(' The active is not scaled with the weight: the dose sets its mass, '+mgTxt(apiMass)+' mg, which is '+f2(apiMass/typed*100)+'% of the '+fmt(typed)+' mg you typed.'):'';
+    return out+'<div class="nopct" style="margin-top:6px">The share column is the record\u2019s own printed percentage for that row and does not change with the weight. The right-hand column is this tool\u2019s arithmetic: the record\u2019s other rows are taken to fill the weight that is left, in the record\u2019s own proportions.'+apiNote+' Nothing the record prints has been rewritten.</div>';
   }catch(e){ return ''; }
 }
 window.twMgTable=twMgTable;
@@ -352,8 +361,11 @@ function _updateDl(a){
        the line and the table underneath it */
     var _twT=(window.S&&S.tw!=null)?Number(S.tw):null;
     if(_twT!=null&&isFinite(_twT)&&_twT>0&&Math.abs(_twT-Number(a.tw))>0.05){
-      var _d=(f.n===1)?Number(S.dose):null;
-      var _load=(_d!=null&&isFinite(_d))?(_d/_twT*100):null;
+      /* the same mass the readout and the table above use: the label claim
+         times the salt factor. Dividing the bare claim gave amlodipine 3.33%
+         where the readout two lines away gave 4.63% for the same weight */
+      var _m=apiMassAtDose(a);
+      var _load=(_m!=null&&isFinite(_m))?(_m/_twT*100):null;
       if(_load!=null){
         el.textContent=f2(_load)+'%';
         if(note) note.textContent='This tool\u2019s figure at the '+fmt(_twT)+' mg you typed. The record prints '+f2(f.pct)+'% at its own '+fmt(a.tw)+' mg.';
@@ -2072,18 +2084,19 @@ function idxStrength(a){
    live readout beside the dose both read this, so they cannot disagree */
 function apiFigures(a,res){
   var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
-  var apiPct=null, apiMg=null, nAct=0;
+  var apiPct=null, apiMg=null, nAct=0, usedStored=false;
   ((res&&res.rows)||[]).forEach(function(r){
     var st=sm[String(r.name)];
     var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
     if(r.kind==='api'){
       nAct++;
+      if(st&&st[0]!=null) usedStored=true;
       apiMg=(apiMg==null?dm:(apiMg+(dm||0)));
       apiPct=(apiPct==null?dp:(apiPct+(dp||0)));
     }
   });
-  return {pct:apiPct,mg:apiMg,n:nAct};
+  return {pct:apiPct,mg:apiMg,n:nAct,stored:usedStored};
 }
 /* When the tool's own allocation adds up to something other than 100.00 while
    the masses close on the tablet weight, the tile prints the masses' figure and
@@ -2199,7 +2212,12 @@ function cardSummary(a,res,isCap){
   /* the drug load cell follows the column beside it: when the table is printing
      the server's figures, the header prints the same figure and its label says
      which basis it is on, so the two cannot disagree on one screen */
-  var _dlPct=apiPct, _dlLab=(nAct>1?('drug load, '+nAct+' actives (printed rows)'):'drug load');
+  /* the label names the basis, always: a bare "drug load" beside a calculation
+     step that prints a different number is the one shape a reader cannot
+     resolve, and the sweep found it on 30 cards */
+  var _dlPct=apiPct;
+  var _dlRec=!!_af.stored;
+  var _dlLab=(nAct>1?('drug load, '+nAct+' actives'):'drug load')+(_dlRec?' (the record’s own figure)':' (computed here)');
   try{
     /* the drug-load figure follows the column the table prints: on a record
        whose column this tool builds, the table's active percentage is the
