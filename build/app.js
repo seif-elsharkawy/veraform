@@ -2201,6 +2201,12 @@ function cardSummary(a,res,isCap){
     (res.rows||[]).forEach(function(r){ var v=(r.dispPct!=null?r.dispPct:r.pct); if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; } });
     var _tileV=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
     if(_tileV==null) _tileV=sp;
+    /* the weight tile adds the rows; where the document prints a different
+       weight for the tablet, the card says both rather than letting the tile
+       contradict the prose underneath it */
+    if(!isCap&&a&&a.twDoc!=null&&w!=null&&Math.abs(Number(a.twDoc)-Number(w))>=0.5){
+      line+=' The tablet weight tile shows '+fmt(w)+' mg, the sum of the document\u2019s rows; the document prints '+fmt(Number(a.twDoc))+' mg for the tablet, and neither is corrected to the other.';
+    }
     if(_tileV!=null&&_spPN&&Math.abs(_tileV-_spP)>=0.005){
       line+=' The total tile adds the rows\u2019 masses and reads '+f2(_tileV)+'%; the printed percentage column adds to '+f2(_spP)+'%, each row rounded as the record gives it.';
     }
