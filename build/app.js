@@ -4888,6 +4888,22 @@ function mergedUI(a){
       sumline=host.querySelector('.sumline');
   var head=host.querySelector('.rhead');
   if(!head){ head=document.createElement('div'); head.className='rhead'; host.insertBefore(head,host.firstChild); }
+  /* A record this tool does not build says so in a sentence, not only in a
+     badge: the card is shaped like every other card, so the reader is told what
+     is missing and what the record does hold before they look for numbers that
+     were never going to be there. */
+  try{
+    var _stub=host.querySelector('.stubline');
+    if(recForm(a)==='docgap'){
+      if(!_stub){
+        _stub=document.createElement('p'); _stub.className='stubline';
+        _stub.textContent='This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from.';
+        var _sub0=host.querySelector('.sub');
+        if(_sub0&&_sub0.parentNode) _sub0.parentNode.insertBefore(_stub,_sub0.nextSibling);
+        else host.insertBefore(_stub,host.firstChild);
+      }
+    } else if(_stub&&_stub.parentNode){ _stub.parentNode.removeChild(_stub); }
+  }catch(e){}
   var id=host.querySelector('.mdid');
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
