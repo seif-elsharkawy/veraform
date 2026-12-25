@@ -3075,7 +3075,14 @@ q.addEventListener('keydown',function(e){
       var mm=new RegExp('[#&]'+k[0]+'=([^&]+)').exec(location.hash);
       if(mm&&byId[mm[1]]&&byId[mm[1]].id!==S.id&&S.comboNotice.indexOf(byId[mm[1]].id)<0) S.comboNotice.push(byId[mm[1]].id);
     });
-    renderChips(DATA); renderControls(); renderCard();
+    renderChips(DATA); renderControls();
+    /* The record's own class - published, or a starting range - is read from
+       SRCREC, and SRCREC is defined after this file in the bundle: rendering the
+       card here draws it while the class is still unknown, which is the one
+       moment a published record at another dose can slip past the refusal below
+       and print the document's table under an adapted badge. One tick later the
+       class is known and the card is drawn with it. */
+    setTimeout(renderCard,0);
     if(doOpen) Array.prototype.forEach.call(document.querySelectorAll('details'),function(x){x.open=true;});
     /* a link that names a record lands on that record, not on the top of the
        page: the card is brought into view and its chip is centred in the strip,
