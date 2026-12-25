@@ -194,9 +194,39 @@ function twReadout(a){
     : ((_calcState==='error')
       ? 'The table below is showing the record\u2019s own figures because the calculation is unavailable, and this readout is the record\u2019s own figure at its own tablet weight.'
       : 'The table below recomputes its column for the weight you enter, on a different basis from this readout.');
-  return 'At <b>'+fmt(typed)+' mg</b> the drug load would be '+(load!=null?('<b>'+f2(load)+'%</b>'):'-')+' &middot; '+
-    'the record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+_tail;
+  if(Math.abs(typed-rec)<=0.05){
+    return 'Same as the record: <b>'+fmt(rec)+' mg</b>, so every figure on this card is the record\u2019s own and nothing has been recomputed.';
+  }
+  return 'The record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(' at <b>'+f2(recLoad)+'%</b>'):'')+'. '+
+    'At <b>'+fmt(typed)+' mg</b> the drug load would be '+(load!=null?('<b>'+(recLoad!=null?(f2(recLoad)+'% &rarr; '):'')+f2(load)+'%</b>'):'<b>-</b>')+'. '+_tail;
 }
+function twMgTable(a){
+  try{
+    var rec=Number(a&&a.tw);
+    var typed=(window.S&&S.tw!=null)?Number(S.tw):null;
+    if(typed==null||!isFinite(typed)||typed<=0||Math.abs(typed-rec)<=0.05) return '';
+    var rows=(a&&a.formula)||[];
+    if(!rows.length) return '';
+    var out='<table class="twmg"><thead><tr><th>Row</th><th class="n">Share</th><th class="n">At '+fmt(typed)+' mg</th></tr></thead><tbody>';
+    var any=false;
+    rows.forEach(function(r){
+      var nm=String((r&&r[0])||'').trim(); if(!nm) return;
+      var role=String((r&&r[1])||'').trim();
+      var pct=Number(r&&r[2]);
+      out+='<tr><td>'+esc(nm)+(role?' <span class="nopct">\u00b7 '+esc(role)+'</span>':'')+'</td>';
+      if(isFinite(pct)&&pct>0){
+        any=true;
+        out+='<td class="n">'+f2(pct)+'%</td><td class="n">'+fmt(Math.round(pct*typed)/100)+' mg</td></tr>';
+      } else {
+        out+='<td class="n nopct">\u2013</td><td class="n nopct">no printed share, so no mg</td></tr>';
+      }
+    });
+    out+='</tbody></table>';
+    if(!any) return '';
+    return out+'<div class="nopct" style="margin-top:6px">Each row\u2019s share of the record\u2019s own composition, taken to the weight you typed. The record\u2019s printed figures are not changed.</div>';
+  }catch(e){ return ''; }
+}
+window.twMgTable=twMgTable;
 window.twReadout=twReadout;
 /* the readout is redrawn when the calculation answers: the sentence depends on
    whether the table's column is the server's or the record's, and that changes
@@ -256,7 +286,7 @@ function renderControls(){
   var noCapFormula=(S.form==='capsule'&&c.state!=='full');
   h+='<input id="dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(S.dose==null?'':String(S.dose))+'"'+((a.doseMode==='fixed'||noCapFormula)?' disabled':'')+'>';
   h+='<span class="unit">'+esc(a.doseUnit)+'</span>';
-  h+='</div><div class="small" style="margin-top:6px">Active dose: <b id="activeDose">'+fmt(S.dose)+' '+esc(a.doseUnit)+'</b></div>';
+  h+='</div>';
   if(noCapFormula) h+='<div class="small" style="margin-top:6px">No quantitative capsule formula for this API, so there is nothing to recalculate from a dose.</div>';
   if(a.doseMode==='fixed') h+='<div class="small" style="margin-top:6px">Dose is fixed for this row: the drug is a 100,000 IU/g premix, so a different dose means a different premix strength, not a different tablet weight.</div>';
   h+='</div>';
@@ -272,8 +302,9 @@ function renderControls(){
      own weight is the default; a weight the person types is theirs, and the
      composition is then this tool's refit at that weight. */
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="ctl edit"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
-    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc((function(v){var n=Number(v);return isFinite(n)?String(Math.round(n*10)/10):String(v);})(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
+    h+='<div class="ctl edit"><div class="lab">New tablet weight</div><div class="doserow">';
+    var _twSame=(S.tw==null||Math.abs(Number(S.tw)-Number(a.tw))<=0.05);
+    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr"'+(_twSame?' class="same"':'')+' value="'+esc((function(v){var n=Number(v);return isFinite(n)?String(Math.round(n*10)/10):String(v);})(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
     h+='<div class="small" id="twCap"></div>';
     h+='</div>';
   }
@@ -288,7 +319,7 @@ function renderControls(){
      and the prose sits under all three, where it explains all three. */
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
     h+='<div class="ctlrowNote" style="grid-column:1/-1">';
-    h+='<div class="small" id="twNote">'+twReadout(a)+'</div>';
+    h+='<div class="small" id="twNote">'+twReadout(a)+twMgTable(a)+'</div>';
     h+='<div class="small" style="margin-top:6px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\'s weight</button></div>';
     h+='</div>';
   }
