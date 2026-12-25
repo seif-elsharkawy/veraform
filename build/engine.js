@@ -89,7 +89,12 @@ function distribute(total,items){
      it would replace the record's number with the band's edge. */
   for(i=0;i<n;i++){
     var it=items[i], ref=Math.max(it.ref||0,0);
-    if(it.hold&&it.lo!=null&&it.hi!=null&&(ref<it.lo-1e-9||ref>it.hi+1e-9)){
+    /* A row the caller hands over as the record's own figure is taken exactly
+       as given, inside its band or not: a studio that opens on a record has to
+       print that record's numbers, not a proportional refit of them. */
+    if(it.fixedRef){
+      pct[i]=ref; rem-=ref; touched.push({i:i,at:'stored'});
+    } else if(it.hold&&it.lo!=null&&it.hi!=null&&(ref<it.lo-1e-9||ref>it.hi+1e-9)){
       pct[i]=ref; rem-=ref; touched.push({i:i,at:'stored'});
     } else free.push(i);
   }
@@ -519,7 +524,7 @@ function tablet(inp){
     }
     items.push({name:x.name,role:x.role||'Excipient',ref:r0,lo:lo,hi:hi,loE:loE,hiE:hiE,refOut:refOut,rounding:rounding,hold:!!x.hold,refBand:x.refBand||'',
                 bandUnit:x.bandUnit||null,bandMgLo:x.bandMgLo,bandMgHi:x.bandMgHi,unitIssue:x.unitIssue||null,tw:x.tw||0,
-                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',refBand:x.refBand||'',levelFrom:x.levelFrom||'',note:x.note||'',fixed:(lo!=null&&hi!=null&&Math.abs(hi-lo)<1e-9),
+                coat:x.coat||0,wgLo:wgLo,wgHi:wgHi,rsrc:x.rsrc||'',refBand:x.refBand||'',levelFrom:x.levelFrom||'',note:x.note||'',fixed:(lo!=null&&hi!=null&&Math.abs(hi-lo)<1e-9),fixedRef:!!x.fixedRef,
                 alts:alts,noBand:noBand,altIn:!!altIn,
                 useNote:(_compAid?('This row is a diluent. Its '+nf(ref,2)+'% is below the '+nf(lo,2)+'-'+nf(hi,2)+'% the Handbook gives for a tablet binder/diluent, because '+_aidWhy+'. That band describes an excipient carrying the tablet\u2019s bulk; here the row dilutes a tablet that is mostly API, so the band is not a limit this row can be judged against and no below/above verdict is printed for it.'):''),
                 useChk:(_compAid?('diluent; '+nf(ref,2)+'% is below the '+nf(lo,2)+'-'+nf(hi,2)+'% band for a diluent carrying the tablet\u2019s bulk, because '+_aidWhy):'')});
@@ -623,7 +628,7 @@ function tablet(inp){
   var dl=100*A_/TW, EtotPct=100-dl;
   A('Drug loading','loading (% w/w) = 100 x API substance (mg) / tablet weight (mg)','100 x '+nf(A_,3)+' / '+nf(TW,2),nf(dl,3)+'% w/w',
     'This is the API share of the tablet. It is the number the excipients have to fit around.');
-  var dist=distribute(EtotPct,items.map(function(x){ return {ref:x.ref,lo:(x.loE==null?-1e9:x.loE),hi:(x.hiE==null?1e9:x.hiE),hold:x.hold&&x.refOut}; }));
+  var dist=distribute(EtotPct,items.map(function(x){ return {ref:x.ref,lo:(x.loE==null?-1e9:x.loE),hi:(x.hiE==null?1e9:x.hiE),hold:x.hold&&x.refOut,fixedRef:!!x.fixedRef}; }));
   var pctE=dist.pct;
   A('Excipient shares','each excipient takes its share of the '+nf(EtotPct,2)+'% excipient mass in proportion to its reference percentage, held inside its own minimum and maximum',
     items.map(function(x,i){ return x.name+' '+(x.lo==null?'no band: '+(x.noBand?'the row says why':'none stated'):(x.fixed?'fixed at '+nf(x.ref,2)+'%':'ref '+nf(x.ref,2)+'% ['+nf(x.lo,2)+'-'+nf(x.hi,2)+'%]')); }).join('; '),
@@ -649,6 +654,9 @@ function tablet(inp){
     /* a row held at the record's own figure is printed as stored and flagged;
        refusing the whole table would hide the record instead of showing it */
     if(x.refOut&&x.hold) return;
+    /* a row held at the record's own figure is printed as the record gives it,
+       even where that figure sits outside the band cited for the row */
+    if(x.fixedRef) return;
     if(x.loE==null||x.hiE==null) return;
     if(pctE[i]<x.loE-1e-6||pctE[i]>x.hiE+1e-6) outOfRange.push({name:x.name,pct:pctE[i],lo:x.lo,hi:x.hi});
   });

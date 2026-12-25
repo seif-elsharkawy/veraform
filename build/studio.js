@@ -3605,6 +3605,9 @@ function round2(x){ return (x==null||!isFinite(x))?'':Math.round(x*100)/100; }
 function openStudio(a,preload){
   if(!a) return;
   STU=preload||studioInit(a);
+  /* a fresh studio records the record's own state; a saved version loaded back
+     is the reader's own what-if and is never treated as the record */
+  if(STU._snap===undefined) STU._snap=(preload?null:stSnapshot());
   var h='';
   h+='<p class="small" style="margin:0 0 10px">Everything below is an input. The result under it is recalculated from those inputs alone: no reference drug loading is carried across, and no value is filled in for you.</p>';
   h+='<div class="sblock"><div class="sbt">1. What this formula is</div>';
@@ -3671,12 +3674,30 @@ function renderStudioExc(){
   if(el) el.innerHTML=h;
 }
 
+/* the state a studio was opened with. While every field still holds it, the
+   studio is showing the record itself; the moment one changes, it is a what-if
+   and the engine's constraints apply again. */
+function stSnapshot(){
+  try{
+    return JSON.stringify([STU.dose,STU.factor,STU.basis,STU.targetWeight,STU.targetLoad,STU.loadMin,STU.loadMax,
+      (STU.exc||[]).map(function(x){ return [x.name,x.role,x.ref,x.lo,x.hi]; })]);
+  }catch(e){ return null; }
+}
 function studioEngineInput(a){
   var list=(S.form==='tablet')?others():[];
+  /* The studio opens on the record it was opened from. Handing the engine the
+     bands alone let it move the record's own rows - levofloxacin's MCC 13.70%
+     became 20.00% and croscarmellose 3.80% became 0.94% - and refused records
+     at their own weight, because the record's figures were treated as a
+     proposal that had to satisfy every band. Untouched, every row is the
+     record's own figure and the record's weight is the weight; the first edit
+     drops both and the constraints bite. */
+  var _untouched=(STU._snap!=null&&STU._snap===stSnapshot());
   var exc=STU.exc.map(function(x){
     return {name:x.name||'Excipient',role:x.role||'Excipient',ref:x.ref,lo:(x.lo===''?null:x.lo),hi:(x.hi===''?null:x.hi),note:x.note||'',stored:(x.stored!==false)};
-  });
+  }).map(function(x){ if(_untouched){ x.hold=true; x.fixedRef=true; } return x; });
   return {
+    documented:_untouched,
     apis:[{name:(a.formula&&a.formula[0]?a.formula[0][0]:a.name),dose:numOr(STU.dose,null),unit:a.doseUnit||'mg',factor:numOr(STU.factor,1)}]
       .concat(list.map(function(o){ return {name:o.name,dose:o.dose,unit:o.unit||'mg',factor:apiFactor(o.api)}; })),
     excipients:exc,
