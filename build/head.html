@@ -1235,6 +1235,13 @@ body{background:#f2f5f8!important}
 .card,#card .card{border-radius:var(--r)!important;border:1px solid var(--line)!important;background:var(--card)!important;box-shadow:var(--sh)!important;padding:0 0 10px!important}
 .rhead{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:18px!important;padding:14px 16px 12px!important;border-bottom:1px solid var(--line)!important;background:var(--card)!important}
 .rhead .mdid{min-width:0}
+/* The title column had flex-basis 0, so on a wide card the four head tiles
+   took their natural 869px and the title was left 37px and broke into one word
+   per line. The title now has a floor and the tiles give way: below it the tiles
+   take their own row, which is what already happened at 1280 and below. The
+   floor is min(360px,100%) so a 390px screen still fits without sideways scroll. */
+.rhead .mdid{flex:1 1 auto!important;min-width:min(360px,100%)!important}
+.rhead .sum{flex:0 1 auto!important}
 .rhead h2,#card .rhead h2{font-size:22px!important;font-weight:750!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin:0!important}
 .rhead .sub{margin:2px 0 7px!important;font-size:11.5px!important;color:var(--mut)!important}
 .rhead .badges{margin:0!important;display:flex!important;flex-wrap:wrap!important;gap:5px!important}
