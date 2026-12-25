@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veraform - create the demo companies and accounts</title>
+<style>
+  body{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:#12232e;color:#e8f6ff;padding:26px;max-width:900px}
+  h1{font-size:15px;font-weight:600;margin:0 0 10px}
+  p{max-width:680px;color:#b9d3e0}
+  code{color:#f2c76a}
+  pre{white-space:pre-wrap;background:#0b1720;border:1px solid #2b4a58;border-radius:8px;padding:12px}
+  .ok{color:#7fe0a8}.bad{color:#ff9b8a}
+</style>
+</head>
+<body>
+<h1>Create the demo companies, records and accounts</h1>
+<p>Writes three accounts (two companies and the owner), the account-to-company bindings, two companies and four
+fictional records. Every document carries a <code>_seed</code> marker so the rules can accept this run and refuse
+every other write; the marker is removed from the rules as soon as this page has done its work.
+All names and compositions here are invented for the demonstration.</p>
+<pre id="log">starting...</pre>
+
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app-check.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
+
+const FB = {
+  apiKey: "AIzaSyDuOuwNd2pd2f27wMavPYIt2WNy5nm7oGA",
+  authDomain: "veraform-5dc23.firebaseapp.com",
+  projectId: "veraform-5dc23",
+  storageBucket: "veraform-5dc23.firebasestorage.app",
+  messagingSenderId: "590555890361",
+  appId: "1:590555890361:web:9bc5ea1376bd4cb93f9168"
+};
+const SITE_KEY = '6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';
+const SEED = 'tenants-2026-12-25';
+
+const ACCOUNTS = [
+  { email: 'alpha@veraform-demo.test', password: 'Alpha-demo-2026', company: 'acme' },
+  { email: 'beta@veraform-demo.test', password: 'Bravo-demo-2026', company: 'borealis' },
+  { email: 'owner@veraform-demo.test', password: 'Owner-demo-2026', company: null }
+];
+
+const COMPANIES = [
+  { id: 'acme', name: 'Acme Formulations (fictional)' },
+  { id: 'borealis', name: 'Borealis Labs (fictional)' }
+];
+
+const RECORDS = [
+  { company: 'acme', id: 'ax-101', name: 'Compound AX-101, 50 mg tablet', strength: '50 mg',
+    note: 'Fictional composition for the demonstration: 50 mg AX-101, 120 mg lactose monohydrate, 60 mg microcrystalline cellulose, 8 mg croscarmellose sodium, 4 mg magnesium stearate, 3 mg colloidal silicon dioxide. Tablet weight 245 mg. Not a formulation to use.' },
+  { company: 'acme', id: 'ax-102', name: 'Compound AX-102, 200 mg capsule', strength: '200 mg',
+    note: 'Fictional: 200 mg AX-102, 150 mg microcrystalline cellulose, 12 mg croscarmellose sodium, 5 mg magnesium stearate. Not a formulation to use.' },
+  { company: 'borealis', id: 'bx-201', name: 'Compound BX-201, 25 mg tablet', strength: '25 mg',
+    note: 'Fictional: 25 mg BX-201, 90 mg mannitol, 40 mg microcrystalline cellulose, 6 mg croscarmellose sodium, 3 mg magnesium stearate. Not a formulation to use.' },
+  { company: 'borealis', id: 'bx-202', name: 'Compound BX-202 topical gel', strength: '1% w/w',
+    note: 'Fictional: 1% w/w BX-202 in a carbomer gel with propylene glycol and ethanol. Not a formulation to use.' }
+];
+
+const log = (t, cls) => {
+  const el = document.getElementById('log');
+  if (el.textContent === 'starting...') el.textContent = '';
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = t;
+  el.appendChild(line);
+};
+window.__SEEDT = { state: 'running', users: {}, errors: [] };
+
+(async () => {
+  try {
+    const app = getApps().length ? getApp() : initializeApp(FB);
+    try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(SITE_KEY), isTokenAutoRefreshEnabled: true }); log('App Check initialised'); }
+    catch (e) { log('App Check: ' + e.message, 'bad'); }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 1. accounts
+    const uids = {};
+    for (const a of ACCOUNTS) {
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, a.email, a.password);
+        uids[a.email] = cred.user.uid;
+        log(a.email + ': created (' + cred.user.uid + ')', 'ok');
+      } catch (e) {
+        if (e.code === 'auth/email-already-in-use') {
+          const cred = await signInWithEmailAndPassword(auth, a.email, a.password);
+          uids[a.email] = cred.user.uid;
+          log(a.email + ': already there (' + cred.user.uid + ')', 'ok');
+        } else {
+          log(a.email + ': FAILED ' + e.code + ' ' + e.message, 'bad');
+          window.__SEEDT.errors.push(a.email + ': ' + e.message);
+        }
+      }
+    }
+    window.__SEEDT.users = uids;
+
+    // 2. the binding: one document per account, company id and nothing else
+    for (const a of ACCOUNTS) {
+      const uid = uids[a.email];
+      if (!uid) continue;
+      await setDoc(doc(db, 'users', uid), {
+        email: a.email, companyId: a.company, role: a.company ? 'member' : 'owner', _seed: SEED
+      });
+      log('users/' + uid + ' -> company ' + (a.company || 'none (owner)'), 'ok');
+    }
+
+    // 3. who is an owner: a document, not a claim
+    const ownerUid = uids['owner@veraform-demo.test'];
+    if (ownerUid) {
+      await setDoc(doc(db, 'staff', ownerUid), { role: 'owner', email: 'owner@veraform-demo.test', _seed: SEED });
+      log('staff/' + ownerUid + ' written', 'ok');
+    }
+
+    // 4. companies and their records
+    for (const c of COMPANIES) {
+      await setDoc(doc(db, 'companies', c.id), { name: c.name, id: c.id, _seed: SEED });
+      log('companies/' + c.id + ' (' + c.name + ')', 'ok');
+    }
+    for (const r of RECORDS) {
+      await setDoc(doc(db, 'companies', r.company, 'records', r.id), {
+        id: r.id, companyId: r.company, name: r.name, strength: r.strength, note: r.note,
+        createdAt: new Date().toISOString(), _seed: SEED
+      });
+      log('companies/' + r.company + '/records/' + r.id, 'ok');
+    }
+
+    await signOut(auth);
+    window.__SEEDT.state = 'done';
+    log('done: ' + Object.keys(uids).length + ' accounts, ' + COMPANIES.length + ' companies, ' + RECORDS.length + ' records', 'ok');
+  } catch (e) {
+    window.__SEEDT.state = 'error';
+    window.__SEEDT.errors.push(String(e && e.message || e));
+    log('error: ' + (e && e.message || e), 'bad');
+  }
+})();
+</script>
+</body>
+</html>
