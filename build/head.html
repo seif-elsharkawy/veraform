@@ -84,6 +84,14 @@ header h1 span{font-weight:400;opacity:.75;font-size:14px}
 .sumcell b{font-size:18px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
 .sumcell span{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .sumline{grid-column:1/-1;font-size:12.5px;color:#33414a;border-top:1px solid var(--line);padding-top:8px;line-height:1.45}
+.sumnote{grid-column:1/-1;font-size:11.5px;color:#5b6b74;background:#f7f9fb;border-left:3px solid var(--line2);border-radius:0 8px 8px 0;padding:8px 12px;line-height:1.55;margin:2px 0 0}
+@media(min-width:900px){.sumnote{max-width:none}}
+#tw.same{color:#8a969d}
+.twmg{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:12px;font-variant-numeric:tabular-nums}
+.twmg th{text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+.twmg td{padding:4px 8px 4px 0;border-bottom:1px solid #eef2f4;vertical-align:top}
+.twmg td.n{text-align:right;white-space:nowrap}
+.twmg .nopct{color:var(--muted)}
 @media(min-width:900px){.sum{grid-template-columns:repeat(4,1fr)}.chips{max-height:none}.idxgrp{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:start}.idxhead{grid-column:1/-1}.idxrow{margin:0}}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 11px;border-radius:999px;font-size:13.5px;cursor:pointer;min-height:34px}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
