@@ -131,6 +131,7 @@ def main():
     srcp = read("srcrec.js")
     drf = read("drafts.js")
     refp = read("refprod.js")
+    uspd = read("uspdiss.js")
 
     drafts = draft_payload(DRAFT_DIR)
     draft_block = ('<script id="drafts" type="application/json">'
@@ -148,6 +149,7 @@ def main():
         + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"
         + "<script>\n" + refp + "\n</script>\n"
+        + "<script>\n" + uspd + "\n</script>\n"
         + "<script>\n" + calc + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
         + '<script id="appsrc" type="text/plain">' + app_js + "</script>\n"

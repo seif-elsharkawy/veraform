@@ -2057,6 +2057,7 @@ function cardSummary(a,res,isCap){
     '<div class="sumline">'+esc(line)+'</div>'+
     ((a&&a.transcribed)?('<div class="srctrans">'+esc(a.transcribed)+'</div>'):'')+
     regBlock(a)+
+    uspBlock(a)+
     ((function(){ var _n=_allocNote(a); return _n?('<div class="sumnote">'+esc(_n.trim())+'</div>'):''; })())+
     '</div>';
 }
@@ -2130,6 +2131,54 @@ function regBlock(a){
   return h;
 }
 window.regRows=regRows; window.regBlock=regBlock;
+/* ---- USP dissolution --------------------------------------------------------
+   One line per named test, never one Q per API: a monograph can carry several
+   tests (metformin three, atorvastatin six, doxycycline five) and a single Q
+   would be wrong for most products. Q is printed exactly as the compilation
+   holds it, string or number, because metformin's Test 2 is a sentence about
+   strengths rather than a figure.
+   Where the entry has no tests, the reason is printed in words from the entry's
+   own monograph and flags - no dissolution test, no monograph for this dosage
+   form, and no monograph at all are three different facts. */
+function uspEntry(a){
+  try{
+    if(typeof USPDISS==='undefined'||!USPDISS.apis) return null;
+    var apis=USPDISS.apis;
+    for(var k in apis){
+      if(!Object.prototype.hasOwnProperty.call(apis,k)) continue;
+      var v=apis[k];
+      if(v&&v.veraform_records&&v.veraform_records.indexOf(a.id)>=0) return v;
+    }
+  }catch(e){}
+  return null;
+}
+function uspBlock(a){
+  var e=uspEntry(a); if(!e) return '';
+  var src=(typeof USPDISS!=='undefined'&&USPDISS.source)||{};
+  var h='<div class="uspbox"><div class="usphead">USP dissolution</div>';
+  var mon=(e.monograph||'');
+  var off=(e.monograph_official_as_of&&e.monograph_official_as_of!=='-')?e.monograph_official_as_of:'';
+  h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(' \u00b7 official as of '+esc(off)):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
+  var tests=e.tests||[];
+  if(tests.length){
+    h+='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Q</th></tr></thead><tbody>';
+    tests.forEach(function(t){
+      var q=t.q_percent;
+      var qtxt=(q===null||q===undefined||q==='')?'\u2013':(typeof q==='number'?(f2(q)+'%'):String(q));
+      h+='<tr><td><b>'+esc(t.test||'')+'</b>'+(t.note?('<div class="uspnote">'+esc(t.note)+'</div>'):'')+'</td>'+
+         '<td>'+esc(t.medium||'\u2013')+'</td><td>'+esc(t.apparatus||'\u2013')+'</td>'+
+         '<td>'+(t.time_min!=null?esc(String(t.time_min))+' min':'\u2013')+'</td>'+
+         '<td class="uspq">'+esc(qtxt)+'</td></tr>';
+    });
+    h+='</tbody></table>';
+  }
+  (e.flags||[]).forEach(function(f){ h+='<div class="uspflag">'+esc(f)+'</div>'; });
+  h+='<div class="uspsrc">Q from the monograph, not from <711>; <711> sets the stages around it. Transcribed from '+esc(src.compilation||'USPNF')+
+     (src.retrieved?(', retrieved '+esc(src.retrieved)):'')+'. The product\u2019s label selects which test applies.</div></div>';
+  return h;
+}
+window.uspEntry=uspEntry; window.uspBlock=uspBlock;
+
 window.cardSummary=cardSummary;
 
 
