@@ -112,22 +112,31 @@
   }
 
   function readFirestore() {
+    /* App Check is enforced for reads on this project: a read without a token
+       comes back refused, and the refusal arrives late enough that the page has
+       already fallen back. So the token is not optional - but the wait for it
+       is, and the two downloads it needs do not have to be sequential. The app
+       and App Check modules load first, the token exchange starts at once, and
+       the Firestore module downloads while that exchange is in flight. */
     return Promise.all([
       import(SDK + 'firebase-app.js'),
-      import(SDK + 'firebase-firestore.js')
+      import(SDK + 'firebase-app-check.js')
     ]).then(function (mods) {
-      var appMod = mods[0], fsMod = mods[1];
-      /* App Check is deliberately NOT initialised here. It is off on the
-         project, so the read does not need a token, and asking for one costs a
-         whole round trip to Google before the query can even start - that was
-         the difference between a cold read landing inside the two-second budget
-         and landing outside it. The trial form further down initialises App
-         Check itself, at the moment a trial is actually written, which is the
-         only place a token is worth the wait. If enforcement is ever turned on
-         for reads, this is the line that has to come back. */
+      var appMod = mods[0], acMod = mods[1];
       var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FB);
-      var db = fsMod.getFirestore(app);
-      return fsMod.getDocs(fsMod.collection(db, COLLECTION)).then(function (snap) {
+      var inst = null;
+      try {
+        inst = acMod.initializeAppCheck(app, {
+          provider: new acMod.ReCaptchaEnterpriseProvider(SITE_KEY),
+          isTokenAutoRefreshEnabled: true
+        });
+      } catch (e) { /* already initialised on this app: fine */ }
+      var tokenP = (inst && acMod.getToken) ? acMod.getToken(inst).catch(function () { return null; }) : Promise.resolve(null);
+      return import(SDK + 'firebase-firestore.js').then(function (fsMod) {
+        var db = fsMod.getFirestore(app);
+        return tokenP.then(function () {
+          return fsMod.getDocs(fsMod.collection(db, COLLECTION));
+        }).then(function (snap) {
         var recs = [];
         snap.forEach(function (d) {
           var r = decode(d.data() || {});
@@ -136,9 +145,10 @@
           r.__order = (meta.order == null ? 1e9 : meta.order);
           recs.push(r);
         });
-        recs.sort(function (a, b) { return a.__order - b.__order; });
-        recs.forEach(function (r) { delete r.__order; });
-        return recs;
+          recs.sort(function (a, b) { return a.__order - b.__order; });
+          recs.forEach(function (r) { delete r.__order; });
+          return recs;
+        });
       });
     });
   }
@@ -230,7 +240,13 @@
         say('<b>Firestore proof of concept</b><br>Firestore answered late, after ' +
           (Date.now() - t0) + ' ms, with ' + count(late) + ' records. This page is running on the ' +
           'built-in snapshot; reload to use the live ones.', '#d9a441');
-      }, function () { /* already reported */ });
+      }, function (lateErr) {
+        /* a refusal used to be swallowed here, which made a broken read look
+           like a slow one. If Firestore says no, the panel has to say so. */
+        say('<b>Firestore proof of concept</b><br>the read was refused after ' +
+          (Date.now() - t0) + ' ms: ' + esc(String((lateErr && lateErr.message) || lateErr).slice(0, 160)) +
+          '<br><b>showing the ' + count(snap) + ' records built into this page</b>', '#c0392b');
+      });
     });
   })();
 })();
