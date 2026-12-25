@@ -1879,13 +1879,21 @@ function apiFigures(a,res){
    the masses close on the tablet weight, the tile prints the masses' figure and
    this sentence says which number is which: the allocation's, rounded, or the
    record's printed percentages. Nothing is adjusted in either direction. */
-function _allocNote(){
+function _allocNote(a){
   try{
-    var t=window.__vfAllocTotal;
-    if(!t||t.allocated==null||t.fromMass==null) return '';
-    if(Math.abs(t.allocated-t.fromMass)<=0.05) return '';
-    return ' The tool\u2019s allocation adds to '+f2(t.allocated)+'% because each row\u2019s percentage is rounded before it is printed; '+
-      'the masses add to '+f2(t.massSum)+' mg against a '+f2(t.tw)+' mg tablet, so the column closes on '+f2(t.fromMass)+'%.';
+    if(window.__vfTotalSrc==='tool'){
+      var t=window.__vfAllocTotal;
+      if(!t||t.allocated==null||t.fromMass==null) return '';
+      if(Math.abs(t.allocated-t.fromMass)<=0.05) return '';
+      return ' The tool\u2019s allocation adds to '+f2(t.allocated)+'% because each row\u2019s percentage is rounded before it is printed; '+
+        'the masses add to '+f2(t.massSum)+' mg against a '+f2(t.tw)+' mg tablet, so the column closes on '+f2(t.fromMass)+'%.';
+    }
+    var rows=(a&&a.formula)||[];
+    var sum=0,n=0;
+    rows.forEach(function(r){ var p=Number(r[2]); if(isFinite(p)){ sum+=p; n++; } });
+    if(!n||Math.abs(sum-100)<=0.05) return '';
+    return ' This is the record\u2019s own figure: its '+n+' printed percentages add to '+f2(sum)+
+      '%, each rounded as the document gives it, and nothing here has been adjusted.';
   }catch(e){ return ''; }
 }
 function cardSummary(a,res,isCap){
@@ -1974,8 +1982,14 @@ function cardSummary(a,res,isCap){
     cell((_dlPct!=null?f2(_dlPct):'-')+'%',_dlLab)+
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
-    cell(f2((function(){ var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null; return (_ta!=null?_ta:sp); })())+'%','total of the rows')+
-    '<div class="sumline">'+esc(line)+esc(_allocNote())+'</div></div>';
+    (function(){
+      var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
+      var _v=(_ta!=null?_ta:sp);
+      window.__vfTotalSrc=(_ta!=null?'tool':'record');
+      var _l=(_ta!=null)?'total of the rows':'total of the rows \u00b7 the record\u2019s own figures';
+      return cell(f2(_v)+'%',_l);
+    })()+
+    '<div class="sumline">'+esc(line)+esc(_allocNote(a))+'</div></div>';
 }
 window.cardSummary=cardSummary;
 
