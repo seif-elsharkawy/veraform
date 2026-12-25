@@ -2708,7 +2708,11 @@ function renderChips(list){
   if(_sumEl){
     var _rs=_railSource();
     var _nr=_rs.length, _nrow=apiRowsOf(_rs).length;   /* every record the rail shows, documented gaps included */
-    var _nsub=substanceCount();
+    /* the substance count follows the same rows as the record and row counts:
+       an empty filter reads 0 records, 0 substances, 0 rows */
+    var _ksub={};
+    _rs.forEach(function(x){ _ksub[(substanceMap()[x.id]||x.id)]=1; });
+    var _nsub=Object.keys(_ksub).length;
     _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+
       _nr+(1===_nr?' record':' records')+' \u00b7 '+_nsub+(1===_nsub?' substance':' substances')+' \u00b7 '+_nrow+(1===_nrow?' row':' rows');
   }
