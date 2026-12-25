@@ -2232,7 +2232,7 @@ function docGapCard(a){
      record is and what it holds. It is written into the card's own render, not
      inserted afterwards: a line added after the card is drawn is a line the next
      render can remove. */
-  h+='<p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from.</p>';
+
   /* the dosage-form chip reads the record, never a default */
   var _cap=(a.capsule&&a.capsule.primary);
   var _formName=a.formLabel||(a.gel?'Gel':(_cap?'Capsule':'Tablet'));

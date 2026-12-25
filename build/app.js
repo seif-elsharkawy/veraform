@@ -1420,7 +1420,12 @@ function srcWatch(a){
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
-    card.innerHTML='<div class="card">'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
+    /* The first thing on the face of a record this tool does not build is the
+       sentence that says so. It is written here, in the card's own render, as
+       the card's first child: a line added after the card is drawn is a line the
+       next render can move or drop, and the section classifier moves every
+       child of the card into a tab unless it is told otherwise. */
+    card.innerHTML='<div class="card"><p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
       (typeof methodsBlock==='function'?methodsBlock(a):'')+'</div>';
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
