@@ -2442,9 +2442,9 @@ function toolAllocTotal(a,form){
   try{
     if(!a||typeof basisInfo!=='function'||basisInfo(a).cls!=='starting') return null;
     if(!window.VF_CALC) return null;
-    /* the same rule as the table: a record at its own dose and its own weight
-       needs nothing from the server */
-    if(!((typeof doseAdapted==='function'&&doseAdapted(a))||(typeof weightAdapted==='function'&&weightAdapted(a)))) return null;
+    /* the same rule as the table, on the same terms: a column this tool builds
+       is allocated wherever it is drawn and at whatever dose, so the header
+       figure and the column below it cannot disagree about whether it closed */
     var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
     var rows=(isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]);
     var tw=recordPctWeight(a,form);
@@ -2518,11 +2518,12 @@ function mbTable(res,label,a){
      a number the page made up. */
   var _toolAlloc=null, _calcState='idle', _calcNote=null;
   try{
-    /* only when a figure has actually been entered: a record opened at its own
-       dose and its own weight needs no calculation at all, and its stored
-       percentages are what it renders */
-    var _calcNeeded=((typeof doseAdapted==='function'&&doseAdapted(a))||(typeof weightAdapted==='function'&&weightAdapted(a)));
-    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC && _calcNeeded){
+    /* the rule does not depend on a figure having been entered, and it does not
+       depend on the form: a column this tool constructs closes on exactly 100.00
+       by allocation wherever its rows sit, in a tablet or in a capsule, at the
+       record's own dose as much as at another one. A column that is a document's
+       is never asked for and never touched. */
+    if(a && typeof basisInfo==='function' && basisInfo(a).cls==='starting' && window.VF_CALC){
       var _tw0=(res.tw!=null&&Number(res.tw)>0)?Number(res.tw):((mb.tw!=null&&Number(mb.tw)>0)?Number(mb.tw):null);
       var _ci=recordCalcInputs(a,null,res,label,_tw0);
       if(_ci && _ci.masses.length===(res.rows||[]).length){
