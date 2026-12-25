@@ -26,6 +26,10 @@
     if(!(w>0)||!masses||!masses.length) return null;
     var key=keyFor(w,masses);
     var entry=cache[key];
+    /* an error is not a result: it is retried after a short cooldown rather than
+       pinned for the rest of the session, which is what left a weight and row
+       combination with no number until the page was reloaded */
+    if(entry&&entry.state==='error'&&(Date.now()-(entry.failedAt||0))>30000){ delete cache[key]; entry=null; }
     if(entry) return entry;
     entry={state:'pending',result:null,error:null};
     cache[key]=entry;
@@ -56,6 +60,7 @@
       clearTimeout(timer);
       entry.state='error';
       entry.result=null;
+      entry.failedAt=Date.now();
       entry.error=String((e&&e.message)||e);
     }).then(function(){
       inFlight--;

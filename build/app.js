@@ -163,28 +163,6 @@ function bindNum(el,onval,onbad,opts){
 var MIN_TW=100, BIG_TW=1000, MAX_TW=1300;
 var CAPS=[['000',960],['00',665],['0',475],['1',350],['2',260],['3',210],['4',145],['5',70]];
 
-function distribute(R,refs,los,his){
-  var n=refs.length,pct=[],active={},i,rem=R,w,viol;
-  for(i=0;i<n;i++){pct[i]=0;active[i]=1;}
-  for(var it=0;it<n+2;it++){
-    var keys=Object.keys(active); if(!keys.length) break;
-    w=0; keys.forEach(function(k){w+=refs[k];});
-    keys.forEach(function(k){pct[k]= w? rem*refs[k]/w : rem/keys.length;});
-    viol=keys.filter(function(k){return pct[k]<los[k]-1e-9||pct[k]>his[k]+1e-9;});
-    if(!viol.length) break;
-    viol.forEach(function(k){pct[k]=Math.min(Math.max(pct[k],los[k]),his[k]);rem-=pct[k];delete active[k];});
-  }
-  for(var j=0;j<8;j++){
-    rem=R-pct.reduce(function(s,x){return s+x;},0);
-    if(rem<=1e-9) break;
-    var cand=[]; for(i=0;i<n;i++) if(pct[i]<his[i]-1e-9) cand.push(i);
-    if(!cand.length) break;
-    var th=0; cand.forEach(function(k){th+=his[k]-pct[k];});
-    if(th<=1e-9) break;
-    cand.forEach(function(k){var add=Math.min(rem*(his[k]-pct[k])/th,his[k]-pct[k]);pct[k]+=add;});
-  }
-  return pct;
-}
 function others(){
   var out=[];
   [['api2','dose2'],['api3','dose3']].forEach(function(k){
@@ -2999,7 +2977,7 @@ function select(id){
      list, so the page moves to the record's controls; at 1100 and up the card
      is beside the list and its pane returns to the top. */
   try{ _bringCardIntoView(); }catch(e){}
-  try{ if(('#'+encodeURIComponent('api='+id))!==location.hash) history.replaceState(null,'','#api='+encodeURIComponent(id)); }catch(e){}
+  try{ var _h='#api='+encodeURIComponent(id); if(_h!==location.hash) history.replaceState(null,'',_h); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function search(){
@@ -5097,7 +5075,6 @@ function mergedUI(a){
       /* the record's own data stays with the record; the regulatory listing and
          the dissolution method are source material and go with the references */
       if(/^Properties/i.test(sm)) return 'Composition';
-      if(/^Specification/i.test(sm)) return 'Risk Assessment';
       if(/^(Regulatory listing|Dissolution)/i.test(sm)) return 'References & Source Records';
       if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
       if(/^Process parameters/i.test(sm)) return 'Development Trials';
