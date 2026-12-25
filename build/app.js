@@ -1577,7 +1577,11 @@ function renderCard(){
       h+='<div><b>'+esc(x[0])+'</b>'+esc(_val)+'</div>';
     });
     h+='</div></div></details>';
-    h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
+    /* the gel card prints these same cautions, open, a few blocks above in this
+       tab: the record whose own card carries them does not get a second copy
+       here, and a record whose card does not still gets this one */
+    if(h.indexOf('data-cautions')<0){
+    h+='<details><summary>Cautions for this formula ('+((a.cautionsHTML&&a.cautionsHTML.length)||(a.cautions||[]).length)+')</summary><div class="body"><ul class="cau">';
     /* a caution that cites a document cites by pointer, so the number is the
        card's own and not a number typed by hand into the data */
     /* cautionsHTML carries a <span class="cite"> pointer in its sentences, the
@@ -1586,6 +1590,7 @@ function renderCard(){
     if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+String(c)+'</li>'; }); }
     else { a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); }
     h+='</ul></div></details>';
+    }
       if(S.form==='gel'){
         /* the Orange Book does not apply to a topical gel, so the field is not
            shown at all; what is shown is the register entry this record holds,

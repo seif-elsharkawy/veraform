@@ -833,7 +833,17 @@ function gelCard(a){
   h+='<p class="small">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Each row is a weighed percentage of the batch, so the grams follow from it and the batch size.</p>';
   /* checks */
-  var apis=g.apis||[];
+  var apis=(g.apis||[]).map(function(x){
+    /* the strength a check prints is the row's, not a stored copy of it: editing
+       the composition row must move the check with it */
+    var key=String(x.name||'').toLowerCase().split(' ')[0];
+    var r=rows.filter(function(rr){return String(rr[0]||'').toLowerCase().indexOf(key)===0;})[0];
+    if(!r) return x;
+    var o={}; for(var k in x) o[k]=x[k]; o.strength=r[2]; return o;
+  });
+  /* the pH the checks use is the record's own sentence, so the card cannot print
+     a target in one place and a different one in a check */
+  var pH=(function(){ var m=/pH\s*([0-9]+(?:\.[0-9]+)?)/i.exec(String(a.ph||'')); return m?parseFloat(m[1]):(g.ph!=null?g.ph:7); })();
   /* The alcohol is whatever the formula carries. This check used to look for a
      row named "ethanol" and print its level, so a gel thickened with isopropyl
      alcohol read "ethanol 0.00%" while the table beside it carried 10.00% of an
@@ -847,13 +857,27 @@ function gelCard(a){
   var alcoholSay=alcohols.length?alcohols.map(function(x){return x.n.toLowerCase()+' '+f2(x.p)+'%';}).join(' and '):'';
   var apiPct=apis.reduce(function(s,x){return s+(x.strength||0)},0);
   h+='<div class="wg" data-gelchecks="1"><div class="wgh">What this tool can check, and what it cannot</div>';
-  h+='<div class="wgi" data-analysis="1"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">Water '+f2(water)+'%'+(alcoholSay?(' and '+alcoholSay):' and no alcohol')+' of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
+  var coRow=rows.filter(function(rr){return /co-solvent|solubilis|macrogol/i.test(String(rr[1]||'')+' '+String(rr[0]||''));})[0];
+  /* the co-solvent is named and its level printed: a vehicle sentence that names
+     it without a figure leaves the reader to look it up in the table */
+  var coName=coRow?String(coRow[0]).replace(/\s*\(.*\)\s*$/,''):'';
+  var vehParts=['Water '+f2(water)+'%'];
+  if(alcoholSay) vehParts.push(alcoholSay);
+  else vehParts.push('no alcohol');
+  if(coRow) vehParts.push('the co-solvent '+coName.toLowerCase()+' at '+f2(coRow[2])+'%');
+  var vehSay=vehParts.length>2?(vehParts.slice(0,-1).join(', ')+' and '+vehParts[vehParts.length-1]):vehParts.join(' and ');
+  h+='<div class="wgi" data-analysis="1"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">'+vehSay+' of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
      'In a gel the vehicle is the formulation: what the APIs are dissolved in is decided by the water, the co-solvent and the alcohol together, not by the thickener.</div></div>';
   /* electrolyte check */
   var el=g.electrolyte;
   if(el){
-    h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries an electrolyte: '+f2(el.pct)+'% '+esc(el.salt)+'</div>'+
-      '<div class="wgd"><span class="cite" data-cite="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 \'Typical Usage Levels for Carbopol Polymers\' (p.2): topical gels, lotions and creams 0.5-3.0%.">'+esc(el.src)+'</span> <b>This tool cannot compute whether that load is tolerable.</b> The guide states the effect and gives no salt-tolerance figure for any grade, so the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
+    /* every salt the formula carries is named, and each level is the row's: a
+       check that named one electrolyte of two, and read a stored copy of its
+       level, is the same fault the ethanol line had */
+    var salts=rows.filter(function(rr){ return /salicylate|edetate|chloride|citrate|phosphate|sulfate/i.test(String(rr[0]||'')); })
+      .map(function(rr){ return f2(rr[2])+'% '+String(rr[0]).replace(/\s*\(.*\)\s*$/,''); });
+    h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries '+(salts.length>1?'electrolytes':'an electrolyte')+': '+esc(salts.join(', ').replace(/, ([^,]*)$/,' and $1'))+'</div>'+
+      '<div class="wgd"><span class="cite" data-cite="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 \'Typical Usage Levels for Carbopol Polymers\' (p.2): topical gels, lotions and creams 0.5-3.0%.">'+esc(el.src)+'</span> <b>This tool cannot compute whether that load is tolerable.</b> So the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
       '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src" data-rangesrc="'+esc(el.doc)+'">the manufacturer\u2019s guide</span></div></div>';
   }
   /* micelle check */
@@ -869,9 +893,9 @@ function gelCard(a){
   /* ionisation */
   apis.forEach(function(x){
     if(x.pka==null) return;
-    var f=1/(1+Math.pow(10,x.pka-(g.ph||7)));
-    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at pH '+f2(g.ph||7)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
-      '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97 at 25 C">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+(g.ph||7)+')) = '+f2(100*f)+'%. '+
+    var f=1/(1+Math.pow(10,x.pka-pH));
+    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at pH '+f2(pH)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
+      '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97 at 25 C">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+pH+')) = '+f2(100*f)+'%. '+
       'That is arithmetic from a cited constant. It says the acid is in solution as the anion at this pH, which is what the salt form relies on; it says nothing about how the gel behaves over time.</div></div>';
   });
   /* volatile base */
@@ -882,7 +906,7 @@ function gelCard(a){
   }
   /* preservative */
   if(water>50){
-    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is '+f2(g.ph||7)+'. '+
+    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is '+f2(pH)+'. '+
       (alcohols.length?('The formula carries '+alcoholSay+', which slows growth but is not a preservative system on its own at that level. '):'')+
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
@@ -1188,7 +1212,9 @@ function reportedBlock(a){
 function cautionsBlock(a){
   var c=a.cautionsHTML||null;
   if(!c&&(!a.cautions||!a.cautions.length)) return '';
-  var h='<div class="wg" data-cautions="1"><div class="wgh">Cautions for this formula</div>';
+  /* the heading says what the block holds and how many, so it reads as a list of
+     cautions rather than as a label that might open */
+  var h='<div class="wg" data-cautions="1"><div class="wgh">Cautions for this formula ('+(c?c.length:(a.cautions||[]).length)+')</div>';
   h+='<div class="wgi"><div class="wgd"><ul class="blist">'+
     (c?c.map(function(t){return '<li>'+t+'</li>';}).join(''):(a.cautions||[]).map(function(t){return '<li>'+esc(t)+'</li>';}).join(''))+
     '</ul></div></div>';
@@ -1232,7 +1258,13 @@ function ownBlock(a){
       '<label class="ownf"><span>Carbomer grade</span><input id="o_grade" type="text" value="'+esc(grade)+'"></label>'+
       f('o_water','Water, % w/w',val(/water/i))+
       f('o_eth',alName+', % w/w',val(/alcohol/i))+
-      f('o_ph','pH you measured',(g.ph!=null?g.ph:7),0.01)+
+      /* the rows this block does not check still count towards the total: five
+         rows worth 2.90% produced no line at all before */
+      (a.formula||[]).map(function(x,i){
+        if(/aescin|diethylamine|carbomer|water|alcohol/i.test(String(x[0]||''))) return '';
+        return f('o_row'+i,String(x[0]).replace(/\s*\(.*\)\s*$/,'')+', % w/w',x[2]);
+      }).join('')+
+      f('o_ph','pH (this record\u2019s target; type your own to test it)',(g.ph!=null?g.ph:7),0.01)+
     '</div></div><div id="ownOut"></div></div>';
 }
 function ownCalc(a){
@@ -1281,6 +1313,24 @@ function ownCalc(a){
       (isFinite(eth)&&eth>0?('Your '+_alName.toLowerCase()+' at '+ownNum(eth,2)+'% slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No '+_alName.toLowerCase()+' is entered. ':_alName+' is not entered. '))+
       (med?'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.':''));
   } else lines.push('<b>Water: not computed.</b> Enter the water percentage of your batch.');
+  /* the rows as a set: what the block promised to recompute, and never checked */
+  var rowF=[['Aescin',pct],['Diethylamine salicylate',deas],['Carbomer',cp],['Water',wat],[_alName,eth]];
+  (a.formula||[]).forEach(function(x,i){
+    if(/aescin|diethylamine|carbomer|water|alcohol/i.test(String(x[0]||''))) return;
+    rowF.push([String(x[0]).replace(/\s*\(.*\)\s*$/,''),q('o_row'+i)]);
+  });
+  var total=0, any=false, missing=[];
+  rowF.forEach(function(pr){ if(isFinite(pr[1])){ total+=pr[1]; any=true; } else missing.push(pr[0]); });
+  if(any){
+    var gap=Math.abs(total-100);
+    /* a field left empty is not a percentage of zero: it is a figure nobody has
+       entered, so the total says which ones it is counting */
+    var missSay=missing.length?(' Left out of this total because the field is empty: '+missing.join(', ')+'.'):'';
+    var tmsg;
+    if(gap<0.005) tmsg=(missing.length?('As entered, the rows add up to 100.00.'+missSay):'The rows add up to 100.00, so the batch is fully accounted for.');
+    else tmsg=('They do not add up to 100.00: the difference is '+ownNum(gap,2)+' points'+(total<100?', so that much of the batch is unaccounted for':' over')+'. Until the rows close on 100.00 they are a set of percentages, not a formula.'+missSay);
+    lines.push('<b>Total of the rows: '+ownNum(total,2)+'%.</b> '+tmsg);
+  }
   out+=lines.map(function(t){return '<div class="ownline">'+t+'</div>';}).join('');
   out+='</div></div>';
   return out;
