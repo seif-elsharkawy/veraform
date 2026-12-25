@@ -1921,7 +1921,7 @@ function trialVerdictHTML(res,entry){
 function trialForm(a){
   var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
   var h='<div class="trialentry" data-trialentry="1">';
-  h+='<p class="tshare" data-sharenotice="1">This trial is saved on your device, and a copy is sent to the person who maintains this tool: the record, the batch, the readings and the verdict, not your notes.</p>';
+  h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
   h+='<h3>Record your trial</h3>';
   h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
   h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';

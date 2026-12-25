@@ -10354,3 +10354,17 @@ var REFPROD={
   }
  }
 };
+
+/* BERBERINE-500, THE CLAIM TO RESTORE -------------------------------------
+   The record's `basis` used to say the composition is "used exactly as the
+   table prints it". It no longer does, and it must not go back until someone
+   has read Table 1 itself. Why: the patent (WO 2019/024949 A1) ships its
+   tables as images, so the copy available here cannot be read; the readable
+   web text of the same table prints 9 mg of croscarmellose where this record
+   carries 18.00 mg (the figure its own 900.0 mg core adds up to, and the one
+   the patent's description repeats in Example 5 as a comparative).
+   WHERE THE CHECK BELONGS: against a readable copy of Table 1 of Example 1,
+   row by row, before "followed as the patent gives it" is strengthened back
+   to a claim of exact agreement. If the table agrees, the original sentence
+   can return; if it does not, the row that differs has to be settled on the
+   card first. No figure was changed by this note or by that edit. */
