@@ -392,7 +392,8 @@ function renderControls(){
   if(_twEl) bindNum(_twEl,function(v){
     if(v==null||!(v>0)||Math.abs(v-a.tw)<1e-6){ S.tw=null; } else { S.tw=v; }
     var note=document.getElementById('twNote');
-    if(note) note.innerHTML=twReadout(a);
+    if(note) note.innerHTML=twReadout(a)+((typeof twMgTable==='function')?twMgTable(a):'');
+    if(_twEl){ var _sameW=(S.tw==null); if(_sameW){ if(_twEl.className!=='same') _twEl.className='same'; } else if(_twEl.className) _twEl.className=''; }
     var wrap=document.getElementById('twResetWrap'); if(wrap) wrap.style.display=(S.tw!=null?'':'none');
     renderCard();
     try{ if(typeof renderChips==='function') renderChips(DATA); }catch(e){}
