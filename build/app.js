@@ -4894,10 +4894,9 @@ function mergedUI(a){
      this the line travels into the first tab instead of staying on the face
      where the reader meets the record. Moving an element that is already in the
      head is a no-op, so this is safe on every render. */
-  try{
-    var _st=host.querySelector('.stubline');
-    if(_st&&_st.parentNode!==id) id.appendChild(_st);
-  }catch(e){}
+  /* the stub line is a direct child of the card and stays there: the section
+     classifier is told to skip it (see skipList), so it reads on the face above
+     the tabs rather than travelling into the first tab */
   var id=host.querySelector('.mdid');
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
@@ -5007,7 +5006,7 @@ function mergedUI(a){
     }
   });
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var skipList=[head,sumline,cov,host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
+  var skipList=[head,sumline,cov,host.querySelector('.stubline'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
   /* A tab click re-renders the card, so this function runs on DOM it has
