@@ -42,7 +42,9 @@ window.__vfSwapRecords=function(recs){
     var mine=DATA.filter(function(a){ return a.user; });
     DATA.length=0;
     recs.forEach(function(r){ if(r&&r.id) DATA.push(r); });
-    mine.forEach(function(u){ if(!byId[u.id]) DATA.push(u); });
+    /* the test is against the data that has just arrived: byId is the pre-swap
+       map and still holds every record, so testing it re-added none of them */
+    mine.forEach(function(u){ if(!DATA.some(function(x){ return x.id===u.id; })) DATA.push(u); });
     DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
     byId={};
     DATA.forEach(function(a){ byId[a.id]=a; });
@@ -51,7 +53,7 @@ window.__vfSwapRecords=function(recs){
       Object.keys(a.brands||{}).forEach(function(k){ (a.brands[k]||[]).forEach(function(b){ extra.push(b[0]); }); });
       a._n=norm(String(a.name||'')+' '+(a.aliases||[]).join(' ')+' '+a.cls+' '+extra.join(' '));
     });
-    _apiOf=null; _subOf=null;
+    _apiOf=null; _subOf=null; _idxTags={};
     try{ if(window.SRCREC&&window.SRCREC.list){} }catch(e){}
     try{ renderChips(DATA); }catch(e){}
     try{ _paintFormFilters(); }catch(e){}
@@ -173,7 +175,8 @@ function others(){
   [['api2','dose2'],['api3','dose3']].forEach(function(k){
     var id=S[k[0]]; if(!id||!byId[id]) return;
     var x=byId[id], d=S[k[1]]||x.refDose;
-    out.push({id:x.id,name:x.formula[0][0],label:short(x),dose:d,unit:x.doseUnit,mg:d*x.factor,api:x});
+    var _nm=(x.formula&&x.formula[0]&&x.formula[0][0])?x.formula[0][0]:x.name;
+    out.push({id:x.id,name:_nm,label:short(x),dose:d,unit:x.doseUnit,mg:d*(Number(x.factor)||1),api:x});
   });
   return out;
 }
@@ -247,10 +250,18 @@ function twReadout(a){
       if(_ci) _calcState=window.VF_CALC.state(_ci.tw,_ci.masses);
     }
   }catch(e){ _calcState='idle'; }
+  /* the claim is the label's number; every percentage on the card is computed
+     from the substance mass, so the load here multiplies by the salt factor the
+     way the engine does. Without it the readout and the card disagree on every
+     record whose factor is not 1 */
   var api=0, any=false;
   [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
     if(p[1]&&!S[p[1]]) return;
-    var v=Number(S[p[0]]); if(isFinite(v)&&v>0){ api+=v; any=true; }
+    var v=Number(S[p[0]]); if(isFinite(v)&&v>0){
+      var rec=(p[1]&&byId[S[p[1]]])?byId[S[p[1]]]:a;
+      var f=Number(rec&&rec.factor); if(!isFinite(f)||f<=0) f=1;
+      api+=v*f; any=true;
+    }
   });
   var load=(any&&typed>0)?(api/typed*100):null;
   var recLoad=(function(){ var sum=null; (a.formula||[]).forEach(function(r){ if(!/^active$/i.test(String(r[1]||''))) return; var v=Number(r[2]); if(isFinite(v)) sum=(sum==null?0:sum)+v; }); return sum; })();
@@ -1510,7 +1521,7 @@ function renderCard(){
     h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
     /* a caution that cites a document cites by pointer, so the number is the
        card's own and not a number typed by hand into the data */
-    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+c+'</li>'; }); }
+    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+esc(String(c))+'</li>'; }); }
     else { a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); }
     h+='</ul></div></details>';
       if(S.form==='gel'){
@@ -2983,7 +2994,7 @@ function search(){
        selection comes back, and the URL is what remembers it */
     var m0=/[#&]api=([^&]+)/.exec(location.hash);
     var back=(S.id&&byId[S.id])?S.id:null;
-    if(!back&&m0){ var _b0=decodeURIComponent(m0[1]); if(byId[_b0]) back=_b0; }
+    if(!back&&m0){ var _b0=null; try{ _b0=decodeURIComponent(m0[1]); }catch(e){ _b0=null; } if(_b0&&byId[_b0]) back=_b0; }
     if(back){ select(back); return; }
     renderChips(DATA); ctl.innerHTML=''; S.id=null;
     card.innerHTML='<div class="empty">'+recordTotal()+' records on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
@@ -3008,7 +3019,7 @@ function search(){
 }
 window.addEventListener('hashchange',function(){
   var m=/[#&]api=([^&]+)/.exec(location.hash);
-  if(m&&byId[m[1]]&&m[1]!==S.id){ select(decodeURIComponent(m[1])); }
+  if(m&&byId[m[1]]&&m[1]!==S.id){ var _d0=null; try{ _d0=decodeURIComponent(m[1]); }catch(e){ _d0=null; } if(_d0) select(_d0); }
 });
 q.addEventListener('input',search);
 document.addEventListener('click',function(e){
@@ -3031,7 +3042,7 @@ q.addEventListener('keydown',function(e){
   var m=/[#&]api=([^&]+)/.exec(location.hash);
   if(m&&byId[m[1]]){
     var d=/[#&]dose=([^&]+)/.exec(location.hash), f=/[#&]form=([^&]+)/.exec(location.hash), c=/[#&]coat=([^&]+)/.exec(location.hash);
-    S.id=m[1]; S.dose=d?parseFloat(latDigits(decodeURIComponent(d[1]))):byId[m[1]].refDose;
+    S.id=m[1]; var _dd=null; try{ _dd=d?latDigits(decodeURIComponent(d[1])):null; }catch(e){ _dd=null; } S.dose=d?parseFloat(_dd):byId[m[1]].refDose;
     if(!isFinite(S.dose)||S.dose<=0) S.dose=byId[m[1]].refDose;
     if(f&&FORMSEL.some(function(x){return x[0]===f[1];})) S.form=f[1];
     else { /* a bare link names the record, not the form: open the form the
@@ -5099,7 +5110,7 @@ function mergedUI(a){
      dissolution tests sit in it; the register entry and the coverage panel are
      provenance and live in the references. */
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var skipList=[head,sumline,host.querySelector('.stubline'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
+  var skipList=[head,sumline,host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
   /* A tab click re-renders the card, so this function runs on DOM it has

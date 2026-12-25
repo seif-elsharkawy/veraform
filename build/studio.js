@@ -1117,7 +1117,7 @@ function cautionsBlock(a){
     '</ul></div></div>';
   if(a.possibleHTML&&a.possibleHTML.length){
     h+='<div class="wgi" data-possible="1"><div class="wgt">Is this even possible? Yes: a marketed product carries the same levels</div><div class="wgd">'+
-      a.possibleHTML.map(function(t){return t;}).join(' ')+'</div></div>';
+      a.possibleHTML.map(function(t){return esc(String(t));}).join(' ')+'</div></div>';
   }
   h+='</div>';
   return h;
@@ -1857,6 +1857,7 @@ function evalTrial(a,e){
   var v=[], WINDOW=0.5;
   var atTarget=Math.abs(e.ph-target)<=WINDOW;
   var below=e.ph<target-WINDOW;
+  var above=e.ph>target+WINDOW;
   if(e.gelFormed==='no'&&below){
     v.push({state:'survives',text:'The batch was never brought to the target pH, so it was not fully neutralised.',basis:'doc',
       cite:'Measured pH '+e.ph.toFixed(2)+' against this record\'s target of '+target.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
@@ -1872,6 +1873,16 @@ function evalTrial(a,e){
   } else if(e.gelFormed==='yes'&&below){
     v.push({state:'survives',text:'The batch gelled, but below the documented pH window, so the record\'s target was not reached and the gel is outside the range the guide describes.',basis:'doc',
       cite:'Measured pH '+e.ph.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+  } else if(e.gelFormed==='yes'&&above){
+    v.push({state:'survives',text:'The batch gelled above the documented pH window, so the polymer is over-neutralised against the guide\u2019s maximum-viscosity range even though a gel formed.',basis:'doc',
+      cite:'Measured pH '+e.ph.toFixed(2)+' against this record\u2019s target of '+target.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+    v.push({state:'open',text:'Whether the over-neutralisation matters for clarity and stability is open: the sources give no tolerance figure above the window.',basis:'proposal',
+      cite:'The guide states the window and no figure beyond it, so the effect has to be measured.'});
+  } else if(e.gelFormed==='no'&&above){
+    v.push({state:'survives',text:'The batch was taken above the target pH and still did not gel, so neutralisation is not what is missing.',basis:'doc',
+      cite:'Measured pH '+e.ph.toFixed(2)+' against a target of '+target.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+    v.push({state:'open',text:'The polymer dispersion and the electrolyte load are both still open.',basis:'proposal',
+      cite:'A batch above the window that never gelled says nothing about either.'});
   } else if(e.gelFormed==='yes'&&atTarget&&e.separation==='yes'){
     v.push({state:'survives',text:'The batch gelled at the target pH and then separated, which is a stability question the sources do not answer with a remedy.',basis:'proposal',
       cite:'Neither the record nor the guide gives a remedy for separation in this vehicle, so this ends in a measurement, not a fix.'});
@@ -3347,9 +3358,15 @@ function tabletResultHTML(res,a,list){
     return (sum!=null?sum:(res.dispDrug!=null?res.dispDrug:res.drug));
   })();
   var _apiSum=(function(){ var sum=0, any=false;
+    /* the claim is the label's number: the drug load is on the substance mass,
+       so each claim is multiplied by the salt factor the engine uses */
     [['dose',null],['dose2','api2'],['dose3','api3']].forEach(function(p){
       if(p[1]&&!(window.S&&S[p[1]])) return;
-      var v=Number(window.S&&S[p[0]]); if(isFinite(v)&&v>0){ sum+=v; any=true; }
+      var v=Number(window.S&&S[p[0]]); if(isFinite(v)&&v>0){
+        var _r=(p[1]&&window.byId&&byId[S[p[1]]])?byId[S[p[1]]]:a;
+        var _f=Number(_r&&_r.factor); if(!isFinite(_f)||_f<=0) _f=1;
+        sum+=v*_f; any=true;
+      }
     });
     return any?sum:null; })();
   var _loadAt=(_apiSum!=null&&_myTw0!=null&&_myTw0>0)?(_apiSum/_myTw0*100):null;
