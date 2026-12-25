@@ -5,8 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:smoke": "playwright test",
-    "bundle:sentry": "esbuild build/sentry-entry.js --bundle --minify --format=iife --target=es2018 --outfile=build/sentry.bundle.min.js"
+    "test:smoke": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -21,8 +20,6 @@
   "homepage": "https://github.com/seif-elsharkawy/veraform#readme",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@sentry/browser": "9.47.2",
-    "esbuild": "0.28.2",
     "terser": "^5.51.4"
   }
 }

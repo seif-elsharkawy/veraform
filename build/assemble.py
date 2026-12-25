@@ -134,12 +134,14 @@ def main():
     uspd = read("uspdiss.js")
 
     # Error reporting sits first, before any of the app's scripts, so that a
-    # throw on the first render is still reported. The SDK is bundled and
-    # committed (build/sentry.bundle.min.js, rebuilt with npm run bundle:sentry)
-    # so assembling the page never needs the network. The release string names
-    # the build an error came from: build/release.txt holds the commit sha, and
-    # VERAFORM_RELEASE overrides it for a one-off build.
-    sentry = read("sentry.bundle.min.js")
+    # throw on the first render is still reported. The SDK is not inlined: the
+    # loader script fetches it, which keeps 358 KB off a page opened on a phone,
+    # and it leaves a stub that queues init until the SDK lands. The release
+    # string names the build an error came from: build/release.txt holds the
+    # commit sha, and VERAFORM_RELEASE overrides it for a one-off build.
+    sentry_loader = ('<script src="https://js.sentry-cdn.com/'
+                     '373b2eeb7f0f1f3229339015794c0a8e.min.js" '
+                     'crossorigin="anonymous"></script>')
     sentry_init = read("sentry-init.js")
     rel = os.environ.get("VERAFORM_RELEASE")
     if not rel:
@@ -161,7 +163,7 @@ def main():
 
     out = (
         head.rstrip("\n") + "\n"
-        + "<script>\n" + sentry + "\n</script>\n"
+        + sentry_loader + "\n"
         + "<script>\n" + sentry_init + "\n</script>\n"
         + snapshot_data_block(data) + "\n" + draft_block + "\n"
         + "<script>\n" + prov + "\n</script>\n"
