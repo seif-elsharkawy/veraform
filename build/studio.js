@@ -458,6 +458,7 @@ function engTabletInput(a,dose,list,over){
      combination against 72.83%. The extra actives are held at the mass the
      record states, because a combination's ratio is the product, not a
      variable: the dose field moves the first API and nothing else. */
+  var _promoted=0;
   if(!(list||[]).length){
     var _acts=((a&&a.formula)||[]).filter(function(r){ return /^active$/i.test(String((r&&r[1])||'')); });
     for(var _i=1;_i<_acts.length;_i++){
@@ -465,6 +466,7 @@ function engTabletInput(a,dose,list,over){
       var _mg=Number(_row&&_row[3]);
       if(!isFinite(_mg)||_mg<=0) continue;
       apis.push({name:String(_row[0]||''),dose:_mg,unit:'mg',factor:1,fromRecord:true});
+      _promoted++;
     }
   }
   var combo=(list||[]).length>0;
@@ -478,7 +480,12 @@ function engTabletInput(a,dose,list,over){
   var target=(over.targetWeight!=null?over.targetWeight:(combo?null:a.tw));
   return {
     apis:apis,
-    excipients:(over.excipients||refExcipients(a)).map(function(x){ if(documented) x.hold=true; return x; }),
+    /* an active row promoted into the API list must not also arrive as an
+       excipient row: it was counted twice, and the four-active berberine
+       combination went from a formula to a negative excipient mass */
+    excipients:(over.excipients||refExcipients(a)).filter(function(x){
+      return !(_promoted&&/^active$/i.test(String((x&&x.role)||'')));
+    }).map(function(x){ if(documented) x.hold=true; return x; }),
     documented:documented,
     basis:basis,
     targetWeight:target,
