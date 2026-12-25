@@ -40,6 +40,9 @@ window.__vfSwapRecords=function(recs){
     /* a record the reader added in this browser is theirs, not the database's:
        it stays on the list across the swap */
     var mine=DATA.filter(function(a){ return a.user; });
+    /* the name of the open record, kept before the list is replaced: if the live
+       data does not carry it, the reader is told which record went */
+    var _openName=(S&&S.id&&byId[S.id])?byId[S.id].name:null;
     DATA.length=0;
     recs.forEach(function(r){ if(r&&r.id) DATA.push(r); });
     /* the test is against the data that has just arrived: byId is the pre-swap
@@ -59,6 +62,18 @@ window.__vfSwapRecords=function(recs){
     try{ _paintFormFilters(); }catch(e){}
     try{ updateMineCount(); }catch(e){}
     if(S&&S.id&&byId[S.id]){ try{ renderControls(); renderCard(); }catch(e){} }
+    else if(S&&S.id){
+      /* the open record is not in the live data: the card is closed rather than
+         left showing the built-in copy beside the live list, and the sentence
+         says which record went and why */
+      var _gone=_openName||'the record you had open';
+      S.id=null; S.api2=null; S.api3=null;
+      try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+      var _c=document.getElementById('card');
+      if(_c) _c.innerHTML='<div class="empty">'+esc(_gone)+' is not in the live records this page just read, so it has been closed rather than shown from the copy built into the page. Choose another record from the list.</div>';
+      var _ctl=document.getElementById('controls'); if(_ctl) _ctl.innerHTML='';
+      try{ renderChips(DATA); }catch(e){}
+    }
     return true;
   }catch(e){ return false; }
 };

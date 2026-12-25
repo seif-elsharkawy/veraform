@@ -2278,21 +2278,29 @@ function cfSend(docId,payload,col){
      queued from an older build. The numbers stay null when they were not
      entered: the rules do not type-check those, and a missing reading must not
      look like a zero. */
+  /* the caller's object is not touched: a queued entry that is retried must
+     keep the payload it was created with, or a second attempt sends the first
+     attempt's values */
+  var p={};
+  Object.keys(payload||{}).forEach(function(k){ p[k]=payload[k]; });
   ['record','recordName','gelFormed','spindle','appearance','separation','toolVersion','install'].forEach(function(k){
-    if(payload[k]===null||payload[k]===undefined) payload[k]='';
-    else if(typeof payload[k]!=='string') payload[k]=String(payload[k]);
+    if(p[k]===null||p[k]===undefined) p[k]='';
+    else if(typeof p[k]!=='string') p[k]=String(p[k]);
   });
   return cfToken().then(function(a){
-    payload.uid=a.uid;
+    p.uid=a.uid;
     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
             '/databases/(default)/documents/'+encodeURIComponent(col)+'?documentId='+encodeURIComponent(docId);
-    var fields={}; Object.keys(payload).forEach(function(k){ fields[k]=cfVal(payload[k]); });
+    var fields={}; Object.keys(p).forEach(function(k){ fields[k]=cfVal(p[k]); });
     return appCheckToken().then(function(act){
       var headers={'Content-Type':'application/json','Authorization':'Bearer '+a.token};
       if(act) headers['X-Firebase-AppCheck']=act;
       return fetch(url,{method:'POST',headers:headers,body:JSON.stringify({fields:fields})});
     });
   }).then(function(r){
+    /* 409 means the document is already there: the collection is append-only and
+       the id is the entry's own, so an identical retry has already succeeded */
+    if(r.status===409) return true;
     if(!r.ok) return r.text().then(function(t){ throw new Error('HTTP '+r.status+(t?': '+t.slice(0,160):'')); });
     return true;
   });
