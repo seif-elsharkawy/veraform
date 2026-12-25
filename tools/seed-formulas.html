@@ -43,8 +43,11 @@ const LIVE = 'https://seif-elsharkawy.github.io/veraform/index.html';
    here; the page turns them back into arrays when it reads them. */
 const encode = (v) => {
   if (Array.isArray(v)) {
-    if (v.some(Array.isArray)) return { _vfa: v.map(encode) };
-    return v.map(encode);
+    const items = v.map(encode);
+    if (items.some(Array.isArray)) {
+      return { _vfa: items.map((x) => (Array.isArray(x) ? { _vfa: x } : x)) };
+    }
+    return items;
   }
   if (v && typeof v === 'object') {
     const o = {};
