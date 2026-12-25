@@ -1701,9 +1701,13 @@ function apiMap(){
   function root(x){ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; }
   DATA.forEach(function(a){
     var f=recForm(a);
+    /* a combination product is not the same substance as the single API, so it
+       never shares a row with one: a row that says "1 of 2 published" across
+       valsartan and valsartan + HCTZ is a claim about two different products */
+    var cb=isCombo(a)?'combo':'single';
     (a.aliases||[]).forEach(function(al){
       var k=String(al||'').trim().toLowerCase(); if(!k) return;
-      var kk=k+'\u0001'+f;
+      var kk=k+'\u0001'+f+'\u0001'+cb;
       if(byAliasForm[kk]){ var r1=root(byAliasForm[kk]), r2=root(a.id); if(r1!==r2) par[r1]=r2; }
       else byAliasForm[kk]=a.id;
     });
@@ -2650,7 +2654,7 @@ function renderChips(list){
   if(_sumEl){
     var _rs=_railSource();
     var _nr=_rs.length, _nrow=apiRowsOf(_rs).length;   /* every record the rail shows, documented gaps included */
-    var _nsub=(_rs.length===DATA.length)?substanceCount():substanceCount();
+    var _nsub=substanceCount();
     _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+
       _nr+(1===_nr?' record':' records')+' \u00b7 '+_nsub+(1===_nsub?' substance':' substances')+' \u00b7 '+_nrow+(1===_nrow?' row':' rows');
   }
