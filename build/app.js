@@ -1425,7 +1425,7 @@ function renderCard(){
        the card's first child: a line added after the card is drawn is a line the
        next render can move or drop, and the section classifier moves every
        child of the card into a tab unless it is told otherwise. */
-    card.innerHTML='<div class="card"><p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
+    card.innerHTML='<div class="card"><p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from. There is nothing here to measure until a formula is entered.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
       (typeof methodsBlock==='function'?methodsBlock(a):'')+'</div>';
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
@@ -2075,6 +2075,44 @@ function _allocNote(a){
       '%, each rounded as the document gives it, and nothing here has been adjusted.';
   }catch(e){ return ''; }
 }
+/* the Q a trial has to meet, worded so the sentence never picks a test the
+   label has not picked: a monograph with three tests carries three Qs, and one
+   number printed alone would be the wrong one for most products */
+function _qTxt(t){
+  if(!t) return '';
+  var q=t.q_percent;
+  var qt=(q===null||q===undefined||q==='')?'':(typeof q==='number'?((Math.round(q)===q?String(Math.round(q)):String(q))+'%'):String(q));
+  var tm=(t.time_min!=null?String(t.time_min)+' minutes':'');
+  if(qt&&tm) return qt+' at '+tm;
+  return qt||tm||'';
+}
+function _faceTrial(a,isCap){
+  try{
+    var cls=''; try{ cls=(basisInfo(a)||{}).cls||''; }catch(e){ cls=''; }
+    var rows=(a&&a.formula)||[];
+    if(!rows.length) return '';
+    if(cls!=='published'){
+      /* nothing on a proposal has been measured yet, and the two measurements
+         the rest of the card depends on are the same two on every proposal */
+      return ' Two things have to be measured before the formula means anything: the powder\u2019s bulk density, and its flow (angle of repose, Carr index, Hausner ratio).';
+    }
+    var e=(typeof uspEntry==='function')?uspEntry(a):null;
+    var tests=(e&&e.tests)||[];
+    var qc='';
+    if(tests.length>1&&tests[0]){
+      qc='releases to the monograph\u2019s Q for the test the product\u2019s label selects (Test 1 is '+_qTxt(tests[0])+')';
+    } else if(tests.length===1&&tests[0]){
+      qc='releases to the monograph\u2019s Q ('+_qTxt(tests[0])+')';
+    } else {
+      qc='releases to the specification you set for it';
+    }
+    var w=isCap?((a.fill!=null)?a.fill:null):((a.tw!=null)?a.tw:null);
+    var first=isCap
+      ? ('that the blend fills at '+(w!=null?fmt(w)+' mg':'its stated fill weight')+' and holds its weight uniformity')
+      : ('that the blend compresses at '+(w!=null?fmt(w)+' mg':'its stated tablet weight')+' without capping or sticking');
+    return ' A trial at these figures has to show two things: '+first+', and that it '+qc+'.';
+  }catch(e){ return ''; }
+}
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
   var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
@@ -2124,6 +2162,7 @@ function cardSummary(a,res,isCap){
   else if(der>0&&prop===0) line='No row carries a published level: every row is this tool\u2019s arithmetic on the strength the record states.';
   else if(der>0) line='No row carries a published level: '+der+' of the '+n+' rows are this tool\u2019s arithmetic on the strength the record states and '+prop+' are its proposal.';
   else line='No row carries a published level: the figures are this tool\u2019s proposal.';
+  line+=_faceTrial(a,isCap);
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
   /* the drug load cell follows the column beside it: when the table is printing
@@ -5118,8 +5157,13 @@ function mergedUI(a){
       if(_u&&!panels['Risk Assessment'].contains(_u)) panels['Risk Assessment'].appendChild(_u);
     }
     if(panels['References & Source Records']){
+      var _refP=panels['References & Source Records'];
       var _r=host.querySelector('.regbox');
-      if(_r&&!panels['References & Source Records'].contains(_r)) panels['References & Source Records'].appendChild(_r);
+      if(_r&&!_refP.contains(_r)) _refP.appendChild(_r);
+      /* the coverage panel was a face-level block with no panel ancestor, so it
+         showed under every tab; it belongs with the provenance it describes */
+      var _cv=host.querySelector('[data-coverage]');
+      if(_cv&&!_refP.contains(_cv)) _refP.appendChild(_cv);
     }
     /* the coverage panel says which documents were searched and what each one
        gave: that is a record of the sources, so it belongs with the references,
