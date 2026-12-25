@@ -150,7 +150,7 @@ function open(id,focus){
   });
 }
 window.TRACE={open:open};
-document.addEventListener('DOMContentLoaded',function(){
+var __init=function(){
   var b=document.getElementById('btnTrace');
   if(b) b.addEventListener('click',function(){ open(DATA[0].id); });
   document.addEventListener('click',function(e){
@@ -158,5 +158,10 @@ document.addEventListener('DOMContentLoaded',function(){
     if(t&&t.classList&&t.classList.contains('trgo')){ open(t.getAttribute('data-trid')); }
     if(t&&t.classList&&t.classList.contains('rowtrace')){ open(t.getAttribute('data-trid'),t.getAttribute('data-tstep')); }
   });
-});
+};
+/* the application code is injected after the Firestore read, which happens
+   after DOMContentLoaded has already fired. Registering the handler alone meant
+   none of this ever ran on the normal path. Ready now? Run now. Otherwise
+   listen. One place, so every handler inside it is covered. */
+if(document.readyState!=='loading'){ __init(); } else { document.addEventListener('DOMContentLoaded',__init); }
 })();

@@ -206,7 +206,12 @@ function basisBadge(a){
   if(b.cls==='start'&&/proposed/i.test(b.meta.label)&&!ps.allowed){
     return '<span class="obadge inc" data-basis="refused" data-proposal="refused">Proposal refused</span>';
   }
-  return '<span class="obadge '+b.meta.cls+'" data-basis="'+esc(b.cls)+'">'+esc(b.meta.label)+'</span>';
+  /* the badge must say why it changed. When the weight on screen is not the
+     record's, the percentages below have been refitted and the reader is
+     entitled to see that where the claim is made, not only in the panel. */
+  var _lbl=b.meta.label;
+  if(b.weightAdapted) _lbl+=' \u00b7 the weight on screen was changed, so the percentages are refitted';
+  return '<span class="obadge '+b.meta.cls+'" data-basis="'+esc(b.cls)+'">'+esc(_lbl)+'</span>';
 }
 /* the panel that stands next to the formula, where the number is */
 function basisBlock(a){

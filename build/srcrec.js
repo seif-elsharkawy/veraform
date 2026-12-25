@@ -158,11 +158,16 @@ function render(focus){
   if(focus){ var el=document.getElementById('srec-'+focus); if(el){ el.style.scrollMarginTop='64px'; el.scrollIntoView({block:'start'}); } }
 }
 window.SRCREC={list:SRCREC,get:get,derive:derive,badgeFor:badgeFor,open:function(id){ filt='all'; find=''; dropPage=false; render(id); }};
-document.addEventListener('DOMContentLoaded',function(){
+var __init=function(){
   var b=document.getElementById('btnSrcRec');
   if(b) b.addEventListener('click',function(){ render(null); });
   /* app.js paints its list filter during parse, before this file exists, so the
      published count is one paint stale. Repaint it from the derived badges. */
   try{ if(window.renderChips && window.DATA) window.renderChips(window.DATA); }catch(e){}
-});
+};
+/* the application code is injected after the Firestore read, which happens
+   after DOMContentLoaded has already fired. Registering the handler alone meant
+   none of this ever ran on the normal path. Ready now? Run now. Otherwise
+   listen. One place, so every handler inside it is covered. */
+if(document.readyState!=='loading'){ __init(); } else { document.addEventListener('DOMContentLoaded',__init); }
 })();
