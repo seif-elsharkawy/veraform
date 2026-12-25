@@ -2167,6 +2167,15 @@ function uspBlock(a){
   var src=(typeof USPDISS!=='undefined'&&USPDISS.source)||{};
   var h='<div class="uspbox"><div class="usphead">USP dissolution</div>';
   var mon=(e.monograph||'');
+  /* The entry's monograph string was written for the form it was collected
+     for. When this record's own form is not that one, the qualifier is a stale
+     fact about a different record - "none for the capsule" on a tablet page
+     reads as a mix-up - so the qualifier is dropped and the two lines below
+     carry the explanation instead. Where the entry names this record, the
+     string is printed exactly as the compilation holds it. */
+  if(e.__exact===false){
+    mon=mon.replace(/\s+for\s+(the\s+)?[a-z][^()]*?(?=\s*\(|$)/i,'');
+  }
   var off=(e.monograph_official_as_of&&e.monograph_official_as_of!=='-')?e.monograph_official_as_of:'';
   h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(' \u00b7 official as of '+esc(off)):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
   if(e.__exact===false){
