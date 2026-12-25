@@ -2056,9 +2056,64 @@ function cardSummary(a,res,isCap){
     })()+
     '<div class="sumline">'+esc(line)+'</div>'+
     ((a&&a.transcribed)?('<div class="srctrans">'+esc(a.transcribed)+'</div>'):'')+
+    regBlock(a)+
     ((function(){ var _n=_allocNote(a); return _n?('<div class="sumnote">'+esc(_n.trim())+'</div>'):''; })())+
     '</div>';
 }
+/* ---- regulatory status ------------------------------------------------------
+   One line per country. The rule this block exists to keep: "not registered"
+   is only ever printed when a register was actually searched and came back
+   empty. A country nobody has looked at says "not checked", because an
+   unchecked country must never read as a country with no product.
+   Everything here is derived from what the record already holds - the Egyptian
+   brand list, an FDA label citation, an approval number quoted in the text. No
+   new research was done to fill it, and nothing is inferred about a country
+   from another country's status. */
+function regRows(a){
+  var rows=[];
+  try{
+    var brands=(a&&a.brands)||null;
+    var forms=brands?Object.keys(brands).filter(function(k){ return (brands[k]||[]).length; }):[];
+    if(forms.length){
+      var n=0; forms.forEach(function(k){ n+=(brands[k]||[]).length; });
+      rows.push({country:'Egypt', authority:'EDA (Egyptian Drug Authority)',
+        form:forms.map(function(k){ return formLabel(k); }).join(', '),
+        number:'not recorded',
+        status:'registered',
+        note:n+' marketed product'+(n===1?'':'s')+' on this record\u2019s Egyptian brand list',
+        tone:'ok'});
+    }
+    var all=JSON.stringify(a||{});
+    var m=all.match(/\u56fd\u836f\u51c6\u5b57\s*[A-Z]?\d+/);
+    if(m){
+      rows.push({country:'China', authority:'NMPA', form:(window.S&&S.form)?formLabel(S.form):'tablet',
+        number:m[0], status:'approved',
+        note:'the approval number is quoted on this record', tone:'ok'});
+    }
+    if(/openFDA|FDA label|US label/i.test(all)){
+      rows.push({country:'United States', authority:'FDA', form:(window.S&&S.form)?formLabel(S.form):'\u2013',
+        number:'not recorded', status:'label on file',
+        note:'this record cites the FDA label; a label is not a registration number', tone:'part'});
+    }
+    rows.push({country:'Every other country', authority:'\u2013', form:'\u2013', number:'\u2013',
+      status:'not checked', note:'no register has been searched for this record', tone:'none'});
+  }catch(e){}
+  return rows;
+}
+function regBlock(a){
+  var rows=regRows(a);
+  if(!rows.length) return '';
+  var h='<div class="regbox"><div class="reghead">Regulatory status</div>'+
+    '<table class="regt"><thead><tr><th>Country</th><th>Authority</th><th>Dosage form</th><th>Number</th><th>Status</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr class="reg-'+r.tone+'"><td><b>'+esc(r.country)+'</b></td><td>'+esc(r.authority)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.number)+'</td><td>'+esc(r.status)+
+      (r.note?'<div class="regnote">'+esc(r.note)+'</div>':'')+'</td></tr>';
+  });
+  h+='</tbody></table>'+
+    '<div class="regfoot">A blank country is not a country without a product. \u201cNot checked\u201d means no register has been searched for it; \u201cnot registered\u201d is printed only where a search came back empty, and no record on this page says that yet.</div></div>';
+  return h;
+}
+window.regRows=regRows; window.regBlock=regBlock;
 window.cardSummary=cardSummary;
 
 
