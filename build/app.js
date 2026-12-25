@@ -2093,7 +2093,9 @@ function regRows(a){
     }
     try{
       var rp=(typeof REFPROD!=='undefined'&&REFPROD.byId)?REFPROD.byId[a.id]:null;
-      var sup=rp&&rp.supplementRef;
+      /* the reference block nests its facts one level down, under ref: the
+         supplement entry lives at byId[id].ref.supplementRef */
+      var sup=(rp&&rp.supplementRef)||(rp&&rp.ref&&rp.ref.supplementRef);
       if(sup&&sup.product){
         var pr=sup.product;
         rows.push({country:'Australia', authority:'TGA (ARTG)',
