@@ -4967,14 +4967,12 @@ function mergedUI(a){
        sits directly under the head and scrolls away with the card */
     if(sumline.parentNode!==host) host.insertBefore(sumline,head.nextSibling);
   }
-  /* 2. the coverage block stays outside every tab, directly under the band */
+  /* 2. the coverage block used to be pinned outside every tab, directly under
+     the band, so it showed on all five. It is a record of the sources, so it
+     now travels into the references with the rest of the provenance; nothing
+     here holds it on the face. */
   var cov=null;
-  for(var i=0;i<host.children.length;i++){
-    var c=host.children[i];
-    if(c.classList&&c.classList.contains('msg')&&c.classList.contains('ok')&&!c.getAttribute('data-mdtrial')){ cov=c; break; }
-  }
   var anchorEl=(sumline||head);
-  if(cov&&cov.previousElementSibling!==anchorEl) host.insertBefore(cov,anchorEl.nextSibling);
   /* 3. unwrap the one wrapper the card's sections were built inside */
   var mb=host.querySelector(':scope > .mbline');
   if(mb){
@@ -4992,6 +4990,11 @@ function mergedUI(a){
   }
   /* 4. every section goes to exactly one tab, by the words it already carries */
   function tabOf(el,prev){
+    /* the coverage panel records which documents were searched and what each
+       one gave: it is a record of the sources, so it is routed like the other
+       references. It used to be held out of the classifier entirely, which left
+       it a face-level block and showed it under every tab. */
+    if(el.hasAttribute&&el.hasAttribute('data-coverage')) return 'References & Source Records';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';
@@ -5050,13 +5053,12 @@ function mergedUI(a){
       host.replaceChild(w,n); w.appendChild(n);
     }
   });
-  /* The tab that holds everything a formulator has to check - the specification,
-     the regulatory listing and the dissolution tests - is called Checks. It used
-     to be called Risk Assessment and held only the cautions, while the register
-     entry and the dissolution table sat at the top of Composition, in front of
-     the formula the reader came for. */
+  /* The tab that holds everything a formulator has to check keeps the name it
+     was given: Risk Assessment. The specification, the cautions and the
+     dissolution tests sit in it; the register entry and the coverage panel are
+     provenance and live in the references. */
   var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
-  var skipList=[head,sumline,cov,host.querySelector('.stubline'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
+  var skipList=[head,sumline,host.querySelector('.stubline'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
   /* A tab click re-renders the card, so this function runs on DOM it has
