@@ -4980,7 +4980,10 @@ function mergedUI(a){
   function tabOf(el,prev){
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
-    if(cl.indexOf('wg')>-1) return 'Risk Assessment';
+    if(cl.indexOf('wg')>-1) return 'Checks';
+    /* the register entry and the dissolution table are checks on the product, not
+       part of its composition: they belong beside the specification */
+    if(cl.indexOf('regbox')>-1||cl.indexOf('uspbox')>-1) return 'Checks';
     if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('colkey')>-1) return 'Composition';
@@ -5006,6 +5009,7 @@ function mergedUI(a){
       /* the record's own data stays with the record; the regulatory listing and
          the dissolution method are source material and go with the references */
       if(/^Properties/i.test(sm)) return 'Composition';
+      if(/^Specification/i.test(sm)) return 'Checks';
       if(/^(Regulatory listing|Dissolution)/i.test(sm)) return 'References & Source Records';
       if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
       if(/^Process parameters/i.test(sm)) return 'Development Trials';
@@ -5028,7 +5032,12 @@ function mergedUI(a){
       host.replaceChild(w,n); w.appendChild(n);
     }
   });
-  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
+  /* The tab that holds everything a formulator has to check - the specification,
+     the regulatory listing and the dissolution tests - is called Checks. It used
+     to be called Risk Assessment and held only the cautions, while the register
+     entry and the dissolution table sat at the top of Composition, in front of
+     the formula the reader came for. */
+  var order=['Composition','Checks','Calculation & Traceability','Development Trials','References & Source Records'];
   var skipList=[head,sumline,cov,host.querySelector('.stubline'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
