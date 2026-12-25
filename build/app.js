@@ -2080,7 +2080,7 @@ function regRows(a){
        from the register, not from a brand list, so it outranks the weaker
        "brand list on file" line below. */
     var eda=null;
-    try{ eda=(typeof REFPROD!=='undefined'&&REFPROD.byId)?REFPROD.byId[a.id]:null; }catch(e){ eda=null; }
+    try{ eda=refEntry(a.id); }catch(e){ eda=null; }
     if(eda&&eda.reg){
       var stt=(eda.status&&eda.status.length)?eda.status.join(' \u00b7 '):(eda.mkt||'');
       rows.push({country:'Egypt', authority:'EDA (Egyptian Drug Authority)',
@@ -4552,14 +4552,46 @@ function rbSupplement(sup, fields){
   return h;
 }
 
+/* The reference file is keyed by record id, and a record renamed after the
+   file was built keeps its old key: the 250 mg capsule record is
+   "azithromycin-250" in the build and "azithromycin-250-capsule" in the file.
+   One map, so the block and the register row read the same entry. */
+var REFPROD_ALIAS={'azithromycin-250':'azithromycin-250-capsule'};
+function refEntry(id){
+  if(typeof REFPROD==='undefined'||!REFPROD.byId) return null;
+  var e=REFPROD.byId[id];
+  if(!e&&REFPROD_ALIAS[id]) e=REFPROD.byId[REFPROD_ALIAS[id]]||null;
+  return e||null;
+}
+/* A record with no entry has to say why in words. Either the register lookup
+   was made for a sibling form and not for this one, or none was made at all:
+   a blank would read as "not registered", which is a different claim. */
+function refNoEntryWhy(a){
+  var sib=null;
+  try{
+    apiSiblings(a).forEach(function(x){
+      if(sib) return;
+      var e=refEntry(x.id);
+      if(e&&(e.reg||e.trade)) sib=e;
+    });
+  }catch(e){}
+  if(sib){
+    var f=String(sib.form||'').toLowerCase();
+    var st=String(sib.strength||'').replace(/\.?0+\s*mg/i,' mg').trim();
+    return 'No register lookup has been made for this record. The lookup on file covers '+
+      (f?('the '+f):'another form of the same substance')+(st?(' at '+st):'')+
+      ', not this record, so this record has no reference product of its own yet.';
+  }
+  return 'No register lookup has been made for this record yet, so there is no reference product to compare it against.';
+}
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
-  var r=REFPROD.byId[a.id];
+  var r=refEntry(a.id);
   var m=REFPROD.meta||{};
   if(!r){
     return '<div class="refblock" data-ref="unlooked"><div class="rbhead"><span class="rblab">Reference product</span>'+
       '<span class="rbsrc">'+(m.generated?('EDA register, retrieved '+esc(m.generated)):'EDA register')+'</span></div>'+
-      '<div class="rbmsg">No reference lookup has been made for this API yet.</div></div>';
+      '<div class="rbmsg">'+esc(refNoEntryWhy(a))+'</div></div>';
   }
   var ref=r.ref||{};
   var eda=ref.eda||{};
@@ -4625,7 +4657,9 @@ function refBlock(a){
     h+='<div class="rbsec rbconf"><div class="rbk2">Two sources, both recorded</div><ul>'+
       ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
   }
-  if(eda.leaflet||eda.retrieved||eda.excipNote){
+  var _pe=refEntry(a.id);
+  if(_pe&&(_pe.leaflet||_pe.retrieved||_pe.excipNote)){
+    eda=_pe;
     h+='<div class="rbsec"><div class="rbk2">Where these figures come from</div>';
     if(eda.leaflet) h+='<div class="rbrow"><span class="rbk">Leaflet</span><span class="rbv"><a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">the EDA-approved leaflet</a>'+(eda.retrieved?(' \u00b7 retrieved '+esc(eda.retrieved)):'')+'</span></div>';
     if(eda.excipNote) h+='<div class="rbrow"><span class="rbk">Excipients</span><span class="rbv">'+esc(eda.excipNote)+'</span></div>';
