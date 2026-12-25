@@ -1049,6 +1049,27 @@ function _row(label,inner){
   return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
 }
 function chemSlug(n){ return String(n||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+function chemSubstance(a){
+  var rows=(a.formula||[]).filter(function(r){ return /^active/i.test(String(r[1]||"")); });
+  var keys=rows.map(function(r){ return chemSlug(r[0]); });
+  if(!keys.length){
+    var nm0=String(a.name||"");
+    keys.push(chemSlug(nm0.split(/\s+(?:\d|\()/)[0]));
+    (a.aliases||[]).forEach(function(al){ keys.push(chemSlug(al)); });
+  }
+  var found=[];
+  /* one entry per substance: the title and an alias can name the same entry, and
+     a sentence that says the substance twice reads as two substances */
+  keys.forEach(function(k){
+    var e=CHEM.apis[k];
+    if(!e) return;
+    var dup=found.some(function(x){ return String(x.cid)===String(e.cid); });
+    if(!dup) found.push(e);
+  });
+  if(!found.length&&CHEM.apis[a.id]) found.push(CHEM.apis[a.id]);
+  return found;
+}
+window.chemSubstance=chemSubstance;
 function chemBlock(a){
   /* the block is keyed on the substance, not on the record: a record with two
      actives prints both, and a substance shared by several records carries one
