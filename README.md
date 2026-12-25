@@ -42,4 +42,39 @@ It will not average conflicting sources, mark a formula as verified when it has 
 
 That is the character of the tool: it would rather say it does not know, or that something is impossible, than print a number that looks finished.
 
+## Tests
+
+`tests/smoke.spec.js` is a Playwright suite that checks the built page's
+behaviour, not its appearance. It runs on every push to `main` and on every pull
+request, and a failed assertion fails the run.
+
+It asserts that a record card opens at its own dose and prints its composition
+table; that a published record refuses another dose and prints its table again at
+its own; that a deep link carrying another dose refuses on the first paint,
+without anyone clicking; that the four head numbers agree with each other; that
+all five section tabs open and hold content; that a sample of records across the
+forms opens without refusal at its own dose; and that nothing is thrown.
+
+Run it locally:
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+It serves `index.html` from this folder with `python3 -m http.server` and tests
+that copy, so a build that breaks the page fails before it is published. To point
+the same suite at another copy, set `BASE_URL`:
+
+```
+BASE_URL=https://seif-elsharkawy.github.io/veraform/ npm test
+```
+
+Firebase (the live copy of the records) and the calculation Worker are blocked
+during the run. Neither accepts an origin other than the published site, and
+testing against them would make the result depend on what the database holds that
+day instead of on the file under test. With them blocked the page falls back the
+way it does for an offline reader.
+
 Live: https://seif-elsharkawy.github.io/veraform/
