@@ -4950,7 +4950,12 @@ function refBlock(a){
   if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
   if(ref.conflicts&&ref.conflicts.length){
-    h+='<div class="rbsec rbconf"><div class="rbk2">Two sources, both recorded</div><ul>'+
+    /* the heading follows the list it heads: a fixed "Two sources, both
+       recorded" sat above a list whose only entry began "None", so the card
+       contradicted itself in two lines. An entry that starts with None is a
+       checked-and-agreed note, not a disagreement. */
+    var _realConf=ref.conflicts.filter(function(c){ return !/^\s*none\b/i.test(String(c)); });
+    h+='<div class="rbsec rbconf"><div class="rbk2">'+(_realConf.length?'Sources that disagree, both recorded':'No conflict between the sources')+'</div><ul>'+
       ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
   }
   var _pe=refEntry(a.id);

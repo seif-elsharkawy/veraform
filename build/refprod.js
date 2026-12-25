@@ -1450,7 +1450,7 @@ var REFPROD={
      }
     },
     "conflicts": [
-     "None: there is no US counterpart, so every field here has one source. This is the one record in the set where the Egyptian product stands alone."
+     "None: there is no US counterpart for this product, so every field on this card has one source and there is nothing to reconcile."
     ],
     "saltBasis": {
      "statedOn": "not stated",
