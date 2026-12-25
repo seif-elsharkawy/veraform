@@ -5231,11 +5231,18 @@ function mergedUI(a){
   var compP=panels['Composition'];
   if(compP){
     var tb=compP.querySelector('table.mbt');
-    if(tb&&compP.firstElementChild!==tb){
+    /* The table is drawn inside a .tblwrap that scrolls sideways on a narrow
+       screen, so the unit that moves is that wrapper, not the bare table: the
+       sentences that say whose figures the columns are sit immediately before
+       the wrapper, and moving the table alone out of it left both sentences
+       stranded at the foot of the section, 750 px below the rows they describe.
+       The wrapper and the lines above it now travel together. */
+    var tw=(tb&&tb.closest)?(tb.closest('.tblwrap')||tb):tb;
+    if(tw&&compP.firstElementChild!==tw){
       /* the lines that belong to the table travel with it: the legend saying
          whose figures the columns are, and any key printed above it. Hoisting
          the table alone would leave its legend stranded below it. */
-      var move=[], pv=tb.previousElementSibling;
+      var move=[], pv=tw.previousElementSibling;
       while(pv&&pv.classList&&pv.classList.contains('colkey')){ move.unshift(pv); pv=pv.previousElementSibling; }
       /* the reference block keeps the head of the section: the table opens the
          tab only where no block is there to say what the registered product
@@ -5244,9 +5251,9 @@ function mergedUI(a){
       /* the block keeps the head of the section: the table goes after it, not
          before it, or a fresh load and a re-render disagree about which comes
          first */
-      if(_rbw&&_rbw.parentNode===compP) compP.insertBefore(tb,_rbw.nextSibling);
-      else compP.insertBefore(tb,compP.firstElementChild);
-      move.forEach(function(k){ compP.insertBefore(k,tb); });
+      if(_rbw&&_rbw.parentNode===compP) compP.insertBefore(tw,_rbw.nextSibling);
+      else compP.insertBefore(tw,compP.firstElementChild);
+      move.forEach(function(k){ compP.insertBefore(k,tw); });
     }
   }
   /* The register entry and the dissolution table are drawn inside the summary

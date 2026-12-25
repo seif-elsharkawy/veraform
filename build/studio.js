@@ -2677,47 +2677,6 @@ function mbTable(res,label,a){
      a document's printed one */
   var _bcls=(basisInfo(a||{}).cls||'');
   var anyRsrc=(res.rows||[]).some(function(r){return !!r.rsrc;});
-  /* which column is whose: a computed column is labelled once, at its head,
-     and the figures under it are set in the computed style, so the reader can
-     tell a document's printed figure from this tool's arithmetic at a glance
-     instead of reading the same three words in every cell */
-  var _colPct=(_bcls==='starting')?'arith':(_bcls==='user'?'user':'doc');
-  var _colMg=(_bcls==='published')?'doc':(_bcls==='user'?'user':'arith');
-  /* the two column heads used to carry a grey chip each; a chip in a head reads
-     as a button, so whose figures they are is said once, in words, on the line
-     above the table */
-  function colWords(k){ return k==='arith'?'this tool\u2019s arithmetic':(k==='user'?'entered by you':'the document\u2019s figures'); }
-  /* the provenance is said once, above the table, rather than inside a column
-     head too narrow to hold it */
-  /* a sentence every row would repeat is said once, above the table */
-  var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
-  var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
-  var _pctCols=(res.rows||[]).map(function(r){
-    var st=(srcAll.stored||{})[String(r.name)];
-    var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
-    var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
-    var tw=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
-    return rowPctCol(dp,dm,tw,r.note);
-  });
-  var _anyMoved=_pctCols.some(function(x){return x.moved;});
-  var _nFlag=_pctCols.filter(function(x){return x.mis;}).length;
-  var h='<div class="colkey">'+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
-  /* whose figures these are, said on the table rather than left to be inferred:
-     the rows are the record's own and they do not rescale to a weight a reader
-     types, which is why the head can say one number and the rows another */
-  if(label==='tablet weight'&&a&&a.tw){
-    var _recTw=Number(a.tw), _myTw=(res.tw!=null?Number(res.tw):_recTw);
-    var _diff=(isFinite(_myTw)&&Math.abs(_myTw-_recTw)>0.005);
-    h+='<div class="colkey" data-rowface="1"><span class="lvonce">these rows are this record\u2019s own figures at its '+fmt(_recTw)+' mg tablet'+
-       (_diff?('; the '+fmt(_myTw)+' mg you set is not applied to them'):'')+'</span></div>';
-  }
-  h+='<div class="colkey collegend">'+((_colPct===_colMg&&!_anyMoved)
-      ?('% w/w and mg are both '+colWords(_colPct)+'.')
-      :('% w/w is '+(_anyMoved?'each row\u2019s printed mass over this record\u2019s tablet weight':colWords(_colPct))+'; mg is '+colWords(_colMg)+'.'))
-      +(_anyMoved?' Where the document prints a percentage its own mass does not give, the row says what it prints.':'')
-      +' Each row\u2019s own note says where its figures came from.</div>';
-  h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
-  var sp=0,sm=0;
   /* A record whose percentages are this tool's own construction prints a column
      that closes on exactly 100.00: the masses are the stored figures, each row's
      percentage is its mass over the record's own weight, and the leftover
@@ -2746,6 +2705,85 @@ function mbTable(res,label,a){
       }
     }
   }catch(e){ _toolAlloc=null; _calcState='error'; }
+  /* One fact behind every sentence that says whose figures these are: for each
+     column, whether every figure printed under it came from the record's stored
+     rows or from the engine. The line above the table, the legend under it and
+     the style of the cells all read this one fact, so none of them can
+     contradict another or the rows beside it. */
+  var _storedRows=(srcAll.stored||{});
+  function colFromStored(k){
+    var rows=(res.rows||[]);
+    if(!rows.length) return false;
+    return rows.every(function(r){
+      var st=_storedRows[String(r.name)];
+      return !!(st&&st[k]!=null);
+    });
+  }
+  var _pctStored=colFromStored(0)&&!_toolAlloc;
+  var _mgStored=colFromStored(1);
+  /* a column whose figures are the record's own is named for whose they are:
+     the document's on a published record, this tool's own starting figures on a
+     record that has only a starting range, and the reader's on their own entry */
+  var _storedWord=(_bcls==='user')?'entered by you':((_bcls==='starting')?'this record\u2019s own starting figures':'the document\u2019s figures');
+  /* the two column heads used to carry a grey chip each; a chip in a head reads
+     as a button, so whose figures they are is said once, in words, on the line
+     above the table */
+  function colWords(kind){ return (kind==='tool')?'this tool\u2019s arithmetic':_storedWord; }
+  /* the provenance is said once, above the table, rather than inside a column
+     head too narrow to hold it */
+  /* a sentence every row would repeat is said once, above the table */
+  var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
+  var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
+  var _pctCols=(res.rows||[]).map(function(r){
+    var st=(srcAll.stored||{})[String(r.name)];
+    var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
+    var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
+    var tw=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
+    return rowPctCol(dp,dm,tw,r.note);
+  });
+  var _anyMoved=_pctCols.some(function(x){return x.moved;});
+  var _nFlag=_pctCols.filter(function(x){return x.mis;}).length;
+  /* the kinds the row loop prints with, from the same fact: a column the engine
+     filled is set in the computed style, a column the record filled in the
+     document's, so the style cannot claim a stored figure as arithmetic */
+  var _pctKind=(_anyMoved||!_pctStored)?'tool':'stored';
+  var _mgKind=_mgStored?'stored':'tool';
+  var _colPct=(_pctKind==='stored')?(_bcls==='user'?'user':'doc'):'arith';
+  var _colMg=(_mgKind==='stored')?(_bcls==='user'?'user':'doc'):'arith';
+  var h='<div class="colkey">'+(_lvOne?('<span class="lvonce">level from: '+esc(_lvOne)+'</span>'):'')+'</div>';
+  /* whose figures these are, said on the table rather than left to be inferred:
+     the rows are the record's own and they do not rescale to a weight a reader
+     types, which is why the head can say one number and the rows another */
+  if(label==='tablet weight'&&a&&a.tw){
+    var _recTw=Number(a.tw), _myTw=(res.tw!=null?Number(res.tw):_recTw);
+    var _diff=(isFinite(_myTw)&&Math.abs(_myTw-_recTw)>0.005);
+    var _wtNote=(_diff?('; the '+fmt(_myTw)+' mg you set is not applied to them'):'');
+    /* the sentence reads the same fact as the legend below it. It used to claim
+       every row for the record whenever the record had a tablet weight, which
+       was false on a record whose percentage column this tool builds: there the
+       masses are the record's and the percentages are the engine's. */
+    var _face;
+    if(_pctKind===_mgKind){
+      _face='these rows are '+colWords(_pctKind)+' at its '+fmt(_recTw)+' mg tablet'+_wtNote;
+    } else if(_mgKind==='stored'){
+      _face='the mg in these rows are '+colWords('stored')+' at its '+fmt(_recTw)+' mg tablet'+_wtNote+
+        '; the % w/w column is '+colWords('tool')+' on those mg figures';
+    } else {
+      _face='the % w/w in these rows are '+colWords('stored')+' at its '+fmt(_recTw)+' mg tablet'+_wtNote+
+        '; the mg column is '+colWords('tool')+' on those percentages';
+    }
+    h+='<div class="colkey" data-rowface="1"><span class="lvonce">'+_face+'</span></div>';
+  }
+  /* the legend reads the same two facts as the line above: which column is the
+     record's and which is the engine's */
+  var _pctWord=_anyMoved?'each row\u2019s printed mass over this record\u2019s tablet weight':colWords(_pctKind);
+  h+='<div class="colkey collegend">'+((_pctKind===_mgKind&&!_anyMoved)
+      ?('% w/w and mg are both '+colWords(_pctKind)+'.')
+      :('% w/w is '+_pctWord+'; mg is '+colWords(_mgKind)+'.'))
+      +(_anyMoved?' Where the document prints a percentage its own mass does not give, the row says what it prints.':'')
+      +' Each row\u2019s own note says where its figures came from.</div>';
+  h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
+  var sp=0,sm=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
