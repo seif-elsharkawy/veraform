@@ -4894,7 +4894,9 @@ function mergedUI(a){
      were never going to be there. */
   try{
     var _stub=host.querySelector('.stubline');
-    if(recForm(a)==='docgap'){
+    /* a documented composition is not built here whatever its dosage form says:
+       the record's own kind is the fact, not the form it would have been */
+    if(a&&a.kind==='docgap'){
       if(!_stub){
         _stub=document.createElement('p'); _stub.className='stubline';
         _stub.textContent='This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from.';
@@ -5124,7 +5126,9 @@ function mergedUI(a){
     if(!present[name]) return;
     var b=document.createElement('button');
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
-    b.textContent=name;
+    /* a record with no formula has no composition to show: the tab keeps its
+       place in the card but says what is actually behind it */
+    b.textContent=(name==='Composition'&&a&&a.kind==='docgap')?'What this record has':name;
     b.onclick=function(ev){
       /* the click must not reach a handler on the card: on the records drawn by
          their own renderer that handler re-drew the card and reset the tab to
