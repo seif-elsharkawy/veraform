@@ -2178,7 +2178,10 @@ function uspBlock(a){
     h+='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Q</th></tr></thead><tbody>';
     tests.forEach(function(t){
       var q=t.q_percent;
-      var qtxt=(q===null||q===undefined||q==='')?'\u2013':(typeof q==='number'?(f2(q)+'%'):String(q));
+      /* a criterion is a whole number in every monograph here, so 70% is
+         printed as 70% and not as 70.00%, which reads like a measurement. A
+         string Q is left exactly as the monograph words it. */
+      var qtxt=(q===null||q===undefined||q==='')?'\u2013':(typeof q==='number'?((Math.round(q)===q?String(Math.round(q)):String(q))+'%'):String(q));
       h+='<tr><td><b>'+esc(t.test||'')+'</b>'+(t.note?('<div class="uspnote">'+esc(t.note)+'</div>'):'')+'</td>'+
          '<td>'+esc(t.medium||'\u2013')+'</td><td>'+esc(t.apparatus||'\u2013')+'</td>'+
          '<td>'+(t.time_min!=null?esc(String(t.time_min))+' min':'\u2013')+'</td>'+
