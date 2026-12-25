@@ -1365,6 +1365,7 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 #mdPrint{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:650;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 10px;cursor:pointer}
 #mdPrint:hover{border-color:var(--acc);color:var(--acc)}
 #mdPrintHead{display:none}
+.rhead #mdPrint{margin:0 0 0 auto;flex:0 0 auto;align-self:flex-start}
 #mdPrintMark{display:none}
 @media print{
   /* the running masthead sits in the top margin, so it repeats on every page
@@ -1594,6 +1595,8 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
       <div class="tgroup">
         <div class="tgh">About the tool</div>
         <button type="button" class="tbtn tp" id="btnTest">Self-checks</button>
+        <button type="button" class="tbtn tp" id="btnAboutTool">About this tool</button>
+        <button type="button" class="tbtn tp" id="btnHelpTool">Help and feedback</button>
       </div>
     </div>
   </div>
@@ -1606,7 +1609,6 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   <div class="lfsum" id="lfSum"></div>
   <div class="lffull" id="lfNote" hidden></div>
   <div class="chips" id="chips"></div>
-  <div class="chipselwrap"><label for="chipsel">Choose a record</label><select class="chipsel" id="chipsel"></select></div>
   <div class="legend" id="legend"><b>Published</b>: the formula is published in the document named on the record's card, and the record carries that document's page and table. The badge is computed from the record, not typed: open <i>How a record is built</i> to see the fields behind it. This tool has not verified it independently, and it is not a pharmacopoeial text. <b>Starting range</b>: a typical starting range written by this tool around a document that lists the excipients, not a published formula.</div>
   </div>
   <div class="paneR">

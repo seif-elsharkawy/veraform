@@ -2354,7 +2354,7 @@ function buildSectionBar(a){
   if(!host||host.querySelector('.secbar')) return;
   var defs=[
     ['Composition',function(c){ return c.querySelector('.formula-head')||c.querySelector('.mbstrip')||c.querySelector('.sum'); }],
-    ['Checks',function(c){ return c.querySelector('.mbline')||c.querySelector('.wg.q'); }],
+    ['Risk Assessment',function(c){ return c.querySelector('.mbline')||c.querySelector('.wg.q'); }],
     ['Specification',function(c){ return _secFind(c,/^Specification/i); }],
     ['Trials',function(c){ return _secFind(c,/^(Saved versions|In-house batch records)/i); }],
     ['Calculation',function(c){ return _secFind(c,/^Calculation steps/i); }],
@@ -2861,15 +2861,6 @@ function renderChips(list){
   }
   try{ _paintListCtl(_rowsAll,_rows); }catch(e){}
   try{ _fitList(); }catch(e){}
-  var sel=document.getElementById('chipsel');
-  if(sel){
-    var opts=['<option value="">'+shown.length+' of '+DATA.length+' records \u2014 choose one</option>'];
-    shown.forEach(function(a){
-      opts.push('<option value="'+esc(a.id)+'"'+(a.id===S.id?' selected':'')+'>'+esc(a.name)+(a.kind==='docgap'?' \u2014 documented composition, not built here':(isPublished(a)?' \u2014 published formula':' \u2014 starting range'))+'</option>');
-    });
-    sel.innerHTML=opts.join('');
-    sel.onchange=function(){ if(this.value) select(this.value); };
-  }
 }
 /* after a record is chosen, put the card where the reader is looking */
 function _bringCardIntoView(){
@@ -4129,6 +4120,14 @@ document.getElementById('btnExc').onclick=openExcRef;
 document.getElementById('btnSrc').onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 document.getElementById('btnTest').onclick=openTests;
+/* the two links that used to be pinned at the foot of the sidebar now live in
+   the Tools menu, beside the self-checks */
+try{
+  var _ba=document.getElementById('btnAboutTool');
+  if(_ba) _ba.onclick=function(){ try{ if(window.aboutSheet) aboutSheet(); else if(window.openAbout) openAbout(); }catch(e){} };
+  var _bh=document.getElementById('btnHelpTool');
+  if(_bh) _bh.onclick=function(){ try{ if(window.askOpen) askOpen('',null); }catch(e){} };
+}catch(e){}
 /* ---------- the Tools panel: one control, three groups ---------- */
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
@@ -4243,7 +4242,8 @@ function mdEnsurePrint(){
       _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
       _pb.textContent='Print this tab';
       _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
-      if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+      var _rh=host.querySelector('.rhead');
+      if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
     }
   }catch(e){}
 }
@@ -4470,31 +4470,6 @@ function _buildFormFilters(){
     '<div class="ffnote" id="ffnote">Every record has one form, and each record is counted under it: the four pills add up to the number of records.</div>';
   var chipsEl=document.getElementById('chips');
   host.insertBefore(row,chipsEl||null);
-  /* the two quiet controls at the foot of the sidebar, in flow under STATES at
-     390 and pinned to the bottom edge at 1440; the list above them carries a
-     bottom inset equal to their height so its last row is never hidden */
-  if(!document.getElementById('sideFoot')){
-    var foot=document.createElement('div');
-    foot.className='sidefoot'; foot.id='sideFoot';
-    foot.innerHTML='<button type="button" class="sfoot" id="btnAboutFoot">About</button>'+
-                   '<button type="button" class="sfoot" id="btnHelpFoot">Help and feedback</button>';
-    host.insertBefore(foot,row.nextSibling);
-    var ab=document.getElementById('btnAboutFoot');
-    if(ab) ab.onclick=function(){ if(window.aboutSheet) aboutSheet(); else if(window.openAbout) openAbout(); };
-    var hp=document.getElementById('btnHelpFoot');
-    if(hp) hp.onclick=function(){ if(window.askOpen) askOpen('',null); };
-  }
-  try{
-    /* the two controls are the last child of the pane and stick to its bottom
-       edge; the pane itself is the scroller, so no row can hide behind them */
-    var ft=document.getElementById('sideFoot'), pane=document.querySelector('.paneL');
-    if(ft&&pane){
-      var sc=pane.querySelector('.sideScroll');
-      if(sc&&sc.parentElement===pane){ while(sc.firstElementChild){ pane.insertBefore(sc.firstElementChild, sc); } sc.parentElement.removeChild(sc); }
-      pane.appendChild(ft);
-      pane.style.paddingBottom='';
-    }
-  }catch(e){}
   /* the record filters are a different unit from the substance filters; each
      block says which unit it counts so the two are not read as one list */
 
@@ -4980,10 +4955,14 @@ function mergedUI(a){
   function tabOf(el,prev){
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
-    if(cl.indexOf('wg')>-1) return 'Checks';
+    if(cl.indexOf('wg')>-1) return 'Risk Assessment';
     /* the register entry and the dissolution table are checks on the product, not
        part of its composition: they belong beside the specification */
-    if(cl.indexOf('regbox')>-1||cl.indexOf('uspbox')>-1) return 'Checks';
+    /* the dissolution table answers "what must this pass", the same question the
+       specification and the cautions answer, so it sits with them; the register
+       entry is provenance and goes with the references */
+    if(cl.indexOf('uspbox')>-1) return 'Risk Assessment';
+    if(cl.indexOf('regbox')>-1) return 'References & Source Records';
     if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('colkey')>-1) return 'Composition';
@@ -5009,13 +4988,13 @@ function mergedUI(a){
       /* the record's own data stays with the record; the regulatory listing and
          the dissolution method are source material and go with the references */
       if(/^Properties/i.test(sm)) return 'Composition';
-      if(/^Specification/i.test(sm)) return 'Checks';
+      if(/^Specification/i.test(sm)) return 'Risk Assessment';
       if(/^(Regulatory listing|Dissolution)/i.test(sm)) return 'References & Source Records';
       if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
       if(/^Process parameters/i.test(sm)) return 'Development Trials';
       if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
       if(/^(References|US regulatory|Chemical data)/i.test(sm)) return 'References & Source Records';
-      if(/^Cautions/i.test(sm)) return 'Checks';
+      if(/^Cautions/i.test(sm)) return 'Risk Assessment';
       return 'Composition';
     }
     if(t==='p'&&cl.indexOf('small')>-1){
@@ -5037,7 +5016,7 @@ function mergedUI(a){
      to be called Risk Assessment and held only the cautions, while the register
      entry and the dissolution table sat at the top of Composition, in front of
      the formula the reader came for. */
-  var order=['Composition','Checks','Calculation & Traceability','Development Trials','References & Source Records'];
+  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
   var skipList=[head,sumline,cov,host.querySelector('.stubline'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
@@ -5134,11 +5113,13 @@ function mergedUI(a){
      stayed on the face in front of the formula. They are moved into Checks here,
      beside the specification, and they keep every row and every citation. */
   try{
-    if(panels['Checks']){
-      ['.regbox','.uspbox'].forEach(function(sel){
-        var el=host.querySelector(sel);
-        if(el&&!panels['Checks'].contains(el)) panels['Checks'].appendChild(el);
-      });
+    if(panels['Risk Assessment']){
+      var _u=host.querySelector('.uspbox');
+      if(_u&&!panels['Risk Assessment'].contains(_u)) panels['Risk Assessment'].appendChild(_u);
+    }
+    if(panels['References & Source Records']){
+      var _r=host.querySelector('.regbox');
+      if(_r&&!panels['References & Source Records'].contains(_r)) panels['References & Source Records'].appendChild(_r);
     }
     /* the coverage panel says which documents were searched and what each one
        gave: that is a record of the sources, so it belongs with the references,
@@ -5183,22 +5164,6 @@ function mergedUI(a){
     bar.appendChild(b);
   });
   mdRefHome(host);
-  /* the tests a solid oral form takes sit next to the record's own specification,
-     and only where the record has one for them to sit beside */
-  try{
-    if(!host.querySelector('.specform')&&typeof solidTestsBlock==='function'){
-      var _sp=null;
-      Array.prototype.forEach.call(host.querySelectorAll('details.spec'),function(d){
-        var sm=(d.querySelector('summary')||{}).textContent||'';
-        if(!_sp&&/^Specification/i.test(sm)) _sp=d;
-      });
-      if(_sp&&_sp.parentNode){
-        var _wrap=document.createElement('div');
-        _wrap.innerHTML=solidTestsBlock(a);
-        if(_wrap.firstChild) _sp.parentNode.insertBefore(_wrap.firstChild,_sp.nextSibling);
-      }
-    }
-  }catch(e){}
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
   else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
   /* a print control on every tab, and a print-only masthead carrying the mark,
@@ -5209,7 +5174,8 @@ function mergedUI(a){
     _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
     _pb.textContent='Print this tab';
     _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
-    if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+    var _rh=host.querySelector('.rhead');
+    if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
   }
   if(!host.querySelector('#mdPrintHead')){
     var _ph=document.createElement('div');
