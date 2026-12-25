@@ -1923,13 +1923,21 @@ function cardSummary(a,res,isCap){
      which basis it is on, so the two cannot disagree on one screen */
   var _dlPct=apiPct, _dlLab=(nAct>1?('drug load, '+nAct+' actives (printed rows)'):'drug load');
   try{
-    if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof calcNeededFor==='function' && calcNeededFor(a)){
+    /* the drug-load figure follows the column the table prints: on a record
+       whose column this tool builds, the table's active percentage is the
+       allocated one, so the chip beside it has to be that same figure and not
+       the stored one it was built from. The two were a hundredth apart on the
+       doxycycline capsule, which is the kind of disagreement a reader finds
+       before they trust anything else on the card. */
+    if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof basisInfo==='function' && basisInfo(a).cls==='starting'){
       var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,res,null,null);
       if(_ci && apiIdx>=0){
         var _ps=window.VF_CALC.percents(_ci.tw,_ci.masses);
         if(_ps && _ps[apiIdx]!=null){
           _dlPct=_ps[apiIdx];
-          _dlLab=(nAct>1?('drug load, '+nAct+' actives (computed here)'):'drug load (computed here)');
+          _dlLab=(Math.abs(_ps[apiIdx]-(apiPct==null?0:apiPct))>0.005)
+            ?(nAct>1?('drug load, '+nAct+' actives (computed here)'):'drug load (computed here)')
+            :_dlLab;
         }else if(window.VF_CALC.state(_ci.tw,_ci.masses)!=='ok'){
           _dlLab=(nAct>1?('drug load, '+nAct+' actives (record figure)'):'drug load (record figure)');
         }
