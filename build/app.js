@@ -1557,7 +1557,8 @@ function renderCard(){
     h+=formCard(a,S.form);
     /* the rule the section is built on, said once at the top of it */
     h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
-  if(window.unknownsBlock) h+=window.unknownsBlock(a);
+  /* the unknowns block is already at the top of this card (gelCard), so it is not
+     added a second time here: the same four sentences appeared twice in one tab */
     h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
     /* three states a field can be in, and they are not interchangeable: it holds
        a value; it exists but is empty and says which kind of empty; or it does
@@ -1579,7 +1580,10 @@ function renderCard(){
     h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
     /* a caution that cites a document cites by pointer, so the number is the
        card's own and not a number typed by hand into the data */
-    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+esc(String(c))+'</li>'; }); }
+    /* cautionsHTML carries a <span class="cite"> pointer in its sentences, the
+       same way possibleHTML does; escaping it printed the markup as visible
+       text. The risk tab has always rendered this field unescaped. */
+    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+String(c)+'</li>'; }); }
     else { a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); }
     h+='</ul></div></details>';
       if(S.form==='gel'){

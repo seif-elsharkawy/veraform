@@ -834,10 +834,20 @@ function gelCard(a){
     '. Each row is a weighed percentage of the batch, so the grams follow from it and the batch size.</p>';
   /* checks */
   var apis=g.apis||[];
-  var water=0, ethanol=0; rows.forEach(function(r){ if(/water/i.test(r[0])) water+=r[2]||0; if(/ethanol/i.test(r[0])) ethanol+=r[2]||0; });
+  /* The alcohol is whatever the formula carries. This check used to look for a
+     row named "ethanol" and print its level, so a gel thickened with isopropyl
+     alcohol read "ethanol 0.00%" while the table beside it carried 10.00% of an
+     alcohol. It now collects every alcohol row by name and prints those names. */
+  var water=0, alcohols=[];
+  rows.forEach(function(r){
+    var nm=String(r[0]||'');
+    if(/water/i.test(nm)) water+=r[2]||0;
+    if(/alcohol/i.test(nm)) alcohols.push({n:nm.replace(/\s*\(.*\)\s*$/,''),p:r[2]||0});
+  });
+  var alcoholSay=alcohols.length?alcohols.map(function(x){return x.n.toLowerCase()+' '+f2(x.p)+'%';}).join(' and '):'';
   var apiPct=apis.reduce(function(s,x){return s+(x.strength||0)},0);
   h+='<div class="wg" data-gelchecks="1"><div class="wgh">What this tool can check, and what it cannot</div>';
-  h+='<div class="wgi" data-analysis="1"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">Water '+f2(water)+'% and ethanol '+f2(ethanol)+'% of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
+  h+='<div class="wgi" data-analysis="1"><div class="wgt">The vehicle is most of the formula</div><div class="wgd">Water '+f2(water)+'%'+(alcoholSay?(' and '+alcoholSay):' and no alcohol')+' of the batch, with the two APIs together at '+f2(apiPct)+'%. '+
      'In a gel the vehicle is the formulation: what the APIs are dissolved in is decided by the water, the co-solvent and the alcohol together, not by the thickener.</div></div>';
   /* electrolyte check */
   var el=g.electrolyte;
@@ -873,7 +883,7 @@ function gelCard(a){
   /* preservative */
   if(water>50){
     h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is '+f2(g.ph||7)+'. '+
-      (ethanol>0?('The formula carries ethanol at '+f2(ethanol)+'%, which slows growth but is not a preservative system on its own at that level. '):'')+
+      (alcohols.length?('The formula carries '+alcoholSay+', which slows growth but is not a preservative system on its own at that level. '):'')+
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
   h+='</div>';
@@ -1184,7 +1194,9 @@ function cautionsBlock(a){
     '</ul></div></div>';
   if(a.possibleHTML&&a.possibleHTML.length){
     h+='<div class="wgi" data-possible="1"><div class="wgt">Is this even possible? Yes: a marketed product carries the same levels</div><div class="wgd">'+
-      a.possibleHTML.map(function(t){return esc(String(t));}).join(' ')+'</div></div>';
+      /* rendered, not escaped: the Composition tab renders the same field, and
+         escaping it here printed the <span class="cite"> markup as visible text */
+      a.possibleHTML.map(function(t){return String(t);}).join(' ')+'</div></div>';
   }
   h+='</div>';
   return h;
@@ -1205,6 +1217,11 @@ function ownBlock(a){
   var f=function(id,label,v,step){var sv=(typeof v==='number'&&isFinite(v))?v.toFixed(2):String(v);
     return '<label class="ownf"><span>'+esc(label)+'</span><input id="'+id+'" type="number" step="'+(step||0.01)+'" value="'+esc(sv)+'"></label>';};
   var grade=carb?String(carb[0]).replace(/^[^(]*\(/,'').replace(/\)\s*$/,''):'';
+  /* the field is filled from the formula's alcohol row, so it carries that row's
+     name: calling 10.00% of isopropyl alcohol "Ethanol" put a chemical in the
+     input that the formula does not contain. */
+  var alRow=(a.formula||[]).filter(function(x){return /alcohol/i.test(String(x[0]||''));})[0];
+  var alName=alRow?String(alRow[0]).replace(/\s*\(.*\)\s*$/,''):'Alcohol';
   return '<div class="wg" data-own="1"><div class="wgh">Your own composition: the same checks, on your figures</div>'+
     '<div class="wgi"><div class="wgd">Every field starts at the level in this record. Change one and every result below is recomputed from your figures alone: no number below then comes from this record. '+
     '<b>This block does not propose a formula.</b> It evaluates what you entered and says where it stands. It does not suggest a level, does not rank your formula against this one, and does not offer an alternative composition. Where a check cannot be computed from what is entered, it says that instead of guessing.</div>'+
@@ -1214,12 +1231,14 @@ function ownBlock(a){
       f('o_carb','Carbomer, % w/w',val(/carbomer/i))+
       '<label class="ownf"><span>Carbomer grade</span><input id="o_grade" type="text" value="'+esc(grade)+'"></label>'+
       f('o_water','Water, % w/w',val(/water/i))+
-      f('o_eth','Ethanol, % w/w',val(/ethanol|alcohol/i))+
+      f('o_eth',alName+', % w/w',val(/alcohol/i))+
       f('o_ph','pH you measured',(g.ph!=null?g.ph:7),0.01)+
     '</div></div><div id="ownOut"></div></div>';
 }
 function ownCalc(a){
   var q=function(id){var e=document.getElementById(id);return e?parseFloat(e.value):NaN;};
+  var _alRow=(a.formula||[]).filter(function(x){return /alcohol/i.test(String(x[0]||''));})[0];
+  var _alName=_alRow?String(_alRow[0]).replace(/\s*\(.*\)\s*$/,''):'Alcohol';
   var g=a.gel||{}, apis=g.apis||[];
   var aes=apis.filter(function(x){return x.cmc_mM;})[0], sal=apis.filter(function(x){return x.pka!=null;})[0];
   var carb=(a.formula||[]).filter(function(x){return /carbomer/i.test(x[0]);})[0];
@@ -1259,7 +1278,7 @@ function ownCalc(a){
   if(isFinite(wat)){
     var med=(wat>50);
     lines.push('<b>Water at your '+ownNum(wat,2)+'%: '+(med?'a water-continuous vehicle, which is a microbial growth medium.':'below half the batch, so the vehicle is not water-continuous.')+'</b> '+
-      (isFinite(eth)&&eth>0?('Your ethanol at '+ownNum(eth,2)+'% slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No ethanol is entered. ':'Ethanol is not entered. '))+
+      (isFinite(eth)&&eth>0?('Your '+_alName.toLowerCase()+' at '+ownNum(eth,2)+'% slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No '+_alName.toLowerCase()+' is entered. ':_alName+' is not entered. '))+
       (med?'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.':''));
   } else lines.push('<b>Water: not computed.</b> Enter the water percentage of your batch.');
   out+=lines.map(function(t){return '<div class="ownline">'+t+'</div>';}).join('');
