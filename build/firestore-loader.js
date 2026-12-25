@@ -96,10 +96,18 @@
   function boot() {
     if (card.parentNode) card.parentNode.removeChild(card);
     var s = document.createElement('script');
-    s.src = APP_SRC;
-    s.onerror = function () {
-      say('<b>Firestore proof of concept</b><br>' + esc(APP_SRC) + ' did not load', '#c0392b');
-    };
+    /* the page can carry its own application code in a text/plain block (the
+       single-file build does) or load it from a file beside it (the proof of
+       concept does); either way it runs after the records are settled */
+    var inline = document.getElementById('appsrc');
+    if (inline) {
+      s.textContent = inline.textContent;
+    } else {
+      s.src = APP_SRC;
+      s.onerror = function () {
+        say('<b>Firestore</b><br>' + esc(APP_SRC) + ' did not load', '#c0392b');
+      };
+    }
     document.body.appendChild(s);
   }
 

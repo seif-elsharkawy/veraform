@@ -23,6 +23,7 @@ import base64
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +97,26 @@ def encode_image(path, draft_name):
         return None
 
 
+
+def snapshot_data_block(blocks):
+    """The #data block carries build/formulas-snapshot.json.
+
+    The page reads the records from Firestore and falls back to exactly this
+    snapshot when the database does not answer in two seconds. The snapshot is
+    written by build/export-snapshot.py from the same data the Firestore seed
+    writes, so the two cannot drift without the file changing.
+    """
+    with open(os.path.join(HERE, "formulas-snapshot.json"), encoding="utf-8") as f:
+        snap = json.load(f)
+    snap.sort(key=lambda r: (r.get("_meta") or {}).get("order", 0))
+    for r in snap:
+        r.pop("_meta", None)
+    payload = json.dumps(snap, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return re.sub(
+        r'(<script id="data" type="application/json">).*?(</script>)',
+        lambda m: m.group(1) + payload + m.group(2),
+        blocks, count=1, flags=re.S)
+
 def main():
     head = read("head.html")
     data = read("data-blocks.html")
@@ -116,18 +137,21 @@ def main():
                    + json.dumps(drafts, ensure_ascii=False).replace("</", "<\\/")
                    + "</script>")
 
+    # the four blocks that run on the record data, kept in one text/plain block
+    # so the loader can start them once the records are settled
+    app_js = "\n;\n".join([app, trace, srcp, drf])
+    loader = read("firestore-loader.js")
+
     out = (
-        head.rstrip("\n") + "\n" + data + "\n" + draft_block + "\n"
+        head.rstrip("\n") + "\n" + snapshot_data_block(data) + "\n" + draft_block + "\n"
         + "<script>\n" + prov + "\n</script>\n"
         + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"
         + "<script>\n" + refp + "\n</script>\n"
         + "<script>\n" + calc + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
-        + "<script>\n" + app + "\n</script>\n"
-        + "<script>\n" + trace + "\n</script>\n"
-        + "<script>\n" + srcp + "\n</script>\n"
-        + "<script>\n" + drf + "\n</script>\n"
+        + '<script id="appsrc" type="text/plain">' + app_js + "</script>\n"
+        + "<script>\n" + loader + "\n</script>\n"
         + "</body>\n</html>\n"
     )
     with open(OUT_PATH, "w", encoding="utf-8") as f:
