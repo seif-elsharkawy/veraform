@@ -677,6 +677,21 @@ function tablet(inp){
   /* A documented composition is printed as the document gives it, including a
      document whose own rows do not add up to the weight it states: that is a
      finding to show with both figures, not a reason to refuse the card. */
+  /* A negative excipient mass is never a formula, documented or not: it is what
+     a dose above the tablet weight produces, and printing it puts a minus sign
+     in the composition column of a published record. This refuses on the rows
+     themselves rather than on mb.ok, because a documented composition whose own
+     printed percentages do not quite add up is a finding to show with both
+     figures - metformin's six rows add to 99.04% - and refusing that would take
+     the card away from most of the published records. */
+  var negRows=(rows||[]).filter(function(r){ return r.mg!=null && isFinite(r.mg) && r.mg < -0.0001; });
+  if(negRows.length){
+    err('mb-neg','The dose does not fit the tablet',
+      'At this dose the composition needs '+negRows.map(function(r){ return nf(Math.abs(r.mg),2)+' mg less '+r.name; }).join(', ')+
+      ' than the tablet has room for, so the excipient masses come out negative. A composition with a negative mass is not a formula and is not printed.',
+      negRows.map(function(r){ return r.name+' '+nf(r.mg,3)+' mg'; }).join('; '));
+    return finish();
+  }
   if(!mb.ok&&!inp.documented){
     err('mb','The mass balance does not close',
       'The components add up to '+nf(mb.sumMg,4)+' mg against a tablet weight of '+nf(TW,4)+' mg, leaving '+nf(mb.unallocated,4)+' mg unallocated and percentages summing to '+nf(mb.sumPct,4)+'%. A formula that does not balance is not shown as a result.',
