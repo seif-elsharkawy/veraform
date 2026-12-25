@@ -133,6 +133,22 @@ def main():
     refp = read("refprod.js")
     uspd = read("uspdiss.js")
 
+    # Error reporting sits first, before any of the app's scripts, so that a
+    # throw on the first render is still reported. The SDK is bundled and
+    # committed (build/sentry.bundle.min.js, rebuilt with npm run bundle:sentry)
+    # so assembling the page never needs the network. The release string names
+    # the build an error came from: build/release.txt holds the commit sha, and
+    # VERAFORM_RELEASE overrides it for a one-off build.
+    sentry = read("sentry.bundle.min.js")
+    sentry_init = read("sentry-init.js")
+    rel = os.environ.get("VERAFORM_RELEASE")
+    if not rel:
+        try:
+            rel = open(os.path.join(HERE, "release.txt"), encoding="utf-8").read().strip()
+        except OSError:
+            rel = "dev"
+    sentry_init = sentry_init.replace("__VF_RELEASE__", (rel or "dev").replace("'", ""))
+
     drafts = draft_payload(DRAFT_DIR)
     draft_block = ('<script id="drafts" type="application/json">'
                    + json.dumps(drafts, ensure_ascii=False).replace("</", "<\\/")
@@ -144,7 +160,10 @@ def main():
     loader = read("firestore-loader.js")
 
     out = (
-        head.rstrip("\n") + "\n" + snapshot_data_block(data) + "\n" + draft_block + "\n"
+        head.rstrip("\n") + "\n"
+        + "<script>\n" + sentry + "\n</script>\n"
+        + "<script>\n" + sentry_init + "\n</script>\n"
+        + snapshot_data_block(data) + "\n" + draft_block + "\n"
         + "<script>\n" + prov + "\n</script>\n"
         + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"
