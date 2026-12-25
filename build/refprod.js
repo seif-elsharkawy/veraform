@@ -33,7 +33,7 @@ var REFPROD={
    },
    "eda-leaflet": {
     "type": "regulator-approved leaflet (PDF)",
-    "name": "EDA-approved leaflet for the product named in the record's eda.leaflet",
+    "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry",
     "url": "per record, see eda.leaflet",
     "retrieved": "2026-12-24"
    },
@@ -1389,13 +1389,13 @@ var REFPROD={
         "n": "Lavender oil",
         "f": "Perfume oil",
         "fs": "excref",
-        "fsrc": "CosIng (European Commission cosmetic ingredient database), LAVANDULA ANGUSTIFOLIA HERB OIL: function PERFUMING"
+        "fsrc": "CosIng 39780 (European Commission cosmetic ingredient database), LAVANDULA ANGUSTIFOLIA HERB OIL: function PERFUMING"
        },
        {
         "n": "Orange-flower oil (neroli oil)",
         "f": "Perfume oil",
         "fs": "excref",
-        "fsrc": "CosIng (European Commission cosmetic ingredient database), CITRUS AURANTIUM AMARA FLOWER OIL: functions FRAGRANCE and SKIN CONDITIONING"
+        "fsrc": "CosIng 82488 (European Commission cosmetic ingredient database), CITRUS AURANTIUM AMARA FLOWER OIL: functions FRAGRANCE and SKIN CONDITIONING"
        },
        {
         "n": "Carbomer 980",
@@ -1461,15 +1461,17 @@ var REFPROD={
      "dissolution": {
       "v": "In-vitro release, not dissolution: a semisolid is measured by the rate at which the drug leaves the gel through a membrane, and that method is published. USP <1724> Semisolid Drug Products, Performance Tests gives the diffusion-cell equipment and its parameters, and FDA's draft guidance of October 2022 sets the working conditions for a product applied to the skin: a synthetic membrane of about 0.45 micrometres pore size, membrane surface held at 32 C within 1 C for 6 hours, receptor solution sampled at least hourly over 6 hours, the released amount plotted against the square root of time and the slope taken as the release rate (r-squared of at least 0.97), and the samples read by a validated HPLC or UPLC method.",
       "note": "This record carries no such method: no membrane, receptor solution, dose, cell or sampling schedule is recorded here, for Reparil-Gel N or for this formula. That is a gap in this tool's data, not a property of the product.",
-      "src": "fda-ivrt"
+      "src": "fda-ivrt",
+      "src2": "usp-1724"
      },
      "labData": {
       "v": null,
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
-     "None: there is no US counterpart for this product, so every field on this card has one source and there is nothing to reconcile."
+     "None: every field on this card has one source, so no field was compared against a second one and there is nothing to reconcile. The US absence was checked, not assumed: the openFDA drug listing (queried 2026-12-26) returns no product containing escin or aescin, so no US listing exists here to set against the Egyptian one."
     ],
     "saltBasis": {
      "statedOn": "not stated",

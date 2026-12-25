@@ -877,7 +877,7 @@ function gelCard(a){
     var salts=rows.filter(function(rr){ return /salicylate|edetate|chloride|citrate|phosphate|sulfate/i.test(String(rr[0]||'')); })
       .map(function(rr){ return f2(rr[2])+'% '+String(rr[0]).replace(/\s*\(.*\)\s*$/,''); });
     h+='<div class="wgi" data-check="electrolyte"><div class="wgt">The thickener is anionic and the formula carries '+(salts.length>1?'electrolytes':'an electrolyte')+': '+esc(salts.join(', ').replace(/, ([^,]*)$/,' and $1'))+'</div>'+
-      '<div class="wgd"><span class="cite" data-cite="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 \'Typical Usage Levels for Carbopol Polymers\' (p.2): topical gels, lotions and creams 0.5-3.0%.">'+esc(el.src)+'</span> <b>This tool cannot compute whether that load is tolerable.</b> So the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
+      '<div class="wgd"><span class="cite" data-cite="Manufacturer technical guide: Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, Table 1 \'Typical Usage Levels for Carbopol Polymers\' (p.2): topical gels, lotions and creams 0.5-3.0%; and the section \'Electrolytes and Cationics\' (p.12): electrolytes or cationics used as co-ingredients with Carbopol polymers may lower viscosity, reduce clarity and contribute to the precipitation of a formulation, and the remedies it lists are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.">'+esc(el.src)+'</span> <b>This tool cannot compute whether that load is tolerable.</b> So the check stops at the statement: make the gel and measure viscosity and clarity, and if either falls, the guide\u2019s own remedies are more polymer, a different grade, less electrolyte, or adding the electrolyte after the pH is adjusted.</div>'+
       '<div class="refsub"><span class="rkind manufacturer" data-kind="manufacturer">Manufacturer</span><span class="rstat src" data-rangesrc="'+esc(el.doc)+'">the manufacturer\u2019s guide</span></div></div>';
   }
   /* micelle check */
@@ -901,7 +901,7 @@ function gelCard(a){
   /* volatile base */
   if(g.volatile){
     h+='<div class="wgi" data-check="volatile"><div class="wgt">'+esc(g.volatile.base)+' is a volatile base, and the formula also carries a weakly acidic API</div>'+
-      '<div class="wgd"><span class="cite" data-cite="Eastman Chemical Company, technical data sheet for diethylamine">'+esc(g.volatile.src)+'</span> '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
+      '<div class="wgd"><span class="cite" data-cite="PubChem CID 8021, diethylamine, Boiling Point section: 55.5 C at 760 mmHg (experimental values recorded there: 55.5 C; 131.9 F at 760 mmHg, NTP 1992).">'+esc(g.volatile.src)+'</span> '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
       '<b>The tool does not predict that, and does not claim it happens.</b> The instruction is: measure pH and assay at every stability point, including the accelerated condition, and let the measurements decide.</div></div>';
   }
   /* preservative */
@@ -4218,10 +4218,16 @@ try{
 function refParse(text){
   var x=String(text||'').replace(/\s+/g,' ').trim();
   x=x.replace(/^(unverified\s*\/\s*requires confirmation)\s*/i,'');
+  /* only a kind label is stripped from the front, never a document's own name:
+     the general rule for a run of capitals also ate the FDA, USP and EMA names
+     off the front of the documents that carry them */
+  /* a label is only a label when a separator follows it: the manufacturer guide's
+     own name begins with the word Manufacturer and must stay, SPC: is a label */
+  var _LABEL=/^(GUIDELINE|SPC|LABEL|PATENT|MANUFACTURER|PAPER|PROPOSAL|REMAINDER|NO BAND FOR THIS ROW|NO SOURCE|NAMED, AMOUNT NOT PUBLISHED|DERIVED FROM THE SPC|DERIVED FROM THE DOCUMENT)\s*[:\u00b7]/i;
   for(var g=0;g<4;g++){
     var before=x;
-    x=x.replace(/^[A-Z][A-Z0-9 ,.\/()\u2013-]{2,}(?=[A-Z][a-z])/,'');
-    x=x.replace(/^(named in the|stated in the|listed in the|the)\s+/i,'');
+    x=x.replace(_LABEL,'');
+    x=x.replace(/^(named in the|stated in the|listed in the)\s+/i,'');
     x=x.trim();
     if(x===before) break;
   }
@@ -4245,7 +4251,11 @@ function refParse(text){
   var after=loc?x.slice(loc.index):x;
   var mBand=after.match(/([0-9]+(?:\.[0-9]+)?\s*[-\u2013]\s*[0-9]+(?:\.[0-9]+)?\s*(?:%|mg))/i);
   var band=mBand?mBand[1].replace(/\s*/g,''):'';
-  var docKey=(doc||x).toLowerCase().replace(/[^a-z0-9\/]+/g,' ').trim();
+  /* the key ignores the parenthetical detail a citation may or may not carry -
+     the strength of the product, a registration number - because the same
+     document is cited with it and without it, and both name one document */
+  var docKey=String(doc||x).replace(/\([^)]*\)/g,' ').replace(/^\s*manufacturer technical guide:\s*/i,'')
+    .toLowerCase().replace(/[^a-z0-9\/]+/g,' ').trim();
   return {doc:doc||x, docKey:docKey, locator:locator, band:band, pages:pages, text:x};
 }
 function refSplit(text){
@@ -4267,6 +4277,15 @@ function docToken(text){
   var t=String(text||'');
   var m=t.match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*/i);
   if(m) return m[0].replace(/[\s\/]/g,'').toUpperCase();
+  /* a document's own number is its identity whatever wording surrounds it: a
+     guide cited once as "document 20-237402, Table 1" and once as "document
+     20-237402, p.2" is one document, and a reference list carries it once */
+  var m3=t.match(/\b(?:document|doc\.?|TDS|CosIng|CID)\s*[-\u2013]?\s*(\d[0-9A-Za-z\/\-]*)/i);
+  if(m3) return 'DOC:'+m3[1].replace(/[^0-9A-Za-z]/g,'').toUpperCase();
+  var m4=t.match(/\b(FDA-\d{4}-D-\d+)/i); if(m4) return 'DOC:'+m4[1].toUpperCase();
+  var m5=t.match(/\b(EMA\/[A-Z0-9\/]+)/i); if(m5) return 'DOC:'+m5[1].toUpperCase();
+  var m6=t.match(/\bUSP\s*<?\s*(\d{3,5})\s*>?/i); if(m6) return 'DOC:USP'+m6[1];
+  var m7=t.match(/\bR\/\d{2,}/); if(m7) return 'DOC:'+m7[0].toUpperCase();
   var m2=t.match(/^[^,;]{8,70}/);
   return m2?m2[0].toLowerCase().replace(/[^a-z0-9]+/g,' ').trim():'';
 }
@@ -4321,10 +4340,27 @@ function numberReferences(root){
   var badge=root.querySelector('.obadge');
   var adapted=!!(badge&&/adapted/i.test(badge.textContent||''));
   var entries=[], num=0;
+  /* two names for one page are one document: the register search is cited as a
+     verification route in one place and as the public register in another, and a
+     reference list carries the page once */
+  function srcUrlFor(text){
+    var t=String(text||'').toLowerCase(), hit='';
+    if(typeof SRC==='undefined') return '';
+    SRC.forEach(function(src){
+      if(hit||!src||!src[0]||!src[1]) return;
+      var full=String(src[0]).slice(0,26).toLowerCase().replace(/\s+$/,'');
+      if(full.length>=18&&t.indexOf(full)>=0) hit=String(src[1]);
+    });
+    return hit;
+  }
   function findEntry(p){
     for(var i=0;i<entries.length;i++){
       var e=entries[i];
       if(e.text===p.text) return e;
+      if(p.url&&e.url&&p.url===e.url) return e;
+      /* the same document number is the same document, whatever page or table
+         each citation happens to name */
+      if(p.tok&&e.tok&&p.tok===e.tok) return e;
       if(p.tok&&e.tok===p.tok&&e.locator===p.locator) return e;
       if(e.docKey===p.docKey&&e.locator===p.locator&&e.band===p.band) return e;
       if(e.docKey===p.docKey&&e.band===p.band&&e.pages.length&&p.pages.length&&
@@ -4346,14 +4382,19 @@ function numberReferences(root){
       var p=refParse(part);
       if(!p.docKey) return;
       p.tok=docToken(part);
+      p.url=srcUrlFor(part);
       var e=findEntry(p);
       if(!e){
-        e={n:++num, docKey:p.docKey, tok:p.tok, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv};
+        e={n:++num, docKey:p.docKey, tok:p.tok, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv, url:p.url||''};
         entries.push(e);
       } else {
         p.pages.forEach(function(x){ if(e.pages.indexOf(x)<0) e.pages.push(x); });
         if(unv) e.unv=true;
         if(kindHint&&!e.kind) e.kind=kindHint;
+        /* the entry carries the fullest citation of the document: a later
+           citation that also records what the document says adds it, rather than
+           being dropped because the first one was shorter */
+        if(p.text.length>e.text.length){ e.text=p.text; e.locator=p.locator||e.locator; }
       }
       out.push(e);
     });
@@ -4407,7 +4448,11 @@ function numberReferences(root){
         var raw=((cand.length?cand[0].textContent:refsubText(x))||'').replace(/\s+/g,' ').trim().replace(/^source:\s*/i,'');
         if(/\bpp?\.\s*\d|claims?\s+\d|Table\s+\d|section\s+\d|doi\s|PMC\d/i.test(raw)&&raw.length>15){
           var kk=x.querySelector('[data-kind]');
-          texts.push({t:raw,k:kk?(kk.getAttribute('data-kind')||''):''});
+          var kv=kk?(kk.getAttribute('data-kind')||''):'';
+          /* a row's own proposal is not a reference: the card says in the row
+             that the level is this tool's, and a numbered reference list entry
+             that begins "this tool's proposal" cites nothing a reader can open */
+          if(kv!=='proposal'&&kv!=='none'&&kv!=='remainder') texts.push({t:raw,k:kv});
         }
       });
     }

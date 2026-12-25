@@ -4832,8 +4832,11 @@ function rbSrc(k){
 function rbSrcLine(k){
   var s=rbSrc(k);
   if(!s) return '';
-  var t=(s.name||k)+(s.type?(' \u00b7 '+s.type):'')+(s.retrieved?(' \u00b7 retrieved '+s.retrieved):'');
-  return '<span class="rbsrcnote">'+esc(t)+'</span>';
+  /* the document is named in a citation span, so it takes a number and an entry
+     in the reference list: a source note that names a document without citing it
+     is a document the reader cannot look up from the list */
+  var t=(s.type?(' \u00b7 '+s.type):'')+(s.retrieved?(' \u00b7 retrieved '+s.retrieved):'');
+  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(s.name||k)+'">'+esc(s.name||k)+'</span>'+esc(t)+'</span>';
 }
 function rbText(v){
   if(v==null) return '';
@@ -4867,7 +4870,10 @@ function rbField(label, f){
     body='<ul class="rbcomp">'+v.map(function(x){
       return '<li><b>'+esc(x.n)+'</b>'+(x.f?(' <span class="rbfn">'+esc(x.f)+'</span>'):'')+
         (x.fr?(' <span class="rbnull">'+esc(x.fr)+'</span>'):'')+
-        (x.fsrc?('<div class="rbfsrc">'+esc(x.fsrc)+'</div>'):'')+
+        /* an excipient's function is sourced to a named document (CosIng, the
+           maker's page, a technical data sheet): cited, so it is numbered and
+           listed, not just printed as a sentence */
+        (x.fsrc?('<div class="rbfsrc"><span class="cite" data-cite="'+esc(x.fsrc)+'">'+esc(x.fsrc)+'</span></div>'):'')+
         /* what a named blend is made of, when a source states it: the source's
            own words, and a line saying where they come from */
         (x.what?('<div class="rbwhat">'+esc(x.what)+(x.wsrc?rbSrcLine(x.wsrc):'')+'</div>'):'')+'</li>';
@@ -4886,7 +4892,7 @@ function rbField(label, f){
     } else noteHtml='<div class="rbnote">'+esc(f.note)+'</div>';
   }
   return '<div class="rbrow"><span class="rbk">'+esc(label)+'</span><span class="rbv">'+body+
-    noteHtml+(f.src?rbSrcLine(f.src):'')+'</span></div>';
+    noteHtml+(f.src?rbSrcLine(f.src):'')+(f.src2?rbSrcLine(f.src2):'')+'</span></div>';
 }
 /* A reference product approved outside Egypt: named in full, with its regulator,
    its authorisation number and the regulator's own document, because it is not an
@@ -5049,7 +5055,14 @@ function refBlock(a){
        contradicted itself in two lines. An entry that starts with None is a
        checked-and-agreed note, not a disagreement. */
     var _realConf=ref.conflicts.filter(function(c){ return !/^\s*none\b/i.test(String(c)); });
-    h+='<div class="rbsec rbconf"><div class="rbk2">'+(_realConf.length?'Sources that disagree, both recorded':'No conflict between the sources')+'</div><ul>'+
+    /* the heading is read off the list, not fixed above it: a list whose entries
+       all say one source per field was headed "No conflict between the sources",
+       which claims a comparison that never happened */
+    var _cstate=ref.conflictState||(_realConf.length?'disagree':'one-source');
+    var _chead={disagree:'Sources that disagree, both recorded',
+                'one-source':'One source per field: nothing was compared',
+                unchecked:'Not checked against a second source'}[_cstate]||'Sources, as they stand';
+    h+='<div class="rbsec rbconf" data-cstate="'+esc(_cstate)+'"><div class="rbk2">'+esc(_chead)+'</div><ul>'+
       ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
   }
   var _pe=refEntry(a.id);
