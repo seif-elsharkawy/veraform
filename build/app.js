@@ -1426,7 +1426,7 @@ function renderCard(){
        next render can move or drop, and the section classifier moves every
        child of the card into a tab unless it is told otherwise. */
     card.innerHTML='<div class="card"><p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build or calculate them. What follows is what the record holds and where it came from. There is nothing here to measure until a formula is entered.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
-      (typeof methodsBlock==='function'?methodsBlock(a):'')+'</div>';
+      (typeof methodsBlock==='function'?methodsBlock(a):'')+((window.trialForm)?window.trialForm(a):'')+'</div>';
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
