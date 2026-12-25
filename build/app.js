@@ -1875,6 +1875,19 @@ function apiFigures(a,res){
   });
   return {pct:apiPct,mg:apiMg,n:nAct};
 }
+/* When the tool's own allocation adds up to something other than 100.00 while
+   the masses close on the tablet weight, the tile prints the masses' figure and
+   this sentence says which number is which: the allocation's, rounded, or the
+   record's printed percentages. Nothing is adjusted in either direction. */
+function _allocNote(){
+  try{
+    var t=window.__vfAllocTotal;
+    if(!t||t.allocated==null||t.fromMass==null) return '';
+    if(Math.abs(t.allocated-t.fromMass)<=0.05) return '';
+    return ' The tool\u2019s allocation adds to '+f2(t.allocated)+'% because each row\u2019s percentage is rounded before it is printed; '+
+      'the masses add to '+f2(t.massSum)+' mg against a '+f2(t.tw)+' mg tablet, so the column closes on '+f2(t.fromMass)+'%.';
+  }catch(e){ return ''; }
+}
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
   var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
@@ -1962,7 +1975,7 @@ function cardSummary(a,res,isCap){
     cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
     cell(f2((function(){ var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null; return (_ta!=null?_ta:sp); })())+'%','total of the rows')+
-    '<div class="sumline">'+esc(line)+'</div></div>';
+    '<div class="sumline">'+esc(line)+esc(_allocNote())+'</div></div>';
 }
 window.cardSummary=cardSummary;
 
@@ -2369,7 +2382,10 @@ function renderChips(list){
   /* "All records" keeps the meaning it already had: the records this tool
      builds. The documented compositions it does not build are counted
      separately and are not part of this number */
-  var _elAllN=document.getElementById('lfAllN'); if(_elAllN) _elAllN.textContent=_pbase.filter(isModelled).length;
+  /* the pill counts every record the list shows, the documented gaps included:
+     a pill that says 49 above a list of 51 is the mismatch a reader notices
+     first, and the gaps are records with their own explanation in the list */
+  var _elAllN=document.getElementById('lfAllN'); if(_elAllN) _elAllN.textContent=_pbase.length;
   var _elPubN=document.getElementById('lfPubN'); if(_elPubN) _elPubN.textContent=_pbase.filter(isPublished).length;
   var _elPropN=document.getElementById('lfPropN');
   if(_elPropN) _elPropN.textContent=_pbase.filter(_isProp).length;

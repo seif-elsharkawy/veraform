@@ -2465,7 +2465,16 @@ function toolAllocTotal(a,form){
     if(!rows.length||!(tw>0)) return null;
     var masses=rows.map(function(r){ return Number(r[3]); });
     if(!masses.every(function(m){ return isFinite(m)&&m>0; })) return null;
-    return window.VF_CALC.total(tw,masses);
+    /* The total is the masses over the tablet weight, not the sum of the
+       percentages: each percentage is rounded before it is printed, and six
+       rounded figures can add to 100.04 on a formula whose masses close
+       exactly. A column this tool builds closes on 100.00. The allocation's own
+       sum is kept beside it so the card can say so when the two disagree. */
+    var _sum=masses.reduce(function(x,m){ return x+m; },0);
+    var _fromMass=Math.round((_sum/tw*100)*100)/100;
+    var _alloc=window.VF_CALC.total(tw,masses);
+    window.__vfAllocTotal={fromMass:_fromMass,allocated:_alloc,tw:tw,massSum:_sum};
+    return _fromMass;
   }catch(e){ return null; }
 }
 window.toolAllocTotal=toolAllocTotal;
