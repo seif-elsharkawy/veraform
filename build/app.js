@@ -1793,20 +1793,31 @@ function apiStatus(sib){
 /* the index's rows: one per API, in the group of the first form its records
    are built in. Counting and rendering both read this one list, so a button
    cannot say 3 and then show 1 row. */
+/* One row per record. A row that stands for several records has to choose which
+   one it opens and leave the others with no way in from the list, which is how
+   the 250 mg capsule became reachable only by deep link. The substance is a
+   heading above its rows instead, so nothing is hidden and there is no grouping
+   rule left to get wrong when a record is added. */
 function apiRowsOf(list){
-  var byKey={}, out=[];
+  var out=[];
   ['tablet','capsule','gel','docgap'].forEach(function(g){
     list.filter(function(a){ return recForm(a)===g; }).forEach(function(a){
-      var k=apiKey(a);
-      if(byKey[k]){ byKey[k].recs.push(a); return; }
-      var row={key:k,group:g,recs:[a]}; byKey[k]=row; out.push(row);
+      out.push({key:a.id,group:g,recs:[a],sub:(substanceMap()[a.id]||a.id)});
     });
   });
   out.forEach(function(r){
-    r.sortKey=String(apiName(r.recs[0])).toLowerCase();
+    var a=r.recs[0];
+    r.sortKey=(String(subName(r.sub)).toLowerCase()+' '+String(idxStrength(a)||'').toLowerCase()).trim();
   });
   out.sort(function(x,y){ return x.sortKey.localeCompare(y.sortKey,'en',{sensitivity:'base'}); });
   return out;
+}
+/* the heading a substance's rows sit under: the name of the first record the
+   tool holds for it, without the parenthetical strength */
+function subName(k){
+  var s=null;
+  try{ s=DATA.filter(function(x){ return (substanceMap()[x.id]||x.id)===k; })[0]||null; }catch(e){ s=null; }
+  return s?String(s.name||s.id).replace(/\s*\(.*\)$/,''):String(k||'');
 }
 function formWord(a){
   var f=recForm(a);
@@ -2647,7 +2658,7 @@ function renderChips(list){
      substances are the unit of the list, and the sentence says which is which */
   if(note){
     var _nrec=recordTotal(), _nsub=substanceCount(), _nrow=rowCount();
-    if(_nsub<_nrec) note.textContent+=' '+_nrec+' records, '+_nsub+' substances, '+_nrow+' rows: a substance held in more than one form or strength takes a row of its own, and each row is labelled with the record it opens.';
+    if(_nsub<_nrec) note.textContent+=' '+_nrec+' records, '+_nsub+' substances, '+_nrow+' rows: every record has a row of its own, and a substance with more than one record carries a heading above its rows.';
   }
   try{ _paintFormFilters(); }catch(e){}
   var _sumEl=document.getElementById('lfSum');
@@ -2747,7 +2758,19 @@ function renderChips(list){
     var head=document.createElement('div'); head.className='idxhead';
     head.innerHTML='<span class="idxname">'+esc(_headName)+'</span><span class="idxn">'+_rows.length+'</span>';
     wrap.appendChild(head);
+    var _subN={}; _rows.forEach(function(r){ _subN[r.sub]=(_subN[r.sub]||0)+1; });
+    var _lastSub=null;
     _rows.forEach(function(r){
+      /* a substance with more than one record carries a heading above its rows;
+         one record needs no heading, because the row already names it */
+      if(r.sub!==_lastSub){
+        _lastSub=r.sub;
+        if(_subN[r.sub]>1){
+          var sh=document.createElement('div'); sh.className='idxhead idxsub';
+          sh.innerHTML='<span class="idxname">'+esc(subName(r.sub))+'</span><span class="idxn">'+_subN[r.sub]+'</span>';
+          wrap.appendChild(sh);
+        }
+      }
       var sib=r.recs;
       var openRec=sib.filter(function(x){ return x.id===S.id; })[0]||sib[0];
       var b=document.createElement('button');
@@ -2757,7 +2780,7 @@ function renderChips(list){
          opens. Taking it from the group's root while the id followed another
          record was the lie: a row labelled with one product opened another. */
       var nm=esc(String(openRec.name||openRec.id||'').replace(/\s*\(.*\)$/,''));
-      var _st=strengthSiblings(openRec);
+      var _st=(sib.length>1)?strengthSiblings(openRec):[];
       var strTxt=(_st.length>1)
         ? (_st.length+' strengths \u00b7 '+_st.map(function(x){ return strengthLabel(x); }).join(' / '))
         : idxStrength(openRec);
