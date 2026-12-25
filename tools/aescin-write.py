@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Write the nine changed fields of the aescin-deas-gel record, using the
-credentials of whoever runs it (gcloud auth print-access-token). Reads the
-document before and after so both states are recorded."""
-import json, subprocess, urllib.request
+"""Write the changed fields of the aescin-deas-gel record, using the credentials
+of whoever runs it (gcloud auth print-access-token). Reads the document before
+and after so both states are recorded.
+
+    python3 aescin-write.py                   # the nine fields of the Egypt-first pass
+    python3 aescin-write.py brands brandNote  # only the fields named on the command line
+
+The values come from build/formulas-snapshot.json on main, so the record on the
+page and the record in Firestore are written from one file."""
+import json, subprocess, sys, urllib.request
 
 PROJECT = "veraform-5dc23"
 DOC = "projects/%s/databases/(default)/documents/formulas/aescin-deas-gel" % PROJECT
@@ -42,6 +48,7 @@ def rows_of(f):
         return len(f.get("formula", {}).get("arrayValue", {}).get("values", []))
 
 def main():
+    fields = sys.argv[1:] or FIELDS
     tok = token()
     before = get(tok)
     bf = before.get("fields", {})
@@ -49,9 +56,9 @@ def main():
     print("BEFORE process: %s" % str(bf.get("process", {}).get("stringValue"))[:70])
 
     rec = [r for r in json.load(urllib.request.urlopen(SNAP)) if r.get("id") == "aescin-deas-gel"][0]
-    payload = {k: typed(wrap(rec[k])) for k in FIELDS}
+    payload = {k: typed(wrap(rec[k])) for k in fields}
     body = json.dumps({"fields": payload}).encode()
-    mask = "&".join("updateMask.fieldPaths=" + k for k in FIELDS)
+    mask = "&".join("updateMask.fieldPaths=" + k for k in fields)
     req = urllib.request.Request(BASE + "?" + mask, data=body, method="PATCH",
                                  headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
     urllib.request.urlopen(req)
@@ -66,7 +73,7 @@ def main():
     changed = [k for k in bf if k in af and json.dumps(bf[k], sort_keys=True) != json.dumps(af[k], sort_keys=True)]
     print("FIELDS LOST: %s" % (lost or "none"))
     print("FIELDS CHANGED: %s" % (",".join(changed) or "none"))
-    print("CHANGED OUTSIDE THE NINE: %s" % (",".join([k for k in changed if k not in FIELDS]) or "none"))
+    print("CHANGED OUTSIDE THE REQUESTED FIELDS: %s" % (",".join([k for k in changed if k not in fields]) or "none"))
 
 if __name__ == "__main__":
     main()
