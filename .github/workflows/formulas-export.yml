@@ -8,9 +8,15 @@ name: formulas-export
 # service account with roles/datastore.viewer on veraform-5dc23. Without it the
 # job fails and the snapshot is left exactly as it was.
 
+# The nightly schedule is off until the database half of the references
+# migration lands. Firestore still holds positional reference pointers and the
+# snapshot on main is keyed by identity, so an unattended run tonight would
+# write positions back over it: the guard below would stop the commit, but the
+# job would fail every night for a reason nobody is watching. Run it by hand
+# with workflow_dispatch when the migration is done, then put the schedule back.
 on:
-  schedule:
-    - cron: '10 3 * * *'
+#  schedule:
+#    - cron: '10 3 * * *'
   workflow_dispatch:
 
 permissions:
