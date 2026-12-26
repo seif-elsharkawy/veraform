@@ -4749,9 +4749,13 @@ function numberReferences(root){
       var e=entries[i];
       if(e.text===p.text) return e;
       if(p.url&&e.url&&p.url===e.url) return e;
-      /* the same document number is the same document, whatever page or table
-         each citation happens to name */
-      if(p.tok&&e.tok&&p.tok===e.tok) return e;
+      /* a document number is one document whatever wording surrounds it, but one
+         number per document-and-page, as the note above says: two citations of
+         one document that each name a different page or table are two entries,
+         because the entry has to carry the page the row's own sentence names. A
+         citation that names no page still joins the document's entry, so a
+         document cited with and without a page is not printed twice. */
+      if(p.tok&&e.tok&&p.tok===e.tok&&(!p.locator||!e.locator||p.locator===e.locator)) return e;
       if(p.tok&&e.tok===p.tok&&e.locator===p.locator) return e;
       if(e.docKey===p.docKey&&e.locator===p.locator&&e.band===p.band) return e;
       if(e.docKey===p.docKey&&e.band===p.band&&e.pages.length&&p.pages.length&&
