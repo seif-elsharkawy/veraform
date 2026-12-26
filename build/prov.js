@@ -25,12 +25,21 @@ var RULES=[
  {re:/(inactive ingredient database|inactive ingredients database|iig\b|iid\b)/i, status:'Primary Regulatory Source', why:'FDA Inactive Ingredient Database'},
  {re:/(orange book|drugs@fda|dailymed|openfda|accessdata\.fda|fda\.gov|\bfda\b)/i, status:'Primary Regulatory Source', why:'US FDA publication'},
  {re:/(summary of product characteristics|\bsmpc\b|prescribing information|product information|product labelling|product labeling)/i, status:'Primary Regulatory Source', why:'regulator-approved product information'},
- {re:/(public assessment report|assessment report|\bwho\b|world health organization|trs\s*\d|\bich\b|\bema\b|european medicines agency|\bmhra\b|\bhpra\b|\bnafdac\b|egyptian drug authority|\beda\b|\biso\s*\d|australian commission|medicine finder)/i, status:'Primary Regulatory Source', why:'regulator, intergovernmental body or international standard'},
- {re:/(ph\.?\s*eur|european pharmacopoeia|united states pharmacop|\busp\b|british pharmacop|\bjp\b|pharmacopoeia|monograph)/i, status:'Official Pharmacopoeia', why:'pharmacopoeial text'},
+ {re:/(public assessment report|assessment report|\bwho\b|world health organization|trs\s*\d|\bich\b|\bema\b|european medicines agency|\bmhra\b|\bhpra\b|\bnafdac\b|egyptian drug authority|\beda\b|\biso\s*\d|australian commission|medicine finder|\bnmpa\b|national medical products administration|国药准字)/i, status:'Primary Regulatory Source', why:'regulator, intergovernmental body or international standard'},
+ /* A biowaiver monograph is a review article published by FIP or in J Pharm Sci,
+    not a pharmacopoeial text. The rule below matches the bare word "monograph",
+    so without this line every biowaiver monograph on the site is stamped
+    Official Pharmacopoeia: 14 sources were, before this line existed. */
+ {re:/(biowaiver monograph|biowaiver list)/i, status:'Peer-Reviewed Literature', why:'biowaiver monograph: peer-reviewed literature, not a pharmacopoeial text'},
+ {re:/(ph\.?\s*eur|european pharmacopoeia|united states pharmacop|\busp\b|british pharmacop|\bjp\b|pharmacopoeia)/i, status:'Official Pharmacopoeia', why:'pharmacopoeial text'},
  {re:/(pubchem|kegg|drugbank|chemspider|chembl|wikipedia|wikidata|egyptian drug database|\beddb\b|market snapshot)/i, status:'Secondary Database', why:'aggregator database'},
- {re:/(j pharm sci|jpharmsci|aaps|int j pharm|eur j pharm|pharm res|pharmaceutics|pharm dev technol|dissolution technol|j pharm anal|asian j pharm|afr j pharm|ars pharm|rev cienc|acta pharm|quim nova|iistj|journal|et al\.|\bpmc\b|chem eng|int j powder metall|trans metall soc)/i, status:'Peer-Reviewed Literature', why:'journal article'},
+ {re:/(j pharm sci|jpharmsci|aaps|int j pharm|eur j pharm|pharm res|pharmaceutics|pharm dev technol|dissolution technol|j pharm anal|asian j pharm|afr j pharm|ars pharm|rev cienc|acta pharm|quim nova|iistj|journal|et al\.|\bpmc\b|chem eng|int j powder metall|trans metall soc|colloids and interfaces)/i, status:'Peer-Reviewed Literature', why:'journal article'},
+ /* A journal article whose title opens with its author list names no journal
+    at all ("Ahn, Kim, Nam, ... , Preparation of ..."). Two sources sat
+    unclassified for that reason. */
+ {re:/^(?:[A-Z][A-Za-z\-']+(?:,\s*|\s+and\s+)){2,}/i, status:'Peer-Reviewed Literature', why:'author list before the title: a journal article'},
  {re:/(edition|\bed\.|handbook|a practical guide|crc press|informa|elsevier|springer|wiley)/i, status:'Secondary Database', why:'book or secondary compilation'},
- {re:/(jrs|basf|ashland|iff\b|roquette|colorcon|dow\b|dupont|merck kgaa|capsugel|lonza|torpac|technical|formulation example|application note|data ?sheet|brochure|vivion|lfamachines)/i, status:'Manufacturer Technical Documentation', why:'manufacturer document'},
+ {re:/(jrs|basf|ashland|iff\b|roquette|colorcon|dow\b|dupont|merck kgaa|capsugel|lonza|torpac|technical|formulation example|application note|data ?sheet|brochure|vivion|lfamachines|lubrizol)/i, status:'Manufacturer Technical Documentation', why:'manufacturer document'},
  {re:/(\bUS\s?[\d,]{6,}|\bEP\s?[\d,]{6,}|\bCN\s?[\d,]{6,}|\bWO\s?[\d,]{6,}|patent)/i, status:'Unverified / Requires confirmation', why:'patent disclosure: not a regulatory, pharmacopoeial, peer-reviewed or manufacturer document, so it does not fit these categories. Treat the composition as a lead to check, not as a source'}
 ];
 
