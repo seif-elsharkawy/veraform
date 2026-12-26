@@ -3478,7 +3478,17 @@ function updateMineCount(){
   n.hidden=(c===0);
 }
 var sheetEl=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), sheetTitle=document.getElementById('sheetTitle');
-function openSheet(title,html){
+function openSheet(title,html,placement){
+  sheetEl.classList.remove('drafts-sheet'); sheetEl.style.removeProperty('--drafts-sheet-top');
+  if(placement==='drafts'){
+    var landmarkBottom=0;
+    ['header','.searchbox'].forEach(function(sel){
+      var el=document.querySelector(sel);
+      if(el){ var r=el.getBoundingClientRect(); if(r.bottom>0) landmarkBottom=Math.max(landmarkBottom,r.bottom); }
+    });
+    sheetEl.style.setProperty('--drafts-sheet-top',Math.ceil(landmarkBottom+12)+'px');
+    sheetEl.classList.add('drafts-sheet');
+  }
   sheetTitle.textContent=title; sheetBody.innerHTML=html; sheetEl.hidden=false;
   document.body.style.overflow='hidden'; sheetEl.querySelector('.sheetIn').scrollTop=0;
 }

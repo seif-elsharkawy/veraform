@@ -111,7 +111,7 @@ function openDrafts(view){
         (a.contact?(' &middot; contact left: '+esc(a.contact)):' &middot; no contact left')+
         (a.sent?' &middot; sent':(' &middot; '+(a.queued?'queued, will retry':'kept on this device')))+'</div></div>';
     });
-    openSheet('Drafts \u2014 not published', tabs+h2);
+    openSheet('Drafts \u2014 not published', tabs+h2, 'drafts');
     var tb2=document.getElementById('draftTabs');
     if(tb2) tb2.onclick=function(e){ var b=e.target.closest?e.target.closest('[data-dv]'):null; if(b) openDrafts(b.getAttribute('data-dv')); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-demdel]'),function(b){
@@ -129,7 +129,7 @@ function openDrafts(view){
     DRAFTS.forEach(function(d){ h+=draftHtml(d); });
   }
   if(DRAFTS_REFUSED) h+='<div class="msg" style="border-color:#ed313e;color:#8a1017">'+DRAFTS_REFUSED+' draft file(s) were refused: a draft that claims to count as published is not shown at all.</div>';
-  openSheet('Drafts \u2014 not published', h);
+  openSheet('Drafts \u2014 not published', h, 'drafts');
 }
 
 (function(){
