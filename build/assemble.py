@@ -117,6 +117,43 @@ def snapshot_data_block(blocks):
         lambda m: m.group(1) + payload + m.group(2),
         blocks, count=1, flags=re.S)
 
+def chem_extra_block(blocks):
+    """Add substances this build holds in build/chem-extra.json to #chemdata.
+
+    The chemical block is keyed on the substance, so a substance is added once
+    and every record that names it finds it. This only ever adds a key that is
+    not already there: an existing entry is the record of a reading that was
+    checked, and a generated file must not overwrite it. Idempotent, so a build
+    run twice writes the same page.
+    """
+    path = os.path.join(HERE, "chem-extra.json")
+    if not os.path.exists(path):
+        return blocks
+    with open(path, encoding="utf-8") as f:
+        extra = json.load(f)
+    m = re.search(r'(<script id="chemdata"[^>]*>)(.*?)(</script>)', blocks, re.S)
+    if not m:
+        return blocks
+    chem = json.loads(m.group(2))
+    apis = chem.setdefault("apis", {})
+    added = 0
+    for key, entry in extra.items():
+        if key in apis:
+            # an existing entry is a reading that was checked: this file may
+            # only fill a field that is absent - a structure image the entry
+            # never carried - and may never replace one it holds
+            for fld, val in entry.items():
+                if fld not in apis[key] or apis[key][fld] in (None, "", []):
+                    apis[key][fld] = val
+                    added += 1
+            continue
+        apis[key] = entry
+        added += 1
+    if not added:
+        return blocks
+    payload = json.dumps(chem, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return blocks[:m.start(2)] + payload + blocks[m.end(2):]
+
 def main():
     # both checks are part of the build, not optional extras: a check that can go
     # missing without saying so is a check that is not there. A tree without them
@@ -210,7 +247,7 @@ def main():
         head.rstrip("\n") + "\n"
         + sentry_loader + "\n"
         + "<script>\n" + sentry_init + "\n</script>\n"
-        + snapshot_data_block(data) + "\n" + draft_block + "\n"
+        + chem_extra_block(snapshot_data_block(data)) + "\n" + draft_block + "\n"
         + "<script>\n" + prov + "\n</script>\n"
         + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"

@@ -2802,23 +2802,16 @@ function docGapCard(a){
     h+='<li><b>'+esc(r.name)+'</b> \u2014 '+esc(r.note||'')+(r.flag?' <span class="rstat none" data-flag="'+esc(r.flag)+'">'+esc(r.flag)+'</span>':'')+'</li>';
   });
   h+='</ul></div></details>';
-  /* a documented-but-not-built record prints no chemical data. Silence reads as
-     no data held, which is a different claim: the sentence names the substance
-     and says what the card does. */
+  /* A documented-but-not-built record prints the chemical section too. The data
+     belongs to the substance, not to whether a formula has been built: this
+     card used to print a sentence saying the structure was held but printed
+     only on the records with a formula, which is a fact about this build's
+     layout dressed up as a fact about the substance. The block resolves the
+     substance the same way the built cards do, so a shared substance prints the
+     same structure on both, and a record whose substance this build holds no
+     entry for gets the block's own named gap rather than silence. */
   try{
-    if(typeof window.chemSubstance==='function'){
-      var _cs=window.chemSubstance(a)||[];
-      var _rn=String(a.name||a.id||'').split(/\s+(?:\d|\()/)[0];
-      var _sn=_cs.length?_cs.map(function(x){return String(x.name||'');}).join(' and '):_rn;
-      /* the stored name is the table key on some entries and a display name on
-         others: the sentence starts with a capital either way */
-      if(_sn) _sn=_sn.charAt(0).toUpperCase()+_sn.slice(1);
-      var _cid=_cs.length?_cs.map(function(x){return 'CID '+String(x.cid);}).join(' and '):'';
-      h+='<div class="msg" data-chem-note="1"><b>Chemical data.</b> This card is a record documented but not built here, so it carries no chemical-data block. ';
-      h+=_cs.length?('This tool holds a structure for '+esc(_sn)+' ('+esc(_cid)+'); it is printed on the records that carry a formula, and this card does not.')
-        :('This tool holds no chemical record for '+esc(_sn)+', and none is implied.');
-      h+='</div>';
-    }
+    if(typeof window.chemBlock==='function'){ h+='<details open><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>'; }
   }catch(e){}
   h+='<p class="small" style="margin-top:10px">'+(d.percentColumn?("This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool and it carries no badge that claims a formula. The percentage column is this tool's arithmetic on the document's masses, and nothing else on it is calculated."):("This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool, it carries no badge that claims a formula, and nothing on it is calculated."))+'</p>';
   h+='</div>';
