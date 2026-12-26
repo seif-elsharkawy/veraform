@@ -7586,8 +7586,9 @@ var REFPROD={
      ]
     }
    ],
-   "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
+   "excipNote": "Copied from the leaflet named in ref.eda.leaflet; the leaflet carries an approval date of 21/5/2026.",
    "leaflet": "https://196.46.22.218/Attachments/20870516_1014649202026939.pdf",
+   "leafletApproved": "2026-05-21",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {

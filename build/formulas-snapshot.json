@@ -3252,7 +3252,7 @@
   "bcs": "III/IV",
   "dose": "12.5-25 mg once daily (up to 50 mg/day)",
   "sol": "Poorly soluble in water; a weak acid, so solubility improves only at pH above about 8, which the gut never reaches.",
-  "ph": "Chemically stable in the solid state. A DSC compatibility study reports that both lactose and mannitol interact with hydrochlorothiazide (Oliveira et al., Molecules 2014;19:16824). Lactose is a reducing sugar and the API carries a primary amine, so a Maillard reaction is the expected mechanism there; mannitol has no carbonyl and cannot react that way. The study reports the thermal interaction and not the mechanism, so the Maillard route is an expectation to test, not a finding.",
+  "ph": "Chemically stable in the solid state. A DSC compatibility study reports that both lactose and mannitol interact with hydrochlorothiazide (Oliveira et al., Molecules 2014;19:16824), and it assigns no mechanism: its discussion cites the amine-lactose Maillard route in general, and its conclusion says only that lactose “has been shown to be incompatible with HCTZ”. The structure does not make that route the obvious one: the molecule carries a secondary ring amine and a primary sulfonamide, and no primary amine. Mannitol is reported incompatible in the same study, which a carbonyl-amine mechanism does not explain. Treat both fillers as reported interactions with an unexplained cause, and prove stability rather than reason from a mechanism.",
   "challenge": "Low solubility plus a very low dose: dissolution and content uniformity are both tight, and the obvious fillers (lactose, mannitol) are the ones with a documented interaction.",
   "process": "Wet granulation or direct compression",
   "basis": "Reference product excipients and the documented lactose/mannitol incompatibility; formula is a typical starting range built to avoid that interaction. The 25 mg tablet and its inactive ingredients are from the DailyMed label named in the reference list; that label is the source for this strength. The DailyMed label for this product lists dibasic calcium phosphate, lactose, pregelatinised starch, sodium starch glycolate and magnesium stearate. This record is built without lactose on purpose - the documented lactose/mannitol incompatibility is why - so its rows differ from that list by design, and the difference is this tool’s, not the label’s.",
@@ -9590,7 +9590,7 @@
   "cautions": [
    "Content uniformity: 10 mg in about 130 mg is a low-dose blend; validate it and consider a common blend for the 5 mg and 10 mg strengths.",
    "Do not over-lubricate: at 1% magnesium stearate a small tablet is already at the limit.",
-   "Lactose monohydrate is the reference filler; the API is a piperazine rather than a reactive amine, so the Maillard risk is low.",
+   "Lactose monohydrate is the reference filler; the API's two piperazine nitrogens are tertiary and it carries no primary amine, so the Maillard risk is low.",
    "Scored tablets need a validated subdivision test: a 10 mg tablet split in half must still pass uniformity of mass."
   ],
   "refs": [
