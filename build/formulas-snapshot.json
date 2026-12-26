@@ -5962,10 +5962,10 @@
    "state": "full",
    "kind": "Hard capsule",
    "size": "0",
-   "fill": 357.0,
+   "fill": 357.41,
    "refDose": 100,
-   "factor": 1.15,
-   "process": "Blend, slug or dry granulate if the bulk density is low, fill 357 mg per capsule",
+   "factor": 1.1541,
+   "process": "Blend, slug or dry granulate if the bulk density is low, fill 357.41 mg per capsule",
    "reason": "Doxycycline hyclate is classically a capsule (Vibramycin 100 mg in Egypt). The fill weight is calculated from the reference excipient list, not quoted from a published formula.",
    "refs": [
     "s-yxc7piyvpc"
