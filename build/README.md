@@ -60,3 +60,9 @@ Band claim: a rendered band chip that carries at least one reference number and 
     node build/measure-bands.mjs --json
 
 The chips sit in each row's detail row (`tr.det`), which is `display:none` until the row's expander is used, so a harness that does not open the detail rows measures a page nobody sees. The script prints the unit with the numbers, so a quoted count carries its own definition, and it exits non-zero when the page renders no record list so a silent zero cannot pass as a clean run.
+
+## The conflict count
+
+    node build/measure-conflicts.mjs [--out /tmp/conflicts.json] [--shots DIR] [--ids a,b,c]
+
+Opens every record, reads the reference block on the card, and prints how many records carry a reference state, how many render a reference block, how many render the conflict block that names the sources, and every record that draws no conflict block, with its reference state - so a record that simply carries no conflict entries is visible next to one that lost its heading. The per-record JSON holds each block's state, heading and entries in order, which is what makes a before-and-after comparison a list of records rather than a number.
