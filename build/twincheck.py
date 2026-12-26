@@ -77,6 +77,15 @@ def check(snapshot_path=SNAP, baseline_ref="origin/main"):
         html_basis = strip(" ".join(rec.get("basisHTML") or []))
         html_caut = strip(" ".join(rec.get("cautionsHTML") or []))
         for field, twin in (("basis", html_basis), ("cautions", html_caut)):
+            # A field with no HTML twin has nothing to drift from. The card
+            # renders the plain field itself when the twin is empty (the basis
+            # paragraph on a record with basisHTML null is that field, and it is
+            # on the page), so a sentence added there is not invisible and
+            # failing it would be a false positive that teaches the next person
+            # to work around this check. Only a field WITH a twin can lose a
+            # sentence to it.
+            if not twin:
+                continue
             now = sentences(rec.get(field) or "") if field == "basis" else [
                 s for item in (rec.get("cautions") or []) for s in sentences(item)]
             before = set(sentences(prev.get(field) or "") if field == "basis" else [

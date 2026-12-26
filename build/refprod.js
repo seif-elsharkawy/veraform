@@ -9576,8 +9576,8 @@ var REFPROD={
      },
      "dissolution": {
       "v": {
-       "fda": "Not captured for telmisartan in this pass.",
-       "usp": "Telmisartan Tablets: this tool's methods field holds the USP row; conditions were not re-read for this record"
+       "fda": "The FDA database row gives no conditions of its own: it says \u201cRefer to USP\u201d (row updated 01/05/2012).",
+       "usp": "Telmisartan Tablets: the conditions printed on the References tab are the USP database rows this build holds for this product"
       },
       "src": "usp-diss"
      },
