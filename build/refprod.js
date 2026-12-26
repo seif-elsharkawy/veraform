@@ -48,7 +48,8 @@ var REFPROD={
     "type": "regulator-approved leaflet (PDF)",
     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry",
     "url": "per record, see eda.leaflet",
-    "retrieved": "2026-12-24"
+    "retrieved": "2026-12-24",
+    "gated": "Captcha-gated: one reading, not independently re-checkable."
    },
    "ob": {
     "type": "regulatory database (published data file)",
@@ -81,7 +82,8 @@ var REFPROD={
     "type": "pharmacopoeial general chapter",
     "name": "USP General Chapter <1724> Semisolid Drug Products \u2014 Performance Tests",
     "note": "the chapter that sets out the diffusion-cell equipment and the parameters of an in vitro release test on a semisolid; the chapter itself is behind a subscription and was not read in full here, so the conditions this record prints are the ones FDA's IVRT guidance restates from it",
-    "retrieved": "2026-12-26"
+    "retrieved": "2026-12-24",
+    "gated": "Subscription: one reading, not independently re-checkable."
    },
    "fda-ivrt": {
     "type": "regulatory guidance (draft, non-binding)",

@@ -4904,7 +4904,13 @@ function rbSrcLine(k){
     try{ var _e=(typeof S!=='undefined'&&S&&S.id&&typeof refEntry==='function')?refEntry(S.id):null;
       if(_e&&_e.leafletName) nm=_e.leafletName; }catch(_x){}
   }
-  var t=(s.type?(' \u00b7 '+s.type):'')+(s.retrieved?(' \u00b7 retrieved '+s.retrieved):'');
+  /* a source nobody can re-check says so inside the citation, not beside it: the
+     entry in the reference list is what a reader lands on, and a date printed
+     next to the chip never reaches it */
+  if(s.gated){
+    nm=nm+', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated;
+  }
+  var t=(s.type?(' \u00b7 '+s.type):'')+((s.retrieved&&!s.gated)?(' \u00b7 retrieved '+s.retrieved):'');
   return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(nm)+'">'+esc(nm)+'</span>'+esc(t)+'</span>';
 }
 function rbText(v){
