@@ -233,21 +233,13 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 .tbtn.tp{flex:0 0 auto;justify-content:flex-start;text-align:left;font-size:13px;font-weight:600;min-height:38px;padding:7px 10px}
 .tbtn.tp .n{margin-left:auto}
 @media screen and (min-width:721px){.toolbar>.tbtn{flex:0 0 auto;padding:9px 16px}}
-.sheet{position:fixed;inset:0;background:rgba(9,24,32,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;background:rgba(9,24,32,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:var(--sheet-top,12px) 12px 12px;box-sizing:border-box}
 .sheet[hidden]{display:none}
-.sheetIn{background:var(--bg);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28)}
-.sheetHead{position:sticky;top:0;background:var(--ink);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
+.sheetIn{background:var(--bg);width:100%;max-width:760px;display:flex;flex-direction:column;max-height:calc(var(--sheet-height,100vh) - var(--sheet-top,12px) - 24px);overflow:hidden;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+.sheetHead{position:sticky;top:0;background:var(--ink);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3;flex:0 0 auto}
 .sheetHead h2{margin:0;font-size:16px;font-weight:650}
 .sheetHead .x{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:21px;line-height:1;width:36px;height:36px;border-radius:9px;cursor:pointer}
-.sheetBody{padding:12px 12px 34px}
-/* The Drafts sheet starts below the page landmarks, not at the bottom. */
-.sheet.drafts-sheet{align-items:flex-start;padding:var(--drafts-sheet-top,12px) 12px 12px;box-sizing:border-box}
-.sheet.drafts-sheet .sheetIn{max-height:calc(100vh - var(--drafts-sheet-top,12px) - 24px);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
-/* Only the two tall utility panels requested here use a bounded, scrolling body. */
-.sheet.top-scroll-sheet{align-items:flex-start;padding:var(--drafts-sheet-top,12px) 12px 12px;box-sizing:border-box}
-.sheet.top-scroll-sheet .sheetIn{display:flex;flex-direction:column;max-height:calc(100vh - var(--drafts-sheet-top,12px) - 24px);overflow:hidden;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
-.sheet.top-scroll-sheet .sheetHead{flex:0 0 auto}
-.sheet.top-scroll-sheet .sheetBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheetBody{padding:12px 12px 34px;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .fld{margin:0 0 10px}
 .fld label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
 .fld .hint{font-weight:400}

@@ -146,7 +146,7 @@ function open(id,focus){
   if(focus){
     setTimeout(function(){
       var st=document.querySelector('#trOut [data-step="'+focus+'"]');
-      var sc=document.querySelector('.sheetIn');
+      var sc=document.getElementById('sheetBody');
       if(st&&sc){
         var top=st.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
         sc.scrollTop=Math.max(0,top-70);

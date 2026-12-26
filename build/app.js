@@ -3478,21 +3478,26 @@ function updateMineCount(){
   n.hidden=(c===0);
 }
 var sheetEl=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), sheetTitle=document.getElementById('sheetTitle');
-function openSheet(title,html,placement){
-  sheetEl.classList.remove('drafts-sheet'); sheetEl.classList.remove('top-scroll-sheet');
-  sheetEl.style.removeProperty('--drafts-sheet-top');
-  if(placement==='drafts'||placement==='top-scroll'){
-    var landmarkBottom=0;
-    ['header','.searchbox'].forEach(function(sel){
-      var el=document.querySelector(sel);
-      if(el){ var r=el.getBoundingClientRect(); if(r.bottom>0) landmarkBottom=Math.max(landmarkBottom,r.bottom); }
-    });
-    sheetEl.style.setProperty('--drafts-sheet-top',Math.ceil(landmarkBottom+12)+'px');
-    if(placement==='drafts') sheetEl.classList.add('drafts-sheet');
-    if(placement==='top-scroll') sheetEl.classList.add('top-scroll-sheet');
-  }
+function positionSheet(){
+  if(sheetEl.hidden) return;
+  var landmarkBottom=0;
+  ['header','.searchbox'].forEach(function(sel){
+    var el=document.querySelector(sel);
+    if(el){ var r=el.getBoundingClientRect(); if(r.bottom>0) landmarkBottom=Math.max(landmarkBottom,r.bottom); }
+  });
+  var top=Math.ceil(landmarkBottom+12);
+  var height=window.innerHeight||document.documentElement.clientHeight;
+  var head=sheetEl.querySelector('.sheetHead');
+  var headHeight=head?head.getBoundingClientRect().height:0;
+  if(height-top-24<headHeight) top=0;
+  sheetEl.style.setProperty('--sheet-top',top+'px');
+  sheetEl.style.setProperty('--sheet-height',height+'px');
+}
+window.addEventListener('resize',positionSheet);
+function openSheet(title,html){
   sheetTitle.textContent=title; sheetBody.innerHTML=html; sheetEl.hidden=false;
-  document.body.style.overflow='hidden'; sheetEl.querySelector('.sheetIn').scrollTop=0;
+  document.body.style.overflow='hidden'; sheetBody.scrollTop=0;
+  positionSheet();
 }
 function closeSheet(){ sheetEl.hidden=true; document.body.style.overflow=''; }
 document.getElementById('sheetX').onclick=closeSheet;
@@ -3542,7 +3547,7 @@ function openForm(e){
   h+='<div class="fld"><label>Cautions <span class="hint">(one per line)</span></label><textarea id="f_caut" placeholder="One caution per line">'+esc(e?(e.cautions||[]).join('\n'):'')+'</textarea></div>';
   h+='<div class="fld"><label>Your source <span class="hint">(the paper, report or URL these numbers come from)</span></label><input id="f_src" autocomplete="off" value="'+esc(e?e.source:'')+'" placeholder="DOI, URL, or your report number"></div>';
   h+='<div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="tbtn primary" id="f_save">'+(EDITING?'Save changes':'Save entry')+'</button><button type="button" class="tbtn" id="f_cancel">Cancel</button></div>';
-  openSheet(EDITING?'Edit API':'Add a new API', h, EDITING?null:'top-scroll');
+  openSheet(EDITING?'Edit API':'Add a new API', h);
   renderExc(); updCalc();
   document.getElementById('f_addrow').onclick=function(){ EXC.push(blankExc()); renderExc(); updCalc(); };
   document.getElementById('f_cancel').onclick=closeSheet;
@@ -3771,7 +3776,7 @@ function openMine(){
     h+='<div style="display:flex;gap:6px"><button class="mini" type="button" data-open="'+esc(a.id)+'">Open</button><button class="mini" type="button" data-edit="'+esc(a.id)+'">Edit</button><button class="mini danger" type="button" data-del="'+esc(a.id)+'">Delete</button></div></div>';
   });
   h+='<p class="small" style="margin-top:10px">The 35 built-in APIs cannot be edited or deleted: they are curated, with a source per row. To change one, add your own version instead, and send it back so the next version carries the correction.</p>';
-  openSheet('My entries',h,'top-scroll');
+  openSheet('My entries',h);
   document.getElementById('expJson').onclick=exportJSON;
   document.getElementById('expCsv').onclick=exportCSV;
   document.getElementById('impBtn').onclick=function(){ var b=document.getElementById('impBox'); b.hidden=!b.hidden; };
