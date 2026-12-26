@@ -7,9 +7,13 @@ name: Deploy verification
 # therefore be green while the site keeps serving the previous page. This job
 # looks at what the site actually serves, not at the deploy's status.
 #
-# It retries for about six minutes, because Pages took 40-50 seconds to build
-# and the CDN can lag behind the deploy. It only fails once that window is gone,
-# and it prints both hashes so the log says what the site is serving.
+# It waits for the Pages build of this push to leave queued/building before it
+# probes, then retries for about six minutes, because Pages took 40-50 seconds
+# to build and the CDN can lag behind the deploy. Waiting first is what stops a
+# probe window shorter than a build from reporting a stale site on a push that
+# is fine: the day that happens on a push that is not fine, nobody believes it.
+# It only fails once the probe window is gone, and it prints both hashes and the
+# state of the Pages build, so the log says what the site is serving and why.
 
 on:
   push:
@@ -18,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  pages: read
 
 jobs:
   verify-live-page:
@@ -29,7 +34,31 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Wait for this push's Pages build to finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          API="https://api.github.com/repos/${{ github.repository }}/pages/builds?per_page=5"
+          waited=0
+          limit=600
+          while [ "$waited" -lt "$limit" ]; do
+            body=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API")
+            inflight=$(printf '%s' "$body" | jq -r '[.[] | select(.status=="queued" or .status=="building")] | length')
+            latest=$(printf '%s' "$body" | jq -r '.[0] | "\(.status) on commit \(.commit[0:7]), \(.duration) ms" + (if .error.message then ", " + .error.message else "" end)')
+            echo "waited ${waited}s: newest Pages build is $latest; builds in flight: $inflight"
+            if [ "$inflight" = "0" ]; then
+              echo "no Pages build in flight, probing the live page"
+              exit 0
+            fi
+            sleep 15
+            waited=$((waited+15))
+          done
+          echo "::warning::A Pages build was still in flight after ${limit}s; probing the live page anyway, and the probe's failure will name what the build was doing."
+
       - name: Compare the served page with the committed one
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -u
           EXPECTED_SHA="${{ github.sha }}"
@@ -64,4 +93,6 @@ jobs:
           echo "expected page:   $EXPECTED_BYTES bytes, blob $EXPECTED_BLOB"
           echo "served page:     ${got_bytes:-nothing} bytes, blob ${got_blob:-nothing}, last http ${code:-none}"
           echo "If the served blob is an earlier build, the site is stale: look at the 'pages build and deployment' run for this commit."
+          echo "Pages builds on record, newest first:"
+          curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds?per_page=3" | jq -r '.[] | "  \(.status) on commit \(.commit[0:7]), \(.duration) ms" + (if .error.message then ", " + .error.message else "" end)'
           exit 1
