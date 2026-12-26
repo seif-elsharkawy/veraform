@@ -50,3 +50,13 @@ The source in `build/` stays readable and commented; only the served `index.html
 minified. Minification renames local variables only (`mangle: true`, `toplevel: false`),
 so every cross-block global keeps its name. Run the test suite after minifying: it is
 the check that minification changed nothing.
+
+## The counts we quote
+
+Band claim: a rendered band chip that carries at least one reference number and whose band attribute contains a numeric range (lo-hi). The attribute is the chip's own band when it prints one (data-altrange) and the row's source sentence when it does not (data-rangesrc), so a chip whose attribute is a sentence counts on the first range found in that sentence. A chip with no number is not a claim, because there is no citation to test. Carried: at least one number on the chip points at an entry whose text states that band as a range, both endpoints and not just the digits. Measured by build/measure-bands.mjs from the DOM, with every details element and every row detail row opened.
+
+    node build/measure-bands.mjs                                  # the built page in this tree
+    node build/measure-bands.mjs --page https://seif-elsharkawy.github.io/veraform/index.html
+    node build/measure-bands.mjs --json
+
+The chips sit in each row's detail row (`tr.det`), which is `display:none` until the row's expander is used, so a harness that does not open the detail rows measures a page nobody sees. The script prints the unit with the numbers, so a quoted count carries its own definition, and it exits non-zero when the page renders no record list so a silent zero cannot pass as a clean run.
