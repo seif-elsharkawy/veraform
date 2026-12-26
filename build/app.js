@@ -5417,7 +5417,7 @@ function refBlock(a){
      (eda.licensor&&eda.licensor.length?'<div class="rbrow"><span class="rbk">Licensor</span><span class="rbv">'+esc(eda.licensor.join('; '))+'</span></div>':'')+
      '<div class="rbrow"><span class="rbk">Registration</span><span class="rbv">'+esc(eda.reg||'')+(eda.regType?' \u00b7 '+esc(eda.regType):'')+(eda.country?' \u00b7 '+esc(eda.country):'')+'</span></div>'+
      (st?'<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(st)+'</span></div>':'')+
-     (us&&us.state==='found'?('<div class="rbrow"><span class="rbk">US RLD</span><span class="rbv">'+esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+(us.rld?(' \u00b7 RLD '+esc(us.rld)):'')+(us.obStatus?(' \u00b7 '+esc(us.obStatus)):'')+rbSrcLine('ob')+'</span></div>'):'')+
+     (us&&us.state==='found'?('<div class="rbrow"><span class="rbk">US RLD</span><span class="rbv">'+esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+(us.rld?(' \u00b7 RLD '+esc(us.rld)):'')+(us.obStatus?(' \u00b7 '+esc(us.obStatus)):'')+rbSrcLine((us&&us.src)||'ob')+'</span></div>'):'')+
      (eda.note?'<div class="rbnote">'+esc(eda.note)+'</div>':'')+
      '</div>';
   h+='<div class="rbsec">'+rbTabs(ref.eda)+'</div>';

@@ -24,6 +24,17 @@ var REFPROD={
   "pass": "all records with no innovator in Egypt now carry a foreign reference or an explicit no-reference finding: the four sourced earlier (metronidazole 400, omeprazole 20, ciprofloxacin 500, amoxicillin 500), the five berberine records (China NMPA), and the thirteen that still said none",
   "shape": "additive: every existing key in byId is kept unchanged; each record gains a 'ref' block",
   "fieldRule": "each field object carries v (the value) and src (a key in meta.sources); a field with no source has v:null and a reason instead",
+    "generatedEntries": {
+      "note": "Each entry keyed '<source>--<record>' below carries the values that record's own field rows assert, written from the record's own field values, not from a fresh reading of the document. 'As this record records it' is literal and document-neutral: the card states what that document prints and the entry repeats the card.",
+      "dateRule": "The only date a generated entry prints is the record's own date for that document, copied verbatim from ref.eda.retrieved, and only the EDA register entries print one, because the register is the only document the record stores a date for. Every other generated entry prints no date, and no entry falls back to the shared source entry's date.",
+      "documentsNotRead": [
+        "the amoxicillin label",
+        "the NMPA berberine insert",
+        "the vitamin D3 label",
+        "the metronidazole-200 label"
+      ],
+      "documentsNotReadNote": "The four documents behind the eight Physical rows that used to cite a register for shape and colour were not read for this patch. Those rows are no longer thin because the generated entry carries the description the record already asserted, not because a label was opened: do not read 'no longer thin' as 'verified against a label'."
+    },
   "sources": {
    "plspc": {
     "type": "summary of product characteristics (national register)",
@@ -169,7 +180,925 @@ var REFPROD={
     "url": "per record, see ref.foreignRef.product.sourceUrl",
     "retrieved": "2026-12-25"
    }
-  },
+  ,
+    "eda-leaflet--metformin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Glucophage 500 mg. As this record records it: form and route Film-coated tablet, oral; physical description White, circular, convex film-coated tablets; packaging Carton box containing 5 blisters (Al/transparent PVC) of 10 film-coated tablets, with the leaflet; storage Store at a temperature not exceeding 30 C, in a dry place; composition Povidone K30, Magnesium stearate, Hypromellose, Purified water",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--metformin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 23436 for Glucophage 500 mg. As this record records it, read on 2026-12-24: strengths Egypt: 500 mg film-coated tablet (Minapharm); 1000 mg film-coated tablet (Minapharm); Glucophage XR 500 mg and XR 780 mg prolonged-release tablets (Merck Limited - Egypt); US (Orange Book, Glucophage tablets): 500, 625, 750, 850 mg and 1 g",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--metformin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Glucophage 500 mg, GLUCOPHAGE · 500MG. As this record records it, read on 2026-12-24: application N020357; RLD Yes; RS Yes; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--atorvastatin": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, LIPITOR. As this record records it: form and route Film-coated tablet, oral; physical description 20 mg: white, elliptical, film-coated tablet debossed with '20' on one side and 'VLE 156' on the other; packaging US: bottles of 90 (NDC 58151-156-77). Egypt: carton of 1, 2, 3 or 4 opaque Al/PVC/Al-foil blisters of 7 film-coated tablets (10, 20 and 40 mg); the 80 mg pack is 1 or 2 Al/(OPA-film/PVC) blisters of 7; storage US label: store at controlled room temperature 20-25 C. Egyptian leaflet: store at a temperature not exceeding 30 C in a dry place; composition Calcium carbonate, Croscarmellose sodium, Hydroxypropyl cellulose, Lactose monohydrate, Magnesium stearate, Microcrystalline cellulose, Opadry White YS-1-7040 (hypromellose, polyethylene glycol, talc, titanium dioxide), Polysorbate 80, Simethicone emulsion, Candelilla wax",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--atorvastatin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 21800 for LIPITOR. As this record records it, read on 2026-12-24: strengths Egypt: 10, 20, 40 and 80 mg film-coated tablets (all Viatris Egypt); US: 10, 20, 40 and 80 mg",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--atorvastatin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt LIPITOR, LIPITOR · EQ 20MG BASE. As this record records it, read on 2026-12-24: application N020702; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--atorvastatin-80": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Lipitor * 80 mg. As this record records it: form and route Film-coated tablet, oral; physical description 80 mg: white, elliptical, film-coated tablet debossed with '80' on one side and 'VLE 158' on the other; packaging US: bottles of 90 (NDC 58151-158-77). Egypt: carton of 1 or 2 Al/(OPA-film/PVC) blisters of 7 film-coated tablets; storage US label: store at controlled room temperature 20-25 C. Egyptian leaflet: store at a temperature not exceeding 30 C in a dry place; composition Calcium carbonate, Croscarmellose sodium, Hydroxypropyl cellulose, Lactose monohydrate, Magnesium stearate, Microcrystalline cellulose, Opadry White YS-1-7040 (hypromellose, polyethylene glycol, talc, titanium dioxide), Polysorbate 80, Simethicone emulsion, Candelilla wax",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--atorvastatin-80": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 25106 for Lipitor * 80 mg. As this record records it, read on 2026-12-24: strengths Egypt: 10, 20, 40 and 80 mg film-coated tablets (all Viatris Egypt); US: 10, 20, 40 and 80 mg",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--atorvastatin-80": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Lipitor * 80 mg, LIPITOR · EQ 80MG BASE. As this record records it, read on 2026-12-24: application N020702; therapeutic equivalence code AB; RLD Yes; RS Yes; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--losartan": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, COZAAR 50 mg. As this record records it: form and route Film-coated tablet, oral; physical description 50 mg: white, oval, film-coated tablet with code 952 on one side and scored on the other; packaging US: bottles of 30 and 90 (50 mg: NDC 78206-122-01 and 78206-122-02); storage Store at 25 C; excursions permitted to 15-30 C. Keep the container tightly closed. Protect from light; composition Microcrystalline cellulose, Lactose hydrous, Pregelatinised starch, Magnesium stearate, Hydroxypropyl cellulose, Hypromellose, Titanium dioxide, Carnauba wax",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--losartan": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 19460 for COZAAR 50 mg. As this record records it, read on 2026-12-24: strengths Egypt: 50 mg (Organon pharmaceuticals Egypt LLC) and 100 mg (Global NAPI Pharmaceuticals); US: 25, 50 and 100 mg",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--losartan": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt COZAAR 50 mg, COZAAR · 50MG. As this record records it, read on 2026-12-24: application N020386; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--losartan-100": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Cozaar. As this record records it: form and route Film-coated tablet, oral; physical description 100 mg: white, teardrop-shaped, film-coated tablet with code 960 on one side; packaging US: bottles of 30 and 90 (100 mg: NDC 78206-123-01 and 78206-123-02); storage Store at 25 C; excursions permitted to 15-30 C. Keep the container tightly closed. Protect from light; composition Microcrystalline cellulose, Lactose hydrous, Pregelatinised starch, Magnesium stearate, Hydroxypropyl cellulose, Hypromellose, Titanium dioxide, Carnauba wax",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--losartan-100": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 194 for Cozaar. As this record records it, read on 2026-12-24: strengths Egypt: 50 mg (Organon pharmaceuticals Egypt LLC) and 100 mg (Global NAPI Pharmaceuticals); US: 25, 50 and 100 mg",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--losartan-100": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Cozaar, COZAAR · 100MG. As this record records it, read on 2026-12-24: application N020386; therapeutic equivalence code AB; RLD Yes; RS Yes; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--letrozole": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Femara. As this record records it: form and route Film-coated tablet, oral; physical description 2.5 mg: dark yellow, film-coated, round, slightly biconvex tablet with beveled edges, imprinted 'FV' on one side and 'CG' on the other; packaging US: HDPE bottle with safety screw cap, bottles of 30 (NDC 0078-0249-15); storage Store at 20-25 C (68-77 F); excursions permitted between 15 and 30 C; composition Colloidal silicon dioxide, Ferric oxide, Hydroxypropyl methylcellulose (hypromellose), Lactose monohydrate, Magnesium stearate, Maize starch, Microcrystalline cellulose, Polyethylene glycol (macrogol), Sodium starch glycolate, Talc, Titanium dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--letrozole": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 19964 for Femara. As this record records it, read on 2026-12-24: strengths Egypt: 2.5 mg only; US: 2.5 mg only",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--letrozole": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Femara, FEMARA · 2.5MG. As this record records it, read on 2026-12-24: application N020726; therapeutic equivalence code AB; RLD Yes; RS Yes; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--aescin-deas-gel": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Reparil-Gel N. As this record records it: form and route Gel, topical; physical description Transparent, colourless to light yellow gel with an aromatic odour; packaging Carton box containing 1 aluminium sealed collapsible tube of 40 g gel with an HDPE cap, with the leaflet; composition Lavender oil, Orange-flower oil (neroli oil), Carbomer 980, Macrogol-6-glycerol caprylocaprate, Disodium edetate, Trometamol, Isopropyl alcohol, Purified water",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--aescin-deas-gel": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 24521 for Reparil-Gel N. As this record records it, read on 2026-12-24: strengths Egypt: Reparil-Gel N, aescin 1 g + diethylamine salicylate 5 g per 100 g, 40 g tube (CID). The same applicant also registers Reparil 40 mg enteric-coated tablets (aescin only); US: none registered. The openFDA drug listing, queried 2026-12-26, returns no product containing escin or aescin, so no US listing exists to show here",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--aescin-deas-gel": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Reparil-Gel N. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "plspc--aescin-deas-gel": {
+     "type": "summary of product characteristics (national register)",
+     "name": "Reparil-Gel N, summary of product characteristics, Polish register of medicinal products (R/1166), sections 2, 4.4, 6.1, 6.3 and 6.4, Reparil-Gel N. As this record records it: shelf life Aluminium tube: 5 years, and 6 months after the first opening. Laminated tube: 3 years, and 12 months after the first opening (summary of product characteristics, section 6.3, Polish register); The EDA-approved leaflet states 3 years, and 6 months after opening the container; storage Store below 25 C (summary of product characteristics, section 6.4, Polish register); Store at a temperature not exceeding 30 C (the EDA-approved leaflet)",
+     "url": "https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/24716/characteristic",
+     "retrieved": ""
+    },
+    "eda-register--metronidazole": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: oral film-coated tablets 250 mg and 500 mg, oral suspension 2.5 g, I.V. infusion; no 400 mg of any kind; US: oral tablets 250 mg and 500 mg (Flagyl, NDA 012623, discontinued); oral capsule 375 mg; Ireland: Flagyl 400 mg film-coated tablets (PA0814/003/002)",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "hpra--metronidazole": {
+     "type": "regulatory product information (SmPC, PDF)",
+     "name": "Health Products Regulatory Authority (Ireland), published product information. As this record records it: form and route Film-coated tablet, oral; physical description White to off-white biconvex, capsule-shaped film-coated tablet imprinted ‘Flagyl 400’, plain on the reverse; packaging PVDC-coated uPVC/aluminium foil blister packs (opaque white film) of 14 tablets; securitainers of 100 tablets; shelf life 3 years; storage Store below 30 °C in the original packaging in order to protect from light; composition Calcium hydrogen phosphate dihydrate, Maize starch, Povidone, Magnesium stearate, Hypromellose, Macrogol 400, Talc",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--metronidazole": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, FLAGYL · 250MG and 500MG. As this record records it, read on 2026-12-25: application N012623; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--omeprazole": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: omeprazole 20 mg single-ingredient capsules from seven Egyptian manufacturers (EIPICO, Amriya, October Pharma, European Egyptian, Borg, GNP, Acino Egypt); no originator product; US: Prilosec 10, 20 and 40 mg delayed-release capsules (NDA 019810, discontinued); Prilosec OTC 20 mg omeprazole magnesium tablets (a different product); UK: Losec 20 mg gastro-resistant capsules (PL 45043/0101)",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "emc--omeprazole": {
+     "type": "regulatory product information (SmPC)",
+     "name": "emc (medicines.org.uk), MHRA-licensed UK product information. As this record records it: form and route Gastro-resistant capsule, hard; oral; physical description Gastro-resistant capsule, hard; packaging HDPE bottle with a tight-fitting polypropylene screw cap and a desiccant capsule, 7, 14, 28 and 30 capsules; PVC/aluminium/PA blister, 14x1 and 28x1 capsules in perforated unit-dose blisters (not all pack sizes marketed); shelf life 3 years; storage Do not store above 30 °C. Bottle: keep the container tightly closed in order to protect from moisture. Blister: store in the original package in order to protect from moisture; composition Disodium hydrogen phosphate dihydrate, Low-substituted hydroxypropylcellulose, Hypromellose, Lactose anhydrous, Magnesium stearate, Mannitol, Methacrylic acid-ethyl acrylate copolymer, Cellulose microcrystalline, Macrogol (polyethylene glycol 400), Sodium laurilsulfate, Iron oxide, yellow (E172), Titanium dioxide, Gelatine, Magnesium stearate and 10 more",
+     "url": "per record, see ref.foreignRef.product.sourceUrl or ref.sources_extra.emc.url",
+     "retrieved": ""
+    },
+    "ob--omeprazole": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, PRILOSEC · 20MG. As this record records it, read on 2026-12-25: application N019810; RLD Yes; RS No; DISCN; CAPSULE, DELAYED REL PELLETS;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "dailymed--ciprofloxacin": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral; physical description 500 mg: slightly yellowish, film-coated, capsule-shaped tablet, functionally scored, imprinted 'BAYER' on one side and 'CIP 500' on the other; packaging US: bottles of 100 (500 mg, NDC 50419-754-01); storage Store at 20-25 C (68-77 F); excursions permitted to 15-30 C; composition Corn starch, Crospovidone, Hypromellose, Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol, Silicon dioxide, Titanium dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--ciprofloxacin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: 250, 500, 750 mg and 1 g (1 g as extended-release) film-coated tablets, all from Egyptian manufacturers; no originator product; US: CIPRO tablets 250 mg and 500 mg; oral suspension 5% and 10%",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "ob--ciprofloxacin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, CIPRO · EQ 500MG BASE. As this record records it, read on 2026-12-25: application N019537; therapeutic equivalence code AB; RLD Yes; RS Yes; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--amoxicillin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: 500 mg capsules and 250-1000 mg tablets from Egyptian manufacturers; no originator product (the only plain 500 mg product is NEOMOXIBACT, RIVA PHARMA); EU: Amoxil 250 mg and 500 mg hard capsules, 750 mg and 1 g dispersible tablets, oral suspensions and parenteral forms (EMA Annex I); US: Amoxil capsules NDA 050459 (GSK, RLD, discontinued); Amoxil tablets NDA 050754 (discontinued)",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "ema--amoxicillin": {
+     "type": "regulatory referral outcome (harmonised SmPC, PDF)",
+     "name": "European Medicines Agency, Article 30 referral, Annex III harmonised product information. As this record records it: form and route Capsule, hard; oral; packaging Aluminium PVC/PVC-PVdC blister strips packed into a cardboard carton, packs of 3, 6, 8, 10, 12, 16, 18, 20, 21, 24, 30, 32, 50, 100 and 500 capsules (not all pack sizes marketed). The Irish SmPC also lists polypropylene containers of 100 capsules and PVC/aluminium blisters of 21; shelf life 3 years; storage Do not store above 25 °C; store in the original package in order to protect from moisture; composition Magnesium stearate, Gelatin, Erythrosine (E127), Titanium dioxide, Indigotine (E132), Iron oxide, yellow (E172), Shellac (E904), Titanium dioxide",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "hpra--amoxicillin": {
+     "type": "regulatory product information (SmPC, PDF)",
+     "name": "Health Products Regulatory Authority (Ireland), published product information. As this record records it: physical description Maroon and gold capsules with ‘GS JVL’ printed in white on the cap and body, containing a white powder",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--amoxicillin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, AMOXIL · 500MG. As this record records it, read on 2026-12-25: application N050459; RLD Yes; RS No; DISCN; CAPSULE;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--berberine": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: no berberine product; berberine appears only inside one herbal combination at 100 mg of stem dry extract; US: no approved product",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "nmpa--berberine": {
+     "type": "national drug regulator (approval record and approved package insert)",
+     "name": "National Medical Products Administration (NMPA), China: drug approval number and the manufacturer approved package insert. As this record records it: form and route 片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片); physical description 黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed; packaging 铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets; shelf life 36 个月 (36 months); storage 遮光，密封保存 - protect from light, store sealed; composition 淀粉 (starch), 羟丙甲纤维素 (hypromellose), 微粉硅胶 (colloidal silicon dioxide), 硬脂酸镁 (magnesium stearate), 羧甲基淀粉钠 (sodium starch glycolate), 包衣粉 (coating powder)",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--berberine": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-25: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--berberine-500": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none; US: none approved",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "nmpa--berberine-500": {
+     "type": "national drug regulator (approval record and approved package insert)",
+     "name": "National Medical Products Administration (NMPA), China: drug approval number and the manufacturer approved package insert. As this record records it: form and route 片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片); physical description 黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed; packaging 铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets; shelf life 36 个月 (36 months); storage 遮光，密封保存 - protect from light, store sealed; composition 淀粉 (starch), 羟丙甲纤维素 (hypromellose), 微粉硅胶 (colloidal silicon dioxide), 硬脂酸镁 (magnesium stearate), 羧甲基淀粉钠 (sodium starch glycolate), 包衣粉 (coating powder)",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--berberine-500": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-25: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--berberine-100-marketed": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none as berberine monotherapy; US: none approved",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "nmpa--berberine-100-marketed": {
+     "type": "national drug regulator (approval record and approved package insert)",
+     "name": "National Medical Products Administration (NMPA), China: drug approval number and the manufacturer approved package insert. As this record records it: form and route 片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片); physical description 黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed; packaging 铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets; shelf life 36 个月 (36 months); storage 遮光，密封保存 - protect from light, store sealed; composition 淀粉 (starch), 羟丙甲纤维素 (hypromellose), 微粉硅胶 (colloidal silicon dioxide), 硬脂酸镁 (magnesium stearate), 羧甲基淀粉钠 (sodium starch glycolate), 包衣粉 (coating powder)",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--berberine-100-marketed": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-25: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--berberine-300": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none; US: none approved",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "nmpa--berberine-300": {
+     "type": "national drug regulator (approval record and approved package insert)",
+     "name": "National Medical Products Administration (NMPA), China: drug approval number and the manufacturer approved package insert. As this record records it: form and route 片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片); physical description 黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed; packaging 铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets; shelf life 36 个月 (36 months); storage 遮光，密封保存 - protect from light, store sealed; composition 淀粉 (starch), 羟丙甲纤维素 (hypromellose), 微粉硅胶 (colloidal silicon dioxide), 硬脂酸镁 (magnesium stearate), 羧甲基淀粉钠 (sodium starch glycolate), 包衣粉 (coating powder)",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--berberine-300": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-25: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--berberine-combo": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none for this combination; US: none approved",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-25"
+    },
+    "nmpa--berberine-combo": {
+     "type": "national drug regulator (approval record and approved package insert)",
+     "name": "National Medical Products Administration (NMPA), China: drug approval number and the manufacturer approved package insert. As this record records it: form and route 片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片); physical description 黄色片、糖衣片或薄膜衣片，除去包衣后显黄色 - yellow tablets, sugar-coated or film-coated, yellow once the coat is removed; packaging 铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets; shelf life 36 个月 (36 months); storage 遮光，密封保存 - protect from light, store sealed; composition 淀粉 (starch), 羟丙甲纤维素 (hypromellose), 微粉硅胶 (colloidal silicon dioxide), 硬脂酸镁 (magnesium stearate), 羧甲基淀粉钠 (sodium starch glycolate), 包衣粉 (coating powder)",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--berberine-combo": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-25: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-25"
+    },
+    "eda-register--metronidazole-200": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: oral tablets 250 mg and 500 mg; oral suspension 200 mg/5 mL; I.V. infusion forms; US: oral tablets 250 mg and 500 mg; oral capsule 375 mg",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "hpra--metronidazole-200": {
+     "type": "regulatory product information (SmPC, PDF)",
+     "name": "Health Products Regulatory Authority (Ireland), published product information. As this record records it: physical description White to off-white circular biconvex, film-coated tablet impressed ‘Flagyl 200’ on one side, plain on the reverse; packaging White PVDC-coated UPVC/aluminium foil strip packs of 21 tablets; HDPE containers of 250 tablets; shelf life 3 years; storage Store below 30 °C in the original packaging (protect from light); composition Calcium hydrogen phosphate dihydrate, Maize starch, Povidone, Magnesium stearate, Hypromellose, Macrogol 400",
+     "url": "per record, see ref.foreignRef.product.sourceUrl",
+     "retrieved": ""
+    },
+    "ob--metronidazole-200": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-register--metronidazole-50ec": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: no enteric-coated pellet capsule at any strength; US: no enteric-coated pellet capsule at any strength",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--metronidazole-50ec": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--paracetamol": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Panadol 500 mg. As this record records it: composition Carnauba wax, Corn starch, FD&C Red No. 40 aluminium lake, Hypromellose, Magnesium stearate, Modified starch, Polyethylene glycol, Powdered cellulose, Pregelatinised starch, Propylene glycol, Shellac, Sodium starch glycolate, Titanium dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-leaflet--paracetamol": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Panadol 500 mg. As this record records it: form and route Film-coated tablet, oral",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--paracetamol": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 27330 for Panadol 500 mg. As this record records it, read on 2026-12-24: strengths Egypt (Panadol range): 500 mg film-coated tablets (plain, Advance, and Extra with 65 mg caffeine); Panadol Joint 665 mg extended-release; 120 mg/5 mL infant suspension; US: 500 mg caplets (Extra Strength); 650 mg extended-release tablet; physical description White coat and core, biconvex capsule-shaped film-coated tablet with flat edges, PANADOL debossed on one side and a break line on the other; packaging Carton box containing 2 Al/opaque PVC strips of 12 film-coated tablets, or one Al/opaque PVC strip of 6 tablets with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--paracetamol": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Panadol 500 mg. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--ibuprofen": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Brufen 200 mg. As this record records it: form and route Sugar-coated tablet, oral; physical description Light magenta round biconvex sugar-coated tablet; shelf life 3 years (36 months); storage Store at a temperature not exceeding 30 C, away from light, in a dry place; composition Maize starch, Magnesium stearate, Acacia, Sucrose, Calcium sulphate, Sodium carboxymethylcellulose, Opalux pink, Hard paraffin, Talc",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--ibuprofen": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 17140 for Brufen 200 mg. As this record records it, read on 2026-12-24: strengths Egypt (Brufen range): 200 mg and 400 mg sugar-coated tablets, 600 mg film-coated tablets and effervescent granules, 800 mg modified-release tablets; US: Advil 200 mg tablets and caplets; prescription ibuprofen 400, 600 and 800 mg tablets (all DISCN in the Orange Book); packaging Carton box containing 3 strips (colourless transparent PVC/Al) of 10 tablets with the leaflet; a 100-strip tender pack also exists",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--ibuprofen": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Brufen 200 mg, ADVIL · 200MG. As this record records it, read on 2026-12-24: application N018989; RLD Yes; RS Yes; OTC; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--diclofenac": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Voltaren. As this record records it: form and route Enteric-coated (delayed-release) tablet, oral; composition Maize starch, Lactose monohydrate, Sodium starch glycolate type A, Microcrystalline cellulose, Colloidal anhydrous silica, Povidone K30, Magnesium stearate, Hypromellose, Talc, Iron oxide yellow, Titanium dioxide, Macrogolglycerol hydroxystearate, Iron oxide red, Methacrylic acid - ethyl acrylate copolymer (1:1) dispersion 30% and 2 more",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--diclofenac": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 18722 for Voltaren. As this record records it, read on 2026-12-24: strengths Egypt (Voltaren): 50 mg enteric-coated tablets; 100 mg sustained-release tablets; 75 mg/3 mL injection; 25 and 100 mg suppositories; topical emulgel; US: Voltaren 25, 50 and 75 mg delayed-release tablets (all DISCN); Voltaren-XR 100 mg; physical description Light brown, round, biconvex tablet with bevelled edges, debossed CG on one side and GT on the other; packaging Carton box containing 2 strips (Al/transparent PVC/PE/PVDC) of 10 tablets with the leaflet; shelf life 24 months; storage Store at a temperature not exceeding 30 C, away from heat and humidity",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--diclofenac": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Voltaren, VOLTAREN · 50MG. As this record records it, read on 2026-12-24: application N019201; RLD Yes; RS No; DISCN; TABLET, DELAYED RELEASE;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--hctz": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Tablet, oral; physical description 25 mg: round, light orange to mottled orange, flat face, bevelled edge tablet, bisected on one side, debossed TV above the bisect and 3445 on the other side; packaging US: bottles of 100 (NDC 0480-3445-01) and 1000 (NDC 0480-3445-10); storage Store at 20-25 C (68-77 F); composition Corn starch, Dibasic calcium phosphate dihydrate, Iron oxide red, Iron oxide yellow, Lactose monohydrate, Magnesium stearate, Silicon dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--hctz": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: none as monotherapy; 12.5 and 25 mg only inside fixed combinations; US: 12.5, 25 and 50 mg tablets",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--hctz": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, HYDROCHLOROTHIAZIDE · 25MG. As this record records it, read on 2026-12-24: application A083177; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--azithromycin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Zithromax. As this record records it: form and route Film-coated tablet, oral; physical description White to off-white, scored, modified oval film-coated tablet, approximately 17.0 x 8.5 mm, engraved ZTM 500 on one side and Pfizer on the other; the score is only to ease swallowing, not to divide equal doses; packaging Carton box containing one opaque PVC/aluminium foil blister of 3 film-coated tablets with the leaflet; storage Store below 30 C; composition Pregelatinised starch, Calcium phosphate dibasic anhydrous, Carmellose sodium, Magnesium stearate, Sodium lauryl sulphate 90/10 blend, Purified water, Titanium dioxide, Lactose (in the coating), Hypromellose, Triacetin",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--azithromycin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 34464 for Zithromax. As this record records it, read on 2026-12-24: strengths Egypt: Zithromax 500 mg film-coated tablets; 200 mg/5 mL powder for oral suspension; 500 mg powder for injection; US: Zithromax 250 and 500 mg tablets; 600 mg tablet (DISCN); oral suspension 100 and 200 mg/5 mL; injection; shelf life 36 months",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--azithromycin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Zithromax, ZITHROMAX · EQ 500MG BASE. As this record records it, read on 2026-12-24: application N050784; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-register--vitamind3": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 35769 for Cholecalcital 1000 IU. As this record records it, read on 2026-12-24: form and route Film-coated tablet, oral; strengths Egypt: 1000 IU film-coated tablets (Multicare); 50000 IU tablets; 4000 IU tablets (Borg); 5000 and 10000 IU soft capsules (Marcyrl); oral drops and 100000 to 300000 IU injections from several makers; US: no approved 1000 IU drug product; physical description Round plain biconvex white to off-white film-coated tablets; packaging Carton box containing 1, 2 or 3 Al/Al strips of 10 film-coated tablets with the leaflet; shelf life 24 months; storage Store at a temperature not exceeding 30 C, in a dry place, protected from light",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--vitamind3": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Cholecalcital 1000 IU. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--amlodipine": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Norvasc. As this record records it: composition Microcrystalline cellulose, Dibasic calcium phosphate anhydrous, Sodium starch glycolate, Magnesium stearate",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--amlodipine": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 23114 for Norvasc. As this record records it, read on 2026-12-24: form and route Tablet, oral; strengths Egypt: Norvasc 5 mg and 10 mg tablets; Norvasc Val 5/160 and 10/160 mg combinations (all Viatris Egypt); US: Norvasc 2.5, 5 and 10 mg tablets; physical description White flat emerald-shaped tablet with VLE engraved on one side and NVC 5 on the other; packaging Carton box containing 1, 2 or 3 blisters (Al/opaque PVC/PVDC) of 10 tablets with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--amlodipine": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Norvasc, NORVASC · EQ 5MG BASE. As this record records it, read on 2026-12-24: application N019787; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--cefixime": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, SUPRAX 200 mg. As this record records it: composition Carmellose calcium (carboxymethylcellulose calcium), Magnesium stearate, Colloidal silicon dioxide (Aerosil 200), Azorubine (carmoisine), Indigotine (FD&C Blue 2), Titanium dioxide, Gelatin, Shellac, propylene glycol, sodium hydroxide, povidone (capsule ink)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--cefixime": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 18264 for SUPRAX 200 mg. As this record records it, read on 2026-12-24: form and route Hard gelatin capsule, oral; strengths Egypt: Suprax 200 mg and 400 mg hard capsules; 100 mg/5 mL granules for oral suspension; US: cefixime capsules 400 mg; oral suspension 100 and 200 mg/5 mL; the 200 and 400 mg tablets are discontinued; physical description Hard gelatin capsule with a yellow cap and a white body, containing white to yellowish-white fine granular powder; packaging Carton box containing one blister (Al/transparent PVDC) of 8 hard gelatin capsules with the leaflet; a 50-blister pack also exists; shelf life 36 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--cefixime": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt SUPRAX 200 mg, SUPRAX · 200MG. As this record records it, read on 2026-12-24: application N050621; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--cefuroxime": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--cefuroxime": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: 500 mg film-coated tablets only; 250 mg as powder for oral suspension; US: cefuroxime axetil tablets 125, 250 and 500 mg (all DISCN); oral suspension",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--cefuroxime": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, CEFTIN · EQ 250MG BASE. As this record records it, read on 2026-12-24: application N050605; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--levofloxacin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Tavanic. As this record records it: form and route Film-coated tablet, oral; composition Crospovidone, Hypromellose, Microcrystalline cellulose, Sodium stearyl fumarate, Titanium dioxide, Talc, Macrogol, Yellow ferric oxide (E 172), Red ferric oxide (E 172)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--levofloxacin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 20363 for Tavanic. As this record records it, read on 2026-12-24: strengths Egypt: Tavanic 500 mg film-coated tablets and a 500 mg solution for infusion; US: Levaquin 250, 500 and 750 mg tablets (all DISCN); oral solution; injection; physical description Beige-rose, oblong, biconvex, film-coated tablets with a score line on both sides (divisible into equal doses); packaging Carton box containing 1 transparent Al/PVC blister of 5 tablets, heat-seal lacquered, with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--levofloxacin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Tavanic, LEVAQUIN · 500MG. As this record records it, read on 2026-12-24: application N020634; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--clarithromycin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Klacid 500 mg. As this record records it: form and route Film-coated tablet, oral; composition Croscarmellose sodium, Microcrystalline cellulose, Silicon dioxide, Povidone K29-32, Stearic acid, Magnesium stearate, Talc, Hypromellose, Sorbitan monooleate, Propylene glycol",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--clarithromycin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 21844 for Klacid 500 mg. As this record records it, read on 2026-12-24: strengths Egypt (Klacid range): 250 mg and 500 mg film-coated tablets; 500 mg modified-release tablets; 125 and 250 mg/5 mL granules; 500 mg lyophilised powder for infusion; US: Biaxin 250 and 500 mg tablets (DISCN); Biaxin XL 500 mg (DISCN); granules; physical description Pale yellow ovaloid biconvex film-coated tablet with the Abbott logo on one side; packaging Carton box containing 2 strips (Al/transparent PVC) of 7 film-coated tablets with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C in a dry place, protected from light",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--clarithromycin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Klacid 500 mg, BIAXIN · 500MG. As this record records it, read on 2026-12-24: application N050662; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--doxycycline": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Vibramycin. As this record records it: form and route Hard gelatin capsule, oral; composition Gelatin, Titanium dioxide, Quinoline yellow, Ponceau red, Brilliant blue, Lactose monohydrate, Corn starch, Alginic acid, Magnesium stearate, Sodium lauryl sulfate",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--doxycycline": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 18050 for Vibramycin. As this record records it, read on 2026-12-24: strengths Egypt: Vibramycin 100 mg hard gelatin capsules; US: Vibramycin 50 and 100 mg capsules (both DISCN); physical description Hard gelatin capsule with a dark green cap and body containing a yellow powder; packaging Carton box containing 2 blisters (Al foil/clear transparent PVC) of 5 hard gelatin capsules with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--doxycycline": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Vibramycin, VIBRAMYCIN · EQ 100MG BASE. As this record records it, read on 2026-12-24: application N050007; RLD Yes; RS No; DISCN; CAPSULE;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--bisoprolol": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Concor 5mg. As this record records it: form and route Film-coated tablet, oral; composition Colloidal anhydrous silica, Magnesium stearate, Crospovidone, Microcrystalline cellulose, Maize starch, Calcium hydrogen phosphate anhydrous, Iron oxide yellow, Dimethicone 100, Macrogol 400, Hypromellose, Titanium dioxide",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--bisoprolol": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 23899 for Concor 5mg. As this record records it, read on 2026-12-24: strengths Egypt: Concor 2.5, 5 and 10 mg film-coated tablets; Concor AMLO and Concor plus combinations; US: Zebeta 5 and 10 mg tablets (DISCN); bisoprolol fumarate 5 and 10 mg generics; physical description Light yellow biconvex heart-shaped film-coated tablet, scored on both sides; packaging Carton box containing 1, 2 or 3 strips (Al/colourless transparent PVC) of 10 film-coated tablets with the leaflet; shelf life 48 months; storage Store at a temperature not exceeding 25 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--bisoprolol": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Concor 5mg, ZEBETA · 5MG. As this record records it, read on 2026-12-24: application N019982; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--carvedilol": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Dilatrend 25 mg. As this record records it: physical description 25 mg: white, oval, film-coated tablet engraved 4142 and WP; storage Store below 30 C; composition Colloidal silicon dioxide, Crospovidone, Hypromellose, Lactose, Magnesium stearate, Polyethylene glycol, Polysorbate 80, Povidone, Sucrose, Titanium dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--carvedilol": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 18846 for Dilatrend 25 mg. As this record records it, read on 2026-12-24: form and route Tablet, oral; strengths Egypt: Dilatrend 25 mg tablets (the only registration under this brand); US: Coreg 3.125, 6.25, 12.5 and 25 mg film-coated tablets; packaging Egypt: carton box containing 3 strips of 10 tablets with the leaflet. US: bottles of 100 (NDC 80725-142-20); shelf life 48 months",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--carvedilol": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Dilatrend 25 mg, COREG · 25MG. As this record records it, read on 2026-12-24: application N020297; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--enalapril": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Tablet, oral; packaging US: bottles of 30 and 90 with desiccant, per the how-supplied table; composition Lactose, Magnesium stearate, Sodium bicarbonate, Starch, Iron oxides (10 mg and 20 mg tablets only)",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--enalapril": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: Renitec 20 mg; single-ingredient enalapril 10 mg and 20 mg from GNP, Apex, El Obour and others; several enalapril combinations; US: Vasotec 2.5, 5, 10 and 20 mg tablets",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--enalapril": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, VASOTEC · 10MG. As this record records it, read on 2026-12-24: application N018998; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--valsartan": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Tablet, oral; physical description 80 mg: pale red, almond-shaped film-coated tablet; packaging US: bottles of 30 and 90; composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl methylcellulose (hypromellose), Iron oxides (yellow, black and/or red), Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol 8000, Titanium dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--valsartan": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: single-ingredient valsartan 40, 80 and 320 mg (local brands only); many fixed combinations; US: Diovan 40, 80, 160 and 320 mg tablets",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--valsartan": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, DIOVAN · 80MG. As this record records it, read on 2026-12-24: application N021283; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--glimepiride": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Amaryl 2mg. As this record records it: composition Lactose monohydrate, Sodium starch glycolate grade A, Povidone (polyvinylpyrrolidone 250000), Microcrystalline cellulose PH101, Magnesium stearate, Purified water, Yellow ferric oxide (E 172), Indigo carmine aluminium lake (E 132)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--glimepiride": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 19397 for Amaryl 2mg. As this record records it, read on 2026-12-24: form and route Tablet, oral; strengths Egypt: Amaryl 1, 2, 3 and 4 mg tablets; Amaryl M 2 mg/500 mg combination; US: Amaryl 1, 2 and 4 mg tablets (DISCN); glimepiride generics; physical description Green oblong biplane tablet with a score line on both sides, engraved NMN on one side of the line and the Hoechst logo on the other; packaging Carton box containing 1, 2 or 3 strips (Al/colourless transparent PVC) of 10 tablets with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--glimepiride": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Amaryl 2mg, AMARYL · 2MG. As this record records it, read on 2026-12-24: application N020496; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--sitagliptin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Januvia 100 mg. As this record records it: form and route Film-coated tablet, oral; composition Microcrystalline cellulose, Calcium hydrogen phosphate (dibasic calcium phosphate anhydrous), Croscarmellose sodium, Magnesium stearate, Sodium stearyl fumarate, Propyl gallate (US label only), Polyvinyl alcohol, polyethylene glycol, talc, titanium dioxide, red iron oxide, yellow iron oxide (US film coat)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--sitagliptin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 26006 for Januvia 100 mg. As this record records it, read on 2026-12-24: strengths Egypt: Januvia 50 mg and 100 mg film-coated tablets; US: Januvia 25, 50 and 100 mg tablets; physical description Beige, round, biconvex film-coated tablet engraved 277 on one side and plain on the other; packaging Carton box containing 2 blisters (Al/opaque PVC/PE/PVDC) of 14 tablets with the leaflet; shelf life 36 months; storage Store at or below 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--sitagliptin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Januvia 100 mg, JANUVIA · EQ 100MG BASE. As this record records it, read on 2026-12-24: application N021995; therapeutic equivalence code AB; RLD Yes; RS Yes; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--empagliflozin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Jardiance. As this record records it: form and route Film-coated tablet, oral; composition Lactose monohydrate, Microcrystalline cellulose, Hydroxypropyl cellulose, Croscarmellose sodium, Colloidal anhydrous silica, Magnesium stearate, Hypromellose, Titanium dioxide (E171), Talc, Macrogol 400, Iron oxide yellow (E172)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--empagliflozin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 31479 for Jardiance. As this record records it, read on 2026-12-24: strengths Egypt: Jardiance 10 mg and 25 mg film-coated tablets; US: Jardiance 10 and 25 mg tablets; physical description Pale yellow, round, biconvex, bevel-edged film-coated tablet debossed S10 on one side and the Boehringer Ingelheim company symbol on the other; packaging Carton box containing 3 colourless transparent blisters (Al/PVC) of 10 tablets with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--empagliflozin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Jardiance, JARDIANCE · 10MG. As this record records it, read on 2026-12-24: application N204629; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-register--ketoprofen": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: 25, 50, 100 (sustained release only), 150 and 200 mg oral products; injections; topical gel; US: Orudis 25, 50 and 75 mg capsules; Oruvail 100, 150 and 200 mg extended-release capsules (all DISCN)",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--ketoprofen": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--celecoxib": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, Celebrex 200 mg. As this record records it: composition Croscarmellose sodium, Edible inks, Gelatin, Lactose monohydrate, Magnesium stearate, Povidone, Sodium lauryl sulfate",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-leaflet--celecoxib": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Celebrex 200 mg. As this record records it: form and route Hard gelatin capsule, oral",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--celecoxib": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 20704 for Celebrex 200 mg. As this record records it, read on 2026-12-24: strengths Egypt: Celebrex 100, 200 and 400 mg hard capsules; US: Celebrex 50, 100, 200 and 400 mg capsules; physical description 200 mg: white capsule with a gold ink band, marked 7767 on the cap and 200 on the body, containing white powder; packaging Carton box containing 1, 2 or 3 blisters (Al/colourless PVC) of 5 hard gelatin capsules with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--celecoxib": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Celebrex 200 mg, CELEBREX · 200MG. As this record records it, read on 2026-12-24: application N020998; therapeutic equivalence code AB; RLD Yes; RS No; RX; CAPSULE;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--esomeprazole": {
+     "type": "product label (SPL)",
+     "name": "DailyMed, NEXIUM. As this record records it: physical description 20 mg: opaque, hard gelatin, amethyst-coloured capsule with two radial bars in yellow on the cap and NEXIUM 20 mg in yellow on the body; packaging US: unit-of-use bottles of 30 and bottles of 90 (NDC 0186-5020-31 and -54); composition Glyceryl monostearate 40-55, Hydroxypropyl cellulose, Hypromellose, Magnesium stearate, Methacrylic acid copolymer type C, Polysorbate 80, Sugar spheres, Talc, Triethyl citrate, Gelatin and colourants (capsule shell)",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--esomeprazole": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 24210 for NEXIUM. As this record records it, read on 2026-12-24: form and route Gastro-resistant tablet, oral (Egyptian product); strengths Egypt: Nexium 20 mg and 40 mg gastro-resistant tablets; US: Nexium 20 and 40 mg delayed-release capsules; 2.5 to 40 mg packets for delayed-release oral suspension; Nexium 24HR 20 mg OTC capsules and tablets; shelf life 36 months",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--esomeprazole": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt NEXIUM, NEXIUM · EQ 20MG BASE. As this record records it, read on 2026-12-24: application N021153; therapeutic equivalence code AB; RLD Yes; RS No; RX; CAPSULE, DELAYED REL PELLETS;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--pantoprazole": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Controloc 40mg. As this record records it: form and route Gastro-resistant (delayed-release) tablet, oral; composition Sodium carbonate anhydrous, Mannitol, Crospovidone, Povidone K90 (core) and K25 (coat), Calcium stearate, Hypromellose 2910, Titanium dioxide (E171), Yellow iron oxide (E172), Propylene glycol, Methacrylic acid-ethyl acrylate copolymer (1:1), Polysorbate 80, Sodium laurilsulfate, Triethyl citrate, Shellac and red iron oxide (printing ink)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--pantoprazole": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 19449 for Controloc 40mg. As this record records it, read on 2026-12-24: strengths Egypt: Controloc 20 mg and 40 mg gastro-resistant tablets; 40 mg powder for I.V. infusion; US: Protonix 20 and 40 mg delayed-release tablets; 40 mg for delayed-release oral suspension; I.V.; physical description Yellow, oval, biconvex film-coated tablet with a white to almost white core, printed on one side with P 40; packaging Carton box containing one Al/Al blister of 14 tablets with the leaflet; shelf life 36 months; storage Store at a temperature below 30 C",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--pantoprazole": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Controloc 40mg, PROTONIX · EQ 40MG BASE. As this record records it, read on 2026-12-24: application N020987; RLD Yes; RS No; DISCN; TABLET, DELAYED RELEASE;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--rosuvastatin": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Crestor 10 mg. As this record records it: form and route Film-coated tablet, oral; composition Lactose monohydrate, Microcrystalline cellulose, Calcium phosphate (tribasic), Crospovidone, Magnesium stearate, Hypromellose, Glycerol triacetin (triacetin), Titanium dioxide (E171), Ferric oxide red (E172) - 10, 20 and 40 mg tablets, Ferric oxide yellow (E172) - 5 mg tablet only",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--rosuvastatin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 167 for Crestor 10 mg. As this record records it, read on 2026-12-24: strengths Egypt: Crestor 5, 10 and 20 mg film-coated tablets; US: Crestor 5, 10, 20 and 40 mg tablets; physical description Round, pink, film-coated tablet intagliated with ZD4522 and 10 on one side and plain on the reverse; packaging Carton box containing 1, 2, 3 or 4 Al/Al blisters of 7 film-coated tablets with the leaflet; shelf life 36 months; storage Do not store above 30 C. Store in the original package to protect from moisture",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--rosuvastatin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Crestor 10 mg, CRESTOR · EQ 10MG BASE. As this record records it, read on 2026-12-24: application N021366; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--simvastatin": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral; physical description 20 mg: tan, oval tablet marked MSD 740 on one side and plain on the other; packaging US: unit-of-use bottles of 30 (NDC 78206-181-01) and 90; composition Ascorbic acid, Citric acid, Hydroxypropyl cellulose, Hypromellose, Iron oxides, Lactose, Magnesium stearate, Microcrystalline cellulose, Starch, Talc, Titanium dioxide, Butylated hydroxyanisole (preservative)",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--simvastatin": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: Zocor 10 and 40 mg; simvastatin 20 mg from other manufacturers; ezetimibe/simvastatin combinations; US: Zocor 10, 20 and 40 mg (5 and 80 mg no longer marketed)",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--simvastatin": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, ZOCOR · 20MG. As this record records it, read on 2026-12-24: application N019766; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--cetirizine": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Zyrtec 10mg F.C.T. As this record records it: form and route Film-coated tablet, oral; composition Microcrystalline cellulose, Lactose monohydrate, Colloidal anhydrous silica, Magnesium stearate, Hypromellose (US label, film coat), Polyethylene glycol (US label, film coat), Titanium dioxide (US label, film coat), Croscarmellose sodium (US label)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--cetirizine": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 18036 for Zyrtec 10mg F.C.T. As this record records it, read on 2026-12-24: strengths Egypt: Zyrtec 10 mg film-coated tablets; 10 mg/mL oral drops; 5 mg/5 mL oral solution; US: Zyrtec Allergy 10 mg tablets and 5 mg chewable tablets; 5 mg/5 mL solution; physical description White, oblong, biconvex film-coated tablet with a break line and the Y-Y logo, plain on the second surface; packaging Carton box containing 2 strips (Al/transparent PVC) of 10 film-coated tablets with the leaflet; shelf life 36 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--cetirizine": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Zyrtec 10mg F.C.T, ZYRTEC ALLERGY · 10MG. As this record records it, read on 2026-12-24: application N019835; RLD Yes; RS Yes; OTC; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--desloratadine": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Aerius. As this record records it: form and route Film-coated tablet, oral; composition Calcium hydrogen phosphate dihydrate, Microcrystalline cellulose, Maize starch, Talc, Carnauba wax, White wax, Lactose monohydrate (coat), Hypromellose (coat), Titanium dioxide (coat), Macrogol 400 (coat), Indigotin (E132) (Egyptian coat) / FD&C Blue No. 2 aluminium lake (US coat)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--desloratadine": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 23712 for Aerius. As this record records it, read on 2026-12-24: strengths Egypt: Aerius 5 mg film-coated tablets; US: Clarinex 5 mg tablets; 2.5 and 5 mg orally disintegrating tablets; 0.5 mg/mL syrup; physical description Light blue, round tablet embossed C5 on one side and plain on the other; packaging Carton box containing 1 or 2 blisters (Al/PVC/PCTFE) of 10 film-coated tablets with the leaflet; shelf life 24 months; storage Store at a temperature not exceeding 30 C",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--desloratadine": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Aerius, CLARINEX · 5MG. As this record records it, read on 2026-12-24: application N021165; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--telmisartan": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Tablet, oral",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--telmisartan": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: Micardis 40 and 80 mg tablets; Micardis Plus combinations; no 20 mg; US: Micardis 20, 40 and 80 mg tablets",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--telmisartan": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, MICARDIS · 20MG. As this record records it, read on 2026-12-24: application N020850; RLD Yes; RS No; DISCN; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "dailymed--lacosamide-gr": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral (the registered form in both markets; no gastro-retentive form is registered anywhere in this data); physical description 100 mg: dark yellow, oval, film-coated tablet debossed SP on one side and 100 on the other; packaging US: bottles of 60 and unit-dose cartons of 60 (NDC 0131-2478-35 and -60); composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl cellulose, Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol, Polyvinyl alcohol, Talc, Titanium dioxide, Yellow iron oxide (100 mg tablet)",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--lacosamide-gr": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: 50, 100 and 200 mg film-coated tablets from local manufacturers; I.V. infusion; US: Vimpat 50, 100, 150 and 200 mg tablets; oral solution; injection",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--lacosamide-gr": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, VIMPAT · 100MG. As this record records it, read on 2026-12-24: application N022253; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-register--lacosamide-sr": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: immediate-release 50, 100 and 200 mg tablets only; US: immediate-release 50 to 200 mg tablets only",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--lacosamide-sr": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt. As this record records it, read on 2026-12-24: ",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet-rybelsus--semaglutide": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "Rybelsus package leaflet, Egyptian Drug Authority-approved (last revised November 2025), Rybelsus 3mg Tablets. As this record records it: form and route Tablet, oral; physical description 3 mg: white to light yellow, oval tablet, 7.5 mm x 13.5 mm, debossed 3 on one side and novo on the other. The 7 mg and 14 mg tablets are the same tablet with 7 or 14 on one side.; composition Salcaprozate sodium (SNAC), Povidone K90, Cellulose microcrystalline, Magnesium stearate",
+     "url": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+     "retrieved": ""
+    },
+    "eda-register-bio--semaglutide": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Biological), registration EGY/BP/Apr.2022/0280/01 for Rybelsus 3mg Tablets. As this record records it, read on 2026-12-26: strengths Egypt: Rybelsus 3, 7 and 14 mg tablets (Novo Nordisk Scientific Office), registrations EGY/BP/Apr.2022/0280/01, /02 and /03; Ozempic 0.25, 0.5 and 1 mg pens; Wegovy 0.25, 0.5, 1, 1.7 and 2.4 mg pens; US: Rybelsus 3, 7 and 14 mg tablets; Ozempic oral tablets 1.5, 4 and 9 mg; packaging Egypt: Al/Al blister cards, carton of 1 or 3 cards of 10 tablets (10 or 30 tablets); 1,575.00 EGP for one strip of 10 and 4,725.00 EGP for three. The leaflet lists pack sizes of 10, 30, 60 and 90 and adds that not all are marketed.; shelf life 24 months (3 mg); 30 months (7 mg and 14 mg); storage Store below 30 C, in the original blister, protected from light and moisture",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-26"
+    },
+    "ob--semaglutide": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Rybelsus 3mg Tablets, RYBELSUS · 3MG. As this record records it, read on 2026-12-26: application N213051; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-26"
+    },
+    "dailymed--valsartan-hctz": {
+     "type": "product label (SPL)",
+     "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral; physical description 80/12.5 mg: light orange, ovaloid tablet with slightly convex faces, debossed CG on one side and HGH on the other; packaging US: bottles of 90 (NDC 0078-0314-34); composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl methylcellulose (hypromellose), Iron oxides, Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol, Talc, Titanium dioxide",
+     "url": "per record, see label.url",
+     "retrieved": ""
+    },
+    "eda-register--valsartan-hctz": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: local valsartan/HCT combinations at 80/12.5, 160/12.5, 160/25 and 320/25 mg, none from the originator; US: Diovan HCT 80/12.5, 160/12.5, 160/25, 320/12.5 and 320/25 mg",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--valsartan-hctz": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt, DIOVAN HCT · 12.5MG;80MG. As this record records it, read on 2026-12-24: application N020818; therapeutic equivalence code AB; RLD Yes; RS No; RX; TABLET;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    },
+    "eda-leaflet--azithromycin-250": {
+     "type": "regulator-approved leaflet (PDF)",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Azithromycin- Zeta Pharma 250 mg. As this record records it: form and route Hard gelatin capsule, oral; composition Anhydrous lactose, Magnesium stearate, Sodium lauryl sulfate, Partially pregelatinised starch, Purified talc, Colloidal silicon dioxide (Aerosil 200), Gelatin (shell), Methylparaben (shell), Propylparaben (shell), Titanium dioxide (shell), Sunset yellow (shell), Carmoisine red (shell), Brilliant blue (shell)",
+     "url": "per record, see eda.leaflet",
+     "retrieved": ""
+    },
+    "eda-register--azithromycin-250": {
+     "type": "national medicines register",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 38047 for Azithromycin- Zeta Pharma 250 mg. As this record records it, read on 2026-12-24: strengths Egypt: 250 mg hard gelatin capsules (Zeta Pharma, Memphis as Azithroheal, jedco as Xithromin); 500 mg hard gelatin capsules and film-coated tablets; suspensions; US: Zithromax 250 mg capsules (DISCN); 250 and 500 mg tablets; suspensions; physical description Hard gelatin capsule with an opaque reddish-brown body and cap (size 0) containing white particulate powder; packaging Carton box containing Al/transparent PVC strips of 3 hard gelatin capsules size zero, with the leaflet; shelf life 24 months; storage Store at a temperature not exceeding 30 C, in a dry place",
+     "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+     "retrieved": "2026-12-24"
+    },
+    "ob--azithromycin-250": {
+     "type": "regulatory database (published data file)",
+     "name": "FDA Orange Book products.txt Azithromycin- Zeta Pharma 250 mg, ZITHROMAX · EQ 250MG BASE. As this record records it, read on 2026-12-24: application N050670; RLD Yes; RS No; DISCN; CAPSULE;ORAL",
+     "url": "https://www.fda.gov/media/76860/download?attachment",
+     "retrieved": "2026-12-24"
+    }},
   "notes": [
    "Lab measurements (weight, thickness, diameter, hardness, disintegration, dissolution profile) are Seif's own bench data and were not collected or estimated in this pass; every record states that in fields.labData.",
    "Excipient functions come from the tool's own excipient reference dataset. Where that dataset has no entry, or its only entry is a purpose from a different product context (polysorbate 80 is recorded there as 'Preservative'), the function is left null with a reason rather than filled from memory.",
@@ -257,7 +1186,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Mar 3, 1995",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--metformin",
      "note": "Orange Book still marks it RLD Yes, with the Federal Register note that it was not discontinued or withdrawn for safety or effectiveness. The TE column is empty on the RLD row itself."
     },
     "label": {
@@ -268,14 +1197,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--metformin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 500 mg film-coated tablet (Minapharm); 1000 mg film-coated tablet (Minapharm); Glucophage XR 500 mg and XR 780 mg prolonged-release tablets (Merck Limited - Egypt)",
        "US (Orange Book, Glucophage tablets): 500, 625, 750, 850 mg and 1 g"
       ],
-      "src": "eda-register",
+      "src": "eda-register--metformin",
       "note": "Egyptian strengths from a trade-name search for 'Glucophage' in the EDA register; US strengths from the Glucophage rows in the Orange Book file."
      },
      "qualitativeComposition": {
@@ -301,7 +1230,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference; the leaflet marks it as completely evaporated during manufacture"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--metformin",
       "note": "Section 6.1 of the leaflet: tablet core povidone K30 and magnesium stearate; film-coating hypromellose and purified water. No quantities are printed. No US label was available to compare against."
      },
      "physical": {
@@ -313,12 +1242,12 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--metformin",
       "note": "Leaflet section 3. The leaflet prints no imprint or score, so both stay null: nothing says the tablet carries neither."
      },
      "packaging": {
       "v": "Carton box containing 5 blisters (Al/transparent PVC) of 10 film-coated tablets, with the leaflet",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--metformin"
      },
      "shelfLife": {
       "v": null,
@@ -326,7 +1255,7 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--metformin"
      },
      "dissolution": {
       "v": {
@@ -433,7 +1362,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 17, 1996",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--atorvastatin"
     },
     "label": {
      "state": "found",
@@ -442,19 +1371,19 @@ var REFPROD={
      "setid": "a60cc18b-0631-4cf0-b021-9f52224ece65",
      "published": "2026-07-15",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
-     "src": "dailymed"
+     "src": "dailymed--atorvastatin"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--atorvastatin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 10, 20, 40 and 80 mg film-coated tablets (all Viatris Egypt)",
        "US: 10, 20, 40 and 80 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register--atorvastatin"
      },
      "qualitativeComposition": {
       "v": [
@@ -509,7 +1438,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--atorvastatin",
       "note": "DailyMed section 11 lists candelilla wax; the Egyptian leaflet's inactive-ingredient list does not. Names only, no quantities."
      },
      "physical": {
@@ -521,12 +1450,12 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed",
+      "src": "dailymed--atorvastatin",
       "note": "From DailyMed section 3. The Egyptian leaflet has a 'Physical description' line whose content is an image, not text, so it was not read."
      },
      "packaging": {
       "v": "US: bottles of 90 (NDC 58151-156-77). Egypt: carton of 1, 2, 3 or 4 opaque Al/PVC/Al-foil blisters of 7 film-coated tablets (10, 20 and 40 mg); the 80 mg pack is 1 or 2 Al/(OPA-film/PVC) blisters of 7",
-      "src": "dailymed",
+      "src": "dailymed--atorvastatin",
       "note": "US pack from DailyMed section 16; Egyptian packs from the leaflet's pack line."
      },
      "shelfLife": {
@@ -535,7 +1464,7 @@ var REFPROD={
      },
      "storage": {
       "v": "US label: store at controlled room temperature 20-25 C. Egyptian leaflet: store at a temperature not exceeding 30 C in a dry place",
-      "src": "dailymed"
+      "src": "dailymed--atorvastatin"
      },
      "dissolution": {
       "v": {
@@ -641,7 +1570,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Apr 7, 2000",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--atorvastatin-80",
      "note": "Same application as the 20 mg tablet (N020702), different product number and a later approval date; this is the strength the Orange Book marks RS Yes."
     },
     "label": {
@@ -651,20 +1580,20 @@ var REFPROD={
      "setid": "a60cc18b-0631-4cf0-b021-9f52224ece65",
      "published": "2026-07-15",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
-     "src": "dailymed",
+     "src": "dailymed--atorvastatin-80",
      "note": "One label covers all four strengths."
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--atorvastatin-80"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 10, 20, 40 and 80 mg film-coated tablets (all Viatris Egypt)",
        "US: 10, 20, 40 and 80 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register--atorvastatin-80"
      },
      "qualitativeComposition": {
       "v": [
@@ -719,7 +1648,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--atorvastatin-80",
       "note": "Same qualitative list as the 20 mg tablet: the label prints one inactive-ingredient list for all strengths."
      },
      "physical": {
@@ -731,11 +1660,11 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed--atorvastatin-80"
      },
      "packaging": {
       "v": "US: bottles of 90 (NDC 58151-158-77). Egypt: carton of 1 or 2 Al/(OPA-film/PVC) blisters of 7 film-coated tablets",
-      "src": "dailymed",
+      "src": "dailymed--atorvastatin-80",
       "note": "US pack from DailyMed section 16; Egyptian pack from the leaflet's own pack line, which differs from the 10/20/40 mg packs."
      },
      "shelfLife": {
@@ -744,7 +1673,7 @@ var REFPROD={
      },
      "storage": {
       "v": "US label: store at controlled room temperature 20-25 C. Egyptian leaflet: store at a temperature not exceeding 30 C in a dry place",
-      "src": "dailymed"
+      "src": "dailymed--atorvastatin-80"
      },
      "dissolution": {
       "v": {
@@ -827,7 +1756,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Apr 14, 1995",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--losartan"
     },
     "label": {
      "state": "found",
@@ -836,19 +1765,19 @@ var REFPROD={
      "setid": "9949448f-c3b9-44ee-94ed-c1aca8c90f39",
      "published": "2026-01-21",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
-     "src": "dailymed"
+     "src": "dailymed--losartan"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--losartan"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 50 mg (Organon pharmaceuticals Egypt LLC) and 100 mg (Global NAPI Pharmaceuticals)",
        "US: 25, 50 and 100 mg"
       ],
-      "src": "eda-register",
+      "src": "eda-register--losartan",
       "note": "A trade-name search for 'Cozaar' in the EDA register returned exactly these two Egyptian registrations; no 25 mg product is registered in Egypt."
      },
      "qualitativeComposition": {
@@ -894,7 +1823,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--losartan",
       "note": "DailyMed section 11. The label says the tablets 'may also contain carnauba wax', so carnauba wax is optional, not certain, in the product. No quantities are printed."
      },
      "physical": {
@@ -906,11 +1835,11 @@ var REFPROD={
        "score": "scored on the reverse face",
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed--losartan"
      },
      "packaging": {
       "v": "US: bottles of 30 and 90 (50 mg: NDC 78206-122-01 and 78206-122-02)",
-      "src": "dailymed",
+      "src": "dailymed--losartan",
       "note": "Egyptian pack not recorded: the EDA leaflet is a scan and its packaging section was not read."
      },
      "shelfLife": {
@@ -919,7 +1848,7 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at 25 C; excursions permitted to 15-30 C. Keep the container tightly closed. Protect from light",
-      "src": "dailymed"
+      "src": "dailymed--losartan"
      },
      "dissolution": {
       "v": {
@@ -1006,7 +1935,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Oct 13, 1998",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--losartan-100"
     },
     "label": {
      "state": "found",
@@ -1015,19 +1944,19 @@ var REFPROD={
      "setid": "9949448f-c3b9-44ee-94ed-c1aca8c90f39",
      "published": "2026-01-21",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
-     "src": "dailymed"
+     "src": "dailymed--losartan-100"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--losartan-100"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 50 mg (Organon pharmaceuticals Egypt LLC) and 100 mg (Global NAPI Pharmaceuticals)",
        "US: 25, 50 and 100 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register--losartan-100"
      },
      "qualitativeComposition": {
       "v": [
@@ -1072,7 +2001,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--losartan-100",
       "note": "One inactive-ingredient list covers all three US strengths; carnauba wax is optional in the label's wording."
      },
      "physical": {
@@ -1084,12 +2013,12 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed",
+      "src": "dailymed--losartan-100",
       "note": "The label states a score only for the 50 mg tablet, so score stays null for this strength."
      },
      "packaging": {
       "v": "US: bottles of 30 and 90 (100 mg: NDC 78206-123-01 and 78206-123-02)",
-      "src": "dailymed"
+      "src": "dailymed--losartan-100"
      },
      "shelfLife": {
       "v": null,
@@ -1097,7 +2026,7 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at 25 C; excursions permitted to 15-30 C. Keep the container tightly closed. Protect from light",
-      "src": "dailymed"
+      "src": "dailymed--losartan-100"
      },
      "dissolution": {
       "v": {
@@ -1202,7 +2131,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Jul 25, 1997",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--letrozole"
     },
     "label": {
      "state": "found",
@@ -1211,19 +2140,19 @@ var REFPROD={
      "setid": "82b77d74-085f-45ac-a7dd-1f5c038bf406",
      "published": "2026-06-15",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=82b77d74-085f-45ac-a7dd-1f5c038bf406",
-     "src": "dailymed"
+     "src": "dailymed--letrozole"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--letrozole"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 2.5 mg only",
        "US: 2.5 mg only"
       ],
-      "src": "eda-register"
+      "src": "eda-register--letrozole"
      },
      "qualitativeComposition": {
       "v": [
@@ -1283,7 +2212,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--letrozole",
       "note": "DailyMed section 11. The EDA leaflet list already in this record names the same substances (lactose monohydrate, microcrystalline cellulose, maize starch, sodium starch glycolate, magnesium stearate, colloidal silica; coat hypromellose, talc, macrogol 8000, titanium dioxide, iron oxide yellow). The two agree; only the naming differs. Iron oxide yellow in the EDA list is the ferric oxide in the US list."
      },
      "physical": {
@@ -1295,11 +2224,11 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed--letrozole"
      },
      "packaging": {
       "v": "US: HDPE bottle with safety screw cap, bottles of 30 (NDC 0078-0249-15)",
-      "src": "dailymed",
+      "src": "dailymed--letrozole",
       "note": "Egyptian pack not recorded: the EDA leaflet is a scan and its packaging section was not read."
      },
      "shelfLife": {
@@ -1308,7 +2237,7 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at 20-25 C (68-77 F); excursions permitted between 15 and 30 C",
-      "src": "dailymed"
+      "src": "dailymed--letrozole"
      },
      "dissolution": {
       "v": {
@@ -1399,7 +2328,7 @@ var REFPROD={
     "usRld": {
      "state": "none",
      "finding": "No Orange Book entry. A search of the whole products file for AESCIN and for ESCIN returned no product (the three 'ESCIN' hits are RESCINNAMINE products), and the only DIETHYLAMINE row is ceruletide diethylamine, an unrelated injection. This topical combination is not a US-marketed product, so there is no RLD and no TE code.",
-     "src": "ob"
+     "src": "ob--aescin-deas-gel"
     },
     "label": {
      "state": "none",
@@ -1409,14 +2338,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Gel, topical",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--aescin-deas-gel"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Reparil-Gel N, aescin 1 g + diethylamine salicylate 5 g per 100 g, 40 g tube (CID). The same applicant also registers Reparil 40 mg enteric-coated tablets (aescin only)",
        "US: none registered. The openFDA drug listing, queried 2026-12-26, returns no product containing escin or aescin, so no US listing exists to show here"
       ],
-      "src": "eda-register",
+      "src": "eda-register--aescin-deas-gel",
       "src2": "openfda"
      },
      "qualitativeComposition": {
@@ -1467,7 +2396,7 @@ var REFPROD={
         "fsrc": "EMA/CHMP/CVMP/QWP/496873/2018, Guideline on the quality of water for pharmaceutical use, section 5.1: water is the most commonly used excipient in medicinal products"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--aescin-deas-gel",
       "note": "Leaflet section 6.1, names only. No quantities are printed for any excipient."
      },
      "physical": {
@@ -1479,19 +2408,19 @@ var REFPROD={
        "score": null,
        "coat": null
       },
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--aescin-deas-gel"
      },
      "packaging": {
       "v": "Carton box containing 1 aluminium sealed collapsible tube of 40 g gel with an HDPE cap, with the leaflet",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--aescin-deas-gel"
      },
      "shelfLife": {
       "v": [
        "Aluminium tube: 5 years, and 6 months after the first opening. Laminated tube: 3 years, and 12 months after the first opening (summary of product characteristics, section 6.3, Polish register)",
        "The EDA-approved leaflet states 3 years, and 6 months after opening the container"
       ],
-      "src": "plspc",
-      "src2": "eda-leaflet",
+      "src": "plspc--aescin-deas-gel",
+      "src2": "eda-leaflet--aescin-deas-gel",
       "note": "The two documents do not give the same shelf life: the SPC separates the aluminium tube from the laminated one, and the leaflet states one figure for the product. Both are printed; neither is chosen over the other."
      },
      "storage": {
@@ -1499,8 +2428,8 @@ var REFPROD={
        "Store below 25 C (summary of product characteristics, section 6.4, Polish register)",
        "Store at a temperature not exceeding 30 C (the EDA-approved leaflet)"
       ],
-      "src": "plspc",
-      "src2": "eda-leaflet",
+      "src": "plspc--aescin-deas-gel",
+      "src2": "eda-leaflet--aescin-deas-gel",
       "note": "The two documents disagree: 25 C against 30 C. Both are printed, and the stricter one is the one a batch should be held to until the question is settled with the holder."
      },
      "dissolution": {
@@ -1550,7 +2479,7 @@ var REFPROD={
       "generic=METRONIDAZOLE (94 rows, pages 1-2)",
       "trade=Flagyl (2 rows: 500 mg tablets, oral suspension)"
      ],
-     "src": "eda-register",
+     "src": "eda-register--metronidazole",
      "retrieved": "2026-12-25"
     },
     "usRld": {
@@ -1567,7 +2496,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Approved Prior to Jan 1, 1982",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--metronidazole",
      "note": "The US oral tablet RLD is 250 mg and 500 mg; 400 mg is not a US tablet strength. The 375 mg capsule (N020334, May 3, 1995) is a separate RLD in a different dosage form."
     },
     "label": {
@@ -1578,7 +2507,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "hpra",
+      "src": "hpra--metronidazole",
       "note": "Section 3 of the HPRA SmPC for Flagyl 400mg Tablets."
      },
      "availableStrengths": {
@@ -1587,7 +2516,7 @@ var REFPROD={
        "US: oral tablets 250 mg and 500 mg (Flagyl, NDA 012623, discontinued); oral capsule 375 mg",
        "Ireland: Flagyl 400 mg film-coated tablets (PA0814/003/002)"
       ],
-      "src": "eda-register"
+      "src": "eda-register--metronidazole"
      },
      "qualitativeComposition": {
       "v": [
@@ -1631,7 +2560,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "hpra",
+      "src": "hpra--metronidazole",
       "note": "Section 6.1 of the HPRA SmPC for Flagyl 400mg Tablets. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
@@ -1643,22 +2572,22 @@ var REFPROD={
        "score": "none stated",
        "coat": "film-coated"
       },
-      "src": "hpra",
+      "src": "hpra--metronidazole",
       "note": "Section 3 of the HPRA SmPC."
      },
      "packaging": {
       "v": "PVDC-coated uPVC/aluminium foil blister packs (opaque white film) of 14 tablets; securitainers of 100 tablets",
-      "src": "hpra",
+      "src": "hpra--metronidazole",
       "note": "Section 6.5 of the HPRA SmPC."
      },
      "shelfLife": {
       "v": "3 years",
-      "src": "hpra",
+      "src": "hpra--metronidazole",
       "note": "Section 6.3 of the HPRA SmPC."
      },
      "storage": {
       "v": "Store below 30 °C in the original packaging in order to protect from light",
-      "src": "hpra",
+      "src": "hpra--metronidazole",
       "note": "Section 6.4 of the HPRA SmPC."
      },
      "dissolution": {
@@ -1748,7 +2677,7 @@ var REFPROD={
       "trade=Losec (No Data Found)",
       "product detail page GASEC 20 mg (Reg 18990)"
      ],
-     "src": "eda-register",
+     "src": "eda-register--omeprazole",
      "retrieved": "2026-12-25"
     },
     "usRld": {
@@ -1765,7 +2694,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Sep 14, 1989",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--omeprazole",
      "note": "Prilosec 10, 20 and 40 mg delayed-release capsules are all RLD Yes, all DISCN. Prilosec OTC is a different product: omeprazole magnesium 20 mg delayed-release tablets (N021229, OTC)."
     },
     "label": {
@@ -1777,7 +2706,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Gastro-resistant capsule, hard; oral",
-      "src": "emc",
+      "src": "emc--omeprazole",
       "note": "Section 3 of the Losec Capsules 20mg SmPC."
      },
      "availableStrengths": {
@@ -1786,7 +2715,7 @@ var REFPROD={
        "US: Prilosec 10, 20 and 40 mg delayed-release capsules (NDA 019810, discontinued); Prilosec OTC 20 mg omeprazole magnesium tablets (a different product)",
        "UK: Losec 20 mg gastro-resistant capsules (PL 45043/0101)"
       ],
-      "src": "eda-register"
+      "src": "eda-register--omeprazole"
      },
      "qualitativeComposition": {
       "v": [
@@ -1946,7 +2875,7 @@ var REFPROD={
         "fn": "Mineral oil"
        }
       ],
-      "src": "emc",
+      "src": "emc--omeprazole",
       "note": "Section 6.1 of the Losec Capsules 20mg SmPC, kept in the three groups the SmPC prints (capsule contents, capsule shell, printing ink). Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
@@ -1954,22 +2883,22 @@ var REFPROD={
        "text": "Gastro-resistant capsule, hard",
        "form": "gastro-resistant capsule, hard"
       },
-      "src": "emc",
+      "src": "emc--omeprazole",
       "note": "Section 3 of the SmPC gives the pharmaceutical form only; it prints no colour, size or imprint description, so none is recorded."
      },
      "packaging": {
       "v": "HDPE bottle with a tight-fitting polypropylene screw cap and a desiccant capsule, 7, 14, 28 and 30 capsules; PVC/aluminium/PA blister, 14x1 and 28x1 capsules in perforated unit-dose blisters (not all pack sizes marketed)",
-      "src": "emc",
+      "src": "emc--omeprazole",
       "note": "Section 6.5 of the SmPC."
      },
      "shelfLife": {
       "v": "3 years",
-      "src": "emc",
+      "src": "emc--omeprazole",
       "note": "Section 6.3 of the SmPC."
      },
      "storage": {
       "v": "Do not store above 30 °C. Bottle: keep the container tightly closed in order to protect from moisture. Blister: store in the original package in order to protect from moisture",
-      "src": "emc",
+      "src": "emc--omeprazole",
       "note": "Section 6.4 of the SmPC."
      },
      "dissolution": {
@@ -2047,7 +2976,7 @@ var REFPROD={
       "trade=Ciprobay (No Data Found)",
       "product detail page CIPRO 500 mg, Memphis (Reg 26654)"
      ],
-     "src": "eda-register",
+     "src": "eda-register--ciprofloxacin",
      "retrieved": "2026-12-25"
     },
     "usRld": {
@@ -2064,7 +2993,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Oct 22, 1987",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--ciprofloxacin",
      "note": "250 mg is also RLD Yes (RS No). The strength is expressed as ciprofloxacin base: 500 mg base is 582 mg ciprofloxacin hydrochloride monohydrate."
     },
     "label": {
@@ -2074,12 +3003,12 @@ var REFPROD={
      "setid": "888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
      "published": "2026-03-04",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
-     "src": "dailymed"
+     "src": "dailymed--ciprofloxacin"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed",
+      "src": "dailymed--ciprofloxacin",
       "note": "Bayer’s own US label, section 16."
      },
      "availableStrengths": {
@@ -2087,7 +3016,7 @@ var REFPROD={
        "Egypt: 250, 500, 750 mg and 1 g (1 g as extended-release) film-coated tablets, all from Egyptian manufacturers; no originator product",
        "US: CIPRO tablets 250 mg and 500 mg; oral suspension 5% and 10%"
       ],
-      "src": "eda-register"
+      "src": "eda-register--ciprofloxacin"
      },
      "qualitativeComposition": {
       "v": [
@@ -2132,7 +3061,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--ciprofloxacin",
       "note": "DailyMed section 11, names only, from Bayer’s own label. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
@@ -2144,12 +3073,12 @@ var REFPROD={
        "score": "functionally scored",
        "coat": "film-coated"
       },
-      "src": "dailymed",
+      "src": "dailymed--ciprofloxacin",
       "note": "Bayer’s own US label, section 16."
      },
      "packaging": {
       "v": "US: bottles of 100 (500 mg, NDC 50419-754-01)",
-      "src": "dailymed",
+      "src": "dailymed--ciprofloxacin",
       "note": "Bayer’s own US label, section 16: bottles of 100."
      },
      "shelfLife": {
@@ -2158,7 +3087,7 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at 20-25 C (68-77 F); excursions permitted to 15-30 C",
-      "src": "dailymed",
+      "src": "dailymed--ciprofloxacin",
       "note": "Bayer’s own US label, section 16."
      },
      "dissolution": {
@@ -2228,7 +3157,7 @@ var REFPROD={
       "trade=Amoxil (2 rows, both Amoxilanic amox/clav)",
       "generic=AMOXICILLIN (181 rows, pages 1-4)"
      ],
-     "src": "eda-register",
+     "src": "eda-register--amoxicillin",
      "retrieved": "2026-12-25"
     },
     "usRld": {
@@ -2245,7 +3174,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Approved Prior to Jan 1, 1982",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--amoxicillin",
      "note": "Two RLD rows at 500 mg: this capsule (N050459, DISCN) and AMOXIL 500MG TABLET (US ANTIBIOTICS, N050754, Jul 10 1998, DISCN). Both are discontinued but both remain RLDs."
     },
     "label": {
@@ -2262,7 +3191,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Capsule, hard; oral",
-      "src": "ema",
+      "src": "ema--amoxicillin",
       "note": "Section 3 of the harmonised SmPC (EMA Annex III)."
      },
      "availableStrengths": {
@@ -2271,7 +3200,7 @@ var REFPROD={
        "EU: Amoxil 250 mg and 500 mg hard capsules, 750 mg and 1 g dispersible tablets, oral suspensions and parenteral forms (EMA Annex I)",
        "US: Amoxil capsules NDA 050459 (GSK, RLD, discontinued); Amoxil tablets NDA 050754 (discontinued)"
       ],
-      "src": "eda-register"
+      "src": "eda-register--amoxicillin"
      },
      "qualitativeComposition": {
       "v": [
@@ -2324,7 +3253,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "ema",
+      "src": "ema--amoxicillin",
       "note": "Section 6.1 of the harmonised SmPC (EMA Annex III), kept in the groups it prints. The Irish SmPC (HPRA) prints the same list. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
      },
      "physical": {
@@ -2335,22 +3264,22 @@ var REFPROD={
        "form": "hard capsule",
        "contents": "white powder"
       },
-      "src": "hpra",
+      "src": "hpra--amoxicillin",
       "note": "Section 3 of the Irish SmPC; the harmonised EMA text gives the form only."
      },
      "packaging": {
       "v": "Aluminium PVC/PVC-PVdC blister strips packed into a cardboard carton, packs of 3, 6, 8, 10, 12, 16, 18, 20, 21, 24, 30, 32, 50, 100 and 500 capsules (not all pack sizes marketed). The Irish SmPC also lists polypropylene containers of 100 capsules and PVC/aluminium blisters of 21",
-      "src": "ema",
+      "src": "ema--amoxicillin",
       "note": "Section 6.5 of the harmonised SmPC and of the Irish SmPC."
      },
      "shelfLife": {
       "v": "3 years",
-      "src": "ema",
+      "src": "ema--amoxicillin",
       "note": "Section 6.3 of the harmonised SmPC; the Irish SmPC states the same."
      },
      "storage": {
       "v": "Do not store above 25 °C; store in the original package in order to protect from moisture",
-      "src": "ema",
+      "src": "ema--amoxicillin",
       "note": "Section 6.4 of the harmonised SmPC; the Irish SmPC states the same."
      },
      "dissolution": {
@@ -2425,12 +3354,12 @@ var REFPROD={
       "generic=BERBERINE, herbal medicine register (1 row, a combination)",
       "generic=BERBERINE, human register (0 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--berberine"
     },
     "usRld": {
      "state": "none",
      "finding": "Berberine is not an FDA-approved drug and appears nowhere in the Orange Book products file (0 rows for BERBERINE). There is no RLD, no TE code and no approval to cite.",
-     "src": "ob"
+     "src": "ob--berberine"
     },
     "label": {
      "state": "none",
@@ -2440,7 +3369,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
-      "src": "nmpa",
+      "src": "nmpa--berberine",
       "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
@@ -2448,7 +3377,7 @@ var REFPROD={
        "Egypt: no berberine product; berberine appears only inside one herbal combination at 100 mg of stem dry extract",
        "US: no approved product"
       ],
-      "src": "eda-register"
+      "src": "eda-register--berberine"
      },
      "qualitativeComposition": {
       "v": [
@@ -2489,7 +3418,7 @@ var REFPROD={
         "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
        }
       ],
-      "src": "nmpa",
+      "src": "nmpa--berberine",
       "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
@@ -2498,22 +3427,22 @@ var REFPROD={
        "colour": "yellow (core and coat)",
        "coat": "sugar-coated or film-coated"
       },
-      "src": "nmpa",
+      "src": "nmpa--berberine",
       "note": "Section [性状] of the approved insert."
      },
      "packaging": {
       "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
-      "src": "nmpa",
+      "src": "nmpa--berberine",
       "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
       "v": "36 个月 (36 months)",
-      "src": "nmpa",
+      "src": "nmpa--berberine",
       "note": "Section [有效期] of the approved insert."
      },
      "storage": {
       "v": "遮光，密封保存 - protect from light, store sealed",
-      "src": "nmpa",
+      "src": "nmpa--berberine",
       "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
@@ -2754,12 +3683,12 @@ var REFPROD={
       "generic=BERBERINE, herbal medicine register (1 row, a combination)",
       "generic=BERBERINE, human register (0 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--berberine-500"
     },
     "usRld": {
      "state": "none",
      "finding": "Berberine is not an FDA-approved drug: no Orange Book entry at all, so no RLD and no TE code.",
-     "src": "ob"
+     "src": "ob--berberine-500"
     },
     "label": {
      "state": "none",
@@ -2769,7 +3698,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-500",
       "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
@@ -2777,7 +3706,7 @@ var REFPROD={
        "Egypt: none",
        "US: none approved"
       ],
-      "src": "eda-register"
+      "src": "eda-register--berberine-500"
      },
      "qualitativeComposition": {
       "v": [
@@ -2818,7 +3747,7 @@ var REFPROD={
         "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
        }
       ],
-      "src": "nmpa",
+      "src": "nmpa--berberine-500",
       "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
@@ -2827,22 +3756,22 @@ var REFPROD={
        "colour": "yellow (core and coat)",
        "coat": "sugar-coated or film-coated"
       },
-      "src": "nmpa",
+      "src": "nmpa--berberine-500",
       "note": "Section [性状] of the approved insert."
      },
      "packaging": {
       "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
-      "src": "nmpa",
+      "src": "nmpa--berberine-500",
       "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
       "v": "36 个月 (36 months)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-500",
       "note": "Section [有效期] of the approved insert."
      },
      "storage": {
       "v": "遮光，密封保存 - protect from light, store sealed",
-      "src": "nmpa",
+      "src": "nmpa--berberine-500",
       "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
@@ -3086,12 +4015,12 @@ var REFPROD={
       "generic=BERBERINE, herbal register (1 row)",
       "generic=BERBERINE, human register (0 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--berberine-100-marketed"
     },
     "usRld": {
      "state": "none",
      "finding": "No Orange Book entry: berberine is not an FDA-approved drug.",
-     "src": "ob"
+     "src": "ob--berberine-100-marketed"
     },
     "label": {
      "state": "none",
@@ -3101,7 +4030,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-100-marketed",
       "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
@@ -3109,7 +4038,7 @@ var REFPROD={
        "Egypt: none as berberine monotherapy",
        "US: none approved"
       ],
-      "src": "eda-register"
+      "src": "eda-register--berberine-100-marketed"
      },
      "qualitativeComposition": {
       "v": [
@@ -3150,7 +4079,7 @@ var REFPROD={
         "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
        }
       ],
-      "src": "nmpa",
+      "src": "nmpa--berberine-100-marketed",
       "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
@@ -3159,22 +4088,22 @@ var REFPROD={
        "colour": "yellow (core and coat)",
        "coat": "sugar-coated or film-coated"
       },
-      "src": "nmpa",
+      "src": "nmpa--berberine-100-marketed",
       "note": "Section [性状] of the approved insert."
      },
      "packaging": {
       "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
-      "src": "nmpa",
+      "src": "nmpa--berberine-100-marketed",
       "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
       "v": "36 个月 (36 months)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-100-marketed",
       "note": "Section [有效期] of the approved insert."
      },
      "storage": {
       "v": "遮光，密封保存 - protect from light, store sealed",
-      "src": "nmpa",
+      "src": "nmpa--berberine-100-marketed",
       "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
@@ -3417,12 +4346,12 @@ var REFPROD={
       "generic=BERBERINE, herbal register (1 row)",
       "generic=BERBERINE, human register (0 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--berberine-300"
     },
     "usRld": {
      "state": "none",
      "finding": "No Orange Book entry for berberine.",
-     "src": "ob"
+     "src": "ob--berberine-300"
     },
     "label": {
      "state": "none",
@@ -3432,7 +4361,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-300",
       "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
@@ -3440,7 +4369,7 @@ var REFPROD={
        "Egypt: none",
        "US: none approved"
       ],
-      "src": "eda-register"
+      "src": "eda-register--berberine-300"
      },
      "qualitativeComposition": {
       "v": [
@@ -3481,7 +4410,7 @@ var REFPROD={
         "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
        }
       ],
-      "src": "nmpa",
+      "src": "nmpa--berberine-300",
       "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
@@ -3490,22 +4419,22 @@ var REFPROD={
        "colour": "yellow (core and coat)",
        "coat": "sugar-coated or film-coated"
       },
-      "src": "nmpa",
+      "src": "nmpa--berberine-300",
       "note": "Section [性状] of the approved insert."
      },
      "packaging": {
       "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
-      "src": "nmpa",
+      "src": "nmpa--berberine-300",
       "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
       "v": "36 个月 (36 months)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-300",
       "note": "Section [有效期] of the approved insert."
      },
      "storage": {
       "v": "遮光，密封保存 - protect from light, store sealed",
-      "src": "nmpa",
+      "src": "nmpa--berberine-300",
       "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
@@ -3748,12 +4677,12 @@ var REFPROD={
       "generic=BERBERINE, herbal register (1 row)",
       "generic=BERBERINE, human register (0 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--berberine-combo"
     },
     "usRld": {
      "state": "none",
      "finding": "No Orange Book entry: neither berberine nor this combination is an approved drug.",
-     "src": "ob"
+     "src": "ob--berberine-combo"
     },
     "label": {
      "state": "none",
@@ -3763,7 +4692,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "片剂 (tablet), oral; the approved insert states the tablets are sugar-coated or film-coated (糖衣片或薄膜衣片)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-combo",
       "note": "Sections [性状] and [规格] of the approved insert."
      },
      "availableStrengths": {
@@ -3771,7 +4700,7 @@ var REFPROD={
        "Egypt: none for this combination",
        "US: none approved"
       ],
-      "src": "eda-register"
+      "src": "eda-register--berberine-combo"
      },
      "qualitativeComposition": {
       "v": [
@@ -3812,7 +4741,7 @@ var REFPROD={
         "fr": "the insert names only the coating premix, without its composition, and the tool’s reference has no entry for it"
        }
       ],
-      "src": "nmpa",
+      "src": "nmpa--berberine-combo",
       "note": "Section [成份] of the approved insert: \"each tablet contains 0.1 g of berberine hydrochloride; the excipients are starch, hypromellose, colloidal silicon dioxide, magnesium stearate, sodium starch glycolate and coating powder\". Names only, no quantities. The Chinese name is kept beside the English one because the insert is Chinese. Functions are the tool’s own excipient-reference entries with all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
@@ -3821,22 +4750,22 @@ var REFPROD={
        "colour": "yellow (core and coat)",
        "coat": "sugar-coated or film-coated"
       },
-      "src": "nmpa",
+      "src": "nmpa--berberine-combo",
       "note": "Section [性状] of the approved insert."
      },
      "packaging": {
       "v": "铝塑包装或塑料瓶包装，15 片/板/盒或 100 片/瓶 - aluminium-plastic blister packs, 15 tablets per blister in a carton, or plastic bottles of 100 tablets",
-      "src": "nmpa",
+      "src": "nmpa--berberine-combo",
       "note": "Section [包装] of the approved insert."
      },
      "shelfLife": {
       "v": "36 个月 (36 months)",
-      "src": "nmpa",
+      "src": "nmpa--berberine-combo",
       "note": "Section [有效期] of the approved insert."
      },
      "storage": {
       "v": "遮光，密封保存 - protect from light, store sealed",
-      "src": "nmpa",
+      "src": "nmpa--berberine-combo",
       "note": "Section [贮藏] of the approved insert."
      },
      "dissolution": {
@@ -4074,12 +5003,12 @@ var REFPROD={
      "queries": [
       "generic=METRONIDAZOLE (37 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--metronidazole-200"
     },
     "usRld": {
      "state": "none",
      "finding": "No US 200 mg metronidazole tablet. The oral tablet RLD is FLAGYL 250MG and 500MG (PFIZER, N012623, DISCN); the capsule RLD is 375 mg. Nothing at 200 mg in either form.",
-     "src": "ob"
+     "src": "ob--metronidazole-200"
     },
     "label": {
      "state": "none",
@@ -4096,7 +5025,7 @@ var REFPROD={
        "Egypt: oral tablets 250 mg and 500 mg; oral suspension 200 mg/5 mL; I.V. infusion forms",
        "US: oral tablets 250 mg and 500 mg; oral capsule 375 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register--metronidazole-200"
      },
      "qualitativeComposition": {
       "v": [
@@ -4135,7 +5064,7 @@ var REFPROD={
         "fn": "Polyethylene glycol 400"
        }
       ],
-      "src": "hpra",
+      "src": "hpra--metronidazole-200",
       "note": "Section 6.1 of the HPRA SmPC for Flagyl 200mg Tablets. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept; no Handbook edition or monograph is claimed."
      },
      "physical": {
@@ -4146,21 +5075,21 @@ var REFPROD={
        "imprint": "Flagyl 200",
        "coat": "film-coated"
       },
-      "src": "hpra",
+      "src": "hpra--metronidazole-200",
       "note": "Section 3 of the HPRA SmPC. Note the tool’s own coat line calls this record an uncoated tablet; the reference product is film-coated, and the difference is recorded rather than copied."
      },
      "packaging": {
       "v": "White PVDC-coated UPVC/aluminium foil strip packs of 21 tablets; HDPE containers of 250 tablets",
-      "src": "hpra"
+      "src": "hpra--metronidazole-200"
      },
      "shelfLife": {
       "v": "3 years",
-      "src": "hpra",
+      "src": "hpra--metronidazole-200",
       "note": "Section 6.3 of the HPRA SmPC."
      },
      "storage": {
       "v": "Store below 30 °C in the original packaging (protect from light)",
-      "src": "hpra"
+      "src": "hpra--metronidazole-200"
      },
      "dissolution": {
       "v": {
@@ -4227,12 +5156,12 @@ var REFPROD={
      "queries": [
       "generic=METRONIDAZOLE (37 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--metronidazole-50ec"
     },
     "usRld": {
      "state": "none",
      "finding": "No US product of this form. The oral capsule RLD is FLAGYL 375MG CAPSULE (PFIZER, N020334, May 3 1995), which is an immediate-release capsule, not enteric-coated pellets.",
-     "src": "ob"
+     "src": "ob--metronidazole-50ec"
     },
     "label": {
      "state": "none",
@@ -4249,7 +5178,7 @@ var REFPROD={
        "Egypt: no enteric-coated pellet capsule at any strength",
        "US: no enteric-coated pellet capsule at any strength"
       ],
-      "src": "eda-register"
+      "src": "eda-register--metronidazole-50ec"
      },
      "qualitativeComposition": {
       "v": null,
@@ -4380,7 +5309,7 @@ var REFPROD={
     "usRld": {
      "state": "none",
      "finding": "The Orange Book has no 500 mg immediate-release acetaminophen tablet. OTC monograph acetaminophen products are not listed as RLDs; the only oral-tablet RLD in the file is TYLENOL 650MG TABLET, EXTENDED RELEASE (KENVUE BRANDS, N019872, Jun 8, 1994), a different strength and release type. No RLD or TE code can be claimed for a 500 mg immediate-release tablet.",
-     "src": "ob"
+     "src": "ob--paracetamol"
     },
     "label": {
      "state": "found",
@@ -4389,20 +5318,20 @@ var REFPROD={
      "setid": "103d109d-f520-409c-8da2-eb6b0fbec891",
      "published": "2026-07-24",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=103d109d-f520-409c-8da2-eb6b0fbec891",
-     "src": "dailymed",
+     "src": "dailymed--paracetamol",
      "note": "An OTC Drug Facts label, not a prescription label: it has no section 3 or section 16, so packaging and storage cannot be read from it."
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--paracetamol"
      },
      "availableStrengths": {
       "v": [
        "Egypt (Panadol range): 500 mg film-coated tablets (plain, Advance, and Extra with 65 mg caffeine); Panadol Joint 665 mg extended-release; 120 mg/5 mL infant suspension",
        "US: 500 mg caplets (Extra Strength); 650 mg extended-release tablet"
       ],
-      "src": "eda-register"
+      "src": "eda-register--paracetamol"
      },
      "qualitativeComposition": {
       "v": [
@@ -4472,7 +5401,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--paracetamol",
       "note": "This is the US Tylenol Extra Strength list, not the Egyptian Panadol list: the Panadol leaflet is a scan and its section 6.1 could not be read. The label words it as 'carnauba wax contains one or more of these ingredients', so several of these may be alternatives rather than all present."
      },
      "physical": {
@@ -4484,21 +5413,21 @@ var REFPROD={
        "score": "break line on one face",
        "coat": "film-coated"
       },
-      "src": "eda-register",
+      "src": "eda-register--paracetamol",
       "note": "From the register's Physical Characters field for Panadol 500 mg, which is more specific than anything in the scan."
      },
      "packaging": {
       "v": "Carton box containing 2 Al/opaque PVC strips of 12 film-coated tablets, or one Al/opaque PVC strip of 6 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--paracetamol"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register",
+      "src": "eda-register--paracetamol",
       "note": "The register's Shelf Life field. The leaflet could not be read (scan)."
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--paracetamol"
      },
      "dissolution": {
       "v": {
@@ -4602,7 +5531,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "May 18, 1984",
      "obStatus": "OTC",
-     "src": "ob"
+     "src": "ob--ibuprofen"
     },
     "label": {
      "state": "found",
@@ -4617,14 +5546,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Sugar-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--ibuprofen"
      },
      "availableStrengths": {
       "v": [
        "Egypt (Brufen range): 200 mg and 400 mg sugar-coated tablets, 600 mg film-coated tablets and effervescent granules, 800 mg modified-release tablets",
        "US: Advil 200 mg tablets and caplets; prescription ibuprofen 400, 600 and 800 mg tablets (all DISCN in the Orange Book)"
       ],
-      "src": "eda-register"
+      "src": "eda-register--ibuprofen"
      },
      "qualitativeComposition": {
       "v": [
@@ -4674,7 +5603,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--ibuprofen",
       "note": "Leaflet section 6.1 for Brufen 200 mg, which prints the sugar-coat build-up step by step (sealing coat, build-up coat, simple syrup, colour coat, polishing). Names only, no quantities."
      },
      "physical": {
@@ -4686,21 +5615,21 @@ var REFPROD={
        "score": null,
        "coat": "sugar-coated"
       },
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--ibuprofen",
       "note": "Leaflet and register agree word for word; no imprint is stated for this strength."
      },
      "packaging": {
       "v": "Carton box containing 3 strips (colourless transparent PVC/Al) of 10 tablets with the leaflet; a 100-strip tender pack also exists",
-      "src": "eda-register"
+      "src": "eda-register--ibuprofen"
      },
      "shelfLife": {
       "v": "3 years (36 months)",
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--ibuprofen",
       "note": "Leaflet section 6.3 says 3 years; the register's Shelf Life field says 36 months. They agree."
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, away from light, in a dry place",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--ibuprofen"
      },
      "dissolution": {
       "v": {
@@ -4809,7 +5738,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Jul 28, 1988",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--diclofenac",
      "note": "The 25 mg and 75 mg delayed-release tablets are also RLD Yes and DISCN."
     },
     "label": {
@@ -4826,14 +5755,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Enteric-coated (delayed-release) tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--diclofenac"
      },
      "availableStrengths": {
       "v": [
        "Egypt (Voltaren): 50 mg enteric-coated tablets; 100 mg sustained-release tablets; 75 mg/3 mL injection; 25 and 100 mg suppositories; topical emulgel",
        "US: Voltaren 25, 50 and 75 mg delayed-release tablets (all DISCN); Voltaren-XR 100 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register--diclofenac"
      },
      "qualitativeComposition": {
       "v": [
@@ -4918,7 +5847,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--diclofenac",
       "note": "Leaflet section 6.1 for the enteric-coated tablets. The leaflet also prints 25 mg lactose per 50 mg coated tablet. Names only."
      },
      "physical": {
@@ -4930,19 +5859,19 @@ var REFPROD={
        "score": null,
        "coat": "enteric-coated"
       },
-      "src": "eda-register"
+      "src": "eda-register--diclofenac"
      },
      "packaging": {
       "v": "Carton box containing 2 strips (Al/transparent PVC/PE/PVDC) of 10 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--diclofenac"
      },
      "shelfLife": {
       "v": "24 months",
-      "src": "eda-register"
+      "src": "eda-register--diclofenac"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, away from heat and humidity",
-      "src": "eda-register"
+      "src": "eda-register--diclofenac"
      },
      "dissolution": {
       "v": {
@@ -4989,7 +5918,7 @@ var REFPROD={
       "generic=HYDROCHLOROTHIAZIDE (50 rows, all combinations)",
       "trade=Esidrex (0 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--hctz"
     },
     "usRld": {
      "state": "found",
@@ -5005,7 +5934,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Approved Prior to Jan 1, 1982",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--hctz",
      "note": "Two RLD rows exist for the 25 mg tablet: this generic (A083177) and HYDRODIURIL 25MG (MERCK, N011835, DISCN). The brand is discontinued while the generic row is the active RLD, which is unusual and worth knowing before citing either as 'the' reference."
     },
     "label": {
@@ -5015,20 +5944,20 @@ var REFPROD={
      "setid": "7e03988e-4bc3-4a68-a69c-dab2d568006a",
      "published": "2026-12-14",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7e03988e-4bc3-4a68-a69c-dab2d568006a",
-     "src": "dailymed",
+     "src": "dailymed--hctz",
      "note": "Manufactured by Teva Czech Industries; this is the label of the RLD applicant's product."
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--hctz"
      },
      "availableStrengths": {
       "v": [
        "Egypt: none as monotherapy; 12.5 and 25 mg only inside fixed combinations",
        "US: 12.5, 25 and 50 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--hctz"
      },
      "qualitativeComposition": {
       "v": [
@@ -5068,7 +5997,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--hctz",
       "note": "Label section 11. Names only."
      },
      "physical": {
@@ -5080,11 +6009,11 @@ var REFPROD={
        "score": "bisected",
        "coat": "uncoated"
       },
-      "src": "dailymed"
+      "src": "dailymed--hctz"
      },
      "packaging": {
       "v": "US: bottles of 100 (NDC 0480-3445-01) and 1000 (NDC 0480-3445-10)",
-      "src": "dailymed"
+      "src": "dailymed--hctz"
      },
      "shelfLife": {
       "v": null,
@@ -5092,7 +6021,7 @@ var REFPROD={
      },
      "storage": {
       "v": "Store at 20-25 C (68-77 F)",
-      "src": "dailymed"
+      "src": "dailymed--hctz"
      },
      "dissolution": {
       "v": {
@@ -5214,7 +6143,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "May 24, 2002",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--azithromycin",
      "note": "The 250 mg tablet is a separate application (N050711, RLD Yes, AB)."
     },
     "label": {
@@ -5229,14 +6158,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--azithromycin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Zithromax 500 mg film-coated tablets; 200 mg/5 mL powder for oral suspension; 500 mg powder for injection",
        "US: Zithromax 250 and 500 mg tablets; 600 mg tablet (DISCN); oral suspension 100 and 200 mg/5 mL; injection"
       ],
-      "src": "eda-register"
+      "src": "eda-register--azithromycin"
      },
      "qualitativeComposition": {
       "v": [
@@ -5291,7 +6220,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--azithromycin",
       "note": "Leaflet section 6.1. The leaflet flags lactose monohydrate as an excipient with known effect (524.1 mg azithromycin dihydrate per tablet, equivalent to 500 mg base)."
      },
      "physical": {
@@ -5303,21 +6232,21 @@ var REFPROD={
        "score": "scored (swallowing aid only)",
        "coat": "film-coated"
       },
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--azithromycin",
       "note": "Leaflet section 3 and the register's Physical Characters field agree."
      },
      "packaging": {
       "v": "Carton box containing one opaque PVC/aluminium foil blister of 3 film-coated tablets with the leaflet",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--azithromycin"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register",
+      "src": "eda-register--azithromycin",
       "note": "The register's Shelf Life field. The leaflet's section 6.3 gives no number, only the EXP-date wording."
      },
      "storage": {
       "v": "Store below 30 C",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--azithromycin"
      },
      "dissolution": {
       "v": {
@@ -5394,7 +6323,7 @@ var REFPROD={
     "usRld": {
      "state": "none",
      "finding": "No Orange Book entry: the products file has no cholecalciferol ingredient rows at all, because vitamin D3 products are dietary supplements or OTC monograph products rather than approved NDAs/ANDAs.",
-     "src": "ob"
+     "src": "ob--vitamind3"
     },
     "label": {
      "state": "none",
@@ -5404,14 +6333,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-register"
+      "src": "eda-register--vitamind3"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 1000 IU film-coated tablets (Multicare); 50000 IU tablets; 4000 IU tablets (Borg); 5000 and 10000 IU soft capsules (Marcyrl); oral drops and 100000 to 300000 IU injections from several makers",
        "US: no approved 1000 IU drug product"
       ],
-      "src": "eda-register"
+      "src": "eda-register--vitamind3"
      },
      "qualitativeComposition": {
       "v": null,
@@ -5426,19 +6355,19 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-register"
+      "src": "eda-register--vitamind3"
      },
      "packaging": {
       "v": "Carton box containing 1, 2 or 3 Al/Al strips of 10 film-coated tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--vitamind3"
      },
      "shelfLife": {
       "v": "24 months",
-      "src": "eda-register"
+      "src": "eda-register--vitamind3"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place, protected from light",
-      "src": "eda-register"
+      "src": "eda-register--vitamind3"
      },
      "dissolution": {
       "v": {
@@ -5537,7 +6466,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Jul 31, 1992",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--amlodipine",
      "note": "2.5 and 10 mg are the same application; 10 mg is RS Yes."
     },
     "label": {
@@ -5547,19 +6476,19 @@ var REFPROD={
      "setid": "7367289c-b0b0-466a-83e2-558e2985c29f",
      "published": "2025-12-10",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7367289c-b0b0-466a-83e2-558e2985c29f",
-     "src": "dailymed"
+     "src": "dailymed--amlodipine"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "eda-register"
+      "src": "eda-register--amlodipine"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Norvasc 5 mg and 10 mg tablets; Norvasc Val 5/160 and 10/160 mg combinations (all Viatris Egypt)",
        "US: Norvasc 2.5, 5 and 10 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--amlodipine"
      },
      "qualitativeComposition": {
       "v": [
@@ -5584,7 +6513,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--amlodipine",
       "note": "Four excipients only. The Egyptian leaflet prints the same four in the same order, so the two markets agree here."
      },
      "physical": {
@@ -5596,20 +6525,20 @@ var REFPROD={
        "score": null,
        "coat": "uncoated"
       },
-      "src": "eda-register",
+      "src": "eda-register--amlodipine",
       "note": "The US 5 mg tablet is a white elongated octagon engraved NORVASC and 5; the Egyptian tablet carries the older VLE/NVC 5 marking. Both are recorded, the Egyptian one in the field."
      },
      "packaging": {
       "v": "Carton box containing 1, 2 or 3 blisters (Al/opaque PVC/PVDC) of 10 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--amlodipine"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--amlodipine"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--amlodipine"
      },
      "dissolution": {
       "v": {
@@ -5712,7 +6641,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Apr 28, 1989",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--cefixime",
      "note": "The US 200 mg product is a TABLET, and it is discontinued. The current US Suprax 400 mg capsule (Lupin, N203195, RLD Yes, AB) is a different strength and form."
     },
     "label": {
@@ -5728,14 +6657,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Hard gelatin capsule, oral",
-      "src": "eda-register"
+      "src": "eda-register--cefixime"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Suprax 200 mg and 400 mg hard capsules; 100 mg/5 mL granules for oral suspension",
        "US: cefixime capsules 400 mg; oral suspension 100 and 200 mg/5 mL; the 200 and 400 mg tablets are discontinued"
       ],
-      "src": "eda-register"
+      "src": "eda-register--cefixime"
      },
      "qualitativeComposition": {
       "v": [
@@ -5780,7 +6709,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference for the ink blend"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--cefixime",
       "statedFor": "400 mg capsule",
       "note": "The Egyptian leaflet prints the capsule fill and shell composition for the 400 mg capsule, not separately for the 200 mg capsule, and the US label covers 400 mg capsules as well. Recorded with that limitation rather than assumed to be identical."
      },
@@ -5793,19 +6722,19 @@ var REFPROD={
        "score": null,
        "coat": null
       },
-      "src": "eda-register"
+      "src": "eda-register--cefixime"
      },
      "packaging": {
       "v": "Carton box containing one blister (Al/transparent PVDC) of 8 hard gelatin capsules with the leaflet; a 50-blister pack also exists",
-      "src": "eda-register"
+      "src": "eda-register--cefixime"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--cefixime"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--cefixime"
      },
      "dissolution": {
       "v": {
@@ -5855,7 +6784,7 @@ var REFPROD={
       "trade=Zinnat (0 rows)",
       "generic=CEFUROXIME (6 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--cefuroxime"
     },
     "usRld": {
      "state": "found",
@@ -5871,7 +6800,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 28, 1987",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--cefuroxime",
      "note": "125 and 500 mg are the same application; all three strengths are DISCN."
     },
     "label": {
@@ -5881,21 +6810,21 @@ var REFPROD={
      "setid": "faef39e9-d793-4191-a728-310f6fab759d",
      "published": "2024-05-01",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faef39e9-d793-4191-a728-310f6fab759d",
-     "src": "dailymed",
+     "src": "dailymed--cefuroxime",
      "note": "Aurobindo Pharma’s generic label, used in the earlier pass. Replaced as the source of this record’s fields by the originator Ceftin label from the FDA, because a generic is not the reference. Kept visible.",
      "usedForFields": false
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--cefuroxime"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 500 mg film-coated tablets only; 250 mg as powder for oral suspension",
        "US: cefuroxime axetil tablets 125, 250 and 500 mg (all DISCN); oral suspension"
       ],
-      "src": "eda-register"
+      "src": "eda-register--cefuroxime"
      },
      "qualitativeComposition": {
       "v": [
@@ -6101,7 +7030,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 20, 1996",
      "obStatus": "DISCN",
-     "src": "ob"
+     "src": "ob--levofloxacin"
     },
     "label": {
      "state": "none",
@@ -6111,14 +7040,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--levofloxacin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Tavanic 500 mg film-coated tablets and a 500 mg solution for infusion",
        "US: Levaquin 250, 500 and 750 mg tablets (all DISCN); oral solution; injection"
       ],
-      "src": "eda-register"
+      "src": "eda-register--levofloxacin"
      },
      "qualitativeComposition": {
       "v": [
@@ -6168,7 +7097,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--levofloxacin",
       "note": "Patient leaflet, 'What Tavanic tablets contain'. Names only."
      },
      "physical": {
@@ -6180,19 +7109,19 @@ var REFPROD={
        "score": "score line on both sides",
        "coat": "film-coated"
       },
-      "src": "eda-register"
+      "src": "eda-register--levofloxacin"
      },
      "packaging": {
       "v": "Carton box containing 1 transparent Al/PVC blister of 5 tablets, heat-seal lacquered, with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--levofloxacin"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--levofloxacin"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--levofloxacin"
      },
      "dissolution": {
       "v": {
@@ -6294,7 +7223,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Oct 31, 1991",
      "obStatus": "DISCN",
-     "src": "ob"
+     "src": "ob--clarithromycin"
     },
     "label": {
      "state": "none",
@@ -6304,14 +7233,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--clarithromycin"
      },
      "availableStrengths": {
       "v": [
        "Egypt (Klacid range): 250 mg and 500 mg film-coated tablets; 500 mg modified-release tablets; 125 and 250 mg/5 mL granules; 500 mg lyophilised powder for infusion",
        "US: Biaxin 250 and 500 mg tablets (DISCN); Biaxin XL 500 mg (DISCN); granules"
       ],
-      "src": "eda-register"
+      "src": "eda-register--clarithromycin"
      },
      "qualitativeComposition": {
       "v": [
@@ -6366,7 +7295,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--clarithromycin",
       "note": "Leaflet section 6.1, KLACID 500 mg coated tablets: core and coating listed separately. The 250 mg tablet's list differs slightly (it also names quinoline yellow and sorbic acid), so only the 500 mg list is recorded here."
      },
      "physical": {
@@ -6378,19 +7307,19 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-register"
+      "src": "eda-register--clarithromycin"
      },
      "packaging": {
       "v": "Carton box containing 2 strips (Al/transparent PVC) of 7 film-coated tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--clarithromycin"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--clarithromycin"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C in a dry place, protected from light",
-      "src": "eda-register"
+      "src": "eda-register--clarithromycin"
      },
      "dissolution": {
       "v": {
@@ -6493,7 +7422,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Approved Prior to Jan 1, 1982",
      "obStatus": "DISCN",
-     "src": "ob"
+     "src": "ob--doxycycline"
     },
     "label": {
      "state": "none",
@@ -6503,7 +7432,7 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Hard gelatin capsule, oral",
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--doxycycline",
       "note": "The record is a 100 mg capsule only after the split. The tool-built tablet formula is going away, so nothing in this block describes a tablet."
      },
      "availableStrengths": {
@@ -6511,7 +7440,7 @@ var REFPROD={
        "Egypt: Vibramycin 100 mg hard gelatin capsules",
        "US: Vibramycin 50 and 100 mg capsules (both DISCN)"
       ],
-      "src": "eda-register",
+      "src": "eda-register--doxycycline",
       "note": "Capsule strengths only. The US also has doxycycline hyclate tablets and delayed-release products, which are a different product and are not recorded here."
      },
      "qualitativeComposition": {
@@ -6567,7 +7496,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--doxycycline",
       "note": "Leaflet 'Inert ingredients' for the capsule formulation. The leaflet also warns that the product contains lactose."
      },
      "physical": {
@@ -6579,19 +7508,19 @@ var REFPROD={
        "score": null,
        "coat": null
       },
-      "src": "eda-register"
+      "src": "eda-register--doxycycline"
      },
      "packaging": {
       "v": "Carton box containing 2 blisters (Al foil/clear transparent PVC) of 5 hard gelatin capsules with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--doxycycline"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--doxycycline"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--doxycycline"
      },
      "dissolution": {
       "v": {
@@ -6697,7 +7626,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Jul 31, 1992",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--bisoprolol",
      "note": "Zebeta is the US RLD; the Merck originator brand Concor was never the US reference product."
     },
     "label": {
@@ -6713,14 +7642,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--bisoprolol"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Concor 2.5, 5 and 10 mg film-coated tablets; Concor AMLO and Concor plus combinations",
        "US: Zebeta 5 and 10 mg tablets (DISCN); bisoprolol fumarate 5 and 10 mg generics"
       ],
-      "src": "eda-register"
+      "src": "eda-register--bisoprolol"
      },
      "qualitativeComposition": {
       "v": [
@@ -6780,7 +7709,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--bisoprolol",
       "note": "Leaflet section 6.1 for Concor 5 and 10 mg. The 10 mg tablet adds iron oxide red."
      },
      "physical": {
@@ -6792,20 +7721,20 @@ var REFPROD={
        "score": "scored on both sides",
        "coat": "film-coated"
       },
-      "src": "eda-register",
+      "src": "eda-register--bisoprolol",
       "note": "The US 5 mg tablet is pinkish purple to purple, round, debossed H14, so the two products do not look alike."
      },
      "packaging": {
       "v": "Carton box containing 1, 2 or 3 strips (Al/colourless transparent PVC) of 10 film-coated tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--bisoprolol"
      },
      "shelfLife": {
       "v": "48 months",
-      "src": "eda-register"
+      "src": "eda-register--bisoprolol"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 25 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--bisoprolol"
      },
      "dissolution": {
       "v": {
@@ -6910,7 +7839,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Sep 14, 1995",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--carvedilol"
     },
     "label": {
      "state": "found",
@@ -6919,19 +7848,19 @@ var REFPROD={
      "setid": "07c619c6-4a0c-445e-94fa-664a54f68a39",
      "published": "2026-12-23",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07c619c6-4a0c-445e-94fa-664a54f68a39",
-     "src": "dailymed"
+     "src": "dailymed--carvedilol"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "eda-register"
+      "src": "eda-register--carvedilol"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Dilatrend 25 mg tablets (the only registration under this brand)",
        "US: Coreg 3.125, 6.25, 12.5 and 25 mg film-coated tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--carvedilol"
      },
      "qualitativeComposition": {
       "v": [
@@ -6986,7 +7915,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--carvedilol",
       "note": "US Coreg label. The Egyptian registration has no leaflet, so its own composition is not recorded."
      },
      "physical": {
@@ -6998,20 +7927,20 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed",
+      "src": "dailymed--carvedilol",
       "note": "This is the US Coreg tablet. The Egyptian product's appearance is not recorded anywhere readable: the register field says only 'x'."
      },
      "packaging": {
       "v": "Egypt: carton box containing 3 strips of 10 tablets with the leaflet. US: bottles of 100 (NDC 80725-142-20)",
-      "src": "eda-register"
+      "src": "eda-register--carvedilol"
      },
      "shelfLife": {
       "v": "48 months",
-      "src": "eda-register"
+      "src": "eda-register--carvedilol"
      },
      "storage": {
       "v": "Store below 30 C",
-      "src": "dailymed",
+      "src": "dailymed--carvedilol",
       "note": "The Egyptian register's storage field is empty (' C'), so the US label's storage is recorded instead and labelled as such."
      },
      "dissolution": {
@@ -7059,7 +7988,7 @@ var REFPROD={
       "trade=Renitec (1 row, 20 mg only)",
       "generic=ENALAPRIL (20 rows, 8 single-ingredient)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--enalapril"
     },
     "usRld": {
      "state": "found",
@@ -7075,7 +8004,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 24, 1985",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--enalapril"
     },
     "label": {
      "state": "found",
@@ -7084,19 +8013,19 @@ var REFPROD={
      "setid": "39631f1f-5d19-43c1-b504-bf56d991ed97",
      "published": "2026-01-28",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39631f1f-5d19-43c1-b504-bf56d991ed97",
-     "src": "dailymed"
+     "src": "dailymed--enalapril"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--enalapril"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Renitec 20 mg; single-ingredient enalapril 10 mg and 20 mg from GNP, Apex, El Obour and others; several enalapril combinations",
        "US: Vasotec 2.5, 5, 10 and 20 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--enalapril"
      },
      "qualitativeComposition": {
       "v": [
@@ -7126,7 +8055,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--enalapril",
       "note": "The label states the iron oxides are present in the 10 and 20 mg tablets, so they apply to this record."
      },
      "physical": {
@@ -7135,7 +8064,7 @@ var REFPROD={
      },
      "packaging": {
       "v": "US: bottles of 30 and 90 with desiccant, per the how-supplied table",
-      "src": "dailymed"
+      "src": "dailymed--enalapril"
      },
      "shelfLife": {
       "v": null,
@@ -7209,7 +8138,7 @@ var REFPROD={
       "trade=Diovan (0 rows)",
       "generic=VALSARTAN (50 rows, 5 single-ingredient)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--valsartan"
     },
     "usRld": {
      "state": "found",
@@ -7225,7 +8154,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Jul 18, 2001",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--valsartan"
     },
     "label": {
      "state": "found",
@@ -7234,19 +8163,19 @@ var REFPROD={
      "setid": "5ddba454-f3e6-43c2-a7a6-58365d297213",
      "published": "2026-08-13",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ddba454-f3e6-43c2-a7a6-58365d297213",
-     "src": "dailymed"
+     "src": "dailymed--valsartan"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--valsartan"
      },
      "availableStrengths": {
       "v": [
        "Egypt: single-ingredient valsartan 40, 80 and 320 mg (local brands only); many fixed combinations",
        "US: Diovan 40, 80, 160 and 320 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--valsartan"
      },
      "qualitativeComposition": {
       "v": [
@@ -7291,7 +8220,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--valsartan",
       "note": "The label words the iron oxides as 'yellow, black and/or red', so which ones are in the 80 mg tablet is not stated beyond its pale red colour."
      },
      "physical": {
@@ -7303,12 +8232,12 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed",
+      "src": "dailymed--valsartan",
       "note": "The label's dosage-forms section is the source; the debossed code for the 80 mg tablet was cut off in this pass and is not claimed."
      },
      "packaging": {
       "v": "US: bottles of 30 and 90",
-      "src": "dailymed"
+      "src": "dailymed--valsartan"
      },
      "shelfLife": {
       "v": null,
@@ -7435,7 +8364,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Nov 30, 1995",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--glimepiride",
      "note": "1, 2 and 4 mg are the same application and all three are DISCN."
     },
     "label": {
@@ -7451,14 +8380,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "eda-register"
+      "src": "eda-register--glimepiride"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Amaryl 1, 2, 3 and 4 mg tablets; Amaryl M 2 mg/500 mg combination",
        "US: Amaryl 1, 2 and 4 mg tablets (DISCN); glimepiride generics"
       ],
-      "src": "eda-register"
+      "src": "eda-register--glimepiride"
      },
      "qualitativeComposition": {
       "v": [
@@ -7503,7 +8432,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--glimepiride",
       "note": "Leaflet for Amaryl. The leaflet states that the 2 mg tablet carries yellow ferric oxide and indigo carmine, which is what makes it green. The US Accord label lists ferric oxide yellow and FD&C blue 2 lake for the same strength, so the two agree."
      },
      "physical": {
@@ -7515,19 +8444,19 @@ var REFPROD={
        "score": "scored on both sides",
        "coat": "uncoated"
       },
-      "src": "eda-register"
+      "src": "eda-register--glimepiride"
      },
      "packaging": {
       "v": "Carton box containing 1, 2 or 3 strips (Al/colourless transparent PVC) of 10 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--glimepiride"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--glimepiride"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--glimepiride"
      },
      "dissolution": {
       "v": {
@@ -7626,7 +8555,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Oct 16, 2006",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--sitagliptin"
     },
     "label": {
      "state": "found",
@@ -7640,14 +8569,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--sitagliptin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Januvia 50 mg and 100 mg film-coated tablets",
        "US: Januvia 25, 50 and 100 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--sitagliptin"
      },
      "qualitativeComposition": {
       "v": [
@@ -7687,7 +8616,7 @@ var REFPROD={
         "fr": "the US label names the coat ingredients without functions; the Egyptian leaflet does not list a coat composition at all"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--sitagliptin",
       "note": "The Egyptian leaflet prints the core excipients only. The US label adds propyl gallate and names the film-coat ingredients, so the two lists are kept side by side rather than merged."
      },
      "physical": {
@@ -7699,20 +8628,20 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-register",
+      "src": "eda-register--sitagliptin",
       "note": "Register and US label describe the same beige round 277 tablet."
      },
      "packaging": {
       "v": "Carton box containing 2 blisters (Al/opaque PVC/PE/PVDC) of 14 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--sitagliptin"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--sitagliptin"
      },
      "storage": {
       "v": "Store at or below 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--sitagliptin"
      },
      "dissolution": {
       "v": {
@@ -7815,7 +8744,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Aug 1, 2014",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--empagliflozin"
     },
     "label": {
      "state": "found",
@@ -7829,14 +8758,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--empagliflozin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Jardiance 10 mg and 25 mg film-coated tablets",
        "US: Jardiance 10 and 25 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--empagliflozin"
      },
      "qualitativeComposition": {
       "v": [
@@ -7896,7 +8825,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--empagliflozin",
       "note": "The Egyptian leaflet and the US label give the same core and coat lists, in the same order."
      },
      "physical": {
@@ -7908,20 +8837,20 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-register",
+      "src": "eda-register--empagliflozin",
       "note": "Register and US label agree."
      },
      "packaging": {
       "v": "Carton box containing 3 colourless transparent blisters (Al/PVC) of 10 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--empagliflozin"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--empagliflozin"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C",
-      "src": "eda-register"
+      "src": "eda-register--empagliflozin"
      },
      "dissolution": {
       "v": {
@@ -7966,12 +8895,12 @@ var REFPROD={
       "trade=Profenid (1 row, Bi-profenid 75 mg)",
       "generic=KETOPROFEN (50 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--ketoprofen"
     },
     "usRld": {
      "state": "none",
      "finding": "No US ketoprofen 100 mg tablet. The US products are ORUDIS capsules 25, 50 and 75 mg (DISCN) and ORUVAIL extended-release capsules 100, 150 and 200 mg (DISCN). There is no 100 mg immediate-release tablet, so no RLD or TE code matches this record's form and strength.",
-     "src": "ob"
+     "src": "ob--ketoprofen"
     },
     "label": {
      "state": "none",
@@ -7988,7 +8917,7 @@ var REFPROD={
        "Egypt: 25, 50, 100 (sustained release only), 150 and 200 mg oral products; injections; topical gel",
        "US: Orudis 25, 50 and 75 mg capsules; Oruvail 100, 150 and 200 mg extended-release capsules (all DISCN)"
       ],
-      "src": "eda-register"
+      "src": "eda-register--ketoprofen"
      },
      "qualitativeComposition": {
       "v": [
@@ -8175,7 +9104,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 31, 1998",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--celecoxib"
     },
     "label": {
      "state": "found",
@@ -8184,19 +9113,19 @@ var REFPROD={
      "setid": "2d6675e4-5859-4be2-8037-a20ce9f707aa",
      "published": "2025-12-18",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d6675e4-5859-4be2-8037-a20ce9f707aa",
-     "src": "dailymed"
+     "src": "dailymed--celecoxib"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Hard gelatin capsule, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--celecoxib"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Celebrex 100, 200 and 400 mg hard capsules",
        "US: Celebrex 50, 100, 200 and 400 mg capsules"
       ],
-      "src": "eda-register"
+      "src": "eda-register--celecoxib"
      },
      "qualitativeComposition": {
       "v": [
@@ -8236,7 +9165,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--celecoxib",
       "note": "US label; the Egyptian leaflet carries the same list for the capsules."
      },
      "physical": {
@@ -8248,20 +9177,20 @@ var REFPROD={
        "score": null,
        "coat": null
       },
-      "src": "eda-register",
+      "src": "eda-register--celecoxib",
       "note": "Register and US label agree on the 200 mg marking."
      },
      "packaging": {
       "v": "Carton box containing 1, 2 or 3 blisters (Al/colourless PVC) of 5 hard gelatin capsules with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--celecoxib"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--celecoxib"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--celecoxib"
      },
      "dissolution": {
       "v": {
@@ -8358,7 +9287,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Feb 20, 2001",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--esomeprazole",
      "note": "The US RLD at 20 mg is a delayed-release CAPSULE of enteric-coated pellets, not a tablet."
     },
     "label": {
@@ -8368,19 +9297,19 @@ var REFPROD={
      "setid": "f4853677-1622-4037-688b-fdf533a11d96",
      "published": "2026-04-13",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4853677-1622-4037-688b-fdf533a11d96",
-     "src": "dailymed"
+     "src": "dailymed--esomeprazole"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Gastro-resistant tablet, oral (Egyptian product)",
-      "src": "eda-register"
+      "src": "eda-register--esomeprazole"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Nexium 20 mg and 40 mg gastro-resistant tablets",
        "US: Nexium 20 and 40 mg delayed-release capsules; 2.5 to 40 mg packets for delayed-release oral suspension; Nexium 24HR 20 mg OTC capsules and tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--esomeprazole"
      },
      "qualitativeComposition": {
       "v": [
@@ -8435,7 +9364,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--esomeprazole",
       "statedFor": "delayed-release capsule",
       "note": "This is the US capsule's composition. The Egyptian product is a gastro-resistant TABLET and its own composition is not recorded: the registration has no leaflet and the register states no composition. The two are not interchangeable."
      },
@@ -8448,18 +9377,18 @@ var REFPROD={
        "score": null,
        "coat": null
       },
-      "src": "dailymed",
+      "src": "dailymed--esomeprazole",
       "statedFor": "delayed-release capsule",
       "note": "The Egyptian tablet's appearance is not recorded: the register says only 'gastro resistant tablets'."
      },
      "packaging": {
       "v": "US: unit-of-use bottles of 30 and bottles of 90 (NDC 0186-5020-31 and -54)",
-      "src": "dailymed",
+      "src": "dailymed--esomeprazole",
       "statedFor": "delayed-release capsule"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register",
+      "src": "eda-register--esomeprazole",
       "note": "The register's Shelf Life field for the Egyptian tablet."
      },
      "storage": {
@@ -8567,7 +9496,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Feb 2, 2000",
      "obStatus": "DISCN",
-     "src": "ob"
+     "src": "ob--pantoprazole"
     },
     "label": {
      "state": "found",
@@ -8581,14 +9510,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Gastro-resistant (delayed-release) tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--pantoprazole"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Controloc 20 mg and 40 mg gastro-resistant tablets; 40 mg powder for I.V. infusion",
        "US: Protonix 20 and 40 mg delayed-release tablets; 40 mg for delayed-release oral suspension; I.V."
       ],
-      "src": "eda-register"
+      "src": "eda-register--pantoprazole"
      },
      "qualitativeComposition": {
       "v": [
@@ -8663,7 +9592,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--pantoprazole",
       "note": "Leaflet section 6.1, core, coating and printing ink. The US label lists the same substances in one sentence, so the two agree."
      },
      "physical": {
@@ -8675,20 +9604,20 @@ var REFPROD={
        "score": null,
        "coat": "gastro-resistant film coat"
       },
-      "src": "eda-register",
+      "src": "eda-register--pantoprazole",
       "note": "The US tablet is printed PROTONIX in brown ink; the Egyptian one is printed P 40."
      },
      "packaging": {
       "v": "Carton box containing one Al/Al blister of 14 tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--pantoprazole"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--pantoprazole"
      },
      "storage": {
       "v": "Store at a temperature below 30 C",
-      "src": "eda-register"
+      "src": "eda-register--pantoprazole"
      },
      "dissolution": {
       "v": {
@@ -8790,7 +9719,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Aug 12, 2003",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--rosuvastatin"
     },
     "label": {
      "state": "found",
@@ -8804,14 +9733,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--rosuvastatin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Crestor 5, 10 and 20 mg film-coated tablets",
        "US: Crestor 5, 10, 20 and 40 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--rosuvastatin"
      },
      "qualitativeComposition": {
       "v": [
@@ -8866,7 +9795,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--rosuvastatin",
       "note": "Leaflet section 11 lists core and coat. The US label gives the same list; the colour oxide split by strength is what makes the 10 mg tablet pink."
      },
      "physical": {
@@ -8878,20 +9807,20 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-register",
+      "src": "eda-register--rosuvastatin",
       "note": "The US 10 mg tablet is described the same way, so the two agree."
      },
      "packaging": {
       "v": "Carton box containing 1, 2, 3 or 4 Al/Al blisters of 7 film-coated tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--rosuvastatin"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--rosuvastatin"
      },
      "storage": {
       "v": "Do not store above 30 C. Store in the original package to protect from moisture",
-      "src": "eda-register"
+      "src": "eda-register--rosuvastatin"
      },
      "dissolution": {
       "v": {
@@ -8935,7 +9864,7 @@ var REFPROD={
       "trade=Zocor (2 rows: 10 and 40 mg)",
       "generic=SIMVASTATIN (50 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--simvastatin"
     },
     "usRld": {
      "state": "found",
@@ -8951,7 +9880,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 23, 1991",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--simvastatin",
      "note": "5 to 40 mg are RLD Yes; the 80 mg is DISCN."
     },
     "label": {
@@ -8961,19 +9890,19 @@ var REFPROD={
      "setid": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
      "published": "2025-04-03",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
-     "src": "dailymed"
+     "src": "dailymed--simvastatin"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--simvastatin"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Zocor 10 and 40 mg; simvastatin 20 mg from other manufacturers; ezetimibe/simvastatin combinations",
        "US: Zocor 10, 20 and 40 mg (5 and 80 mg no longer marketed)"
       ],
-      "src": "eda-register"
+      "src": "eda-register--simvastatin"
      },
      "qualitativeComposition": {
       "v": [
@@ -9038,7 +9967,7 @@ var REFPROD={
         "fr": "no function recorded in the tool's excipient reference; the label itself calls it a preservative"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--simvastatin",
       "note": "US Zocor label. No Egyptian Zocor at this strength exists, so there is nothing to compare it with."
      },
      "physical": {
@@ -9050,11 +9979,11 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed--simvastatin"
      },
      "packaging": {
       "v": "US: unit-of-use bottles of 30 (NDC 78206-181-01) and 90",
-      "src": "dailymed"
+      "src": "dailymed--simvastatin"
      },
      "shelfLife": {
       "v": null,
@@ -9178,7 +10107,7 @@ var REFPROD={
      "rs": "Yes",
      "approvalDate": "Nov 16, 2007",
      "obStatus": "OTC",
-     "src": "ob",
+     "src": "ob--cetirizine",
      "note": "The 10 mg tablet is now an OTC monograph-style listing under the same application number; the Rx Zyrtec 10 mg tablet was N019835 as well."
     },
     "label": {
@@ -9194,14 +10123,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--cetirizine"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Zyrtec 10 mg film-coated tablets; 10 mg/mL oral drops; 5 mg/5 mL oral solution",
        "US: Zyrtec Allergy 10 mg tablets and 5 mg chewable tablets; 5 mg/5 mL solution"
       ],
-      "src": "eda-register"
+      "src": "eda-register--cetirizine"
      },
      "qualitativeComposition": {
       "v": [
@@ -9246,7 +10175,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--cetirizine",
       "note": "The Egyptian leaflet prints the tablet core list only (microcrystalline cellulose, lactose monohydrate, colloidal anhydrous silica, magnesium stearate). The US label adds a coat with hypromellose, polyethylene glycol and titanium dioxide, and croscarmellose sodium. Both kept."
      },
      "physical": {
@@ -9258,19 +10187,19 @@ var REFPROD={
        "score": "break line",
        "coat": "film-coated"
       },
-      "src": "eda-register"
+      "src": "eda-register--cetirizine"
      },
      "packaging": {
       "v": "Carton box containing 2 strips (Al/transparent PVC) of 10 film-coated tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--cetirizine"
      },
      "shelfLife": {
       "v": "36 months",
-      "src": "eda-register"
+      "src": "eda-register--cetirizine"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--cetirizine"
      },
      "dissolution": {
       "v": {
@@ -9374,7 +10303,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Dec 21, 2001",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--desloratadine"
     },
     "label": {
      "state": "found",
@@ -9388,14 +10317,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--desloratadine"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Aerius 5 mg film-coated tablets",
        "US: Clarinex 5 mg tablets; 2.5 and 5 mg orally disintegrating tablets; 0.5 mg/mL syrup"
       ],
-      "src": "eda-register"
+      "src": "eda-register--desloratadine"
      },
      "qualitativeComposition": {
       "v": [
@@ -9455,7 +10384,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--desloratadine",
       "note": "Egyptian leaflet 'What Aerius contains' and US label section 11. The same colourant appears in two forms: indigotin E132 in Egypt, FD&C Blue No. 2 aluminium lake in the US. The core lists agree."
      },
      "physical": {
@@ -9467,20 +10396,20 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "eda-register",
+      "src": "eda-register--desloratadine",
       "note": "Register and US label describe the same C5 tablet."
      },
      "packaging": {
       "v": "Carton box containing 1 or 2 blisters (Al/PVC/PCTFE) of 10 film-coated tablets with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--desloratadine"
      },
      "shelfLife": {
       "v": "24 months",
-      "src": "eda-register"
+      "src": "eda-register--desloratadine"
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C",
-      "src": "eda-register"
+      "src": "eda-register--desloratadine"
      },
      "dissolution": {
       "v": {
@@ -9528,7 +10457,7 @@ var REFPROD={
       "trade=Micardis (5 rows: 40 and 80 mg, plus combinations)",
       "generic=TELMISARTAN (25 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--telmisartan"
     },
     "usRld": {
      "state": "found",
@@ -9544,7 +10473,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Apr 4, 2000",
      "obStatus": "DISCN",
-     "src": "ob"
+     "src": "ob--telmisartan"
     },
     "label": {
      "state": "superseded",
@@ -9553,21 +10482,21 @@ var REFPROD={
      "setid": "3bb7bc69-7752-4c16-9c60-e61eb5355a4d",
      "published": "2012-02-28",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3bb7bc69-7752-4c16-9c60-e61eb5355a4d",
-     "src": "dailymed",
+     "src": "dailymed--telmisartan",
      "note": "Physicians Total Care’s repackaged copy of the Micardis label, used in the earlier pass. A repackager is not the reference, so the fields are re-sourced to Boehringer Ingelheim’s own approved labeling from the FDA. Kept visible.",
      "usedForFields": false
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--telmisartan"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Micardis 40 and 80 mg tablets; Micardis Plus combinations; no 20 mg",
        "US: Micardis 20, 40 and 80 mg tablets"
       ],
-      "src": "eda-register"
+      "src": "eda-register--telmisartan"
      },
      "qualitativeComposition": {
       "v": [
@@ -9688,7 +10617,7 @@ var REFPROD={
       "trade=Vimpat (0 rows)",
       "generic=LACOSAMIDE (25 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--lacosamide-gr"
     },
     "usRld": {
      "state": "found",
@@ -9704,7 +10633,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Oct 28, 2008",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--lacosamide-gr",
      "note": "Vimpat tablets are immediate-release. No gastro-retentive lacosamide product is approved in the US."
     },
     "label": {
@@ -9714,19 +10643,19 @@ var REFPROD={
      "setid": "9e79b42c-38a3-4b2c-a196-a5a1948250e2",
      "published": "2026-11-26",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9e79b42c-38a3-4b2c-a196-a5a1948250e2",
-     "src": "dailymed"
+     "src": "dailymed--lacosamide-gr"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral (the registered form in both markets; no gastro-retentive form is registered anywhere in this data)",
-      "src": "dailymed"
+      "src": "dailymed--lacosamide-gr"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 50, 100 and 200 mg film-coated tablets from local manufacturers; I.V. infusion",
        "US: Vimpat 50, 100, 150 and 200 mg tablets; oral solution; injection"
       ],
-      "src": "eda-register"
+      "src": "eda-register--lacosamide-gr"
      },
      "qualitativeComposition": {
       "v": [
@@ -9781,7 +10710,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--lacosamide-gr",
       "note": "US Vimpat tablet composition; no Egyptian leaflet exists because no originator product is registered there."
      },
      "physical": {
@@ -9793,11 +10722,11 @@ var REFPROD={
        "score": null,
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed--lacosamide-gr"
      },
      "packaging": {
       "v": "US: bottles of 60 and unit-dose cartons of 60 (NDC 0131-2478-35 and -60)",
-      "src": "dailymed"
+      "src": "dailymed--lacosamide-gr"
      },
      "shelfLife": {
       "v": null,
@@ -9871,12 +10800,12 @@ var REFPROD={
       "trade=Vimpat (0 rows)",
       "generic=LACOSAMIDE (25 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--lacosamide-sr"
     },
     "usRld": {
      "state": "none",
      "finding": "No sustained-release lacosamide product in the Orange Book. Vimpat 50 to 200 mg tablets (N022253) are immediate-release, so nothing matches this record's release type.",
-     "src": "ob"
+     "src": "ob--lacosamide-sr"
     },
     "label": {
      "state": "none",
@@ -9893,7 +10822,7 @@ var REFPROD={
        "Egypt: immediate-release 50, 100 and 200 mg tablets only",
        "US: immediate-release 50 to 200 mg tablets only"
       ],
-      "src": "eda-register"
+      "src": "eda-register--lacosamide-sr"
      },
      "qualitativeComposition": {
       "v": null,
@@ -10036,7 +10965,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Sep 20, 2019",
      "obStatus": "RX",
-     "src": "ob",
+     "src": "ob--semaglutide",
      "note": "7 mg and 14 mg are the same application."
     },
     "label": {
@@ -10051,14 +10980,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "eda-leaflet-rybelsus"
+      "src": "eda-leaflet-rybelsus--semaglutide"
      },
      "availableStrengths": {
       "v": [
        "Egypt: Rybelsus 3, 7 and 14 mg tablets (Novo Nordisk Scientific Office), registrations EGY/BP/Apr.2022/0280/01, /02 and /03; Ozempic 0.25, 0.5 and 1 mg pens; Wegovy 0.25, 0.5, 1, 1.7 and 2.4 mg pens",
        "US: Rybelsus 3, 7 and 14 mg tablets; Ozempic oral tablets 1.5, 4 and 9 mg"
       ],
-      "src": "eda-register-bio"
+      "src": "eda-register-bio--semaglutide"
      },
      "qualitativeComposition": {
       "v": [
@@ -10083,7 +11012,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet-rybelsus",
+      "src": "eda-leaflet-rybelsus--semaglutide",
       "note": "Leaflet section 6, names only. The register's composition table prints the active alone (semaglutide 3 mg per tablet) and the leaflet prints the other four ingredients without amounts, so the two sources agree and no quantity is printed for any excipient."
      },
      "physical": {
@@ -10095,19 +11024,19 @@ var REFPROD={
        "score": null,
        "coat": "uncoated"
       },
-      "src": "eda-leaflet-rybelsus"
+      "src": "eda-leaflet-rybelsus--semaglutide"
      },
      "packaging": {
       "v": "Egypt: Al/Al blister cards, carton of 1 or 3 cards of 10 tablets (10 or 30 tablets); 1,575.00 EGP for one strip of 10 and 4,725.00 EGP for three. The leaflet lists pack sizes of 10, 30, 60 and 90 and adds that not all are marketed.",
-      "src": "eda-register-bio"
+      "src": "eda-register-bio--semaglutide"
      },
      "shelfLife": {
       "v": "24 months (3 mg); 30 months (7 mg and 14 mg)",
-      "src": "eda-register-bio"
+      "src": "eda-register-bio--semaglutide"
      },
      "storage": {
       "v": "Store below 30 C, in the original blister, protected from light and moisture",
-      "src": "eda-register-bio"
+      "src": "eda-register-bio--semaglutide"
      },
      "dissolution": {
       "v": null,
@@ -10151,7 +11080,7 @@ var REFPROD={
       "trade=Diovan (0 rows)",
       "generic=VALSARTAN (50 rows)"
      ],
-     "src": "eda-register"
+     "src": "eda-register--valsartan-hctz"
     },
     "usRld": {
      "state": "found",
@@ -10167,7 +11096,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Mar 6, 1998",
      "obStatus": "RX",
-     "src": "ob"
+     "src": "ob--valsartan-hctz"
     },
     "label": {
      "state": "found",
@@ -10176,19 +11105,19 @@ var REFPROD={
      "setid": "d76a0419-05ee-437e-884c-65807aea9569",
      "published": "2026-02-16",
      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d76a0419-05ee-437e-884c-65807aea9569",
-     "src": "dailymed"
+     "src": "dailymed--valsartan-hctz"
     },
     "fields": {
      "dosageFormRoute": {
       "v": "Film-coated tablet, oral",
-      "src": "dailymed"
+      "src": "dailymed--valsartan-hctz"
      },
      "availableStrengths": {
       "v": [
        "Egypt: local valsartan/HCT combinations at 80/12.5, 160/12.5, 160/25 and 320/25 mg, none from the originator",
        "US: Diovan HCT 80/12.5, 160/12.5, 160/25, 320/12.5 and 320/25 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register--valsartan-hctz"
      },
      "qualitativeComposition": {
       "v": [
@@ -10238,7 +11167,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "dailymed",
+      "src": "dailymed--valsartan-hctz",
       "note": "US label. No Egyptian originator product exists to compare with."
      },
      "physical": {
@@ -10250,11 +11179,11 @@ var REFPROD={
        "score": "non-scored",
        "coat": "film-coated"
       },
-      "src": "dailymed"
+      "src": "dailymed--valsartan-hctz"
      },
      "packaging": {
       "v": "US: bottles of 90 (NDC 0078-0314-34)",
-      "src": "dailymed"
+      "src": "dailymed--valsartan-hctz"
      },
      "shelfLife": {
       "v": null,
@@ -10386,7 +11315,7 @@ var REFPROD={
      "rs": "No",
      "approvalDate": "Nov 1, 1991",
      "obStatus": "DISCN",
-     "src": "ob",
+     "src": "ob--azithromycin-250",
      "note": "The US 250 mg capsule is discontinued but remains the RLD for that form."
     },
     "label": {
@@ -10397,14 +11326,14 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Hard gelatin capsule, oral",
-      "src": "eda-leaflet"
+      "src": "eda-leaflet--azithromycin-250"
      },
      "availableStrengths": {
       "v": [
        "Egypt: 250 mg hard gelatin capsules (Zeta Pharma, Memphis as Azithroheal, jedco as Xithromin); 500 mg hard gelatin capsules and film-coated tablets; suspensions",
        "US: Zithromax 250 mg capsules (DISCN); 250 and 500 mg tablets; suspensions"
       ],
-      "src": "eda-register"
+      "src": "eda-register--azithromycin-250"
      },
      "qualitativeComposition": {
       "v": [
@@ -10474,7 +11403,7 @@ var REFPROD={
         "fs": "excref"
        }
       ],
-      "src": "eda-leaflet",
+      "src": "eda-leaflet--azithromycin-250",
       "note": "Leaflet \"What Azithromycin 250 mg-Zeta Pharma contains\", contents and capsule ingredients. Names only. This is a different formulation from the patent's, which the record itself carries: the patent capsule is built on lactose, maize starch and a magnesium stearate/sodium lauryl sulfate blend."
      },
      "physical": {
@@ -10486,20 +11415,20 @@ var REFPROD={
        "score": null,
        "coat": null
       },
-      "src": "eda-register"
+      "src": "eda-register--azithromycin-250"
      },
      "packaging": {
       "v": "Carton box containing Al/transparent PVC strips of 3 hard gelatin capsules size zero, with the leaflet",
-      "src": "eda-register"
+      "src": "eda-register--azithromycin-250"
      },
      "shelfLife": {
       "v": "24 months",
-      "src": "eda-register",
+      "src": "eda-register--azithromycin-250",
       "note": "The register states 24 months; the leaflet says only \"See outer pack\"."
      },
      "storage": {
       "v": "Store at a temperature not exceeding 30 C, in a dry place",
-      "src": "eda-register"
+      "src": "eda-register--azithromycin-250"
      },
      "dissolution": {
       "v": null,
