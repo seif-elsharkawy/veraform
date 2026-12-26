@@ -33,7 +33,7 @@ var RULES=[
  {re:/(biowaiver monograph|biowaiver list)/i, status:'Peer-Reviewed Literature', why:'biowaiver monograph: peer-reviewed literature, not a pharmacopoeial text'},
  {re:/(ph\.?\s*eur|european pharmacopoeia|united states pharmacop|\busp\b|british pharmacop|\bjp\b|pharmacopoeia)/i, status:'Official Pharmacopoeia', why:'pharmacopoeial text'},
  {re:/(pubchem|kegg|drugbank|chemspider|chembl|wikipedia|wikidata|egyptian drug database|\beddb\b|market snapshot)/i, status:'Secondary Database', why:'aggregator database'},
- {re:/(j pharm sci|jpharmsci|aaps|int j pharm|eur j pharm|pharm res|pharmaceutics|pharm dev technol|dissolution technol|j pharm anal|asian j pharm|afr j pharm|ars pharm|rev cienc|acta pharm|quim nova|iistj|journal|et al\.|\bpmc\b|chem eng|int j powder metall|trans metall soc|colloids and interfaces)/i, status:'Peer-Reviewed Literature', why:'journal article'},
+ {re:/(j pharm sci|jpharmsci|aaps|int j pharm|eur j pharm|pharm res|pharmaceutics|pharm dev technol|dissolution technol|j pharm anal|asian j pharm|afr j pharm|ars pharm|rev cienc|acta pharm|quim nova|iistj|journal|et al\.|\bpmc\b|chem eng|int j powder metall|trans metall soc|colloids and interfaces|chem pharm bull)/i, status:'Peer-Reviewed Literature', why:'journal article'},
  /* A journal article whose title opens with its author list names no journal
     at all ("Ahn, Kim, Nam, ... , Preparation of ..."). Two sources sat
     unclassified for that reason. */
