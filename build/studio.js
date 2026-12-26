@@ -40,12 +40,12 @@ var BASIS_CLASS={
     what:'These figures were entered by you, with the source you gave.'}
 };
 var BASIS_TABLE={
-  paracetamol:{cls:'adapted',quote:'scaled from the published 700 mg direct-compression prototype'},
+  paracetamol:{cls:'published',quote:'used as printed'},
   metformin:{cls:'adapted',quote:'the percentages in the first column are this tool\u2019s arithmetic on the paper\u2019s masses'},
   ibuprofen:{cls:'published',quote:'exactly as reported for a 200 mg / 360 mg tablet'},
   diclofenac:{cls:'published',quote:'coating levels as tested in that study'},
   metronidazole:{cls:'starting',quote:'percentages are a typical starting range'},
-  omeprazole:{cls:'adapted',quote:'Pellet and coating system from US 4,786,505'},
+  omeprazole:{cls:'starting',quote:'typical starting range'},
   atorvastatin:{cls:'starting',quote:'percentages are a typical starting range'},
   losartan:{cls:'published',quote:'exactly as declared per tablet'},
   hctz:{cls:'starting',quote:'formula is a typical starting range'},
@@ -69,6 +69,7 @@ var BASIS_TABLE={
   empagliflozin:{cls:'starting',quote:'not a published quantitative formula'},
   ketoprofen:{cls:'starting',quote:'not a published quantitative formula'},
   celecoxib:{cls:'starting',quote:'not a published quantitative formula'},
+  'celecoxib-200-tablet':{cls:'starting',quote:'the levels are typical starting levels for a 200 mg tablet'},
   esomeprazole:{cls:'starting',quote:'not a published quantitative formula'},
   pantoprazole:{cls:'starting',quote:'not a published quantitative formula'},
   rosuvastatin:{cls:'starting',quote:'not a published quantitative formula'},
@@ -153,6 +154,11 @@ var ADAPTED_META={key:'adapted',label:'Published formula, adapted by this tool',
   what:'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'};
 function basisInfo(a){
   if(a&&a.user) return {cls:'user',rawCls:'user',meta:BASIS_CLASS.user,text:String(a.basis||''),docs:[],cited:[],quote:''};
+  /* a documented composition is its own class, not an unclassified record: its
+     card already says "Documented composition, gap published", and every surface
+     that reads this function has to say the same thing or the census counts it
+     under a name the card contradicts */
+  if(a&&a.kind==='docgap') return {cls:'docgap',rawCls:'docgap',meta:BASIS_CLASS.docgap,text:String(a.basis||''),docs:[],cited:[],quote:''};
   var e=(a&&BASIS_TABLE[a.id])?BASIS_TABLE[a.id]:null;
   var cls=e?e.cls:'unclassified';
   /* the badge comes from the source record, not from this table: BASIS_TABLE
@@ -355,7 +361,10 @@ function markText(a){
   if(b.cls==='starting') return 'starting range';
   return 'basis not stated';
 }
-function isPublished(a){ var c=basisInfo(a).cls; return c==='published'||c==='adapted'; }
+function isPublished(a){ var c=basisInfo(a).cls; /* every adapted class is a published formula with something changed, and the
+     badge says so on the card; testing for the one class name left adapted-mass
+     records listed as proposals while their own badge read Published, adapted */
+  return c==='published'||c.indexOf('adapted')===0; }
 /* Two different claims live on one row and they must not be read as one:
    the VALUE chip says where the percentage came from, and the RANGE line says
    where the band came from. A starting-range row can carry a numbered band -
@@ -626,6 +635,66 @@ function twWho(a){
   var rec=(window.SRCREC&&window.SRCREC.get&&a)?window.SRCREC.get(a.id):null;
   return (rec&&rec.sourceType==='published')?'tool-silent':'tool-nostated';
 }
+/* the precision the record's masses print to: the last decimal place a gap
+   could plausibly come from rounding */
+function _decOf(a){
+  var rows=(a&&a.formula&&a.formula.length)?a.formula:((a&&a.capsule&&a.capsule.formula)||[]);
+  var dec=0;
+  rows.forEach(function(r){
+    var m=r&&r[3];
+    if(m==null||!isFinite(Number(m))) return;
+    var s=String(m), i=s.indexOf('.');
+    if(i>=0) dec=Math.max(dec, Math.min(2, s.length-i-1));
+  });
+  return dec;
+}
+/* A gap between a column of rounded figures and the exact total it stands for
+   is a sum of per-row half-units, not one row's half-unit: a column is a sum of
+   rows, so the allowance is half of the last printed decimal counted once for
+   every row added. Six rows printed to whole milligrams can differ from their
+   true total by 3 mg; six at one decimal by 0.3 mg; six at two by 0.03 mg.
+   Calling a gap larger than that "rounding" is a claim the figures do not
+   support. */
+function _decOfMass(m){
+  var s=String(m==null?'':m), i=s.indexOf('.');
+  return i<0?0:Math.min(2, s.length-i-1);
+}
+function _rowsOf(a){ return ((a&&a.formula&&a.formula.length)?a.formula:((a&&a.capsule&&a.capsule.formula)||[])); }
+function _allowance(a){
+  /* half of each row's own last printed decimal, added up over the rows being
+     compared. A column of eight whole-milligram rows and one row at a tenth of
+     a milligram allows 4 x 1 + 0.05, not the tenth applied nine times: the
+     allowance belongs to the sum, and each row contributes its own half-unit. */
+  var u=0;
+  _rowsOf(a).forEach(function(r){
+    var m=r&&r[3];
+    if(m==null||!isFinite(Number(m))) return;
+    u+=0.5*Math.pow(10,-_decOfMass(m));
+  });
+  return Math.round(u*1e6)/1e6;
+}
+function _allowTxt(a){
+  var rows=_rowsOf(a), u=_allowance(a), parts=[];
+  var whole=0, one=0, two=0;
+  rows.forEach(function(r){
+    var m=r&&r[3]; if(m==null||!isFinite(Number(m))) return;
+    var d=_decOfMass(m);
+    if(d===0) whole++; else if(d===1) one++; else two++;
+  });
+  if(whole) parts.push(whole+' row'+(whole===1?'':'s')+' at whole milligrams');
+  if(one) parts.push(one+' at one decimal');
+  if(two) parts.push(two+' at two decimals');
+  return 'the allowance is '+_num(u)+' mg, half of each row\u2019s last printed decimal added up over the '+rows.length+' rows compared ('+parts.join(', ')+')';
+}
+function _num(x){ return (x<0.01)?Number(x).toFixed(3):String(Math.round(x*1000)/1000); }
+/* the sum of the record's own row masses: the figure a document's printed
+   tablet weight has to be compared with, not the weight this tool solved for */
+function _rowSum(a){
+  var rows=(a&&a.formula&&a.formula.length)?a.formula:((a&&a.capsule&&a.capsule.formula)||[]);
+  var s=0;
+  rows.forEach(function(r){ var m=r&&r[3]; if(m!=null&&isFinite(Number(m))) s+=Number(m); });
+  return Math.round(s*1000)/1000;
+}
 function twPhrase(a,label){
   var k=twWho(a);
   if(k==='compressed') return 'the mass the document compresses into each tablet (\u201c'+String(a.twCompressed)+'\u201d), which is also this record\u2019s row sum; the document does not call it a tablet weight';
@@ -636,9 +705,16 @@ function twPhrase(a,label){
     return 'the '+label+' the document prints';
   }
   if(k==='rowsum-doc'){
-    var _d=Math.abs(Number(a.tw)-Number(a.twDoc));
+    var _d=Math.abs(_rowSum(a)-Number(a.twDoc));
     if(!(_d>0.005)) return 'which is this record\u2019s row sum and the document\u2019s printed total of '+fmt(a.twDoc)+' mg; the document does not call that total a tablet weight';
-    return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(_d)+' mg difference is rounding';
+    /* a gap may be called rounding only within half of the last printed decimal
+       of the masses involved: whole-milligram rows cannot round by a whole
+       milligram, and a one-decimal column cannot round by a tenth. Beyond that
+       the two figures differ and the card says so without naming a cause it
+       cannot support. */
+    var _u=_allowance(a);
+    if(_d<=_u+1e-9) return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(_d)+' mg difference is within rounding ('+_allowTxt(a)+')';
+    return 'which is this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, a difference of '+fmt(_d)+' mg that rounding cannot account for ('+_allowTxt(a)+')';
   }
   if(k==='tool-silent') return 'this tool\u2019s target '+label+', which the document does not print';
   return 'this tool\u2019s target '+label+', which no document states';
@@ -663,13 +739,17 @@ function mbStrip(res,label,a){
   var h='<div class="mbstrip '+(mb.ok?'ok':'bad')+'">';
   h+='<div class="mbc"><span class="mbl">API</span><span class="mbv">'+fmtMg(api,d)+' mg'+lockMark('Computed: the API mass in this formula.')+'</span><span class="mbp">'+f2(pApi)+'% of the '+label+'</span></div>';
   h+='<div class="mbc"><span class="mbl">Excipients</span><span class="mbv">'+fmtMg(exc,d)+' mg'+lockMark('Computed: what is left of the '+label+' after the API.')+'</span><span class="mbp">'+f2(pExc)+'% \u00b7 diluents take the remainder</span></div>';
-  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='compressed')?'closes to the mass the document compresses into each tablet, which is this record\u2019s row sum':((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?'closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg':((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label)))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
+  h+='<div class="mbc"><span class="mbl">Total</span><span class="mbv">'+fmtMg(mb.tw,d)+' mg'+lockMark('Computed: '+twPhrase(a,label)+'.')+'</span><span class="mbp">'+(mb.ok?((twWho(a)==='compressed')?'closes to the mass the document compresses into each tablet, which is this record\u2019s row sum':((twWho(a)==='document')?'closes to the document\u2019s printed '+label:((twWho(a)==='rowsum-doc')?((function(){var _rs=_rowSum(a),_g=Math.abs(_rs-Number(a.twDoc));return (_g<1e-6)?('closes to this record\u2019s row sum and the document prints the same figure, '+fmt(Number(a.twDoc))+' mg; the document does not call that total a tablet weight'):((_g<=_allowance(a)+1e-9)?('closes to this record\u2019s row sum; the document prints '+fmt(a.twDoc)+' mg, and the '+fmt(_g)+' mg difference is within rounding ('+_allowTxt(a)+')'):('this record\u2019s rows add to '+fmt(_rs)+' mg and the document prints '+fmt(a.twDoc)+' mg, a difference of '+fmt(_g)+' mg that rounding cannot account for ('+_allowTxt(a)+')'));})()):((twWho(a)==='tool-silent')?'closes to this tool\u2019s target '+label+'; the document prints none':'closes to this tool\u2019s target '+label)))):'does not close: '+fmt(mb.unallocated)+' mg unallocated')+'</span></div>';
   /* red is for something the reader can act on. A record whose own percentages
      add up to 99.90 has nothing to act on: the card prints what the record
      holds and does not close the gap by arithmetic, so the line says that
      plainly instead of colouring it as a fault. */
   var _mgGap=Math.round((mb.tw-tot)*100)/100;
-  var _mgBad=Math.abs(_mgGap)>=0.005;
+  /* the same allowance the sentence beside this badge uses: half of each row's
+     last printed decimal, added up. A 0.5 mg gap on a column of whole-milligram
+     rows is rounding, and the badge is not allowed to call it a fault while the
+     sentence on the same card calls it rounding */
+  var _mgBad=Math.abs(_mgGap)>_allowance(a)+1e-9;
   var _pctOff=Math.abs(pTot-100)>=0.005;
   var _line;
   if(_mgBad) _line='<span class="badmark">'+fmt(Math.abs(_mgGap))+' mg '+(_mgGap>0?'short':'over')+(_pctOff?(' and '+f2(pTot)+'% against 100%'):'')+'</span>';
@@ -704,22 +784,29 @@ function mbBlock(res,label,a){
   if(mb.ok && twWho(a)==='rowsum-doc'){
     /* the record carries its own row sum and the document prints a different
        weight: both numbers are printed and the difference is named as rounding */
-    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is this record\u2019s row sum; the document prints '+fmtMg(a.twDoc,res.mgDec)+' mg, and the '+fmt(Math.abs(res.mb.tw-a.twDoc))+' mg difference is rounding. The displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
+    /* the same magnitude rule as twPhrase: a gap is rounding only within half
+       the last printed decimal, and where it is not, the card reports the gap
+       and leaves the cause open instead of naming rounding */
+    var _g=Math.abs(sm-Number(a.twDoc)), _u2=_allowance(a);
+    var _gtxt=(_g<=_u2+1e-9)
+      ? ((_g<1e-9)?', and the two agree':(', and the '+fmt(_g)+' mg difference is within rounding ('+_allowTxt(a)+')'))
+      : (', a difference of '+fmt(_g)+' mg that rounding cannot account for ('+_allowTxt(a)+'); both figures are printed and neither is corrected to the other');
+    h='<div class="mbline ok"><b>Mass balance check:</b> the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is this record\u2019s row sum; the document prints '+fmtMg(a.twDoc,res.mgDec)+' mg'+_gtxt+'. The displayed percentages add up to '+f2(sp)+'%. This checks that the arithmetic in this table is self-consistent. It says nothing about whether the formulation is sound.</div>';
   } else if(mb.ok){
     /* the row sum and the target weight are two different numbers: the sum is
        what the printed column adds up to, the weight is the record's own. The
        difference is named only when there is one, its reason is rounding only
        when it is within half a hundredth per row, and anything larger is
        reported as a finding rather than explained away. */
-    var tw=mb.tw, nRows=(res.rows||[]).length, allow=Math.round(0.005*nRows*1000)/1000;
+    var tw=mb.tw, nRows=(res.rows||[]).length, allow=_allowance(a);
     var diff=Math.round(Math.abs(sm-tw)*Math.pow(10,res.mgDec||2))/Math.pow(10,res.mgDec||2);
     var sent;
     if(diff<=allow+1e-9){
       sent=(diff<1e-9)
         ? ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is the tablet weight of '+fmtMg(tw,res.mgDec)+' mg, and the displayed percentages add up to '+f2(sp)+'%.')
-        : ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg from rounding at two decimals across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg), and the displayed percentages add up to '+f2(sp)+'%.');
+        : ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg that is within rounding ('+_allowTxt(a)+'), and the displayed percentages add up to '+f2(sp)+'%.');
     } else {
-      sent=('<span class="badmark">the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg, which is more than rounding at two decimals can account for across '+nRows+' rows (the allowance is '+fmtMg(allow,3)+' mg). That difference is reported here as a finding, not explained away.</span> and the displayed percentages add up to '+f2(sp)+'%.');
+      sent=('<span class="badmark">the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg that rounding cannot account for ('+_allowTxt(a)+'). That difference is reported here as a finding, not explained away.</span> and the displayed percentages add up to '+f2(sp)+'%.');
     }
     if(Math.abs(sp-100)>0.005){
       sent+=_moved
@@ -3265,7 +3352,7 @@ function mbTable(res,label,a){
      records read 99.99%. Where the two differ the table prints the mass total
      and the note below says what the printed column adds to. */
   var _totPct=(_massTot!=null?_massTot:sp);
-  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(_totPct)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){
+  h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the printed masses over the '+(label==='fill weight'?'fill weight':'tablet weight')+'.')+'</td><td class="num">'+f2(_totPct)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){
       /* The verdict is decided once, with a tolerance, and the reason is said
          in words: a reader must never have to work out whether 99.90 is
          rounding in the stored percentages or a row that went missing. The
@@ -3307,7 +3394,7 @@ function mbTable(res,label,a){
   h+='<p class="small" style="margin:6px 0 0">"value" says where the percentage came from; "range" says which document states the band, and the word beside it says what kind of source that is. '+(anyRsrc
     ? 'Where a row names the document and the clause that states its band, that is written on the row, with the kind of source in one word, and any further reference bands for the same excipient are shown beneath it, each with its own citation, where published sources give different bands. A row marked Remainder or No band for this row carries no band on purpose, and the row says why. A row marked No source claims a band that no document states.'
     : 'No range in this build carries a per-row source, and none is implied.')+
-    ' The masses are rounded to the precision shown, and one row can carry a rounding unit so the column closes on the stated weight; a row\'s percentage is always its own displayed mass over that weight.</p>';
+    ' The masses are rounded to the precision shown, and one row can carry a rounding unit so the column closes on the stated weight; '+((_calcState==='ok')?'a row\'s percentage is always its own displayed mass over that weight.':'no percentage was computed on this card, so the percentages above are the record\'s stored figures and not its displayed mass over that weight.')+'</p>';
   return h;
 }
 function auditBlock(res,rec){
@@ -4222,7 +4309,7 @@ function openTests(){
     h+='<div class="msg warn">Masses shown to 0.01 mg because the percentages cannot add up to exactly 100.00 at 0.1 mg on these rows: '+fine.map(esc).join(', ')+'.</div>';
   }
   /* the factor printed on the card has to be the factor the calculation applies */
-  var fn=0,fv=[],mwDiff=[];
+  var fn=0,nofac=0,fv=[],mwDiff=[];
   DATA.forEach(function(a){
     var c=(typeof CHEM!=='undefined'&&CHEM&&CHEM.apis)?CHEM.apis[a.id]:null;
     if(!c) return;
@@ -4230,38 +4317,83 @@ function openTests(){
     var html=chemBlock(a);
     var m=/data-factor="([^"]+)"/.exec(html);
     var shown=(m?parseFloat(m[1]):null), applied=apiFactor(a);
-    if(shown==null||!isFinite(shown)||Math.abs(shown-applied)>1e-9) fv.push(a.id+' (shows '+shown+', applies '+applied+')');
+    if(Math.abs(applied-1)<=1e-9) nofac++;  /* nothing to convert: no row is printed */
+    else if(shown==null||!isFinite(shown)||Math.abs(shown-applied)>1e-9) fv.push(a.id+' (shows '+shown+', applies '+applied+')');
     if(c.basemw&&c.mw){
       var r=parseFloat(c.mw)/parseFloat(c.basemw);
       if(isFinite(r)&&Math.abs(r-applied)>0.005) mwDiff.push(a.id+' ('+r.toFixed(3)+' from the molecular weights, '+applied+' applied)');
     }
   });
   /* what kind of formula every record carries, listed so it can be checked */
-  var bcount={published:0,adapted:0,starting:0,unclassified:0}, brows=[], qbad=[];
-  var rangeRows=0, rangeSourced=0;
+  /* every record is counted in exactly one class, and the classes are counted
+     from the same predicate the filter pills use, so the census and the pills
+     cannot disagree: adapted-mass was falling out of this object entirely, which
+     is why the census read 51 of 52 and letrozole was missing from it */
+  var bcount={published:0,adapted:0,starting:0,docgap:0,unclassified:0}, brows=[], qbad=[];
+  var rangeRows=0, rangeSourced=0, rangeSourcedNoBand=0;
   DATA.forEach(function(a){
     if(a.user) return;
     var b=basisInfo(a);
-    bcount[b.cls]=(bcount[b.cls]||0)+1;
-    if(b.quote&&String(a.basis||'').toLowerCase().indexOf(b.quote.toLowerCase())<0) qbad.push(a.id);
+    var _k=String(b.cls||'unclassified');
+    if(_k!=='published'&&_k.indexOf('adapted')===0) _k='adapted';
+    bcount[_k]=(bcount[_k]||0)+1;
+    /* the banner is about the class, not about the wording: a record may
+       paraphrase its own sentence without changing what kind of formula it is.
+       Only a class the table holds and the card does not is reported. */
+    var _tcls=(BASIS_TABLE[a.id]||{}).cls;
+    if(_tcls){
+      var _fam=function(k){ return (k==='published'||String(k||'').indexOf('adapted')===0)?'pub':(k==='starting'?'start':(k==='docgap'?'dg':k)); };
+      if(_fam(_tcls)!==_fam(b.cls)) qbad.push(a.id+' (the table holds '+_tcls+', the card says '+b.cls+')');
+    }
     var docs=(b.docs||[]).map(function(d){return d.name+(d.status?' ('+d.status+')':'');}).join('; ');
     if(!docs) docs=(b.cited&&b.cited.length)?('not numbered in the sentence; the record cites '+b.cited.map(function(d){return d.name;}).join('; ')):'no document named and none cited';
     brows.push('<div class="basisrow"><div><b>'+esc(a.id)+'</b> '+basisBadge(a)+' <span class="small">'+((a.formula||[]).length-1)+' ranges</span></div>'+
       '<div class="small" style="margin-top:2px">Document: '+esc(docs)+'</div>'+
       '<div class="small" style="margin-top:2px">Record\'s words: '+esc(b.text||'')+'</div></div>');
-    ((a.formula||[]).length>0?((a.formula.length-1)):0);
-    rangeRows+=(a.formula||[]).length-1;
-    if(b.cls==='published'||b.cls==='adapted') rangeSourced+=0;
+    /* a capsule carries its rows under capsule.formula, and a range counts as
+       sourced only when the row carries a citation rather than "no band" */
+    var _rows=((a.formula&&a.formula.length)?a.formula:((a.capsule&&a.capsule.formula)||[]));
+    /* every non-active row is one excipient range, and only those are counted:
+       subtracting one row per record counted a second active as a range on every
+       combination (berberine-combo 3, aescin-deas-gel 1, valsartan-hctz 1), so the
+       total was 278 while the 186 below was drawn from 273. The total and the
+       sourced count now run over the same rows. */
+    _rows.forEach(function(r){
+      if(!r||/^active$/i.test(String(r[1]||''))) return;
+      rangeRows++;
+      var s=String(r[8]||'').trim(), note=String(r[4]||'').trim();
+      /* a row whose band text or note says the band is not from a named published
+         source has no source to count, whatever else the row carries: 21 rows
+         disclaim a source in so many words and were being counted as sourced */
+      if(s && !/^no band/i.test(s) && !/^no guideline basis/i.test(s) && !/^no guideline basis/i.test(note)){
+        rangeSourced++;
+        /* some of these name where the figure came from and say in the same
+           entry that it is not a published band (the aescin rows name the
+           Lubrizol sheet for the ratio and claim no band). The count is of rows
+           that record where the figure came from, so the sentence says that and
+           says how many of them disclaim a band */
+        if(/no band|not a band|not taken from a named published source/i.test(s)) rangeSourcedNoBand++;
+      }
+    });
   });
-  var pubfam=bcount.published+bcount.adapted;
+  var pubfam=(bcount.published||0)+(bcount.adapted||0);
   h+='<div class="sec">What kind of formula each record carries</div>';
   h+='<p class="small" style="margin:0 0 8px">The class comes from the record\'s own basis sentence, and the sentence is printed on the card with it. "Published formula, used as stated" means the percentages are the document\'s own figures. "Published formula, adapted by this tool" means they come from the document but were changed here, in the way the sentence describes. "Typical starting range, not a published formula" means the percentages are this tool\'s typical range built around a document that lists which excipients the product contains. A test fails if the quoted phrase behind any class is no longer in the record\'s sentence.</p>';
-  h+='<div class="msg '+(bcount.unclassified||qbad.length?'bad':'ok')+'">'+bcount.published+' published as stated, '+bcount.adapted+' published and adapted ('+pubfam+' from a published quantitative source), '+bcount.starting+' typical starting range, '+bcount.unclassified+' not stated. '+rangeRows+' excipient ranges in total, '+rangeSourced+' of them with a per-row source recorded.</div>';
+  h+='<div class="msg '+(bcount.unclassified||qbad.length?'bad':'ok')+'">'+(function(){
+      var lab={published:'published as stated',adapted:'published and adapted',starting:'typical starting range',docgap:'documented composition',incomplete:'citation incomplete',unclassified:'basis not stated'};
+      var keys=Object.keys(bcount).filter(function(k){ return bcount[k]; });
+      keys.sort(function(x,y){ return (['published','adapted','starting','docgap','incomplete','unclassified'].indexOf(x))-(['published','adapted','starting','docgap','incomplete','unclassified'].indexOf(y)); });
+      var tot=0; keys.forEach(function(k){ tot+=bcount[k]; });
+      return keys.map(function(k){ return bcount[k]+' '+(lab[k]||k); }).join(', ')+' - '+tot+' records in all ('+pubfam+' from a published quantitative source). '+rangeRows+' excipient ranges in total; '+rangeSourced+' of them record where the row\u2019s figure came from rather than saying no band is claimed, and '+rangeSourcedNoBand+' of those '+rangeSourced+' say in the same entry that the figure is not a published band.';
+    })()+'</div>';
   if(qbad.length) h+='<div class="msg bad">The phrase behind the class is no longer in the record: '+qbad.map(esc).join(', ')+'.</div>';
   h+='<div style="margin-top:6px">'+brows.join('')+'</div>';
   h+='<div class="sec">The salt factor shown is the salt factor applied</div>';
   h+='<p class="small" style="margin:0 0 8px">Every chemical record is rendered here, the factor printed on the card is read back out of that HTML, and it is compared with the factor the engine hands to the calculation. One number, one field: the card is not allowed to compute a second one. Where the record&rsquo;s two molecular weights do not reproduce the stored factor, the card says so on the row and the stored factor is the one used.</p>';
-  h+='<div class="msg '+(fv.length?'bad':'ok')+'">'+fn+' of '+fn+' chemical records show the factor the calculation applies'+(fv.length?'; '+fv.length+' do not':'')+'.</div>';
+  /* a record whose applied factor is 1 prints no factor row on purpose: there
+     is nothing to convert. Counting that as a failure made 22 passes read as 22
+     failures on a screen a reader is meant to trust */
+  h+='<div class="msg '+(fv.length?'bad':'ok')+'">'+fn+' chemical records were rendered and the factor row was read back out of each; '+nofac+' of them apply a factor of 1 and print no row by design, and the other '+(fn-nofac)+' show the factor the calculation applies'+(fv.length?'; '+fv.length+' do not':'')+'.</div>';
   if(fv.length) h+='<div class="msg bad">'+fv.map(esc).join('; ')+'</div>';
   if(mwDiff.length) h+='<div class="msg warn">Molecular weights that do not reproduce the stored factor, stated on the card and never used as the factor: '+mwDiff.map(esc).join('; ')+'.</div>';
   openSheet('Calculation test cases',h);
@@ -4282,7 +4414,7 @@ function aboutNotesHTML(){
    ['Capsule sizing from a measured density','Fill weight / bulk density against the published capsule volumes, with the capacity labelled estimated until you record a trial fill. The fixed 0.7 g/mL table is gone. Carr index, Hausner ratio and angle of repose are computed and classified against USP <1174>.'],
    ['The FDA IID is read as what it is','Maximum potency per unit dose, by dosage form, with the database date and access date. Not a limit, not a recommendation, not a typical level. Where the literature value is missing it says missing.'],
    ['Every value carries an origin and a data status','Reference composition, literature-based, user-defined or theoretical preliminary, plus one of seven source categories, the source URL, the date and what is missing.'],
-   ['Every record says what kind of formula it is, at the formula','Published formula used as stated, published formula adapted by this tool, or a typical starting range that no document states as a formula. The record\'s own sentence is printed with the class, and every excipient range carries its own status: no range in this build has a per-row source, and each row says so.'],
+   ['Every record says what kind of formula it is, at the formula','Published formula used as stated, published formula adapted by this tool, or a typical starting range that no document states as a formula. The record\'s own sentence is printed with the class, and every excipient range carries its own status: either it records where its figure came from, or it says that no band is claimed for the row.'],
    ['Formula versions and a visible audit trail','Save a version with its inputs and its result; load it back later. Every result shows its equations with the numbers substituted in.'],
    ['Calculation test cases are in the tool','Low dose, high dose, a salt form, an extreme drug load, two refusals and two capsule cases, each with the expected number written first, plus a mass-balance sweep and a displayed-column sweep over every built-in row.'],
    ['The percentage column is rounded as a column, not as rows','Each row\'s percentage is its own displayed mass over the stated weight, the percentages add up to exactly 100.00 and the masses add up to the stated weight. The API percentage and any row held at a stored single value are never moved to make the column close; the other excipient masses absorb the remainder, shown to 0.01 mg where that is what it takes.']

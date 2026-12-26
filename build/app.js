@@ -1197,7 +1197,9 @@ function chemBlock(a){
      of the acid reads as one */
   if(applied!=null&&Math.abs(Number(applied)-1)>0.0005) h+=_row('Salt / hydrate factor',fac);
   h+=_row('pKa',_val(c.pka));
-  h+=_row('Ionisation across the GI pH range','<div class="val">'+esc(c.ion.txt)+'</div>');
+  /* a substance whose entry carries no ionisation record must leave a named
+     gap, not throw and take the whole self-check sheet with it */
+  h+=_row('Ionisation across the GI pH range',(c.ion&&c.ion.txt)?('<div class="val">'+esc(c.ion.txt)+'</div>'):'<div class="val na">No ionisation record is held for this substance in this build.</div>');
   h+=_row('logP',_val(c.logp));
   h+=_row('logD at a stated pH','');
   h+=_row('Melting point',_val(c.mp));

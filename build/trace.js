@@ -5,12 +5,25 @@
    and the ledger prints both, so a factor cannot be counted twice silently.
    --------------------------------------------------------------------------- */
 (function(){
+/* a capsule carries its rows under capsule.formula; reading a.formula only left
+   the trace empty on every capsule card */
+function _traceRows(a){
+  if(!a) return [[null,null,null,null]];
+  if(a.formula&&a.formula.length) return a.formula;
+  if(a.capsule&&a.capsule.formula&&a.capsule.formula.length) return a.capsule.formula;
+  return [[null,null,null,null]];
+}
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function nf(x,d){ if(x==null||!isFinite(x)) return '—'; var p=Math.pow(10,d==null?4:d); return String(Math.round(x*p)/p); }
 function rec(id){ return (window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(id):null; }
 function byId(id){ for(var i=0;i<DATA.length;i++) if(DATA[i].id===id) return DATA[i]; return null; }
 function fkOf(a){
-  var n=(a&&a.formula&&a.formula[0])?a.formula[0][0]:'';
+  /* a capsule carries its rows under capsule.formula; reading a.formula only
+     made every capsule look like a salt, so azithromycin-250's dihydrate factor
+     was described as a counter-ion and the hydrate double-count guard never
+     fired on a capsule at all */
+  var _r=(a&&a.formula&&a.formula.length)?a.formula:((a&&a.capsule&&a.capsule.formula)||[]);
+  var n=(_r&&_r[0])?_r[0][0]:'';
   if(/trihydrate|dihydrate|monohydrate|hemihydrate|sesquihydrate|hyclate/i.test(n)) return 'hydrate';
   if(a&&a.factor&&a.factor!==1&&a.doseUnit!=='IU') return 'salt';
   if(a&&a.doseUnit==='IU') return 'potency-unit';
@@ -42,7 +55,7 @@ function readInputs(a){
   function v(id){ var el=document.getElementById(id); return el?el.value:''; }
   return {
     claim:v('trClaim'), unit:v('trUnit'), factor:v('trFactor'), factorKind:fkOf(a),
-    tabletWeight:v('trTw'), storedApiMg:a.formula[0][3],
+    tabletWeight:v('trTw'), storedApiMg:_traceRows(a)[0][3],
     assay:{value:v('trAssay'), basis:v('trBasis')},
     moisture:{value:v('trMoist'), method:v('trMethod')},
     overage:v('trOver')

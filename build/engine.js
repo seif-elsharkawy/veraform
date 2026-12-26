@@ -1101,6 +1101,13 @@ function corrections(inp){
     'The label claim of the product');
 
   /* ---- 1. salt / hydrate factor ---- */
+  /* a factor is classified as a hydrate because it carries water, and the inputs
+     here carry no list of substances to test a name against, so this sentence
+     speaks only about the water: whether the same material also has a
+     counter-ion is not something the factor alone can establish, and a sentence
+     that guessed it would be wrong on azithromycin dihydrate. It is also why the
+     old name test was unreachable: its only caller passes no apis, so it always
+     took the branch that covered both. */
   var fac=(inp.factor==null||!isFinite(inp.factor)||inp.factor<=0)?1:inp.factor;
   var fk=inp.factorKind||(fac===1?'none':'salt');
   var afterFactor=claimMg;
@@ -1127,12 +1134,12 @@ function corrections(inp){
     A('Salt / hydrate factor','mass (mg) = claim (mg) x factor',
       nf(claimMg,4)+' mg x '+nf(fac,5),nf(afterFactor,4)+' mg',
       (fk==='hydrate'
-        ?'Applied. This factor carries the water of crystallisation as well as the counter-ion, which is why a loss-on-drying figure on the same material must not be entered again below.'
+        ?('Applied. This factor carries the water of crystallisation, which is why a loss-on-drying figure on the same material must not be entered again below.')
         :'Applied. The factor carries the counter-ion: the claim is the base, the material weighed is the salt.')
       +(inp.storedApiMg&&Math.abs(claimMg-inp.storedApiMg)<0.05?' The claim you entered equals the stored substance mass, so the factor may already be inside it: check which basis the number is on.':''),
       fk==='hydrate'?'substance, hydrated':'substance, salt',
       'The record\u2019s salt/base factor');
-    applied.push({name:'Salt / hydrate factor',value:'x '+nf(fac,5),why:fk==='hydrate'?'hydrate: counter-ion and water of crystallisation':'salt: counter-ion'});
+    applied.push({name:'Salt / hydrate factor',value:'x '+nf(fac,5),why:fk==='hydrate'?'hydrate: water of crystallisation':'salt: counter-ion'});
     if(inp.storedApiMg&&Math.abs(claimMg-inp.storedApiMg)<0.05){
       warn('twice-claim','The claim equals the stored substance mass',
         'The stored row already carries '+nf(inp.storedApiMg,4)+' mg as the substance, and the claim you entered is the same number. With a factor of '+nf(fac,5)+' applied on top, the factor is being counted twice. Enter the label claim as the base, or set the factor to 1.000.',
