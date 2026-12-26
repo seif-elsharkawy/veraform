@@ -6673,7 +6673,7 @@
   "cautions": [
    "Enalapril diketopiperazine is the impurity to control: keep LOD below 1%, use no water in the process, and check it at 40 C/75% RH for 6 months.",
    "Sodium bicarbonate at about 5% is in the reference product for a reason: it buffers the micro-environment away from acid. Do not replace it with an acid filler.",
-   "Lactose is the reference filler; the API is not an amine, so the Maillard risk is low, but the moisture risk is not.",
+   "Lactose is the reference filler; the API carries no primary amine, so the Maillard risk is low, but the moisture risk is not.",
    "Low dose: 10 mg in 150 mg, so blend and content uniformity both need validation."
   ],
   "refs": [
@@ -9021,13 +9021,13 @@
   "bcs": "II - low solubility, high permeability",
   "dose": "5-20 mg once daily (up to 40 mg)",
   "sol": "Sparingly soluble in water; the calcium salt is more soluble than the free acid, but a 5-40 mg dose still sits above the solubility limit in gastric fluid.",
-  "ph": "Chemically stable at physiological pH; it forms the lactone under acid conditions and is photolabile, so light protection matters more than pH.",
-  "challenge": "A very low dose (5-20 mg) of a poorly soluble, photolabile statin: content uniformity plus a discriminating dissolution method, and a light-protective pack.",
+  "ph": "Chemically stable at physiological pH; it forms the lactone under acid conditions.",
+  "challenge": "A very low dose (5-20 mg) of a poorly soluble statin: content uniformity plus a discriminating dissolution method, and a pack that keeps moisture out.",
   "process": "Direct compression",
   "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the rosuvastatin calcium tablet label (FDA, openFDA); percentages are a typical starting range for a 10 mg tablet, not a published quantitative formula.",
   "cautions": [
    "Lactone formation is the acid-driven impurity: avoid acidic excipients and acidic granulating water.",
-   "Light: rosuvastatin degrades on exposure; amber blister and a pigmented film.",
+   "Moisture, not light: the reference product is stored below 30 C in its original pack to keep moisture out, and its own instructions ask for nothing more. A pigmented film here is a cosmetic choice, not a photostability measure.",
    "A 6% drug load: sieve, geometrically dilute, and validate blend uniformity.",
    "The 5 mg strength uses the same blend at a lower API share; do not change the filler ratio between strengths or the dissolution profile shifts."
   ],
@@ -9183,7 +9183,7 @@
    "refs": []
   },
   "coatType": "cosmetic",
-  "coatName": "Opadry (HPMC) 2-3% weight gain, pigmented for light protection",
+  "coatName": "Opadry (HPMC) 2-3% weight gain, pigmented",
   "brands": {
    "tablet": [
     [
