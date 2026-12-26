@@ -6,3 +6,4 @@ node_modules/
 # Playwright: the run's own output
 test-results/
 playwright-report/
+__pycache__/

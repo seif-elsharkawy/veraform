@@ -118,6 +118,20 @@ def snapshot_data_block(blocks):
         blocks, count=1, flags=re.S)
 
 def main():
+    # a sentence added to a record's plain field and not to the field the card
+    # renders is invisible on the page: this stops the build instead
+    try:
+        import twincheck
+        bad = twincheck.check()
+        if bad:
+            sys.stderr.write("twincheck: %d sentence(s) would not appear on the card:\n" % len(bad))
+            for rid, field, text in bad:
+                sys.stderr.write("  %s .%s: %s\n" % (rid, field, text))
+            sys.exit(1)
+        if bad is not None:
+            print("twincheck: new plain-field sentences all reach the card")
+    except ImportError:
+        pass
     head = read("head.html")
     data = read("data-blocks.html")
     prov = read("prov.js")
