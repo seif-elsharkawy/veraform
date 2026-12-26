@@ -243,6 +243,11 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 /* The Drafts sheet starts below the page landmarks, not at the bottom. */
 .sheet.drafts-sheet{align-items:flex-start;padding:var(--drafts-sheet-top,12px) 12px 12px;box-sizing:border-box}
 .sheet.drafts-sheet .sheetIn{max-height:calc(100vh - var(--drafts-sheet-top,12px) - 24px);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+/* Only the two tall utility panels requested here use a bounded, scrolling body. */
+.sheet.top-scroll-sheet{align-items:flex-start;padding:var(--drafts-sheet-top,12px) 12px 12px;box-sizing:border-box}
+.sheet.top-scroll-sheet .sheetIn{display:flex;flex-direction:column;max-height:calc(100vh - var(--drafts-sheet-top,12px) - 24px);overflow:hidden;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+.sheet.top-scroll-sheet .sheetHead{flex:0 0 auto}
+.sheet.top-scroll-sheet .sheetBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .fld{margin:0 0 10px}
 .fld label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
 .fld .hint{font-weight:400}
