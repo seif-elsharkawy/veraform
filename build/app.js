@@ -5259,6 +5259,30 @@ function refNoEntryWhy(a){
   }
   return 'No register lookup has been made for this record yet, so there is no reference product to compare it against.';
 }
+/* The conflict list belongs to the reference block, not to one branch of it.
+   A record whose reference product sits outside Egypt, or which has none,
+   carries the same conflictState and the same conflicts as one registered
+   here, and the heading that names them used to be printed only on the
+   Egyptian branch: refBlock() returned before it. One builder, called from
+   both branches, so the state a record carries always reaches the card. */
+function rbConflictBlock(ref){
+  if(!ref||!ref.conflicts||!ref.conflicts.length) return '';
+  /* the heading follows the list it heads: a fixed "Two sources, both
+     recorded" sat above a list whose only entry began "None", so the card
+     contradicted itself in two lines. An entry that starts with None is a
+     checked-and-agreed note, not a disagreement. */
+  var _realConf=ref.conflicts.filter(function(c){ return !/^\s*none\b/i.test(String(c)); });
+  /* the heading is read off the list, not fixed above it: a list whose entries
+     all say one source per field was headed "No conflict between the sources",
+     which claims a comparison that never happened */
+  var _cstate=ref.conflictState||(_realConf.length?'disagree':'one-source');
+  var _chead={disagree:'Sources that disagree, both recorded',
+              agree:'Two sources for the active levels, and they agree',
+              'one-source':'One source per field: nothing was compared',
+              unchecked:'Not checked against a second source'}[_cstate]||'Sources, as they stand';
+  return '<div class="rbsec rbconf" data-cstate="'+esc(_cstate)+'"><div class="rbk2">'+esc(_chead)+'</div><ul>'+
+    ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
+}
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
   var r=refEntry(a.id);
@@ -5300,6 +5324,9 @@ function refBlock(a){
       if(ff.labData&&ff.labData.v!=null) h+=rbField('Lab data',ff.labData);
       h+='</div></details>';
     }
+    /* the conflict heading the record carries, on this branch too: the state
+       and its sentences are the record's, not the Egyptian branch's */
+    h+=rbConflictBlock(ref);
     if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
     if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
     h+='</div>';
@@ -5334,23 +5361,7 @@ function refBlock(a){
   h+=rbField('Dissolution',f.dissolution);
   if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
-  if(ref.conflicts&&ref.conflicts.length){
-    /* the heading follows the list it heads: a fixed "Two sources, both
-       recorded" sat above a list whose only entry began "None", so the card
-       contradicted itself in two lines. An entry that starts with None is a
-       checked-and-agreed note, not a disagreement. */
-    var _realConf=ref.conflicts.filter(function(c){ return !/^\s*none\b/i.test(String(c)); });
-    /* the heading is read off the list, not fixed above it: a list whose entries
-       all say one source per field was headed "No conflict between the sources",
-       which claims a comparison that never happened */
-    var _cstate=ref.conflictState||(_realConf.length?'disagree':'one-source');
-    var _chead={disagree:'Sources that disagree, both recorded',
-                agree:'Two sources for the active levels, and they agree',
-                'one-source':'One source per field: nothing was compared',
-                unchecked:'Not checked against a second source'}[_cstate]||'Sources, as they stand';
-    h+='<div class="rbsec rbconf" data-cstate="'+esc(_cstate)+'"><div class="rbk2">'+esc(_chead)+'</div><ul>'+
-      ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
-  }
+  h+=rbConflictBlock(ref);
   var _pe=refEntry(a.id);
   if(_pe&&(_pe.leaflet||_pe.retrieved||_pe.excipNote)){
     eda=_pe;
