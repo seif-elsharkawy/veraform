@@ -1,0 +1,67 @@
+name: Deploy verification
+
+# Checks that the page GitHub Pages serves is the page this push built.
+#
+# Pages cancels an in-flight build when a newer one starts, and records the
+# cancelled build as "errored - Page build failed" with duration 0. A push can
+# therefore be green while the site keeps serving the previous page. This job
+# looks at what the site actually serves, not at the deploy's status.
+#
+# It retries for about six minutes, because Pages took 40-50 seconds to build
+# and the CDN can lag behind the deploy. It only fails once that window is gone,
+# and it prints both hashes so the log says what the site is serving.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-live-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Compare the served page with the committed one
+        run: |
+          set -u
+          EXPECTED_SHA="${{ github.sha }}"
+          EXPECTED_BYTES=$(wc -c < index.html)
+          EXPECTED_BLOB=$(git hash-object index.html)
+          URL="https://seif-elsharkawy.github.io/veraform/index.html"
+          echo "expected commit: $EXPECTED_SHA"
+          echo "expected page:   $EXPECTED_BYTES bytes, blob $EXPECTED_BLOB"
+          got_bytes=""
+          got_blob=""
+          code=""
+          attempts=18
+          i=0
+          while [ "$i" -lt "$attempts" ]; do
+            i=$((i+1))
+            code=$(curl -sS -o /tmp/live.html -w '%{http_code}' "$URL?probe=$EXPECTED_SHA-$i" || echo 000)
+            if [ "$code" = "200" ]; then
+              got_bytes=$(wc -c < /tmp/live.html)
+              got_blob=$(git hash-object /tmp/live.html)
+              if [ "$got_blob" = "$EXPECTED_BLOB" ]; then
+                echo "match on attempt $i: $got_bytes bytes, blob $got_blob"
+                exit 0
+              fi
+              echo "attempt $i: http 200, $got_bytes bytes, blob $got_blob (not this build yet)"
+            else
+              echo "attempt $i: http $code"
+            fi
+            sleep 20
+          done
+          echo "::error::The live page still does not match the pushed build after $attempts attempts."
+          echo "expected commit: $EXPECTED_SHA"
+          echo "expected page:   $EXPECTED_BYTES bytes, blob $EXPECTED_BLOB"
+          echo "served page:     ${got_bytes:-nothing} bytes, blob ${got_blob:-nothing}, last http ${code:-none}"
+          echo "If the served blob is an earlier build, the site is stale: look at the 'pages build and deployment' run for this commit."
+          exit 1
