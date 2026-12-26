@@ -5943,8 +5943,8 @@
   "sol": "Freely soluble in water; the hyclate (hydrochloride hemihydrate) is the soluble salt, the monohydrate is the less soluble one.",
   "ph": "Stable in acid and unstable in alkali; epimerisation to 4-epi-doxycycline is the main impurity and it is pH- and temperature-driven. Moisture accelerates it.",
   "challenge": "Soluble but strongly acidic and hygroscopic. The capsule is the classic form for this API; a capsule filled with a hygroscopic blend needs a desiccant in the pack.",
-  "process": "Blend, slug or dry granulate if the bulk density is low, fill 357 mg per capsule",
-  "basis": "Excipient list from the doxycycline hyclate capsule label (FDA, openFDA); the capsule fill is a typical starting formula for a 100 mg capsule, not a published quantitative one.",
+  "process": "Blend, slug or dry granulate if the bulk density is low, fill 357.41 mg per capsule",
+  "basis": "Excipient list from the doxycycline hyclate capsule label (FDA, openFDA); the capsule fill is a typical starting formula for a 100 mg capsule, not a published quantitative one. The 1.1541 factor is computed from the molecular weights of the two forms: doxycycline base 444.44 and doxycycline hyclate 512.95.",
   "cautions": [
    "Control epimerisation: keep the wet mass below pH 4 if you granulate at all, and dry at 50 C or below.",
    "Avoid alkaline excipients and alkaline water; doxycycline degrades quickly above pH 7.",
@@ -5956,7 +5956,7 @@
   ],
   "doseUnit": "mg",
   "refDose": 100,
-  "factor": 1.15,
+  "factor": 1.1541,
   "doseMode": "scale",
   "capsule": {
    "state": "full",
@@ -5974,8 +5974,8 @@
     [
      "Doxycycline hyclate",
      "Active",
-     32.2,
-     115.0,
+     32.3,
+     115.41,
      "100 mg of doxycycline base as the hyclate."
     ],
     [
@@ -8799,7 +8799,7 @@
   "ph": "Degrades rapidly in acid and is stable above pH 7. The core is built alkaline with sodium carbonate and the tablet is enteric coated, exactly like omeprazole.",
   "challenge": "A soluble but acid-labile salt: the enteric coat must survive an alkaline, hygroscopic core, and the sodium carbonate load makes that core friable.",
   "process": "Wet granulation of the alkaline core, compression, then enteric coating",
-  "basis": "This card carries one excipient the label it cites does not list: MCC PH102. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the pantoprazole delayed-release tablet label (FDA, openFDA); percentages are a typical starting range for a 40 mg tablet, not a published quantitative formula.",
+  "basis": "This card carries one excipient the label it cites does not list: MCC PH102. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the pantoprazole delayed-release tablet label (FDA, openFDA); percentages are a typical starting range for a 40 mg tablet, not a published quantitative formula. The 1.1278 factor is computed from the molecular weights of the two forms: pantoprazole 383.37 and pantoprazole sodium sesquihydrate 432.38.",
   "cautions": [
    "Sodium carbonate is the alkaline agent in the reference product: keep it dry, because it picks up water and carbon dioxide and the core softens.",
    "The enteric coat must pass 2 h in 0.1 N HCl; a cosmetic HPMC film is not a substitute.",
@@ -8812,14 +8812,14 @@
    "s-32zlmy7dhr",
    "s-3vxk4jownd"
   ],
-  "tw": 252.2,
+  "tw": 252.11,
   "formula": [
    [
-    "Pantoprazole sodium sesquihydrate (45.2 mg delivers 40 mg pantoprazole base)",
+    "Pantoprazole sodium sesquihydrate (45.11 mg delivers 40 mg pantoprazole base)",
     "Active",
     17.9,
-    45.2,
-    "40 mg of pantoprazole is 45.2 mg of the sesquihydrate.",
+    45.11,
+    "40 mg of pantoprazole is 45.11 mg of the sesquihydrate (factor 1.1278).",
     null,
     null,
     0,
@@ -8941,7 +8941,7 @@
   ],
   "doseUnit": "mg",
   "refDose": 40,
-  "factor": 1.13,
+  "factor": 1.1278,
   "doseMode": "scale",
   "capsule": {
    "state": "none",

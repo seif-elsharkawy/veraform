@@ -9637,7 +9637,7 @@ var REFPROD={
     ],
     "saltBasis": {
      "statedOn": "base",
-     "statement": "Pantoprazole sodium sesquihydrate (45.2 mg delivers 40 mg pantoprazole base)",
+     "statement": "Pantoprazole sodium sesquihydrate (45.11 mg delivers 40 mg pantoprazole base)",
      "basisOf": "the record's own active row, which gives the salt amount and the base it delivers",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
