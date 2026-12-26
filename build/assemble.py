@@ -150,17 +150,19 @@ def main():
         sys.exit("recordchecks.py is missing from build/: the record checks cannot run, so nothing is built")
     _recs = recordchecks.records()
     _refs = recordchecks.refblocks()
-    # the conflict-state check is written and tested (recordchecks.check_conflict_states)
-    # but not wired yet: it flags 30 records whose single conflict entry is a real
-    # market difference, so it needs those records to state their own state before
-    # it can pass. Wiring it now would stop the build for the wrong reason.
+    _c = recordchecks.check_conflict_states(_recs, _refs)
+    if _c:
+        sys.stderr.write("recordchecks: %d record(s) whose heading state and sentence do not agree:\n" % len(_c))
+        for rid, why, state, text in _c:
+            sys.stderr.write("  %s: %s (state=%r) %r\n" % (rid, why, state, text))
+        sys.exit("recordchecks: the conflict heading would claim what the record does not say; nothing built")
     _p = recordchecks.check_proposal_markers(_recs)
     if _p:
         sys.stderr.write("recordchecks: %d unmarked proposal figure(s) in record prose:\n" % len(_p))
         for rid, fig, path, sentence in _p:
             sys.stderr.write("  %s: %s in .%s: %s\n" % (rid, fig, path, sentence))
         sys.exit("recordchecks: a proposed level is printed without its marker; nothing built")
-    print("recordchecks: proposal markers clean (the conflict-state check is in recordchecks.py, not wired yet)")
+    print("recordchecks: conflict states and proposal markers clean")
     head = read("head.html")
     data = read("data-blocks.html")
     prov = read("prov.js")

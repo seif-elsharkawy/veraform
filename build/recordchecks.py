@@ -60,21 +60,51 @@ def refblocks():
 # entry says no US label was available printed "sources that disagree". The
 # inference is gone; the state is data. This check is what keeps it data.
 # ---------------------------------------------------------------------------
+STATES = ("disagree", "agree", "one-source", "unchecked")
+
+# A state is a classification the heading reads; the sentence under it is the
+# evidence. Where the two can be compared, they are: a record that says "None"
+# is not a disagreement, a record that says one source stands did not compare
+# two, and a record headed as a disagreement has to name something that differs.
+# A mismatch fails the build, because the sentence is right and the state is
+# wrong, and a reader should never meet that on the page.
+AGREE_OPEN = re.compile(r"^\s*none\b", re.I)
+DIFFER_WORD = re.compile(r"differ|mismatch|against|while|only|not\b|no\b|discontinued|instead|adds", re.I)
+
+
 def check_conflict_states(recs, refs):
     bad = []
     for a in recs:
         rid = a.get("id")
         blk = refs.get(rid)
         if not isinstance(blk, dict):
+            # no reference block, no reference heading: there is nothing on the
+            # card for a state to head, so the check has nothing to say here
             continue
         ref = blk.get("ref") or {}
         conflicts = ref.get("conflicts")
-        if conflicts is None:
+        if not conflicts:
             continue
-        if len(conflicts) == 1:
-            state = ref.get("conflictState")
-            if state != "one-source":
-                bad.append((rid, len(conflicts), state, str(conflicts[0])[:150]))
+        state = ref.get("conflictState")
+        first = str(conflicts[0])
+        if state is None:
+            bad.append((rid, "missing state", "", first[:200]))
+            continue
+        if state not in STATES:
+            bad.append((rid, "unknown state %r" % state, "", first[:200]))
+            continue
+        if state == "agree" and not AGREE_OPEN.match(first):
+            bad.append((rid, "agree but the entry does not open with None", state, first[:200]))
+        if state == "one-source":
+            if AGREE_OPEN.match(first):
+                bad.append((rid, "one-source but the entry opens with None", state, first[:200]))
+            elif re.search(r"\bdiffer", first.split(":")[0], re.I):
+                bad.append((rid, "one-source but the entry's own opening says the sources differ", state, first[:200]))
+        if state == "disagree":
+            if AGREE_OPEN.match(first):
+                bad.append((rid, "disagree but the entry opens with None", state, first[:200]))
+            elif not DIFFER_WORD.search(first):
+                bad.append((rid, "disagree but the entry names nothing that differs", state, first[:200]))
     return bad
 
 

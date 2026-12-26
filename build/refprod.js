@@ -328,8 +328,9 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
-     "The US product is a discontinued (DISCN) entry that remains the RLD; the Egyptian product is marketed and Under License, applied for re-registration. Both are recorded, neither replaces the other."
+     "Market status differs: the US product is a discontinued (DISCN) entry that remains the RLD; the Egyptian product is marketed and Under License, applied for re-registration. Both are recorded, neither replaces the other."
     ],
     "saltBasis": {
      "statedOn": "salt",
@@ -535,6 +536,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition: the US label lists candelilla wax, the Egyptian leaflet does not. Both lists are kept as printed; nothing here decides which is right."
     ],
@@ -744,6 +746,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition: the US label lists candelilla wax, the Egyptian leaflet does not. Both kept as printed."
     ],
@@ -918,6 +921,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "agree",
     "conflicts": [
      "None between sources: the Egyptian and US products are the same Organon product at the same strength. Only the source coverage differs, because the Egyptian leaflet could not be read."
     ],
@@ -1095,6 +1099,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Registration type: this Egyptian record is Secondary Bulk with GNP as applicant, while the US RLD is Organon's own application. Both kept; the earlier caution on this record still stands."
     ],
@@ -1304,6 +1309,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "agree",
     "conflicts": [
      "None: the US label and the Egyptian leaflet describe the same composition; the Egyptian leaflet's other sections could not be read because the PDF is a scan."
     ],
@@ -1653,6 +1659,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Strength mismatch across markets: Egypt registers 250 and 500 mg metronidazole tablets, the US 250 and 500 mg tablets plus a 375 mg capsule, and this record is 400 mg. The 400 mg fields now come from Flagyl 400mg Tablets under the Irish HPRA licence, a foreign reference named as such, and nothing was substituted.",
      "Coating, resolved: the tool’s coat line says a UK SmPC describes the marketed 400 mg tablet as film-coated. Flagyl 400 mg is described by the HPRA SmPC as a film-coated tablet, so that line is consistent with the reference product. The source used in the previous pass, emc product 12817 (Metronidazole Tablets BP 400 mg), is a different, uncoated generic 400 mg tablet; its four-excipient list (povidone, magnesium stearate, colloidal anhydrous silica, maize starch) is kept here for comparison and is no longer the source of this record’s fields.",
@@ -1957,6 +1964,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Strength and status across markets: Egypt registers only 20 mg single-ingredient omeprazole, all from Egyptian manufacturers, with no originator; the US RLD Prilosec 20 mg is discontinued; the UK Losec 20 mg capsule is authorised. Nothing was substituted.",
      "Correction to the previous pass: the earlier statement that no single-ingredient omeprazole 20 mg product is registered in Egypt was wrong. Seven are registered; they sit on pages 2-4 of the register search, not page 1 (corrected 2026-12-25)."
@@ -2146,6 +2154,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "Salt basis resolved from the record's own source: the record states the claim on the base and the salt amount beside it, \"Ciprofloxacin HCl (582 mg delivers 500 mg ciprofloxacin base)\". So the 500 mg is ciprofloxacin base delivered by 582 mg of the hydrochloride monohydrate, exactly as the source states it. No conversion was applied and nothing was restated. Egyptian products are labelled both ways (Memphis and ED Pharma as ciprofloxacin 500 mg, Ciproriv as ciprofloxacin hydrochloride 500 mg), which is a labelling difference between Egyptian products, not a change to this record."
     ],
@@ -2335,6 +2344,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Form: this record’s capsule row is the qualitative one. The reference product is the originator’s 500 mg hard capsule, so the capsule fields now have a label behind them. The US Amoxil capsule (NDA 050459) and the US Amoxil tablet (NDA 050754) are both discontinued.",
      "The tool’s own brand table lists “Amoxil 500 mg — MUP > SMITHKLINE BEECHAM”, but the EDA register has no Amoxil registration today (the trade search returns only Amoxilanic). Both are recorded; the register is the authority on whether it is registered in Egypt now.",
@@ -2543,6 +2553,7 @@ var REFPROD={
       "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
      "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
@@ -2869,6 +2880,7 @@ var REFPROD={
       "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Salt form is unknown for this record: the source document states only 'berberine 500 mg'. Neither market has a product to resolve it against.",
      "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
@@ -3198,6 +3210,7 @@ var REFPROD={
       "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
      "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
@@ -3526,6 +3539,7 @@ var REFPROD={
       "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
      "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
@@ -3854,6 +3868,7 @@ var REFPROD={
       "note": "Excipients of a registered SUPPLEMENT, verbatim from the ARTG public summary for 534225, in the order the register prints them. Not a reference-product composition and not an approved medicine. Names only, no quantities."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Berberine is a supplement ingredient, not an approved medicine in the US, the UK or the EU central register; the Egyptian register holds it only inside one herbal combination (Adjuventa, 100 mg stem dry extract).",
      "Salt: the reference product is the hydrochloride, which matches this record. The Australian ARTG products and the Egyptian herbal product are Berberis extracts and are kept only as registered supplements, not as composition matches.",
@@ -4127,6 +4142,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "This record is a 200 mg reference-batch formula, a strength that neither Egypt nor the US registers as a tablet. The record therefore has a dissolution method and no product.",
      "Form: the record’s coat line says no coat, an uncoated tablet; the reference product Flagyl 200 mg is film-coated. Both are recorded; the reference is not edited to match the record."
@@ -4461,8 +4477,9 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
-     "Market difference: the Egyptian product is white with PANADOL debossed; the US Tylenol Extra Strength 500 mg is a red/other-coloured caplet with FD&C Red No. 40 in its composition. Nothing is interchangeable between the two lists."
+     "Appearance differs between markets: the Egyptian product is white with PANADOL debossed; the US Tylenol Extra Strength 500 mg is a red/other-coloured caplet with FD&C Red No. 40 in its composition. Nothing is interchangeable between the two lists."
     ],
     "saltBasis": {
      "statedOn": "not stated",
@@ -4662,6 +4679,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition and appearance differ between markets: Brufen 200 mg is a light magenta sugar-coated tablet built on acacia/sucrose/calcium sulphate coats, while US Advil tablets carry acetylated monoglycerides, pharmaceutical glaze and ink, methylparaben, propylparaben, sodium benzoate and white wax. Both lists kept."
     ],
@@ -4903,6 +4921,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition differs between markets: the Egyptian tablet uses sodium starch glycolate and an enteric coat built on methacrylic acid copolymer with iron oxide colouring; the US delayed-release tablet uses croscarmellose sodium, povidone, polyethylene glycol and Opadry brown. The US tablet is marked P 50, the Egyptian one CG/GT. Both kept."
     ],
@@ -5050,6 +5069,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "No Egyptian counterpart at all: every Egyptian hydrochlorothiazide product is a combination, so a monotherapy reference for this record exists only in the US."
     ],
@@ -5274,6 +5294,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Route: the EDA register's route field for this record says 'I.V \\\\ Infusion' while its own dosage form is film-coated tablets and the pack is 3 tablets. The leaflet states an oral film-coated tablet. Both are recorded; the register's route field is the odd one out and should not be trusted for tablets.",
      "Colour and composition differ between markets: the Egyptian tablet is white to off-white with no colourant in the leaflet's list, the US tablet is pink and its label includes D&C Red No. 30 aluminium lake. Both kept."
@@ -5565,6 +5586,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Appearance differs between markets: Egyptian Norvasc 5 mg is a white flat emerald-shaped tablet marked VLE/NVC 5; the US tablet is a white elongated octagon marked NORVASC/5. Composition is the same four excipients in both."
     ],
@@ -5761,6 +5783,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Form mismatch across markets: Egypt's 200 mg cefixime is a capsule, the US 200 mg was a tablet and is discontinued. The composition recorded is the one printed for the 400 mg capsule in both markets.",
      "Register data error: the licensor's country is printed as JAPAN for a Jordanian company."
@@ -5931,6 +5954,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The Egyptian market has no 250 mg cefuroxime axetil tablet at all, so this record's Egyptian side is empty by fact and its US side rests on a discontinued RLD plus a current manufacturer's label."
     ],
@@ -6757,6 +6781,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Appearance and composition differ: the Egyptian tablet is light yellow, heart-shaped and scored, built on maize starch and calcium hydrogen phosphate; the US 5 mg tablet is pinkish purple, round, debossed H14 and coloured with FD&C red 40 and blue 2."
     ],
@@ -6962,6 +6987,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The Egyptian register page for this product is partly blank: physical description 'x', storage ' C', and no leaflet. Those fields come from the US Coreg label instead, and the record says which is which."
     ],
@@ -7090,6 +7116,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The originator brand is registered in Egypt only at 20 mg, so a 10 mg record has a US reference and no Egyptian reference product."
     ],
@@ -7260,6 +7287,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "No Egyptian originator product: valsartan monotherapy in Egypt is local-brand only, so the reference product for this record exists only in the US."
     ],
@@ -7470,6 +7498,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition agrees between markets; appearance does not: the Egyptian 2 mg is a green oblong biplane tablet marked NMN with the Hoechst logo, the US generic is a green oval marked AHI 2."
     ],
@@ -7654,6 +7683,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition differs between sources: the US label adds propyl gallate to the core and names a polyvinyl alcohol film coat; the Egyptian leaflet lists the core only, without propyl gallate. Both kept."
     ],
@@ -7996,6 +8026,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The 100 mg strength exists only as a sustained-release product in Egypt and only as an extended-release capsule in the US, so this record has no immediate-release reference anywhere."
     ],
@@ -8399,6 +8430,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Dosage form differs across markets: Egypt registers a gastro-resistant tablet, the US RLD is a delayed-release capsule of enteric-coated pellets. The composition and physical fields here are the capsule's and are tagged 'statedFor: delayed-release capsule'. They must not be read as the Egyptian tablet's composition."
     ],
@@ -8625,6 +8657,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Imprint differs: P 40 in Egypt, PROTONIX in the US. Composition and strength agree."
     ],
@@ -8996,6 +9029,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The originator brand is registered in Egypt only at 10 and 40 mg, so this 20 mg record has a US reference and no Egyptian reference product."
     ],
@@ -9203,6 +9237,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Composition differs between sources: the Egyptian core list has four excipients and no coat; the US label adds croscarmellose sodium and a hypromellose/polyethylene glycol/titanium dioxide film. Both kept."
     ],
@@ -9412,6 +9447,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "disagree",
     "conflicts": [
      "The colourant is the same dye in two forms: indigotin E132 in the Egyptian coat, FD&C Blue No. 2 aluminium lake in the US coat. Recorded as both, not merged."
     ],
@@ -9550,6 +9586,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The 20 mg strength exists only in the US; Egypt has no telmisartan 20 mg product of any brand."
     ],
@@ -9731,6 +9768,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "This record describes a gastro-retentive lacosamide tablet. No gastro-retentive lacosamide product is registered in Egypt or approved in the US, so the reference data here is for the immediate-release tablet and must not be read as describing a gastro-retentive one."
     ],
@@ -9836,6 +9874,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "This record is a sustained-release design with no registered or approved counterpart in either market, so it has no reference product at all."
     ],
@@ -9984,6 +10023,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The record's product is not registered in Egypt at all, so every Egyptian field is empty by fact."
     ],
@@ -10159,6 +10199,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "The originator combination is not registered in Egypt, so this record has a US reference and only local Egyptian combinations to compare against."
     ],
@@ -10399,6 +10440,7 @@ var REFPROD={
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
     },
+    "conflictState": "disagree",
     "conflicts": [
      "Two different capsule formulations are in play. The record's capsule variant is this tool's proposal, built on lactose, maize starch and a magnesium stearate/sodium lauryl sulfate blend; the Egyptian marketed 250 mg capsule (Zeta Pharma) is built on anhydrous lactose, partially pregelatinised starch, talc and colloidal silicon dioxide with a coloured shell. Both are recorded, neither replaces the other.",
      "Marketing type: the Egyptian reference product is Tender&Export rather than a retail pack."
