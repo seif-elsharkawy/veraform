@@ -1397,7 +1397,11 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 @media print{
   /* the running masthead sits in the top margin, so it repeats on every page
      without covering the sheet and without anything being cloned per page */
-  @page{size:A4;margin:13mm 12mm 11mm}
+  /* 18 mm at the foot is the footer's band: the running footer (record name,
+     print date, page N of M) is written into @page margin boxes at print time,
+     because a page number of total is only readable from a margin box. The
+     band sits below the watermark, which ends at about 258 mm. */
+  @page{size:A4;margin:13mm 12mm 18mm}
   html{background:#fff!important}body{background:transparent!important}
   /* the printed mark sits at z-index -1, so the page-level surfaces must not paint
      over it: the white comes from html alone. */

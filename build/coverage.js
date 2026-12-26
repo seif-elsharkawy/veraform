@@ -81,7 +81,10 @@ var COVERAGE = {
     records: ["aescin-deas-gel"],
     state: "swept",
     swept_on: "2026-12-24",
-    searched: "the Egyptian Drug Authority register for aescin and diethylamine salicylate gels, which holds Reparil-Gel N at this strength (registration 24521), and the Polish register of medicinal products, whose summary of product characteristics for the same product states the two active levels; no other register or market was searched",
+    /* the sentence carries only what the table under it cannot: which registers
+       were swept and that nothing else was. The strength, the product and the
+       document behind it are the table's three columns. */
+    searched: "the Egyptian Drug Authority register and the Polish register of medicinal products; no other register or market was searched",
     layout: "list",
     strengths: [
       {label: "1 g aescin + 5 g diethylamine salicylate per 100 g", record: "aescin-deas-gel", note: "Reparil-Gel N, EDA registration 24521 (CID, Under License); section 2 of its summary of product characteristics, Polish register"}

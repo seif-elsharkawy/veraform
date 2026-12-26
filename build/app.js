@@ -4499,7 +4499,35 @@ function mdEnsure(){
     mdRefHome(host);
   }catch(e){}
 }
+/* the running print footer: the record's name, the date it was printed, and
+   the page number of the total, on every sheet. A margin box is the only place
+   a browser will print counter(page)/counter(pages) - a counter is not readable
+   from an element - so the text is written into an @page rule at print time,
+   when the record's name is known. It sits in the 18 mm band at the foot of the
+   paper, below the watermark. */
+function mdPrintFoot(){
+  try{
+    var st=document.getElementById('mdPrintFoot');
+    if(!st){ st=document.createElement('style'); st.id='mdPrintFoot'; document.head.appendChild(st); }
+    /* the name is read from the card's own heading: the record object is not in
+       scope here, and the heading is what the sheet shows anyway */
+    var h=document.querySelector('#card .rhead h2')||document.querySelector('#card .card h2');
+    var nm=h?String(h.textContent||'').replace(/\s+/g,' ').trim():'';
+    if(!nm) nm='Veraform';
+    var d=new Date();
+    var mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var date=d.getDate()+' '+mo[d.getMonth()]+' '+d.getFullYear();
+    var q=function(t){ return '"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; };
+    var face='font:7.5pt/1.2 Helvetica,Arial,sans-serif;color:#33424c;vertical-align:top;padding-top:2mm;border-top:.4pt solid #9aa8b2;width:100%';
+    st.textContent='@media print{@page{'
+      +'@bottom-left{content:'+q(nm+' \u00b7 printed '+date)+';'+face+'}'
+      +'@bottom-right{content:"Page " counter(page) " of " counter(pages);'+face+';text-align:right}'
+      +'}}';
+  }catch(e){}
+}
+window.mdPrintFoot=mdPrintFoot;
 function mdPrintHead(){
+  try{ mdPrintFoot(); }catch(e){}
   try{
     var h=document.getElementById('mdPrintHead'); if(!h) return;
     var a=byId[S.id]||null;

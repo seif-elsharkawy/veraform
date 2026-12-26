@@ -942,7 +942,7 @@ function gelCard(a){
    that leaves without it would be the one page where the tool stops being
    honest. */
 function briefBar(a){
-  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Printable brief (one page)</button>'+
+  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Printable brief</button>'+
     '<span class="small">A4, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
 }
 function briefHTML(){
@@ -975,6 +975,23 @@ function briefHTML(){
     if(head2.length>=12){ for(var j=0;j<refItems.length;j++){ if(refItems[j].toLowerCase().indexOf(head2)>=0) return '['+(j+1)+']'; } }
     return '';
   }
+  /* the kind word each row carries on the card, read from the card's own chip
+     (data-kind) rather than recomputed here: the card calls a handbook entry a
+     Monograph and the sheet used to call the same row a PROPOSAL, which is a
+     different claim about where the number came from */
+  var _kindMap={};
+  Array.prototype.forEach.call(card.querySelectorAll('.mbt tbody tr'),function(tr){
+    var td=tr.querySelector('td'); if(!td) return;
+    var nm='';
+    for(var i=0;i<td.childNodes.length;i++){
+      var n=td.childNodes[i];
+      if(n.nodeType===3){ nm+=n.textContent; }
+      else if(n.nodeType===1 && !/refsub/.test(String(n.className||''))){ break; }
+    }
+    var k=tr.querySelector('[data-kind]');
+    nm=nm.replace(/\s+/g,' ').trim();
+    if(nm && k) _kindMap[nm]={text:String(k.textContent||'').replace(/\s+/g,' ').trim(), attr:String(k.getAttribute('data-kind')||'')};
+  });
   var rowsHtml='';
   (a.formula||[]).forEach(function(r){
     if(!r) return;
@@ -984,6 +1001,10 @@ function briefHTML(){
     var kind=(function(){ try{ return srcKind(r[8]); }catch(e){ return ''; } })();
     /* one function, so the brief and the page cannot badge the same row differently */
     var tag=rowStateTag(r,a);
+    var _kw=_kindMap[String(r[0]||'').trim()];
+    /* a row the card badges with a document kind carries its reference number on
+       the sheet, the same way a DOCUMENT row does */
+    if(_kw && /^(leaflet|monograph|guideline|paper|document|handbook|guidance|spc)$/.test(_kw.attr)) tag='DOCUMENT';
     var cite='';
     if(tag==='DOCUMENT'&&/\b\d+\b/.test(String(r[8]||''))) cite='';
     var _key=String(r[0]||'').trim();
@@ -995,12 +1016,28 @@ function briefHTML(){
          the name being present rather than on an exact string */
       Object.keys(numMap).some(function(k){ if(k.indexOf(_key)>=0||_key.indexOf(k)>=0){ _nums=numMap[k]; return true; } return false; });
     }
-    var _chipTxt=(tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag;
-    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k"><span class="mk '+tag.toLowerCase().replace(/\s+/g,'')+'">'+_chipTxt+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'')+'</td></tr>';
+    /* the Source column is 30 mm wide: the card's full phrase ("This tool's
+       proposal") runs past the box and clips its first and last letters, so a
+       proposal row prints the word the key at the top of the page defines */
+    var _chipTxt=_kw?((_kw.attr==='proposal')?'PROPOSAL':_kw.text.toUpperCase()):((tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag);
+    var _chipCls=_kw?(_kw.attr==='leaflet'?'document':(_kw.attr||'document')):tag.toLowerCase().replace(/\s+/g,'');
+    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k"><span class="mk '+_chipCls+'">'+esc2(_chipTxt)+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'')+'</td></tr>';
   });
   /* checks: the claim each one makes, one line each */
+  /* one item per check, with the heading, the body and the citation that sits
+     inside the body. The sheet used to copy the heading element alone, so a
+     claim printed with no number and no source under it. */
   var checks='';
-  Array.prototype.forEach.call(card.querySelectorAll('[data-check] .wgt, [data-check] .wgh'),function(e){ checks+='<li>'+esc2(e.innerText.replace(/\s+/g,' '))+'.</li>'; });
+  Array.prototype.forEach.call(card.querySelectorAll('[data-check]'),function(blk){
+    var hd=blk.querySelector('.wgt, .wgh'), bd=blk.querySelector('.wgd');
+    var t=hd?String(hd.innerText||'').replace(/\s+/g,' ').trim():'';
+    var d=bd?String(bd.innerText||'').replace(/\s+/g,' ').trim():'';
+    if(!t&&!d) return;
+    /* the card sets the heading in its own block above the body, so the sheet
+       breaks the line rather than running the two together: printed inline, the
+       heading's last words ran straight into the body's first sentence. */
+    checks+='<li>'+(t?('<b>'+esc2(t)+'</b><br>'):'')+(d?esc2(d):'')+'</li>';
+  });
   /* the balance line on a tablet card also carries the audit trail; the brief
      takes the statement, not the whole derivation */
   var mbEl=card.querySelector('.mbline'); var mbRaw=mbEl?mbEl.innerText.replace(/\s+/g,' '):'';
@@ -1046,12 +1083,22 @@ function briefHTML(){
       cov=esc2(covEl.innerText.replace(/\s+/g,' ').trim());
     }
   }
+  var _nm=String((a&&a.name)||'Veraform').trim()||'Veraform';
+  var _d=new Date();
+  var _mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var _pd=_d.getDate()+' '+_mo[_d.getMonth()]+' '+_d.getFullYear();
+  var _q=function(t){ return '"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; };
   var css=''+
-   '@page{size:A4;margin:9mm 10mm}'+
+   /* 16 mm at the foot is the footer's band: the record's name and the print
+      date on the left, the page number of the total on the right, in margin
+      boxes because a page counter is not readable from an element */
+   '@page{size:A4;margin:9mm 10mm 16mm;@bottom-left{content:'+_q(_nm+' \u00b7 printed '+_pd)+';font:7.5pt/1.2 Georgia,serif;color:#000;vertical-align:top;padding-top:2mm;border-top:0.4pt solid #999;width:100%}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:7.5pt/1.2 Georgia,serif;color:#000;vertical-align:top;padding-top:2mm;border-top:0.4pt solid #999;width:100%;text-align:right}}'+
    'body{font:8.1pt/1.2 Georgia,serif;color:#000;margin:0}'+
-   'h1{font-size:13pt;margin:0 0 1.5mm}'+
+   'h1{font-size:13pt;margin:0 0 0.8mm}'+
+   '.dose{font-size:8.4pt;font-weight:400;line-height:1.3;margin:0 0 2.2mm}'+
    '.scope{border:1.5pt solid #000;padding:1.8mm 2.2mm;margin:0 0 2.4mm;font-size:8.2pt}'+
    'h2{font-size:9pt;margin:1.9mm 0 0.7mm;border-bottom:0.8pt solid #000;padding-bottom:0.4mm}'+
+   'h2.brk{break-before:page;page-break-before:always;margin-top:0}'+
    'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
    'th,td{border-bottom:0.4pt solid #999;padding:0.5mm 0.9mm;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}'+
    'th{border-bottom:1pt solid #000;font-size:8pt;white-space:nowrap}'+
@@ -1063,16 +1110,32 @@ function briefHTML(){
    /* the source column starts clear of the numbers: 3.5 mm of air between the
       last figure and the tag, so the two do not read as one block */
    'td.k{width:30mm;font-size:7.2pt;padding-left:3.5mm}th.k{width:30mm;padding-left:3.5mm}'+
-   '.mk{display:inline-block;border:0.7pt solid #000;padding:0.25mm 0.9mm;font-size:6.6pt;line-height:1.25;letter-spacing:.02em;vertical-align:middle}'+
+   '.mk{display:inline-block;border:0.7pt solid #000;padding:0.5mm 0.9mm;font-size:6.6pt;line-height:1.3;letter-spacing:.02em;vertical-align:middle}'+
    '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
+   /* the per-row proposal tag is the record's provenance and it stays on every
+      row; it was shouting, so on the rows alone it prints lighter: a 0.4 pt
+      rule, smaller type and a tighter box. The top-of-page key keeps the full
+      weight, and the border still differs in style and weight from every other
+      marker, so the sheet survives a black-and-white printer. */
+   'td.k .mk.proposal{border-width:0.4pt;font-size:5.9pt;padding:0.42mm 0.9mm;letter-spacing:0}'+
    '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
    '.mk.derived{border-style:double;border-width:1.6pt}'+
    '.covwrap{font-size:7.6pt;margin:0 0 2mm}'+
    'table.cov td,table.cov th{padding:0.35mm 0.9mm;font-size:7.4pt}'+
+   '.sumrow{display:flex;flex-wrap:wrap;gap:1.5mm 5mm;margin:0 0 1.6mm;font-size:7.4pt}'+
+   '.sumrow .sumc b{font-size:8.4pt}'+
+   'table tr.tot td{border-top:0.8pt solid #000;font-weight:600}'+
+   '.foot.np{margin-top:1.6mm}'+
+   'ul li b{font-weight:700}'+
    'table.cov .cvs{width:26mm}table.cov .cvt{width:28mm}'+
    'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
    '.refs li{font-size:7.2pt}'+
    '.key{font-size:7.4pt;margin:0 0 2mm;overflow-wrap:anywhere}'+
+   '.chemblk{display:flex;gap:3.5mm;margin:0 0 2mm;break-inside:avoid}'+
+   '.chemblk img{width:33mm;height:auto;flex:0 0 33mm}'+
+   '.chemblk .structmeta{flex:1 1 auto;min-width:0}'+
+   '.chemblk .small{font-size:7.4pt;margin:0.6mm 0 0}'+
+   '.chemblk .code{font-family:"Courier New",monospace;font-size:6.6pt;line-height:1.25;overflow-wrap:anywhere;margin:0.4mm 0 1.6mm}'+
    'table.keytab{width:100%;table-layout:auto;margin:0 0 0.6mm}table.keytab td{border:0;padding:0.7mm 0.6mm 0.7mm 0;font-size:7.4pt;vertical-align:middle}table.keytab td.kc{width:32mm;white-space:nowrap}'+
    '.mk{white-space:nowrap}'+
    '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}'+
@@ -1091,7 +1154,12 @@ function briefHTML(){
       cut. */
    '.wm{position:fixed;top:44mm;left:0;right:0;margin:0 auto;width:150mm;height:auto;opacity:.055;z-index:-1;pointer-events:none}'+
    'body{position:relative}';
-  var head='<h1>'+esc2(a.name||'')+(a.dose?(' &middot; '+esc2(String(a.dose))):'')+'</h1>'+
+  /* the title is the record's name; the dose is a line under it. The dose used
+     to ride on the h1, which was fine while it read "usually two to three times
+     daily" and became the largest thing on the page once the record carried the
+     full section 4.2 wording */
+  var head='<h1>'+esc2(a.name||'')+'</h1>'+
+    (a.dose?('<div class="dose">'+esc2(String(a.dose))+'</div>'):'')+
    '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
    '<b>The checks say nothing about whether the formulation is sound.</b></div>'+
    '<table class="keytab"><tbody>'+
@@ -1102,12 +1170,67 @@ function briefHTML(){
    '</tbody></table>'+
    '<div class="key" style="margin-top:0.6mm">Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
    (cov?('<h2>Coverage</h2><div class="covwrap">'+cov+'</div>'):'');
-  var body='<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">mg</th><th class="k">Source</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
+  /* the four figures the card opens with, and the total row the table closes
+     with: the sheet showed the rows and never showed that they add to 100 */
+  var sumEl=card.querySelector('.sum[data-summary], .sum');
+  var sumHtml='';
+  if(sumEl){
+    var cells=[];
+    Array.prototype.forEach.call(sumEl.children,function(c){
+      var b=c.querySelector('b'), sp=c.querySelector('span');
+      if(b&&sp) cells.push('<span class="sumc"><b>'+esc2(String(b.innerText||'').trim())+'</b> '+esc2(String(sp.innerText||'').replace(/\s+/g,' ').trim())+'</span>');
+    });
+    if(cells.length) sumHtml='<div class="sumrow">'+cells.join('')+'</div>';
+  }
+  var totRow=card.querySelector('.mbt tr.totrow');
+  var totHtml='';
+  if(totRow){
+    var tds=totRow.querySelectorAll('td');
+    totHtml='<tr class="tot"><td><b>Total</b> <span class="ok">column adds up</span></td><td class="n">'+esc2(tds[1]?String(tds[1].innerText||'').trim():'')+'</td><td class="n">'+esc2(tds[2]?String(tds[2].innerText||'').trim():'')+'</td><td class="k"></td></tr>';
+  }
+  /* the mass column's unit is the record's own: a 100 g gel record stores grams
+     per 100 g, a tablet stores milligrams. The card's own header is the truth
+     here, so the sheet copies it rather than assuming mg - the sheet used to
+     print "1.00" under "mg" for a batch that carries 1.00 g. */
+  var _massLab='mg';
+  var _mth=card.querySelector('.mbt thead th:nth-child(3)');
+  if(_mth){ var _lt=String(_mth.textContent||'').replace(/\s+/g,' ').trim(); if(_lt) _massLab=_lt; }
+  var body=sumHtml+'<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">'+esc2(_massLab)+'</th><th class="k">Source</th></tr></thead><tbody>'+rowsHtml+totHtml+'</tbody></table>';
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
   if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
+  /* no forced break: the sheet flows. A break before the cautions was right
+     while the record fitted two pages; on a record this size the checks overrun
+     page one by a few lines and the break then left a page holding two lines and
+     white space, which reads as a mistake. Flowing, the sheet ends where the
+     content ends and the last page is short rather than the middle one empty. */
   if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
+  /* the chemical data block sits behind a closed <details> on the card. A reader
+     holding paper cannot open it, so the sheet prints it as it stands: the
+     structure, the SMILES, the InChIKey and the note on what the entry is. */
+  var chemHtml='';
+  var _cd=[].slice.call(card.querySelectorAll('details')).filter(function(d){
+    var sm=d.querySelector('summary'); return sm && /chemical data/i.test(sm.textContent||'');
+  })[0];
+  if(_cd){
+    var _cb=_cd.querySelector('.body')||_cd;
+    var _boxes=_cb.querySelectorAll('.structbox');
+    if(_boxes.length){
+      chemHtml='<h2>Chemical data</h2>';
+      [].forEach.call(_boxes,function(bx){ chemHtml+='<div class="chemblk">'+bx.innerHTML+'</div>'; });
+    }
+  }
+  body+=chemHtml;
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
-  body+='<div class="foot">Trial 1 and the observation list are on the card. The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
+  /* what is on the card and not on this sheet, named rather than left silent:
+     a reader who cannot see that the blocks exist cannot ask for them */
+  var _np=[];
+  if(card.querySelector('[data-trial1],[data-trialentry]')) _np.push('Development Trials: the first-trial sheet and the trial form');
+  if(card.querySelector('[data-own]')) _np.push('your own composition, where you enter your own figures');
+  if(card.querySelector('[data-reported]')) _np.push('reported experience');
+  if(!chemHtml && card.querySelector('[data-chem-note],[data-gelchecks],[data-analysis]')) _np.push('the chemical data and the analysis block');
+  if(/source records/i.test(String(card.textContent||''))) _np.push('the source records');
+  var npHtml=_np.length?('<div class="foot np"><b>Not printed on this sheet, and on the card:</b> '+esc2(_np.join('; '))+'. They take entries or open, so they are read on the card, not on paper.</div>'):'';
+  body+=npHtml+'<div class="foot">The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
   var _mk=(typeof window.mdMarkSVG==='function')?window.mdMarkSVG():null;
   var _wm=_mk?('<img class="wm" alt="" aria-hidden="true" src="'+_mk.url+'">'):'';
   return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body>'+_wm+head+body+'</body></html>';
