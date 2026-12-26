@@ -2669,6 +2669,45 @@ function uspEntry(a){
   }catch(e){}
   return null;
 }
+/* usp-dissolution v3: criterion_status */
+/* ---- USP dissolution block --------------------------------------------------
+   One line per named test, never one Q per API: a monograph can carry several
+   tests (metformin three, atorvastatin six, doxycycline five) and a single Q
+   would be wrong for most products. Q is printed exactly as the compilation
+   holds it, string or number, because metformin's Test 2 is a sentence about
+   strengths rather than a figure.
+
+   An entry that has no criterion says why, in its own words, and the reason is
+   one of several different facts rather than one blank:
+     q_from_monograph              tests[] carries the Q, inside its named test
+     profile_only                  profile[] carries time points, no single Q
+     no_dissolution_test_in_monograph   the form is covered, the test is absent
+     no_monograph_for_form         the substance is covered, this form is not
+     no_monograph                  there is no monograph at all
+     no_criterion_for_form         a monograph exists for another form of the drug
+     not_applicable_dosage_form    dissolution is the wrong test for this form
+     not_yet_read                  the record exists, no monograph read for it yet
+   The status is printed, not just used: a reader must be able to tell a
+   deliberate absence from a field nobody filled in. */
+function uspQ(q){
+  if(q===null||q===undefined||q==='') return '\u2013';
+  if(typeof q==='number') return (Math.round(q)===q?String(Math.round(q)):String(q))+'%';
+  return String(q);
+}
+/* A profile is not a Q with a hole in it: the monograph sets a limit at each
+   time point, so the table has a Limit column and no Q column at all. */
+function uspProfileTable(profile){
+  var h='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Limit</th></tr></thead><tbody>';
+  profile.forEach(function(p){
+    var pts=p.time_points||[], lim=[];
+    pts.forEach(function(x){ lim.push(esc(String(x.min))+' min: '+esc(x.limit||'')); });
+    h+='<tr><td><b>'+esc(p.test||'')+'</b>'+(p.note?('<div class="uspnote">'+esc(p.note)+'</div>'):'')+'</td>'+
+       '<td>'+esc(p.medium||'\u2013')+'</td><td>'+esc(p.apparatus||'\u2013')+'</td>'+
+       '<td>'+(p.time_min!=null?esc(String(p.time_min))+' min':esc(String(p.times||'\u2013')))+'</td>'+
+       '<td class="uspq">'+(lim.length?lim.join('<br>'):esc(p.limit||'\u2013'))+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
 function uspBlock(a){
   var e=uspEntry(a); if(!e) return '';
   var src=(typeof USPDISS!=='undefined'&&USPDISS.source)||{};
@@ -2677,9 +2716,9 @@ function uspBlock(a){
   /* The entry's monograph string was written for the form it was collected
      for. When this record's own form is not that one, the qualifier is a stale
      fact about a different record - "none for the capsule" on a tablet page
-     reads as a mix-up - so the qualifier is dropped and the two lines below
-     carry the explanation instead. Where the entry names this record, the
-     string is printed exactly as the compilation holds it. */
+     reads as a mix-up - so the qualifier is dropped and the line below carries
+     the explanation instead. Where the entry names this record, the string is
+     printed exactly as the compilation holds it. */
   if(e.__exact===false){
     mon=mon.replace(/\s+for\s+(the\s+)?[a-z][^()]*?(?=\s*\(|$)/i,'');
   }
@@ -2689,28 +2728,30 @@ function uspBlock(a){
     h+='<div class="uspflag">This record\u2019s own dosage form is not named in the USP entry. The entry was read for '+
        esc(e.api||'this API')+' and is printed below as it stands, so the reason is visible rather than the block being left out.</div>';
   }
+  var st=e.criterion_status||'q_from_monograph';
   var tests=e.tests||[];
   if(tests.length){
     h+='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Q</th></tr></thead><tbody>';
     tests.forEach(function(t){
-      var q=t.q_percent;
-      /* a criterion is a whole number in every monograph here, so 70% is
-         printed as 70% and not as 70.00%, which reads like a measurement. A
-         string Q is left exactly as the monograph words it. */
-      var qtxt=(q===null||q===undefined||q==='')?'\u2013':(typeof q==='number'?((Math.round(q)===q?String(Math.round(q)):String(q))+'%'):String(q));
       h+='<tr><td><b>'+esc(t.test||'')+'</b>'+(t.note?('<div class="uspnote">'+esc(t.note)+'</div>'):'')+'</td>'+
          '<td>'+esc(t.medium||'\u2013')+'</td><td>'+esc(t.apparatus||'\u2013')+'</td>'+
          '<td>'+(t.time_min!=null?esc(String(t.time_min))+' min':'\u2013')+'</td>'+
-         '<td class="uspq">'+esc(qtxt)+'</td></tr>';
+         '<td class="uspq">'+esc(uspQ(t.q_percent))+'</td></tr>';
     });
     h+='</tbody></table>';
+  } else if(st==='profile_only'&&(e.profile||[]).length){
+    h+=uspProfileTable(e.profile);
+  }
+  if(st!=='q_from_monograph'){
+    var line=e.display_line||'No dissolution criterion is recorded for this record.';
+    h+='<div class="uspflag uspstate" data-uspstatus="'+esc(st)+'">'+esc(line)+'</div>';
   }
   (e.flags||[]).forEach(function(f){ h+='<div class="uspflag">'+esc(f)+'</div>'; });
   h+='<div class="uspsrc">Q from the monograph, not from <711>; <711> sets the stages around it. Transcribed from '+esc(src.compilation||'USPNF')+
      (src.retrieved?(', retrieved '+esc(src.retrieved)):'')+'. The product\u2019s label selects which test applies.</div></div>';
   return h;
 }
-window.uspEntry=uspEntry; window.uspBlock=uspBlock;
+window.uspEntry=uspEntry; window.uspBlock=uspBlock; window.uspQ=uspQ;
 
 window.cardSummary=cardSummary;
 
