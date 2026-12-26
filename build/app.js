@@ -1049,6 +1049,41 @@ function _row(label,inner){
   return '<div class="vrow"><div class="lbl">'+label+'</div>'+(inner||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
 }
 function chemSlug(n){ return String(n||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+/* A row names the salt or hydrate that is weighed (atorvastatin calcium, berberine
+   hydrochloride, losartan potassium) while the chemical record is held for the
+   substance. The lookup therefore tries the whole name, then drops trailing words
+   one at a time until it reaches an entry, so a salt-named row finds the substance
+   it is a salt of. A whole-name match always wins, so a mixture or an ester that has
+   its own entry is never reduced to one of its parts. */
+/* The index is built once from both sides of the same normalisation: an entry's
+   key and the entry's own name. A substance stored under an abbreviation is
+   therefore found from a record that spells it out - hydrochlorothiazide reaches
+   the entry keyed "hctz" because that entry's name is "hydrochlorothiazide" -
+   without a rule per record and without a patch for the one card that showed
+   the fault. */
+var _chemIdx=null;
+function chemIndex(){
+  if(_chemIdx) return _chemIdx;
+  _chemIdx={};
+  Object.keys(CHEM.apis||{}).forEach(function(k){
+    var e=CHEM.apis[k]; if(!e) return;
+    _chemIdx[chemSlug(k)]=e;
+    if(e.name) _chemIdx[chemSlug(e.name)]=e;
+    (e.aliases||e.syn||[]).forEach(function(s){ var n=chemSlug(s); if(n&&!_chemIdx[n]) _chemIdx[n]=e; });
+  });
+  return _chemIdx;
+}
+function chemLookup(key){
+  if(!key) return null;
+  var idx=chemIndex();
+  if(idx[key]) return idx[key];
+  var parts=String(key).split('-');
+  for(var i=parts.length-1;i>0;i--){
+    var k=parts.slice(0,i).join('-');
+    if(idx[k]) return idx[k];
+  }
+  return null;
+}
 function chemSubstance(a){
   var rows=(a.formula||[]).filter(function(r){ return /^active/i.test(String(r[1]||"")); });
   var keys=rows.map(function(r){ return chemSlug(r[0]); });
@@ -1074,7 +1109,11 @@ function chemBlock(a){
   /* the block is keyed on the substance, not on the record: a record with two
      actives prints both, and a substance shared by several records carries one
      entry rather than a copy per record */
-  var rows=(a.formula||[]).filter(function(r){ return /^active/i.test(String(r[1]||'')); });
+  /* a capsule carries its rows under capsule.formula, and a record with no
+     table at all names its substance in its own title; all three have to reach
+     the panel or a capsule card loses its structure without saying so */
+  var _rows0=(a.formula&&a.formula.length)?a.formula:((a.capsule&&a.capsule.formula)||[]);
+  var rows=_rows0.filter(function(r){ return /^active/i.test(String(r[1]||'')); });
   var keys=rows.map(function(r){ return chemSlug(r[0]); });
   /* a record with no formula table still names its substance in its own title:
      Metronidazole 50 mg ... is the metronidazole entry, not a substance of its
@@ -1084,10 +1123,29 @@ function chemBlock(a){
     keys.push(chemSlug(nm0.split(/\s+(?:\d|\()/)[0]));
     (a.aliases||[]).forEach(function(al){ keys.push(chemSlug(al)); });
   }
-  var found=keys.map(function(k){ return CHEM.apis[k]; }).filter(Boolean);
-  if(!found.length){ var byRec=CHEM.apis[a.id]; if(byRec) found=[byRec]; }
+  /* Every active row is either matched to an entry or named as a gap. A
+     combination that resolves one of its four actives must not read as though
+     the other three were covered: the panel's whole stance is to name a gap
+     rather than leave one, so the ones with no record are named beside the ones
+     with a record. Nothing is invented for them. */
+  var found=[], missing=[];
+  if(rows.length){
+    rows.forEach(function(r,i){
+      var e=chemLookup(keys[i]);
+      if(e){ if(!found.some(function(x){ return String(x.cid)===String(e.cid); })) found.push(e); }
+      else missing.push(String(r[0]).replace(/\s*\(.*\)\s*$/,''));
+    });
+  } else {
+    /* no table: the name and the aliases are all there is, and none of them is
+       a row that can be named as a gap */
+    keys.forEach(function(k){
+      var e=chemLookup(k);
+      if(e&&!found.some(function(x){ return String(x.cid)===String(e.cid); })) found.push(e);
+    });
+  }
+  if(!found.length&&CHEM.apis[a.id]){ found=[CHEM.apis[a.id]]; missing=[]; }
   if(!found.length){
-    var who=rows.length?rows.map(function(r){ return String(r[0]).replace(/\s*\(.*\)\s*$/,''); }).join(' and '):String(a.name||a.id);
+    var who=missing.length?missing.join(' and '):String(a.name||a.id);
     return '<p class="small"><b>No chemical record is held for '+esc(who)+' in this build.</b> That is a gap in this tool, not a statement that none exists: no structure, SMILES or InChIKey has been recorded for '+esc(who)+', and none is implied.</p>';
   }
   var c=found[0];
@@ -1107,6 +1165,10 @@ function chemBlock(a){
     if(it.note) h+='<div class="small" style="margin-top:6px">'+esc(it.note)+'</div>';
     h+='</div></div>';
   });
+  if(missing.length){
+    var _mwho=missing.length>1?(missing.slice(0,-1).join(', ')+' and '+missing[missing.length-1]):missing[0];
+    h+='<p class="small" data-chemgap="1" style="margin-top:8px"><b>No chemical record is held for '+esc(_mwho)+' in this build.</b> That is a gap in this tool, not a statement that none exists: no structure, SMILES or InChIKey has been recorded for '+esc(missing.length>1?'them':'it')+', and none is implied. This record carries '+rows.length+' active'+(rows.length===1?'':'s')+'; the panel above covers '+items.length+' of them.</p>';
+  }
   /* The factor shown is the factor the calculation applies, read from the same
      field the engine reads. It is never recomputed here: a second method on the
      same screen produced a competing number, and for a salt that carries two
@@ -2353,6 +2415,22 @@ function cardSummary(a,res,isCap){
     var _spP=0,_spPN=0;
     ((a&&a.formula)||[]).forEach(function(r){ var v=r&&r[2]; if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; } });
     var _tileV=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
+    /* A published record's column is the document's own and the tool does not
+       allocate it, so toolAllocTotal declines it and the tile used to fall back
+       to the sum of the printed percentages. That made an honest record read
+       99.99% because six rounded figures lost a hundredth between them. The
+       tile prints what the masses weigh against the tablet weight, and the line
+       under it says what the printed column adds to. */
+    if(_tileV==null){
+      try{
+        var _tR=(a&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:((a&&a.formula)||[]);
+        var _tM=_tR.map(function(r){ return Number(r[3]); });
+        var _tW=(typeof window.recordPctWeight==='function')?window.recordPctWeight(a,(window.S&&S.form)?S.form:null):null;
+        if(_tM.length&&_tM.every(function(m){ return isFinite(m)&&m>0; })&&_tW>0){
+          _tileV=Math.round((_tM.reduce(function(x,m){ return x+m; },0)/_tW*100)*100)/100;
+        }
+      }catch(e){}
+    }
     if(_tileV==null) _tileV=sp;
     /* the weight tile adds the rows; where the document prints a different
        weight for the tablet, the card says both rather than letting the tile
@@ -2374,7 +2452,10 @@ function cardSummary(a,res,isCap){
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
     (function(){
       var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
-      var _v=(_ta!=null?_ta:sp);
+      /* the tile prints what the masses weigh, the same figure the table's total
+         row prints; the sum of the rounded printed percentages is what the table's
+         note explains, and the two must never disagree on the same screen */
+      var _v=(_ta!=null?_ta:(_tileV!=null?_tileV:sp));
       window.__vfTotalSrc=(_ta!=null?'tool':'record');
       var _l=(_ta!=null)?'total of the rows':'total of the rows \u00b7 the record\u2019s own figures';
       return cell(f2(_v)+'%',_l);

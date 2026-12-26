@@ -4142,14 +4142,14 @@
     [
      "Azithromycin dihydrate",
      "Active",
-     55.8,
+     55.76,
      262.05,
      "The dihydrate is the commercial form; 262.05 mg is equivalent to 250 mg azithromycin at the stated bulk potency."
     ],
     [
      "Lactose, anhydrous",
      "Diluent",
-     32.2,
+     32.24,
      151.55,
      "Fills out the 470 mg fill and carries the drug through dry granulation."
     ],
@@ -4318,9 +4318,9 @@
    [
     "Colloidal silicon dioxide",
     "Glidant",
-    1.8,
+    1.75,
     2.6,
-    "The patent needed 1.8% to make the ethanol granules flow.",
+    "The patent needed 1.8% of the 144.9 mg plain tablet, which is the 2.6 mg carried here; this column states each mass on the 148.52 mg coated tablet, where 2.6 mg is 1.75%.",
     1,
     5,
     0,
@@ -4400,6 +4400,9 @@
    "revision": 1,
    "order": 17,
    "source": "veraform index.html, build/data-blocks.html"
+  },
+  "pctBasis": {
+   "Colloidal silicon dioxide": "The patent states 1.8% of the 144.9 mg plain tablet, which is the 2.6 mg this row carries. This column states every mass on the 148.52 mg coated tablet, where 2.6 mg is 1.75%."
   }
  },
  {
@@ -4649,7 +4652,7 @@
    27,
    28
   ],
-  "tw": 119.1,
+  "tw": 119.14,
   "formula": [
    [
     "Amlodipine besylate (6.94 mg delivers 5 mg amlodipine base)",
@@ -11180,7 +11183,7 @@
  },
  {
   "id": "berberine-500",
-  "totalNote": "The printed rows add to 936 mg, the coated tablet weight, so the masses account for the whole tablet. The printed percentages add to 100.07 because the croscarmellose row prints 2.0% for 18.00 mg of the 900 mg core; on the 936 mg tablet that row comes to 1.9%. Both figures are kept exactly as the document prints them, and nothing has been moved to make the total 100.",
+  "totalNote": "The printed masses add to 936 mg, the coated tablet weight, so the masses account for the whole tablet.",
   "twSource": "document",
   "name": "Berberine 500 mg (salt form not stated by the document)",
   "aliases": [
@@ -11261,9 +11264,9 @@
    [
     "Croscarmellose sodium",
     "Disintegrant",
-    2.0,
+    1.92,
     18.0,
-    "Table 1 prints 18.00 mg and 2.0%. Both are the table's own figures and both are kept as printed. The 2.0% is 18.00 mg of the 900 mg core, whose five rows add to exactly 900 mg; on the 936 mg coated tablet that row comes to 1.9%.",
+    "Table 1 prints 18.00 mg and 2.0%, and 2.0% is 18.00 mg of the 900 mg core, whose five rows add to exactly 900 mg. This column states each mass on the 936 mg coated tablet, where 18.00 mg is 1.92%, so the row carries that figure and the document's own 2.0% is kept here in the note.",
     null,
     null,
     0,
@@ -11311,6 +11314,9 @@
    "revision": 1,
    "order": 45,
    "source": "veraform index.html, build/data-blocks.html"
+  },
+  "pctBasis": {
+   "Croscarmellose sodium": "The document states 2.0% of the 900 mg core, which is the 18.00 mg this row carries. This column states every mass on the 936 mg coated tablet, where 18.00 mg is 1.92%."
   }
  },
  {

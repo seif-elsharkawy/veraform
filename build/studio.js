@@ -3061,7 +3061,7 @@ function mbTable(res,label,a){
       +(_anyMoved?' Where the document prints a percentage its own mass does not give, the row says what it prints.':'')
       +' Each row\u2019s own note says where its figures came from.</div>';
   h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
-  var sp=0,sm=0;
+  var sp=0,sm=0,_pmSum=0;
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
@@ -3089,6 +3089,7 @@ function mbTable(res,label,a){
     /* on a tool-built record the column is the allocated figure, so the column closes */
     if(_toolAlloc&&_toolAlloc[i]!=null) dpCol=_toolAlloc[i];
     sp+=(dpCol!=null?Number(dpCol):0); sm+=(dm!=null?Number(dm):0);
+    _pmSum+=Number(fmtMg(dm,res.mgDec))||0;
     var zero=(r.lo!=null&&Math.abs(r.hi-r.lo)<1e-9);
     var sub='';
     if(r.coat && r.wgHi!=null){
@@ -3216,35 +3217,75 @@ function mbTable(res,label,a){
       }
     }
     var _rnote=(_rn?'<div class="refsub" data-rownote="1" style="margin-top:3px">'+esc(_rn)+'</div>':'');
+    /* A percentage this card states on one basis while its source stated it on
+       another carries a mark, so a reader who sees 1.75% where the patent says
+       1.8% can tell in one glance that the figure was converted, not invented.
+       The sentence it points at sits in the row's own detail area, beside the
+       row note, because a title attribute is not readable on a phone. */
+    var _pbText=((a&&a.pctBasis)||{})[String(_disp)]||null;
+    var _pbMark=_pbText?'<sup class="pctbasis" data-pctbasis="1" title="'+esc(_pbText)+'">*</sup>':'';
     /* the row says the state the engine block names, from the same function */
     var _stR2=(_fr.length)?(_fr.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a)+'</td><td class="num '+_colPct+'">'+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a)+'</td><td class="num '+_colPct+'">'+_pbMark+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
   var _excl=a&&a.totalExcludes;
   var _totNote=_excl?'<div class="refsub" data-totalexcludes="1">excludes '+esc(_excl)+', which the document does not quantify, so this total is not the tablet weight</div>':'';
   if(a&&a.totalNote) _totNote+='<div class="refsub" data-totalnote="1">'+esc(a.totalNote)+'</div>';
+  /* every percentage this card states on a different basis from the one its
+     source printed, collected so the legend under the table names each one with
+     both figures: a mark with no sentence a reader can reach is worse than none */
+  /* every percentage this card states on a different basis from the one its
+     source printed, named here with both figures: the mark in the column is
+     useless without a sentence a reader can reach */
+  if(a&&a.pctBasis){
+    var _leg=[];
+    Object.keys(a.pctBasis).forEach(function(k){ _leg.push('* '+k+' \u2014 '+a.pctBasis[k]); });
+    if(_leg.length) _totNote+='<div class="refsub" data-pctbasislegend="1">'+_leg.map(esc).join('<br>')+'</div>';
+  }
   /* the total percentage is the mass column over the tablet weight, so a record
      whose printed percentages do not add up still totals what its masses weigh;
      where that differs from the displayed column the difference is said, not
      hidden by rounding the column */
   var _massTot=(mb.tw>0&&sm>0&&isFinite(sm))?(Math.round(sm/mb.tw*10000)/100):null;
-  var _totPct=sp;
+  /* the reader adds the mass column as it is printed, not as it is stored, and
+     four masses rounded to one decimal can miss the tablet weight by a tenth of
+     a milligram. Where the printed column does not add to the stored total the
+     table says so, and says which column it means. */
+  if(Math.abs(_pmSum-sm)>=0.005){
+    _totNote+='<div class="refsub" data-mgrounding="1">The printed mass column adds to '+fmt(Math.round(_pmSum*100)/100)+' mg; the underlying masses add to '+fmtMg(sm,res.mgDec)+' mg. The difference is rounding in the printed masses, not a row that went missing.</div>';
+  }
+  if(_massTot!=null&&Math.abs(_massTot-sp)>0.005){
+    _totNote+='<div class="refsub" data-pctrounding="1">The printed rows add to '+f2(sp)+'%; the underlying masses add to '+fmtMg(sm,res.mgDec)+' mg of the '+fmtMg(mb.tw,res.mgDec)+' mg weight, which is '+f2(_massTot)+'%. The difference is rounding in the printed percentages, not a row that went missing.</div>';
+  }
+  /* the total is the mass column over the tablet weight, as the comment above
+     says; printing the sum of the rounded percentages instead made two honest
+     records read 99.99%. Where the two differ the table prints the mass total
+     and the note below says what the printed column adds to. */
+  var _totPct=(_massTot!=null?_massTot:sp);
   h+='<tr class="totrow"><td class="nm">Total'+(_excl?' <span class="muted">of the quantified rows</span>':'')+lockMark('Computed: the sum of the column.')+'</td><td class="num">'+f2(_totPct)+'</td><td class="num">'+fmtMg(sm,res.mgDec)+'</td><td>'+(function(){
       /* The verdict is decided once, with a tolerance, and the reason is said
          in words: a reader must never have to work out whether 99.90 is
          rounding in the stored percentages or a row that went missing. The
          figures themselves are never rounded to 100.00 to hide it. */
-      if(a&&a.totalNote) return '<span class="muted">printed as the document gives it</span>';
+      /* a record with its own total note keeps the note's job, but the verdict
+         must not credit the printed figures to the document: after a row is
+         converted to this column's basis they are the record's figures, and the
+         document's own number is in the legend */
+      if(a&&a.totalNote) return '<span class="muted">printed as the record gives it &middot; the record\u2019s printed figures sum to '+f2(sp)+'</span>';
       var _hasTw=(mb.tw!=null), _gap=_hasTw?Math.round((mb.tw-sm)*100)/100:null, _pg=Math.abs(sp-100);
       var _absG=(_gap==null?0:Math.abs(_gap));
       if((! _hasTw || _absG<0.005) && _pg<0.005) return '<span class="okmark">column adds up'+(_toolAlloc?' &middot; the last hundredth was allocated by largest remainder, so the column closes on 100.00':'')+'</span>';
       if(_absG<=0.11 && _pg<=0.11){
         var _w=[];
         var _isDoc=false; try{ _isDoc=(typeof basisInfo==='function'&&basisInfo(a).cls==='published'); }catch(e){}
-        if(_pg>0.005) _w.push(_isDoc?('the document\u2019s own figures sum to '+f2(sp)+', printed as the document gives them'):('the '+f2(_pg)+' is rounding in the stored percentages'));
+        /* the printed column is the record's, not the document's: after a row
+           is converted to this column's basis the patent's own figure is in the
+           legend, so calling the printed figures the document's would be false
+           in the one place a reader checks the arithmetic */
+        if(_pg>0.005) _w.push('the record\u2019s printed figures sum to '+f2(sp)+', each rounded as its row states it');
         if(_absG>0.005) _w.push('the '+f2(_absG)+' mg is rounding in the stored masses');
         if(_nFlag&&_massTot!=null&&Math.abs(_massTot-sp)>0.005) _w.push('the masses add to '+fmtMg(sm,res.mgDec)+' mg of the '+fmtMg(mb.tw,res.mgDec)+' mg weight, so the exact total is '+f2(_massTot)+' and the column shows '+f2(sp)+' because each row is rounded to two places');
         if(_nFlag&&Math.abs(sp-100)>0.005) _w.push('the '+f2(Math.abs(sp-100))+' is the row flagged above, whose printed percentage its own mass does not give');
