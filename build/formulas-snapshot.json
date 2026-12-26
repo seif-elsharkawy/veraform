@@ -1527,24 +1527,96 @@
   "bcs": "I",
   "dose": "The 50 mg strength; the document states the strength, not a dosing regimen",
   "docgap": {
-   "badge": "Documented strength, composition not published",
-   "what": "The document describes a 50 mg enteric-coated pellet capsule and prints its formulation in tables that are images. Those tables were not read for this record, so the record prints the strength and says the composition was not read, rather than transcribing numbers it has not verified.",
-   "whyNoFormula": "A pellet capsule is a dosage form built from coated pellets, not a blend, and this record's composition tables were not read: the patent prints them as images. Printing a formula here would mean inventing one.",
-   "noPercent": "No percentage column and no capsule fill weight are shown: neither is published in a form this record read.",
+   "badge": "Documented composition, printed as amounts per capsule",
+   "what": "The document prints the composition of this capsule as milligrams per capsule in Example 1, Table 3, and the eight rows below are that table, transcribed. The tables are images in the patent's PDF, so every figure was read from the 300 dpi page scan and checked against the document's own arithmetic before it was printed here.",
+   "whyNoFormula": "No percentage of the finished capsule is printed anywhere in the document, so a percentage column would have to be computed here. What the document does print is the core on a dry basis of the uncoated pellets (Table 1) and the coating on the basis of the suspension (Table 2); both are given below with their own basis named, and neither is converted to the other.",
+   "noPercent": "The patent prints no percentage of the finished capsule. It prints the core's dry basis (Table 1: 30.0 / 25.0 / 45.0%) and the suspension's own percentages (Table 2: 44.45 / 5.30 / 1.30 / 48.95%), and both are given here as printed. Its fill weight is printed as \"187.5 g (± 3 %)\", a figure the composition itself puts at 188.2 mg per capsule.",
    "rows": [
     {
      "name": "Metronidazole",
      "role": "Active",
      "amount": "50 mg per capsule",
-     "src": "WO 2013/186191 A1, Example 1: a 50 mg enteric-coated pellet capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg",
      "kind": "patent"
     },
     {
-     "name": "Enteric-coated pellets",
-     "role": "Dosage form",
-     "amount": "composition not read: the formulation tables in Example 1 are images",
-     "src": "WO 2013/186191 A1, Example 1",
+     "name": "Lactose (Pharmatose™ 200)",
+     "role": "Diluent",
+     "amount": "41.667 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg",
      "kind": "patent"
+    },
+    {
+     "name": "Microcrystalline Cellulose (Avicel™ PH101)",
+     "role": "Diluent",
+     "amount": "75 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg",
+     "kind": "patent"
+    },
+    {
+     "name": "Purified water*",
+     "role": "Granulating water, not in the finished product",
+     "amount": "96.900 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg; the table's footnote reads \"*The purified water is not included in the finished product\"",
+     "kind": "patent"
+    },
+    {
+     "name": "Eudragit™ L30 D55",
+     "role": "Enteric polymer, aqueous dispersion (27.27% solids, stated in the text)",
+     "amount": "50.926 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg",
+     "kind": "patent"
+    },
+    {
+     "name": "Talcum",
+     "role": "Glidant (spelled \"Talcum\" in the document)",
+     "amount": "6.111 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg",
+     "kind": "patent"
+    },
+    {
+     "name": "Triethyl citrate",
+     "role": "Plasticizer",
+     "amount": "1.528 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg",
+     "kind": "patent"
+    },
+    {
+     "name": "Purified water*",
+     "role": "Coating water, not in the finished product",
+     "amount": "56.019 mg per capsule",
+     "src": "WO 2013/186191 A1, Example 1 \"Preparation of 50 mg metronidazole capsules\", Table 3 \"Cumulative composition of the finished product\", printed as \"Quantity per capsule\" in mg; the footnote reads \"Water is removed by drying after granulation and during coating\"",
+     "kind": "patent"
+    }
+   ],
+   "noFormulaLabel": "The composition is printed as amounts per capsule, not as percentages.",
+   "percentLabel": "No percentage of the capsule; the fill weight is printed as 187.5 g.",
+   "noTrial": "The document reports one dissolution test at pH 1.0 (0.1 N HCl) on the capsules, mean (n=6) release 6% after 120 minutes against a specification of max 10% after 120 min (Ph. Eur.). It prints no trial plan.",
+   "blocks": [
+    {
+     "t": "The core, as Table 1 prints it",
+     "d": "Table 1 prints two quantity columns for the uncoated pellets. On a wet basis: Metronidazole 1500 g, Lactose (Pharmatose™ 200) 1250 g, Microcrystalline Cellulose (Avicel™ PH101) 2250 g, Purified water 2907 g. On a dry basis: 30.0%, 25.0%, 45.0% and a dash for the water. The footnote reads \"*The purified water is not included in the finished product\". The dry-basis percentages are the pellets' own basis, not the capsule's.",
+     "s": "WO 2013/186191 A1, Example 1, Table 1 \"Formulation of Metronidazole Modified Release Pellets\", printed on page 13",
+     "kind": "patent"
+    },
+    {
+     "t": "The coating suspension, as Table 2 prints it",
+     "d": "Table 2 prints Eudragit™L30 D55 1000 g / 44.45%, Talcum 120 g / 5.30%, Triethyl citrate 30 g / 1.30%, Purified water 1100 g / 48.95%. Those percentages are of the suspension, not of the capsule.",
+     "s": "WO 2013/186191 A1, Example 1, Table 2 \"Formulation of the Eudragit coating suspension\", printed on page 14",
+     "kind": "patent"
+    },
+    {
+     "t": "How the figures were read",
+     "d": "The patent's PDF carries the formulation tables as images, so they have no text. Each figure here was read from the 300 dpi page scan and transcribed cell by cell, then checked against the document's own arithmetic: Table 1's dry-basis percentages are its own grams over 5000 g; Table 3's core rows are Table 1 divided by 30; Table 3's coating rows are Table 2 multiplied by 0.050926. All sixteen figures agree on all three checks.",
+     "s": "WO 2013/186191 A1 (PCT/EP2013/061978), PDF at patentimages.storage.googleapis.com, 22 pages, each page a single 1-bit scan at 300 dpi with no text layer",
+     "kind": "patent"
+    },
+    {
+     "t": "Two figures in the text do not agree with the tables",
+     "d": "The text states a 15% w/w coating. The coating solids in Table 3 come to 21.53 mg on 166.667 mg of core, which is 12.9% (this tool's arithmetic on the document's own figures, using the 27.27% solids the text states for EUDRAGIT L 30 D-55). The text also states \"an average of 187.5 g (± 3 %) of the coated metronidazole pellets were filled into hard gelatin capsules\", while the dry mass of the Table 3 rows is 188.2 mg per capsule, so the unit is printed as g and the composition puts it at mg. Both figures are given here as the document prints them and neither is corrected.",
+     "s": "WO 2013/186191 A1, Example 1, printed pages 13-14",
+     "kind": "patent",
+     "flag": "document inconsistency"
     }
    ]
   },
@@ -1556,7 +1628,7 @@
    "state": "sr_pellets",
    "kind": "Hard capsule, enteric-coated pellets",
    "primary": true,
-   "reason": "The document describes an enteric-coated pellet capsule at 50 mg; its fill composition tables are images that were not read for this record."
+   "reason": "The document describes a 50 mg enteric-coated pellet capsule; its composition is printed in Example 1, Table 3 as milligrams per capsule."
   },
   "methods": {
    "capsule": {
@@ -1589,7 +1661,7 @@
   "_meta": {
    "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 2,
+   "revision": 3,
    "order": 6,
    "source": "veraform index.html, build/data-blocks.html",
    "referencesKeyedBy": "id"

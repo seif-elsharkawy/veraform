@@ -2755,8 +2755,8 @@ function docGapCard(a){
   h+='<div class="basisbox" data-basis="docgap">';
   h+='<span class="obadge dg" data-basis="docgap">'+esc(d.badge||'Documented composition, gap published')+'</span>';
   h+='<div class="bt">'+esc(d.what||'')+'</div>';
-  h+='<div class="bd" data-no-formula="1" style="margin-top:6px"><b>No composition is printed.</b> '+esc(d.whyNoFormula||'')+'</div>';
-  h+='<div class="bd" data-no-percent="1"><b>No percentages, no '+esc(_wtTerm)+'.</b> '+esc(d.noPercent||'')+'</div>';
+  h+='<div class="bd" data-no-formula="1" style="margin-top:6px"><b>'+esc(d.noFormulaLabel||'No composition is printed.')+'</b> '+esc(d.whyNoFormula||'')+'</div>';
+  h+='<div class="bd" data-no-percent="1"><b>'+esc(d.percentLabel||('No percentages, no '+_wtTerm+'.'))+'</b> '+esc(d.noPercent||'')+'</div>';
   h+='</div>';
 
   h+='<h3>What the documents state</h3>';
