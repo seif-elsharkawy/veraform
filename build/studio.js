@@ -973,7 +973,7 @@ function gelCard(a){
   apis.forEach(function(x){
     if(x.pka==null) return;
     var f=1/(1+Math.pow(10,x.pka-pH));
-    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at pH '+f2(pH)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
+    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at the record\u2019s target pH '+f2(pH)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
       '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97, recorded without a temperature (a second entry in the same record gives 2.98 at 20 C)">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+pH+')) = '+f2(100*f)+'%. '+
       'That is arithmetic from a cited constant. It says the acid is in solution as the anion at this pH, which is what the salt form relies on; it says nothing about how the gel behaves over time.</div></div>';
   });
@@ -985,7 +985,7 @@ function gelCard(a){
   }
   /* preservative */
   if(water>50){
-    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is '+f2(pH)+'. '+
+    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is the record\u2019s target pH '+f2(pH)+'. '+
       (alcohols.length?('The formula carries '+alcoholSay+' (proposed), which slows growth but is not a preservative system on its own at that level. '):'')+
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
