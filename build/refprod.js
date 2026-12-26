@@ -5394,6 +5394,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "This record has an Egyptian product and no US reference at all. The Egyptian product is a local brand, not an originator, so calling it a reference product means 'the registered product at this strength in Egypt', not 'the innovator'."
     ],
@@ -6143,6 +6144,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "No US label was available, so every field here comes from one source, the Egyptian leaflet and register. There is nothing to cross-check against."
     ],
@@ -6339,6 +6341,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "No US label was available, so this record rests on the Egyptian leaflet and register alone."
     ],
@@ -6540,6 +6543,7 @@ var REFPROD={
       "reason": "Bench measurements are Seif's own data and out of scope for this pass."
      }
     },
+    "conflictState": "one-source",
     "conflicts": [
      "No US label was available, so this record rests on the Egyptian leaflet and register alone."
     ],

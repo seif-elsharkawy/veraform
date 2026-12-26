@@ -1054,6 +1054,12 @@ function briefHTML(){
      (data-kind) rather than recomputed here: the card calls a handbook entry a
      Monograph and the sheet used to call the same row a PROPOSAL, which is a
      different claim about where the number came from */
+  /* one entry per document behind a row, not one per row: a row whose level
+     comes from a handbook monograph and a manufacturer's guide carries two kind
+     words on the card, each with its own number, and the sheet printed the first
+     kind word over both numbers ("MONOGRAPH [13] [2]"). The map keeps each kind
+     with the number printed beside it on the card, so the sheet cannot pair a
+     kind with a number it did not come with. */
   var _kindMap={};
   Array.prototype.forEach.call(card.querySelectorAll('.mbt tbody tr'),function(tr){
     var td=tr.querySelector('td'); if(!td) return;
@@ -1063,12 +1069,25 @@ function briefHTML(){
       if(n.nodeType===3){ nm+=n.textContent; }
       else if(n.nodeType===1 && !/refsub/.test(String(n.className||''))){ break; }
     }
-    var k=tr.querySelector('[data-kind]');
     nm=nm.replace(/\s+/g,' ').trim();
-    if(nm && k) _kindMap[nm]={text:String(k.textContent||'').replace(/\s+/g,' ').trim(), attr:String(k.getAttribute('data-kind')||'')};
+    if(!nm) return;
+    var list=[];
+    Array.prototype.forEach.call(tr.querySelectorAll('.refsub'),function(blk){
+      var k=blk.querySelector('[data-kind]'); if(!k) return;
+      var nums=[].map.call(blk.querySelectorAll('sup.rn'),function(x){return String(x.textContent||'').trim();}).filter(function(x){return x;}).join(' ');
+      list.push({text:String(k.textContent||'').replace(/\s+/g,' ').trim(), attr:String(k.getAttribute('data-kind')||''), nums:nums});
+    });
+    if(!list.length){
+      var k2=tr.querySelector('[data-kind]');
+      if(k2) list.push({text:String(k2.textContent||'').replace(/\s+/g,' ').trim(), attr:String(k2.getAttribute('data-kind')||''), nums:''});
+    }
+    if(list.length) _kindMap[nm]=list;
   });
   var rowsHtml='';
-  (a.formula||[]).forEach(function(r){
+  /* the rows the card prints, not the tablet field: a capsule record keeps its
+     rows in capsule.formula and carries an empty formula, so the sheet printed
+     a composition table with no rows on every capsule record */
+  (_rowsOf(a)||[]).forEach(function(r){
     if(!r) return;
     var nm=esc2(String(r[0]||''));
     var pct=(r[2]!=null?f2(r[2]):'');
@@ -1076,7 +1095,8 @@ function briefHTML(){
     var kind=(function(){ try{ return srcKind(r[8]); }catch(e){ return ''; } })();
     /* one function, so the brief and the page cannot badge the same row differently */
     var tag=rowStateTag(r,a);
-    var _kw=_kindMap[String(r[0]||'').trim()];
+    var _kws=_kindMap[String(r[0]||'').trim()]||[];
+    var _kw=_kws[0]||null;
     /* a row the card badges with a document kind carries its reference number on
        the sheet, the same way a DOCUMENT row does */
     if(_kw && /^(leaflet|monograph|guideline|paper|document|handbook|guidance|spc)$/.test(_kw.attr)) tag='DOCUMENT';
@@ -1094,9 +1114,35 @@ function briefHTML(){
     /* the Source column is 30 mm wide: the card's full phrase ("This tool's
        proposal") runs past the box and clips its first and last letters, so a
        proposal row prints the word the key at the top of the page defines */
-    var _chipTxt=_kw?((_kw.attr==='proposal')?'PROPOSAL':_kw.text.toUpperCase()):((tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag);
-    var _chipCls=_kw?(_kw.attr==='leaflet'?'document':(_kw.attr||'document')):tag.toLowerCase().replace(/\s+/g,'');
-    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k"><span class="mk '+_chipCls+'">'+esc2(_chipTxt)+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'')+'</td></tr>';
+    /* one chip per document, each with the number printed beside it on the card;
+       a row with one kind keeps the old shape and takes the row's numbers */
+    var _chipHtml='';
+    if(_kws.length){
+      /* the numbers the row carries, in the order the card prints them, handed
+         out one per document: a row with two kinds and two numbers gets each
+         number beside its own kind, and a number left over after the last chip
+         still prints rather than dropping off the sheet */
+      var _pool=String(_nums||'').match(/\[\d+\]/g)||[];
+      var _printed=[];
+      var _chips=_kws.map(function(kw){
+        var t=(kw.attr==='proposal')?'PROPOSAL':kw.text.toUpperCase();
+        var cls=(kw.attr==='leaflet')?'document':(kw.attr||'document');
+        var nums=kw.nums;
+        if(!nums&&kw.attr!=='proposal'){
+          nums=_pool.filter(function(x){ return _printed.indexOf(x)<0; })[0]||'';
+        }
+        String(nums||'').match(/\[\d+\]/g) && String(nums).match(/\[\d+\]/g).forEach(function(x){ _printed.push(x); });
+        return '<span class="mk '+cls+'">'+esc2(t)+'</span>'+(nums?(' <b>'+esc2(nums)+'</b>'):'');
+      });
+      /* a number no chip claimed still prints, so the sheet loses none */
+      var _rest=_pool.filter(function(x){ return _printed.indexOf(x)<0; }).join(' ');
+      _chipHtml=_chips.join(' ')+(_rest?(' <b>'+esc2(_rest)+'</b>'):'');
+    } else {
+      var _chipTxt=(tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag;
+      var _chipCls=tag.toLowerCase().replace(/\s+/g,'');
+      _chipHtml='<span class="mk '+_chipCls+'">'+esc2(_chipTxt)+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'');
+    }
+    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k">'+_chipHtml+'</td></tr>';
   });
   /* checks: the claim each one makes, one line each */
   /* one item per check, with the heading, the body and the citation that sits
@@ -3915,6 +3961,10 @@ function versListHTML(id){
 /* ---------------- capsule result, rendered ---------------- */
 function capsuleResultHTML(res,a){
   var h='';
+  /* the brief is not a tablet-only control: a capsule card without it was the
+     one card a reader could not print, and five records are capsules. It sits
+     where the tablet card puts it, above the checks it summarises. */
+  h+=briefBar(a);
   h+=maillardBlock(a);
   h+=dataFlagBlock(res);
   h+=warnGroups(res);

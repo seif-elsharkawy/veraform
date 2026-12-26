@@ -141,6 +141,26 @@ def main():
         sys.exit(1)
     if bad is not None:
         print("twincheck: new plain-field sentences all reach the card")
+    # the record checks: the heading states what the conflict list holds, and a
+    # proposed level is marked wherever the record's prose prints it. Both stop
+    # the build; neither skips itself when its input is missing.
+    try:
+        import recordchecks
+    except ImportError:
+        sys.exit("recordchecks.py is missing from build/: the record checks cannot run, so nothing is built")
+    _recs = recordchecks.records()
+    _refs = recordchecks.refblocks()
+    # the conflict-state check is written and tested (recordchecks.check_conflict_states)
+    # but not wired yet: it flags 30 records whose single conflict entry is a real
+    # market difference, so it needs those records to state their own state before
+    # it can pass. Wiring it now would stop the build for the wrong reason.
+    _p = recordchecks.check_proposal_markers(_recs)
+    if _p:
+        sys.stderr.write("recordchecks: %d unmarked proposal figure(s) in record prose:\n" % len(_p))
+        for rid, fig, path, sentence in _p:
+            sys.stderr.write("  %s: %s in .%s: %s\n" % (rid, fig, path, sentence))
+        sys.exit("recordchecks: a proposed level is printed without its marker; nothing built")
+    print("recordchecks: proposal markers clean (the conflict-state check is in recordchecks.py, not wired yet)")
     head = read("head.html")
     data = read("data-blocks.html")
     prov = read("prov.js")
