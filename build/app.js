@@ -5600,6 +5600,14 @@ function mergedUI(a){
   }
   /* 4. every section goes to exactly one tab, by the words it already carries */
   function tabOf(el,prev){
+    /* A documented composition is the record's own content, not its sources.
+       Its card wraps the composition table and the reference list in one
+       element, so the wrapper rule below sent the whole card to References and
+       the composition sat in a panel with no tab: on metronidazole 50 mg the
+       patent's eight rows were in the DOM and nothing could reveal them. The
+       card itself is Composition, which a record with no formula labels "What
+       this record has". */
+    if(el.classList&&el.classList.contains('docgap')) return 'Composition';
     /* the coverage panel records which documents were searched and what each
        one gave: it is a record of the sources, so it is routed like the other
        references. It used to be held out of the classifier entirely, which left
