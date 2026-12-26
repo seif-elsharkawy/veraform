@@ -38,13 +38,32 @@ const asJson = args.includes('--json');
 const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 
 function bandOf(s) {
-  const m = String(s || '').match(/(\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)/);
-  return m ? [m[1], m[2]] : null;
+  /* a page range is not a band: "pp.323-324" and "(pp.1-28)" are locators. A
+     range whose two ends are both 3+ digits and sit right after p./pp. is a
+     locator, not a concentration. */
+  const t = String(s || '');
+  const re = /(\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(Math.max(0, m.index - 6), m.index);
+    if (/p\.?\s*$/i.test(before)) continue;
+    const a = parseFloat(m[1]), b = parseFloat(m[2]);
+    if (!isFinite(a) || !isFinite(b) || b < a) continue;
+    return [m[1], m[2]];
+  }
+  return null;
 }
 function entryStates(entry, a, b) {
-  const pat = '(?<![\\d.])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-\u2013]\\s*' +
-              b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\d])';
-  return new RegExp(pat).test(entry);
+  /* compare numbers, not spelling: a band of 1-5 and an entry that states
+     "1.0-5.0%" are the same band, and a string test calls that a failure. */
+  const want = [parseFloat(a), parseFloat(b)];
+  const re = /(\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)/g;
+  let m;
+  while ((m = re.exec(String(entry || '')))) {
+    const x = parseFloat(m[1]), y = parseFloat(m[2]);
+    if (Math.abs(x - want[0]) < 1e-9 && Math.abs(y - want[1]) < 1e-9) return true;
+  }
+  return false;
 }
 
 const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
