@@ -1973,6 +1973,17 @@ window.proposalBlock=proposalBlock; window.proposalCalc=proposalCalc;
    ---------------------------------------------------------------------- */
 function proposalTabletBlock(a,res){
   if(!res||!res.ok||!res.rows||!res.rows.length) return '';
+  /* the document behind the strength is the record's own first reference: the
+     same field the provenance table reads for its "API dose for this formula"
+     row, whose note calls it the label claim the stored formula was written for.
+     It used to be a literal naming the metformin SmPC, so 43 cards stated that
+     the document behind their strength was a metformin document. A record that
+     names no reference names no document here. */
+  var strDoc=(function(){
+    try{ if(a.refs&&a.refs.length){ var m=PROV.source(a.refs[0]); if(m&&m.name) return String(m.name); } }catch(e){}
+    return '';
+  })();
+  var strDocSpan=strDoc?('<span class="cite" data-cite="'+esc(strDoc)+'">'+esc(strDoc)+'</span>'):'';
   var act=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));})[0];
   if(!act) return '';
   var row=(res.rows||[]).filter(function(r){return String(r.name)===String(act[0]);})[0];
@@ -2007,10 +2018,10 @@ function proposalTabletBlock(a,res){
   } else if(sameDose){
     h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
     h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
-    h+='<div class="ownline">The strength is a document\u2019s: <span class="cite" data-cite="Glucophage 500/850 mg SmPC (emc, UK)">Glucophage 500/850 mg SmPC (emc, UK)</span>. '+
+    h+='<div class="ownline">'+(strDoc?('The strength is a document\u2019s: '+strDocSpan+'. '):'The strength is the record\u2019s own; no document is named for it on this record. ')+
        'The percentage is not a figure any document prints for this product: it is this tool\u2019s arithmetic on that strength and this tablet weight'+
        (same?'':(arith!=null?(', and the table prints the record\u2019s stored figure '+ownNum(dp,2)+'% where the division on '+fmt(dm)+' mg over '+fmt(tw)+' mg gives '+ownNum(arith,2)+'%'):''))+
-       '. '+(dm!=null?('The mass in the table, '+fmt(dm)+' mg, is the strength the document states.'):'')+'</div>';
+       '. '+(dm!=null?(strDoc?('The mass in the table, '+fmt(dm)+' mg, is the strength the document states.'):('The mass in the table, '+fmt(dm)+' mg, is the strength this record is written at.')):'')+'</div>';
     h+='<div class="ownline">The strength is the one this record is written at.</div></div></div>';
   } else {
     /* the reader's strength is not the record's. The row in the table is still
@@ -2021,7 +2032,7 @@ function proposalTabletBlock(a,res){
     var lvl=(isFinite(dose)&&twE>0)?(dose/twE*100):arith;
     h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
     h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
-    h+='<div class="ownline">The strength is a document\u2019s: <span class="cite" data-cite="Glucophage 500/850 mg SmPC (emc, UK)">Glucophage 500/850 mg SmPC (emc, UK)</span>. '+
+    h+='<div class="ownline">'+(strDoc?('The strength is a document\u2019s: '+strDocSpan+'. '):'The strength is the record\u2019s own; no document is named for it on this record. ')+
        'The percentage is not a figure any document prints for this product: it is this tool\u2019s arithmetic on that strength and this tablet weight.</div>';
     h+='<div class="ownline"><b>At the figures you entered</b>, '+fmt(dose)+' '+esc(a.doseUnit||'mg')+' in a '+fmt(tw)+' mg tablet, the drug load would be '+ownNum(lvl,2)+'%. '+
        'This record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+', and nothing on it describes '+fmt(dose)+' '+esc(a.doseUnit||'mg')+', so that figure is a readout at your numbers: the rows above stay the record\u2019s own figures and are not rescaled to it.</div></div></div>';
