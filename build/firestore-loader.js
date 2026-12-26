@@ -104,6 +104,27 @@
     catch (e) { return []; }
   }
 
+  /* The build is the source for every record it ships. A stored copy of a
+     shipped record is never used, however new it is: recency is not a test this
+     page makes, and a check on it is how a stored copy printed over the build.
+     Firestore is read for what the build does not ship - the records a reader
+     adds - and for nothing else. The stored documents are left where they are:
+     nothing is deleted or migrated, so a revert of this file is the rollback. */
+  function merge(snap, stored) {
+    var ids = {};
+    (snap || []).forEach(function (r) { if (r && r.id != null) ids[r.id] = 1; });
+    var out = (snap || []).slice();
+    var added = 0, ignored = 0;
+    (stored || []).forEach(function (r) {
+      if (!r || r.id == null) return;
+      if (ids[r.id]) { ignored++; return; }
+      ids[r.id] = 1;
+      out.push(r);
+      added++;
+    });
+    return { records: out, added: added, ignored: ignored };
+  }
+
   /* Firestore refuses an array whose elements are arrays, and a few record fields
      are rows of cells (record.formula is [[...], [...]], record.methods too). Those
      are stored as a one-key map {_vfa: [...]} and turned back into arrays here, so
@@ -239,12 +260,14 @@
       done = true;
       var ms = Date.now() - t0;
       if (recs && recs.length) {
-        document.getElementById('data').textContent = JSON.stringify(recs);
+        var m = merge(snap, recs);
+        document.getElementById('data').textContent = JSON.stringify(m.records);
         say('<b>Firestore proof of concept</b><br><b>' + recs.length + '</b> records read from ' +
           esc(FB.projectId + '/' + COLLECTION) + ' in ' + ms + ' ms at ' + clock() +
-          '<br>built-in snapshot: ' + count(snap) + ' records (not used)',
+          '<br>' + m.added + ' added to the ' + count(snap) + ' built-in records; ' +
+          m.ignored + ' stored copies of shipped records ignored',
           '#2f9e6b');
-        window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'firestore', records: recs, ms: ms };
+        window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'firestore+snapshot', records: m.records, stored: recs.length, added: m.added, ignored: m.ignored, ms: ms };
       } else {
         say('<b>Firestore proof of concept</b><br>Firestore answered with no records; showing the ' +
           count(snap) + ' built-in records', '#d9a441');
@@ -274,14 +297,16 @@
            3 to 4.5 seconds and the first paint is allowed two, which used to
            mean the database never reached the page at all. */
         if (!done) return;
+        var lm = merge(snap, late);
         var swapped = false;
-        try { swapped = !!(window.__vfSwapRecords && window.__vfSwapRecords(late)); } catch (e) { swapped = false; }
+        try { swapped = !!(window.__vfSwapRecords && window.__vfSwapRecords(lm.records)); } catch (e) { swapped = false; }
         if (swapped) {
           visitorClear();
           say('<b>Firestore proof of concept</b><br><b>' + count(late) + '</b> records read from ' +
             esc(FB.projectId + '/' + COLLECTION) + ' in ' + (Date.now() - t0) + ' ms at ' + clock() +
-            '<br>they arrived after the first paint and have replaced the built-in copy on the page', '#2f9e6b');
-          window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'firestore-late', records: late, ms: Date.now() - t0 };
+            '<br>' + lm.added + ' added to the ' + count(snap) + ' built-in records; ' + lm.ignored +
+            ' stored copies of shipped records ignored; the merged list has replaced the built-in copy on the page', '#2f9e6b');
+          window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'firestore-late+snapshot', records: lm.records, stored: count(late), added: lm.added, ignored: lm.ignored, ms: Date.now() - t0 };
         } else {
           /* the records came back but the page could not take them: say that
              plainly rather than claiming either source */
