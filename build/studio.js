@@ -4755,8 +4755,11 @@ function numberReferences(root){
          because the entry has to carry the page the row's own sentence names. A
          citation that names no page still joins the document's entry, so a
          document cited with and without a page is not printed twice. */
-      if(p.tok&&e.tok&&p.tok===e.tok&&(!p.locator||!e.locator||p.locator===e.locator)) return e;
-      if(p.tok&&e.tok===p.tok&&e.locator===p.locator) return e;
+      if(p.tok&&e.tok&&p.tok===e.tok&&(!p.locator||!e.locator||p.locator===e.locator)&&(!p.band||!e.band||p.band===e.band)) return e;
+      /* the same page is not the same row: a page of a book holds one row per
+         excipient, and two rows that share a page share nothing else. The band
+         the sentence names is what tells them apart. */
+      if(p.tok&&e.tok===p.tok&&e.locator===p.locator&&(!p.band||!e.band||p.band===e.band)) return e;
       if(e.docKey===p.docKey&&e.locator===p.locator&&e.band===p.band) return e;
       if(e.docKey===p.docKey&&e.band===p.band&&e.pages.length&&p.pages.length&&
          p.pages.some(function(x){return e.pages.indexOf(x)>=0;})) return e;
