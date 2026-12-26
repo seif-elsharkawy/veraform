@@ -3805,7 +3805,7 @@ function methodsBlock(a){
      'The limit has to come from the monograph for this product, and the monograph has not been opened for this card.</div>';
   var u=m.usp;
   if(u&&u.rows&&u.rows.length){
-    h+='<p class="small"><span class="cite" data-cite="'+esc(u.src)+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
+    h+='<p class="small"><span class="cite" data-cite="'+esc(u.src)+'" data-cite-rows="'+esc((u.rows||[]).map(function(r){return [r.n,r.app,r.speed,r.med,r.vol,r.t].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');}).join('|'))+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
     h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th>pH</th><th class="num">Volume</th><th>Time</th><th>Procedure</th></tr></thead><tbody>';
     u.rows.forEach(function(r){
       h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td>'+esc(r.ph||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.proc||'-')+'</td></tr>';
@@ -3816,7 +3816,7 @@ function methodsBlock(a){
   var f=m.fda;
   if(f){
     if(f.rows&&f.rows.length){
-      h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+      h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'" data-cite-rows="'+esc((f.rows||[]).map(function(r){return [r.n,r.form,r.app,r.speed,r.med,r.vol,r.t].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');}).join('|'))+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
       h+='<table class="mbt fmt spect"><thead><tr><th>Drug</th><th>Dosage form</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th class="num">Volume</th><th>Sampling</th><th>Row updated</th></tr></thead><tbody>';
       f.rows.forEach(function(r){
         h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.upd||'-')+'</td></tr>';
@@ -3859,7 +3859,7 @@ function specBlock(a){
     });
     h+='</tbody></table>';
     if(d.uspDb){
-      h+='<p class="small"><b>2. The same conditions in the USP dissolution methods database, which carries no Q.</b> <span class="cite" data-cite="'+esc(d.uspDb.src)+'">USP Dissolution Methods Database</span> '+esc(d.uspDb.note)+'</p>';
+      h+='<p class="small"><b>2. The same conditions in the USP dissolution methods database, which carries no Q.</b> <span class="cite" data-cite="'+esc(d.uspDb.src)+'" data-cite-rows="'+esc((d.uspDb.rows||[]).map(function(r){return [r.n,r.app,r.med,r.t,r.det].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');}).join('|'))+'">USP Dissolution Methods Database</span> '+esc(d.uspDb.note)+'</p>';
       h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Medium</th><th>Time</th><th>Detection</th></tr></thead><tbody>';
       (d.uspDb.rows||[]).forEach(function(t){
         h+='<tr><td class="nm">'+esc(t.n)+'</td><td>'+esc(t.app)+'</td><td>'+esc(t.med)+'</td><td>'+esc(t.t)+'</td><td>'+esc(t.det)+'</td></tr>';
@@ -3867,7 +3867,7 @@ function specBlock(a){
       h+='</tbody></table>';
     }
     if(d.fda){
-      h+='<p class="small"><b>3. A recommended method from the FDA database, which is not a requirement and sets no limit.</b> <span class="cite" data-cite="'+esc(d.fda.src)+'">FDA Dissolution Methods Database</span> <span class="cite" data-cite="'+esc(d.fda.src2)+'">FDA dissolution guidance (2018)</span> '+esc(d.fda.note)+'</p>';
+      h+='<p class="small"><b>3. A recommended method from the FDA database, which is not a requirement and sets no limit.</b> <span class="cite" data-cite="'+esc(d.fda.src)+'" data-cite-rows="'+esc((d.fda.rows||[]).map(function(r){return [r.n,r.app,r.t].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');}).join('|'))+'">FDA Dissolution Methods Database</span> <span class="cite" data-cite="'+esc(d.fda.src2)+'">FDA dissolution guidance (2018)</span> '+esc(d.fda.note)+'</p>';
       h+='<table class="mbt fmt spect"><thead><tr><th>Row</th><th>Apparatus and speed</th><th>Medium</th><th>Criteria the guidance states</th><th>Status</th></tr></thead><tbody>';
       (d.fda.rows||[]).forEach(function(t){
         h+='<tr><td class="nm">'+esc(t.n)+'</td><td>'+esc(t.app)+'</td><td>'+esc(t.med)+'</td><td>'+esc(t.t)+'</td><td>'+esc(t.det)+'</td></tr>';
@@ -4766,6 +4766,42 @@ function numberReferences(root){
      reference. Cite by pointer (data-cite) and let this mint the number, and if a
      sentence must point at another card's list, write "the reference on the
      atorvastatin card" rather than a number. */
+  /* what a citation asserts about the document: where in it to look, and what
+     it says there. A claim is only made when the record's own text carries a
+     locator - no locator, no claim, and the entry stays as it was. */
+  function refClaim(txt,locator){
+    if(!locator) return null;
+    var t=String(txt||'').replace(/\s+/g,' ');
+    var i=t.indexOf(locator);
+    if(i<0) return null;
+    var after=t.slice(i+locator.length).replace(/^[\s:;\u00b7\-\u2013),.]+/,'').split(/[;(]/)[0].trim();
+    if(!after) return null;
+    after=after.replace(/[.;,]+$/,'').trim();
+    /* the row's own chip already carries the role, so "sodium starch glycolate as
+       disintegrant 2-8%" says it twice: drop the role, keep the name and the band */
+    after=after.replace(/\s+as\s+(?:a\s+|an\s+|the\s+)?(?:disintegrant|lubricant|glidant|diluent|binder|filler|coating agent|coating|solvent|thickener|preservative|sweetener|colourant|colorant)\b/i,'').trim();
+    if(after.length>90) after=after.slice(0,90).replace(/\s+\S*$/,'')+'\u2026';
+    return {locator:String(locator), phrase:after};
+  }
+  function claimKey(c){ return (c.locator+'|'+c.phrase).toLowerCase(); }
+  function addClaim(e,c){
+    if(!c) return;
+    e.claims=e.claims||[];
+    var k=claimKey(c);
+    for(var i=0;i<e.claims.length;i++){ if(claimKey(e.claims[i])===k) return; }
+    e.claims.push(c);
+  }
+  /* the claims an entry has to print under itself: every one the record makes
+     that the entry's own sentence does not already carry */
+  function entryExtraClaims(e){
+    var out=[], t=String(e.text||'').replace(/\s+/g,' ').toLowerCase();
+    (e.claims||[]).forEach(function(c){
+      var head=c.phrase.toLowerCase().slice(0,24);
+      if(t.indexOf(c.locator.toLowerCase())>=0 && head && t.indexOf(head)>=0) return;
+      out.push(c);
+    });
+    return out;
+  }
   function addRefs(raw,forceUnv,kindHint){
     if(!raw) return [];
     var out=[], unv=!!forceUnv||/Unverified/i.test(raw);
@@ -4776,7 +4812,8 @@ function numberReferences(root){
       p.url=srcUrlFor(part);
       var e=findEntry(p);
       if(!e){
-        e={n:++num, docKey:p.docKey, tok:p.tok, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv, url:p.url||''};
+        e={n:++num, docKey:p.docKey, tok:p.tok, locator:p.locator, band:p.band, pages:p.pages.slice(), text:p.text, kind:kindHint||'', unv:unv, url:p.url||'', claims:[]};
+        addClaim(e,refClaim(p.text,p.locator));
         entries.push(e);
       } else {
         p.pages.forEach(function(x){ if(e.pages.indexOf(x)<0) e.pages.push(x); });
@@ -4786,6 +4823,11 @@ function numberReferences(root){
            citation that also records what the document says adds it, rather than
            being dropped because the first one was shorter */
         if(p.text.length>e.text.length){ e.text=p.text; e.locator=p.locator||e.locator; }
+        /* one document, one entry, and every claim the record makes about it:
+           the page and the band a row is judged against live in the row's own
+           citation, so they are carried here rather than replaced by whichever
+           citation happened to be longest */
+        addClaim(e,refClaim(p.text,p.locator));
       }
       out.push(e);
     });
@@ -5009,6 +5051,17 @@ function numberReferences(root){
   Array.prototype.forEach.call(root.querySelectorAll('[data-cite]'),function(sp){
     if(sp.querySelector('sup.rn')) return;
     var es=addRefs(sp.getAttribute('data-cite')); if(!es||!es.length) return;
+    /* a database entry that stands for the rows under it carries their conditions:
+       "1,947 rows, conditions only" is what the database is, not what the row says */
+    var _rows=sp.getAttribute('data-cite-rows');
+    if(_rows){
+      es.forEach(function(e){
+        String(_rows).split('|').forEach(function(line){
+          line=String(line||'').trim(); if(!line) return;
+          addClaim(e,{locator:'', phrase:line});
+        });
+      });
+    }
     var s=document.createElement('sup'); s.className='rn'; s.setAttribute('data-ref',String(es[0].n)); s.textContent='['+es[0].n+']';
     sp.appendChild(document.createTextNode(' ')); sp.appendChild(s);
   });
@@ -5026,7 +5079,24 @@ function numberReferences(root){
   var ol=document.createElement('ol'); ol.className='reflist refnumlist';
   entries.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){
     var li=document.createElement('li');
-    li.innerHTML=esc(e.text)+(((KIND_WORD[e.kind]||'')&&!statesKind(e.text,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    var _extra=entryExtraClaims(e);
+    var _more='';
+    if(_extra.length){
+      /* the locator is printed once and the bands sit under it: four rows judged
+         against p.1-28 read as one page that supplied four rows, not as four
+         repetitions of p.1-28 */
+      var _groups=[], _byLoc={};
+      _extra.forEach(function(c){
+        var own=/^(section|table|claim|p\.|pp\.)/i.test(String(c.phrase||''));
+        var key=(c.locator&&!own)?c.locator:'';
+        if(!_byLoc[key]){ _byLoc[key]={loc:key, items:[]}; _groups.push(_byLoc[key]); }
+        _byLoc[key].items.push(String(c.phrase||''));
+      });
+      _more=' <span class="refmore">Also cited on this card: '+_groups.map(function(g){
+        return (g.loc?esc(g.loc)+': ':'')+g.items.map(esc).join('; ');
+      }).join('; ')+'.</span>';
+    }
+    li.innerHTML=esc(e.text)+_more+(((KIND_WORD[e.kind]||'')&&!statesKind(e.text,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
     ol.appendChild(li);
   });
   var table=root.querySelector('.mbt');
