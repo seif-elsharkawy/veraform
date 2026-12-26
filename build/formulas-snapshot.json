@@ -11282,7 +11282,8 @@
      "t": "What can be measured instead",
      "d": "While the amount is unknown, these can be worked on and are worth recording: the disintegration time of the tablet under the conditions the label sets out; the local pH the tablet produces as it dissolves; and dissolution in a biorelevant medium at the gastric pH the product is taken at. None of them replaces the missing amount. The amount must not be copied from anywhere, because there is no amount to copy."
     }
-   }
+   },
+   "noFormulaLabel": "The composition is partly printed: two amounts, and three excipients named without amounts."
   },
   "cautions": [],
   "refs": [],
@@ -11323,7 +11324,7 @@
   "_meta": {
    "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 2,
+   "revision": 3,
    "order": 44,
    "source": "veraform index.html, build/data-blocks.html",
    "referencesKeyedBy": "id"
