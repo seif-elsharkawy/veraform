@@ -2018,7 +2018,9 @@ function renderCard(){
       +'<div class="sline"><span class="slab">% w/w stored</span><span class="sval">'+fmt(f[2])+'</span></div>'
       +'<div class="sline"><span class="slab">mg stored</span><span class="sval">'+fmt(f[3])+'</span></div>'+extra+'</div>';
   });
-  h+='</div><p class="small">Reference tablet weight: '+fmt(a.tw)+' mg. '+esc(a.basis)+'.</p></div></details>';
+  h+='</div><p class="small">'+(_coatOut(a)?('Reference core weight: '+fmt(a.tw)+' mg; the coat adds '+fmt(_filmGain(a))
+      +'% on the core, so the finished tablet is about '+fmt(Math.round(a.tw*(1+_filmGain(a)/100)*100)/100)+' mg. ')
+      :('Reference tablet weight: '+fmt(a.tw)+' mg. '))+esc(a.basis)+'.</p></div></details>';
   }
 
   var refIds=a.refs.slice();
@@ -2499,6 +2501,18 @@ function _faceTrial(a,isCap){
     return ' A trial at these figures has to show two things: '+first+', and that it '+qc+'.';
   }catch(e){ return ''; }
 }
+/* A record whose coat is not one of its rows stores the core weight in tw: the
+   finished tablet is the core plus the coat's weight gain. The weight tile and
+   the composition footer say which of the two they are printing. */
+function _coatOut(a){
+  if(!a||!a.coatName||a.coatType==='none'||/^none/i.test(a.coatName)) return false;
+  var f=[].concat((a.capsule&&a.capsule.formula)||[],a.formula||[]);
+  for(var i=0;i<f.length;i++){ if(f[i]&&f[i][7]) return false; }
+  return true;
+}
+function _filmGain(a){
+  try{ var cp=bsCoatPlan(a,0,0); return (cp&&cp.wg>0)?cp.wg:0; }catch(e){ return 0; }
+}
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
   var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
@@ -2621,13 +2635,15 @@ function cardSummary(a,res,isCap){
       line+=' The total tile adds the rows\u2019 masses and reads '+f2(_tileV)+'%; the printed percentage column adds to '+f2(_spP)+'%, each row rounded as the record gives it.';
     }
   }catch(e){}
+  if(!isCap&&_coatOut(a)&&w!=null){ var _fg=_filmGain(a); if(_fg>0) line+=' The coat is not one of the rows: it adds '
+    +fmt(_fg)+'% on the core, so the finished tablet is about '+fmt(Math.round(w*(1+_fg/100)*100)/100)+' mg.'; }
   return '<div class="sum" data-summary="1">'+
     /* the drug load cell prints the figure the table prints: for a combination
        that is the sum of the actives' printed percentages, and the label says
        so, because the masses divided give 61.67% and a reader who divides must
        not be left to think one of the two is wrong */
     cell((_dlPct!=null?f2(_dlPct):'-')+'%',_dlLab)+
-    cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':'tablet weight'))+
+    cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':(_coatOut(a)?'core weight':'tablet weight')))+
     cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
     (function(){
       var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
