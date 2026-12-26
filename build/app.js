@@ -23,6 +23,22 @@ function srcById(ref){
   if(typeof ref==='number') return SRC[ref]||null;   /* a stored position, until the records are migrated */
   return null;
 }
+/* a source's position in the registry: the number a sentence prints is that
+   position, and a record's own sentence must print its own document's number */
+function srcPos(id){ for(var i=0;i<SRC.length;i++) if(SRC[i]&&SRC[i].id===id) return i; return -1; }
+var COLORCON_ID='s-qeco64mbe7';
+function entericRefNums(a){
+  var out={others:[],colorcon:-1};
+  try{
+    var blk=COAT&&COAT.enteric&&COAT.enteric[a&&a.id];
+    if(!blk) return out;
+    (blk.refs||[]).forEach(function(id){
+      var p=srcPos(id); if(p<0) return;
+      if(id===COLORCON_ID) out.colorcon=p; else out.others.push(p);
+    });
+  }catch(e){}
+  return out;
+}
 function refMissing(ref){
   var k=String(ref);
   if(REF_MISSING[k]) return;
@@ -4096,6 +4112,16 @@ function bsCapMassLimit(f){
   return (f<300?'\u00b110%':'\u00b17.5%')+' of the average mass (Ph. Eur. 2.9.5, capsules)';
 }
 
+/* the enteric sentence prints the record's own sources, not a constant: the
+   same sentence used to print one number on every enteric sheet, and only the
+   diclofenac record uses that document */
+function bsEntericRefText(a){
+  var r=entericRefNums(a), parts=[];
+  if(r.others.length) parts.push('ref '+r.others.join(' and ref ')+(r.others.length>1?' enteric sources':' enteric study'));
+  if(r.colorcon>=0) parts.push('ref '+r.colorcon+' Colorcon');
+  if(!parts.length) return '(no coating source is held for this record)';
+  return '('+parts.join(', ')+')';
+}
 function bsDocHtml(a,N){
   var tw=BS.tw||0, route=BS.route, isCap=(BS.form==='capsule');
   var rows=bsRows(), G=bsGroups();
@@ -4237,7 +4263,7 @@ function bsDocHtml(a,N){
   h+='</tbody></table></div>';
 
   /* the printed numbers in this footer are bound to ids in build/printed-refs.json */
-  h+='<p class="bsfoot">Sources on this sheet: Ph. Eur. 2.9.5 (uniformity of mass), 2.9.7 (friability), 2.9.1 (disintegration), 2.9.40 (uniformity of content), the Tablets and Capsules monographs (assay); the tool&rsquo;s coating references '+(enteric?'(ref 8 enteric study, ref 36 Colorcon)':'(ref 36 Colorcon Opadry sheet, ref 37 HPMC coating study)')+'; and the row&rsquo;s own process text for the route and any drying condition. Everything not tagged is a starting point to confirm on your equipment, not a validated value. A sheet filled in is a trial record: not a validation, a release, or a transfer approval.</p>';
+  h+='<p class="bsfoot">Sources on this sheet: Ph. Eur. 2.9.5 (uniformity of mass), 2.9.7 (friability), 2.9.1 (disintegration), 2.9.40 (uniformity of content), the Tablets and Capsules monographs (assay); the tool&rsquo;s coating references '+(enteric?bsEntericRefText(a):'(ref 36 Colorcon Opadry sheet, ref 37 HPMC coating study)')+'; and the row&rsquo;s own process text for the route and any drying condition. Everything not tagged is a starting point to confirm on your equipment, not a validated value. A sheet filled in is a trial record: not a validation, a release, or a transfer approval.</p>';
   return h;
 }
 
@@ -4405,7 +4431,7 @@ function bsSteps(c){
          build/printed-refs.json, which binds it to an id and reports that this
          number resolves to a different document than the sentence names */
       chTxt='Apply the enteric system in layers on '+bsFmtG(c.coreG)+' g of cores: '+cp.lines.map(function(l){return esc(l.name)+' '+fmt(l.pct)+'% = '+bsFmtG(l.g)+' g';}).join('; ')+'.';
-      tgTxt='Each layer at the percentage shown ('+fmt(cp.wg)+'% total), then intact for 2 h in 0.1 N HCl (ref 8).';
+      var _en=entericRefNums(a); tgTxt='Each layer at the percentage shown ('+fmt(cp.wg)+'% total), then intact for 2 h in 0.1 N HCl'+(_en.others.length?' (ref '+_en.others[0]+').':'.');
     } else if(cp.kind==='inhouse'){
       chTxt='Apply the in-house HPMC film at '+fmt(cp.wg)+'% weight gain on '+bsFmtG(c.coreG)+' g of cores: '+cp.lines.map(function(l){return esc(l.name)+' '+bsFmtG(l.g)+' g';}).join('; ')+'.';
       tgTxt='Weight gain '+fmt(cp.wg)+'% on the core weight; dispersion solids '+fmt(COAT.cosmetic.inhouse.solids)+'% (ref 37).';
