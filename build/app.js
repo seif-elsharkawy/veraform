@@ -5406,7 +5406,7 @@ function refBlock(a){
     h+='</div>';
   }
   h+='<div class="rbsec"><div class="rbk2">Product</div>'+
-     '<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(eda.manufacturer||'not printed')+'</span></div>'+
+     '<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(eda.manufacturer||eda.applicant||'not printed')+'</span></div>'+
      (eda.licensor&&eda.licensor.length?'<div class="rbrow"><span class="rbk">Licensor</span><span class="rbv">'+esc(eda.licensor.join('; '))+'</span></div>':'')+
      '<div class="rbrow"><span class="rbk">Registration</span><span class="rbv">'+esc(eda.reg||'')+(eda.regType?' \u00b7 '+esc(eda.regType):'')+(eda.country?' \u00b7 '+esc(eda.country):'')+'</span></div>'+
      (st?'<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(st)+'</span></div>':'')+
