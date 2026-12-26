@@ -5138,7 +5138,10 @@ function rbSrcLine(k){
     nm=nm+', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated;
   }
   var t=(s.type?(' \u00b7 '+s.type):'')+((s.retrieved&&!s.gated)?(' \u00b7 retrieved '+s.retrieved):'');
-  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(nm)+'">'+esc(nm)+'</span>'+esc(t)+'</span>';
+  /* the row prints a short label; the entry in the numbered list carries the
+     full text. The pointer keeps the full citation, so nothing is minted short. */
+  var _disp=String(nm).split('. As this record records it')[0];
+  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(nm)+'">'+esc(_disp)+'</span>'+esc(t)+'</span>';
 }
 function rbText(v){
   if(v==null) return '';
