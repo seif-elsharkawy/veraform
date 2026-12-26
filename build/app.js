@@ -1680,7 +1680,7 @@ function renderCard(){
        next render can move or drop, and the section classifier moves every
        child of the card into a tab unless it is told otherwise. */
     card.innerHTML='<div class="card"><p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build a formula from them. What follows is what the record holds and where it came from. There is nothing here to measure until a formula is entered.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
-      (typeof methodsBlock==='function'?methodsBlock(a):'')+((window.trialForm)?window.trialForm(a):'')+'</div>';
+      (typeof methodsBlock==='function'?methodsBlock(a):'')+(typeof specBlock==='function'?specBlock(a):'')+((window.trialForm)?window.trialForm(a):'')+'</div>';
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
@@ -1812,6 +1812,11 @@ function renderCard(){
     /* a gel is not a tablet or a capsule, so no engine section renders one: the
        methods section still appears, and says what the databases hold or do not */
     if(S.form==='gel'&&window.methodsBlock){ try{ h+=methodsBlock(a); }catch(e){} }
+    /* the specification block mounts on every card, not only the ones with a
+       formula table: on a gel it prints the semi-solid sentence, and a card
+       without it is the blank this rule forbids rather than a card with no
+       dissolution question to answer */
+    if(window.specBlock){ try{ h+=specBlock(a); }catch(e){} }
   h+=verSection(a);
     var rid=a.refs.slice();
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
@@ -2654,18 +2659,13 @@ function uspEntry(a){
     /* 1. the entry that names this record */
     for(k in apis){ if(!Object.prototype.hasOwnProperty.call(apis,k)) continue;
       v=apis[k]; if(v&&v.veraform_records&&v.veraform_records.indexOf(a.id)>=0){ v.__exact=true; return v; } }
-    /* 2. a record whose API was read but whose own form is not named - the
-          celecoxib tablet after the split is the case that produced this rule.
-          The entry was checked, so the record is not silent: it says what the
-          entry says and that its own form is not in it. */
-    var base=String(a.id||'').split('-')[0];
-    for(k in apis){ if(!Object.prototype.hasOwnProperty.call(apis,k)) continue;
-      v=apis[k]; if(!v) continue;
-      var recs=v.veraform_records||[];
-      var hit=false;
-      for(var i=0;i<recs.length;i++){ if(recs[i]===base||recs[i].indexOf(base)===0){ hit=true; break; } }
-      if(hit){ v.__exact=false; return v; }
-    }
+    /* 2. No second pass. An entry speaks only for the record ids it names, and
+          a record that merely shares an API name with an entry gets nothing:
+          metronidazole-50ec is an enteric-coated pellet capsule and the
+          metronidazole monograph's Q is a tablet's, so inheriting it by prefix
+          printed a limit for a product the monograph does not describe. A wrong
+          number is worse than no block, and the caller says in words why the
+          block is absent. */
   }catch(e){}
   return null;
 }

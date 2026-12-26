@@ -3759,6 +3759,25 @@ function solidTestsBlock(a){
     return h+'</ul></div>';
   }catch(e){ return ''; }
 }
+/* one entry per product row. The database entry names the database and its
+   size, and carries none of the conditions the card prints beside it, so a
+   reader who follows the number lands on an entry that cannot support the
+   claim. The row's own entry names the product and the conditions, and takes
+   its compilation and retrieval date from the USP data's own source object so
+   there is one citation format and not a second one invented here. */
+function dissCiteRows(dbName,rows,fields){
+  var ref=(typeof USPDISS!=='undefined'&&USPDISS.source)||{};
+  var parts=[];
+  (rows||[]).forEach(function(r){
+    var vals=fields.map(function(f){ var v=r[f]; return String(v==null?'':v).trim(); }).filter(Boolean);
+    if(vals.length) parts.push(vals.join(', '));
+  });
+  var tail=[];
+  if(ref.compilation) tail.push(ref.compilation+(ref.compilation_published?(' (published '+ref.compilation_published+')'):''));
+  if(ref.retrieved) tail.push('retrieved '+ref.retrieved);
+  return dbName+', '+(parts.join('; ')||'no conditions recorded for this product')+(tail.length?(' ('+tail.join('; ')+')'):'');
+}
+window.dissCiteRows=dissCiteRows;
 function methodsBlock(a){
   var all=(a&&a.methods)||{};
   var m=all[(window.S&&S.form)||'tablet'];
@@ -3807,7 +3826,10 @@ function methodsBlock(a){
      'The limit has to come from the monograph for this product, and the monograph has not been opened for this card.</div>';
   var u=m.usp;
   if(u&&u.rows&&u.rows.length){
-    h+='<p class="small"><span class="cite" data-cite="'+esc(u.src)+'" data-cite-rows="'+esc((u.rows||[]).map(function(r){return [r.n,r.app,r.speed,r.med,r.vol,r.t].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');}).join('|'))+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
+    /* the row-count sentence still points at the database, because a row count
+       is a fact about the database; the conditions point at the product's own
+       row entry, which prints them. */
+    h+='<p class="small"><span class="cite" data-cite="'+esc(dissCiteRows('USP Dissolution Methods Database, '+String((u.rows[0]&&u.rows[0].n)||'').trim()+' row',u.rows,['app','speed','med','ph','vol','t','proc']))+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
     h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th>pH</th><th class="num">Volume</th><th>Time</th><th>Procedure</th></tr></thead><tbody>';
     u.rows.forEach(function(r){
       h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td>'+esc(r.ph||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.proc||'-')+'</td></tr>';
@@ -3818,7 +3840,7 @@ function methodsBlock(a){
   var f=m.fda;
   if(f){
     if(f.rows&&f.rows.length){
-      h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'" data-cite-rows="'+esc((f.rows||[]).map(function(r){return [r.n,r.form,r.app,r.speed,r.med,r.vol,r.t].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');}).join('|'))+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+      h+='<p class="small"><span class="cite" data-cite="'+esc('FDA Dissolution Methods Database, '+f.rows.map(function(r){ return [r.n,r.form,r.app,r.speed,r.med,r.vol,r.t,(r.upd?('row updated '+r.upd):'')].map(function(x){ return String(x==null?'':x).trim(); }).filter(Boolean).join(', '); }).join('; '))+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
       h+='<table class="mbt fmt spect"><thead><tr><th>Drug</th><th>Dosage form</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th class="num">Volume</th><th>Sampling</th><th>Row updated</th></tr></thead><tbody>';
       f.rows.forEach(function(r){
         h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.upd||'-')+'</td></tr>';
