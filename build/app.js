@@ -5293,6 +5293,21 @@ function rbConflictBlock(ref){
   return '<div class="rbsec rbconf" data-cstate="'+esc(_cstate)+'"><div class="rbk2">'+esc(_chead)+'</div><ul>'+
     ref.conflicts.map(function(c){ return '<li>'+esc(String(c))+'</li>'; }).join('')+'</ul></div>';
 }
+/* Which register tab a lookup used. The register splits its products over seven
+   tabs and opens on Human Pharmaceutical, so a search on one tab says nothing
+   about the other six: a biological filed under Biological returns "No Data
+   Found" on the Human Pharmaceutical tab, and that empty answer is not evidence
+   about the product. A record marked foreign_reference or none therefore prints
+   the tab or tabs its lookup searched, or says that it did not record one. */
+function rbTabs(eda){
+  if(!eda) return '';
+  var t=eda.tabs;
+  var head='<div class="rbrow"><span class="rbk">Register tabs searched</span><span class="rbv">';
+  if(t&&t.length){
+    return head+esc(t.join(' \u00b7 '))+(eda.tabsNote?(' <span class="rbnull">'+esc(eda.tabsNote)+'</span>'):'')+'</span></div>';
+  }
+  return head+'<span class="rbnull">Not recorded for this lookup. The register splits products over seven tabs (Human Pharmaceutical, Biological, Herbal Medicine, Veterinary, Biocides, Cosmetics, Complementary) and this lookup did not record which it used.</span></span></div>';
+}
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
   var r=refEntry(a.id);
@@ -5307,6 +5322,7 @@ function refBlock(a){
   var when=ref.retrieved||r.retrieved||m.generated||'';
   var h='<div class="refblock" data-ref="'+esc(r.state||eda.state||'found')+'">';
   h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'</span></div>';
+
   var state=r.state||eda.state||'found';
   if(state!=='found'){
     var finding=r.finding||eda.finding||'';
@@ -5319,6 +5335,7 @@ function refBlock(a){
     }
     if(finding) h+='<details class="rbdet"><summary class="rbsum">What the search returned</summary>'+
       '<div class="rbsec"><div class="rbtxt">'+esc(finding)+'</div>'+(eda.src?rbSrcLine(eda.src):'')+'</div></details>';
+    h+='<div class="rbsec">'+rbTabs(eda)+'</div>';
     if(fr) h+=rbForeign(fr);
     if(sup) h+=rbSupplement(sup, ff);
     if(fr||sup){
@@ -5336,7 +5353,11 @@ function refBlock(a){
     }
     /* the conflict heading the record carries, on this branch too: the state
        and its sentences are the record's, not the Egyptian branch's */
-    h+=rbConflictBlock(ref);
+    var corr=ref.correction||r.correction;
+  /* a sentence the record used to carry, with why it changed: kept out of the
+     conflict list, which names two sources that disagree and what disagreed */
+  if(corr) h+='<div class="rbsec rbcorr"><div class="rbk2">What this card said before, and why it changed</div><div class="rbtxt">'+esc(corr)+'</div></div>';
+  h+=rbConflictBlock(ref);
     if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
     if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
     h+='</div>';
@@ -5371,6 +5392,10 @@ function refBlock(a){
   h+=rbField('Dissolution',f.dissolution);
   if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
+  var corr=ref.correction||r.correction;
+  /* a sentence the record used to carry, with why it changed: kept out of the
+     conflict list, which names two sources that disagree and what disagreed */
+  if(corr) h+='<div class="rbsec rbcorr"><div class="rbk2">What this card said before, and why it changed</div><div class="rbtxt">'+esc(corr)+'</div></div>';
   h+=rbConflictBlock(ref);
   var _pe=refEntry(a.id);
   if(_pe&&(_pe.leaflet||_pe.retrieved||_pe.excipNote)){
@@ -5388,6 +5413,7 @@ function refBlock(a){
      (us&&us.state==='found'?('<div class="rbrow"><span class="rbk">US RLD</span><span class="rbv">'+esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+(us.rld?(' \u00b7 RLD '+esc(us.rld)):'')+(us.obStatus?(' \u00b7 '+esc(us.obStatus)):'')+rbSrcLine('ob')+'</span></div>'):'')+
      (eda.note?'<div class="rbnote">'+esc(eda.note)+'</div>':'')+
      '</div>';
+  h+='<div class="rbsec">'+rbTabs(ref.eda)+'</div>';
   if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
   if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
   h+='<div class="rbfoot">'+(eda.leaflet?'<a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> \u00b7 ':'')+'retrieved '+esc(when)+'</div>';

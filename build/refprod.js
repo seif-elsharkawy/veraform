@@ -51,6 +51,18 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "gated": "Captcha-gated: one reading, not independently re-checkable."
    },
+   "eda-register-bio": {
+    "type": "national medicines register",
+    "name": "Egyptian Drug Authority public register (SearchRegDrugs, Biological)",
+    "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "retrieved": "2026-12-26"
+   },
+   "eda-leaflet-rybelsus": {
+    "type": "regulator-approved leaflet (PDF)",
+    "name": "Rybelsus package leaflet, Egyptian Drug Authority-approved (last revised November 2025)",
+    "url": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+    "retrieved": "2026-12-26"
+   },
    "ob": {
     "type": "regulatory database (published data file)",
     "name": "FDA Orange Book products.txt",
@@ -161,7 +173,8 @@ var REFPROD={
   "notes": [
    "Lab measurements (weight, thickness, diameter, hardness, disintegration, dissolution profile) are Seif's own bench data and were not collected or estimated in this pass; every record states that in fields.labData.",
    "Excipient functions come from the tool's own excipient reference dataset. Where that dataset has no entry, or its only entry is a purpose from a different product context (polysorbate 80 is recorded there as 'Preservative'), the function is left null with a reason rather than filled from memory.",
-   "Qualitative composition is names only. No leaflet or label in this set prints quantities, and none of the records invents one."
+   "Qualitative composition is names only. No leaflet or label in this set prints quantities, and none of the records invents one.",
+   "tabs records which register tab each lookup used. The register splits products over seven tabs (Human Pharmaceutical, Biological, Herbal Medicine, Veterinary, Biocides, Cosmetics, Complementary) and the form opens on Human Pharmaceutical. Where tabs is absent the lookup did not record a tab and the card says so. Semaglutide was re-run on the Biological tab on 2026-12-26, where Rybelsus, Ozempic and Wegovy are registered; the earlier Human Pharmaceutical search had returned nothing and the record was marked foreign_reference on that basis."
   ],
   "stateValues": {
    "found": "an originator product is registered in Egypt and its own EDA-approved leaflet was read",
@@ -1530,6 +1543,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No metronidazole 400 mg product of any dosage form is registered in Egypt. The generic-name search returned 94 rows over two pages; every one is 125, 200, 250, 375, 500, 750 mg or 1 g, a suspension, a gel, a cream or an infusion, and no 400 mg strength appears. A trade-name search for “Flagyl” returns only Flagyl 500 mg film-coated tablets and Flagyl oral suspension, both Sanofi Egypt. The originator brand is registered in Egypt, but at 500 mg, not at this record’s 400 mg.",
      "queries": [
       "generic=METRONIDAZOLE (94 rows, pages 1-2)",
@@ -1725,6 +1740,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No originator (AstraZeneca) omeprazole is registered in Egypt: a trade-name search for “Losec” returned “No Data Found” and no AstraZeneca applicant appears among the 162 omeprazole rows. Single-ingredient omeprazole 20 mg capsules are registered from seven Egyptian manufacturers: EPIRAZOLE 20 mg (EIPICO), Estohalt 20 mg (Amriya), FASTCURE (October Pharma), Gastrazole (European Egyptian), Healsec 20 mg (Borg), Napizole 20 mg (GNP) and GASEC 20 mg (Acino Egypt, Reg 18990, manufactured by MUP; the EDA page gives 36 months shelf life, “Gastro resistant capsules”, a plastic bottle of 7 or 14 capsules, and no leaflet attachment). None of them is an originator product.",
      "queries": [
       "generic=OMEPRAZOLE (162 rows, pages 1-4)",
@@ -2022,6 +2039,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No originator (Bayer) ciprofloxacin is registered in Egypt. All 180 rows of the generic search were read (4 pages): every 500 mg tablet is from an Egyptian manufacturer or an Egyptian scientific office and no Bayer applicant appears. The trade name Cipro belongs to Memphis (Reg 26654, Registration Type Local, Marketed, 53.00 EGP per 10 tablets). A trade-name search for “Ciprobay”, Bayer’s brand, returned “No Data Found”.",
      "queries": [
       "generic=CIPROFLOXACIN (180 rows, pages 1-4)",
@@ -2202,6 +2221,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No originator amoxicillin product is registered in Egypt. A trade-name search for “Amoxil” returns only two Amoxilanic products (D.B.K), which are amoxicillin/clavulanate suspensions; GSK appears in the register only with Augmentin combinations. Among 181 amoxicillin rows the only single-ingredient 500 mg product is NEOMOXIBACT 500 mg capsules from RIVA PHARMA; everything else is a combination or a suspension.",
      "queries": [
       "trade=Amoxil (2 rows, both Amoxilanic amox/clav)",
@@ -2397,6 +2418,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical", "Herbal Medicine"],
+     "tabsNote": "both named in the logged queries",
      "finding": "No berberine monotherapy is registered, in either the human-pharmaceutical or the herbal register. The herbal-medicine search for 'BERBERINE' returned one product: Adjuventa (Majestic Biopharma), a hard gelatin capsule containing licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg, which is a four-active combination and not a berberine product.",
      "queries": [
       "generic=BERBERINE, herbal medicine register (1 row, a combination)",
@@ -2724,6 +2747,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical", "Herbal Medicine"],
+     "tabsNote": "both named in the logged queries",
      "finding": "No berberine product at 500 mg, or at any strength as a single ingredient. The only Egyptian entry containing berberine is the Adjuventa herbal combination (berberine stem dry extract 100 mg plus licorice, aloe and bismuth citrate).",
      "queries": [
       "generic=BERBERINE, herbal medicine register (1 row, a combination)",
@@ -3052,6 +3077,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical", "Herbal Medicine"],
+     "tabsNote": "both named in the logged queries",
      "api": "Berberine hydrochloride",
      "strength": "100 mg",
      "finding": "No berberine product at any strength. The herbal register holds one product containing berberine, Adjuventa (Majestic Biopharma), a capsule with licorice 200 mg, aloe 100 mg, berberine stem dry extract 100 mg and bismuth citrate 120 mg; the human register holds none.",
@@ -3381,6 +3408,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical", "Herbal Medicine"],
+     "tabsNote": "both named in the logged queries",
      "api": "Berberine hydrochloride",
      "strength": "300 mg",
      "finding": "No berberine product at any strength in either register; the single Egyptian entry containing berberine is the Adjuventa herbal combination (100 mg berberine stem dry extract).",
@@ -3710,6 +3739,8 @@ var REFPROD={
     "retrieved": "2026-12-25",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical", "Herbal Medicine"],
+     "tabsNote": "both named in the logged queries",
      "api": "Berberine (four-active combination)",
      "strength": "320 mg berberine chloride claim",
      "finding": "No product matching this combination is registered. The only Egyptian product containing berberine is Adjuventa, a different four-active capsule (licorice, aloe, berberine stem dry extract, bismuth citrate).",
@@ -4037,6 +4068,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No 200 mg metronidazole tablet is registered. The generic-name search for 'METRONIDAZOLE' (37 human-pharmaceutical products) contains no 200 mg tablet; 200 mg appears only as an oral suspension (Metronidazole-ATCO Pharma, 200 mg/5 mL) and as a strength inside combination products. Oral tablets are registered at 250 mg and 500 mg only.",
      "queries": [
       "generic=METRONIDAZOLE (37 rows)"
@@ -4188,6 +4221,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No metronidazole enteric-coated pellet capsule is registered at any strength. The 37 metronidazole products in the human-pharmaceutical register include hard gelatin capsules only as combination products (bismuth/tetracycline quadruple therapy), never as a single-ingredient enteric-coated pellet capsule.",
      "queries": [
       "generic=METRONIDAZOLE (37 rows)"
@@ -4947,6 +4982,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No single-ingredient hydrochlorothiazide product is registered in Egypt. The generic-name search returned 50 products and every one is a fixed combination (with valsartan, olmesartan, amlodipine, bisoprolol, losartan, telmisartan or candesartan) at 12.5 or 25 mg. A trade search for 'Esidrex', the originator brand, returned no rows. So there is no Egyptian monotherapy product to use as a reference.",
      "queries": [
       "generic=HYDROCHLOROTHIAZIDE (50 rows, all combinations)",
@@ -5811,6 +5848,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No cefuroxime axetil 250 mg tablet is registered in Egypt. The whole market returns 6 products: the only oral film-coated tablet is ZIMOCEFOX 500 mg (BIOMED), 250 mg exists only as a powder for oral suspension (ZIMOCEFOX 250 mg), and the rest are injections. A trade search for Zinnat, the originator brand, returns nothing, so no originator product is registered either.",
      "queries": [
       "trade=Zinnat (0 rows)",
@@ -7013,6 +7052,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No 10 mg enalapril product under the originator brand. Renitec is registered only at 20 mg (Global NAPI Pharmaceuticals). Single-ingredient enalapril maleate 10 mg is registered by GNP (PRES 10 mg), Apex (Ezapril 10 mg) and El Obour Modern (PRESSLIGHT 10 mg), so the strength exists but no originator product does.",
      "queries": [
       "trade=Renitec (1 row, 20 mg only)",
@@ -7161,6 +7202,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No valsartan originator product. A trade search for Diovan returns nothing. Single-ingredient valsartan is registered only as local brands: Pressval 40, 80 and 320 mg (Next pharma) and Disartan 320 mg (GNP); the rest of the 50 products are combinations with hydrochlorothiazide and/or amlodipine.",
      "queries": [
       "trade=Diovan (0 rows)",
@@ -7916,6 +7959,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No ketoprofen 100 mg plain tablet and no originator product at that strength. Profenid is registered only as Bi-profenid 75 mg; ketoprofen 100 mg exists in Egypt only as GESIFAST SR, a sustained-release film-coated tablet (NAPCO). The rest of the 50 products are 25, 50 and 150 mg tablets, injections, syrups, gels and dexketoprofen products.",
      "queries": [
       "trade=Profenid (1 row, Bi-profenid 75 mg)",
@@ -8883,6 +8928,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No 20 mg simvastatin under the originator brand. Zocor is registered in Egypt only at 10 mg and 40 mg (Global NAPI Pharmaceuticals). Simvastatin 20 mg is registered as other brands, for example Corvast 20 mg (Egyphar), and inside ezetimibe combinations.",
      "queries": [
       "trade=Zocor (2 rows: 10 and 40 mg)",
@@ -9474,6 +9521,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No telmisartan 20 mg product is registered in Egypt at all, originator or otherwise. Micardis is registered at 40 and 80 mg only (Boehringer Ingelheim), and all 25 telmisartan products in the register are 40 or 80 mg, alone or in combination.",
      "queries": [
       "trade=Micardis (5 rows: 40 and 80 mg, plus combinations)",
@@ -9632,6 +9681,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No Vimpat registration in Egypt: a trade search returns nothing. Lacosamide is registered by Egyptian manufacturers only, as 50, 100 and 200 mg film-coated tablets (Cosamidesun by Sun Pharma Egypt, Epilosamide by Zeta, Lacosamet by Inspire, Lacosadelta by Delta Pharma, Lacosanad by INAD) and as an I.V. infusion. No gastro-retentive product of any kind is registered.",
      "queries": [
       "trade=Vimpat (0 rows)",
@@ -9813,6 +9864,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No sustained-release lacosamide product is registered in Egypt. The 25 lacosamide products are 50, 100 and 200 mg immediate-release film-coated tablets from local manufacturers plus an I.V. infusion; Vimpat itself is not registered.",
      "queries": [
       "trade=Vimpat (0 rows)",
@@ -9908,24 +9961,66 @@ var REFPROD={
    }
   },
   "semaglutide": {
-   "state": "foreign_reference",
+   "leafletName": "Rybelsus package leaflet, Egyptian Drug Authority-approved (last revised November 2025)",
+   "state": "found",
    "api": "Semaglutide (Rybelsus)",
-   "strength": "see ref",
-   "finding": "No semaglutide product of any kind is registered in Egypt: the generic-name search returns zero rows and Rybelsus is not in the register. Outside Egypt the reference product is RYBELSUS (oral semaglutide) 3 mg tablets, Novo Nordisk, NDA 213051, whose holder’s own label supplies the fields. It is not registered in Egypt.",
+   "strengthRequested": "3, 7 or 14 mg tablet",
+   "trade": "Rybelsus 3mg Tablets",
+   "strength": "3.000000 mg",
+   "form": "Tablets",
+   "applicant": "NOVO NORDISK SCIENTIFIC OFFICE",
+   "licensor": [],
+   "reg": "EGY/BP/Apr.2022/0280/01",
+   "mktType": "Local",
+   "status": [
+    "Valid"
+   ],
+   "excipients": [
+    {
+     "group": "",
+     "items": [
+      "Salcaprozate sodium (SNAC)",
+      "Povidone K90",
+      "Cellulose microcrystalline",
+      "Magnesium stearate"
+     ]
+    }
+   ],
+   "excipNote": "Copied from section 6 of the EDA-approved English package leaflet (last revised November 2025). Names only: the leaflet prints no quantity for any of them, and the register's own composition table prints the active alone.",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+   "retrieved": "2026-12-26",
+   "caution": "Three registrations, one per strength: EGY/BP/Apr.2022/0280/01 (3 mg), /02 (7 mg) and /03 (14 mg). Shelf life is 24 months for the 3 mg and 30 months for the 7 and 14 mg. Price at retrieval: 1,575.00 EGP for one strip of 10 tablets and 4,725.00 EGP for three strips. The register prints Marketing Type Local and Registration Data New and has no Licensor Holder row; Novo Nordisk A/S (Denmark) is Manufacturer of finished product and Batch Releaser.",
    "sources": [
     "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx"
    ],
-   "retrieved": "2026-12-24",
    "ref": {
-    "retrieved": "2026-12-24",
+    "retrieved": "2026-12-26",
     "eda": {
-     "state": "none",
-     "finding": "No semaglutide product of any kind is registered in Egypt. A generic-name search returns zero rows and Rybelsus returns zero rows, so neither the originator nor any generic is registered.",
-     "queries": [
-      "trade=Rybelsus (0 rows)",
-      "generic=SEMAGLUTIDE (0 rows)"
+     "state": "found",
+     "trade": "Rybelsus 3mg Tablets",
+     "api": "Semaglutide",
+     "strength": "3.000000 mg",
+     "dosageForm": "Tablets",
+     "route": "Orally",
+     "manufacturer": "NOVO NORDISK SCIENTIFIC OFFICE (applicant); Novo Nordisk A/S, Denmark (manufacturer of finished product)",
+     "licensor": [],
+     "country": "Egypt",
+     "reg": "EGY/BP/Apr.2022/0280/01",
+     "mktStatus": [
+      "Valid"
      ],
-     "src": "eda-register"
+     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+     "note": "7 mg and 14 mg are separate registrations under the same applicant, EGY/BP/Apr.2022/0280/02 and /03. Ozempic (0.25, 0.5 and 1 mg) and Wegovy (0.25, 0.5, 1, 1.7 and 2.4 mg) are registered in Egypt too, in the same Biological category. The SmPC scan on the entry is https://196.46.22.218/dicomstorage/Attachments/55612071486_91279402026889.pdf",
+     "tabs": [
+      "Biological"
+     ],
+     "queries": [
+      "Biological, generic=SEMAGLUTIDE (11 rows)",
+      "Biological, trade=Ozempic (3 rows)",
+      "Human Pharmaceutical, trade=Rybelsus (0 rows)",
+      "Human Pharmaceutical, trade=Ozempic (0 rows)",
+      "Human Pharmaceutical, generic=SEMAGLUTIDE (0 rows)"
+     ]
     },
     "usRld": {
      "state": "found",
@@ -9956,63 +10051,63 @@ var REFPROD={
     "fields": {
      "dosageFormRoute": {
       "v": "Tablet, oral",
-      "src": "dailymed"
+      "src": "eda-leaflet-rybelsus"
      },
      "availableStrengths": {
       "v": [
-       "Egypt: none registered",
+       "Egypt: Rybelsus 3, 7 and 14 mg tablets (Novo Nordisk Scientific Office), registrations EGY/BP/Apr.2022/0280/01, /02 and /03; Ozempic 0.25, 0.5 and 1 mg pens; Wegovy 0.25, 0.5, 1, 1.7 and 2.4 mg pens",
        "US: Rybelsus 3, 7 and 14 mg tablets; Ozempic oral tablets 1.5, 4 and 9 mg"
       ],
-      "src": "eda-register"
+      "src": "eda-register-bio"
      },
      "qualitativeComposition": {
       "v": [
        {
-        "n": "Magnesium stearate",
-        "f": "Lubricant",
-        "fs": "excref"
+        "n": "Salcaprozate sodium (SNAC)",
+        "f": null,
+        "fr": "no function recorded in the tool's excipient reference; it is the absorption enhancer in this product, but the leaflet states no function so none is claimed"
        },
        {
-        "n": "Microcrystalline cellulose",
-        "f": "Diluent",
-        "fs": "excref"
-       },
-       {
-        "n": "Povidone",
+        "n": "Povidone K90",
         "f": "Binder",
         "fs": "excref"
        },
        {
-        "n": "Salcaprozate sodium (SNAC)",
-        "f": null,
-        "fr": "no function recorded in the tool's excipient reference; it is the absorption enhancer in this product, but the label states no function so none is claimed"
+        "n": "Cellulose microcrystalline",
+        "f": "Diluent",
+        "fs": "excref"
+       },
+       {
+        "n": "Magnesium stearate",
+        "f": "Lubricant",
+        "fs": "excref"
        }
       ],
-      "src": "dailymed",
-      "note": "Four excipients only, which is unusual for a tablet and is the point of this formulation."
+      "src": "eda-leaflet-rybelsus",
+      "note": "Leaflet section 6, names only. The register's composition table prints the active alone (semaglutide 3 mg per tablet) and the leaflet prints the other four ingredients without amounts, so the two sources agree and no quantity is printed for any excipient."
      },
      "physical": {
       "v": {
-       "text": "3 mg: white to light yellow, oval tablet debossed 3 on one side and novo on the other",
+       "text": "3 mg: white to light yellow, oval tablet, 7.5 mm x 13.5 mm, debossed 3 on one side and novo on the other. The 7 mg and 14 mg tablets are the same tablet with 7 or 14 on one side.",
        "shape": "oval",
        "colour": "white to light yellow",
-       "imprint": "3 / novo",
+       "imprint": "3 / novo (7 mg: 7 / novo; 14 mg: 14 / novo)",
        "score": null,
        "coat": "uncoated"
       },
-      "src": "dailymed"
+      "src": "eda-leaflet-rybelsus"
      },
      "packaging": {
-      "v": "US: bottle of 30 tablets (NDC 0169-4303-30)",
-      "src": "dailymed"
+      "v": "Egypt: Al/Al blister cards, carton of 1 or 3 cards of 10 tablets (10 or 30 tablets); 1,575.00 EGP for one strip of 10 and 4,725.00 EGP for three. The leaflet lists pack sizes of 10, 30, 60 and 90 and adds that not all are marketed.",
+      "src": "eda-register-bio"
      },
      "shelfLife": {
-      "v": null,
-      "reason": "The label states none and no Egyptian product exists."
+      "v": "24 months (3 mg); 30 months (7 mg and 14 mg)",
+      "src": "eda-register-bio"
      },
      "storage": {
-      "v": null,
-      "reason": "Not captured from the label in this pass."
+      "v": "Store below 30 C, in the original blister, protected from light and moisture",
+      "src": "eda-register-bio"
      },
      "dissolution": {
       "v": null,
@@ -10024,34 +10119,14 @@ var REFPROD={
      }
     },
     "conflictState": "one-source",
-    "conflicts": [
-     "The record's product is not registered in Egypt at all, so every Egyptian field is empty by fact."
-    ],
+    "conflicts": [],
+    "correction": "This record used to say that no semaglutide product was registered in Egypt. That came from searching the Human Pharmaceutical tab only: the register files semaglutide under Biological, where the same searches return Rybelsus 3, 7 and 14 mg tablets, Ozempic and Wegovy. The sentence is withdrawn and the Egyptian fields are filled from the Rybelsus 3 mg entry.",
     "saltBasis": {
      "statedOn": "not stated",
      "statement": "The record names the active as no named active and states neither a salt nor a base equivalent, so the source is silent on which basis its numbers are on.",
      "basisOf": "the record's own active row, which is silent",
      "checked": "2026-12-24",
      "rule": "written as the source states it; no conversion applied"
-    },
-    "foreignRef": {
-     "registeredInEgypt": false,
-     "jurisdiction": "United States",
-     "regulator": "US Food and Drug Administration (FDA)",
-     "product": {
-      "tradeName": "RYBELSUS (oral semaglutide) tablet",
-      "holder": "Novo Nordisk Pharmaceuticals, Inc.",
-      "strength": "3 mg",
-      "form": "Tablet, oral",
-      "activeIngredient": "semaglutide",
-      "approvalNumber": "NDA 213051",
-      "approvalType": "new drug application (FDA)",
-      "status": "prescription, marketed",
-      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f15fac-7d98-4114-a2ec-92494a91da98",
-      "retrieved": "2026-12-24"
-     },
-     "whyThisProduct": "Rybelsus is Novo Nordisk’s oral semaglutide and the 3 mg tablet is the starting strength of the same product this record formulates.",
-     "note": "Foreign reference, not an Egyptian registration."
     }
    }
   },
@@ -10068,6 +10143,8 @@ var REFPROD={
     "retrieved": "2026-12-24",
     "eda": {
      "state": "none",
+     "tabs": ["Human Pharmaceutical"],
+     "tabsNote": "not recorded when the search ran; the logged queries and their row counts are those of the Human Pharmaceutical tab",
      "finding": "No valsartan/hydrochlorothiazide originator product. Searches for Co-Diovan and Diovan return nothing; the 50 valsartan products include many local valsartan/HCT combinations (Pressothioval, Blokatens HCT, Alkapress Trio, and others) but no Boehringer or Novartis product.",
      "queries": [
       "trade=Co-Diovan (0 rows)",
