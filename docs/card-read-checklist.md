@@ -42,6 +42,15 @@ block's conflict heading is generated from the list it heads; treat any other
 heading that names a count, a source or a comparison as suspect until it is
 shown to be generated.
 
+A closed disclosure is not an empty field. Most blocks on the card open: they
+are `<details>` elements, and closed they put their summary into the rendered
+text and nothing else. A text read of a closed section therefore shows its
+heading and then the next heading, with the body missing, and the phrase the
+heading names may appear nowhere else on the page. Check a disclosure by
+opening it, or by reading its `.body` in the DOM - never by re-reading the
+rendered page, which cannot open it. A section is empty only when its body is
+empty or absent with the section open.
+
 ## Claims about the whole set
 
 A sentence that says "the only record", "the one record in the set", "no other

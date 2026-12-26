@@ -892,20 +892,20 @@ function gelCard(a){
       f2(x.strength*10)+' g/L in an aqueous gel at about 1 g/mL (the density is assumed, not measured here). This tool converts it, and names the assumption: beta-escin, the principal component of the mixture, is taken as 1131 g/mol, so '+
       f2(x.strength*10)+' g/L / 1131 g/mol = '+f2(x.strength*10/1131*1000)+' mM. That is this tool\u2019s arithmetic on a stated assumption, not a figure any document prints for this grade.\n      '+ '<b>Against the measured CMC of 0.32 to 0.38 mM the level is about '+
       Math.round(x.strength*10/1131*1000/0.38)+' to '+Math.round(x.strength*10/1131*1000/0.32)+' times above it, so the system is micellar, not a true solution.</b> The conclusion does not depend on the molecular weight: at 1100 g/mol the level is '+
-      f2(x.strength*10/1100*1000)+' mM and at 1200 g/mol '+f2(x.strength*10/1200*1000)+' mM, both more than twenty times the CMC. <b>What that does and does not tell you.</b> It tells you the aescin is dispersed as micelles rather than as single molecules, which is a fact about how the saponin behaves in the vehicle. <b>It does not tell you the gel is cloudy.</b> A micelle of this kind is about five nanometres across, far below the wavelength of light, so a micellar solution can be optically clear; opalescence and haze come from larger structures (vesicles, lamellae, undissolved particles), not from small monodisperse micelles. Whether this gel is clear depends on whether the aescin is fully dissolved and on the vehicle, and that is the bench question this tool does not answer. </div></div>';
+      f2(x.strength*10/1100*1000)+' mM and at 1200 g/mol '+f2(x.strength*10/1200*1000)+' mM, both more than seventeen times the CMC on the upper bound the paper gives (0.47 mM), which is where the multiple is smallest. <b>What that does and does not tell you.</b> It tells you the aescin is dispersed as micelles rather than as single molecules, which is a fact about how the saponin behaves in the vehicle. <b>It does not tell you the gel is cloudy.</b> The paper’s micelles are tens of angstroms across (rods 25-35 A across and 70-150 A long at 10 C, ellipsoids with a 31-32 A equatorial radius at 40 C), far below the wavelength of light, so a micellar solution can be optically clear; opalescence and haze come from larger structures (vesicles, lamellae, undissolved particles), not from small monodisperse micelles. Whether this gel is clear depends on whether the aescin is fully dissolved and on the vehicle, and that is the bench question this tool does not answer. </div></div>';
   });
   /* ionisation */
   apis.forEach(function(x){
     if(x.pka==null) return;
     var f=1/(1+Math.pow(10,x.pka-pH));
     h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at pH '+f2(pH)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
-      '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97 at 25 C">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+pH+')) = '+f2(100*f)+'%. '+
+      '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97, recorded without a temperature (a second entry in the same record gives 2.98 at 20 C)">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+pH+')) = '+f2(100*f)+'%. '+
       'That is arithmetic from a cited constant. It says the acid is in solution as the anion at this pH, which is what the salt form relies on; it says nothing about how the gel behaves over time.</div></div>';
   });
   /* volatile base */
   if(g.volatile){
     h+='<div class="wgi" data-check="volatile"><div class="wgt">'+esc(g.volatile.base)+' is a volatile base, and the formula also carries a weakly acidic API</div>'+
-      '<div class="wgd"><span class="cite" data-cite="PubChem CID 8021, diethylamine, Boiling Point section: 55.5 C at 760 mmHg (experimental values recorded there: 55.5 C; 131.9 F at 760 mmHg, NTP 1992).">'+esc(g.volatile.src)+'</span> '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
+      '<div class="wgd"><span class="cite" data-cite="PubChem CID 8021, diethylamine, Boiling Point section: 55.5 C (recorded there from the Merck Index); 131.9 F at 760 mmHg is the NTP 1992 value in the same section. PubChem records the 55.5 C figure without a pressure of its own.">'+esc(g.volatile.src)+'</span> '+esc(g.volatile.note||'')+' If the base is lost, the pH falls and the salicylate moves towards its free acid form, which is far less soluble in water. '+
       '<b>The tool does not predict that, and does not claim it happens.</b> The instruction is: measure pH and assay at every stability point, including the accelerated condition, and let the measurements decide.</div></div>';
   }
   /* preservative */
@@ -3481,10 +3481,10 @@ function methodsBlock(a){
         'Dissolution is the test for a solid oral form that must disintegrate and release its drug in the gut. '+
         'The performance tests for a semi-solid are in-vitro release testing (IVRT) on diffusion cells, and skin-permeation testing: '+
         'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests covers creams, gels, ointments, pastes, suspensions, lotions and foams, and the FDA '+
-        '<b>draft</b> guidance In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs (FDA-2022-D-1859, published 21 October 2022) sets out the IVRT approach for a topical product in an ANDA; that document states its own status as draft and non-binding. '+
+        '<b>draft</b> guidance In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs (FDA-2022-D-1859, published October 2022; the Federal Register notice of availability is 24 October 2022) sets out the IVRT approach for a topical product in an ANDA; that document states its own status as draft and non-binding. '+
         'This tool carries no IVRT method, no release rate, no permeation figure and no acceptance criterion for this product, and none should be read into this card.</div>'+
         '<p class="small">Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests</a>, and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. '+
-        'Neither is a method for this product and neither carries a limit for it. USP &lt;1724&gt; is general information, not a requirement.</p>'+
+        'Neither is a method for this product and neither carries a limit for it. USP &lt;1724&gt; is general information, not a requirement. It was read on 24 December 2026; the page sits behind a captcha and could not be reached again on 26 December 2026, so what this card says about it is one reading and cannot be re-checked independently.</p>'+
         '</div></details>';
     }
     return '<details class="spec" data-methods="1" data-methodsForm="other" open><summary>Performance tests for this dosage form: none carried here</summary><div class="body">'+
@@ -4482,6 +4482,7 @@ function numberReferences(root){
       var k=box?box.querySelector('[data-kind]'):null;
       return k?(k.getAttribute('data-kind')||''):'';
     }
+    var _kinds={};
     var texts=srcs.map(function(s){return {el:s,t:s.getAttribute('data-rangesrc')||'',k:kindOf(s)};})
       .concat(alts.map(function(s){ var t=(s.textContent||'').replace(/^\s*range:\s*/i,''); return {el:s,t:t,k:kindOf(s)}; }));
     if(!texts.length){
@@ -4538,6 +4539,7 @@ function numberReferences(root){
       }
       srcs.concat(alts).forEach(function(el){
         var kk=kindOf(el);
+        if(kk) _kinds[kk]=1;
         var o=null;
         texts.forEach(function(x){ if(!o&&x.el===el) o=x; });
         if(!o||!o.ns||!o.ns.length) return;
@@ -4553,10 +4555,29 @@ function numberReferences(root){
       var _wraps=[].slice.call(cell.querySelectorAll('.refsub[data-alt]'));
       var _groups={};
       _wraps.forEach(function(w){
-        var k=w.querySelector('[data-kind]'), c=w.querySelector('[data-altcmp]');
-        var key=(k?(k.textContent||''):'')+'|'+(c?(c.getAttribute('data-altcmp')||''):'');
+        var k=w.querySelector('[data-kind]'), c=w.querySelector('[data-altcmp]'), rc=w.querySelector('[data-altrange]');
+        /* what makes two chips the same chip: the kind each names, the verdict
+           each carries, and the sentence each puts its numbers against. The
+           kind is read from the attribute, not the printed label, because a
+           compact layout can print one label over two chips; the sentence is
+           compared because two bands that happen to fall on the same side of
+           the range are still two bands. Without both, a number ends up under
+           a kind word that does not label it. */
+        var kind=k?(k.getAttribute('data-kind')||k.textContent||''):'';
+        var sent=(rc?(rc.textContent||''):'').replace(/\[\d+\]/g,'').replace(/^\s*range:\s*/i,'').replace(/\s+/g,' ').trim().toLowerCase();
+        var key=kind+'|'+(c?(c.getAttribute('data-altcmp')||''):'')+'|'+sent;
         (_groups[key]=_groups[key]||[]).push(w);
       });
+      /* a row whose bands come from more than one kind of document says so, so
+         the layout prints one labelled line per kind instead of letting two
+         labels and two numbers share a line. The kinds are read from the row's
+         own chips, because a composition table names its documents in the chip
+         rather than in a band attribute. */
+      var _seen={};
+      Array.prototype.slice.call(cell.querySelectorAll('.refsub [data-kind]')).forEach(function(k){
+        var v=k.getAttribute('data-kind')||''; if(v) _seen[v]=1;
+      });
+      if(Object.keys(_seen).length>1) cell.setAttribute('data-mixedkinds','1');
       Object.keys(_groups).forEach(function(key){
         var g=_groups[key]; if(g.length<2) return;
         var first=g[0], rc=first.querySelector('[data-altrange]'), vc=first.querySelector('[data-altcmp]');

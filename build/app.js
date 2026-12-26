@@ -1131,7 +1131,9 @@ function chemBlock(a){
     mwRows+='<div class="val">'+esc(it.name)+': '+esc(it.formula||'-')+' \u00b7 '+esc(it.mw||'-')+' g/mol</div><div class="src">PubChem CID '+esc(String(it.cid))+', computed formula and molecular weight</div>';
   });
   h+=_row('Molecular formula and weight',mwRows);
-  if(applied!=null) h+=_row('Salt / hydrate factor',fac);
+  /* a factor of 1 is not a conversion: printing it on a salt whose 1 mg holds 0.654 mg
+     of the acid reads as one */
+  if(applied!=null&&Math.abs(Number(applied)-1)>0.0005) h+=_row('Salt / hydrate factor',fac);
   h+=_row('pKa',_val(c.pka));
   h+=_row('Ionisation across the GI pH range','<div class="val">'+esc(c.ion.txt)+'</div>');
   h+=_row('logP',_val(c.logp));

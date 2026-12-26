@@ -894,6 +894,13 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
   .mbt tr.det td{border-top:0;padding-top:2px;padding-bottom:8px}
   .mbt tr.det .refsub{display:inline-block;margin:0 12px 4px 0;vertical-align:top}
   .mbt tr.det .refsub.lvl,.mbt tr.det .refsub[data-refband],.mbt tr.det .refsub[data-levelfrom]{display:block;margin:0 0 4px 0}
+  /* a row whose bands come from two kinds of document prints one labelled line
+     per kind: the second chip starts its own line, so a kind word never sits
+     over a number it does not label, and each number keeps the sentence it
+     belongs to */
+  .mbt td[data-mixedkinds="1"] .refsub[data-alt]{display:block;margin:4px 0 0 0}
+  .mbt td[data-mixedkinds="1"] .refsub[data-alt] .rkind{display:inline-block}
+  .mbt td[data-mixedkinds="1"] .refsub[data-alt] .rstat{display:inline-block}
   .mbt tr.det .rkind{margin-right:4px}
   .covstate{font-size:11.5px;padding:1px 6px;border-radius:9px;margin-left:2px;display:inline-block;white-space:nowrap}
   /* On a phone there is no room for three columns: the source column was
