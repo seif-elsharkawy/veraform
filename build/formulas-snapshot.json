@@ -2184,7 +2184,7 @@
   "cls": "HMG-CoA reductase inhibitor (statin)",
   "bcs": "II",
   "dose": "10-80 mg once daily (10-20 mg is the usual start)",
-  "sol": "0.0206 mg/mL in water at 37 C; 0.01 mg/mL in 0.1 N HCl; 0.70-0.72 mg/mL at pH 7.4. Solubility collapses in acid.",
+  "sol": "Free acid, in water at 37 C: 0.0206 mg/mL. The calcium salt tablets contain, at 37 C: 0.11-0.12 mg/mL in water, 0.01 mg/mL in 0.1 N HCl, and 0.70 mg/mL crystalline or 0.72 mg/mL amorphous in pH 7.4 phosphate. The figures are from Reig-Lopez et al., Pharmaceutics 2021;13(5):709, section 2.1, a review that reports them from its own references 14 and 16. Solubility collapses in acid.",
   "ph": "In acid it cyclises to the lactone, which is the main degradation product and the main stability specification. An alkaline microenvironment (calcium carbonate) suppresses it.",
   "challenge": "Poorly soluble and acid-sensitive at the same time: you need dissolution speed and an alkaline micro-environment, and the two pull in opposite directions.",
   "process": "Wet granulation of the amorphous API; direct compression only with a micronised, stabilised grade",
@@ -2771,7 +2771,7 @@
   "ph": "Stable across the physiological range; no pH-dependent degradation. It is slightly hygroscopic.",
   "challenge": "Low bulk density and mediocre flow at 50-100 mg load, plus sticking. Direct compression works at 50 mg; 100 mg usually needs granulation.",
   "process": "Not stated in the source: the 50 mg SmPC declares the composition and the coating solvents, not a manufacturing process.",
-  "basis": "Quantitative formula from the 50 mg SmPC, exactly as declared per tablet in section 1.4.1.2.2",
+  "basis": "Quantitative formula from the 50 mg SmPC, exactly as declared per tablet in section 1.4.1.2.2. The salt conversion is separate from that declaration: 50 mg losartan potassium carries 45.87 mg losartan free acid (50 x 422.91/461.01), from the same SmPC's declared 50.00 mg.",
   "cautions": [
    "The declared formula is a reference point, not a validated process: the SmPC declares isopropyl alcohol (32.00 mg) and dichloromethane (48.00 mg) as coating solvents, so that product's coat is applied from an organic solvent system. A coat applied from water behaves differently, so do not carry this one over without checking it.",
    "At 100 mg the drug load doubles and flow collapses - granulate or roller compact.",
@@ -3252,13 +3252,13 @@
   "bcs": "III/IV",
   "dose": "12.5-25 mg once daily (up to 50 mg/day)",
   "sol": "Poorly soluble in water; a weak acid, so solubility improves only at pH above about 8, which the gut never reaches.",
-  "ph": "Chemically stable in the solid state. The documented risk is reaction with reducing sugars (lactose, mannitol) through the Maillard pathway, because it is a primary amine.",
+  "ph": "Chemically stable in the solid state. A DSC compatibility study reports that both lactose and mannitol interact with hydrochlorothiazide (Oliveira et al., Molecules 2014;19:16824). Lactose is a reducing sugar and the API carries a primary amine, so a Maillard reaction is the expected mechanism there; mannitol has no carbonyl and cannot react that way. The study reports the thermal interaction and not the mechanism, so the Maillard route is an expectation to test, not a finding.",
   "challenge": "Low solubility plus a very low dose: dissolution and content uniformity are both tight, and the obvious fillers (lactose, mannitol) are the ones with a documented interaction.",
   "process": "Wet granulation or direct compression",
   "basis": "Reference product excipients and the documented lactose/mannitol incompatibility; formula is a typical starting range built to avoid that interaction. The 25 mg tablet and its inactive ingredients are from the DailyMed label named in the reference list; that label is the source for this strength. The DailyMed label for this product lists dibasic calcium phosphate, lactose, pregelatinised starch, sodium starch glycolate and magnesium stearate. This record is built without lactose on purpose - the documented lactose/mannitol incompatibility is why - so its rows differ from that list by design, and the difference is this tool’s, not the label’s.",
   "cautions": [
-   "Lactose and mannitol both showed interaction with HCTZ in DSC compatibility work, and lactose is an amine-reactive sugar: if you must use lactose, prove stability with a 40 C/75% RH study.",
-   "At 12.5 mg the dose is 1/10 of the tablet: control blend uniformity and use a validated low-dose blending step.",
+   "Lactose is a reducing sugar and the cited DSC study (Molecules 2014;19:16824) reports an interaction with HCTZ: if you must use lactose, prove stability with a 40 C/75% RH study.",
+   "12.5 mg is half of this 25 mg tablet; the marketed 12.5 mg tablet is a different product and would need its own formula.",
    "Dissolution is the release-limiting test; a 1% lubricant change can move it.",
    "The reference product does contain lactose - which is why stability data, not the excipient list alone, decides."
   ],
@@ -3708,7 +3708,7 @@
   "ph": "Stable pH 3.5-6.5. Hydrolyses and polymerises quickly outside that window; moisture and heat drive penicilloic acid formation.",
   "challenge": "Stability, not solubility: water content and drying temperature decide the impurity profile. High drug load (about 78%) leaves little room for excipients.",
   "process": "Wet granulation with a low-water end point, or direct compression with a DC grade; capsules are the common alternative",
-  "basis": "Excipient system taken from a published immediate-release amoxicillin paper whose tablets are 375 mg, together with the biowaiver monograph. This record is 500 mg: no quantitative composition is published for a 500 mg amoxicillin tablet, and the percentages here are this tool's starting range for that strength, not the paper's for 375 mg.",
+  "basis": "Excipient system taken from a published immediate-release amoxicillin paper whose tablets are 375 mg, together with the biowaiver monograph. This record is 500 mg: no quantitative composition is published for a 500 mg amoxicillin tablet, and the percentages here are this tool's starting range for that strength, not the paper's for 375 mg. The trihydrate row uses the factor 1.148 (amoxicillin 365.40, trihydrate 419.45), the factor the European product information states; the card used to print 1.146 and 573 mg, which was 1 mg low, and that 1 mg now comes out of the MCC row so the 731 mg tablet weight does not move.",
   "cautions": [
    "Keep the granule at 1-2% LOD and dry below 60 C; overheating is what generates penicilloic acid.",
    "Avoid strongly alkaline excipients and alkaline water: beta-lactam hydrolysis is base-catalysed as well as acid-catalysed.",
@@ -3724,11 +3724,11 @@
   "tw": 731.0,
   "formula": [
    [
-    "Amoxicillin trihydrate (573 mg delivers 500 mg amoxicillin base)",
+    "Amoxicillin trihydrate (574 mg delivers 500 mg amoxicillin base)",
     "Active",
-    78.4,
-    573.0,
-    "573 mg of trihydrate delivers 500 mg amoxicillin base.",
+    78.52,
+    574.0,
+    "574 mg of trihydrate delivers 500 mg amoxicillin base.",
     null,
     null,
     0,
@@ -3739,8 +3739,8 @@
    [
     "MCC PH102",
     "Diluent",
-    8.2,
-    60.0,
+    8.07,
+    59.0,
     "Compressibility with the least water carried into the granule.",
     20,
     90,
@@ -3759,7 +3759,7 @@
    [
     "Lactose monohydrate",
     "Diluent",
-    6.2,
+    6.16,
     45.0,
     "Soluble filler for a high-load, high-solubility drug.",
     10,
@@ -3772,7 +3772,7 @@
    [
     "Croscarmellose sodium",
     "Disintegrant",
-    3.4,
+    3.42,
     25.0,
     "Fast break-up; the monograph lists it among the acceptable excipients.",
     0.5,
@@ -3785,7 +3785,7 @@
    [
     "Povidone K30",
     "Binder",
-    2.1,
+    2.05,
     15.0,
     "Granule strength at a low addition level.",
     0.5,
@@ -3805,7 +3805,7 @@
    [
     "Talc",
     "Glidant",
-    0.8,
+    0.82,
     6.0,
     "Flow and anti-sticking.",
     0.4,
@@ -3825,7 +3825,7 @@
    [
     "Magnesium stearate",
     "Lubricant",
-    1.0,
+    0.96,
     7.0,
     "Ejection aid.",
     0.25,
@@ -3850,7 +3850,7 @@
   ],
   "doseUnit": "mg",
   "refDose": 500,
-  "factor": 1.146,
+  "factor": 1.148,
   "doseMode": "scale",
   "capsule": {
    "state": "qualitative",
@@ -5678,11 +5678,11 @@
   "cls": "Macrolide antibiotic (14-membered ring)",
   "bcs": "II - low solubility, high permeability",
   "dose": "250-500 mg twice daily; 500 mg twice daily in H. pylori regimens",
-  "sol": "Practically insoluble in water (about 0.3 mg/mL); solubility rises in acid, which is also where it degrades.",
+  "sol": "Practically insoluble in water: 0.342 µg/mL (0.000342 mg/mL), the measured value; solubility rises in acid, which is also where it degrades.",
   "ph": "Degrades in gastric acid by acid-catalysed hydrolysis and cyclisation; stable between pH 4 and 7. That is why the modified-release 500 mg strengths are coated.",
   "challenge": "Low solubility at a high dose, a bitter taste, and a powder that flows badly at 500 mg. Practically every clarithromycin tablet is film coated.",
   "process": "Wet granulation, then film coat",
-  "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the clarithromycin tablet label (FDA, openFDA); percentages are a typical starting range for a 500 mg tablet, not a published quantitative formula.",
+  "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the clarithromycin tablet label (FDA, openFDA); percentages are a typical starting range for a 500 mg tablet, not a published quantitative formula. The water solubility is the measured 0.342 µg/mL (Iran J Pharm Res 2014;13(3):809). The 0.3 mg/mL this card used to print came from the HMDB entry in the chemical data block (2.17e-01 g/L), which is about 600 times the measured figure; HMDB is a secondary database and that value is not used here. The pH-solubility study (Chem Pharm Bull 40(3):725, 1992) gives pKa 8.76 and an intrinsic solubility of 0.012 mg/L.",
   "cautions": [
    "The 500 mg tablet carries about 72% API: granulate for flow, and expect sticking unless the punches are polished and the granule is not over-lubricated.",
    "Coat it: the taste is not acceptable uncoated, and the coat also slows acid attack at the surface.",
@@ -5693,7 +5693,9 @@
    "s-lgw7npliae",
    "s-oviapzrmw2",
    "s-3vxk4jownd",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-clr2014a01",
+   "s-clr1992cpb"
   ],
   "tw": 697.0,
   "formula": [
