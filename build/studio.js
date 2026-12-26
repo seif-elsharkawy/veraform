@@ -2760,14 +2760,16 @@ function docGapCard(a){
   h+='</div>';
 
   h+='<h3>What the documents state</h3>';
-  h+='<table class="mbt dgtab"><thead><tr><th>Component</th><th>Amount</th></tr></thead><tbody>';
+  var _pc=d.percentColumn||null;
+  h+='<table class="mbt dgtab"><thead><tr><th>Component</th><th>Amount</th>'+(_pc?'<th class="num">'+esc(_pc.heading||'% w/w (computed)')+'</th>':'')+'</tr></thead><tbody>';
   (d.rows||[]).forEach(function(r){
     var k=r.kind||'none';
     h+='<tr><td class="nm">'+esc(r.name)+'<div class="small">'+esc(r.role)+'</div></td>';
     h+='<td>'+esc(r.amount)+'<div class="refsub" style="margin-top:4px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>';
-    h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-src="1">source: '+esc(r.src)+'</span></div></td></tr>';
+    h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-src="1">source: '+esc(r.src)+'</span></div></td>'+(_pc?'<td class="num">'+esc(r.pct==null?'\u2014':r.pct)+'</td>':'')+'</tr>';
   });
-  h+='</tbody></table>';
+  if(_pc&&_pc.total){ h+='</tbody><tfoot><tr><td class="nm">'+esc(_pc.total.label)+'</td><td>'+esc(_pc.total.amount)+'</td><td class="num">'+esc(_pc.total.pct)+'</td></tr></tfoot></table>'; } else { h+='</tbody></table>'; }
+  if(_pc&&_pc.note) h+='<p class="small" data-pct-note="1">'+esc(_pc.note)+'</p>';
 
   (d.blocks||[]).forEach(function(b){
     var k=b.kind||'none';
@@ -2812,13 +2814,13 @@ function docGapCard(a){
          others: the sentence starts with a capital either way */
       if(_sn) _sn=_sn.charAt(0).toUpperCase()+_sn.slice(1);
       var _cid=_cs.length?_cs.map(function(x){return 'CID '+String(x.cid);}).join(' and '):'';
-      h+='<div class="msg" data-chem-note="1"><b>Chemical data.</b> This card is a record documented but not built here, so it prints no chemical data. ';
+      h+='<div class="msg" data-chem-note="1"><b>Chemical data.</b> This card is a record documented but not built here, so it carries no chemical-data block. ';
       h+=_cs.length?('This tool holds a structure for '+esc(_sn)+' ('+esc(_cid)+'); it is printed on the records that carry a formula, and this card does not.')
         :('This tool holds no chemical record for '+esc(_sn)+', and none is implied.');
       h+='</div>';
     }
   }catch(e){}
-  h+='<p class="small" style="margin-top:10px">This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool, it carries no badge that claims a formula, and nothing on it is calculated.</p>';
+  h+='<p class="small" style="margin-top:10px">'+(d.percentColumn?("This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool and it carries no badge that claims a formula. The percentage column is this tool's arithmetic on the document's masses, and nothing else on it is calculated."):("This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool, it carries no badge that claims a formula, and nothing on it is calculated."))+'</p>';
   h+='</div>';
   return h;
 }
