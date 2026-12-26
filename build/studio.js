@@ -4913,7 +4913,12 @@ function numberReferences(root){
     var nums=[];
     texts.forEach(function(o){
       var src=srcFor(o.t);
-      var es=addRefs(src?src.title:o.t,null,src?null:o.k);
+      /* the chip's own sentence is the citation, even when it names a document
+         the build holds a global source for: the global title carries no page,
+         no table and no band, so citing it mints a number against an entry that
+         cannot carry the band the chip prints. srcFor is used to recognise the
+         document, not to replace what the row says about it. */
+      var es=addRefs(o.t,null,src?null:o.k);
       o.ns=es.map(function(e){return e.n;});
       o.ns.forEach(function(n){ if(nums.indexOf(n)<0) nums.push(n); });
     });
@@ -4958,7 +4963,10 @@ function numberReferences(root){
            a kind word that does not label it. */
         var kind=k?(k.getAttribute('data-kind')||k.textContent||''):'';
         var sent=(rc?(rc.textContent||''):'').replace(/\[\d+\]/g,'').replace(/^\s*range:\s*/i,'').replace(/\s+/g,' ').trim().toLowerCase();
-        var key=kind+'|'+(c?(c.getAttribute('data-altcmp')||''):'')+'|'+sent;
+        /* the band itself is part of what makes two chips one chip: two
+           documents' bands that differ are two bands, and merging them leaves a
+           reader unable to pair a band with the document that states it. */
+        var key=kind+'|'+(c?(c.getAttribute('data-altcmp')||''):'')+'|'+sent+'|'+(rc?(rc.getAttribute('data-altrange')||''):'');
         (_groups[key]=_groups[key]||[]).push(w);
       });
       /* a row whose bands come from more than one kind of document says so, so
