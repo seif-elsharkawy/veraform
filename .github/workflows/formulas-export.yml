@@ -37,6 +37,21 @@ jobs:
           npm install --no-save google-auth-library
           node tools/export-formulas.mjs
 
+      # The export writes the documents exactly as Firestore holds them, so a
+      # database that has not been migrated comes back positional. assemble.py
+      # runs sources.py non-strict, which counts a positional pointer and carries
+      # on: that default is what would let a positional snapshot through. These
+      # two steps call the strict form explicitly and build the page from the
+      # exported snapshot, so a snapshot that would break the next build stops
+      # here, before anything is committed.
+      - name: Guard - the snapshot must keep source pointers as ids
+        run: |
+          python3 build/sources.py check --strict
+          python3 build/export-guard.py
+
+      - name: Guard - the page must still build from the exported snapshot
+        run: python3 build/assemble.py
+
       - name: Rebuild the proof-of-concept page from the new snapshot
         run: python3 build/assemble-poc.py
 
