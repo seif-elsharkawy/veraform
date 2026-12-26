@@ -99,15 +99,16 @@ return {
   VOLUME_DISCREPANCY:VOLUME_DISCREPANCY,
   CHEM_DATE:'PubChem records, pulled for this tool; access date not recorded for the built-in rows',
   classify:classify, statusClass:statusClass, yearOf:yearOf, accessedOf:accessedOf,
-  source:function(i){
-    if(i==null||i<0||i>=(typeof SRC!=='undefined'?SRC.length:0)) return null;
-    var s=SRC[i], c=classify(s[0]);
-    return {i:i,name:s[0],url:s[1],status:c.status,rule:c.why,date:yearOf(s[0]),accessed:accessedOf(s[1])};
+  source:function(ref){
+    var s=(typeof srcById==='function')?srcById(ref):null;
+    if(!s) return null;
+    var c=classify(s.title);
+    return {id:s.id,name:s.title,url:s.url,status:c.status,rule:c.why,date:yearOf(s.title),accessed:accessedOf(s.url)};
   },
   list:function(){
     var out=[];
     if(typeof SRC==='undefined') return out;
-    SRC.forEach(function(s,i){ out.push(PROV.source(i)); });
+    SRC.forEach(function(s){ var m=PROV.source(s.id); if(m) out.push(m); });
     return out;
   }
 };

@@ -30,8 +30,9 @@ def main():
             continue
         rec = json.loads(json.dumps(rec))
         rec["_meta"] = {
-            "schema": 1,
+            "schema": 2,
             "schemaName": "veraform.formula-record",
+            "referencesKeyedBy": "id",
             "revision": 1,
             "order": i,
             "source": "veraform index.html, build/data-blocks.html",

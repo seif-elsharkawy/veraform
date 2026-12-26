@@ -1,0 +1,24 @@
+{
+  "why": "Five sentences in build/app.js print a reference number to the reader: the enteric coating block, the cosmetic coating block, the printed sheet's source footer and the tablet-guide text. A number like that is a position in the source registry, which is the thing this tool no longer uses to point at a source. Each number is bound here to the id of the entry that position holds on 26 December 2026, and build/sources.py check fails the build if that position no longer holds that id. The printed words are unchanged on purpose: replacing the number with the document's name is a reader-facing change and needs the owner's word.",
+  "printed": {
+    "8": {
+      "id": "s-7b53schmql",
+      "says": "the enteric coating study"
+    },
+    "36": {
+      "id": "s-qeco64mbe7",
+      "says": "the Colorcon Opadry sheet"
+    },
+    "37": {
+      "id": "s-ia6w7h6zgs",
+      "says": "the HPMC film coating study"
+    }
+  },
+  "disagreements": {
+    "8": {
+      "names": "Muca et al., Enteric coated diclofenac sodium tablets, AJMHS (2025)",
+      "names_position": 7,
+      "note": "The sentence says the enteric study; as a zero-based position, which is the only reading that makes (ref 36) and (ref 37) right, 8 is the metronidazole biowaiver monograph. The Muca study is at position 7, entry 8 counted from one. Reported by the check, not changed by the migration: a pointer keeps the source it points at today, and correcting a citation is its own change with its own proof."
+    }
+  }
+}

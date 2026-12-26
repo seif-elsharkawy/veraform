@@ -118,20 +118,29 @@ def snapshot_data_block(blocks):
         blocks, count=1, flags=re.S)
 
 def main():
+    # both checks are part of the build, not optional extras: a check that can go
+    # missing without saying so is a check that is not there. A tree without them
+    # stops here rather than building a page nobody verified.
+    try:
+        import sources
+    except ImportError:
+        sys.exit("sources.py is missing from build/: the reference check cannot run, so nothing is built")
+    if sources.cmd_check(False):
+        sys.exit("sources: the reference check failed; nothing built")
     # a sentence added to a record's plain field and not to the field the card
     # renders is invisible on the page: this stops the build instead
     try:
         import twincheck
-        bad = twincheck.check()
-        if bad:
-            sys.stderr.write("twincheck: %d sentence(s) would not appear on the card:\n" % len(bad))
-            for rid, field, text in bad:
-                sys.stderr.write("  %s .%s: %s\n" % (rid, field, text))
-            sys.exit(1)
-        if bad is not None:
-            print("twincheck: new plain-field sentences all reach the card")
     except ImportError:
-        pass
+        sys.exit("twincheck.py is missing from build/: the field check cannot run, so nothing is built")
+    bad = twincheck.check()
+    if bad:
+        sys.stderr.write("twincheck: %d sentence(s) would not appear on the card:\n" % len(bad))
+        for rid, field, text in bad:
+            sys.stderr.write("  %s .%s: %s\n" % (rid, field, text))
+        sys.exit(1)
+    if bad is not None:
+        print("twincheck: new plain-field sentences all reach the card")
     head = read("head.html")
     data = read("data-blocks.html")
     prov = read("prov.js")

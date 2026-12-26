@@ -1,7 +1,61 @@
 
 var DATA=JSON.parse(document.getElementById('data').textContent);
 var COAT=JSON.parse(document.getElementById('coat').textContent);
+/* ONE TABLE OF SOURCES, KEYED BY ID.
+   <script id="src"> holds {id, title, url} in registry order. A pointer to a
+   source is its id, s-xxxxxxxxxx. The order of this array is what the Sources
+   screen and the title matching inside numberReferences iterate over; it is
+   never what a citation means. A record stored before the migration still
+   carries positions, so srcById() reads one as a position for as long as any
+   record does, and refsForms() reports which form each record used until none
+   is left. */
 var SRC=JSON.parse(document.getElementById('src').textContent);
+var SRC_BY_ID={};
+SRC.forEach(function(s){ if(s&&s.id) SRC_BY_ID[s.id]=s; });
+var REF_MISSING={};
+function srcById(ref){
+  if(ref==null) return null;
+  if(typeof ref==='string'){
+    /* a position stored as a string is still a position */
+    if(/^\s*\d+\s*$/.test(ref)) return SRC[parseInt(ref,10)]||null;
+    return SRC_BY_ID[ref]||null;
+  }
+  if(typeof ref==='number') return SRC[ref]||null;   /* a stored position, until the records are migrated */
+  return null;
+}
+function refMissing(ref){
+  var k=String(ref);
+  if(REF_MISSING[k]) return;
+  REF_MISSING[k]=1;
+  try{ console.warn('[veraform] a citation points at a source this build does not hold: '+k); }catch(e){}
+}
+/* which form each record's pointers are in, so the migration can be watched
+   finishing: id, position, mixed, or none */
+function refFormOf(r){
+  if(typeof r==='number') return 'position';
+  if(typeof r==='string') return /^\s*\d+\s*$/.test(r)?'position':'id';
+  return 'other';
+}
+function refsForms(){
+  var byId=0,byPos=0,other=0,per={};
+  DATA.forEach(function(a){
+    var f='none';
+    (a.refs||[]).forEach(function(r){
+      /* a pointer that is a string of digits is a position, not an id: it would
+         resolve to nothing and read as migrated if the form came from the type
+         alone */
+      var k=refFormOf(r);
+      if(k==='id'){ byId++; f=(f==='position'||f==='mixed')?'mixed':'id'; }
+      else if(k==='position'){ byPos++; f=(f==='id'||f==='mixed')?'mixed':'position'; }
+      else { other++; f='other'; }
+    });
+    per[a.id]=f;
+  });
+  window.__vfRefForms={byId:byId,byPosition:byPos,other:other,records:per};
+  try{ document.body.setAttribute('data-refs-forms','id:'+byId+',position:'+byPos+',other:'+other); }catch(e){}
+  try{ console.info('[veraform] reference pointers: '+byId+' by id, '+byPos+' by position'+(other?', '+other+' unreadable':'')); }catch(e){}
+  return window.__vfRefForms;
+}
 var PAIR=JSON.parse(document.getElementById('pairs').textContent);
 var REG=JSON.parse(document.getElementById('regdata').textContent);
 var UREG=REG.apis||{}, FORMS=REG.forms||{}, SNAPD=REG.snap||{};
@@ -19,6 +73,7 @@ var byId={}; DATA.forEach(function(a){byId[a.id]=a;});
    explained, but it is not built here: it is not a formula, so it is kept out of
    every count of formulas and out of the published badge. */
 DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
+try{ refsForms(); }catch(e){}
 function isModelled(a){ return !!(a&&a.modelled); }
 function modelledCount(){ return DATA.filter(isModelled).length; }
 /* One number for one fact. The record count and the published count are each
@@ -51,6 +106,7 @@ window.__vfSwapRecords=function(recs){
     DATA.forEach(function(a){ a.modelled=(a.kind!=='docgap'); });
     byId={};
     DATA.forEach(function(a){ byId[a.id]=a; });
+    try{ refsForms(); }catch(e){}
     DATA.forEach(function(a){
       var extra=[];
       Object.keys(a.brands||{}).forEach(function(k){ (a.brands[k]||[]).forEach(function(b){ extra.push(b[0]); }); });
@@ -690,7 +746,7 @@ function proposalBlock(a,list){
   if(badPair.length){
     route='Bilayer tablet, one API per layer';
     why='a pair in this combination is flagged against being in one blend: '+badPair.map(function(p){return esc(p.x.label)+' + '+esc(p.y.label);}).join(', ')+'. Separating them into two layers is the way to keep them apart in one tablet.';
-    cite=badPair.map(function(p){ var v=pairVerdict(p); return v&&v.e&&v.e.src?v.e.src.map(function(i){return SRC[i]?esc(SRC[i][0]):'';}).filter(Boolean).join('; '):''; }).filter(Boolean).join('; ');
+    cite=badPair.map(function(p){ var v=pairVerdict(p); return v&&v.e&&v.e.src?v.e.src.map(function(ref){ var s=srcById(ref); return s?esc(s.title):''; }).filter(Boolean).join('; '):''; }).filter(Boolean).join('; ');
   } else if(all.some(function(x){ return String(x.doseMode||'').match(/modified|extended|er\b|sr\b/i)||(x.capsule&&x.capsule.state==='release'); })){
     route='Bilayer tablet, immediate-release layer and modified-release layer';
     why='at least one API in this set is held at a modified-release strength in its own record, so its release has to be set separately from the other.';
@@ -736,9 +792,21 @@ function comboBlock(a,list,res){
 }
 function srcList(ids){
   var h='<ol class="refs">';
-  ids.forEach(function(i){ var s=SRC[i]; if(!s) return; h+='<li>'+esc(s[0])+(s[1]?'<br><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[1])+'</a>':'')+'</li>'; });
+  ids.forEach(function(ref){
+    var s=srcById(ref);
+    /* a citation that cannot resolve is printed, not dropped: a shorter list
+       would read as a complete one, which is the failure this change exists
+       to stop */
+    if(!s){ refMissing(ref); h+='<li class="refmissing" style="color:#b00020">reference not in this build: '+esc(String(ref))+'</li>'; return; }
+    h+='<li>'+esc(s.title)+(s.url?'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a>':'')+'</li>';
+  });
   return h+'</ol>';
 }
+/* the numbers in this block's sentences ("(ref 36)", "(ref 37)") are registry
+   positions printed to the reader. build/printed-refs.json binds each one to the
+   id that position holds, and build/sources.py check fails the build if a
+   position stops holding it. The words are not changed here: naming the document
+   instead of the number is a reader-facing change that needs the owner's word. */
 function coatBlock(a,core){
   var t=a.coatType, mode=S.coat, h='';
   var rec = (t==='enteric')?COAT.enteric[a.id]:null;
@@ -3696,53 +3764,52 @@ function openMine(){
 }
 
 /* ---------- preformulation data collection checklist ---------- */
-var SB=49;
 var CHK=[
  {g:'The molecule and the dose',id:'assay',t:'Assay and impurity profile of the API lot',
   w:'How pure the material you will actually compress is, and which impurities must not grow. It sets the specification you will be judged against and can stop the project before any formula work.',
-  r:[SB+7,SB+8]},
+  r:['s-fryrcwmjnf','s-bsztvv4cg2']},
  {g:'The molecule and the dose',id:'dose',t:'Dose and target release profile',
   w:'The dose fixes the drug load and the smallest tablet you can make; immediate or modified release decides the whole design before you choose an excipient.',
-  r:[SB+0,SB+9]},
+  r:['s-5vxpqalzo6','s-aqzyn7d6i7']},
  {g:'The molecule and the dose',id:'bcs',t:'BCS class (solubility and permeability)',
   w:'Says whether dissolution or permeability limits absorption, which fixes the dissolution method and whether a biowaiver can replace a bioequivalence study.',
-  r:[SB+2,SB+3,0]},
+  r:['s-x5tzr73ybi','s-rie3f6q3im','s-zlk5zkzs4o']},
  {g:'The molecule and the dose',id:'pka',t:'pKa and ionisation state at each pH',
   w:'Gives the charge on the molecule at gastric and intestinal pH, which decides salt selection, pH-dependent solubility, and whether it ion-pairs with charged excipients or with a second API.',
-  r:[SB+21,SB+0]},
+  r:['s-cd355p4xyi','s-5vxpqalzo6']},
  {g:'Solubility and stability in solution',id:'sol',t:'Solubility in water and in the relevant media across pH',
   w:'A pH-solubility profile at 37 °C (water, 0.1 N HCl, pH 4.5, pH 6.8, and fasted and fed intestinal media) shows where the drug dissolves in the gut and which dissolution medium will discriminate.',
-  r:[SB+0,SB+12]},
+  r:['s-5vxpqalzo6','s-ok5agbd7tx']},
  {g:'Solubility and stability in solution',id:'phstab',t:'pH-stability profile in solution and in dispersion',
   w:'Shows the pH window where the molecule survives, which sets the granulation liquid, the pH of the excipient system, and the coating.',
-  r:[SB+4,SB+0]},
+  r:['s-n66onvoea6','s-5vxpqalzo6']},
  {g:'The solid state',id:'poly',t:'Polymorphism and salt-form screening (XRPD, DSC, TGA)',
   w:'Decides which solid form you develop, and whether granulation, drying or compression can convert it into a form with different solubility and stability.',
-  r:[SB+16,SB+17]},
+  r:['s-machoepukv','s-jh2xxvfaac']},
  {g:'The solid state',id:'psd',t:'Particle size distribution and morphology (laser diffraction, SEM)',
   w:'Sets flow, blend uniformity and dissolution rate; needles or a coarse cut may have to be milled before they can be blended or compressed.',
-  r:[SB+18,SB+1]},
+  r:['s-sohvvgrkos','s-fficatmwfl']},
  {g:'The solid state',id:'hygro',t:'Hygroscopicity (dynamic vapour sorption, or storage over saturated salt solutions)',
   w:'Decides the drying end point, the packaging, and whether the API can survive an aqueous granulation or a film coat.',
-  r:[SB+1,SB+4]},
+  r:['s-fficatmwfl','s-n66onvoea6']},
  {g:'Powder and compression',id:'density',t:'Bulk and tapped density, with the Carr index and the Hausner ratio',
   w:'The first test of whether direct compression is possible: a poor Carr index or Hausner ratio means the powder will not fill the die evenly and needs granulation.',
-  r:[SB+10,SB+13,SB+14]},
+  r:['s-tdihg2xv2e','s-tdsws34ylp','s-wcu4o66t6i']},
  {g:'Powder and compression',id:'flow',t:'Flow (angle of repose, flow through an orifice, or a shear cell)',
   w:'Predicts weight variation and die fill at production speed, and whether a glidant or a different process is needed.',
-  r:[SB+11,SB+1]},
+  r:['s-o7bsogqbdc','s-fficatmwfl']},
  {g:'Powder and compression',id:'comp',t:'Compressibility and compactability (hardness against compression force, Heckel analysis)',
   w:'Shows whether the API makes a strong compact on its own or needs a dry binder, a granulation, or a lower drug load.',
-  r:[SB+15,SB+1]},
+  r:['s-u6w2q4eq66','s-fficatmwfl']},
  {g:'Compatibility and stability',id:'compat',t:'Excipient compatibility by binary mixtures (1:1, 40 °C/75% RH, 4 weeks, assay plus XRPD or DSC)',
   w:'Rules excipients in or out before you spend a batch: it is the only evidence that this filler, binder or lubricant does not degrade this molecule.',
-  r:[SB+19,SB+9]},
+  r:['s-o5eyoaofcw','s-aqzyn7d6i7']},
  {g:'Compatibility and stability',id:'forced',t:'Forced degradation (acid, base, oxidation, heat, light, humidity)',
   w:'Gives you a stability-indicating method and shows which degradation routes the formula has to protect against; without it an assay change cannot be told apart from a method artefact.',
-  r:[SB+20,SB+6]},
+  r:['s-rrbsmzps7z','s-jltldvsq63']},
  {g:'Compatibility and stability',id:'photo',t:'Photostability (ICH Q1B)',
   w:'Decides whether the tablet needs an opaque or pigmented coat and whether the packaging has to be light-protective.',
-  r:[SB+5,SB+4]}
+  r:['s-knzguvgtqz','s-n66onvoea6']}
 ];
 function chkState(){ try{ return JSON.parse(localStorage.getItem(CHK_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function chkSave(st){ try{ localStorage.setItem(CHK_KEY,JSON.stringify(st)); }catch(e){} }
@@ -3755,7 +3822,9 @@ function openChecklist(){
   var g='';
   CHK.forEach(function(c){
     if(c.g!==g){ g=c.g; h+='<div class="sec">'+esc(g)+'</div>'; }
-    var refs=c.r.map(function(i){ return SRC[i]?esc(SRC[i][0]):''; }).filter(Boolean).join('; ');
+    /* a pointer that cannot resolve is named here, not dropped: a shorter list
+       reads as a complete one, which is the failure this change exists to stop */
+    var refs=c.r.map(function(ref){ var s=srcById(ref); if(s) return esc(s.title); refMissing(ref); return 'reference not in this build: '+esc(String(ref)); }).filter(Boolean).join('; ');
     h+='<div class="chk'+(st[c.id]?' done':'')+'" data-id="'+esc(c.id)+'"><input type="checkbox" '+(st[c.id]?'checked':'')+' aria-label="'+esc(c.t)+'"><div><p class="t">'+esc(c.t)+'</p><p class="w">'+esc(c.w)+'</p><p class="r">'+refs+'</p></div></div>';
   });
   h+='<button type="button" class="mini" id="chkClear" style="margin-top:6px">Clear all ticks</button>';
@@ -4167,6 +4236,7 @@ function bsDocHtml(a,N){
   h+='<tr><th>Done by</th><td class="wcol">&nbsp;</td><th>Checked by</th><td class="wcol">&nbsp;</td><th>Approved by</th><td class="wcol">&nbsp;</td></tr>';
   h+='</tbody></table></div>';
 
+  /* the printed numbers in this footer are bound to ids in build/printed-refs.json */
   h+='<p class="bsfoot">Sources on this sheet: Ph. Eur. 2.9.5 (uniformity of mass), 2.9.7 (friability), 2.9.1 (disintegration), 2.9.40 (uniformity of content), the Tablets and Capsules monographs (assay); the tool&rsquo;s coating references '+(enteric?'(ref 8 enteric study, ref 36 Colorcon)':'(ref 36 Colorcon Opadry sheet, ref 37 HPMC coating study)')+'; and the row&rsquo;s own process text for the route and any drying condition. Everything not tagged is a starting point to confirm on your equipment, not a validated value. A sheet filled in is a trial record: not a validation, a release, or a transfer approval.</p>';
   return h;
 }
@@ -4331,6 +4401,9 @@ function bsSteps(c){
       chTxt='Apply the coating: '+bsFmtG(c.coatG)+' g of dry film on '+bsFmtG(c.coreG)+' g of cores, that is '+fmt(cp.wg)+'% weight gain on the core ('+fmt(c.coatMg)+' mg per tablet).';
       tgTxt='Weight gain '+fmt(cp.wg)+'% on the core weight (the row states '+fmt(c.coatPct)+'%, which is on the finished tablet).';
     } else if(cp.kind==='enteric'){
+      /* (ref 8) below is a registry position printed to the reader: see
+         build/printed-refs.json, which binds it to an id and reports that this
+         number resolves to a different document than the sentence names */
       chTxt='Apply the enteric system in layers on '+bsFmtG(c.coreG)+' g of cores: '+cp.lines.map(function(l){return esc(l.name)+' '+fmt(l.pct)+'% = '+bsFmtG(l.g)+' g';}).join('; ')+'.';
       tgTxt='Each layer at the percentage shown ('+fmt(cp.wg)+'% total), then intact for 2 h in 0.1 N HCl (ref 8).';
     } else if(cp.kind==='inhouse'){

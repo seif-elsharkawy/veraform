@@ -77,29 +77,17 @@ var BASIS_TABLE={
   cetirizine:{cls:'starting',quote:'not a published quantitative formula'},
   desloratadine:{cls:'starting',quote:'not a published quantitative formula'}
 };
-/* the reference numbers inside a basis sentence count from 1; the stored
-   reference list counts from 0. Only a number that resolves to an entry in the
-   record's own list is used, and nothing is shown if it does not. */
-function basisDocs(a){
-  var t=String((a&&a.basis)||''), out=[], seen={}, m;
-  var re=/\bref\s*(\d+)/gi;
-  while((m=re.exec(t))){
-    var i=parseInt(m[1],10)-1;
-    if(i<0) continue;
-    var refs=(a.refs||[]);
-    if(refs.indexOf(i)<0) continue;
-    if(seen[i]) continue;
-    seen[i]=1;
-    var meta=(typeof PROV!=='undefined')?PROV.source(i):null;
-    out.push({i:i,name:meta?meta.name:('Reference '+(i+1)),url:meta?meta.url:'',status:meta?meta.status:''});
-  }
-  return out;
-}
+/* a basis sentence used to be able to point at a reference by number
+   ("ref 3"), which meant a position in the registry. No record in this build
+   writes one, and a position written into prose is exactly what this change
+   removes, so the parser is gone rather than left as a fourth way to point at
+   a source that nothing uses. A sentence that has to point at a document now
+   cites it by name and lets numberReferences number it. */
 function citedRefs(a){
   var out=[];
-  ((a&&a.refs)||[]).forEach(function(i){
-    var meta=(typeof PROV!=='undefined')?PROV.source(i):null;
-    if(meta) out.push({i:i,name:meta.name,url:meta.url,status:meta.status});
+  ((a&&a.refs)||[]).forEach(function(ref){
+    var meta=(typeof PROV!=='undefined')?PROV.source(ref):null;
+    if(meta) out.push({id:ref,name:meta.name,url:meta.url,status:meta.status});
   });
   return out;
 }
@@ -204,7 +192,7 @@ function basisInfo(a){
           : 'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'))};
   }
   return {cls:cls,rawCls:_recCls,meta:_meta,text:String((a&&a.basis)||''),
-          docs:basisDocs(a||{}),cited:citedRefs(a||{}),quote:e?e.quote:'',adapted:_adapted,doseAdapted:!!_adapted,weightAdapted:!!_wt};
+          docs:[],cited:citedRefs(a||{}),quote:e?e.quote:'',adapted:_adapted,doseAdapted:!!_adapted,weightAdapted:!!_wt};
 }
 document.addEventListener('click',function(e){
   var t=e.target;
@@ -3450,8 +3438,10 @@ function provRowsFor(a){
   /* the document the basis sentence names is the one the composition came
      from; the record's first reference is used only when the sentence names
      none, and the row says so. */
+  /* the record's first reference is the document its composition came from;
+     the traceability row says so, and the pointer is an id */
   var bi=basisInfo(a);
-  var src0=(bi.docs&&bi.docs.length)?bi.docs[0].i:((a.refs&&a.refs.length)?a.refs[0]:null);
+  var src0=(a.refs&&a.refs.length)?a.refs[0]:null;
   var meta=src0!=null?PROV.source(src0):null;
   var st=meta?meta.status:'Unverified / Requires confirmation';
   var org=(bi.cls==='starting')?'literature':'reference';
@@ -4687,9 +4677,9 @@ function numberReferences(root){
     var t=String(text||'').toLowerCase(), hit='';
     if(typeof SRC==='undefined') return '';
     SRC.forEach(function(src){
-      if(hit||!src||!src[0]||!src[1]) return;
-      var full=String(src[0]).slice(0,26).toLowerCase().replace(/\s+$/,'');
-      if(full.length>=18&&t.indexOf(full)>=0) hit=String(src[1]);
+      if(hit||!src||!src.title||!src.url) return;
+      var full=String(src.title).slice(0,26).toLowerCase().replace(/\s+$/,'');
+      if(full.length>=18&&t.indexOf(full)>=0) hit=String(src.url);
     });
     return hit;
   }
@@ -4802,8 +4792,8 @@ function numberReferences(root){
     function srcFor(t){
       var hit=null;
       SRC.forEach(function(src){
-        if(hit||!src||!src[0]) return;
-        var f=String(src[0]).split(/\s+[\u2014-]\s+/)[0].trim();
+        if(hit||!src||!src.title) return;
+        var f=String(src.title).split(/\s+[\u2014-]\s+/)[0].trim();
         if(f.length>=10&&String(t).indexOf(f)>=0) hit=src;
       });
       return hit;
@@ -4816,7 +4806,7 @@ function numberReferences(root){
     var nums=[];
     texts.forEach(function(o){
       var src=srcFor(o.t);
-      var es=addRefs(src?src[0]:o.t,null,src?null:o.k);
+      var es=addRefs(src?src.title:o.t,null,src?null:o.k);
       o.ns=es.map(function(e){return e.n;});
       o.ns.forEach(function(n){ if(nums.indexOf(n)<0) nums.push(n); });
     });
@@ -4923,10 +4913,10 @@ function numberReferences(root){
       if(!txt) return;
       var low=txt.toLowerCase();
       SRC.forEach(function(src){
-        if(!src||!src[0]) return;
-        var raw=(String(src[0]).match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*(?:\s?[A-Z]\d*(?!\w))?/i)||[])[0];
-        var _whole=String(src[0]).trim();
-        var _full=String(src[0]).split(/\s+[\u2014-]\s+/)[0].trim();
+        if(!src||!src.title) return;
+        var raw=(String(src.title).match(/\b(WO|EP|CN|US|JP|KR)\s?\d{4,}[A-Z0-9\/]*(?:\s?[A-Z]\d*(?!\w))?/i)||[])[0];
+        var _whole=String(src.title).trim();
+        var _full=String(src.title).split(/\s+[\u2014-]\s+/)[0].trim();
         if(_full.length>90) _full=_full.slice(0,90).replace(/\s+\S*$/,'');
         /* a source whose full title appears verbatim in the block is cited at its
            end, not cut short mid-title: the short form is only the fallback */
@@ -4934,7 +4924,7 @@ function numberReferences(root){
         if(!needle||needle.length<6) return;
         var _verbatim=(low.indexOf(needle.toLowerCase())>=0);
         if(!_verbatim&&normSrc(low).indexOf(normSrc(needle))<0) return;
-        var es=addRefs(src[0]);
+        var es=addRefs(src.title);
         if(!es.length) return;
         var _done=insertSupAfterText(block,needle,es[0].n)||insertSupAfterTextLoose(block,needle,es[0].n);
         /* a row's band sentence cites by pointer too: the number is the citation,

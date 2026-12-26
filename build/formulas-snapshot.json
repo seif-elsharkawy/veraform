@@ -26,10 +26,10 @@
    "Do not over-lubricate: above 1% magnesium stearate, disintegration and dissolution slow down. This formula sits at 0.43%."
   ],
   "refs": [
-   0,
-   2,
-   32,
-   122
+   "s-zlk5zkzs4o",
+   "s-4krrlmldwv",
+   "s-2id6f2lov2",
+   "s-spdjibuno7"
   ],
   "tw": 700.0,
   "twDoc": 699,
@@ -131,7 +131,7 @@
    "shell": "Gelatin, titanium dioxide (E171), ferric oxide red (E172)",
    "reason": "A 500 mg paracetamol capsule is marketed (size 0), but its SmPC gives the excipients only as a list, with no amounts. No percentage is shown rather than inventing one.",
    "refs": [
-    40
+    "s-bfnay5zgyc"
    ]
   },
   "coatType": "cosmetic",
@@ -221,11 +221,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 0,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -254,8 +255,8 @@
    "A 1000 mg strength needs a bigger tablet or a modified-release matrix; do not simply double the core."
   ],
   "refs": [
-   3,
-   29
+   "s-ml3q7axxqm",
+   "s-zc2vqibxeq"
   ],
   "tw": 650.0,
   "formula": [
@@ -587,11 +588,12 @@
   },
   "totalNote": "The paper’s Table 1 rows add to 643.75 mg and its text states a 650 mg tablet. The 6.25 mg difference is the document’s own: its table and its text do not agree, and both are printed here as it gives them.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 1,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   },
   "twDoc": 650
  },
@@ -622,9 +624,9 @@
    "Sticking/picking on punches is the usual scale-up failure; monitor punch temperature."
   ],
   "refs": [
-   4,
-   5,
-   33
+   "s-5jugy2vjw3",
+   "s-nph3a7xgna",
+   "s-5rwx27exur"
   ],
   "tw": 360.0,
   "formula": [
@@ -852,11 +854,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 2,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -886,8 +889,8 @@
    "Check coating adhesion and core friability before coating; a dusty core gives a porous film."
   ],
   "refs": [
-   6,
-   7
+   "s-dxs3zfop6g",
+   "s-p5c3ky6rbd"
   ],
   "tw": 230.0,
   "formula": [
@@ -1129,11 +1132,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 3,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -1160,9 +1164,9 @@
    "Bitterness is strong: film coat if the tablet is not swallowed whole."
   ],
   "refs": [
-   8,
-   9,
-   30
+   "s-7b53schmql",
+   "s-zbs5tf2fgp",
+   "s-sld4omjxkb"
   ],
   "tw": 594.0,
   "formula": [
@@ -1343,11 +1347,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 4,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -1376,8 +1381,8 @@
    "The document states a 500 mg tablet and the same paper reports the measured means of the tablets it made as 498 and 494 mg. The 500 mg is the document’s target; the difference is a real measured shortfall, not rounding."
   ],
   "refs": [
-   125,
-   26
+   "s-rdhpks6r6e",
+   "s-32zlmy7dhr"
   ],
   "tw": 500.0,
   "doseUnit": "mg",
@@ -1500,11 +1505,12 @@
   "bcsNote": "Class I, inherited from the metronidazole record on this tool, which takes it from the J Pharm Sci monograph it cites. One published author assigned class III to the same substance; both positions are printed on the parent card and neither is dropped here.",
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 5,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -1543,8 +1549,8 @@
    ]
   },
   "refs": [
-   127,
-   26
+   "s-4mp5patpjf",
+   "s-32zlmy7dhr"
   ],
   "capsule": {
    "state": "sr_pellets",
@@ -1581,11 +1587,12 @@
   "bcsNote": "Class I, inherited from the metronidazole record on this tool, which takes it from the J Pharm Sci monograph it cites. One published author assigned class III to the same substance; both positions are printed on the parent card and neither is dropped here.",
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 6,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -1613,9 +1620,9 @@
    "Pellets pressed into tablets need a soft, highly compressible filler and a protective coat, or the enteric film cracks."
   ],
   "refs": [
-   10,
-   11,
-   26
+   "s-47rb5ddrg5",
+   "s-dzxpxy4em5",
+   "s-32zlmy7dhr"
   ],
   "tw": 225.0,
   "formula": [
@@ -1813,8 +1820,8 @@
    "process": "Drug layering and coating in a fluid bed; dry to a water content of 0.5%, then fill 225 mg of pellets per capsule with a desiccant in the pack",
    "reason": "Omeprazole is not made as a plain powder capsule: it is enteric-coated pellets filled into a hard capsule. The fill weight of 225 mg per 20 mg capsule is stated in US 4,786,505 Example 2.",
    "refs": [
-    11,
-    12
+    "s-dzxpxy4em5",
+    "s-7ahvdnzfta"
    ],
    "formula": [
     [
@@ -2055,11 +2062,12 @@
   },
   "bcsNote": "Class II, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 267. This card printed \"not established here\" until that row was applied.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 7,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -2087,10 +2095,10 @@
    "Amorphous API is hygroscopic and crystallises: control granulation water and drying temperature."
   ],
   "refs": [
-   12,
-   13,
-   14,
-   26
+   "s-7ahvdnzfta",
+   "s-ijyrbwja2t",
+   "s-birbp7b2ph",
+   "s-32zlmy7dhr"
   ],
   "tw": 196.7,
   "formula": [
@@ -2401,11 +2409,12 @@
   },
   "bcsNote": "Class II, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 26. This card printed \"not established here\" until that row was applied.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 8,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -2432,9 +2441,9 @@
    "Dissolution is the patent's own data at pH 2.2, 75 rpm. It is not a specification."
   ],
   "refs": [
-   128,
-   14,
-   26
+   "s-tho5fnqiie",
+   "s-birbp7b2ph",
+   "s-32zlmy7dhr"
   ],
   "tw": 392.9,
   "doseUnit": "mg",
@@ -2635,11 +2644,12 @@
   "bcsNote": "Class II, inherited from the 20 mg atorvastatin record on this tool, which takes it from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 26. The substance is the same; the strength does not change the class.",
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 9,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -2668,9 +2678,9 @@
    "Losartan potassium carries a small potassium load (about 4.2 mg, roughly 0.11 mEq, per 50 mg tablet) - worth noting, though clinically minor."
   ],
   "refs": [
-   15,
-   16,
-   26
+   "s-vt2fejh4ri",
+   "s-5bjtwe76lg",
+   "s-32zlmy7dhr"
   ],
   "tw": 164.0,
   "formula": [
@@ -2901,11 +2911,12 @@
   },
   "bcsNote": "Class I, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 210. This card printed \"not established here\" until that row was applied.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 10,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -2932,8 +2943,8 @@
    "No dissolution or stability data are claimed here beyond the document's own."
   ],
   "refs": [
-   129,
-   26
+   "s-zyxkzjwid4",
+   "s-32zlmy7dhr"
   ],
   "tw": 309.05,
   "doseUnit": "mg",
@@ -3118,11 +3129,12 @@
   "bcsNote": "Class I, inherited from the 50 mg losartan record on this tool, which takes it from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 210.",
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 11,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -3150,9 +3162,9 @@
    "The reference product does contain lactose - which is why stability data, not the excipient list alone, decides."
   ],
   "refs": [
-   17,
-   145,
-   26
+   "s-57tfcgqjs5",
+   "s-mlyjbnie7u",
+   "s-32zlmy7dhr"
   ],
   "tw": 120.0,
   "formula": [
@@ -3330,11 +3342,12 @@
   },
   "bcsNote": "Classes III and IV, both printed: the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 164 gives 3 and 4 for this substance. The card prints both rather than choosing between them, and this record’s own monograph is what the card follows where a single class is needed.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 12,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -3362,9 +3375,9 @@
    "Dissolution medium matters - the USP method uses 0.1 N HCl, where solubility is high; a pH 6.8 method tells you much more about the risk."
   ],
   "refs": [
-   18,
-   19,
-   26
+   "s-3ekoz547kj",
+   "s-6x5sdhtqae",
+   "s-32zlmy7dhr"
   ],
   "tw": 765.0,
   "formula": [
@@ -3570,11 +3583,12 @@
   },
   "bcsNote": "Two positions are printed because they disagree. This card follows class IV, on the monograph this record holds. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 69, prints class 3 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 13,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -3601,10 +3615,10 @@
    "Penicillin handling: dust control and separate facilities are a regulatory requirement, not a preference."
   ],
   "refs": [
-   0,
-   1,
-   20,
-   144
+   "s-zlk5zkzs4o",
+   "s-cefwj3v64t",
+   "s-g6lklncjn4",
+   "s-x7jsdjiyar"
   ],
   "tw": 731.0,
   "formula": [
@@ -3748,7 +3762,7 @@
    "shell": "Gelatin, titanium dioxide (E171), colour",
    "reason": "Amoxicillin 500 mg capsules are marketed in Egypt and the SmPC states a size 0 hard capsule, but the fill amounts are not published. The tablet row stays the quantitative reference.",
    "refs": [
-    39
+    "s-vhdnv4kett"
    ]
   },
   "coatType": "cosmetic",
@@ -3891,11 +3905,12 @@
   },
   "bcsNote": "The WHO list carries amoxicillin trihydrate as class II/IV at 3000 mg and does not support class I at 875 mg. This card printed class I up to 875 mg on the strength of a biowaiver monograph it does not hold; that narrower claim is not sourced here, and the WHO position is what is printed. WHO Technical Report Series 1044, Annex 11 (the WHO list of essential medicines' BCS table): amoxicillin trihydrate is carried as II/IV at 3000 mg, cefixime as II/IV at 400 mg, doxycycline as I/III at 100 mg.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 14,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -3923,9 +3938,9 @@
    "The reference coat contains lactose: declare it for lactose-intolerant patients."
   ],
   "refs": [
-   21,
-   22,
-   0
+   "s-afdir3ihrc",
+   "s-dvobpbhrzu",
+   "s-zlk5zkzs4o"
   ],
   "tw": 792.0,
   "formula": [
@@ -4088,11 +4103,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 15,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -4120,7 +4136,7 @@
    "The reference coat contains lactose: declare it for lactose-intolerant patients."
   ],
   "refs": [
-   34
+   "s-2mrnmivs2i"
   ],
   "doseUnit": "mg",
   "refDose": 250,
@@ -4137,7 +4153,7 @@
    "process": "Dry granulation, filled into size 0 opaque locking capsules",
    "reason": "This tool's proposal for a 250 mg azithromycin capsule: a 470 mg fill in a size 0 shell. No document was found that states these four levels.",
    "refs": [
-    34
+    "s-2mrnmivs2i"
    ],
    "formula": [
     [
@@ -4232,11 +4248,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 16,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -4264,9 +4281,9 @@
   ],
   "saltBasis": "The label claim on this card is berberine hydrochloride, the salt: the 100 mg strength is 100 mg of the hydrochloride as the label writes it, and no base conversion is applied because the claim is written on the salt. A product that states its strength as berberine base would need a different factor, and this tool would say so on the row.",
   "refs": [
-   23,
-   24,
-   121
+   "s-arauks3xxe",
+   "s-mbwdqc2ys2",
+   "s-2va5kyk77u"
   ],
   "tw": 148.5225,
   "formula": [
@@ -4396,11 +4413,12 @@
   },
   "bcsNote": "The sources disagree: Pharmaceutics 16(9) 1116, PMC10675484 and PMC3134654 all print class III; this card records class II. Both are printed.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 17,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   },
   "pctBasis": {
    "Colloidal silicon dioxide": "The patent states 1.8% of the 144.9 mg plain tablet, which is the 2.6 mg this row carries. This column states every mass on the 148.52 mg coated tablet, where 2.6 mg is 1.75%."
@@ -4431,8 +4449,8 @@
    "Do not apply heat in processing; cholecalciferol isomerises."
   ],
   "refs": [
-   25,
-   26
+   "s-ogvatiwatz",
+   "s-32zlmy7dhr"
   ],
   "tw": 200.0,
   "formula": [
@@ -4618,11 +4636,12 @@
   },
   "twNote": "The record holds no sentence in which the document states a tablet weight; the 200 mg is this tool’s target.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 18,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -4650,8 +4669,8 @@
    "Class III: dissolution is the critical test, and it is fast - a small lubricant or coat change can move it."
   ],
   "refs": [
-   27,
-   28
+   "s-stcuoybvo3",
+   "s-t3xmhxawku"
   ],
   "tw": 119.14,
   "formula": [
@@ -4862,11 +4881,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 19,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -4894,10 +4914,10 @@
    "The 400 mg strength is a capsule in Egypt; a 400 mg tablet would carry about 450 mg of API substance and weigh about 640 mg."
   ],
   "refs": [
-   144,
-   72,
-   26,
-   38
+   "s-x7jsdjiyar",
+   "s-gwgiwhi3hb",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 322.0,
   "formula": [
@@ -4986,7 +5006,7 @@
    "shell": "Gelatin, titanium dioxide, iron oxides, shellac",
    "reason": "Cefixime capsules are marketed in Egypt (Suprax 200 and 400 mg). The label gives the excipients as a list with no amounts, so no percentage is shown rather than inventing one.",
    "refs": [
-    71
+    "s-xdn2yqsopq"
    ]
   },
   "coatType": "film",
@@ -5082,11 +5102,12 @@
   },
   "bcsNote": "The WHO list carries cefixime as class II/IV at 400 mg. This card previously printed class IV alone; the WHO position is what is printed now. WHO Technical Report Series 1044, Annex 11 (the WHO list of essential medicines' BCS table): amoxicillin trihydrate is carried as II/IV at 3000 mg, cefixime as II/IV at 400 mg, doxycycline as I/III at 100 mg.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 20,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -5115,9 +5136,9 @@
    "The tablet is taken after food; the label states bioavailability is about 37% fasting and 52% with food, so the food instruction is part of the therapy, not a convenience."
   ],
   "refs": [
-   73,
-   26,
-   38
+   "s-qgcrauwz67",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 431.5,
   "formula": [
@@ -5316,11 +5337,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 21,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -5348,9 +5370,9 @@
    "Do not design a split tablet: the label requires the tablet whole."
   ],
   "refs": [
-   74,
-   75,
-   38
+   "s-jtjbgl2mmm",
+   "s-dnqtlaj2hy",
+   "s-3vxk4jownd"
   ],
   "tw": 657.0,
   "formula": [
@@ -5534,11 +5556,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 22,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -5566,10 +5589,10 @@
    "Clarithromycin is a CYP3A4 inhibitor; that is a clinical interaction rather than a formulation one, but it is why fixed-dose H. pylori packs are common."
   ],
   "refs": [
-   76,
-   77,
-   38,
-   26
+   "s-lgw7npliae",
+   "s-oviapzrmw2",
+   "s-3vxk4jownd",
+   "s-32zlmy7dhr"
   ],
   "tw": 697.0,
   "formula": [
@@ -5792,11 +5815,12 @@
   },
   "bcsNote": "Two positions are printed because they disagree. This card follows class II, on the monograph this record holds, which classifies clarithromycin as low solubility and high permeability. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 71, prints class 4 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 23,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -5825,7 +5849,7 @@
    "Light-sensitive: amber blister or opaque HDPE."
   ],
   "refs": [
-   79
+   "s-yxc7piyvpc"
   ],
   "doseUnit": "mg",
   "refDose": 100,
@@ -5841,7 +5865,7 @@
    "process": "Blend, slug or dry granulate if the bulk density is low, fill 357 mg per capsule",
    "reason": "Doxycycline hyclate is classically a capsule (Vibramycin 100 mg in Egypt). The fill weight is calculated from the reference excipient list, not quoted from a published formula.",
    "refs": [
-    79
+    "s-yxc7piyvpc"
    ],
    "formula": [
     [
@@ -5946,11 +5970,12 @@
   },
   "bcsNote": "The WHO list carries doxycycline as class I/III at 100 mg and leaves the choice between them open pending permeability data. This card printed class I alone; both positions are printed here. WHO Technical Report Series 1044, Annex 11 (the WHO list of essential medicines' BCS table): amoxicillin trihydrate is carried as II/IV at 3000 mg, cefixime as II/IV at 400 mg, doxycycline as I/III at 100 mg.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 24,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -5979,9 +6004,9 @@
    "Film coat for light protection; the molecule is not photostable enough to sell bare."
   ],
   "refs": [
-   80,
-   81,
-   38
+   "s-wa5pdpuo42",
+   "s-vul6svlkqe",
+   "s-3vxk4jownd"
   ],
   "tw": 123.2,
   "formula": [
@@ -6220,11 +6245,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 25,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -6252,9 +6278,9 @@
    "Dissolution: if the pH 6.8 profile is flat, the reference method adds a surfactant rather than changing the formula."
   ],
   "refs": [
-   82,
-   83,
-   38
+   "s-wz5pymeyja",
+   "s-mqhufsmqau",
+   "s-3vxk4jownd"
   ],
   "tw": 250.0,
   "formula": [
@@ -6514,11 +6540,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 26,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -6547,9 +6574,9 @@
    "Low dose: 10 mg in 150 mg, so blend and content uniformity both need validation."
   ],
   "refs": [
-   84,
-   85,
-   38
+   "s-cv2mtdbvbe",
+   "s-ero2r7rrzs",
+   "s-3vxk4jownd"
   ],
   "tw": 150.0,
   "formula": [
@@ -6726,11 +6753,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 27,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -6758,10 +6786,10 @@
    "Capsules are marketed in Egypt (Disartan, Cardovaldon) but no fill composition is published."
   ],
   "refs": [
-   86,
-   87,
-   26,
-   38
+   "s-pr7sewujrt",
+   "s-cn7frchtzr",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 212.0,
   "formula": [
@@ -6995,11 +7023,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 28,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -7027,9 +7056,9 @@
    "Do not over-lubricate: at 1.3% magnesium stearate the dissolution of a 2 mg tablet is already at risk."
   ],
   "refs": [
-   88,
-   26,
-   38
+   "s-rolzka475e",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 117.5,
   "formula": [
@@ -7284,11 +7313,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 29,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -7316,9 +7346,9 @@
    "The film coat is thin (about 2-3%): a heavy coat adds weight and nothing else at this drug load."
   ],
   "refs": [
-   89,
-   90,
-   38
+   "s-lohodu332l",
+   "s-cq23znjdtn",
+   "s-3vxk4jownd"
   ],
   "tw": 398.5,
   "formula": [
@@ -7519,11 +7549,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 30,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -7551,10 +7582,10 @@
    "The tablet is small (about 145 mg); keep the coat at 2-3% or the weight gain starts to dominate the unit."
   ],
   "refs": [
-   91,
-   92,
-   93,
-   38
+   "s-ysfgvpxugd",
+   "s-tbvyyiafhz",
+   "s-qdbugoqrhk",
+   "s-3vxk4jownd"
   ],
   "tw": 144.0,
   "formula": [
@@ -7745,11 +7776,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 31,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -7777,9 +7809,9 @@
    "The Egyptian market has both immediate-release capsules and sustained-release pellets; the formula here is the immediate-release tablet."
   ],
   "refs": [
-   94,
-   95,
-   38
+   "s-47zzgnri2o",
+   "s-ynj6jlxktm",
+   "s-3vxk4jownd"
   ],
   "tw": 247.5,
   "formula": [
@@ -8015,11 +8047,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 32,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -8047,10 +8080,10 @@
    "Do not over-granulate: dense granules of a hydrophobic API dissolve slower, not faster."
   ],
   "refs": [
-   96,
-   97,
-   26,
-   38
+   "s-kydlwba4gs",
+   "s-wojgvfbb2o",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": null,
   "doseUnit": "mg",
@@ -8067,7 +8100,7 @@
    "process": "Wet granulate with SLS in the granulating liquid, dry, blend with lubricant, fill 450 mg per capsule",
    "reason": "Celecoxib is a capsule in Egypt and in the reference product. The fill weight is calculated from the reference excipient list, not quoted from a published formula.",
    "refs": [
-    97
+    "s-wojgvfbb2o"
    ],
    "formula": [
     [
@@ -8179,11 +8212,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 33,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -8211,10 +8245,10 @@
    "Do not over-granulate: dense granules of a hydrophobic API dissolve slower, not faster."
   ],
   "refs": [
-   96,
-   97,
-   26,
-   38
+   "s-kydlwba4gs",
+   "s-wojgvfbb2o",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 340.0,
   "doseUnit": "mg",
@@ -8259,11 +8293,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 33.5,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   },
   "formula": [
    [
@@ -8390,10 +8425,10 @@
    "The 40 mg strength doubles the drug layer on the same sugar sphere: check that the pellet still fits the capsule size."
   ],
   "refs": [
-   99,
-   98,
-   38,
-   26
+   "s-i6yqebijdh",
+   "s-aga6p3bhfo",
+   "s-3vxk4jownd",
+   "s-32zlmy7dhr"
   ],
   "tw": 214.4,
   "formula": [
@@ -8524,7 +8559,7 @@
    "process": "Drug layering and coating in a fluid bed; dry to 1.5% water, then fill 214 mg of pellets per capsule with a desiccant in the pack",
    "reason": "Esomeprazole is not made as a powder capsule: it is enteric-coated pellets filled into a hard capsule. The fill weight follows the pellet formula above.",
    "refs": [
-    99
+    "s-i6yqebijdh"
    ],
    "formula": [
     [
@@ -8636,11 +8671,12 @@
   },
   "bcsNote": "Class III, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 119. This card printed \"not established here\" until that row was applied.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 34,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -8668,10 +8704,10 @@
    "The 20 mg and 40 mg strengths share a core weight in the reference product; decide between a common blend and proportional weights before you validate."
   ],
   "refs": [
-   100,
-   98,
-   26,
-   38
+   "s-ezfwhawo4u",
+   "s-aga6p3bhfo",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 252.2,
   "formula": [
@@ -8860,11 +8896,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 35,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -8892,9 +8929,9 @@
    "The 5 mg strength uses the same blend at a lower API share; do not change the filler ratio between strengths or the dissolution profile shifts."
   ],
   "refs": [
-   101,
-   102,
-   38
+   "s-d4kzkumrvx",
+   "s-54i5k46arn",
+   "s-3vxk4jownd"
   ],
   "tw": 171.8,
   "formula": [
@@ -9146,11 +9183,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 36,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -9178,9 +9216,9 @@
    "An 8% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant."
   ],
   "refs": [
-   103,
-   26,
-   38
+   "s-zy6dqkxmvh",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 247.7,
   "formula": [
@@ -9419,11 +9457,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 37,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -9452,9 +9491,9 @@
    "Scored tablets need a validated subdivision test: a 10 mg tablet split in half must still pass uniformity of mass."
   ],
   "refs": [
-   104,
-   26,
-   38
+   "s-qkpupiggv5",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 129.3,
   "formula": [
@@ -9660,11 +9699,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 38,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -9692,10 +9732,10 @@
    "Orodispersible tablets are the common form in Egypt (Aerius, Alergaway); this row is the conventional film-coated tablet."
   ],
   "refs": [
-   105,
-   106,
-   26,
-   38
+   "s-gydwwud56b",
+   "s-ns6t2arlmr",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd"
   ],
   "tw": 159.0,
   "formula": [
@@ -9885,11 +9925,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 39,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -9917,8 +9958,8 @@
    "Menthol and saccharin are taste-masking, not functional to release."
   ],
   "refs": [
-   114,
-   26
+   "s-x5ag5mqzy5",
+   "s-32zlmy7dhr"
   ],
   "tw": 200.0,
   "formula": [
@@ -10125,11 +10166,12 @@
   },
   "bcsNote": "Class II, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 343. This card printed \"not established here\" until that row was applied.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 40,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -10156,8 +10198,8 @@
    "HPMC K15M and Kollidon SR together set the release; the paper reports zero-order kinetics for most batches, not for all."
   ],
   "refs": [
-   113,
-   26
+   "s-wy4k7jvmgg",
+   "s-32zlmy7dhr"
   ],
   "tw": 350.0,
   "formula": [
@@ -10327,11 +10369,12 @@
   },
   "bcsNote": "Class I, from the EMA assessment report for Lacosamide Accord, which classifies the substance rather than the release form. This card printed \"not established here\" until that report was applied.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 41,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -10358,8 +10401,8 @@
    "The paper measured release in water and at pH 1.2, 4.0 and 6.8; the record does not claim which medium matters for a given patient."
   ],
   "refs": [
-   112,
-   26
+   "s-lqrd46eoue",
+   "s-32zlmy7dhr"
   ],
   "tw": 204.0,
   "formula": [
@@ -10529,11 +10572,12 @@
   },
   "bcsNote": "Class I, from the EMA assessment report for Lacosamide Accord. The classification is on the substance, not on the release form, so a sustained-release tablet carries the same class.",
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 42,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -10567,10 +10611,10 @@
    "The excipient list, and how far it can be checked. Section 6.1 of the Reparil-Gel N leaflet names the eight excipients this table carries. That leaflet sits behind a captcha: it was read on 25 December 2026, could not be reached again on 26 December 2026, and nobody can re-check the list independently. The amounts in the table are this tool's proposal and rest on no document."
   ],
   "refs": [
-   115,
-   116,
-   143,
-   146
+   "s-mt555gbl54",
+   "s-ooupfuwerx",
+   "s-3jo625uosm",
+   "s-rkq4kbc2d3"
   ],
   "tw": 100.0,
   "formula": [
@@ -11005,11 +11049,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 43,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -11175,11 +11220,12 @@
    }
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 44,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -11208,8 +11254,8 @@
    "No dissolution specification and no stability data are given for this example."
   ],
   "refs": [
-   117,
-   23
+   "s-3exoj7dlkj",
+   "s-arauks3xxe"
   ],
   "tw": 936.0,
   "doseUnit": "mg",
@@ -11310,11 +11356,12 @@
   },
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 45,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   },
   "pctBasis": {
    "Croscarmellose sodium": "The document states 2.0% of the 900 mg core, which is the 18.00 mg this row carries. This column states every mass on the 936 mg coated tablet, where 18.00 mg is 1.92%."
@@ -11343,8 +11390,8 @@
    "This is a different product from the 100 mg dispersible tablet on this tool, which is a patent formula. Two records at one strength is deliberate: they are two products from two documents, and neither is an average of the other."
   ],
   "refs": [
-   119,
-   23
+   "s-fcgsqevebl",
+   "s-arauks3xxe"
   ],
   "tw": 148.9,
   "doseUnit": "mg",
@@ -11405,11 +11452,12 @@
   },
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 46,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -11435,8 +11483,8 @@
    "No dissolution specification and no stability data beyond the patent's own tables."
   ],
   "refs": [
-   118,
-   26
+   "s-rgsrmmkxx6",
+   "s-32zlmy7dhr"
   ],
   "tw": 384.8,
   "doseUnit": "mg",
@@ -11590,11 +11638,12 @@
   "bcsNote": "Class II, inherited from the berberine record on this tool. That record prints both positions: the 2024 experimental classification gives II, and Pharmaceutics 16(9) 1116, PMC10675484 and PMC3134654 print III.",
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 47,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -11621,7 +11670,7 @@
    "No dissolution or stability data are given."
   ],
   "refs": [
-   120
+   "s-mlrj2zrqvk"
   ],
   "tw": 900.0,
   "doseUnit": "mg",
@@ -11761,11 +11810,12 @@
   "totalNote": "The rows add up to 899.5 mg and the document states a 900 mg tablet. The 0.5 mg is the patent’s own arithmetic: its example prints those row figures and that tablet weight, and neither has been moved to meet the other. Read the total as the sum of the rows, not as the document’s weight.",
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 48,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -11791,8 +11841,8 @@
    "A 2.5 mg dose in a 250 mg tablet is 1%: content uniformity depends on the micronisation and the blending time, both of which the patent specifies."
   ],
   "refs": [
-   123,
-   124
+   "s-leylddf357",
+   "s-lntquxnpqb"
   ],
   "tw": 250.0,
   "doseUnit": "mg",
@@ -11935,11 +11985,12 @@
   },
   "bandUnits": {},
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 49,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  },
  {
@@ -11968,7 +12019,7 @@
    "The bands on the rows are the patent\\u2019s own preferred ranges for this combination, quoted on each row; every row sits inside its own band."
   ],
   "refs": [
-   142
+   "s-7orhao5hwv"
   ],
   "tw": 150.0,
   "doseUnit": "mg",
@@ -12062,11 +12113,12 @@
    "Magnesium stearate": "%"
   },
   "_meta": {
-   "schema": 1,
+   "schema": 2,
    "schemaName": "veraform.formula-record",
-   "revision": 1,
+   "revision": 2,
    "order": 50,
-   "source": "veraform index.html, build/data-blocks.html"
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id"
   }
  }
 ]
