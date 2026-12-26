@@ -1189,6 +1189,93 @@ function chemSubstance(a){
   return found;
 }
 window.chemSubstance=chemSubstance;
+/* ---------- one property, more than one figure ----------
+   The record's own solubility sentence and the chemical data block can print
+   different figures for the same property. This does not choose between them
+   and does not invent a form or a condition: it names each figure with the
+   source it comes from, says what is knowable about the form, and leaves the
+   reader able to see why more than one figure can be right. */
+var SOL_UNITS={'mg/ml':1,'g/l':1,'mg/l':0.001,'\u00b5g/ml':0.001,'\u03bcg/ml':0.001,'ug/ml':0.001};
+function solFigures(text){
+  var out=[]; if(!text) return out;
+  var NUM='\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?';
+  var re=new RegExp('([<>]?\\s*'+NUM+'(?:\\s*(?:-|\\u2013|to)\\s*'+NUM+')?)\\s*(mg\\s*\\/\\s*m[lL]|g\\s*\\/\\s*[lL]|\\u00b5g\\s*\\/\\s*m[lL]|\\u03bcg\\s*\\/\\s*m[lL]|ug\\s*\\/\\s*m[lL]|mg\\s*\\/\\s*[lL])','g');
+  var m;
+  while((m=re.exec(String(text)))){
+    var raw=m[1].replace(/\s/g,''), unit=m[2].toLowerCase().replace(/\s/g,'');
+    var f=SOL_UNITS[unit]; if(!f) continue;
+    var nums=(raw.match(new RegExp(NUM,'g'))||[]).map(Number).filter(function(x){ return isFinite(x); });
+    if(!nums.length) continue;
+    var lo,hi;
+    if(nums.length===1){ lo=hi=nums[0]; } else { lo=Math.min.apply(null,nums); hi=Math.max.apply(null,nums); }
+    lo*=f; hi*=f;
+    if(raw.charAt(0)==='<') lo=0;
+    if(raw.charAt(0)==='>') hi=Infinity;
+    var dup=out.some(function(o){ return Math.abs(o.lo-lo)<1e-12&&(o.hi===hi||Math.abs(o.hi-hi)<1e-12); });
+    if(!dup) out.push({lo:lo,hi:hi,raw:m[0].replace(/\s+/g,' ').trim()});
+  }
+  return out;
+}
+/* how far apart two figures are, as a factor; 1 when the ranges overlap */
+function solGap(a,b){
+  if(a.hi<b.lo) return b.lo/Math.max(a.hi,1e-12);
+  if(b.hi<a.lo) return a.lo/Math.max(b.hi,1e-12);
+  return 1;
+}
+var SOL_FORMS=['free acid','calcium salt','potassium','sodium','hydrochloride','hydrobromide','maleate','fumarate','succinate','tartrate','mesylate','besylate','trihydrate','dihydrate','monohydrate','sesquihydrate','amorphous','crystalline','base'];
+function solFormsIn(s){ s=String(s||'').toLowerCase(); return SOL_FORMS.filter(function(w){ return s.indexOf(w)>=0; }); }
+function solConflictRows(a){
+  if(!a) return null;
+  var chem=(typeof chemSubstance==='function')?chemSubstance(a):null;
+  if(!chem||!chem.length) return null;
+  var rec=solFigures(a.sol); if(!rec.length) return null;
+  var rows=[];
+  (chem[0].sol||[]).forEach(function(e){
+    solFigures(e.v).forEach(function(bp){
+      var best=Infinity;
+      rec.forEach(function(r){ var g=solGap(r,bp); if(g<best) best=g; });
+      if(best>2) rows.push({block:bp.raw,src:(e.s||[]).join(', '),cited:String((e.d||[])[0]||''),ratio:best});
+    });
+  });
+  if(!rows.length) return null;
+  /* a source this record's own basis already argues about is not repeated here:
+     the block says the basis explains it, rather than making the argument twice */
+  var explained=rows.some(function(r){
+    var toks=[String(r.src)];
+    var m=/\(([^)]+)\)/.exec(String(r.src)); if(m) toks.push(m[1]);
+    toks.push(String(r.src).split(' (')[0]);
+    var basis=String(a.basis||'');
+    return toks.some(function(t){ return t&&basis.indexOf(t)>=0; });
+  });
+  return {rec:rec,rows:rows,chemName:String(chem[0].name||''),explained:explained};
+}
+function solConflictBlock(a){
+  var c=solConflictRows(a); if(!c) return '';
+  var n=c.rows.length+1;
+  var numWord=(n===2)?'Two figures':(n===3?'Three figures':(n+' figures'));
+  var srcTxt=c.rows.map(function(r){
+    var f=(r.ratio<10)?(r.ratio.toFixed(1)+'x'):(Math.round(r.ratio)+'x');
+    return '<b>'+esc(r.src||'an unnamed database')+'</b> &ldquo;'+esc(r.block)+'&rdquo; ('+f+' apart)';
+  });
+  var own=solFormsIn(a&&a.name).filter(function(w){ return solFormsIn(c.chemName).indexOf(w)<0; });
+  var cited='';
+  for(var i=0;i<c.rows.length;i++){ if(c.rows[i].cited){ cited=c.rows[i].cited; break; } }
+  var citedDiffers=cited&&String(a.name||'').trim()&&cited.toLowerCase()!==String(a.name||'').trim().toLowerCase();
+  var know;
+  if(citedDiffers){
+    know='The database entries are cited under '+esc(cited)+' and this record is '+esc(String(a.name||''))+'; neither states which form or which conditions it measured, so the figures can all be right for what each one measured.';
+  } else if(own.length){
+    know='This record is '+esc(String(a.name||''))+'; the database entries are filed under '+esc(c.chemName)+', and neither states which form or which conditions it measured: the figures can all be right for what each one measured.';
+  } else {
+    know='Neither this record\u2019s sentence nor the database entries state the form or the conditions each figure was measured in: the figures can all be right for what each one measured.';
+  }
+  if(c.explained) know+=' The record\u2019s own basis says why the figure it does not use is not used here.';
+  var h='<div class="msg warn" data-solconflict="1" data-solconflict-count="'+c.rows.length+'">';
+  h+='<b>Aqueous solubility: '+esc(numWord.toLowerCase())+', and this card does not choose between them.</b> ';
+  h+='This record prints \u201c'+esc(String((a&&a.sol)||'').replace(/\.\s*$/,''))+'\u201d. The chemical data block prints, for the same property: '+srcTxt.join(' and ')+'. ';
+  h+='<span class="small">'+know+'</span></div>';
+  return h;
+}
 function chemBlock(a){
   /* the block is keyed on the substance, not on the record: a record with two
      actives prints both, and a substance shared by several records carries one
@@ -1879,6 +1966,7 @@ function renderCard(){
     h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
   });
   h+='</div></div></details>';
+  h+=solConflictBlock(a);
 
   list.forEach(function(o){
     h+='<details><summary>'+esc(o.label)+' properties</summary><div class="body"><div class="kv">';
