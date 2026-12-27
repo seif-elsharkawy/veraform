@@ -221,6 +221,12 @@ for (const d of DOCS) {
 </script>`;
   }
   if (extra) out = out.replace('</body>', extra + '\n</body>');
+  /* the excipients page is static: it cannot host the records view, so its control
+     is a link to the one renderer, carrying the excipient to open on. */
+  if (d.slug === 'excipients') {
+    out = out.replace(/<button[^>]*id="exToRecs"[^>]*>[^<]*<\/button>/,
+      '<a class="btn" id="exToRecs" href="index.html#exc=' + encodeURIComponent('magnesium stearate') + '">Records that use an excipient</a>');
+  }
   fs.writeFileSync(path.join(ROOT, d.slug + '.html'), out);
   written.push({ slug: d.slug, title, kb: Math.round(out.length / 1024), toc: tocItems.length });
 }

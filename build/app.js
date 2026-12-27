@@ -1836,11 +1836,20 @@ function openExcRef(){
   h+='<div class="iidp">It is <b>not</b> a recommended concentration, <b>not</b> a typical use level, <b>not</b> a universal safety limit, and <b>not</b> a maximum allowable concentration for every formulation. Those are four different claims and this tool makes none of them.</div>';
   h+='<div class="iidp">What the tool shows: the maximum potency per unit dose with its dosage form and route, the number of IID records behind it, the database date and the access date. What it does not have: a literature typical level or an in-house precedent for each excipient. Those are named as missing rather than estimated.</div>';
   h+='<div class="iidp">An actual formulation-specific justification belongs with the formula, not with the database: record it on the excipient row in the studio, and it is kept with the version.</div></div>';
-  h+='<div class="askbtns" style="margin:0 0 10px"><button type="button" class="btn" id="exToRecs">Records that use an excipient</button></div>';
+  /* On the app it opens the view in a sheet. On the built excipients page there is
+     no view to open - that page is static HTML captured at build time - so the
+     control is a link to the one renderer, carrying the excipient to open on.
+     One renderer, one source of truth: two copies of these rows would be two
+     things that can disagree. */
+  var _isDoc=!document.getElementById('data');
+  h+='<div class="askbtns" style="margin:0 0 10px">'+(_isDoc
+    ? '<a class="btn" id="exToRecs" href="index.html#exc='+encodeURIComponent('magnesium stearate')+'">Records that use an excipient</a>'
+    : '<button type="button" class="btn" id="exToRecs">Records that use an excipient</button>')+'</div>';
   h+='<input class="exq" id="exq" type="search" placeholder="Filter excipients \u00b7 hypromellose, stearate, surfactant">';
   h+='<div id="exlist">';
   EXCREF.list.forEach(function(d){ h+=exItem(d); });
   h+='</div>';
+  if(!_isDoc) h+='<div class="small" style="margin:10px 0 0">The full reference page is <a href="excipients.html">excipients.html</a>.</div>';
   openSheet('Excipients ('+EXCREF.list.length+')',h);
   var _exr=document.getElementById('exToRecs');
   /* A swallowed exception turns a broken control into a control that appears to
@@ -1848,7 +1857,7 @@ function openExcRef(){
      function was not there, the call threw, and the catch ate it. So the control
      is only drawn where the view exists, and a failure is said out loud in the
      sheet rather than hidden. */
-  if(_exr){
+  if(_exr&&_exr.tagName==='BUTTON'){
     if(typeof openExcToRecords==='function'){
       _exr.onclick=function(){
         try{ openExcToRecords(); }
@@ -4473,6 +4482,17 @@ function backToList(){
 }
 function _applyHashView(){
   try{
+    /* a link from the built excipients page lands here with the excipient to open:
+       the page carries no renderer of its own, so it hands the reader to this one */
+    var _x=/^#exc=([^&]+)/.exec(location.hash||'');
+    if(_x){
+      var _k=decodeURIComponent(_x[1]||'');
+      setTimeout(function(){
+        try{ if(typeof openExcToRecords==='function') openExcToRecords(_k); }
+        catch(e){ try{ console.error('[excipients] the records view failed to open:', e); }catch(_e){} }
+      },400);
+      return;
+    }
     var m=/^#api=([^&]+)/.exec(location.hash||'');
     if(!m) return;
     /* the record is its own view at every width: the dashboard above it is
