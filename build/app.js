@@ -2003,8 +2003,19 @@ function renderCard(){
 
   h+='<details><summary>Why each excipient</summary><div class="body"><ul class="why">';
   var wl=(isCap&&cap.formula)?cap.formula:a.formula;
-  wl.forEach(function(f){ h+='<li><b>'+esc(f[0])+'</b> — '+esc(f[4])+'</li>'; });
-  h+='</ul></div></details>';
+  /* one sentence said once: a row that is the marketed product's excipient at a
+     level this tool proposes already carries the THIS TOOL'S PROPOSAL badge, and
+     six rows repeating the sentence under it say nothing the badge did not */
+  var _propRows=0;
+  var _propNote=/One of the marketed product[\u2019']s own excipients; the level is this tool[\u2019']s proposal\.?/;
+  wl.forEach(function(f){
+    var note=String(f[4]||'');
+    if(_propNote.test(note)){ _propRows++; note=note.replace(_propNote,'').replace(/\s+/g,' ').trim(); }
+    h+='<li><b>'+esc(f[0])+'</b>'+(note?' \u2014 '+esc(note):'')+'</li>';
+  });
+  h+='</ul>';
+  if(_propRows) h+='<p class="small">'+_propRows+' of these are the marketed product\u2019s own excipients, at levels this tool proposes: those rows carry the THIS TOOL\u2019S PROPOSAL badge in the table.</p>';
+  h+='</div></details>';
 
   h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
   a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
@@ -4051,7 +4062,11 @@ q.addEventListener('keydown',function(e){
     var d=/[#&]dose=([^&]+)/.exec(location.hash), f=/[#&]form=([^&]+)/.exec(location.hash), c=/[#&]coat=([^&]+)/.exec(location.hash);
     S.id=m[1]; var _dd=null; try{ _dd=d?latDigits(decodeURIComponent(d[1])):null; }catch(e){ _dd=null; } S.dose=d?parseFloat(_dd):byId[m[1]].refDose;
     if(!isFinite(S.dose)||S.dose<=0) S.dose=byId[m[1]].refDose;
-    if(f&&FORMSEL.some(function(x){return x[0]===f[1];})) S.form=f[1];
+    /* a form in the link is only honoured when the record in the link has it.
+       Carrying "tablet_er" from a record that has one onto a record that does
+       not opened the card on a refusal the reader never asked for: a refusal is
+       for a form the reader picks, not for the form the last record was on. */
+    if(f&&FORMSEL.some(function(x){return x[0]===f[1];})&&formAvailable(byId[m[1]],f[1])) S.form=f[1];
     else { /* a bare link names the record, not the form: open the form the
               record's own document describes, the same way a click does */
       var _rc=byId[m[1]], _cp=_rc.capsule||{};
