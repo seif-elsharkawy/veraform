@@ -3110,12 +3110,10 @@ function _mergeFilters(){
       pb.innerHTML='Proposal <span class="n" id="lfPropN">'+pn+'</span>';
       if(q) lf.insertBefore(pb,q); else lf.appendChild(pb);
     }
-    var sc=document.getElementById('ffscroll')||ff;
-    var pills=sc.querySelectorAll('button');
-    for(var i=0;i<pills.length;i++){
-      if(q) lf.insertBefore(pills[i],q); else lf.appendChild(pills[i]);
-    }
-    ff.style.display='none';
+    /* the form pills stay in their own band and the status pills stay in
+       theirs: the two questions are asked on two rows, each labelled, instead
+       of one row the reader has to sort out */
+    ff.style.display='';
     var sb=document.querySelector('.searchbox');
     if(sb&&!document.getElementById('qCount')){
       var sp=document.createElement('span');
@@ -5676,11 +5674,16 @@ function _buildFormFilters(){
   if(has){ _paintFormFilters(); return; }
   var row=document.createElement('div');
   row.className='ffilter'; row.id='ffilter';
-  row.innerHTML='<button type="button" class="ff all" data-ff="">All records <span class="n" id="ffAllN">0</span></button>'+
+  row.innerHTML='<span class="flabel">Form</span>'+
+    '<button type="button" class="ff all" data-ff="">All records <span class="n" id="ffAllN">0</span></button>'+
     '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage form"></div>'+
     '<div class="ffnote" id="ffnote">Every record has one form, and each record is counted under it: the four pills add up to the number of records.</div>';
   var chipsEl=document.getElementById('chips');
-  host.insertBefore(row,chipsEl||null);
+  /* the form band sits directly under the status band, so the two questions
+     read as one block; the A-Z row and the list follow both */
+  var _lf=document.getElementById('lfilter');
+  if(_lf&&_lf.parentNode) _lf.parentNode.insertBefore(row,_lf.nextSibling);
+  else host.insertBefore(row,chipsEl||null);
   /* the record filters are a different unit from the substance filters; each
      block says which unit it counts so the two are not read as one list */
 

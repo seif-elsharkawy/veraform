@@ -266,6 +266,9 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 .lfsum{font-size:11.5px;color:var(--muted);margin:-2px 0 8px}
 .lffull{font-size:11.5px;color:var(--muted);line-height:1.45;background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
 .lfilter .lfnote{font-size:11.5px;color:var(--muted)}
+/* the two filter rows answer two different questions, so each says which one
+   it answers: the form a record has, and its publication status */
+.flabel{font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;color:#6b7c88;align-self:center;margin:0 2px 0 0;white-space:nowrap}
 .legend{font-size:11px;color:var(--muted);line-height:1.45;margin:2px 0 10px}
 .legend b{color:var(--ink);font-weight:600}
 .pmk{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.2px;border-radius:999px;padding:2px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
@@ -2120,6 +2123,7 @@ body.used header.hero .in{padding-top:14px!important;padding-bottom:18px!importa
     </div>
   </div>
   <div class="lfilter" id="lfilter">
+    <span class="flabel">Status</span>
     <button type="button" class="lf on" data-f="all">All <span class="n" id="lfAllN"></span></button>
     <button type="button" class="lf" data-f="pub">Published <span class="n" id="lfPubN"></span></button>
     <!-- the trials pill is drawn by the script only when this browser holds a
