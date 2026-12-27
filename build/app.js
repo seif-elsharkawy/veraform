@@ -4927,7 +4927,21 @@ try{
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
   if(!tb||!pn) return;
-  function setOpen(o){ pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.classList.toggle('primary',!!o); }
+  /* The panel sits inside the left pane, and a record view hides that pane, so
+     on a phone the Menu button opened a panel inside a display:none box: a
+     button that did nothing. When its home is hidden the panel moves to the
+     body and floats under the header; closing puts it back. */
+  var home=pn.parentNode, homeNext=pn.nextSibling;
+  function setOpen(o){
+    if(o){
+      var pl=pn.closest?pn.closest('.paneL'):null;
+      if(pl&&getComputedStyle(pl).display==='none'){ document.body.appendChild(pn); pn.classList.add('toolpanel-float'); }
+    } else if(pn.classList.contains('toolpanel-float')){
+      pn.classList.remove('toolpanel-float');
+      if(home){ if(homeNext&&homeNext.parentNode===home) home.insertBefore(pn,homeNext); else home.appendChild(pn); }
+    }
+    pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.classList.toggle('primary',!!o);
+  }
   tb.addEventListener('click',function(){ setOpen(pn.hidden); });
   pn.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -4970,6 +4984,11 @@ function rtabPass(){
     if(t.closest&&t.closest('#card')&&!(t.parentNode&&String(t.parentNode.className||'').indexOf('tblwrap')>=0)){
       var _w=document.createElement('div'); _w.className='tblwrap';
       t.parentNode.insertBefore(_w,t); _w.appendChild(t);
+      /* a legend written for this table goes inside the wrapper with it: on a
+         phone the table's rows stack and a sibling paragraph ended up printed
+         under the last row instead of above the first. */
+      var _lg=t.previousElementSibling;
+      if(_lg&&_lg.hasAttribute&&_lg.hasAttribute('data-nolegend')) _w.insertBefore(_lg,_w.firstChild);
     }
     var rows=t.querySelectorAll('tbody tr, tfoot tr');
     for(var r=0;r<rows.length;r++){
@@ -5983,6 +6002,10 @@ function mergedUI(a){
     /* the pH target block is the formula's own business: it says what the target
        is, where it comes from and what was measured, so it sits with the formula
        and not with the risk blocks it shares a class with */
+    /* the composition table's own legend: a bare p.small after an h3 was routed
+       to the references, which left the rule on the wrong tab and the table
+       without it */
+    if(el.hasAttribute&&el.hasAttribute('data-nolegend')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
@@ -6013,7 +6036,9 @@ function mergedUI(a){
     if(cl.indexOf('bsbtnrow')>-1) return 'Development Trials';
     if(cl.indexOf('studiobar')>-1) return 'Development Trials';
     if(cl.indexOf('batchrow')>-1) return 'Development Trials';
-    if(t==='h3') return 'Development Trials';
+    /* every h3 used to fall to Development Trials, which orphaned the
+       composition table's own heading on that tab with nothing under it */
+    if(t==='h3') return /^Composition, per /i.test(txt)?'Composition':'Development Trials';
     if(t==='details'){
       var sm=((el.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim();
       if(/^Specification/i.test(sm)) return 'Composition';

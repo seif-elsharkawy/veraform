@@ -867,7 +867,11 @@ function gelCard(a){
     h+='<div class="sum" data-summary="1">'+
       '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>drug load'+(_nAct>1?(', '+_nAct+' actives'):'')+' (the record\u2019s own figure)</span></div>'+
       '<div class="sumcell"><b>'+fmt(batch)+' g</b><span>batch basis</span></div>'+
-      '<div class="sumcell"><b>'+f2(_actG)+' g</b><span>active mass'+(_nAct>1?(', '+_nAct+' actives'):'')+' in the batch</span></div>'+
+      /* on a 100 g batch the active mass is the percentage with the decimal
+         point moved: the same fact twice. It prints only when the batch makes
+         it a different number, and the composition table's total row always
+         carries the grams. */
+      (Math.abs(batch-100)>1e-9?('<div class="sumcell"><b>'+f2(_actG)+' g</b><span>active mass'+(_nAct>1?(', '+_nAct+' actives'):'')+' in the batch</span></div>'):'')+
       /* three figures, the same three a tablet card opens with: the total of the
          rows is not a decision, so it does not spend a headline slot. The gel
          renderer was the one card that gave it a fourth, and a reader comparing
@@ -887,8 +891,9 @@ function gelCard(a){
   var _noAmt=/one of the eight excipients named in section 6\.1/i;
   var _noAmtN=rows.filter(function(r){return _noAmt.test(String(r[8]||''));}).length;
   h+='<h3>Composition, per '+fmt(batch)+' g batch</h3>';
-  if(_noAmtN) h+='<p class="small" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</p>';
-  h+='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th></tr></thead><tbody>';
+  /* the legend is the table's own caption, so it cannot be separated from the
+     rows it governs at any width */
+  h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
