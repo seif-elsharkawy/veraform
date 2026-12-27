@@ -864,9 +864,18 @@ function gelCard(a){
   });
   if(rows.length){
     var _nExc=rows.length-_nAct;
+    /* how many of the excipient levels are this tool's proposal, read the same
+       way the row chips read it, so the cell and the rows cannot disagree */
+    var _propExc=0;
+    rows.forEach(function(r){
+      if(/^active$/i.test(String(r[1]||''))) return;
+      try{ var _k=srcKind(r[8]); if(/proposal/i.test(kindLabel(_k,String(r[8]||''),a))) _propExc++; }catch(e){}
+    });
     h+='<div class="sum" data-summary="1">'+
-      '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>drug load'+(_nAct>1?(', '+_nAct+' actives'):'')+' (the record\u2019s own figure)</span></div>'+
       '<div class="sumcell"><b>'+fmt(batch)+' g</b><span>batch basis</span></div>'+
+      '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>'+(_nAct>1?(_nAct+' actives'):'total actives')+' (the record\u2019s own figure)</span></div>'+
+      '<div class="sumcell"><b>'+f2(_allPct)+'%</b><span>rows add up to</span></div>'+
+      '<div class="sumcell"><b>'+_nExc+(_nExc?(_propExc===_nExc?', all proposed':(_propExc?(', '+_propExc+' proposed'):', none proposed')):'')+'</b><span>excipient levels</span></div>'+
       /* on a 100 g batch the active mass is the percentage with the decimal
          point moved: the same fact twice. It prints only when the batch makes
          it a different number, and the composition table's total row always

@@ -2636,7 +2636,7 @@ function cardSummary(a,res,isCap){
        weight for the tablet, the card says both rather than letting the tile
        contradict the prose underneath it */
     if(!isCap&&a&&a.twDoc!=null&&w!=null&&Math.abs(Number(a.twDoc)-Number(w))>=0.5){
-      line+=' The tablet weight tile shows '+fmt(w)+' mg, the sum of the document\u2019s rows; the document prints '+fmt(Number(a.twDoc))+' mg for the tablet, and neither is corrected to the other.';
+      line+=' The tablet weighs '+fmt(w)+' mg, the sum of the document\u2019s rows; the document prints '+fmt(Number(a.twDoc))+' mg for the tablet, and neither is corrected to the other.';
     }
     if(_tileV!=null&&_spPN&&Math.abs(_tileV-_spP)>=0.005){
       line+=' The total tile adds the rows\u2019 masses and reads '+f2(_tileV)+'%; the printed percentage column adds to '+f2(_spP)+'%, each row rounded as the record gives it.';
@@ -2644,14 +2644,19 @@ function cardSummary(a,res,isCap){
   }catch(e){}
   if(!isCap&&_coatOut(a)&&w!=null){ var _fg=_filmGain(a); if(_fg>0) line+=' The coat is not one of the rows: it adds '
     +fmt(_fg)+'% on the core, so the finished tablet is about '+fmt(Math.round(w*(1+_fg/100)*100)/100)+' mg.'; }
+  /* the weight and the active mass are not cells any more: they print in the
+     sentence under the cells, and only when the record holds them */
+  if(w!=null) line+=' The tablet weighs '+fmt(w)+' mg'+(apiMg!=null?' and carries '+fmt(apiMg)+' mg of active':'')+'.';
+  else if(apiMg!=null) line+=' The active mass is '+fmt(apiMg)+' mg.';
   return '<div class="sum" data-summary="1">'+
     /* the drug load cell prints the figure the table prints: for a combination
        that is the sum of the actives' printed percentages, and the label says
        so, because the masses divided give 61.67% and a reader who divides must
        not be left to think one of the two is wrong */
-    cell((_dlPct!=null?f2(_dlPct):'-')+'%',_dlLab)+
-    cell((w!=null?fmt(w):'-')+' mg',(isCap?'fill mass':(_coatOut(a)?'core weight':'tablet weight')))+
-    cell((apiMg!=null?fmt(apiMg):'-')+' mg',(nAct>1?('active mass, '+nAct+' actives'):'active mass'))+
+    /* four cells: the batch the table is computed on, the actives' share of it,
+       the column's own total, and how many excipient levels are proposals. The
+       tablet weight and the active mass are not lost with their tiles: the line
+       under these cells prints both in words. */
     (function(){
       var _ta=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
       /* the tile prints what the masses weigh, the same figure the table's total
@@ -2659,8 +2664,20 @@ function cardSummary(a,res,isCap){
          note explains, and the two must never disagree on the same screen */
       var _v=(_ta!=null?_ta:(_tileV!=null?_tileV:sp));
       window.__vfTotalSrc=(_ta!=null?'tool':'record');
-      var _l=(_ta!=null)?'total of the rows':'total of the rows \u00b7 the record\u2019s own figures';
-      return cell(f2(_v)+'%',_l);
+      var _excN=0,_excProp=0;
+      frows.forEach(function(r,i){
+        if(/^active$/i.test(String(r[1]||''))) return;
+        _excN++;
+        if(tags[i]!=='DOCUMENT') _excProp++;
+      });
+      var _excV;
+      if(!_excN) _excV='-';
+      else _excV=String(_excN)+(_excProp===_excN?', all proposed':(_excProp?(', '+_excProp+' proposed'):', none proposed'));
+      var _bs=((typeof S!=='undefined'&&S&&S.batch!=null)?S.batch:100);
+      return cell(fmt(_bs)+' g','batch basis')+
+        cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nAct>1?(nAct+' actives'):'total actives')+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
+        cell(f2(_v)+'%','rows add up to')+
+        cell(_excV,'excipient levels');
     })()+
     '<div class="sumline">'+esc(line)+'</div>'+
     ((a&&a.transcribed)?('<div class="srctrans">'+esc(a.transcribed)+'</div>'):'')+
