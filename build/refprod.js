@@ -395,7 +395,7 @@ var REFPROD={
     },
     "eda-register--berberine": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: no berberine product; berberine appears only inside one herbal combination at 100 mg of stem dry extract; US: no approved product",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: no berberine product; berberine appears only inside one herbal combination at 100 mg of stem dry extract; US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-25"
     },
@@ -413,7 +413,7 @@ var REFPROD={
     },
     "eda-register--berberine-500": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none; US: none approved",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none; US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-25"
     },
@@ -431,7 +431,7 @@ var REFPROD={
     },
     "eda-register--berberine-100-marketed": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none as berberine monotherapy; US: none approved",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none as berberine monotherapy; US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-25"
     },
@@ -449,7 +449,7 @@ var REFPROD={
     },
     "eda-register--berberine-300": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none; US: none approved",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none; US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-25"
     },
@@ -467,7 +467,7 @@ var REFPROD={
     },
     "eda-register--berberine-combo": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none for this combination; US: none approved",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-25: strengths Egypt: none for this combination; US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-25"
     },
@@ -503,7 +503,7 @@ var REFPROD={
     },
     "eda-register--metronidazole-50ec": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: no enteric-coated pellet capsule at any strength; US: no enteric-coated pellet capsule at any strength",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical). As this record records it, read on 2026-12-24: strengths Egypt: no enteric-coated pellet capsule at any strength; US: the openFDA drug listing, read in full on 27 December 2026, carries 205 metronidazole products and none of them is an enteric-coated pellet capsule at any strength",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-24"
     },
@@ -615,7 +615,7 @@ var REFPROD={
     },
     "eda-register--vitamind3": {
      "type": "national medicines register",
-     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 35769 for Cholecalcital 1000 IU. As this record records it, read on 2026-12-24: form and route Film-coated tablet, oral; strengths Egypt: 1000 IU film-coated tablets (Multicare); 50000 IU tablets; 4000 IU tablets (Borg); 5000 and 10000 IU soft capsules (Marcyrl); oral drops and 100000 to 300000 IU injections from several makers; US: no approved 1000 IU drug product; physical description Round plain biconvex white to off-white film-coated tablets; packaging Carton box containing 1, 2 or 3 Al/Al strips of 10 film-coated tablets with the leaflet; shelf life 24 months; storage Store at a temperature not exceeding 30 C, in a dry place, protected from light",
+     "name": "Egyptian Drug Authority public register (SearchRegDrugs, Human Pharmaceutical), registration 35769 for Cholecalcital 1000 IU. As this record records it, read on 2026-12-24: form and route Film-coated tablet, oral; strengths Egypt: 1000 IU film-coated tablets (Multicare); 50000 IU tablets; 4000 IU tablets (Borg); 5000 and 10000 IU soft capsules (Marcyrl); oral drops and 100000 to 300000 IU injections from several makers; US: the openFDA drug listing, queried 27 December 2026, carries cholecalciferol products at 1000 IU and every one of them is marked unapproved drug other, so none is an approved application; physical description Round plain biconvex white to off-white film-coated tablets; packaging Carton box containing 1, 2 or 3 Al/Al strips of 10 film-coated tablets with the leaflet; shelf life 24 months; storage Store at a temperature not exceeding 30 C, in a dry place, protected from light",
      "url": "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
      "retrieved": "2026-12-24"
     },
@@ -3395,7 +3395,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: no berberine product; berberine appears only inside one herbal combination at 100 mg of stem dry extract",
-       "US: no approved product"
+       "US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule"
       ],
       "src": "eda-register--berberine"
      },
@@ -3724,7 +3724,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: none",
-       "US: none approved"
+       "US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule"
       ],
       "src": "eda-register--berberine-500"
      },
@@ -4056,7 +4056,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: none as berberine monotherapy",
-       "US: none approved"
+       "US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule"
       ],
       "src": "eda-register--berberine-100-marketed"
      },
@@ -4387,7 +4387,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: none",
-       "US: none approved"
+       "US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule"
       ],
       "src": "eda-register--berberine-300"
      },
@@ -4718,7 +4718,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: none for this combination",
-       "US: none approved"
+       "US: the openFDA drug listing, queried 27 December 2026, holds one berberine entry and it is a bulk granule at 25 kg/25 kg marked export only, with no finished tablet or capsule"
       ],
       "src": "eda-register--berberine-combo"
      },
@@ -5196,7 +5196,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: no enteric-coated pellet capsule at any strength",
-       "US: no enteric-coated pellet capsule at any strength"
+       "US: the openFDA drug listing, read in full on 27 December 2026, carries 205 metronidazole products and none of them is an enteric-coated pellet capsule at any strength"
       ],
       "src": "eda-register--metronidazole-50ec"
      },
@@ -6358,7 +6358,7 @@ var REFPROD={
      "availableStrengths": {
       "v": [
        "Egypt: 1000 IU film-coated tablets (Multicare); 50000 IU tablets; 4000 IU tablets (Borg); 5000 and 10000 IU soft capsules (Marcyrl); oral drops and 100000 to 300000 IU injections from several makers",
-       "US: no approved 1000 IU drug product"
+       "US: the openFDA drug listing, queried 27 December 2026, carries cholecalciferol products at 1000 IU and every one of them is marked unapproved drug other, so none is an approved application"
       ],
       "src": "eda-register--vitamind3"
      },
