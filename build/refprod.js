@@ -36,6 +36,30 @@ var REFPROD={
       "documentsNotReadNote": "The four documents behind the eight Physical rows that used to cite a register for shape and colour were not read for this patch. Those rows are no longer thin because the generated entry carries the description the record already asserted, not because a label was opened: do not read 'no longer thin' as 'verified against a label'."
     },
   "sources": {
+   "cosing-39780": {
+    "type": "European Commission cosmetic ingredient database (CosIng), entry 39780",
+    "name": "CosIng 39780",
+    "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/39780",
+    "retrieved": "2026-12-27"
+   },
+   "cosing-82488": {
+    "type": "European Commission cosmetic ingredient database (CosIng), entry 82488",
+    "name": "CosIng 82488",
+    "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/82488",
+    "retrieved": "2026-12-27"
+   },
+   "pubchem-cid-338": {
+    "type": "PubChem compound record",
+    "name": "PubChem CID 338",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Salicylic-acid",
+    "retrieved": "2026-12-27"
+   },
+   "gattefosse-labrasol": {
+    "type": "manufacturer product page",
+    "name": "Gattefosse, Labrasol product page",
+    "url": "https://www.gattefosse.com/pharmaceuticals/product-finder/labrasol",
+    "retrieved": "2026-12-27"
+   },
    "plspc": {
     "type": "summary of product characteristics (national register)",
     "name": "Reparil-Gel N, summary of product characteristics, Polish register of medicinal products (R/1166), sections 2, 4.4, 6.1, 6.3 and 6.4",
