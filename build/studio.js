@@ -879,7 +879,7 @@ function gelCard(a){
          record. The number is still printed, in the composition table's own
          footer, which is where a formula that does not add up is caught. */
       '</div>'+
-      '<p class="small">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The '+rows.length+' rows add to '+f2(_allPct)+'%, which the composition table\u2019s own footer prints.</p>';
+      '<p class="small" data-sum="1">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The '+rows.length+' rows add to '+f2(_allPct)+'%, which the composition table\u2019s own footer prints.</p>';
   }
   /* composition */
   var sum=0, sumg=0;
@@ -894,7 +894,11 @@ function gelCard(a){
      ("100 g / batch basis"), so the heading does not state it a second time.
      The table's column head still reads g / 100 g, so the unit is on the table
      itself and no reader has to go back up to find it. */
-  h+='<h3>Composition</h3>';
+  /* the batch total is fixed before the rows are drawn: the water row is the
+     remainder, and it can only say what it is a remainder of if the other rows
+     are already added up */
+  var totAll=0; rows.forEach(function(r){ var p=Number(r[2]); if(isFinite(p)) totAll+=p; });
+  h+='<h3 data-comphead="1">Composition</h3>';
   /* the legend is the table's own caption, so it cannot be separated from the
      rows it governs at any width */
   h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th></tr></thead><tbody>';
@@ -941,13 +945,27 @@ function gelCard(a){
           _insTot+' of them. That is a fact to read, not a defect: none of the bands has been merged into another, none has been widened, and nothing has been corrected.</div>';
       }
     }
-    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+stat+'</td>'+
+    /* what this row's quantity is and how it was reached: the input, the basis,
+       the arithmetic, any conversion, and the result, on the row that carries
+       them rather than in a second table */
+    var _isAct=/^active$/i.test(String(r[1]||''));
+    var _isWater=/water/i.test(String(r[0]||''));
+    var calc;
+    if(_isWater){
+      calc='q.s.: '+fmt(batch)+' g minus the other rows ('+f2(totAll-pct)+' g) = '+f2(grams)+' g \u00b7 basis: the remainder of the batch, computed from the rows above it, not typed';
+    } else {
+      calc=f2(pct)+'% \u00d7 '+fmt(batch)+' g \u00f7 100 = '+f2(grams)+' g';
+      if(_isAct) calc+=' = '+f2(pct*10)+' mg/g';
+      calc+=' \u00b7 basis: weight percentage of the batch'+(_isAct?' \u00b7 conversion: % w/w \u2192 mg/g (\u00d710), the same figure in another unit':' \u00b7 conversion: none');
+    }
+    var calcLine='<div class="refsub calc" data-calc="1">'+esc(calc)+'</div>';
+    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+stat+calcLine+'</td>'+
       '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td></tr>';
   });
   h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td></tr>';
   h+='</tbody></table>';
-  h+='<p class="small">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
-    '. Each row is a weighed percentage of the batch, so the grams follow from it and the batch size.</p>';
+  h+='<p class="small" data-compnote="1">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
+    '. Every row is a weight percentage of the batch, so its grams are that percentage of the batch and nothing else: grams = % w/w &times; '+fmt(batch)+' g &divide; 100. The actives\u2019 rows also print the same level in mg/g, which is that one number converted, not a second figure. Water is the remainder: it is what the other rows leave of 100.00%, so it is computed and never typed.</p>';
   h+=neutraliserBlock(a);
   /* checks */
   var apis=(g.apis||[]).map(function(x){
@@ -1043,7 +1061,8 @@ function gelCard(a){
   h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
-  h+=trialSheet(a);
+  if(a&&a.trial&&a.trial.order&&a.trial.order.length>1) h+=trialSheet(a,{only:'first'});
+  h+=trialSheet(a,{skipFirst:true});
   if(window.trialForm) h+=trialForm(a);
   return h;
 }
@@ -1649,6 +1668,7 @@ function ownBlock(a){
       f('o_carb','Carbomer, % w/w (this tool\'s proposal)',val(/carbomer/i))+
       '<label class="ownf"><span>Carbomer grade</span><input id="o_grade" type="text" value="'+esc(grade)+'"></label>'+
       f('o_water','Water, % w/w (the remainder of the batch)',val(/water/i))+
+      '<label class="ownf"><span>Water closes the batch (q.s. to 100.00%)</span><input type="checkbox" id="o_waterqs" checked></label>'+
       f('o_eth',alName+', % w/w (this tool\'s proposal)',val(/alcohol/i))+
       /* the rows this block does not check still count towards the total: five
          rows worth 2.90% produced no line at all before */
@@ -1667,6 +1687,27 @@ function ownCalc(a){
   var aes=apis.filter(function(x){return x.cmc_mM;})[0], sal=apis.filter(function(x){return x.pka!=null;})[0];
   var carb=(a.formula||[]).filter(function(x){return /carbomer/i.test(x[0]);})[0];
   var pct=q('o_aescin'), deas=q('o_deas'), cp=q('o_carb'), wat=q('o_water'), eth=q('o_eth'), ph=q('o_ph');
+  /* water is the remainder of the batch, so it is computed from the other rows
+     whenever the box is ticked: change one row and the water closes the batch
+     instead of leaving the reader to redo the subtraction */
+  var _qsBox=document.getElementById('o_waterqs');
+  var _qs=_qsBox?_qsBox.checked:false;
+  var _qsFrom=null;
+  if(_qs){
+    var _others=[q('o_aescin'),q('o_deas'),q('o_carb'),q('o_eth')];
+    (a.formula||[]).forEach(function(x,i){
+      if(/aescin|diethylamine|carbomer|water|alcohol/i.test(String(x[0]||''))) return;
+      _others.push(q('o_row'+i));
+    });
+    var _s=0,_any=false;
+    _others.forEach(function(v){ if(isFinite(v)){ _s+=v; _any=true; } });
+    if(_any){
+      var _w=Math.round((100-_s)*100)/100;
+      var _wi=document.getElementById('o_water');
+      if(_wi) _wi.value=_w.toFixed(2);
+      wat=_w; _qsFrom={others:_s, water:_w};
+    }
+  }
   var out='<div class="wgi" data-ownresult="1"><div class="wgt">What the checks say about the figures entered</div><div class="wgd">';
   var lines=[];
   if(aes&&isFinite(pct)&&pct>0){
@@ -1701,7 +1742,7 @@ function ownCalc(a){
   } else lines.push('<b>Carbomer: not computed.</b> Enter a positive percentage to compare against the cited bands.');
   if(isFinite(wat)){
     var med=(wat>50);
-    lines.push('<b>Water at your '+ownNum(wat,2)+'% (the remainder of the batch): '+(med?'a water-continuous vehicle, which is a microbial growth medium.':'below half the batch, so the vehicle is not water-continuous.')+'</b> '+
+    lines.push('<b>Water at your '+ownNum(wat,2)+'%'+(_qsFrom?' (computed to close the batch: 100.00 &minus; '+ownNum(_qsFrom.others,2)+' = '+ownNum(_qsFrom.water,2)+')':' (the remainder of the batch)')+': '+(med?'a water-continuous vehicle, which is a microbial growth medium.':'below half the batch, so the vehicle is not water-continuous.')+'</b> '+
       (isFinite(eth)&&eth>0?('Your '+_alName.toLowerCase()+' at '+ownNum(eth,2)+'% (a level this tool proposes) slows growth but is not a preservative system on its own at that level. '):(isFinite(eth)?'No '+_alName.toLowerCase()+' is entered. ':_alName+' is not entered. '))+
       (med?'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.':''));
   } else lines.push('<b>Water: not computed.</b> Enter the water percentage of your batch.');
@@ -2349,32 +2390,56 @@ function trialChip(b){
   var k=(b==='row'||b==='doc')?b:'proposal';
   return '<span class="rkind '+(k==='proposal'?'proposal':(k==='doc'?'guideline':'derived'))+'" data-tbasis="'+k+'">'+esc(TRIAL_BASIS[k])+'</span>';
 }
-function trialSheet(a){
+function trialSheet(a,opts){
+  opts=opts||{};
   var t=a&&a.trial;
   if(!t||!t.order||!t.order.length) return '';
+  /* the trial this formula starts with is drawn once, on the Composition tab,
+     in the First Development Trial section: this call renders that one trial
+     and nothing else, so the pointer on the sheet is true */
+  if(opts.only==='first'){
+    var h1='<div class="trial" data-trial="1" data-trial1="1">';
+    h1+='<h3>First development trial</h3>';
+    h1+='<p class="tintro">'+esc(t.head||'')+'</p>';
+    h1+=oneTrial(t.order[0]);
+    h1+='</div>';
+    return h1;
+  }
   var h='<div class="trial" data-trial="1">';
   h+='<h3>Next trial sheet</h3>';
   h+='<p class="tintro">'+esc(t.head||'')+'</p>';
-  t.order.forEach(function(o){
-    h+='<div class="trialblock" data-n="'+esc(o.n)+'">';
-    h+='<div class="tt">Trial '+esc(o.n)+' &mdash; '+esc(o.variable)+'</div>';
+  /* the first trial is drawn once, in the Composition tab's own section: the
+     sheet here carries the trials that come after it, and says where it went */
+  var _skip=(opts.skipFirst&&t.order.length>1)?t.order[0].n:null;
+  if(_skip!=null){
+    h+='<p class="small" data-trial1pointer="1">Trial '+esc(_skip)+' is on the Composition tab, under First Development Trial: it is the trial this formula starts with, and it is written out in full there. The trials below come after it.</p>';
+  }
+  function oneTrial(o){
+    var b='';
+    b+='<div class="trialblock" data-n="'+esc(o.n)+'">';
+    b+='<div class="tt">Trial '+esc(o.n)+' &mdash; '+esc(o.variable)+'</div>';
     [['Change from',o.from],['Change to',o.to]].forEach(function(pair){
       var v=pair[1]||{};
       /* the neutralisation trial's target is this tool's own, and its cite says
          so from the renderer, whatever the stored note reads */
       var _cite=(pair[0]==='Change to'&&/^neutralisation/i.test(String(o.variable||'')))?neutraliserTrialCite(a):(v.cite||'');
-      h+='<div class="trow"><b>'+esc(pair[0])+':</b> <span class="tval">'+esc(v.text||'')+'</span> '+trialChip(v.basis)+
+      b+='<div class="trow"><b>'+esc(pair[0])+':</b> <span class="tval">'+esc(v.text||'')+'</span> '+trialChip(v.basis)+
          '<div class="tcite">'+esc(_cite)+'</div></div>';
     });
-    h+='<div class="trow"><b>Why this one, in this order:</b> '+esc(o.why||'')+'</div>';
-    h+='<div class="trow"><b>What to measure and how:</b><ul class="tmeas">';
+    b+='<div class="trow"><b>Why this one, in this order:</b> '+esc(o.why||'')+'</div>';
+    b+='<div class="trow"><b>What to measure and how:</b><ul class="tmeas">';
     (o.measure||[]).forEach(function(x){
-      h+='<li><b>'+esc(x.what)+'</b> &mdash; '+esc(x.how)+' '+trialChip(x.basis)+'<div class="tcite">'+esc(x.cite||'')+'</div></li>';
+      b+='<li><b>'+esc(x.what)+'</b> &mdash; '+esc(x.how)+' '+trialChip(x.basis)+'<div class="tcite">'+esc(x.cite||'')+'</div></li>';
     });
-    h+='</ul></div>';
-    h+='<div class="trow tnext"><b>Move on when:</b> '+esc(o.next||'')+'</div>';
-    h+='<div class="trow tstop"><b>Stop and come back when:</b> '+esc(o.stop||'')+'</div>';
-    h+='</div>';
+    b+='</ul></div>';
+    b+='<div class="trow tnext"><b>Move on when:</b> '+esc(o.next||'')+'</div>';
+    b+='<div class="trow tstop"><b>Stop and come back when:</b> '+esc(o.stop||'')+'</div>';
+    b+='</div>';
+    return b;
+  }
+  t.order.forEach(function(o){
+    if(_skip!=null&&String(o.n)===String(_skip)) return;
+    h+=oneTrial(o);
   });
   if(t.limits) h+='<div class="tlimits">'+esc(t.limits)+'</div>';
   h+='</div>';

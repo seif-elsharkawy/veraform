@@ -1510,6 +1510,22 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 @media(max-width:520px){.namestrip{padding:8px 11px!important;font-size:13px!important;gap:6px!important}}
 .sumout{padding:8px 14px 6px!important;background:#fff!important;border-bottom:1px solid var(--line)!important}
 .sumout .sum{margin:0!important}
+/* ---- the seven sections of the Composition tab ------------------------------
+   One block of the card, one section: the formula first, the reasoning second,
+   the paperwork last. Each section is a details element, so a reader can close
+   what they are not reading. */
+.csects{display:flex!important;flex-direction:column!important;gap:10px!important;margin:10px 14px 12px!important}
+.csect{border:1px solid var(--line)!important;border-radius:var(--r)!important;background:var(--card)!important;box-shadow:var(--sh)!important;overflow:hidden}
+.csect>summary{cursor:pointer;padding:11px 34px 11px 13px!important;font-size:12.5px!important;font-weight:700!important;text-align:left!important;list-style:none!important;display:block!important;position:relative}
+.csect>summary::marker{content:none!important}
+.csect>summary::-webkit-details-marker{display:none!important}
+.csect>summary::after{position:absolute!important;right:13px!important;top:50%!important;transform:translateY(-50%)!important;font-size:15px!important;color:var(--acc)!important}
+.csect[open]>summary{border-bottom:1px solid var(--line)}
+.csectbody{padding:10px 13px 12px}
+.csectbody>.wg,.csectbody>.basisbox,.csectbody>.studiobar,.csectbody>.refwrap{border:0!important;box-shadow:none!important;background:transparent!important;margin:0 0 10px!important;padding:0!important}
+.csectbody>.tblwrap,.csectbody>table{margin:0 0 10px!important}
+.csectbody>*:last-child{margin-bottom:0!important}
+@media(max-width:520px){.csects{margin:8px 10px 10px!important}.csectbody{padding:9px 11px 11px}}
 </style>
 <style>
 /* ---- the pinned record head -------------------------------------------------

@@ -6266,6 +6266,68 @@ function mergedUI(a){
     host.removeChild(mb);
   }
   /* 4. every section goes to exactly one tab, by the words it already carries */
+  /* ---- the seven sections of the Composition tab -------------------------
+     The card is long, and the reader needs the formula first, the reasoning
+     second, and the paperwork last. Each block lands in one section, so no
+     sentence appears twice on the tab. */
+  function groupCompositionSections(panel){
+    if(!panel||panel.getAttribute('data-grouped')==='1') return;
+    panel.setAttribute('data-grouped','1');
+    /* the trial block and the print bar arrive inside the basis box: lift them
+       out so they can be sectioned on their own */
+    ['[data-trial1]','[data-briefbar]'].forEach(function(sel){
+      var el=panel.querySelector(sel);
+      if(el&&el.parentNode!==panel) panel.insertBefore(el,el.parentNode);
+    });
+    var kids=Array.prototype.slice.call(panel.children);
+    var order=[['Formula Summary',true],['Formula Composition',true],['Scientific Rationale',false],
+               ['First Development Trial',false],['Product & Market Information',false],
+               ['Performance Testing Considerations',false],['Export & Reports',false]];
+    function sectOf(el){
+      var c=(el.className||'').toString();
+      if(el.hasAttribute&&el.hasAttribute('data-trial1')) return 'First Development Trial';
+      if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Scientific Rationale';
+      if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Scientific Rationale';
+      if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Formula Summary';
+      if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Formula Composition';
+      if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Export & Reports';
+      if(c.indexOf('basisbox')>=0) return 'Formula Summary';
+      if(c.indexOf('tblwrap')>=0) return 'Formula Composition';
+      /* the composition table can arrive at panel level on its own, without
+         its scrolling wrapper: it is still the composition */
+      if(el.tagName==='TABLE') return 'Formula Composition';
+      if(c.indexOf('refwrap')>=0) return 'Product & Market Information';
+      if(c.indexOf('spec')>=0) return 'Performance Testing Considerations';
+      if(el.tagName==='DETAILS'){
+        var sm=((el.querySelector('summary')||{}).textContent||'').trim();
+        if(/^Properties|^Brands/i.test(sm)) return 'Product & Market Information';
+        if(/^Performance/i.test(sm)) return 'Performance Testing Considerations';
+      }
+      return 'Formula Summary';
+    }
+    var buckets={};
+    kids.forEach(function(el){ var k=sectOf(el); (buckets[k]=buckets[k]||[]).push(el); });
+    var wrap=document.createElement('div'); wrap.className='csects';
+    order.forEach(function(pair){
+      var d=document.createElement('details'); d.className='csect'; d.setAttribute('data-csect',pair[0]);
+      if(pair[1]) d.open=true;
+      var sm=document.createElement('summary'); sm.textContent=pair[0];
+      var body=document.createElement('div'); body.className='csectbody';
+      var list=buckets[pair[0]]||[];
+      /* a heading opens its section, whatever order the card drew it in */
+      list.sort(function(a,b){ var ah=/^H3$/.test(a.tagName)?0:1, bh=/^H3$/.test(b.tagName)?0:1; return ah-bh; });
+      if(!list.length){
+        var p=document.createElement('p'); p.className='small';
+        p.textContent='Nothing in this record belongs to this section.';
+        body.appendChild(p);
+      }
+      list.forEach(function(el){ body.appendChild(el); });
+      d.appendChild(sm); d.appendChild(body); wrap.appendChild(d);
+    });
+    while(panel.firstChild) panel.removeChild(panel.firstChild);
+    panel.appendChild(wrap);
+  }
+
   function tabOf(el,prev){
     /* A documented composition is the record's own content, not its sources.
        Its card wraps the composition table and the reference list in one
@@ -6289,6 +6351,14 @@ function mergedUI(a){
     if(el.hasAttribute&&el.hasAttribute('data-nolegend')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Composition';
+    if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Composition';
+    if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Composition';
+    if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Composition';
+    if(el.hasAttribute&&el.hasAttribute('data-compnote')) return 'Composition';
+    /* the trial this formula starts with is drawn on the Composition tab, in
+       its own section: the Development Trials tab carries the trials after it,
+       so the block is routed before the class rule that claims a trial */
+    if(el.hasAttribute&&el.hasAttribute('data-trial1')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';
@@ -6372,6 +6442,21 @@ function mergedUI(a){
       host.insertBefore(ch,pn);
     }
     host.removeChild(pn);
+  });
+
+  /* The Composition tab's seven sections are this function's own wrappers. A
+     tab click re-renders the card, so they are dissolved here, before anything
+     is classified: a wrapper left in place would be classified as one block and
+     the sections would nest inside themselves on every click. */
+  Array.prototype.forEach.call(host.querySelectorAll('.csects'),function(w){
+    Array.prototype.forEach.call(w.querySelectorAll('.csectbody'),function(b){
+      while(b.firstChild){
+        var ch=b.firstChild;
+        if(ch.classList&&ch.classList.contains('mdsaid')){ b.removeChild(ch); continue; }
+        host.insertBefore(ch,w);
+      }
+    });
+    if(w.parentNode) w.parentNode.removeChild(w);
   });
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
@@ -6584,6 +6669,11 @@ function mergedUI(a){
      happened to sit mid-render. */
   try{ if(typeof vfRefTableWhenReady==='function') vfRefTableWhenReady(a); else if(typeof vfRefTable==='function') vfRefTable(a); }catch(e){}
   try{ if(typeof vfDisagreeTable==='function') vfDisagreeTable(a); }catch(e){}
+  /* the Composition tab is seven collapsible sections, in the order the reader
+     needs them, and every block appears in exactly one of them. This runs
+     last, after the table has been re-homed, so the table lands inside its
+     section rather than beside it. */
+  try{ groupCompositionSections(document.querySelector('.mdpanel[data-tab="Composition"]')); }catch(e){}
   try{
     buildNameStrip();
     /* the copy is rebuilt by this function and by the panels it opens, so the
