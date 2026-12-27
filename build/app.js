@@ -6548,8 +6548,25 @@ function _wireLegendQ(){
   var q=document.getElementById('lfQ'), full=document.getElementById('lfNote');
   if(!q||!full||q.getAttribute('data-wired')) return;
   q.setAttribute('data-wired','1');
+  /* on a wide screen the note opens under the button rather than inside the
+     rail: six lines of prose in 320px pushed the letter index down the page.
+     The button's own box is the only reliable anchor here. */
+  function unpop(){
+    full.classList.remove('pop');
+    full.style.left=''; full.style.top=''; full.style.width='';
+  }
+  function place(){
+    if(window.innerWidth<900){ unpop(); return; }
+    var r=q.getBoundingClientRect();
+    var w=Math.min(520,window.innerWidth-32);
+    full.classList.add('pop');
+    full.style.width=w+'px';
+    full.style.left=Math.max(8,Math.min(r.left,window.innerWidth-8-w))+'px';
+    full.style.top=Math.round(r.bottom+6)+'px';
+  }
   function set(open){
     full.hidden=!open;
+    if(open){ place(); } else { unpop(); }
     q.setAttribute('aria-expanded',open?'true':'false');
     q.setAttribute('aria-label',open?'Hide how these counts are counted':'How these counts are counted');
   }
@@ -6559,8 +6576,26 @@ function _wireLegendQ(){
     if(e.key==='Escape'){ set(false); q.focus(); }
   };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!full.hidden){ set(false); } });
+  /* a note that opens over the list has to close on the way out: a click
+     anywhere else puts it away, and the click that opened it is not treated as
+     an outside click because the button is checked first */
+  document.addEventListener('click',function(e){
+    if(full.hidden) return;
+    if(e.target===q||q.contains(e.target)) return;
+    if(full.contains(e.target)) return;
+    set(false);
+  });
+  /* a fixed box does not travel with the page, so it closes when the layout
+     under it moves instead of hanging over the wrong thing */
+  window.addEventListener('resize',function(){ if(!full.hidden) place(); });
+  window.addEventListener('scroll',function(){ if(!full.hidden&&full.classList.contains('pop')) set(false); },true);
   set(false);
 }
+/* the function above was written and then never called, so the "?" beside the
+   status pills was dead twice over: hidden by CSS, and wired to nothing when it
+   was not. Calling it here is the whole fix - the DOM is parsed by the time this
+   script runs. */
+try{ _wireLegendQ(); }catch(e){}
 /* the record's name is display text: when its source type is established, the
    name reads with that noun everywhere - rail, card title, strip, print - from
    one place, so the surfaces cannot disagree. Ids are the key and are never
