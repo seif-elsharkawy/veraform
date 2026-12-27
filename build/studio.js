@@ -890,7 +890,11 @@ function gelCard(a){
      prints the band and the citation that gives it. */
   var _noAmt=/one of the eight excipients named in section 6\.1/i;
   var _noAmtN=rows.filter(function(r){return _noAmt.test(String(r[8]||''));}).length;
-  h+='<h3>Composition, per '+fmt(batch)+' g batch</h3>';
+  /* the strip above this table already carries the batch basis as its own cell
+     ("100 g / batch basis"), so the heading does not state it a second time.
+     The table's column head still reads g / 100 g, so the unit is on the table
+     itself and no reader has to go back up to find it. */
+  h+='<h3>Composition</h3>';
   /* the legend is the table's own caption, so it cannot be separated from the
      rows it governs at any width */
   h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th></tr></thead><tbody>';
