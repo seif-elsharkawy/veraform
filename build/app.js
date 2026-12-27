@@ -6715,6 +6715,10 @@ function mergedUI(a){
                only the hash left the phone on a hidden list with no card. */
             try{ backToList(); }catch(e){}
             try{ renderChips(DATA); }catch(e){}
+            /* the focus has to come after the list is rebuilt: focusing first
+               left activeElement on BODY, because the re-render replaced the
+               node the cursor had just been put in */
+            try{ if(_q) setTimeout(function(){ try{ _q.focus({preventScroll:true}); }catch(e){} },0); }catch(e){}
           }
         }catch(e){}
       };
