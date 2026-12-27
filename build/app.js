@@ -517,7 +517,7 @@ function renderControls(){
     h+='</div>';
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
-  h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
+  h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
   /* The forms this record has a composition for are the choices; the rest of
      the list is a reference. Fourteen buttons that all lead to "no data yet"
      read as a picker that is broken rather than a picker with two answers, so
@@ -614,7 +614,12 @@ function renderControls(){
       renderControls(); renderCard();
     };
   });
-  Array.prototype.forEach.call(document.querySelectorAll('#formGrid .fbtn'),function(b){
+  /* Every form button in the pane, whichever grid it sits in. This used to bind
+     by container id, and when the forms without data moved into a second grid
+     that grid had no id, so those buttons silently stopped responding: a
+     working refusal became a dead button. The binding is on the class now, so a
+     third grid could not break it either. */
+  Array.prototype.forEach.call(ctl.querySelectorAll('.fbtn[data-v]'),function(b){
     b.onclick=function(){
       var v=b.getAttribute('data-v');
       var prev=formDefaultDose(a,S.form), next=formDefaultDose(a,v);
@@ -3584,8 +3589,15 @@ function renderChips(list){
      saved it is a control that can only return zero records. Conditional, not
      deleted - it appears with its count the moment a trial is saved. */
   var _tr=document.getElementById('lfTrials');
+  /* The count is saved trials, not in-house records: the button says "My
+     trials", and a browser with a trial saved on metformin was showing no
+     button at all because it counted apiform.v8.verified instead. */
   var _trN=0;
-  try{ _trN=DATA.filter(function(a){ return verFor(a.id).length; }).length; }catch(e){}
+  try{
+    var _tk=(typeof TRIAL_KEY!=='undefined')?TRIAL_KEY:'veraform.trials.v1';
+    var _tl=JSON.parse(localStorage.getItem(_tk)||'{}');
+    _trN=Object.keys(_tl).filter(function(k){ return Array.isArray(_tl[k])&&_tl[k].length; }).length;
+  }catch(e){ _trN=0; }
   if(_tr){
     _tr.style.display=_trN?'':'none';
     var _trn=document.getElementById('lfTrialsN'); if(_trn) _trn.textContent=_trN;
@@ -3990,7 +4002,14 @@ q.addEventListener('keydown',function(e){
   try{
     var _h=location.hash||'';
     if(/[#&]owner=1/.test(_h)){
-      setTimeout(function(){ try{ if(typeof aboutSheet==='function') aboutSheet(); }catch(e){} },700);
+      setTimeout(function(){
+        try{
+          /* signed in, the door goes straight to the two lists; signed out it
+             goes to the About sheet that carries the sign-in */
+          if(typeof ownerIs==='function'&&ownerIs()&&typeof ownerSheet==='function') ownerSheet();
+          else if(typeof aboutSheet==='function') aboutSheet();
+        }catch(e){}
+      },700);
     }
     var _a=/[#&]ask=([^&]*)/.exec(_h);
     if(_a){

@@ -215,6 +215,18 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 /* .tbtn sets display:inline-flex, which beats the browser's [hidden] rule:
    a button the script hides (Drafts at zero) stayed on screen until this line */
 .tbtn[hidden]{display:none}
+/* the drawer's rows are laid out by a rule with more specificity than the one
+   above, so Drafts at zero was still drawn; this is the one that wins */
+#toolsPanel .tbtn[hidden]{display:none!important}
+/* the page's own button. There was no base rule for .btn at all, so every sheet
+   button that carried the class rendered as the browser's grey default: the ask
+   sheet's Send and the owner sheet's Sign in were the visible ones. */
+.btn{font:600 13px/1.2 inherit;color:#fff;background:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:#c9d6e2}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .tbtn .n[hidden]{display:none}
 .nores{margin-top:10px;font-size:13px;line-height:1.5;color:#44535d}
 .nores .btn{margin-top:8px}
@@ -548,6 +560,10 @@ table.iid td{padding:4px 5px;border-bottom:1px solid #eef2f5}
 .sbtn{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--ink);cursor:pointer;min-height:36px}
 .sbtn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .paneR .formctl{display:none}
+/* the dosage-form picker is the one control in this pane a reader is meant to
+   use: the forms with a composition are choices, and the rest open an honest
+   "no data yet for this form" page. Hiding the row left that page unreachable. */
+.paneR #controls #formCtl{display:block}
 .formctl summary{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;cursor:pointer;list-style:none}
 .formctl summary::-webkit-details-marker{display:none}
 .formctl summary b{font-size:14px}
