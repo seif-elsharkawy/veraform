@@ -6281,12 +6281,13 @@ function _mdAuto(){
     _mergeFilters();
     _buildWorkspace();
     _wireFront();
-    if(window.innerWidth>=1100&&!S.id){
-      /* metformin, because it is the only record that carries a specification:
-         the rail shows all six sections and a newcomer sees the whole shape */
+    /* A bare load opens the home screen, not a record. Auto-opening metformin on
+       a wide screen set body.cardview, and body.cardview #front hides the home
+       screen, so every control on it measured 0x0 and a first-time visitor never
+       saw the page's own front door. A record now opens only when a hash or a
+       click names one. */
+    if(false&&window.innerWidth>=1100&&!S.id){
       var m=byId['metformin']||DATA[0];
-      /* the card a wide screen opens on is this page's default, not something
-         the visitor opened, so it is not written to Recently opened */
       if(m) select(m.id,{auto:true});
     }
   }catch(e){}
