@@ -1011,6 +1011,56 @@ function noDataReason(a,k){
   if(k==='drops_ear') return 'No single-ingredient ear drop of this API is in the US listing set: the ear products that exist are combinations (ciprofloxacin with dexamethasone or hydrocortisone).';
   return 'No single-ingredient '+esc(short(a))+' product in this form with a label composition was found in the US listing set (openFDA, snapshot '+esc(SNAPD.dl)+').';
 }
+/* The label's ingredient strings are written for the product the label belongs
+   to. Two things in them are wrong once the card shows another form: one row can
+   name two ingredients, and a function can be true of a suspension and false of a
+   tablet. Both are corrected here, at render time, and only for solid oral forms;
+   the label's own words are kept everywhere else. */
+var _SOLID_FN={
+  'xanthan gum':'Release-controlling matrix polymer',
+  'hypromellose':'Release-controlling matrix polymer',
+  'sodium carbonate':'Alkaliser / pH adjuster',
+  'talc':'Glidant / antiadherent',
+  'colloidal silicon dioxide':'Glidant',
+  'magnesium stearate':'Lubricant',
+  'povidone':'Binder'
+};
+var _KNOWN_EXC=['colloidal silicon dioxide','magnesium stearate','xanthan gum','hypromellose','povidone','sodium carbonate','talc','titanium dioxide','polysorbate 80','microcrystalline cellulose','croscarmellose sodium','sodium starch glycolate'];
+function splitIngs(name){
+  var n=String(name||'').trim();
+  var m=n.split(/\s+and\s+/i);
+  if(m.length===2&&_KNOWN_EXC.indexOf(m[1].toLowerCase())>=0&&_KNOWN_EXC.indexOf(m[0].toLowerCase())>=0) return [m[0].trim(),m[1].trim()];
+  return [n];
+}
+function fnForForm(name,labelFn,solid){
+  if(!solid) return labelFn;
+  var k=String(name||'').toLowerCase().trim();
+  return _SOLID_FN[k]||labelFn;
+}
+/* a group with a heading and nothing under it promises something and delivers
+   nothing: the refusal state left two of them on the card */
+function sweepEmptyGroups(root){
+  try{ dropEmptyGroups(root); }catch(e){}
+  try{ setTimeout(function(){ dropEmptyGroups(root); },0); }catch(e){}
+  try{ setTimeout(function(){ dropEmptyGroups(root); },450); }catch(e){}
+}
+function dropEmptyGroups(root){
+  try{
+    /* structural emptiness only: a body with no child elements at all is a
+       heading with nothing under it. A body whose children are collapsed is not
+       empty, and must not be swept away by a text test that cannot see inside a
+       closed details. */
+    Array.prototype.forEach.call(root.querySelectorAll('.csect'),function(d){
+      var b=d.querySelector('.csectbody');
+      if(b&&!b.children.length&&!String(b.textContent||'').trim()) d.parentNode&&d.parentNode.removeChild(d);
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('details'),function(d){
+      if(d.classList.contains('csect')) return;
+      var kids=Array.prototype.filter.call(d.children,function(c){ return c.tagName!=='SUMMARY'; });
+      if(!kids.length) d.parentNode&&d.parentNode.removeChild(d);
+    });
+  }catch(e){}
+}
 function formCard(a,k){
   if(k==='gel'&&a.gel&&window.gelCard) return window.gelCard(a);
   var f=(FORMS[a.id]||{})[k];
@@ -1029,7 +1079,12 @@ function formCard(a,k){
   h+='<div class="fmeta">'+esc(f.df||'')+(f.route?' &middot; '+esc(f.route):'')+' &middot; '+esc(f.lab||'')+(f.cat?' &middot; '+esc(f.cat):'')+(f.appno?' &middot; '+esc(f.appno):'')+(f.ndc?' &middot; NDC '+esc(f.ndc):'')+'</div></div>';
   h+='<h3>Composition stated on the label</h3>';
   h+='<table><thead><tr><th>Ingredient</th><th>Function</th></tr></thead><tbody>';
-  (f.ings||[]).forEach(function(x){ h+='<tr><td class="nm">'+esc(x.n)+'</td><td>'+esc(x.f)+'</td></tr>'; });
+  var _solid=/^(tablet|capsule)/i.test(String(f.df||''));
+  (f.ings||[]).forEach(function(x){
+    splitIngs(x.n).forEach(function(nm){
+      h+='<tr><td class="nm">'+esc(nm)+'</td><td>'+esc(fnForForm(nm,x.f,_solid))+'</td></tr>';
+    });
+  });
   h+='</tbody></table>';
   h+='<p class="formnote">The label lists these ingredients without quantities, so no percentage is shown for this form and none has been calculated. For the tablet and capsule forms the tool does calculate a formula; for the forms on this list the composition below is the sourced one.</p>';
   if(m.proc) h+='<h3>Process</h3><p style="font-size:14px;margin:0">'+esc(m.proc)+'</p>';
@@ -1805,6 +1860,11 @@ function renderCard(){
         'You asked for '+fmt(Number(S.dose))+' mg. At another dose the excipient figures would be this tool\u2019s refit, sitting above a table that is still the document\u2019s own figures, so the card does not print one at another dose. '+
         'Set the dose back to '+fmt(_ownDose)+' mg, or open the Formula studio to explore another dose as a proposal.</div></div>';
       try{ mergedUI(a); }catch(e){}
+  /* the section classifier runs inside mergedUI and again a beat later; a group
+     whose body ends up empty is dropped after both, so a heading never outlives
+     its content */
+  try{ dropEmptyGroups(card); }catch(e){}
+  try{ setTimeout(function(){ dropEmptyGroups(card); },0); setTimeout(function(){ dropEmptyGroups(card); },400); }catch(e){}
       return;
     }
   }catch(e){}
@@ -1873,6 +1933,8 @@ function renderCard(){
     if(!formAvailable(a,S.form)){
       h+='</div>';
       card.innerHTML=h;
+  sweepEmptyGroups(card);
+    sweepEmptyGroups(card);
       try{ srcWatch(a); }catch(e){}
       return;
     }
@@ -1937,6 +1999,8 @@ function renderCard(){
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
     h+='</div>';
     card.innerHTML=h;
+  sweepEmptyGroups(card);
+    sweepEmptyGroups(card);
   try{ srcWatch(a); }catch(e){}
     /* a card drawn for a non-tablet form takes the same shell as every other
        record: the five tabs, the references re-homed, the combination state and
@@ -2083,6 +2147,7 @@ function renderCard(){
   h+='</div>';
   h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
   card.innerHTML=h;
+  sweepEmptyGroups(card);
   try{ srcWatch(a); }catch(e){}
   try{ mergedUI(a); }catch(e){}
   try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
@@ -6359,7 +6424,10 @@ function mergedUI(a){
   /* the reference product sits directly under the four numbers */
   try{
     var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);
-    var _rb=refBlock(a);
+    /* a refusal gets no reference product: the block names a brand and a
+       regulator for a form the record does not hold, which is the same leak as
+       the market section under a refusal */
+    var _rb=(typeof formAvailable==='function'&&!formAvailable(a,S.form))?'':refBlock(a);
     if(_rb){
       /* the reference product is not part of the pinned block: it scrolls with
          the card, directly under the section bar */

@@ -4135,6 +4135,16 @@ window.methodsBlock=methodsBlock;
 function specBlock(a){
   var sp=a&&a.spec; if(!sp||!sp.rows||!sp.rows.length) return '';
   var h='<details class="spec" data-spec="1"><summary>Specification: every test, its limit, and what this tool cannot tell you</summary><div class="body">';
+  /* the monograph this record holds is written for one article. On another form
+     the limits are not that form's, and the card has to say so before it prints
+     them rather than letting an extended-release tablet inherit an immediate-
+     release monograph by proximity. */
+  try{
+    var _f=String((typeof S!=='undefined'&&S&&S.form)||'');
+    if(/_(er|sr|xr)$/i.test(_f)){
+      h+='<p class="small" data-specform="1"><b>This monograph is not this form\u2019s.</b> The tests below are the monograph this record holds, written for the immediate-release article. This tool holds no extended-release monograph for this API, so these limits are not the extended-release form\u2019s: they are printed for reference, and none of them is a limit to meet on a batch of this form.</p>';
+    }
+  }catch(e){}
   h+='<p class="small">'+esc(sp.scope)+'</p>';
   h+='<table class="mbt fmt spect"><thead><tr><th>Test</th><th>Limit</th><th>Source</th><th>What this tool can say</th></tr></thead><tbody>';
   sp.rows.forEach(function(r){
