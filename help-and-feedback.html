@@ -71,5 +71,21 @@
   }
 })();
 </script>
+<script>
+(function(){
+  var btn=document.getElementById('ask_send');
+  if(!btn) return;
+  btn.className='btn btn-primary';
+  btn.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=document.getElementById('ask_text'), c=document.getElementById('ask_contact'), out=document.getElementById('ask_out');
+    var text=t?String(t.value||'').trim():'';
+    if(text.length<3){ if(out) out.innerHTML='<div class="tcite">Write a few words first.</div>'; return; }
+    var u='index.html#ask='+encodeURIComponent(text);
+    if(c&&String(c.value||'').trim()) u+='&contact='+encodeURIComponent(String(c.value).trim());
+    window.location.href=u;
+  });
+})();
+</script>
 </body>
 </html>
