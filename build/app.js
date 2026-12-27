@@ -2388,6 +2388,10 @@ function strengthStrip(a){
   var _dup={}; _labs.forEach(function(l){ _dup[l]=(_dup[l]||0)+1; });
   sib.forEach(function(x,i){
     if(!_btns) return;
+    /* the record's own strength is already in its name, above this strip: a lit
+       button repeating it says the same thing twice, so the strip offers only
+       the strengths the reader can switch to */
+    if(x.id===S.id) return;
     var lbl=_labs[i];
     if(_dup[lbl]>1){
       var pm=String(x.name||'').match(/\(([^)]+)\)/);
