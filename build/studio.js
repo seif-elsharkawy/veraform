@@ -4132,6 +4132,18 @@ function methodsBlock(a){
   return h;
 }
 window.methodsBlock=methodsBlock;
+/* A row's sentence can carry a figure computed for the form that has a
+   composition. On a form without one the figure is not this form's, and printing
+   it as if it were computed here is the same defect as borrowing a limit. The
+   sentence is corrected in the renderer; the record is left alone. */
+function specSayForForm(txt,a){
+  var t=String(txt||'');
+  var f='';
+  try{ f=String((typeof S!=='undefined'&&S&&S.form)||''); }catch(e){}
+  if(!/_(er|sr|xr)$/i.test(f)) return t;
+  return t.replace(/The tool computes the dose as a share of the unit weight \(([\d.]+)% here\)[^.]*\./i,
+    'This form has no composition with quantities, so the tool cannot compute the dose as a share of a unit weight for it: that share is what decides whether weight variation is permitted, and the $1% belongs to the form whose composition it is, not to this one.');
+}
 function specBlock(a){
   var sp=a&&a.spec; if(!sp||!sp.rows||!sp.rows.length) return '';
   /* the monograph this record holds is written for one article, and on another
@@ -4150,7 +4162,7 @@ function specBlock(a){
        something the chip cannot: what the tool derives from the figures, what
        it refuses to predict, or where a number on this card comes from. */
     var tag=(r.tool==='no')?'<span class="muted">measurement only</span>':((r.tool==='partly')?'<span class="okmark">partly</span>':'<span class="okmark">computed</span>');
-    var say=(r.keep&&r.say)?(' '+esc(r.say)):'';
+    var say=(r.keep&&r.say)?(' '+esc(specSayForForm(r.say,a))):'';
     h+='<tr><td class="nm">'+esc(r.test)+'</td><td>'+esc(r.limit)+'</td>'+
        '<td><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></td>'+
        '<td>'+tag+say+'</td></tr>';
