@@ -1599,11 +1599,301 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
    paint follows it. */
 [hidden]{display:none!important}
 </style>
+
+<style id="cardviewcss">
+/* the card as its own view on the phone: the list leaves the screen, and the
+   card's own "Back to the list" is the way back. There is no second, floating
+   back control: a fixed pill sits over whatever is at the top of the pane, and
+   on the phone that was the card's weight strip and then the card's title. */
+body.cardview .paneL{display:none}
+/* opening a record takes the page over on a phone: the hero, the workspace band
+   and the list all go, so the card starts at the top of the screen instead of
+   900px down the front page */
+@media (max-width:899px){
+  body.cardview header.hero{display:none!important}
+  body.cardview #front{display:none!important}
+}
+@media (min-width:900px){ body.cardview .paneR{max-width:980px;margin:0 auto} }
+</style>
+
+<style id="frontcss">
+/* The page opens with its own front door: a dark hero that says what the tool
+   is and puts the search in the middle of it, then the visitor's own workspace,
+   the four ways in, and what they had open last. The library sits below all of
+   it, unchanged. Every tile and card here lands on something that exists. */
+header.hero{background:linear-gradient(165deg,#20323f 0%,#152633 55%,#101f29 100%);color:#fff;padding:14px 16px 18px}
+header.hero .in{display:block!important;align-items:stretch!important;text-align:center!important;gap:0!important;max-width:720px!important;margin:0 auto!important}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px}
+.hbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.hbtn.hflask{background:#1f9d8b;border-color:#1f9d8b}
+.hbrand{text-align:center;flex:1 1 auto;min-width:0}
+.hbrand .wordmark{font-size:21px;font-weight:750;letter-spacing:.2px;color:#fff;background:none;border:0;padding:0;margin:0}
+.hbrand .hsub{display:block;font-size:11.5px;color:#9fb4c4;margin-top:2px}
+header.hero .in .htitle{display:block!important;justify-content:center!important;margin:0 0 6px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;text-align:center!important}
+.htag{margin:0 0 16px;font-size:13.5px;color:#b7c8d6;text-align:center}
+header.hero .searchbox{display:flex;align-items:center;gap:8px;margin:0 0 12px;background:#fff;border-radius:14px;padding:0 14px;flex-wrap:nowrap}
+header.hero .searchbox input{flex:1 1 0;min-width:0;width:100%;border:0;background:none;padding:15px 0;font-size:16px;color:var(--ink)}
+header.hero .searchbox input:focus{outline:none}
+header.hero .qcline{display:flex;justify-content:flex-end;margin:9px 2px 12px}
+header.hero .qcount{color:#c6d6e2;font-size:12px;letter-spacing:.01em}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.hbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;border-radius:14px;border:0;
+  font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.hbig.dark{background:#22384b;color:#fff;border:1px solid rgba(255,255,255,.12)}
+.hbig.acc{background:#1f9d8b;color:#fff}
+header.hero .disc{font-size:11px;color:#93a8b8;margin:0 0 6px;line-height:1.5}
+header.hero .relylink{color:#cfe0ea;font-size:12.5px}
+/* the visitor's own numbers and ways in */
+#front{padding:2px 0 0}
+.fp{margin:0 0 16px}
+.fph{font-size:15px;font-weight:750;margin:0 0 9px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#f4f6f8;border:1px solid var(--line);border-radius:14px;padding:13px 6px;text-align:center;cursor:pointer;font:inherit}
+.tile b{display:block;font-size:22px;font-weight:800;color:var(--ink);line-height:1.1}
+.tile span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qac{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:12px;text-align:left;cursor:pointer;font:inherit;min-height:92px}
+.qac b{font-size:13px;font-weight:700;color:var(--ink)}
+.qac span{font-size:11px;color:var(--muted);line-height:1.35}
+.qac .qai{align-self:flex-end;color:#2b6cb0;line-height:0;margin:-2px 0 2px}
+.ra{background:#f4f6f8;border:1px solid var(--line);border-radius:14px;padding:12px}
+.rah{font-size:13px;font-weight:700;margin:0 0 5px;text-align:center}
+.rasub{font-size:11px;color:var(--muted);text-align:center;margin:0;line-height:1.4}
+.rarow{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;
+  padding:9px 10px;font:inherit;font-size:12.5px;margin:6px 0 0;cursor:pointer;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rarow:hover{border-color:var(--acc);color:var(--acc)}
+.toolbar #btnNew{display:none!important}
+.wslib{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:4px 0 6px}
+@media screen and (max-width:680px){ .htitle{font-size:26px} }
+/* on a wide screen the workspace is the page's own band, above the two panes:
+   three tiles across, the four ways in in one row, and the library below */
+@media (min-width:900px){
+  header.hero .in{max-width:860px!important}
+  /* flush with the hero column: two edges that close read as a mistake
+     rather than as a decision */
+  #front{grid-column:1/-1;justify-self:center;width:860px;max-width:100%;margin:0;padding:20px 0 0}
+  #front .tiles{grid-template-columns:repeat(3,1fr);gap:14px}
+  #front .qa{grid-template-columns:repeat(4,1fr);gap:14px}
+  #front .fp{margin:0 0 22px}
+}
+</style>
+<style id="compactcss">
+/* the form pills are filters, not a second organisation: they sit in the same
+   row as the record filters, so the list has one band and one reset. Attribute
+   selectors, because the paint pass rewrites these buttons' class attribute. */
+#lfilter [data-ff]{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+  font:inherit;font-size:12.5px;padding:5px 10px;cursor:pointer}
+#lfilter [data-ff].on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+/* the moved pills still carry the class the old band gave them, and its rules
+   for the number (11px, muted, white at 80% when lit) would leave the count
+   washed out beside the label: the number reads like every other pill's */
+#lfilter [data-ff] .n{font-weight:700;font-size:inherit;color:inherit;margin-left:1px;opacity:1}
+@media screen and (max-width:680px){ #lfilter [data-ff]{min-height:40px;padding:8px 12px} }
+/* on a wide screen the box sits in a narrow pane: 17px is the phone's size and
+   it cut the placeholder in half, so the wide layout sets its own */
+@media (min-width:900px){ .searchbox input{font-size:15px;padding:13px 12px} }
+/* the record count is a quiet fact beside the box, not a heading over the list */
+.searchbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.searchbox input{flex:1 1 220px;min-width:0}
+.qcount{flex:0 0 auto;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+/* one filter band: the duplicate "All records" pill, the count line and the
+   sentence explaining the form pills all go; the two buttons become links */
+#lfQ,#lfSum,#ffnote{display:none !important}
+#ffilter{height:auto !important;margin:2px 0 6px}
+#ffscroll{height:auto !important;flex-wrap:wrap}
+.toolbar{min-height:0 !important;height:auto !important;display:flex;gap:14px;justify-content:flex-end;margin:2px 0 4px}
+.toolbar .tbtn{min-height:0 !important;height:auto !important;line-height:1.2 !important;width:auto !important;background:none !important;border:0 !important;padding:0 !important;
+  font:600 13px/1.3 system-ui,sans-serif !important;color:#0b62d6 !important;text-decoration:underline}
+.searchbox{margin-bottom:2px !important}
+body.cardview .paneL{display:none !important}
+</style>
+<style id="deskguard">
+/* two panes on a wide screen: the list stays, the card sits beside it, and the
+   view swap with its back link belongs to the phone alone */
+@media (min-width:900px){
+  body.cardview .paneL{display:block !important}
+}
+</style>
+<style id="usedcss">
+/* AFTER THE FIRST RECORD IS OPENED the dashboard folds into a slim bar: the
+   brand row, the search box, the count and one tap back to the full dashboard.
+   Nothing below it changes, and the full dashboard is what a first visit gets. */
+body.used header.hero .htitle,
+body.used header.hero .htag,
+body.used header.hero .hbtns,
+body.used header.hero .hnote,
+body.used header.hero .disc,
+body.used header.hero .relylink,
+body.used #front{display:none!important}
+body.used header.hero .in{padding-top:8px;padding-bottom:8px}
+body.used header.hero .htop{margin-bottom:6px}
+.dashbtn{display:none}
+body.used .dashbtn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;
+  border:1px solid rgba(255,255,255,.34);background:transparent;color:#eaf2f7;
+  font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer}
+body.used .dashbtn:hover{border-color:#fff;color:#fff}
+body.used .qcline{display:flex;align-items:center;gap:10px;margin-top:6px}
+body.used .searchbox{margin-bottom:0}
+</style>
+<style id="lstripcss">
+/* THE LETTER STRIP: one row, scrolls sideways, All pinned at the start. */
+#listctl.lstrip{display:flex;align-items:center;gap:3px;overflow-x:auto;overflow-y:hidden;
+  padding:9px 0 8px;margin:0 0 6px;border-top:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#listctl.lstrip::-webkit-scrollbar{display:none}
+#listctl.lstrip .lt{flex:0 0 auto;min-width:27px;height:27px;font-size:12px;line-height:25px;border-radius:7px}
+#listctl.lstrip .lt.all{position:sticky;left:0;z-index:2;background:#fff;padding:0 9px;min-width:38px;font-weight:700}
+</style>
+<style id="lstripnavcss">
+#lstripwrap{position:relative}
+#lstripwrap .ltnav{display:none;position:absolute;top:8px;width:22px;height:27px;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;font:700 15px/1 system-ui,sans-serif;
+  cursor:pointer;padding:0;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#lstripwrap .ltnav.prev{left:0}
+#lstripwrap .ltnav.next{right:0}
+#lstripwrap .ltnav:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+<style id="hmarkcss">
+/* THE MARK BESIDE THE NAME: the favicon glyph, sized to the wordmark rather
+   than floating above it, and on a chip faint enough to sit on the dark band */
+.hbrandrow{display:flex;align-items:center;justify-content:center;gap:8px}
+.hmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:27px;height:27px}
+.hmark svg{width:100%;height:100%;display:block}
+@media (max-width:420px){ .hbrandrow{gap:7px} .hmark{width:24px;height:24px} }
+</style>
+<style id="reftabcss">
+/* THE REFERENCE TABLE PILOT: the card's own table styling does the work; this
+   only spaces the block and sets the citation number apart from the name. */
+.reftabwrap{margin:4px 0 16px}
+.reftabnote{font-size:11.5px;color:var(--muted);margin:0 0 8px;line-height:1.45}
+.reftabwrap .rtname{display:inline}
+.reftabwrap .rtn{color:var(--muted);font-weight:700;font-size:11px;margin-right:3px}
+.reftabwrap table{font-size:12px}
+/* THE DISAGREEMENT TABLE: the same table styling, plus a narrow field column
+   and a note column that is the record's own words. */
+.disagwrap{margin:4px 0 16px}
+/* THE FIELDS, SOURCE BY SOURCE: one block per field, one sub-block per source
+   that speaks, and the silent sources folded behind a count. Long scientific
+   values get a comfortable measure and line height; nothing is set in a column
+   narrow enough to break a sentence every four words. */
+.disagwrap{margin:6px 0 18px}
+.disaglist{display:block}
+.disagfield{border:1px solid var(--line);border-radius:11px;background:var(--card);
+  padding:11px 13px 12px;margin:0 0 11px}
+.disaghead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px;
+  padding:0 0 7px;border-bottom:1px solid #eef2f5}
+.disaglabel{font-size:13.5px;font-weight:800;letter-spacing:.01em;color:#0d2b3a}
+.disagcount{margin-left:auto;font:inherit;font-size:11px;font-weight:700;color:var(--muted);
+  background:#f2f6f9;border:1px solid var(--line);border-radius:999px;padding:3px 9px;cursor:pointer}
+.disagcount:hover{background:#e9f0f5;color:#0d2b3a}
+.disagcount .disagdot{margin:0 5px;opacity:.6}
+.disagcount[aria-expanded="true"]{background:#e4eef4;color:#0d2b3a}
+.disagsrcs{display:block}
+.disagpair{margin:0 0 10px}
+.disagpair:last-child{margin-bottom:0}
+.dissrc{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:#2b6f7d;
+  font-weight:800;margin:0 0 2px}
+.disval{font-size:12.5px;line-height:1.58;max-width:74ch}
+.dissilent{font-size:11.5px;line-height:1.5;color:var(--muted);margin:9px 0 0;
+  padding:8px 10px;background:#f7fafb;border-left:2px solid var(--line);border-radius:0 6px 6px 0}
+.dissilent b{font-weight:700}
+.disagnote{margin:10px 0 0;padding:8px 10px 8px 11px;background:#fcfaf3;
+  border-left:2px solid #e6d9b8;border-radius:0 6px 6px 0;font-size:11.5px;line-height:1.5;color:#4a4433}
+.disagnote .rbk2{display:block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+  font-weight:800;color:#8a7a4e;margin:0 0 2px}
+/* the silence count reads as a control: a button with a border, a chevron and a
+   pressed state, not a caption that happens to be clickable */
+.disagcount{display:inline-flex;align-items:center;gap:0;background:#fff;border:1px solid #c9d8e2;
+  box-shadow:0 1px 1px rgba(13,43,58,.06);color:#2b4a5c;padding:4px 10px 4px 11px}
+.disagcount:hover{background:#eef5f9;border-color:#9fbccd;color:#0d2b3a}
+.disagcount:active{box-shadow:inset 0 1px 2px rgba(13,43,58,.14)}
+.disagcount:focus-visible{outline:2px solid #2b6f7d;outline-offset:1px}
+.disagchev{margin-left:7px;font-size:9px;line-height:1;transition:transform .15s}
+.disagcount[aria-expanded="true"] .disagchev{transform:rotate(180deg)}
+.disagct{font-weight:800}
+/* a field where the record's own conflict list names a disagreement: marked,
+   never decided */
+.disagbadge{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:#8a4a1f;background:#fdf1e4;border:1px solid #f0d3b4;border-radius:999px;padding:2px 8px}
+/* the line under each source: link, section or page, read date */
+.dissrcline{margin:5px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}
+.dissrclink{color:#2b6f7d;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(43,111,125,.35)}
+.dissrclink:hover{color:#0d2b3a;border-bottom-color:#0d2b3a}
+.disarw{font-size:9px;margin-left:3px}
+.disno{color:#8b98a1}
+.disdot{opacity:.5}
+/* the physical field, split into appearance, form and odour */
+.physrows{margin:0}
+.physrow{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:1px 0}
+.physk{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;padding-top:2px}
+.physv{font-size:12.5px;line-height:1.58}
+.physalso{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+/* evidence status */
+.evidrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 12px;
+  padding:9px 11px;background:#f7fafb;border:1px solid var(--line);border-radius:10px}
+.evidchip{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  border-radius:999px;padding:3px 9px;background:#eef2f5;color:#5c6b75;border:1px solid #dde5eb}
+.evidchip.evidon{background:#e6f2ee;color:#1f5c4a;border-color:#c7e0d6}
+.evidtext{flex:1 1 240px;font-size:11px;color:var(--muted);line-height:1.5}
+@media (max-width:700px){
+  .physrow{grid-template-columns:1fr;gap:0;margin:0 0 4px}
+  .disaghead{gap:6px}
+  .disagcount{margin-left:0;order:3;width:100%;justify-content:flex-start}
+  .disagchev{margin-left:auto}
+}
+.disagreeg{margin:12px 0 0}
+.disagreeg ol{margin:5px 0 0 18px;padding:0;font-size:11.5px;color:var(--muted);line-height:1.55}
+.disagreeg li{margin:0 0 4px}
+@media (min-width:701px){
+  /* a date is read as one string, so it never wraps; the locator keeps a floor
+     so "section 5.1" is not squeezed onto two lines */
+  .reftabwrap thead th:nth-child(3),.reftabwrap tbody td:nth-child(3){white-space:nowrap;width:1%}
+  .reftabwrap thead th:nth-child(2),.reftabwrap tbody td:nth-child(2){min-width:92px}
+}
+</style>
 </head>
 <body>
-<header><div class="in">
-  <h1><!--LOGO--><svg class="brandmark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path d="M7.2 6.4 16 25.6 24.8 6.4" fill="none" stroke="#2b6cb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 16.6h12.4" stroke="#2b6cb0" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg><button type="button" class="wordmark" id="btnAbout" title="About this build">Veraform</button></h1>
-  <p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
+<header class="hero"><div class="in">
+  <div class="htop">
+    <button type="button" class="hbtn" id="btnTools" aria-expanded="false" aria-controls="toolsPanel" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="hbrand">
+      <div class="hbrandrow">
+        <!-- the mark the browser tab already carries, set beside the name. The
+             square that holds it in the favicon is the header's own colour, so
+             here it is a faint chip instead: the white V and the green dot do
+             the work and the tile only stops them floating. -->
+        <span class="hmark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.12)"/><path d="M16 18h8l8 22 8-22h8L36 48h-8z" fill="#ffffff"/><circle cx="50" cy="44" r="4" fill="#2f9e83"/></svg></span>
+        <button type="button" class="wordmark" id="btnAbout" title="About this build">Veraform</button>
+      </div>
+      <span class="hsub">Formulation Intelligence</span>
+    </div>
+    <button type="button" class="hbtn hflask" id="btnFlask" aria-label="About this tool">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <h1 class="htitle">Formulation Workspace</h1>
+  <p class="htag">From scientific data to experimental formulation.</p>
+  <div class="searchbox">
+    <input id="q" type="search" autocomplete="off" placeholder="Search API, Brand, Salt form..." aria-label="Search by API, brand or salt form">
+  </div>
+  <div class="qcline"><span class="qcount" id="qCount">52 records</span><button type="button" class="dashbtn" id="btnDash">Show dashboard</button></div>
+  <div class="hbtns">
+    <button type="button" class="hbig dark" id="btnLib">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h5v14H4zM11 5h4v14h-4zM17.5 5.6l3.4.9-3 13-3.4-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      API Library
+    </button>
+    <button type="button" class="hbig acc" id="btnNewFormula">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      New formula
+    </button>
+  </div>
+<p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
   <button type="button" class="relylink" id="relyBtn" aria-expanded="false" aria-controls="relyPanel">Before you rely on this</button>
 </div></header>
 <div class="wrap">
@@ -1621,11 +1911,35 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
       <li data-rely-item="6">A saved trial is final. It cannot be edited or deleted, so check the batch and the readings before you save.</li>
     </ol>
   </div>
+  <div id="front">
+    <section class="fp">
+      <div class="fph">Your Workspace</div>
+      <div class="tiles">
+        <button type="button" class="tile" id="tileTrials"><b id="tileTrialsN">0</b><span>My Trials</span></button>
+        <button type="button" class="tile" id="tileFormulas"><b id="tileFormulasN">0</b><span>My Formulas</span></button>
+        <button type="button" class="tile" id="tileRecords"><b id="tileRecordsN">0</b><span>API Records</span></button>
+      </div>
+    </section>
+    <section class="fp">
+      <div class="fph">Quick Access</div>
+      <div class="qa">
+        <button type="button" class="qac" id="qaStudio"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>Formula Studio</b><span>Build a formulation</span></button>
+        <button type="button" class="qac" id="qaApi"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><b>API Library</b><span>Explore active ingredients</span></button>
+        <button type="button" class="qac" id="qaTrials"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Trial Manager</b><span>Track experiments</span></button>
+        <button type="button" class="qac" id="qaKnowledge"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 0 4 18.5zM4 18.5V5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>Knowledge Center</b><span>Scientific references</span></button>
+      </div>
+    </section>
+    <section class="fp">
+      <div class="fph">Recent Activity</div>
+      <div class="ra">
+        <div class="rah">Recently opened formulas</div>
+        <div id="raList"><p class="rasub">Recently viewed APIs, formulas and trials appear here.</p></div>
+      </div>
+    </section>
+  </div>
   <div class="paneL">
-  <div class="searchbox"><input id="q" type="search" autocomplete="off" placeholder="Search API or brand · metformin, Panadol"></div>
   <div class="toolbar">
     <button type="button" class="tbtn primary" id="btnNew">+ Add new API</button>
-    <button type="button" class="tbtn" id="btnTools" aria-expanded="false" aria-controls="toolsPanel">Tools <span class="caret" aria-hidden="true">&#9662;</span></button>
     <div class="toolpanel" id="toolsPanel" hidden>
       <div class="tgroup">
         <div class="tgh">Your work</div>
@@ -1648,9 +1962,11 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
     </div>
   </div>
   <div class="lfilter" id="lfilter">
-    <button type="button" class="lf on" data-f="all">All records <span class="n" id="lfAllN"></span></button>
-    <button type="button" class="lf" data-f="pub">Published formula <span class="n" id="lfPubN"></span></button>
-    <button type="button" class="lf" data-f="trials" id="lfTrials">Records with my trials</button>
+    <button type="button" class="lf on" data-f="all">All <span class="n" id="lfAllN"></span></button>
+    <button type="button" class="lf" data-f="pub">Published <span class="n" id="lfPubN"></span></button>
+    <!-- the trials pill is drawn by the script only when this browser holds a
+         saved trial: with none saved it can only return zero records -->
+    <button type="button" class="lf" data-f="trials" id="lfTrials" style="display:none">Records with my trials <span class="n" id="lfTrialsN"></span></button>
     <button type="button" class="lfq" id="lfQ" aria-expanded="false" aria-controls="lfNote" title="How these counts are counted">?</button>
   </div>
   <div class="lfsum" id="lfSum"></div>

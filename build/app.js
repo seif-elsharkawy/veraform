@@ -3092,70 +3092,193 @@ function _sortRows(rows,mode){
     return dx<dy?dir:-dir;
   });
 }
-function _buildListCtl(){
-  if(document.getElementById('listctl')) { _paintListCtl(apiRowsOf(DATA),apiRowsOf(DATA)); return; }
-  /* the third pill joins the two that were already there, and borrows their
-     class so it cannot look like a different kind of control */
-  var lf=document.getElementById('lfilter');
-  if(lf&&!document.getElementById('lfProp')){
-    var pb=document.createElement('button');
-    pb.type='button'; pb.className='lf'; pb.id='lfProp'; pb.setAttribute('data-f','prop');
-    pb.innerHTML='Proposal (starting range) <span class="n" id="lfPropN">0</span>';
-    var qb=document.getElementById('lfQ');
-    if(qb) lf.insertBefore(pb,qb); else lf.appendChild(pb);
+function _mergeFilters(){
+  /* one filter band. The record filters and the form filters are two questions
+     asked of the same list, so they share a row and share one reset: "All" is
+     the state of no choice at all, on either question. */
+  try{
+    var lf=document.getElementById('lfilter'), ff=document.getElementById('ffilter');
+    if(!lf||!ff) return;
+    var q=document.getElementById('lfQ');
+    /* the published/proposal pair is one question with three answers; the third
+       pill was in this function already, under a branch that never ran */
+    if(!document.getElementById('lfProp')){
+      var pb=document.createElement('button');
+      pb.type='button'; pb.className='lf'; pb.id='lfProp'; pb.setAttribute('data-f','prop');
+      var pn=0;
+      try{ pn=apiRowsOf(DATA.filter(function(a){ return !isPublished(a)&&a.kind!=='docgap'; })).length; }catch(e){}
+      pb.innerHTML='Proposal <span class="n" id="lfPropN">'+pn+'</span>';
+      if(q) lf.insertBefore(pb,q); else lf.appendChild(pb);
+    }
+    var sc=document.getElementById('ffscroll')||ff;
+    var pills=sc.querySelectorAll('button');
+    for(var i=0;i<pills.length;i++){
+      if(q) lf.insertBefore(pills[i],q); else lf.appendChild(pills[i]);
+    }
+    ff.style.display='none';
+    var sb=document.querySelector('.searchbox');
+    if(sb&&!document.getElementById('qCount')){
+      var sp=document.createElement('span');
+      sp.id='qCount'; sp.className='qcount';
+      sp.textContent=apiRowsOf(DATA).length+' records';
+      sb.appendChild(sp);
+    }
+  }catch(e){}
+}
+/* ---- the front page ---------------------------------------------------------
+   One page for everyone, and it grows with use: a visitor who has saved nothing
+   and opened nothing sees the search box and the library, and their own things
+   appear above the library the first time there is something in them. Every
+   entry is conditional on its own count, so nothing on this page ever reads
+   zero, and there is no panel standing empty waiting to be filled. */
+var RECENT_KEY='veraform.recent.v1';
+function _recentIds(){
+  try{
+    var v=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');
+    return Array.isArray(v)?v.filter(function(id){ return !!byId[id]; }):[];
+  }catch(e){ return []; }
+}
+function _pushRecent(id){
+  try{
+    if(!id||!byId[id]) return;
+    var v=_recentIds().filter(function(x){ return x!==id; });
+    v.unshift(id);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(v.slice(0,2)));
+  }catch(e){}
+}
+function _paintWorkspace(){
+  /* the three tiles are the visitor's own numbers and they always show one:
+     zero is a number, and a dash reads as a broken panel. The records tile is
+     the whole index, so a first visit is not a page of noughts either. */
+  var trials=0, mine=0, total=0;
+  try{ trials=DATA.filter(function(a){ return verFor(a.id).length; }).length; }catch(e){}
+  try{ mine=DATA.filter(function(a){ return a.user; }).length; }catch(e){}
+  try{ total=recordTotal(); }catch(e){ total=DATA.length; }
+  /* the dash is his: an empty tile reads as a dash in his drawing, and the
+     moment there is something behind it the tile carries that number instead.
+     Nothing here is a placeholder for a number that will never arrive. */
+  var t1=document.getElementById('tileTrialsN'); if(t1) t1.textContent=trials||'\u2014';
+  var t2=document.getElementById('tileFormulasN'); if(t2) t2.textContent=mine||'\u2014';
+  var t3=document.getElementById('tileRecordsN'); if(t3) t3.textContent=total;
+  var rl=document.getElementById('raList');
+  if(!rl) return;
+  var rec=_recentIds();
+  rl.innerHTML='';
+  if(!rec.length){
+    var p=document.createElement('p'); p.className='rasub';
+    p.textContent='Recently viewed APIs, formulas and trials appear here.';
+    rl.appendChild(p);
+    return;
   }
+  rec.slice(0,3).forEach(function(id){
+    var a=byId[id]; if(!a) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='rarow'; b.textContent=a.name; b.title=a.name;
+    b.onclick=function(){ try{ select(id); }catch(e){} };
+    rl.appendChild(b);
+  });
+}
+function _buildWorkspace(){
+  var lf=document.getElementById('lfilter');
+  if(!lf){ _paintWorkspace(); return; }
+  if(!document.getElementById('wsLib')){
+    /* one name for the list, and it is the only entry to it: the mockup had
+       "API Library" twice, as a button and as a card, and a second door to the
+       same room is the extra step this page exists to remove */
+    var lb=document.createElement('div'); lb.id='wsLib'; lb.className='wslib'; lb.textContent='API library';
+    lf.parentNode.insertBefore(lb,lf);
+  }
+  _paintWorkspace();
+}
+/* every card and button on the front page lands on something that already
+   exists in this tool; none of them is a picture of a screen */
+function _scrollToLib(){
+  var t=document.getElementById('wsLib')||document.getElementById('lfilter');
+  if(t) window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-8),behavior:'smooth'});
+}
+function _wireFront(){
+  function on(id,fn){ var b=document.getElementById(id); if(b) b.onclick=fn; }
+  on('btnLib',_scrollToLib);
+  on('btnNewFormula',function(){ try{ openForm(null); }catch(e){} });
+  on('btnFlask',function(){ var b=document.getElementById('btnAboutTool'); if(b) b.click(); });
+  on('tileTrials',function(){ S.verOnly=true; S.pubMode=''; S.pubOnly=false; try{ renderChips(DATA); }catch(e){} _scrollToLib(); });
+  on('tileFormulas',function(){ try{ openMine(); }catch(e){} });
+  on('tileRecords',_scrollToLib);
+  on('qaStudio',function(){ try{ openForm(null); }catch(e){} });
+  on('qaApi',_scrollToLib);
+  on('qaTrials',function(){ S.verOnly=true; S.pubMode=''; S.pubOnly=false; try{ renderChips(DATA); }catch(e){} _scrollToLib(); });
+  on('qaKnowledge',function(){ try{ openSources(); }catch(e){} });
+  on('btnDash',vfShowDash);
+}
+function _buildListCtl(){
+  /* THE LETTER STRIP, ONE ROW UNDER THE SEARCH BOX.
+     It narrows the list to a letter and All clears it, so it filters rather than
+     jumps. It sits above the filter pills and composes with them and with the
+     search: every control narrows the same list. It scrolls sideways instead of
+     wrapping, because 27 buttons cannot fit one row at 390 at a tappable size,
+     and All is pinned to the left so it is always the way out. */
   var host=document.querySelector('.paneL');
   var chipsEl=document.getElementById('chips');
-  if(!host||!chipsEl) return;
-  var box=document.createElement('div');
-  box.id='listctl';
-  var row1=document.createElement('div');
-  row1.className='lrow'; row1.setAttribute('role','group'); row1.setAttribute('aria-label','Filter the list by first letter');
-  var all=document.createElement('button');
-  all.type='button'; all.className='lt all'+(S.letter?'':' on'); all.setAttribute('data-l','');
-  all.textContent='All';
-  all.onclick=function(){ S.letter=''; renderChips(_listBase()); };
-  row1.appendChild(all);
-  /* two rows of letters, 14 and 13, spelled out rather than left to flex
-     wrapping: with All in the first row, the split is All + A-M, then N-Z */
-  function addLetter(host,L){
-    var b=document.createElement('button');
-    b.type='button'; b.className='lt'; b.setAttribute('data-l',L); b.textContent=L;
-    b.setAttribute('aria-label','Substances starting with '+L);
-    b.onclick=function(){ if(this.classList.contains('empty')) return; S.letter=(S.letter===L?'':L); renderChips(_listBase()); };
-    host.appendChild(b);
+  var lf=document.getElementById('lfilter');
+  if(!host) return;
+  var box=document.getElementById('listctl');
+  function paint(){
+    Array.prototype.forEach.call(box.querySelectorAll('.lt'),function(b){
+      var L=b.getAttribute('data-l')||'';
+      var on=L?(S.letter===L):(!S.letter);
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
   }
-  LETTERS.slice(0,13).forEach(function(L){ addLetter(row1,L); });
-  box.appendChild(row1);
-  var row1b=document.createElement('div');
-  row1b.className='lrow'; row1b.setAttribute('role','group'); row1b.setAttribute('aria-label','Substances starting with N to Z');
-  LETTERS.slice(13).forEach(function(L){ addLetter(row1b,L); });
-  box.appendChild(row1b);
-  var row2=document.createElement('div');
-  row2.className='lrow';
-  var lab=document.createElement('label');
-  lab.className='lsortlbl'; lab.setAttribute('for','lsort'); lab.textContent='Sort';
-  var sel=document.createElement('select');
-  sel.id='lsort';
-  [['az','A to Z'],['new','Newest reviewed'],['old','Oldest reviewed']].forEach(function(o){
-    var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1];
-    if(S.sortMode===o[0]) op.selected=true;
-    sel.appendChild(op);
-  });
-  sel.onchange=function(){ S.sortMode=this.value; renderChips(_listBase()); };
-  row2.appendChild(lab); row2.appendChild(sel);
-  box.appendChild(row2);
-  var note=document.createElement('div');
-  note.className='lnote'; note.id='lctlNote';
-  box.appendChild(note);
-  /* the count sits under the Sort control, left-aligned: it describes the list
-     below it, so it belongs to the control that shapes that list */
-  var win=document.createElement('div');
-  win.className='lwin'; win.id='lctlWin';
-  row2.appendChild(win);
-  host.insertBefore(box,chipsEl);
-  _paintListCtl(apiRowsOf(DATA),apiRowsOf(DATA));
+  function apply(){ paint(); renderChips(_listBase()); }
+  if(!box){
+    box=document.createElement('div');
+    box.id='listctl'; box.className='lstrip';
+    box.setAttribute('role','group'); box.setAttribute('aria-label','Filter the list by first letter');
+    var all=document.createElement('button');
+    all.type='button'; all.className='lt all'; all.setAttribute('data-l',''); all.textContent='All';
+    all.onclick=function(){ S.letter=''; apply(); };
+    box.appendChild(all);
+    (typeof LETTERS!=='undefined'?LETTERS:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).forEach(function(L){
+      var b=document.createElement('button');
+      b.type='button'; b.className='lt'; b.setAttribute('data-l',L); b.textContent=L;
+      b.setAttribute('aria-label','Substances starting with '+L);
+      b.onclick=function(){ S.letter=(S.letter===L?'':L); apply(); };
+      box.appendChild(b);
+    });
+    /* the strip scrolls sideways in a narrow pane, so the rest of the alphabet
+       must be visibly reachable: an arrow at each end that moves the row by five
+       letters, shown only when there is something to move to */
+    var wrap=document.createElement('div');
+    wrap.id='lstripwrap';
+    wrap.appendChild(box);
+    var prev=document.createElement('button');
+    prev.type='button'; prev.className='ltnav prev'; prev.setAttribute('aria-label','Earlier letters');
+    prev.textContent='\u2039';
+    prev.onclick=function(){ box.scrollLeft-=140; navSync(); };
+    var next=document.createElement('button');
+    next.type='button'; next.className='ltnav next'; next.setAttribute('aria-label','Later letters');
+    next.textContent='\u203a';
+    next.onclick=function(){ box.scrollLeft+=140; navSync(); };
+    wrap.appendChild(prev); wrap.appendChild(next);
+    function navSync(){
+      var more=box.scrollWidth>box.clientWidth+2;
+      var left=box.scrollLeft>2;
+      var right=box.scrollLeft+box.clientWidth<box.scrollWidth-2;
+      prev.style.display=(more&&left)?'flex':'none';
+      next.style.display=(more&&right)?'flex':'none';
+      wrap.classList.toggle('scrolls',more);
+    }
+    box.addEventListener('scroll',navSync);
+    window.addEventListener('resize',navSync);
+    setTimeout(navSync,0);
+    var anchor=chipsEl||lf;
+    if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(wrap,anchor);
+    else host.appendChild(wrap);
+  }
+  paint();
 }
+
 function _listBase(){
   var qq=document.getElementById('q');
   return (qq&&qq.value)?DATA.filter(function(a){ return a._n.indexOf(norm(qq.value))>=0; }):DATA;
@@ -3212,6 +3335,17 @@ function renderChips(list){
   var nAll=document.getElementById('lfAllN'), nPub=document.getElementById('lfPubN'), note=document.getElementById('lfNote');
   if(nAll) nAll.textContent=all;
   if(nPub) nPub.textContent=pub;
+  /* the trials pill exists only where a trial does: in a browser with nothing
+     saved it is a control that can only return zero records. Conditional, not
+     deleted - it appears with its count the moment a trial is saved. */
+  var _tr=document.getElementById('lfTrials');
+  if(_tr){
+    var _trN=0;
+    try{ _trN=DATA.filter(function(a){ return verFor(a.id).length; }).length; }catch(e){}
+    _tr.style.display=_trN?'':'none';
+    var _trn=document.getElementById('lfTrialsN'); if(_trn) _trn.textContent=_trN;
+  }
+  try{ _paintWorkspace(); }catch(e){}
   /* the count is at each record's own dose: a record displayed at an adapted
      dose carries the adapted badge and is not claimed as published here */
   var _openAdapted=(S.id&&byId[S.id]&&typeof doseAdapted==='function')?doseAdapted(byId[S.id]):false;
@@ -3249,6 +3383,10 @@ function renderChips(list){
     _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+
       _nr+(1===_nr?' record':' records')+' \u00b7 '+_nsub+(1===_nsub?' substance':' substances')+' \u00b7 '+_nrow+(1===_nrow?' row':' rows');
   }
+  /* the count beside the search box is this list's own count, never a fixed
+     total: filtered to 19 it says 19, so it cannot claim 52 rows on screen */
+  var _qc=document.getElementById('qCount');
+  if(_qc){ var _qtot=recordTotal(); _qc.textContent=(_nr===_qtot)?(_nr+' records'):(_nr+' of '+_qtot+' records'); }
   var lf=document.getElementById('lfilter');
   if(lf) Array.prototype.forEach.call(lf.querySelectorAll('.lf'),function(b){
     /* "All records" carries data-f="all"; the state it stands for is the empty
@@ -3257,7 +3395,7 @@ function renderChips(list){
     if(_k==='trials'){ b.className='lf'+(S.verOnly?' on':''); return; }
     /* "All records" is the state of no choice at all, so it is not lit while
        another pill is: two lit pills read as two filters running at once */
-    if(_k===''){ b.className='lf'+((!S.pubMode&&!S.verOnly)?' on':''); return; }
+    if(_k===''){ b.className='lf'+((!S.pubMode&&!S.verOnly&&!S.formFilter)?' on':''); return; }
     b.className='lf'+((_k===(S.pubMode||''))?' on':'');
   });
   /* published and proposal are one question with three answers, and both
@@ -3306,6 +3444,20 @@ function renderChips(list){
   var _rowsAll=_rows.slice();
   if(S.letter) _rows=_rows.filter(function(r){ return _initial(r)===S.letter; });
   if(S.sortMode!=='az') _rows=_sortRows(_rows,S.sortMode);
+  /* THE COUNT FOLLOWS EVERY FILTER, NOT SOME OF THEM.
+     It used to be written before the form filter ran, so a form pill left it at
+     the full total while a letter moved it: two controls, two rules, and no way
+     for a reader to know which one the number obeyed. It is computed here, from
+     the rows that are about to be drawn, after the form, the letter and the
+     search have all had their say. */
+  try{
+    var _qc2=document.getElementById('qCount');
+    if(_qc2){
+      var _qtot2=recordTotal();
+      var _n2=_rows.reduce(function(n,r){ return n+((r&&r.recs&&r.recs.length)?r.recs.length:1); },0);
+      _qc2.textContent=(_n2===_qtot2)?(_n2+' records'):(_n2+' of '+_qtot2+' records');
+    }
+  }catch(e){}
   var _headName;
   if(!S.formFilter) _headName='All substances';
   else if(S.formFilter==='combo') _headName='Combinations';
@@ -3333,9 +3485,17 @@ function renderChips(list){
   }
   if(_rows.length){
     var wrap=document.createElement('div'); wrap.className='idxgrp'; wrap.setAttribute('data-idxgrp',S.formFilter||'all');
-    var head=document.createElement('div'); head.className='idxhead';
-    head.innerHTML='<span class="idxname">'+esc(_headName)+'</span><span class="idxn">'+_rows.length+'</span>';
-    wrap.appendChild(head);
+    /* The heading is drawn only when it says something the reader cannot see
+       otherwise: a form, or a letter. "All substances 52" was the count's old
+       home, and the count now sits beside the search box, so with no filter
+       there is no heading at all. Hiding the node after the fact did not work:
+       this renderer rebuilds the list on every change, so a hidden node came
+       back on the next render. */
+    if(S.formFilter||S.letter){
+      var head=document.createElement('div'); head.className='idxhead';
+      head.innerHTML='<span class="idxname">'+esc(_headName)+'</span><span class="idxn">'+_rows.length+'</span>';
+      wrap.appendChild(head);
+    }
     var _subN={}; _rows.forEach(function(r){ _subN[r.sub]=(_subN[r.sub]||0)+1; });
     var _lastSub=null;
     _rows.forEach(function(r){
@@ -3393,17 +3553,32 @@ function renderChips(list){
   try{ _fitList(); }catch(e){}
 }
 /* after a record is chosen, put the card where the reader is looking */
-function _bringCardIntoView(){
+function _bringCardIntoView(auto){
+  /* a record the page opened for the reader, not one the reader opened: leave
+     the page where it is, so a first visit still lands on the dashboard */
+  if(auto) return;
   var card=document.getElementById('card'); if(!card) return;
   var pane=document.querySelector('.paneR');
   if(window.innerWidth>=1100){
+    /* the card is beside the list here, but the panes sit under the front page:
+       opening a record without moving the page left the card below the fold and
+       the tap looked like it had done nothing. The pane is sticky and a full
+       viewport tall, so bringing its top to the top gives the record the screen */
     if(pane) pane.scrollTop=0;
+    if(pane){
+      var pt=pane.getBoundingClientRect().top+window.scrollY-8;
+      window.scrollTo({top:Math.round(Math.max(0,pt)),behavior:'auto'});
+    }
     return;
   }
   /* the index row scrolls itself into view as part of the same tap, so the
      card's position is only final on the next frame: measure there, not here,
      or the two scrolls fight and the reader stays at the top of the page */
   requestAnimationFrame(function(){
+    /* in the phone's card view the page has been taken over, so the top of the
+       page IS the card: scrolling to the controls there left the notice above
+       it half on screen */
+    if(document.body.classList.contains('cardview')){ window.scrollTo({top:0,behavior:'auto'}); return; }
     /* land on the controls - the dose and the strengths - not on the card's
        body: those are what a reader opens a record to change */
     var ctl=document.getElementById('controls');
@@ -3412,8 +3587,43 @@ function _bringCardIntoView(){
     window.scrollTo({top:Math.round(Math.max(0,top)),behavior:'auto'});
   });
 }
-function select(id){
+function backToList(){
+  var _wasCard=false;
+  try{ _wasCard=document.body.classList.contains('cardview'); }catch(e){}
+  try{ document.body.classList.remove('cardview');
+       var _pl2=document.querySelector('.paneL'); if(_pl2) _pl2.style.display=''; }catch(e){}
+  try{ history.replaceState({},'',location.pathname+location.search); }catch(e){}
+  /* back lands where the reader left the list, not at the top of the page: with
+     the front page above it, "the top" is 900px of dashboard away from the row
+     they were working through */
+  if(_wasCard){
+    try{ if(_listReturnY!=null) window.scrollTo({top:_listReturnY,behavior:'auto'}); }catch(e){}
+  }
+}
+function _applyHashView(){
+  try{
+    var m=/^#api=([^&]+)/.exec(location.hash||'');
+    if(!m) return;
+    if((window.innerWidth||0)>=900) return;
+    document.body.classList.add('cardview');
+    var pl=document.querySelector('.paneL'); if(pl) pl.style.display='none';
+  }catch(e){}
+}
+if(document.readyState!=='loading'){ setTimeout(_applyHashView,0); }
+else { document.addEventListener('DOMContentLoaded',function(){ setTimeout(_applyHashView,0); }); }
+window.addEventListener('popstate',function(){
+  var m=/^#api=([^&]+)/.exec(location.hash||'');
+  if(m&&byId[decodeURIComponent(m[1])]){ select(decodeURIComponent(m[1])); }
+  else { backToList(); }
+});
+var _listReturnY=null;
+function select(id,opts){
+  if(!(opts&&opts.auto)){ try{ vfMarkUsed(); }catch(e){} }
   var a=byId[id]; if(!a) return;
+  /* where the list was when the record was opened, so Back can put the reader
+     back on that row rather than at the top of the front page */
+  try{ if(!document.body.classList.contains('cardview')) _listReturnY=window.scrollY; }catch(e){}
+  try{ if(!(opts&&opts.auto)){ _pushRecent(id); _paintWorkspace(); } }catch(e){}
   /* the form a record opens on is the form its own document describes: a
      record whose composition is a capsule fill opens as a capsule, one whose
      composition is a tablet opens as a tablet, and a capsule product the tool
@@ -3424,6 +3634,15 @@ function select(id){
      wherever the last card happened to end */
   if(S.id) { try{ _scrollMem[S.id]=_paneScroll(); }catch(e){} }
   S.comboNotice=null;
+  /* a card is its own view: the list is hidden, not unmounted, so the filter and
+     the scroll position survive the round trip; the address carries the record so
+     a shared link still opens it */
+  try{
+    var _phone=(window.innerWidth||0)<900;
+    if(_phone) document.body.classList.add('cardview');
+    var _pl=document.querySelector('.paneL'); if(_pl&&_phone) _pl.style.display='none';
+    if(location.hash!=='#api='+id) history.pushState({api:id},'','#api='+id);
+  }catch(e){}
   S.id=id; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.dose=formDefaultDose(a,S.form); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
@@ -3437,9 +3656,9 @@ function select(id){
   /* a tap takes the reader to the record: below 1100 the card is under the
      list, so the page moves to the record's controls; at 1100 and up the card
      is beside the list and its pane returns to the top. */
-  try{ _bringCardIntoView(); }catch(e){}
+  try{ _bringCardIntoView(opts&&opts.auto); }catch(e){}
   try{ var _h='#api='+encodeURIComponent(id); if(_h!==location.hash) history.replaceState(null,'',_h); }catch(e){}
-  window.scrollTo({top:0,behavior:'smooth'});
+  if((window.innerWidth||0)<1100) window.scrollTo({top:0,behavior:'smooth'});
 }
 function search(){
   var t=norm(q.value);
@@ -4639,6 +4858,11 @@ document.getElementById('btnExc').onclick=openExcRef;
     var b=ev.target&&ev.target.closest?ev.target.closest('.lf'):null;
     if(!b) return;
     var _f=b.getAttribute('data-f')||'';
+    /* a form pill in the merged row carries its own handler; it must not clear
+       the published/proposal choice on its way through this one */
+    if(b.hasAttribute('data-ff')) return;
+    /* one reset for the one row: "All" clears both questions */
+    if(_f==='all'||_f===''){ S.formFilter=''; try{ _paintFormFilters(); }catch(e){} }
     /* "Records with my trials" is a filter over the same list, so it toggles and
        leaves the published/proposal choice where it was */
     if(_f==='trials'){
@@ -4701,7 +4925,7 @@ try{
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
   if(!tb||!pn) return;
-  function setOpen(o){ pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.className='tbtn'+(o?' primary':''); }
+  function setOpen(o){ pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.classList.toggle('primary',!!o); }
   tb.addEventListener('click',function(){ setOpen(pn.hidden); });
   pn.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -5203,15 +5427,38 @@ function applySrcNames(){
   }catch(e){}
 }
 applySrcNames();
+/* THE DASHBOARD FOLDS AFTER THE FIRST RECORD THE READER OPENS.
+   Not the first keystroke: someone who types a letter and changes their mind has
+   not used the tool. The record being opened is the moment the tool has been
+   used, and it is remembered per browser, not per session, so a reload keeps the
+   slim bar. A record the page opens for itself does not count. */
+var USED_KEY='vf_used_v1';
+function vfUsed(){
+  try{ return localStorage.getItem(USED_KEY)==='1'; }catch(e){ return false; }
+}
+function vfMarkUsed(){
+  try{ localStorage.setItem(USED_KEY,'1'); }catch(e){}
+  try{ document.body.classList.add('used'); }catch(e){}
+}
+function vfShowDash(){
+  try{ document.body.classList.remove('used'); }catch(e){}
+  try{ window.scrollTo({top:0,behavior:'auto'}); }catch(e){}
+}
+try{ if(vfUsed()) document.body.classList.add('used'); }catch(e){}
 function _mdAuto(){
   try{
     _buildListCtl();
     _buildFormFilters();
+    _mergeFilters();
+    _buildWorkspace();
+    _wireFront();
     if(window.innerWidth>=1100&&!S.id){
       /* metformin, because it is the only record that carries a specification:
          the rail shows all six sections and a newcomer sees the whole shape */
       var m=byId['metformin']||DATA[0];
-      if(m) select(m.id);
+      /* the card a wide screen opens on is this page's default, not something
+         the visitor opened, so it is not written to Recently opened */
+      if(m) select(m.id,{auto:true});
     }
   }catch(e){}
 }
@@ -5637,7 +5884,10 @@ function mergedUI(a){
             try{ if(typeof S!=='undefined'){ S.id=null; S.api2=null; S.api3=null; } }catch(e){}
             var _c=document.getElementById('card'); if(_c) _c.innerHTML='';
             var _ctl=document.getElementById('controls'); if(_ctl) _ctl.innerHTML='';
-            try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+            /* backToList, not a bare hash clear: it is the function that takes
+               the card view off the body and puts the list pane back. Clearing
+               only the hash left the phone on a hidden list with no card. */
+            try{ backToList(); }catch(e){}
             try{ renderChips(DATA); }catch(e){}
           }
         }catch(e){}
@@ -6012,6 +6262,11 @@ function mergedUI(a){
     var _cv2=host.querySelector('[data-coverage]');
     if(_refP2&&_cv2&&_cv2.parentNode!==_refP2) _refP2.appendChild(_cv2);
   }catch(e){}
+  /* PHASE 1 PILOT: the references as a table, once the panels and the bar are
+     final, so it lands inside the references panel and not wherever the list
+     happened to sit mid-render. */
+  try{ if(typeof vfRefTableWhenReady==='function') vfRefTableWhenReady(a); else if(typeof vfRefTable==='function') vfRefTable(a); }catch(e){}
+  try{ if(typeof vfDisagreeTable==='function') vfDisagreeTable(a); }catch(e){}
   try{
     buildNameStrip();
     /* the copy is rebuilt by this function and by the panels it opens, so the

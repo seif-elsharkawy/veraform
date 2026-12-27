@@ -867,9 +867,14 @@ function gelCard(a){
       '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>drug load'+(_nAct>1?(', '+_nAct+' actives'):'')+' (the record\u2019s own figure)</span></div>'+
       '<div class="sumcell"><b>'+fmt(batch)+' g</b><span>batch basis</span></div>'+
       '<div class="sumcell"><b>'+f2(_actG)+' g</b><span>active mass'+(_nAct>1?(', '+_nAct+' actives'):'')+' in the batch</span></div>'+
-      '<div class="sumcell"><b>'+f2(_allPct)+'%</b><span>total of the rows \u00b7 the record\u2019s own figures</span></div>'+
+      /* three figures, the same three a tablet card opens with: the total of the
+         rows is not a decision, so it does not spend a headline slot. The gel
+         renderer was the one card that gave it a fourth, and a reader comparing
+         a gel with a tablet saw a different headline for no reason in the
+         record. The number is still printed, in the composition table's own
+         footer, which is where a formula that does not add up is caught. */
       '</div>'+
-      '<p class="small">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The drug load is the actives\u2019 share of the batch, and nothing here has been recomputed.</p>';
+      '<p class="small">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The drug load is the actives\u2019 share of the batch, and nothing here has been recomputed. The '+rows.length+' rows add to '+f2(_allPct)+'%, which the composition table\u2019s own footer prints: it is not a fourth headline figure.</p>';
   }
   /* composition */
   var sum=0, sumg=0;
@@ -4769,6 +4774,357 @@ function insertSupAfterText(root,needle,n){
   return false;
 }
 window.numberReferences=numberReferences;
+
+/* PHASE 1 PILOT, ONE RECORD: the references as a table, built where the numbered
+   list actually lands rather than where the entries are made.
+   Four columns, and every one of them comes from the entry itself. A cell the
+   record does not carry prints "not recorded": never blank, never guessed. No
+   country column, because no source record carries a jurisdiction.
+
+   The split into document / locator / value follows the shape the entries are
+   written in: the citation, then a colon, then what the document says. Three
+   rules, in order, and nothing else:
+     1. the entry's own locator, at its last occurrence, when a colon follows it;
+     2. the record's own phrase "As this record records it:" where a record
+        states what it took from the document;
+     3. the first colon outside brackets, and only when no full stop comes
+        before it: a colon in a later sentence is not the citation's colon.
+   An entry that matches none of them keeps its whole sentence as the value. */
+function vfSplitEntry(e){
+  var t=String(e.text||'').trim().replace(/[.\s]+$/,'');
+  var loc=String(e.locator||'').trim();
+  var doc=t, val='', cut=-1, colonAt=-1;
+  if(loc){
+    var low=t.toLowerCase(), l=loc.toLowerCase(), i=low.lastIndexOf(l);
+    while(i>=0){
+      /* the locator may be written inside brackets - "(p.2): value" - so the
+         colon is allowed to sit past a closing bracket */
+      var after=t.slice(i+loc.length);
+      var mm=after.match(/^\s*[)\]]?\s*:/);
+      if(mm){ cut=i; colonAt=i+loc.length+mm[0].length-1; break; }
+      i=(i>0)?low.lastIndexOf(l,i-1):-1;
+    }
+  }
+  if(cut<0){
+    var m=t.match(/As this record records it(?:,?\s*read on [^:]{4,40})?:/);
+    if(m){ cut=m.index; colonAt=m.index+m[0].length-1; }
+  }
+  if(cut<0){
+    var depth=0, at=-1;
+    for(var k=0;k<t.length;k++){
+      var ch=t.charAt(k);
+      if(ch==='('||ch==='[') depth++;
+      else if(ch===')'||ch===']') depth=Math.max(0,depth-1);
+      else if(ch===':'&&depth===0&&t.charAt(k+1)===' '){ at=k; break; }
+      else if(ch==='.'&&t.charAt(k+1)===' '&&depth===0){ break; }
+    }
+    if(at>=0){ cut=at; colonAt=at; }
+  }
+  if(cut>=0){ doc=t.slice(0,cut); val=t.slice(colonAt+1); }
+  if(loc&&cut>=0){
+    /* "printed p.110" is one locator, not a document ending in the word
+       "printed": the lowercase word that runs straight into a page reference
+       moves with it */
+    if(/^(p|pp)\./i.test(loc)){
+      var pm=doc.match(/(?:^|[,(]\s*)([a-z][a-z.]{2,12})\s+$/);
+      if(pm){ loc=pm[1]+' '+loc; doc=doc.slice(0,pm.index+(pm[0].length-pm[1].length-1)).replace(/[\s,;(]+$/,''); }
+    }
+  }
+  /* a bracket left open by the cut belongs to the locator, not to the name */
+  doc=doc.replace(/[\s(\[]+$/,'').replace(/[\s,;:.\u00b7\-]+$/,'').trim();
+  val=val.replace(/^[\s:;\-\u2013.,]+/,'').replace(/[.;,\s]+$/,'').trim();
+  /* a trailing clause that says what the record did with the figure ("which is
+     this record's level for that active") is the record talking, not the
+     document; the value cell stops before it and the full sentence stays in
+     the list below */
+  val=val.replace(/,\s*which is this record's [^.;]*[.;]?$/i,'').replace(/[.;,\s]+$/,'').trim();
+  var locOut=loc;
+  if(!locOut){
+    /* the entry names its own part of the document in words ("Boiling Point
+       section"); that phrase is the locator as written, so it is moved, not
+       invented */
+    var m2=doc.match(/,\s*([A-Z][A-Za-z0-9 \-\/]{1,40} section)$/);
+    if(m2){ locOut=m2[1]; doc=doc.slice(0,m2.index).trim(); }
+  }
+  var dm=t.match(/(?:read on|retrieved|queried|read)\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\s+\w+\s+\d{4})/i);
+  return { doc:doc, loc:locOut, date:dm?dm[1]:'', val:val };
+}
+/* the references panel is built after the tab bar, sometimes after the pass
+   that calls this, so the table waits for the panel rather than being lost */
+function vfRefTableWhenReady(a){
+  vfRefTable(a);
+  if(document.querySelector('.reftabwrap')) return;
+  if(window.__vfRefWatch) return;
+  try{
+    var host=document.getElementById('card')||document.body;
+    var mo=new MutationObserver(function(){
+      vfRefTable(a);
+      if(document.querySelector('.reftabwrap')){ window.__vfRefWatch=0; mo.disconnect(); }
+    });
+    window.__vfRefWatch=1;
+    mo.observe(host,{childList:true,subtree:true});
+  }catch(e){}
+}
+/* PHASE 1 PILOT, ONE RECORD: the fields, source by source.
+   One row per field the record carries, one column per source it cites for
+   those fields. Where two sources state different things, both are in their own
+   column and neither is chosen over the other: the record's own note for that
+   field is printed beside them. Nothing is ranked, nothing is averaged and no
+   cell is filled from anywhere but the field itself. */
+function vfSrcReg(){
+  try{
+    if(window.__vfSrcReg) return window.__vfSrcReg;
+    var found=null;
+    function scan(o,d){
+      if(!o||typeof o!=='object'||d>5||found) return;
+      var ks=Object.keys(o);
+      if(ks.indexOf('eda-leaflet')>=0){ found=o; return; }
+      for(var i=0;i<ks.length;i++) scan(o[ks[i]],d+1);
+    }
+    if(typeof REFPROD!=='undefined') scan(REFPROD,0);
+    window.__vfSrcReg=found||{};
+    return window.__vfSrcReg;
+  }catch(e){ return {}; }
+}
+function vfSrcLabel(id){
+  try{
+    var s=vfSrcReg()[id]||{};
+    var t=String(s.type||'').replace(/\s*\([^)]*\)\s*$/,'').trim();
+    if(!t) t=String(id||'');
+    return t.charAt(0).toUpperCase()+t.slice(1);
+  }catch(e){ return String(id||''); }
+}
+var VF_FIELDS=[['Composition','qualitativeComposition'],['Physical','physical'],['Form and route','dosageFormRoute'],
+  ['Strengths','availableStrengths'],['Packaging','packaging'],['Shelf life','shelfLife'],['Storage','storage'],
+  ['Dissolution','dissolution'],['Lab data','labData']];
+/* one cell's worth of a field, in the field's own words: an excipient row keeps
+   its name and the function the record gives it, a descriptive value keeps its
+   parts, and nothing is summarised */
+function vfCell(v){
+  function one(x){
+    if(x==null) return '';
+    if(typeof x==='object'){
+      if(x.n) return '<b>'+esc(String(x.n))+'</b>'+(x.f?(' <span class="rbfn">'+esc(String(x.f))+'</span>'):'');
+      var parts=[];
+      ['text','shape','colour','imprint','score','coat'].forEach(function(k){ if(x[k]) parts.push(esc(String(x[k]))); });
+      if(parts.length) return parts.join(' \u00b7 ');
+      var keys=Object.keys(x).filter(function(k){ return x[k]!=null&&x[k]!==''; });
+      return keys.map(function(k){ return esc(k+': '+String(x[k])); }).join('; ');
+    }
+    return esc(String(x));
+  }
+  if(Array.isArray(v)) return v.map(function(x){ return '<div class="disli">'+one(x)+'</div>'; }).join('');
+  return one(v);
+}
+/* the URL the record stores for a source: the registry entry's own url when it
+   is a real one, otherwise the record-level field the placeholder points at.
+   A source with neither keeps no link and says so rather than showing a dead
+   control. */
+function vfSrcUrl(id, ref){
+  try{
+    var e=vfSrcReg()[id]||{}, u=String(e.url||'').trim();
+    if(/^https?:\/\//i.test(u)) return u;
+    var m=u.match(/per record, see (.+)$/i);
+    if(m){
+      var paths=String(m[1]).split(/\s+or\s+/);
+      for(var i=0;i<paths.length;i++){
+        var p=paths[i].trim().replace(/^ref\./,'');
+        var v=p.split('.').reduce(function(o,k){ return (o&&typeof o==='object')?o[k]:null; }, ref||{});
+        if(typeof v==='string'&&/^https?:\/\//i.test(v)) return v;
+      }
+    }
+  }catch(e){}
+  return '';
+}
+/* the section or page as the field's own sentence writes it; a page-deep link
+   is not built, because no record stores a page number to link to */
+function vfLocator(text){
+  var m=String(text||'').match(/\b(sections?\s+\d[\d.,\s]*(?:and\s+\d[\d.]*)?|printed\s+p\.\s?\d+|pp?\.\s?\d+)/i);
+  return m?m[1].replace(/[\s,]+$/,'').replace(/\s+/g,' ').trim():'';
+}
+function vfCellText(v){
+  function one(x){
+    if(x==null) return '';
+    if(typeof x==='object'){
+      if(x.n) return String(x.n)+(x.f?(' ('+String(x.f)+')'):'');
+      var parts=[];
+      ['text','shape','colour','imprint','score','coat'].forEach(function(k){ if(x[k]) parts.push(String(x[k])); });
+      if(parts.length) return parts.join(' ');
+      return Object.keys(x).filter(function(k){ return x[k]!=null&&x[k]!==''; }).map(function(k){ return k+': '+x[k]; }).join('; ');
+    }
+    return String(x);
+  }
+  if(Array.isArray(v)) return v.map(one).join(' \u00b7 ');
+  return one(v);
+}
+/* the physical field is one sentence with a repetition in it: the appearance,
+   the form noun and the odour are separated here, and everything the sentence
+   also carries (shape, colour, imprint, score, coat) is kept verbatim in an
+   "also recorded" line rather than dropped or forced into a slot */
+function vfPhysical(v){
+  var text=(v&&typeof v==='object')?String(v.text||''):String(v==null?'':v);
+  var out=[], also=[];
+  var m=text.match(/^(.*?)\s+(gel|cream|ointment|solution|suspension|lotion|paste|emulsion)\s+with\s+(?:an?\s+)?(.*odou?r)\s*$/i);
+  if(m){
+    out.push(['Appearance', m[1].trim()]);
+    out.push(['Dosage form', m[2].trim()]);
+    out.push(['Odour', m[3].trim()]);
+  } else {
+    out.push(['Appearance', text]);
+    out.push(['Odour', 'not recorded']);
+  }
+  if(v&&typeof v==='object'){
+    [['shape','Shape'],['colour','Colour'],['imprint','Imprint'],['score','Score'],['coat','Coat']].forEach(function(kv){
+      if(v[kv[0]]) also.push(kv[1]+': '+String(v[kv[0]]));
+    });
+  }
+  return '<div class="physrows">'+out.map(function(r){
+    return '<div class="physrow"><span class="physk">'+esc(r[0])+'</span><span class="physv">'+esc(r[1])+'</span></div>';
+  }).join('')+'</div>'+(also.length?('<div class="physalso"><b>Also recorded for this field:</b> '+esc(also.join('; '))+'</div>'):'');
+}
+/* the record's own sentence about a disagreement, matched to the field it names.
+   It marks the disagreement and never chooses between the sources. */
+function vfConflictFor(ref, label){
+  var list=(ref&&ref.conflicts)||[], hit='';
+  list.forEach(function(c){
+    if(hit) return;
+    var m=String(c).match(/^\s*([A-Za-z][A-Za-z \-\/]{2,28}):\s/);
+    if(m&&m[1].trim().toLowerCase()===String(label).toLowerCase()) hit=String(c);
+  });
+  return hit;
+}
+function vfDisagreeTable(a){
+  try{
+    if(!a||a.id!=='aescin-deas-gel') return;
+    var root=document.getElementById('card');
+    if(!root) return;
+    var panel=root.querySelector('.mdpanel[data-tab="References & Source Records"]');
+    if(!panel) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.disagwrap'),function(o){ if(o.parentNode) o.parentNode.removeChild(o); });
+    var byId=(typeof REFPROD!=='undefined'&&REFPROD.byId)?REFPROD.byId:{};
+    var rec=typeof byId==='function'?byId(a.id):byId[a.id];
+    var ref=(rec&&rec.ref)||{};
+    var fields=ref.fields||{};
+    var rows=[], cols=[];
+    VF_FIELDS.forEach(function(pair){
+      var f=fields[pair[1]];
+      if(!f) return;
+      if(pair[1]==='labData'&&(f.v==null)) return;
+      var srcs=[f.src,f.src2].filter(function(x){ return !!x; });
+      srcs.forEach(function(id){ if(cols.indexOf(id)<0) cols.push(id); });
+      rows.push({label:pair[0],key:pair[1],f:f,srcs:srcs});
+    });
+    if(!rows.length||!cols.length) return;
+    var body=rows.map(function(r){
+      var f=r.f;
+      var vals=Array.isArray(f.v)?f.v.slice():(f.v==null?[]:[f.v]);
+      var map={};
+      if(r.srcs.length>1&&vals.length===r.srcs.length){ vals.forEach(function(v,i){ map[r.srcs[i]]=v; }); }
+      else if(r.srcs.length){ map[r.srcs[0]]=(vals.length>1?vals:vals[0]); }
+      var present=[], silent=[];
+      cols.forEach(function(id){
+        var v=map[id];
+        if(v===undefined||v===null||(Array.isArray(v)&&!v.length)) silent.push(id);
+        else present.push(id);
+      });
+      var srcsHtml=present.map(function(id){
+        var v=map[id], e=vfSrcReg()[id]||{};
+        /* the section can be in the value's own sentence or in the record's note
+           for the field; the note speaks for the field, so it is used only when
+           one source speaks for it, never spread across two */
+        var url=vfSrcUrl(id,ref), loc=vfLocator(vfCellText(v)), rd=String(e.retrieved||'').trim();
+        if(!loc&&present.length===1) loc=vfLocator(String(f.note||''));
+        /* the registry entry's own read date, or the date its own sentence gives
+           ("... as this record records it, read on 2026-12-24: ..."); a source
+           with neither says so rather than borrowing another source's date */
+        if(!rd){
+          var dm=String(e.name||'').match(/read on (\d{4}-\d{2}-\d{2})/i);
+          if(dm) rd=dm[1];
+        }
+        var body=(r.key==='physical')?vfPhysical(v):vfCell(v);
+        return '<div class="disagpair"><div class="dissrc">'+esc(vfSrcLabel(id))+'</div>'+
+          '<div class="disval">'+body+'</div>'+
+          '<div class="dissrcline">'+
+            (url?('<a class="dissrclink" href="'+esc(url)+'" target="_blank" rel="noopener">View original source<span class="disarw">\u2197</span></a>')
+                :'<span class="disno">No document link stored for this source</span>')+
+            '<span class="disdot">\u00b7</span><span>'+(loc?esc(loc):'section or page not recorded')+'</span>'+
+            '<span class="disdot">\u00b7</span><span>'+(rd?('Read on '+esc(rd)):
+                (String(ref.retrieved||'').trim()?('Read on '+esc(String(ref.retrieved).trim())+' (record\u2019s date)'):'Read date not recorded'))+'</span>'+
+          '</div></div>';
+      }).join('');
+      var silentHtml=silent.length?('<div class="dissilent" hidden><b>The other '+silent.length+
+        (silent.length===1?' source says':' sources say')+' nothing for this field:</b> '+
+        silent.map(function(id){ return esc(vfSrcLabel(id)); }).join(', ')+
+        '. That is what the record shows; it does not record whether they were looked at for this field.</div>'):'';
+      var count=silent.length?('<button type="button" class="disagcount" aria-expanded="false">'+
+        '<span class="disagct">'+present.length+' of '+cols.length+' sources</span>'+
+        '<span class="disagdot">\u00b7</span><span class="disagsil">'+silent.length+' say nothing</span>'+
+        '<span class="disagchev" aria-hidden="true">\u25be</span></button>'):'';
+      var conf=vfConflictFor(ref,r.label);
+      var badge=conf?('<span class="disagbadge" title="'+esc(conf)+'">Sources disagree</span>'):'';
+      var note=f.note?('<div class="disagnote"><span class="rbk2">What the record says about this field</span>'+
+        esc(String(f.note))+'</div>'):'';
+      return '<div class="disagfield"><div class="disaghead"><span class="disaglabel">'+esc(r.label)+'</span>'+
+        badge+count+'</div><div class="disagsrcs">'+srcsHtml+'</div>'+silentHtml+note+'</div>';
+    }).join('');
+    var legend=cols.map(function(id){
+      var s=vfSrcReg()[id]||{};
+      var nm=String(s.name||id).split(/\.\s*As this record records it/)[0].trim();
+      return '<li><b>'+esc(vfSrcLabel(id))+'</b>: '+esc(nm)+(s.retrieved?', read '+esc(String(s.retrieved)):'')+'</li>';
+    }).join('');
+    var wrap=document.createElement('div');
+    wrap.className='disagwrap';
+    wrap.innerHTML='<div class="sec">The fields, source by source</div>'+
+      '<div class="reftabnote">One block per field this record carries. A block shows only the sources that carry something for that field, each named above what it says, with the link the record stores for it, the section or page its own sentence names, and the date it was read. Sources that say nothing are behind the count. Where two sources state different things, both stand, the field is marked, and neither is chosen.</div>'+
+      '<div class="disaglist">'+body+'</div>'+
+      '<div class="disagreeg"><div class="rbk2">The sources, in order</div><ol>'+legend+'</ol></div>';
+    wrap.addEventListener('click',function(ev){
+      var b=ev.target;
+      while(b&&b!==wrap&&!(b.classList&&b.classList.contains('disagcount'))) b=b.parentNode;
+      if(!b||b===wrap) return;
+      var field=b.closest('.disagfield'); if(!field) return;
+      var sil=field.querySelector('.dissilent'); if(!sil) return;
+      var open=sil.hasAttribute('hidden');
+      if(open) sil.removeAttribute('hidden'); else sil.setAttribute('hidden','');
+      b.setAttribute('aria-expanded',open?'true':'false');
+    });
+    var list=panel.querySelector('.refnumlist');
+    if(list&&list.parentNode===panel) panel.insertBefore(wrap,list);
+    else panel.appendChild(wrap);
+  }catch(e){}
+}
+
+function vfRefTable(a){
+  try{
+    if(!a||a.id!=='aescin-deas-gel') return;
+    var root=document.getElementById('card');
+    if(!root) return;
+    var panel=root.querySelector('.mdpanel[data-tab="References & Source Records"]');
+    if(!panel) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.reftabwrap'),function(o){ if(o.parentNode) o.parentNode.removeChild(o); });
+    var entries=window.__vfRefEntries||[];
+    if(!entries.length) return;
+    var rows=entries.slice().sort(function(x,y){return x.n-y.n;}).map(function(e){
+      var p=vfSplitEntry(e);
+      return '<tr><td><span class="rtname"><span class="rtn">['+e.n+']</span> '+esc(p.doc||e.text)+'</span></td>'+
+        '<td>'+esc(p.loc||'not recorded')+'</td>'+
+        '<td>'+esc(p.date||'not recorded')+'</td>'+
+        '<td>'+esc(p.val||'not recorded')+'</td></tr>';
+    }).join('');
+    var wrap=document.createElement('div');
+    wrap.className='reftabwrap';
+    wrap.innerHTML='<div class="evidrow">'+
+        '<span class="evidchip evidon">Extracted</span>'+
+        '<span class="evidchip">Verified 0</span>'+
+        '<span class="evidtext">Every entry here was taken from a cited source. Verified is set only after someone opens the original and compares it, and none has been yet. Needs review is not assigned here: records whose own text states something open are reported to the owner, not marked by this tool.</span>'+
+      '</div>'+
+      '<div class="sec">References, as a table</div>'+
+      '<div class="reftabnote">Each row is one entry from the reference list: the source, the section or page read, the date it was read, and the value it states there. A cell the record does not carry says so rather than being left blank.</div>'+
+      '<table class="reftab"><thead><tr><th>Document</th><th>Section or page</th><th>Date read</th><th>Source value</th></tr></thead><tbody>'+
+      rows+'</tbody></table>';
+    panel.insertBefore(wrap,panel.firstChild);
+  }catch(e){}
+}
 function numberReferences(root){
   if(!root||!root.querySelector) return;
   var badge=root.querySelector('.obadge');
@@ -5133,6 +5489,7 @@ function numberReferences(root){
        and no row in the current data departs from it */
   }
   if(!entries.length) return;
+  try{ window.__vfRefEntries=entries; }catch(e){}
   var head=document.createElement('div'); head.className='sec refnumhead'; head.textContent='References';
   var ol=document.createElement('ol'); ol.className='reflist refnumlist';
   entries.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){
