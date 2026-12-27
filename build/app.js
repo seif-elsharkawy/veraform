@@ -6760,7 +6760,12 @@ function mergedUI(a){
   if(!host.querySelector('#mdPrint')){
     var _pb=document.createElement('button');
     _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
-    _pb.textContent='Print this tab as it looks';
+    /* the control is a mark now, not a sentence: a printer glyph with the words
+       kept as its accessible name and its hover text, so nothing is lost for a
+       screen reader or for anyone who wants the label before clicking */
+    _pb.setAttribute('aria-label','Print this tab as it looks');
+    _pb.title='Print this tab as it looks';
+    _pb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.8h10V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="1.6"/><path d="M7 16.4h10v3.8H7z"/><circle cx="17.1" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg>';
     _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
     var _rh=host.querySelector('.rhead');
     if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
