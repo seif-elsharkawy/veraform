@@ -3559,7 +3559,7 @@ var REFPROD={
       "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
       "retrieved": "2026-12-25"
      },
-     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine. The other markets are recorded in the 'checked elsewhere' block below, each line with the source it came from, and the Orange Book file behind the US line is listed with its read date among this record's sources. Where a register could not be queried, that block says so instead of claiming an absence.",
      "alsoApproved": {
       "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
       "strength": "25 mg per tablet",
@@ -3889,7 +3889,7 @@ var REFPROD={
       "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
       "retrieved": "2026-12-25"
      },
-     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine. The other markets are recorded in the 'checked elsewhere' block below, each line with the source it came from, and the Orange Book file behind the US line is listed with its read date among this record's sources. Where a register could not be queried, that block says so instead of claiming an absence.",
      "alsoApproved": {
       "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
       "strength": "25 mg per tablet",
@@ -4220,7 +4220,7 @@ var REFPROD={
       "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
       "retrieved": "2026-12-25"
      },
-     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine. The other markets are recorded in the 'checked elsewhere' block below, each line with the source it came from, and the Orange Book file behind the US line is listed with its read date among this record's sources. Where a register could not be queried, that block says so instead of claiming an absence.",
      "alsoApproved": {
       "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
       "strength": "25 mg per tablet",
@@ -4551,7 +4551,7 @@ var REFPROD={
       "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
       "retrieved": "2026-12-25"
      },
-     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine. The other markets are recorded in the 'checked elsewhere' block below, each line with the source it came from, and the Orange Book file behind the US line is listed with its read date among this record's sources. Where a register could not be queried, that block says so instead of claiming an absence.",
      "alsoApproved": {
       "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
       "strength": "25 mg per tablet",
@@ -4882,7 +4882,7 @@ var REFPROD={
       "recordNote": "the approval-number record above reproduces the NMPA database entry (product category, dosage form, strength, MAH, national drug codes), retrieved 2026-12-25",
       "retrieved": "2026-12-25"
      },
-     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine; the US, the UK and the EU central register approve none.",
+     "whyThisProduct": "China approves berberine hydrochloride as a medicine, and this is a plain single-ingredient berberine hydrochloride tablet whose approved insert prints the excipient list. It is the only reference found at the salt this record uses. Egypt approves no berberine medicine. The other markets are recorded in the 'checked elsewhere' block below, each line with the source it came from, and the Orange Book file behind the US line is listed with its read date among this record's sources. Where a register could not be queried, that block says so instead of claiming an absence.",
      "alsoApproved": {
       "tradeName": "盐酸小檗碱片 / Berberine Hydrochloride Tablets",
       "strength": "25 mg per tablet",
