@@ -5098,7 +5098,21 @@ function bsHasCoat(){
 function bsBinderG(){ var rows=bsRows(),g=bsGroups(),N=bsCount(),t=0; g.liq.forEach(function(i){t+=rows[i].mg*N/1000;}); return t; }
 
 function openBatchSheet(id){
-  var a=byId[id]; if(!a) return;
+  /* a click that opens nothing and says nothing is the worst outcome: the record
+     is looked up in the loaded set as well, and if it is not there the sheet
+     still opens and says why it cannot be filled in */
+  var a=byId[id]||((window.DATA||[]).filter(function(x){ return x.id===id; })[0]);
+  if(!a){
+    try{
+      var _e=document.getElementById('bsheet');
+      if(_e){
+        var _d=_e.querySelector('.bsdoc');
+        if(_d) _d.innerHTML='<h1>Trial batch sheet</h1><p class="bsub">This record is not loaded, so the sheet has nothing to fill in. Open the record again and press the button on its card.</p>';
+        _e.hidden=false; _e.classList.add('on'); document.body.classList.add('bs-on');
+      }
+    }catch(e){}
+    return;
+  }
   var key=id+'|'+S.form+'|'+S.dose+'|'+(S.api2||'')+'|'+(S.dose2||'')+'|'+(S.api3||'')+'|'+(S.dose3||'')+'|'+S.coat;
   if(!BS||BS.key!==key){
     var list=(S.form==='tablet')?others():[];
