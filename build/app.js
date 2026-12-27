@@ -1833,6 +1833,14 @@ function openExcRef(){
 /* ---------- v8: verified in-house records ---------- */
 var VER_KEY='apiform.v8.verified';
 var VER=[];
+/* One notion of "my trials": the trial versions saved in this browser, which
+   is the same set the card's own trial section lists. The header button, the
+   filter pill and the count beside it all read this one function, so the pill
+   can never say one and the list under it show none. In-house batch records
+   (apiform.v8.verified) are a separate thing with their own section. */
+function myTrialsAll(){ try{ var k=(typeof TRIAL_KEY!=='undefined')?TRIAL_KEY:'veraform.trials.v1';
+  var v=JSON.parse(localStorage.getItem(k)||'{}'); return (v&&typeof v==='object')?v:{}; }catch(e){ return {}; } }
+function hasMyTrial(id){ var a=myTrialsAll(); return !!(Array.isArray(a[id])&&a[id].length); }
 try{ var _v=localStorage.getItem(VER_KEY); if(_v){ var _va=JSON.parse(_v); if(Array.isArray(_va)) VER=_va.filter(function(r){return r&&r.api;}); } }catch(e){ VER=[]; }
 function verSave(){ try{ localStorage.setItem(VER_KEY,JSON.stringify(VER)); }catch(e){} }
 function verFor(id){ return VER.filter(function(r){return r.api===id;}); }
@@ -3518,7 +3526,7 @@ function _initial(r){ return _letterOf(r.recs[0]); }
    leave, so a chip can never claim rows the list under it is not showing */
 function _railSource(){
   var list=_listBase();
-  if(S.verOnly) list=list.filter(function(a){ return verFor(a.id).length; });
+  if(S.verOnly) list=list.filter(function(a){ return hasMyTrial(a.id); });
   if(S.pubMode==='pub') list=list.filter(isPublished);
   else if(S.pubMode==='prop') list=list.filter(function(a){ return !isPublished(a)&&a.kind!=='docgap'; });
   if(S.letter) list=list.filter(function(a){ return _letterOf(a)===S.letter; });
@@ -4009,7 +4017,7 @@ function renderChips(list){
   var _keepScroll=(chips.scrollTop||0);
   chips.innerHTML='';
   var base=list;
-  if(S.verOnly) base=base.filter(function(a){return verFor(a.id).length;});
+  if(S.verOnly) base=base.filter(function(a){return hasMyTrial(a.id);});
   var all=recordTotal(), pub=publishedTotal();
   var nAll=document.getElementById('lfAllN'), nPub=document.getElementById('lfPubN'), note=document.getElementById('lfNote');
   if(nAll) nAll.textContent=all;
@@ -4021,12 +4029,7 @@ function renderChips(list){
   /* The count is saved trials, not in-house records: the button says "My
      trials", and a browser with a trial saved on metformin was showing no
      button at all because it counted apiform.v8.verified instead. */
-  var _trN=0;
-  try{
-    var _tk=(typeof TRIAL_KEY!=='undefined')?TRIAL_KEY:'veraform.trials.v1';
-    var _tl=JSON.parse(localStorage.getItem(_tk)||'{}');
-    _trN=Object.keys(_tl).filter(function(k){ return Array.isArray(_tl[k])&&_tl[k].length; }).length;
-  }catch(e){ _trN=0; }
+  var _trN=DATA.filter(function(a){ return hasMyTrial(a.id); }).length;
   if(_tr){
     _tr.style.display=_trN?'':'none';
     var _trn=document.getElementById('lfTrialsN'); if(_trn) _trn.textContent=_trN;
@@ -4234,7 +4237,7 @@ function renderChips(list){
   /* a filter that hides every record has to say so: a first-time visitor
      clicking it otherwise watches the whole strip disappear with no reason */
   if(S.verOnly && !shown.length){
-    var _em='No record here has one of your trials yet: this shows only the records you have saved a trial version of, and nothing is saved on this device yet.';
+    var _em='No record here has one of your trials yet: this shows only the records you have saved a trial version of in this browser, and none of them carries one.';
     var em=document.createElement('div');
     em.className='chipempty'; em.textContent=_em;
     /* the way back is a control on the notice, not a sentence telling the reader
