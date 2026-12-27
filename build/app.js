@@ -1107,6 +1107,33 @@ var _FNKIND={'release-controlling matrix polymer':'matrix','binder':'binder','gl
   'coating':'coating','diluent':'diluent','alkaliser / ph adjuster':'alkaliser'};
 var _KINDWORD={matrix:'release-controlling matrix',binder:'binder',glidant:'glidant',lubricant:'lubricant',
   coating:'coating',disintegrant:'disintegrant',diluent:'diluent',alkaliser:'alkaliser'};
+/* a name is not a substance. The same material arrives as "hydroxypropyl
+   methylcellulose" on one label and "Hypromellose K15M" in one monograph, and as
+   "citric acid", "citric acid monohydrate" and "anhydrous citric acid" across
+   three records; matching the string reported a range as absent while the tool
+   held it under another name. */
+var _SUBST=[
+  [/hydroxypropyl ?methyl ?cellulose|\bhpmc\b/, 'hypromellose'],
+  [/\bpvp\b|polyvinyl ?pyrrolidone/, 'povidone'],
+  [/colloidal (anhydrous )?silica|aerosil|silicon dioxide/, 'colloidal silicon dioxide'],
+  [/sodium lauryl ?sulpha?te|sodium laurilsulphate/, 'sodium lauryl sulfate'],
+  [/croscarmellose/, 'croscarmellose sodium'],
+  [/sodium starch glycolate|carboxymethyl starch/, 'sodium starch glycolate'],
+  [/citric acid/, 'citric acid'],
+  [/magnesium stearate/, 'magnesium stearate'],
+  [/microcrystalline cellulose/, 'microcrystalline cellulose'],
+  [/titanium dioxide/, 'titanium dioxide'],
+  [/polysorbate/, 'polysorbate'],
+  [/xanthan/, 'xanthan gum'],
+  [/talc/, 'talc'],
+  [/sodium carbonate/, 'sodium carbonate'],
+  [/sodium bicarbonate/, 'sodium bicarbonate']
+];
+function substanceKey(name){
+  var n=String(name||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+  for(var i=0;i<_SUBST.length;i++){ if(_SUBST[i][0].test(n)) return _SUBST[i][1]; }
+  return n;
+}
 function bandIndex(){
   if(_BANDIDX) return _BANDIDX;
   var ix=[];
@@ -1132,7 +1159,7 @@ function bandIndex(){
           conv={lo:+lo,hi:+hi,tw:tw};
           l2=+(+lo/tw*100).toFixed(2); h2=+(+hi/tw*100).toFixed(2);
         }
-        ix.push({name:nm,key:nm.toLowerCase(),lo:l2,hi:h2,unit:unit,conv:conv,cite:cite,
+        ix.push({name:nm,key:substanceKey(nm),lo:l2,hi:h2,unit:unit,conv:conv,cite:cite,
                  rec:r.id,kind:bandKind(row[1],cite,nm),role:String(row[1]||'')});
       });
     });
@@ -1140,7 +1167,7 @@ function bandIndex(){
   _BANDIDX=ix; return ix;
 }
 function bandFor(name,fn){
-  var ix=bandIndex(), k=String(name||'').toLowerCase().trim();
+  var ix=bandIndex(), k=substanceKey(name);
   var want=_FNKIND[String(fn||'').toLowerCase().trim()]||null;
   var cands=ix.filter(function(b){ return b.key===k||b.key.indexOf(k)===0||k.indexOf(b.key)===0; });
   if(want){
@@ -1253,7 +1280,7 @@ function proposalBlock(a,k,f){
      from its own block, and it still carries table roles for a reader that
      needs them. */
   h+='<div class="fpt" data-proposal-table="1" role="table">';
-  h+='<div class="fptrow fpthead" role="row"><span role="columnheader">Ingredient</span><span role="columnheader">Function</span><span role="columnheader">Range stated for this use</span><span role="columnheader">The tool\u2019s level</span><span role="columnheader">Where the range comes from</span></div>';
+  h+='<div class="fptrow fpthead" role="row"><span role="columnheader">Ingredient</span><span role="columnheader">Function</span><span role="columnheader">Range the document states</span><span role="columnheader">The tool\u2019s level</span><span role="columnheader">Where the range comes from</span></div>';
   rows.forEach(function(r){
     var band=r.band&&!r.band.none?r.band:null;
     /* the basis is the document's, not ours: where its column is headed
@@ -1262,7 +1289,7 @@ function proposalBlock(a,k,f){
     var _basis=(band&&/does not restate the w\/w basis/i.test(band.cite))?'% in the document\u2019s concentration column':'% w/w';
     var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+_basis+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
     var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
-    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
+    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'+((!/^Handbook of Pharmaceutical Excipients|monograph/i.test(band.cite))?' <span class="muted">That is one formulation\u2019s range from the study, not a monograph\u2019s use level: it is what that formulation used, and it is printed as such.</span>':'')):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
     h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
   });
   h+='</div>';
