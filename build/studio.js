@@ -5938,7 +5938,26 @@ function numberReferences(root){
         return (g.loc?esc(g.loc)+': ':'')+g.items.map(esc).join('; ');
       }).join('; ')+'.</span>';
     }
-    li.innerHTML=esc(e.text)+_more+(((KIND_WORD[e.kind]||'')&&!statesKind(e.text,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    /* RULE 15, IN THE LIST A READER LANDS ON.
+       The EDA leaflet is behind the register's image-code check, so a citation of
+       it has to say when it was read and that it cannot simply be opened again.
+       The source record carries both, but the entry for the leaflet printed
+       neither: it printed the document's field list where the other entries
+       print their date, so the leaflet looked as re-checkable as the register
+       line beside it. The date and the record's own gate sentence are appended
+       here, at the one place a citation becomes an entry, so the card's text and
+       the printed sheet cannot disagree about it. */
+    var _et=String(e.text||'');
+    if(/package leaflet/i.test(_et)&&!/\b\d{4}-\d{2}-\d{2}\b/.test(_et)){
+      try{
+        var _lsrc=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)?REFPROD.meta.sources['eda-leaflet']:null;
+        if(_lsrc&&_lsrc.retrieved){
+          _et=_et.replace(/\.?\s*$/,'')+', retrieved '+_lsrc.retrieved+(_lsrc.gated?('. '+_lsrc.gated):'.');
+          e.text=_et;
+        }
+      }catch(_x){}
+    }
+    li.innerHTML=esc(_et)+_more+(((KIND_WORD[e.kind]||'')&&!statesKind(_et,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
     ol.appendChild(li);
   });
   var table=root.querySelector('.mbt');
