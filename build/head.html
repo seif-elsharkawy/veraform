@@ -1029,19 +1029,9 @@ h3:first-child{margin-top:0}
 /* "All records 52" is the same reset as "All 52" on the row above it: it is not
    a form, and at 320 it is the chip that ends up alone on a line */
 .lfilter .ff.all{display:none!important}
-/* a two-word substance name and its label need room on one line */
-/* The row is one line: the substance and its strength together, then a small
-   badge. The strength stays because it is what tells five records of one
-   substance apart; the status stops being a sentence and becomes a badge, and
-   the full wording stays on the row as its title. */
-.paneL .idxrow{display:flex!important;align-items:baseline!important;gap:7px!important;flex-wrap:nowrap!important;grid-template-areas:none!important}
-.paneL .idxrow .idxnme{flex:0 1 auto!important;min-width:0!important;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.paneL .idxrow .idxstr{flex:0 0 auto!important;font-size:12px!important;color:#5a6b78!important;white-space:nowrap}
-.paneL .idxrow .idxst{margin-left:auto!important;flex:0 0 auto!important;font-size:9.5px!important;font-weight:800!important;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:5px;border:1px solid var(--line);background:#f4f7f9;color:#5a6b78;white-space:nowrap}
-.paneL .idxrow .idxst.rb-pub{background:rgba(47,158,131,.12);border-color:rgba(47,158,131,.45);color:#1d6b58}
-.paneL .idxrow .idxst.rb-prop{background:rgba(196,132,58,.12);border-color:rgba(196,132,58,.45);color:#8a5a1c}
-.paneL .idxrow .idxst.rb-comp{background:#f4f7f9;border-color:#dbe3e9;color:#5a6b78}
-.paneL .idxrow .idxst.rb-nb{background:#f0f2f4;border-color:#e2e6ea;color:#7b8891}
+/* a single-record row keeps the grid it has always had: the name at the top
+   left, the status phrase at the top right, the strength on the line under the
+   name. Only a multi-record card's own lines are laid out as lines. */
 .paneL .idxgrp{margin-top:var(--s4)}
 .paneL .idxhead{margin:0 0 var(--s2)}
 /* the right pane: one step between the controls row and the card */
@@ -1988,33 +1978,26 @@ body.used header.hero .in{padding-top:14px!important;padding-bottom:18px!importa
    replace; nothing on it is reachable only from there */
 #front{display:none!important}
 @media (max-width:520px){.hchips{justify-content:flex-start}.hrow{padding:9px 11px}}
-/* grouped library: a substance heading, then its strengths as items. The item is
-   still the record's own button, so a tap still opens that record. */
-/* the substance is a line, its strengths are pills on the next line, the way the
-   strength bar at the top of a record already reads. One line of pills per
-   substance: the most any substance holds here is three, so they fit, and a
-   substance that grew past that would scroll rather than push the list taller. */
-.lgrp{border-bottom:1px solid var(--line);padding:6px 0 7px;min-width:0}
-.lgrp:last-child{border-bottom:0}
-.lgrph{font-size:12px;font-weight:800;color:var(--ink);line-height:1.3;margin:0 0 4px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lgitems{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
-.paneL .idxrow.li-item{display:inline-flex!important;align-items:center!important;gap:5px!important;width:auto!important;flex:0 0 auto!important;border:1px solid #d5dee5!important;border-radius:999px!important;background:#fff!important;padding:3px 8px!important;margin:0!important;cursor:pointer;max-width:100%}
-.paneL .idxrow.li-item:hover{background:#f2f6f9!important;border-color:#bccbd6!important}
-.paneL .idxrow.li-item.on{background:#12202b!important;border-color:#12202b!important}
-.paneL .idxrow.li-item.on .idxstr{color:#fff!important}
+/* one card per substance. A substance with one record is the card the list
+   already draws: name, its strength under the name, its status at the top
+   right. A substance with more than one record is that same card with the name
+   once at the top and one line per record under it, each line still its own
+   button with its own record and its own hash, and its status phrase at the end
+   of its own line. */
+.lgrp{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px 8px;min-width:0;margin:6px 0 0}
+.lgrp.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.lgrph{font-size:14px;font-weight:600;color:var(--ink);line-height:1.25;margin:0 0 2px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lglines{display:flex;flex-direction:column;min-width:0}
+.paneL .idxrow.li-item{display:flex!important;align-items:baseline!important;gap:7px!important;width:100%!important;flex:1 1 auto!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important;margin:0!important;min-height:0!important;cursor:pointer;text-align:left}
+.paneL .idxrow.li-item+.idxrow.li-item{border-top:1px solid #eef2f5!important}
+.paneL .idxrow.li-item:hover .idxstr{color:var(--acc)!important}
 .paneL .idxrow.li-item .idxnme{display:none!important}
-.paneL .idxrow.li-item .idxstr{font-size:11px!important;font-weight:700!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
-/* the mark rides on the pill as a dot: a word per strength made the row a line
-   taller, which is what he rejected. The word stays in the element for a screen
-   reader and on the pill as its title. */
-.paneL .idxrow.li-item .idxst{width:7px!important;height:7px!important;min-width:7px!important;border:0!important;border-radius:50%!important;padding:0!important;margin:0!important;overflow:hidden!important;text-indent:-99px!important;white-space:nowrap!important;background:#9fb0bd!important}
-.paneL .idxrow.li-item .idxst.rb-pub{background:#2f9e83!important}
-.paneL .idxrow.li-item .idxst.rb-prop{background:#c4843a!important}
-.paneL .idxrow.li-item .idxst.rb-nb{background:#b9c4cc!important}
-.lglegend{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:800;color:#6b7c88;margin:0 0 7px}
-.lglegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.lglegend .d-pub{background:#2f9e83}
-.lglegend .d-prop{background:#c4843a}
+.paneL .idxrow.li-item .idxstr{flex:0 1 auto!important;min-width:0!important;font-size:12px!important;font-weight:600!important;color:var(--ink)!important;white-space:normal!important;overflow:visible!important;overflow-wrap:break-word!important}
+/* the status is the phrase again, on the line it belongs to, not a dot the
+   reader has to look up in a legend */
+.paneL .idxrow.li-item .idxst{margin-left:auto!important;flex:0 0 auto!important;font-size:11.5px!important;color:var(--muted)!important;text-align:right;line-height:1.3;white-space:nowrap!important;width:auto!important;height:auto!important;text-indent:0!important;overflow:visible!important;padding:0!important;border:0!important;background:transparent!important}
+.paneL .idxrow.li-item.on .idxstr{font-weight:800!important;color:var(--acc)!important}
+@media(max-width:520px){.lgrp{padding:9px 11px 8px}}
 
 /* the reset chip duplicates "All 52" and is the one that strands on its own row */
 .paneL .lfilter .ff{padding-left:11px!important;padding-right:11px!important}

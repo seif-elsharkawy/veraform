@@ -3178,7 +3178,9 @@ function paintRowBadges(){
       else if(/proposal/.test(t)){ cls='rb-prop'; short='proposal'; }
       else if(/composition/.test(t)){ cls='rb-comp'; short='composition'; }
       else if(/not built/.test(t)){ cls='rb-nb'; short='not built'; }
-      if(el.textContent.trim()!==short) el.textContent=short;
+      /* the phrase stays whole: it is what the card prints at the top right,
+         and what each line of a multi-record card prints at its end */
+      if(el.textContent.trim()!==full) el.textContent=full;
       el.className=el.className.replace(/\brb-\w+\b/g,'').trim()+' '+cls;
       el.setAttribute('title',full);
     });
@@ -3220,11 +3222,22 @@ function groupLibrary(){
     });
     var frag=document.createDocumentFragment();
     order.forEach(function(k){
+      var rowsK=groups[k];
+      /* one record, one card: the row the list already draws, with the name,
+         the strength under it and the status at the top right. Nothing is
+         wrapped, so nothing about that card changes. */
+      if(rowsK.length===1){
+        rowsK[0].classList.remove('li-item');
+        frag.appendChild(rowsK[0]);
+        return;
+      }
       var g=document.createElement('div'); g.className='lgrp';
+      if(rowsK.some(function(r){ return r.classList.contains('on'); })) g.classList.add('on');
       var h=document.createElement('div'); h.className='lgrph';
       h.textContent=k;
-      var items=document.createElement('div'); items.className='lgitems';
-      groups[k].forEach(function(r){
+      h.setAttribute('title',k);
+      var items=document.createElement('div'); items.className='lglines';
+      rowsK.forEach(function(r){
         r.classList.add('li-item');
         /* the strength is sometimes in the name ("Berberine hydrochloride 100 mg
            (marketed tablet, China)") and sometimes in its own span. The item
@@ -3253,11 +3266,10 @@ function groupLibrary(){
       g.appendChild(h); g.appendChild(items); frag.appendChild(g);
     });
     box.innerHTML='';
-    if(!host.querySelector('.lglegend')){
-      var lg=document.createElement('div'); lg.className='lglegend';
-      lg.innerHTML='<span><i class="d-pub"></i>published</span><span><i class="d-prop"></i>proposal</span>';
-      host.insertBefore(lg, host.firstChild);
-    }
+    /* the status is written on each line now, so the dot legend has nothing
+       left to explain */
+    var _oldlg=host.querySelector('.lglegend');
+    if(_oldlg&&_oldlg.parentNode) _oldlg.parentNode.removeChild(_oldlg);
     box.appendChild(frag);
     host.setAttribute('data-grouped','1');
   }catch(e){}
