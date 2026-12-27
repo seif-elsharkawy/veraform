@@ -5469,14 +5469,14 @@ function refBlock(a){
   var m=REFPROD.meta||{};
   if(!r){
     return '<div class="refblock" data-ref="unlooked"><div class="rbhead"><span class="rblab">Reference product</span>'+
-      '<span class="rbsrc">'+(m.generated?('EDA register, retrieved '+esc(m.generated)):'EDA register')+'</span></div>'+
+      '<span class="rbsrc">'+(m.generated?('EDA register, retrieved '+esc(m.generated)+'. The register shows its results only after an image-code challenge, so this is a single reading taken by hand; re-checking means repeating the search.'):'EDA register')+'</span></div>'+
       '<div class="rbmsg">'+esc(refNoEntryWhy(a))+'</div></div>';
   }
   var ref=r.ref||{};
   var eda=ref.eda||{};
   var when=ref.retrieved||r.retrieved||m.generated||'';
   var h='<div class="refblock" data-ref="'+esc(r.state||eda.state||'found')+'">';
-  h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'</span></div>';
+  h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'. The register shows its results only after an image-code challenge, so this is a single reading taken by hand; re-checking means repeating the search.'+'</span></div>';
 
   var state=r.state||eda.state||'found';
   if(state!=='found'){
