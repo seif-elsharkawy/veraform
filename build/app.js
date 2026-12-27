@@ -6380,20 +6380,21 @@ function mdPrintWrap(on){
       /* THE SHEET CITES ITS SOURCES BY NUMBER, SO THE LIST HAS TO BE ON THE PAPER.
          The numbered list lives in the "References & Source Records" tab, which is
          closed when Print is pressed, and the print carries the open tab only: the
-         body printed [1] to [7] and never printed the list they point to, so on
-         paper every number was a dead end. It is read out of the card BEFORE the
-         card's children are moved into the print table - once they are moved the
-         table is still detached, and a lookup by selector would find nothing - then
-         put at the end of the printed flow, and returned afterwards. */
+         body cited [1] to [7] and never printed the list they point to, so on paper
+         every number was a dead end. It is taken out of the card BEFORE the card's
+         children move into the print table - once they have moved the table is
+         still detached, and a lookup by selector finds nothing - and put at the END
+         of the printed flow after they have moved, so the list follows the body
+         that cites it and does not lead the sheet. */
       var _ol=document.querySelector('#card .refnumlist');
+      var _hd=_ol?document.querySelector('#card .refnumhead'):null;
       if(_ol){
-        var _hd=document.querySelector('#card .refnumhead');
-        _printRefs={ol:_ol, olParent:_ol.parentNode, olNext:_ol.nextSibling,
-                    hd:_hd, hdParent:_hd?_hd.parentNode:null, hdNext:_hd?_hd.nextSibling:null};
-        if(_hd) tdb.appendChild(_hd);
-        tdb.appendChild(_ol);
+        _printRefs={ol:_ol, olParent:_ol.parentNode, hd:_hd, hdParent:_hd?_hd.parentNode:null};
+        if(_ol.parentNode) _ol.parentNode.removeChild(_ol);
+        if(_hd&&_hd.parentNode) _hd.parentNode.removeChild(_hd);
       }
       nodes.forEach(function(x){ if(x===head) tdh.appendChild(x); else tdb.appendChild(x); });
+      if(_printRefs){ if(_printRefs.hd) tdb.appendChild(_printRefs.hd); tdb.appendChild(_printRefs.ol); }
       host.appendChild(tbl);
     } else if(tbl){
       var back=tbl.querySelector('tbody td'), hd=tbl.querySelector('thead td');
