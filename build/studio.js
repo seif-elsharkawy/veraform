@@ -5939,20 +5939,30 @@ function numberReferences(root){
       }).join('; ')+'.</span>';
     }
     /* RULE 15, IN THE LIST A READER LANDS ON.
-       The EDA leaflet is behind the register's image-code check, so a citation of
-       it has to say when it was read and that it cannot simply be opened again.
-       The source record carries both, but the entry for the leaflet printed
-       neither: it printed the document's field list where the other entries
-       print their date, so the leaflet looked as re-checkable as the register
-       line beside it. The date and the record's own gate sentence are appended
-       here, at the one place a citation becomes an entry, so the card's text and
-       the printed sheet cannot disagree about it. */
+       A source that can change under the reader says when it was read, and the
+       entry in the numbered list is where a reader lands. The source registry
+       carries a retrieval date for 144 of its records, but the entry printed the
+       record's name only, so a live database and a captcha-gated leaflet both
+       printed as though nothing about them had moved since. The date - and the
+       record's own gate sentence, where it has one - is appended here, at the
+       one place a citation becomes an entry, so the card, the printed sheet and
+       the export cannot disagree about it. A book or a journal has an edition,
+       not a reading, so a source with no retrieval date is left exactly as it
+       was, and an entry that already carries a date is never given a second. */
     var _et=String(e.text||'');
-    if(/package leaflet/i.test(_et)&&!/\b\d{4}-\d{2}-\d{2}\b/.test(_et)){
+    if(!/\b\d{4}-\d{2}-\d{2}\b/.test(_et)){
       try{
-        var _lsrc=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)?REFPROD.meta.sources['eda-leaflet']:null;
-        if(_lsrc&&_lsrc.retrieved){
-          _et=_et.replace(/\.?\s*$/,'')+', retrieved '+_lsrc.retrieved+(_lsrc.gated?('. '+_lsrc.gated):'.');
+        var _SRC=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)||{};
+        var _best=null,_bl=0;
+        Object.keys(_SRC).forEach(function(k){
+          var sc=_SRC[k]; if(!sc||!sc.retrieved) return;
+          var nm=String(sc.name||'').replace(/\s+/g,' ').trim();
+          if(nm.length<18) return;
+          var pre=nm.slice(0,Math.min(40,nm.length)).toLowerCase();
+          if(_et.toLowerCase().indexOf(pre)===0&&pre.length>_bl){ _best=sc; _bl=pre.length; }
+        });
+        if(_best){
+          _et=_et.replace(/\.?\s*$/,'')+', retrieved '+_best.retrieved+(_best.gated?('. '+_best.gated):'.');
           e.text=_et;
         }
       }catch(_x){}
