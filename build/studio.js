@@ -4134,19 +4134,26 @@ function methodsBlock(a){
 window.methodsBlock=methodsBlock;
 function specBlock(a){
   var sp=a&&a.spec; if(!sp||!sp.rows||!sp.rows.length) return '';
-  var h='<details class="spec" data-spec="1"><summary>Specification: every test, its limit, and what this tool cannot tell you</summary><div class="body">';
   /* the monograph this record holds is written for one article. On another form
      the limits are not that form's, and the card has to say so before it prints
      them rather than letting an extended-release tablet inherit an immediate-
-     release monograph by proximity. */
+     release monograph by proximity. The sentence is emitted before the details
+     and outside it: inside, it was hidden by the closed disclosure and the table
+     was hoisted above it, so the reader met a test table with no warning. */
+  var h='';
+  var _erNote='';
   try{
     var _f=String((typeof S!=='undefined'&&S&&S.form)||'');
     if(/_(er|sr|xr)$/i.test(_f)){
-      h+='<p class="small" data-specform="1"><b>This monograph is not this form\u2019s.</b> The tests below are the monograph this record holds, written for the immediate-release article. This tool holds no extended-release monograph for this API, so these limits are not the extended-release form\u2019s: they are printed for reference, and none of them is a limit to meet on a batch of this form.</p>';
+      _erNote='<b>This monograph is not this form\u2019s.</b> The tests below are the monograph this record holds, written for the immediate-release article. This tool holds no extended-release monograph for this API, so these limits are not the extended-release form\u2019s: they are printed for reference, and none of them is a limit to meet on a batch of this form.';
     }
   }catch(e){}
+  h+='<details class="spec" data-spec="1"><summary>Specification: every test, its limit, and what this tool cannot tell you</summary><div class="body">';
   h+='<p class="small">'+esc(sp.scope)+'</p>';
+  /* the sentence rides inside the table, as its first row: hoisted or not, it
+     cannot be separated from the limits it warns about */
   h+='<table class="mbt fmt spect"><thead><tr><th>Test</th><th>Limit</th><th>Source</th><th>What this tool can say</th></tr></thead><tbody>';
+  if(_erNote) h+='<tr data-specform="1"><td colspan="4" class="small">'+_erNote+'</td></tr>';
   sp.rows.forEach(function(r){
     /* the chip is the verdict. The sentence is printed only where it says
        something the chip cannot: what the tool derives from the figures, what

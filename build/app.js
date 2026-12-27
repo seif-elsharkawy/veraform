@@ -6517,7 +6517,19 @@ function mergedUI(a){
       if(el.hasAttribute&&el.hasAttribute('data-rows-sum')) return 'Formula Composition';
       if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Export & Reports';
       if(c.indexOf('basisbox')>=0) return 'Formula Summary';
-      if(c.indexOf('tblwrap')>=0) return 'Formula Composition';
+      /* the specification table is wrapped in the same scrolling wrapper as the
+         composition table, and the generic rule below sent it to Formula
+         Composition: the heading above a TEST/LIMIT/SOURCE table read as if the
+         table were the formula, and the monograph note stayed behind in another
+         group. The spec is routed first, with its own note. */
+      if(c.indexOf('spect')>=0) return 'Performance Testing Considerations';
+      if(el.hasAttribute&&el.hasAttribute('data-spec')) return 'Performance Testing Considerations';
+      if(el.tagName==='TABLE'&&el.classList&&el.classList.contains('spect')) return 'Performance Testing Considerations';
+      if(c.indexOf('tblwrap')>=0){
+        var _sp=el.querySelector&&el.querySelector('table.spect, [data-spec]');
+        if(_sp) return 'Performance Testing Considerations';
+        return 'Formula Composition';
+      }
       /* the composition table can arrive at panel level on its own, without
          its scrolling wrapper: it is still the composition */
       if(el.tagName==='TABLE') return 'Formula Composition';
