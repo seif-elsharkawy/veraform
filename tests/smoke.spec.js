@@ -18,13 +18,19 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const APP_ORIGIN = new URL(BASE_URL).origin;
 const APP = '/index.html';
 
-// The five tabs a full record carries, in the order the card draws them.
+// The four tabs a full record carries, in the order the card draws them.
+// It was five until the landing page merged Calculation & Traceability into the
+// record's own arithmetic and renamed the rest. The count is still asserted
+// exactly, so a tab that goes missing, or a fifth that appears unannounced,
+// fails here rather than being noticed by a reader.
+// The label the bar prints, and the panel it opens. The two differ for three of
+// the four: the bar was shortened when the page became a one-line header, and
+// the panels kept their own names.
 const TABS = [
-  'Composition',
-  'Risk Assessment',
-  'Calculation & Traceability',
-  'Development Trials',
-  'References & Source Records',
+  { label: 'Composition', panel: 'Composition' },
+  { label: 'Risk assessment', panel: 'Risk Assessment' },
+  { label: 'Trials', panel: 'Development Trials' },
+  { label: 'Sources', panel: 'References & Source Records' },
 ];
 
 function watch(page) {
@@ -83,10 +89,16 @@ test('a record card opens at its own dose and prints its composition table', asy
   await page.locator('button.idxrow[data-id="paracetamol"]').click();
 
   await expect(card(page).locator('h2')).toContainText('Paracetamol');
+  // The four tiles the head carries now: the batch basis, the record's own
+  // total actives, what the printed rows add up to, and the excipient count.
+  // The old head printed drug load, weight, active mass and total; the landing
+  // page replaced those four with these four.
   await expect(cells(page)).toHaveCount(4);
-  await expect(cells(page).nth(0)).toContainText('71.43%');
-  await expect(cells(page).nth(1)).toContainText('700 mg');
-  await expect(cells(page).nth(2)).toContainText('500 mg');
+  await expect(cells(page).nth(0)).toContainText(/batch basis/i);
+  await expect(cells(page).nth(1)).toContainText('71.43%');
+  await expect(cells(page).nth(1)).toContainText(/total actives/i);
+  await expect(cells(page).nth(2)).toContainText(/rows add up to/i);
+  await expect(cells(page).nth(3)).toContainText(/excipient levels/i);
   await expect(refusal(page)).toHaveCount(0);
 
   const table = compositionTable(page);
@@ -142,12 +154,13 @@ test('a deep link to another dose refuses on first paint, without a render', asy
   await expect(compositionTable(page)).toBeVisible();
 });
 
-test('the four head numbers agree: drug load is the active mass over the weight', async ({
-  page,
-}) => {
-  // At the record's own dose the drug load the head prints is the active mass
-  // divided by the weight beside it. A tile that keeps an older figure, or a
-  // weight that no longer matches the mass, shows up here as a gap.
+test('the head tiles agree with the composition table underneath them', async ({ page }) => {
+  // The head used to print drug load, weight and active mass, and this test
+  // checked that the drug load was the active mass over the weight. The landing
+  // page replaced those tiles with the record's own total actives and the sum
+  // of the printed rows, so the same guard is now head against table: a tile
+  // that keeps an older figure, or a table whose column no longer adds up to
+  // what the head claims, shows up here as a gap.
   const SAMPLE = [
     'paracetamol',
     'metformin',
@@ -155,54 +168,61 @@ test('the four head numbers agree: drug load is the active mass over the weight'
     'celecoxib-200-tablet',
     'lacosamide-sr',
     'letrozole',
-    'omeprazole', // capsule: the second cell is the fill mass
+    'omeprazole', // capsule
     'doxycycline',
   ];
+
+  const columnSum = async (table, selector) =>
+    table.locator(selector).evaluateAll((trs) =>
+      trs
+        .map((tr) => {
+          const cell = tr.children[1];
+          const m = (cell ? cell.innerText : '').match(/-?\d+(?:\.\d+)?/);
+          return m ? Number(m[0]) : NaN;
+        })
+        .filter((n) => Number.isFinite(n))
+        .reduce((a, b) => a + b, 0),
+    );
 
   for (const id of SAMPLE) {
     await openRecord(page, id);
     await expect(cells(page)).toHaveCount(4);
 
-    const { drugLoad, weight, activeMass, total } = await headNumbers(page);
-    const load = numberOf(drugLoad);
-    const mass = numberOf(activeMass);
-    const weightMg = numberOf(weight);
+    const totalActives = numberOf(await cells(page).nth(1).innerText());
+    const rowsAddUp = numberOf(await cells(page).nth(2).innerText());
+    expect(Number.isFinite(totalActives), `${id}: total actives tile reads "${await cells(page).nth(1).innerText()}"`).toBe(true);
+    expect(Number.isFinite(rowsAddUp), `${id}: rows tile reads "${await cells(page).nth(2).innerText()}"`).toBe(true);
+    expect(totalActives, `${id}: total actives must be positive`).toBeGreaterThan(0);
 
-    expect(Number.isFinite(load), `${id}: drug load reads "${drugLoad}"`).toBe(true);
-    expect(Number.isFinite(mass), `${id}: active mass reads "${activeMass}"`).toBe(true);
-    expect(Number.isFinite(weightMg), `${id}: weight reads "${weight}"`).toBe(true);
-    expect(weightMg, `${id}: weight must be positive`).toBeGreaterThan(0);
-    expect(numberOf(total), `${id}: total reads "${total}"`).toBeGreaterThan(0);
+    const table = compositionTable(page);
+    await expect(table, `${id}: no composition table to check the head against`).toBeVisible();
+    const all = await columnSum(table, 'tbody tr.main');
+    const actives = await columnSum(table, 'tbody tr.main.act');
 
-    // The printed drug load is the record's own percentage column rounded row
-    // by row, so it can sit up to a tenth of a point from the two masses; a
-    // figure that is stale or computed from another weight is far further off.
-    const fromMasses = (mass / weightMg) * 100;
     expect(
-      Math.abs(load - fromMasses),
-      `${id}: drug load ${load}% but ${activeMass} / ${weight} = ${fromMasses.toFixed(2)}%`,
-    ).toBeLessThanOrEqual(0.1);
+      Math.abs(rowsAddUp - all),
+      `${id}: the head says the rows add up to ${rowsAddUp}%, the printed column sums to ${all.toFixed(2)}%`,
+    ).toBeLessThanOrEqual(0.011);
+    expect(
+      Math.abs(totalActives - actives),
+      `${id}: the head says ${totalActives}% total actives, the active rows print ${actives.toFixed(2)}%`,
+    ).toBeLessThanOrEqual(0.011);
   }
-
-  // The record this suite was written around prints the ratio exactly.
-  await openRecord(page, 'paracetamol');
-  const { drugLoad, weight, activeMass } = await headNumbers(page);
-  expect(numberOf(drugLoad)).toBeCloseTo((numberOf(activeMass) / numberOf(weight)) * 100, 2);
 });
 
-test('all five section tabs open and show content', async ({ page }) => {
+test('all four section tabs open and show content', async ({ page }) => {
   await openRecord(page, 'paracetamol');
 
   const buttons = card(page).locator('.secbar .secbtn');
   await expect(buttons).toHaveCount(TABS.length);
 
-  for (const name of TABS) {
-    await card(page).locator(`.secbar .secbtn:text-is("${name}")`).click();
-    const panel = card(page).locator(`.mdpanel[data-tab="${name}"]`);
-    await expect(panel, `the ${name} tab did not open`).toBeVisible();
+  for (const { label, panel: panelName } of TABS) {
+    await card(page).locator(`.secbar .secbtn:text-is("${label}")`).click();
+    const panel = card(page).locator(`.mdpanel[data-tab="${panelName}"]`);
+    await expect(panel, `the ${label} tab did not open`).toBeVisible();
     await expect
       .poll(async () => (await panel.innerText()).trim().length, {
-        message: `the ${name} tab opened empty`,
+        message: `the ${label} tab opened empty`,
       })
       .toBeGreaterThan(200);
   }
@@ -230,9 +250,13 @@ test('a sample of records across the forms opens without refusal at its own dose
     await expect(compositionTable(page).locator('tbody tr')).not.toHaveCount(0);
   }
 
-  // A capsule's weight tile is the fill mass, not a tablet weight.
+  // A capsule card has to present itself as a capsule. It used to be the weight
+  // tile that carried this ("fill mass", not a tablet weight); the landing page
+  // took the weight tile out of the head, so the form is asserted where it is
+  // printed now: in the card's own heading, and nowhere as a tablet weight.
   await openRecord(page, 'omeprazole');
-  await expect(cells(page).nth(1)).toContainText(/fill mass/i);
+  await expect(card(page).locator('h2')).toContainText(/capsule/i);
+  await expect(cells(page).nth(0)).toContainText(/batch basis/i);
 });
 
 test('nothing is thrown on load or when a record opens', async ({ page }) => {
