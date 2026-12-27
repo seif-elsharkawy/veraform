@@ -1862,6 +1862,12 @@ function renderCard(){
 
   if(otherForm){
     h+=formCard(a,S.form);
+    /* A form this record has no data for is a refusal and nothing else: the card
+       used to carry on and render the brand, the reference product and the market
+       section underneath it, so a refused capsule showed a named Chinese tablet
+       and its NMPA number. The refusal says why there is nothing to print; the
+       market facts belong to the form that has the data. */
+    if(!formAvailable(a,S.form)) return h;
     /* the rule the section is built on, said once at the top of it */
     h+='<p class="small" data-gatherrule="1"><b>How to read this section.</b> A data-gathering checklist is only useful if every line tells you either where to get the thing or why the thing does not exist for your case. Every field below holds a value, or says which kind of empty it is.</p>';
   /* the unknowns block is already at the top of this card (gelCard), so it is not
