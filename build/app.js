@@ -4419,6 +4419,14 @@ function renderChips(list){
     });
     chips.appendChild(wrap);
   }
+  /* a typed search that matches no record has to say so in the strip too, or
+     the reader sees an empty library, a disabled A-Z and "All 0" and concludes
+     the tool is broken rather than that the word is an excipient */
+  if(!shown.length && !S.verOnly && q && q.value && q.value.trim()){
+    var _qe=document.createElement('div'); _qe.className='chipempty';
+    _qe.textContent='No record matches "'+q.value.trim()+'". The box above also looks among the excipients the records use.';
+    chips.appendChild(_qe);
+  }
   /* a filter that hides every record has to say so: a first-time visitor
      clicking it otherwise watches the whole strip disappear with no reason */
   if(S.verOnly && !shown.length){
@@ -4568,6 +4576,38 @@ function select(id,opts){
   try{ var _h='#api='+encodeURIComponent(id); if(_h!==location.hash) history.replaceState(null,'',_h); }catch(e){}
   if((window.innerWidth||0)<1100) window.scrollTo({top:0,behavior:'smooth'});
 }
+/* A reader who types an excipient is not asking for a record that does not
+   exist: the tool carries 88 excipient cards and every stored formula that uses
+   one. Before the empty state says "this tool does not have that record", look
+   for the word among the excipients the records actually use, and offer the way
+   in. Only an exact-ish substring on the excipient key is accepted, so a typo
+   still gets the honest empty state. */
+function _excFind(text){
+  var t=_excKey(text);
+  if(!t||t.length<3) return null;
+  var rows=[];
+  try{ rows=_excRecs(); }catch(e){ return null; }
+  var counts={},names={};
+  rows.forEach(function(r){ counts[r.k]=(counts[r.k]||0)+1; names[r.k]=names[r.k]||r.name; });
+  var best=null;
+  Object.keys(counts).forEach(function(k){
+    if(k===t||k.indexOf(t)>=0||t.indexOf(k)>=0){
+      if(!best||counts[k]>counts[best]) best=k;
+    }
+  });
+  if(!best) return null;
+  return {k:best, name:names[best]||best, n:counts[best]};
+}
+function _excRefName(text){
+  try{
+    var t=_excKey(text), L=(EXCREF&&EXCREF.list)||[];
+    for(var i=0;i<L.length;i++){
+      var n=_excKey(L[i].name);
+      if(n===t) return L[i].name;
+    }
+  }catch(e){}
+  return null;
+}
 function search(){
   var t=norm(q.value);
   if(!t){
@@ -4581,6 +4621,17 @@ function search(){
     card.innerHTML='<div class="empty">'+recordTotal()+' records on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
   var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
   renderChips(hits);
+  /* the excipient notice belongs to the query that produced it: without this a
+     reader types "magnesium stearate", then "metformin", and the card keeps
+     telling them about an excipient while the list shows a record */
+  if(hits.length){
+    try{
+      if(card.querySelector('[data-exrmsg]')){
+        card.innerHTML='<div class="empty">'+recordTotal()+' records on this tool. Type a name or a brand, or tap one above.</div>';
+        S.id=null;
+      }
+    }catch(e){}
+  }
   /* Typing narrows the list and nothing else. It used to open the record the
      moment the search found exactly one, which on a phone meant the matching
      list never appeared: the reader was pulled into a record they had not
@@ -4592,6 +4643,21 @@ function search(){
     var typed=q.value;
     var onList=false;
     if(window.demandHas) try{ onList=demandHas(typed); }catch(e){}
+    /* an excipient is in the tool, just not as an active ingredient */
+    var _ex=_excFind(typed);
+    if(_ex){
+      card.innerHTML='<div class="empty" data-exrmsg="1"><b>'+esc(_ex.name)+'</b> is an excipient, not an active ingredient. '+
+        'It appears in <b>'+_ex.n+'</b> of the records on this tool, with the level each one carries and the band behind it.'+
+        '<div class="nores"><button type="button" class="btn" data-exrgo="'+esc(_ex.k)+'">Show the '+_ex.n+' records that use it</button></div></div>';
+      ctl.innerHTML='';
+      return;
+    }
+    var _exName=_excRefName(typed);
+    if(_exName){
+      card.innerHTML='<div class="empty" data-exrmsg="1">"'+esc(typed)+'" is an excipient, not an active ingredient. It is in the reference of 88 excipients, but no stored formula on this tool uses it yet, so there are no records to show. Open <b>Excipients</b> from the menu for its properties.</div>';
+      ctl.innerHTML='';
+      return;
+    }
     card.innerHTML='<div class="empty">Nothing matches "'+esc(typed)+'". Try the INN name, a brand, or an alias. This version covers '+DATA.length+' APIs.'+
       '<div class="nores" data-nores="1"><b>This tool does not have that record yet.</b> '+
       (onList
@@ -4604,6 +4670,13 @@ function search(){
 window.addEventListener('hashchange',function(){
   var m=/[#&]api=([^&]+)/.exec(location.hash);
   if(m&&byId[m[1]]&&m[1]!==S.id){ var _d0=null; try{ _d0=decodeURIComponent(m[1]); }catch(e){ _d0=null; } if(_d0) select(_d0); }
+});
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-exrgo]'):null;
+  if(!t) return;
+  var k=t.getAttribute('data-exrgo');
+  if(!k) return;
+  try{ openExcToRecords(k); }catch(err){}
 });
 q.addEventListener('input',search);
 document.addEventListener('click',function(e){
