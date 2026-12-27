@@ -2708,7 +2708,10 @@ function cardSummary(a,res,isCap){
       /* the tile said '9, none proposed', which cannot be read without opening
          Why each excipient. It says the thing in words: how many levels, and how
          many of them are this tool's proposal rather than the document's. */
-      else _excV=String(_excN)+(_excProp===_excN?', all a proposal':(_excProp?(', '+_excProp+' a proposal'):', none a proposal'));
+      /* 'none a proposal' is not English. 'document' below is replaced at render
+         by the record's own source word, so a patent record reads 'all from the
+         patent', a paper record 'all from the paper'. */
+      else _excV=String(_excN)+(_excProp===_excN?(', all this tool\u2019s'):(_excProp?(', '+_excProp+' this tool\u2019s'):', all from the document'));
       var _bs=((typeof S!=='undefined'&&S&&S.batch!=null)?S.batch:100);
       return cell(fmt(_bs)+' g','batch basis')+
         cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nAct>1?(nAct+' actives'):'total actives')+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
