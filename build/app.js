@@ -6331,7 +6331,8 @@ function mergedUI(a){
     var kids=Array.prototype.slice.call(panel.children);
     var order=[['Formula Summary',true],['Formula Composition',true],['Scientific Rationale',false],
                ['First Development Trial',false],['Product & Market Information',false],
-               ['Performance Testing Considerations',false],['Export & Reports',false]];
+               ['Performance Testing Considerations',false],['Export & Reports',false],
+               ['Calculation & Traceability',false]];
     function sectOf(el){
       var c=(el.className||'').toString();
       /* the card carries one sentence about the first trial: it says the trial
@@ -6340,6 +6341,14 @@ function mergedUI(a){
       if(el.hasAttribute&&el.hasAttribute('data-trial1pointer')) return 'First Development Trial';
       if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Scientific Rationale';
       if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Scientific Rationale';
+      /* the calculation blocks keep their own section: the mass balance, the
+         strip that carries it and the steps that reach it */
+      if(c.indexOf('mbstrip')>=0||c.indexOf('formula-head')>=0||c.indexOf('stack2')>=0) return 'Calculation & Traceability';
+      if(el.tagName==='B'){ var _bt=(el.textContent||'').trim(); if(/^mass balance/i.test(_bt)) return 'Calculation & Traceability'; }
+      if(el.tagName==='DETAILS'){
+        var _sm=((el.querySelector('summary')||{}).textContent||'').trim();
+        if(/^(Calculation steps|How the numbers were calculated)/i.test(_sm)) return 'Calculation & Traceability';
+      }
       if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Formula Summary';
       if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Formula Composition';
       if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Export & Reports';
@@ -6470,7 +6479,11 @@ function mergedUI(a){
      was given: Risk Assessment. The specification, the cautions and the
      dissolution tests sit in it; the register entry and the coverage panel are
      provenance and live in the references. */
-  var order=['Composition','Risk Assessment','Calculation & Traceability','Development Trials','References & Source Records'];
+  /* his four tabs. Calculation & Traceability is not a fifth tab any more: its
+     blocks are the mass-balance strip and the calculation steps, and they open
+     the Composition tab's own last section. Every one of them is kept. */
+  var order=['Composition','Risk Assessment','Development Trials','References & Source Records'];
+  var TABLABEL={'Risk Assessment':'Risk assessment','Development Trials':'Trials','References & Source Records':'Sources'};
   var skipList=[head,sumline,host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
@@ -6509,7 +6522,11 @@ function mergedUI(a){
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
     if(skip(el)) { if(el!==head&&el!==sumline) prev=el; return; }
-    var t=tabOf(el,prev); prev=el; items.push([el,t]);
+    var t=tabOf(el,prev); prev=el;
+    /* the calculation blocks land in the Composition tab, where the grouper
+       gives them their own section */
+    if(t==='Calculation & Traceability') t='Composition';
+    items.push([el,t]);
   });
   var present={};
   items.forEach(function(p){ present[p[1]]=true; });
@@ -6631,7 +6648,7 @@ function mergedUI(a){
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
     /* a record with no formula has no composition to show: the tab keeps its
        place in the card but says what is actually behind it */
-    b.textContent=(name==='Composition'&&a&&a.kind==='docgap')?'What this record has':name;
+    b.textContent=(name==='Composition'&&a&&a.kind==='docgap')?'What this record has':(TABLABEL[name]||name);
     b.onclick=function(ev){
       /* the click must not reach a handler on the card: on the records drawn by
          their own renderer that handler re-drew the card and reset the tab to
