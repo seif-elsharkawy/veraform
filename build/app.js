@@ -6575,12 +6575,16 @@ function refBlock(a){
   var m=REFPROD.meta||{};
   if(!r){
     return '<div class="refblock" data-ref="unlooked"><div class="rbhead"><span class="rblab">Reference product</span>'+
-      '<span class="rbsrc">'+(m.generated?('EDA register, retrieved '+esc(m.generated)+'. The register shows its results only after an image-code challenge, so this is a single reading taken by hand; re-checking means repeating the search.'):'EDA register')+'</span></div>'+
+      /* this branch is a card that was never looked up: printing the file's own
+         generation date as a retrieval claimed a reading this card never made */
+      '<span class="rbsrc">EDA register. This card was not looked up individually, so no retrieval date is printed here'+(m.generated?(', and the file behind this page was generated on '+esc(m.generated)):'')+'. The register shows its results only after an image-code challenge, so a reading is taken by hand; re-checking means repeating the search.</span></div>'+
       '<div class="rbmsg">'+esc(refNoEntryWhy(a))+'</div></div>';
   }
   var ref=r.ref||{};
   var eda=ref.eda||{};
-  var when=ref.retrieved||r.retrieved||m.generated||'';
+  /* a per-card retrieval, never the file's generation date: a card that holds no
+     reading of its own prints no date rather than borrowing the file's */
+  var when=ref.retrieved||r.retrieved||'';
   var h='<div class="refblock" data-ref="'+esc(r.state||eda.state||'found')+'">';
   h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'. The register shows its results only after an image-code challenge, so this is a single reading taken by hand; re-checking means repeating the search.'+'</span></div>';
 
