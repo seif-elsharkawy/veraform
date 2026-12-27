@@ -6400,14 +6400,23 @@ function rbSrcLine(k){
   /* a source nobody can re-check says so inside the citation, not beside it: the
      entry in the reference list is what a reader lands on, and a date printed
      next to the chip never reaches it */
-  if(s.gated){
-    nm=nm+', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated;
-  }
+  /* the date and the gate are added AFTER the short label is cut, not before:
+     a generated entry carries its field list after '. As this record records
+     it', and cutting the label there used to cut the date and the gate off with
+     it, so a captcha-gated leaflet printed as though a reader could open it
+     again. The full citation and the printed line now both carry them. */
+  var _full=nm+((s.gated)?(', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated):'');
   var t=(s.type?(' \u00b7 '+s.type):'')+((s.retrieved&&!s.gated)?(' \u00b7 retrieved '+s.retrieved):'');
   /* the row prints a short label; the entry in the numbered list carries the
      full text. The pointer keeps the full citation, so nothing is minted short. */
   var _disp=String(nm).split('. As this record records it')[0];
-  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(nm)+'">'+esc(_disp)+'</span>'+esc(t)+'</span>';
+  /* one gate, said once: the register line above already prints its own gate in
+     full, so the leaflet line carries its date and points at that gate instead
+     of restating it. Read together, the two lines no longer look equally
+     checkable. */
+  if(s.gated) _disp=_disp+', retrieved '+(s.retrieved||'date not recorded')+
+    '; reached only through the register\u2019s image-code check, so not independently re-checkable';
+  return '<span class="rbsrcnote"><span class="cite" data-cite="'+esc(_full)+'">'+esc(_disp)+'</span>'+esc(t)+'</span>';
 }
 function rbText(v){
   if(v==null) return '';
