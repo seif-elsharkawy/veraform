@@ -163,7 +163,7 @@ function render(focus){
 window.SRCREC={list:SRCREC,get:get,derive:derive,badgeFor:badgeFor,open:function(id){ filt='all'; find=''; dropPage=false; render(id); }};
 var __init=function(){
   var b=document.getElementById('btnSrcRec');
-  if(b) b.addEventListener('click',function(){ render(null); });
+  if(b&&b.tagName!=='A') b.addEventListener('click',function(){ render(null); });
   /* app.js paints its list filter during parse, before this file exists, so the
      published count is one paint stale. Repaint it from the derived badges. */
   try{ if(window.renderChips && window.DATA) window.renderChips(window.DATA); }catch(e){}

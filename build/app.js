@@ -3200,7 +3200,7 @@ function _wireFront(){
   function on(id,fn){ var b=document.getElementById(id); if(b) b.onclick=fn; }
   on('btnLib',_scrollToLib);
   on('btnNewFormula',function(){ try{ openForm(null); }catch(e){} });
-  on('btnFlask',function(){ var b=document.getElementById('btnAboutTool'); if(b) b.click(); });
+  on('btnFlask',function(){ try{ if(typeof aboutSheet==='function') aboutSheet(); else { var b=document.getElementById('btnAboutTool'); if(b) b.click(); } }catch(e){} });
   on('tileTrials',function(){ S.verOnly=true; S.pubMode=''; S.pubOnly=false; try{ renderChips(DATA); }catch(e){} _scrollToLib(); });
   on('tileFormulas',function(){ try{ openMine(); }catch(e){} });
   on('tileRecords',_scrollToLib);
@@ -4852,8 +4852,8 @@ document.addEventListener('click',function(e){
 /* ---------- toolbar ---------- */
 document.getElementById('btnNew').onclick=function(){ openForm(null); };
 document.getElementById('btnMine').onclick=openMine;
-document.getElementById('btnChk').onclick=openChecklist;
-document.getElementById('btnExc').onclick=openExcRef;
+var _bChk=document.getElementById('btnChk'); if(_bChk&&_bChk.tagName!=='A') _bChk.onclick=openChecklist;
+var _bExc=document.getElementById('btnExc'); if(_bExc&&_bExc.tagName!=='A') _bExc.onclick=openExcRef;
 (function(){
   var lf=document.getElementById('lfilter');
   if(!lf) return;
@@ -4913,16 +4913,16 @@ document.getElementById('btnExc').onclick=openExcRef;
     try{ if(b) b.focus(); }catch(err){}
   });
 })();
-document.getElementById('btnSrc').onclick=openSources;
+var _bSrc=document.getElementById('btnSrc'); if(_bSrc&&_bSrc.tagName!=='A') _bSrc.onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
-document.getElementById('btnTest').onclick=openTests;
+var _bTest=document.getElementById('btnTest'); if(_bTest&&_bTest.tagName!=='A') _bTest.onclick=openTests;
 /* the two links that used to be pinned at the foot of the sidebar now live in
    the Tools menu, beside the self-checks */
 try{
   var _ba=document.getElementById('btnAboutTool');
-  if(_ba) _ba.onclick=function(){ try{ if(window.aboutSheet) aboutSheet(); else if(window.openAbout) openAbout(); }catch(e){} };
+  if(_ba&&_ba.tagName!=='A') _ba.onclick=function(){ try{ if(window.aboutSheet) aboutSheet(); else if(window.openAbout) openAbout(); }catch(e){} };
   var _bh=document.getElementById('btnHelpTool');
-  if(_bh) _bh.onclick=function(){ try{ if(window.askOpen) askOpen('',null); }catch(e){} };
+  if(_bh&&_bh.tagName!=='A') _bh.onclick=function(){ try{ if(window.askOpen) askOpen('',null); }catch(e){} };
 }catch(e){}
 /* ---------- the Tools panel: a drawer, not a box in the column ---------- */
 (function(){
@@ -5007,6 +5007,13 @@ try{
     if(pn.hidden) return;
     if(tb.contains(e.target)||pn.contains(e.target)||bd.contains(e.target)) return;
     setOpen(false);
+  });
+  /* the drawer's document items are real pages; the record the reader came from
+     travels in the query string so the page can offer the way back */
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[data-doc]'):null;
+    if(!a) return;
+    try{ if(location.hash){ var h=a.getAttribute('href'); if(h&&h.indexOf('?')<0) a.setAttribute('href',h+'?from='+encodeURIComponent(location.hash)); } }catch(err){}
   });
   /* the card's copy of the button follows the card, not the load */
   syncCardMenu();

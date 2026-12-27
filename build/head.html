@@ -1890,7 +1890,8 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
 .toolpanel.mdrawer .tgroup+.tgroup{border-top:1px solid var(--line)!important}
 .toolpanel.mdrawer .tgh{display:block!important;font-size:11px!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--muted)!important;font-weight:800!important;padding:13px 16px 5px!important}
 .toolpanel.mdrawer .tbtn.tp{display:block!important;width:100%!important;text-align:left!important;font-size:14px!important;font-weight:600!important;padding:11px 16px!important;border:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important}
-.toolpanel.mdrawer .tbtn.tp:hover{background:#f2f6f9!important}
+.toolpanel.mdrawer a.tbtn.tp{text-decoration:none!important;cursor:pointer!important}
+.toolpanel.mdrawer .tbtn.tp:hover{background:#f2f6f9!important;text-decoration:none!important}
 .mdrawer-backdrop{position:fixed;inset:0;background:rgba(11,26,42,.4);z-index:10000}
 .mdrawer-backdrop[hidden]{display:none}
 /* the record's own copy of the menu button, for the widths where the hero that
@@ -1992,16 +1993,16 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
       </div>
       <div class="tgroup">
         <div class="tgh">Reference</div>
-        <button type="button" class="tbtn tp" id="btnChk">What to gather first</button>
-        <button type="button" class="tbtn tp" id="btnExc">Excipients</button>
-        <button type="button" class="tbtn tp" id="btnSrc">Sources and quality</button>
-        <button type="button" class="tbtn tp" id="btnSrcRec">How a record is built</button>
+        <a class="tbtn tp" id="btnChk" href="what-to-gather-first.html" data-doc>What to gather first</a>
+        <a class="tbtn tp" id="btnExc" href="excipients.html" data-doc>Excipients</a>
+        <a class="tbtn tp" id="btnSrc" href="sources-and-quality.html" data-doc>Sources and quality</a>
+        <a class="tbtn tp" id="btnSrcRec" href="how-a-record-is-built.html" data-doc>How a record is built</a>
       </div>
       <div class="tgroup">
         <div class="tgh">About the tool</div>
-        <button type="button" class="tbtn tp" id="btnTest">Self-checks</button>
-        <button type="button" class="tbtn tp" id="btnAboutTool">About this tool</button>
-        <button type="button" class="tbtn tp" id="btnHelpTool">Help and feedback</button>
+        <a class="tbtn tp" id="btnTest" href="self-checks.html" data-doc>Self-checks</a>
+        <a class="tbtn tp" id="btnAboutTool" href="about-this-tool.html" data-doc>About this tool</a>
+        <a class="tbtn tp" id="btnHelpTool" href="help-and-feedback.html" data-doc>Help and feedback</a>
       </div>
     </div>
   </div>
