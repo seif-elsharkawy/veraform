@@ -908,6 +908,17 @@ function gelCard(a){
      are already added up */
   var totAll=0; rows.forEach(function(r){ var p=Number(r[2]); if(isFinite(p)) totAll+=p; });
   h+='<h3 data-comphead="1">Composition</h3>';
+  /* the line and the table ship inside one wrapper: the table gets wrapped for
+     its own sideways scroll, and anything left outside that wrapper is left
+     behind when the card is sectioned. The wrapper keeps the line directly
+     above the rows it counts. */
+  h+='<div class="tblwrap">';
+  /* what the table below is made of, counted from the same basis kinds the
+     Basis column prints: how many rows a named document carries, how many are
+     this tool's proposal, and how many are the remainder of the batch. Nothing
+     here is prose about the formula and nothing is stored per record: the line
+     is counted at render time, so it cannot drift from the rows under it. */
+  h+=rowSumSentence(rows.map(function(r){ return srcKind(r[8]); }));
   /* the legend is the table's own caption, so it cannot be separated from the
      rows it governs at any width */
   h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th><th class="basis">Basis</th></tr></thead><tbody>';
@@ -975,7 +986,7 @@ function gelCard(a){
       '<td class="basis">'+stat+'</td></tr>';
   });
   h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td><td class="basis"></td></tr>';
-  h+='</tbody></table>';
+  h+='</tbody></table></div>';
   h+='<p class="small" data-compnote="1">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Every row is a weight percentage of the batch, so its grams are that percentage of the batch and nothing else: grams = % w/w &times; '+fmt(batch)+' g &divide; 100. The actives\u2019 rows also print the same level in mg/g, which is that one number converted, not a second figure. Water is the remainder: it is what the other rows leave of 100.00%, so it is computed and never typed.</p>';
   h+=neutraliserBlock(a);
@@ -3107,6 +3118,26 @@ function srcKind(rsrc){
   }catch(e){}
   return 'derived';
 }
+/* the one line above a composition table: how many of its rows a named document
+   carries, how many are this tool's proposal, how many are the remainder of the
+   batch. Counted from the same srcKind the row's own basis chip is built from,
+   at render time, so it cannot drift from the rows under it. */
+function rowSumSentence(kinds){
+  var c={doc:0,prop:0,rem:0};
+  kinds.forEach(function(k){
+    if(k==='remainder') c.rem++;
+    else if(k==='proposal'||k==='none'||k==='noband'||k==='named') c.prop++;
+    else c.doc++;
+  });
+  var n=kinds.length;
+  if(n<2) return '';
+  var p=[];
+  if(c.doc&&c.prop) p.push(c.doc+' carried by a cited source, '+c.prop+' this tool\u2019s proposal');
+  else if(c.doc) p.push('all '+c.doc+' carried by a cited source');
+  else p.push('none carried by a cited source, all '+c.prop+' this tool\u2019s proposal');
+  if(c.rem) p.push(c.rem+(c.rem===1?' is':' are')+' the remainder of the batch');
+  return '<p class="small rows-sum" data-rows-sum="1">'+n+' rows: '+p.join('; ')+'.</p>';
+}
 var KIND_LABEL={guideline:'Guideline',monograph:'Monograph',patent:'Patent',manufacturer:'Manufacturer',derived:'Derived from the document',named:'Named, amount not published',
   remainder:'Remainder',noband:'No band for this row',none:'No source',paper:'Published paper',proposal:"This tool's proposal",
   leaflet:'SPC',label:'Label'};
@@ -3428,6 +3459,7 @@ function mbTable(res,label,a){
       :('% w/w is '+_pctWord+'; mg is '+colWords(_mgKind)+'.'))
       +(_anyMoved?' Where the document prints a percentage its own mass does not give, the row says what it prints.':'')
       +' Each row\u2019s own note says where its figures came from.</div>';
+  h+=rowSumSentence((res.rows||[]).map(function(r){ return srcKind(r.rsrc); }));
   h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0,_pmSum=0;
   (res.rows||[]).forEach(function(r,i){

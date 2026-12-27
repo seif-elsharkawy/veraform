@@ -5323,6 +5323,11 @@ function rtabPass(){
          under the last row instead of above the first. */
       var _lg=t.previousElementSibling;
       if(_lg&&_lg.hasAttribute&&_lg.hasAttribute('data-nolegend')) _w.insertBefore(_lg,_w.firstChild);
+      /* the line that counts what the rows are made of is about this table and
+         nothing else: it travels into the wrapper with it, above the legend, so
+         it stays directly above the rows it counts at every width */
+      var _rs=t.previousElementSibling;
+      if(_rs&&_rs.hasAttribute&&_rs.hasAttribute('data-rows-sum')) _w.insertBefore(_rs,_w.firstChild);
     }
     var rows=t.querySelectorAll('tbody tr, tfoot tr');
     for(var r=0;r<rows.length;r++){
@@ -6360,6 +6365,10 @@ function mergedUI(a){
       }
       if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Formula Summary';
       if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Formula Composition';
+      /* the one line that counts what the composition rows are made of belongs
+         to the composition, not to the summary: it is counted from the rows
+         below it and means nothing away from them */
+      if(el.hasAttribute&&el.hasAttribute('data-rows-sum')) return 'Formula Composition';
       if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Export & Reports';
       if(c.indexOf('basisbox')>=0) return 'Formula Summary';
       if(c.indexOf('tblwrap')>=0) return 'Formula Composition';
