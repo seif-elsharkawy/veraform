@@ -135,8 +135,6 @@ for (const d of DOCS) {
 <header class="docbar">
   <a class="dbbrand" href="index.html">Veraform</a>
   <span class="dbsep">/</span>
-  <a href="index.html">API Library</a>
-  <span class="dbsep">/</span>
   <span class="dbhere">${title}</span>
   <a class="dbback" id="backRecord" href="index.html" hidden>Back to the record</a>
 </header>
@@ -147,7 +145,7 @@ for (const d of DOCS) {
   <div class="docmain">${body}</div>
 </main>
 <footer class="docfoot">
-  <p>A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point for a trial. <a href="index.html">Back to the library</a>.</p>
+  <p>A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point for a trial.</p>
 </footer>
 <script>
 (function(){

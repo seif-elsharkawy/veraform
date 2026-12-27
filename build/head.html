@@ -2117,32 +2117,12 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
       <li data-rely-item="6">A saved trial is final. It cannot be edited or deleted, so check the batch and the readings before you save.</li>
     </ol>
   </div>
-  <div id="front">
-    <section class="fp">
-      <div class="fph">Your Workspace</div>
-      <div class="tiles">
-        <button type="button" class="tile" id="tileTrials"><b id="tileTrialsN">0</b><span>My Trials</span></button>
-        <button type="button" class="tile" id="tileFormulas"><b id="tileFormulasN">0</b><span>My Formulas</span></button>
-        <button type="button" class="tile" id="tileRecords"><b id="tileRecordsN">0</b><span>API Records</span></button>
-      </div>
-    </section>
-    <section class="fp">
-      <div class="fph">Quick Access</div>
-      <div class="qa">
-        <button type="button" class="qac" id="qaStudio"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>Formula Studio</b><span>Build a formulation</span></button>
-        <button type="button" class="qac" id="qaApi"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><b>API Library</b><span>Explore active ingredients</span></button>
-        <button type="button" class="qac" id="qaTrials"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Trial Manager</b><span>Track experiments</span></button>
-        <button type="button" class="qac" id="qaKnowledge"><span class="qai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 0 4 18.5zM4 18.5V5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>Knowledge Center</b><span>Scientific references</span></button>
-      </div>
-    </section>
-    <section class="fp">
-      <div class="fph">Recent Activity</div>
-      <div class="ra">
-        <div class="rah">Recently opened formulas</div>
-        <div id="raList"><p class="rasub">Recently viewed APIs, formulas and trials appear here.</p></div>
-      </div>
-    </section>
-  </div>
+  <!-- The "Your Workspace" front screen is gone. It was display:none at every
+       width, so its eight controls (three tiles, four quick-access cards and the
+       dashboard button) measured 0x0 and did nothing; a control a reader cannot
+       see and cannot use is not a feature waiting to be finished, it is dead
+       weight on the page. My trials, the one thing in it that had a job, is the
+       header button and it now does that job itself. -->
   <div class="paneL">
   <div class="toolbar">
     <button type="button" class="tbtn primary" id="btnNew">+ Add new API</button>

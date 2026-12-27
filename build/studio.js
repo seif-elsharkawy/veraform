@@ -288,8 +288,10 @@ function basisBlock(a){
   }
   if(window.SRCREC && window.SRCREC.get(a.id)){
     var _r=window.SRCREC.get(a.id), _d=window.SRCREC.derive(_r);
-    h+='<div class="bd"><button type="button" class="mini srgo" data-srid="'+esc(a.id)+'">Open the source record</button>'
-      +' <button type="button" class="mini trgo" data-trid="'+esc(a.id)+'">Calculation trace</button>'
+    h+='<div class="bd"><a class="mini srgo" href="how-a-record-is-built.html" data-srid="'+esc(a.id)+'">How a record is built</a>'
+      /* The separate "Calculation trace" button is gone: it opened the same
+         sheet as the row's own "i" buttons, which sit beside every step and are
+         the more discoverable of the two. */
       +' <span class="small">'+esc(_d.badge)+' \u00b7 '+_d.checks.filter(function(c){return c.ok;}).length+' of '+_d.checks.length+' required fields present'
       +(window.SRCREC.get(a.id).verification?' \u00b7 '+(window.SRCREC.get(a.id).verification==='self-checked'?'self-checked':'not reviewed'):'')+'</span></div>';
   }
@@ -1100,7 +1102,7 @@ function gelCard(a){
    that leaves without it would be the one page where the tool stops being
    honest. */
 function briefBar(a){
-  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Printable brief</button>'+
+  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Print the one-page brief</button>'+
     '<span class="small">A4, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
 }
 function briefHTML(){
@@ -4820,7 +4822,10 @@ function openSources(){
     h+='<div class="sec">'+esc(st)+' ('+arr.length+')</div>';
     h+='<table class="provt"><thead><tr><th>Source</th><th>Date</th><th>Accessed</th><th>Rule</th></tr></thead><tbody>';
     arr.forEach(function(s){
-      h+='<tr><td class="nm"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a></td><td>'+(s.date?esc(s.date):'<span class="muted">not stated</span>')+'</td><td>'+(s.accessed?esc(s.accessed):'<span class="muted">not recorded</span>')+'</td><td class="small">'+esc(s.rule)+'</td></tr>';
+      /* a source with no URL is printed as its name: an anchor with an empty
+         href reloads the page and looks like a source that can be opened,
+         which is worse than saying nothing */
+      h+='<tr><td class="nm">'+(s.url?('<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>'):esc(s.name))+'</td><td>'+(s.date?esc(s.date):'<span class="muted">not stated</span>')+'</td><td>'+(s.accessed?esc(s.accessed):'<span class="muted">not recorded</span>')+'</td><td class="small">'+esc(s.rule)+'</td></tr>';
     });
     h+='</tbody></table>';
   });

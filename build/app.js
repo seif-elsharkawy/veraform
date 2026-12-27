@@ -470,8 +470,8 @@ function renderControls(){
      wants the record's own figures, so the inputs stay shut until asked for */
   var _twOpen=!!window.VF_TWOPEN;
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="twbar"><button type="button" class="mini" id="twToggle">'+(_twOpen?'Close and go back to the record\u2019s own figures':'Try another weight')+'</button>'+
-       '<span class="small twtogglenote">'+(_twOpen?'Everything in this bar is this tool\u2019s; the record\u2019s own figures are on the card below, unchanged.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.')+'</span></div>';
+    h+='<div class="twbar"><button type="button" class="mini" id="twToggle">'+(_twOpen?'Close and go back to the record\u2019s own figures':'Change the dose or the tablet weight')+'</button>'+
+       '<span class="small twtogglenote">'+(_twOpen?'Everything in this bar is this tool\u2019s; the record\u2019s own figures are on the card below, unchanged.':(isPublished(a)?'This record prints the composition a document states, at that document\u2019s own dose. Another tablet weight is this tool\u2019s arithmetic on it; another dose is refused, because there is no document to print at a dose this one was not written for.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.'))+'</span></div>';
   }
   var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
   if(!otherFormCtl&&_twOpen){
@@ -518,13 +518,27 @@ function renderControls(){
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
   h+='<details class="ctl formctl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
+  /* The forms this record has a composition for are the choices; the rest of
+     the list is a reference. Fourteen buttons that all lead to "no data yet"
+     read as a picker that is broken rather than a picker with two answers, so
+     they sit behind one control that says how many there are. */
+  var _okForms=[], _offForms=[];
+  FORMSEL.forEach(function(f){ (formAvailable(a,f[0])?_okForms:_offForms).push(f); });
   h+='<div class="formgrid" id="formGrid">';
-  FORMSEL.forEach(function(f){
-    var ok=formAvailable(a,f[0]);
-    h+='<button type="button" class="fbtn'+(S.form===f[0]?' on':'')+(ok?'':' off')+'" data-v="'+f[0]+'">'+esc(f[1])+(ok?'':'<i>no data yet</i>')+'</button>';
+  _okForms.forEach(function(f){
+    h+='<button type="button" class="fbtn'+(S.form===f[0]?' on':'')+'" data-v="'+f[0]+'">'+esc(f[1])+'</button>';
   });
   h+='</div>';
-  h+='<div class="small" style="margin-top:7px">A form marked "no data yet" opens with the reason instead of a made-up formula.</div>';
+  if(_offForms.length){
+    h+='<details class="formmore" style="margin-top:8px"><summary>Other forms ('+_offForms.length+')</summary>';
+    h+='<div class="formgrid" style="margin-top:8px">';
+    _offForms.forEach(function(f){
+      h+='<button type="button" class="fbtn off" data-v="'+f[0]+'">'+esc(f[1])+'<i>no data yet</i></button>';
+    });
+    h+='</div>';
+    h+='<div class="small" style="margin-top:7px">These forms have no composition for this record. Each opens with the reason instead of a made-up formula.</div>';
+    h+='</details>';
+  }
   h+='</div></details>';
   /* The second-API control is gone. It assembled a design for APIs that have no
      published formula together, and on metformin with paracetamol it printed
@@ -3164,7 +3178,14 @@ function heroRow(label,meta,badge,isProp,onclick){
 }
 try{
   var _ht=document.getElementById('btnHeroTrials');
-  if(_ht) _ht.addEventListener('click',function(){ var t=document.getElementById('tileTrials'); if(t) t.click(); });
+  /* My trials used to click a tile on the hidden front screen. That screen is
+     gone, so the button does its own job: it turns on the trials filter and puts
+     the reader at the top of the list. */
+  if(_ht) _ht.addEventListener('click',function(){
+    S.verOnly=true; S.pubMode=''; S.pubOnly=false;
+    try{ renderChips(DATA); }catch(e){}
+    try{ _scrollToLib(); }catch(e){}
+  });
 }catch(e){}
 /* ---------- the library row: one line, and a badge instead of a sentence ----------
    The status wording is the record's own, so it is kept on the row as its title
@@ -5425,7 +5446,7 @@ function mdEnsurePrint(){
       var bar=host.querySelector('.secbar');
       var _pb=document.createElement('button');
       _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
-      _pb.textContent='Print this tab';
+      _pb.textContent='Print this tab as it looks';
       _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
       var _rh=host.querySelector('.rhead');
       if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
@@ -6737,7 +6758,7 @@ function mergedUI(a){
   if(!host.querySelector('#mdPrint')){
     var _pb=document.createElement('button');
     _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
-    _pb.textContent='Print this tab';
+    _pb.textContent='Print this tab as it looks';
     _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
     var _rh=host.querySelector('.rhead');
     if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
