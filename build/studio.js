@@ -4598,6 +4598,10 @@ function openTests(){
   var passed=t.filter(function(c){return c.pass;}).length;
   var h='';
   h+='<p class="small" style="margin:0 0 10px">Each case has the expected number written down before the engine is run against it. A failing case is shown in red rather than hidden.</p>';
+  /* one case reads the clock, so the page says so: a reader comparing two builds
+     must not read a different minute as a defect, and the case is written so
+     that its pass condition never depends on what the clock said */
+  h+='<p class="small" style="margin:0 0 10px">One case reads the clock: it checks that a saved entry\u2019s printed time is the local time of the offset printed beside it. Its expected and actual values are that answer, not the minute it was taken, so rebuilding the page never changes the result.</p>';
   h+='<div class="msg '+(passed===t.length?'ok':'bad')+'">'+passed+' of '+t.length+' assertions pass.</div>';
   t.forEach(function(c){
     h+='<div class="tcase '+(c.pass?'p':'f')+'"><div class="tch"><b>'+esc(c.name)+'</b><span class="'+(c.pass?'okmark':'badmark')+'">'+(c.pass?'pass':'fail')+'</span></div>';
