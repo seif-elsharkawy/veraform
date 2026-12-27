@@ -2022,8 +2022,16 @@ function ownerSheet(){
       h+='<div class="refsub" style="margin-top:6px"><b>'+esc(String(a.text||''))+'</b><div class="tcite">'+esc(String(a.ts||'').slice(0,16).replace('T',' '))+
         (a.contact?(' &middot; '+esc(String(a.contact))):' &middot; no contact left')+'</div></div>';
     });
-    h+='<div class="askbtns" style="margin-top:12px"><button type="button" class="btn ghost" id="owner_out">Sign out of the owner view</button></div>';
+    /* The missing-search log lives on the device, not in the database, so the
+       owner view cannot read it for him - but it is still a list he asked to be
+       able to reach, and until now nothing on the page opened it: the sheet was
+       defined and exported and no control called it. This is that control. */
+    var _dn=0; try{ _dn=demandAll().length; }catch(e){ _dn=0; }
+    h+='<div class="askbtns" style="margin-top:12px"><button type="button" class="btn ghost" id="owner_searches">Searches that found nothing on this device ('+_dn+')</button>'+
+       '<button type="button" class="btn ghost" id="owner_out">Sign out of the owner view</button></div>';
     openSheet('Owner', h);
+    var _sb=document.getElementById('owner_searches');
+    if(_sb) _sb.onclick=function(){ try{ demandSheet(); }catch(e){} };
     var b=document.getElementById('owner_out');
     if(b) b.onclick=function(){ ownerSave(null); openSheet('Owner', ownerFormHTML()); };
   }).catch(function(err){
