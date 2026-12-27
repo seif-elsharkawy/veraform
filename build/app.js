@@ -6362,7 +6362,7 @@ function mdPrintClean(on){
    table whose header row carries the masthead, and the browser repeats a
    thead on each page. Nothing is cloned per page; the nodes are moved once
    for the print and put back afterwards. */
-var _printRefs=null;
+var _printRefs=null, _printOpened=null, _printCau=null;
 function mdPrintWrap(on){
   try{
     var host=document.querySelector('#card .card'); if(!host) return;
@@ -6386,6 +6386,26 @@ function mdPrintWrap(on){
          still detached, and a lookup by selector finds nothing - and put at the END
          of the printed flow after they have moved, so the list follows the body
          that cites it and does not lead the sheet. */
+      /* A SECTION THAT IS CLOSED ON SCREEN IS NOT A SECTION THE READER WANTS
+         WITHHELD ON PAPER. The print stylesheet hides every closed <details>, so
+         the cautions - the practical warnings a person takes to the bench - were
+         the one part of the card that never reached the sheet: 49 of the 50
+         records that carry them printed none. They are opened for the print and
+         closed again after it, so the screen is left exactly as the reader had
+         it. */
+      var _det=document.querySelectorAll('#card .card details:not([open])');
+      _printOpened=[];
+      Array.prototype.forEach.call(_det,function(d){ _printOpened.push(d); d.setAttribute('open',''); });
+      /* the cautions live in a tab that is not open, so opening the section is
+         not enough - the panel itself is hidden and the print carries the open
+         tab only. Each cautions block is lifted out here, while the card is
+         still in place, and put on the sheet after the body. */
+      _printCau=[];
+      Array.prototype.forEach.call(document.querySelectorAll('#card .cau'),function(u){
+        var d=u.closest('details')||u;
+        var pn=d.closest('.mdpanel');
+        if(pn&&getComputedStyle(pn).display==='none'&&!_printCau.some(function(x){return x.el===d;})) _printCau.push({el:d,parent:d.parentNode});
+      });
       var _ol=document.querySelector('#card .refnumlist');
       var _hd=_ol?document.querySelector('#card .refnumhead'):null;
       if(_ol){
@@ -6394,12 +6414,16 @@ function mdPrintWrap(on){
         if(_hd&&_hd.parentNode) _hd.parentNode.removeChild(_hd);
       }
       nodes.forEach(function(x){ if(x===head) tdh.appendChild(x); else tdb.appendChild(x); });
+      if(_printCau&&_printCau.length){ _printCau.forEach(function(o){ if(o.el&&o.el.parentNode) o.el.parentNode.removeChild(o.el); tdb.appendChild(o.el); }); }
       if(_printRefs){ if(_printRefs.hd) tdb.appendChild(_printRefs.hd); tdb.appendChild(_printRefs.ol); }
       host.appendChild(tbl);
     } else if(tbl){
       var back=tbl.querySelector('tbody td'), hd=tbl.querySelector('thead td');
       /* the reference list goes back into its own tab before anything else is
          moved, so the panel it belongs to is still there to receive it */
+      Array.prototype.forEach.call(_printOpened||[],function(d){ d.removeAttribute('open'); });
+      if(_printCau){ _printCau.forEach(function(o){ try{ if(o.parent&&o.parent.isConnected) o.parent.appendChild(o.el); }catch(_x){} }); _printCau=null; }
+      _printOpened=null;
       if(_printRefs){
         /* put it back where it came from, and if that node has gone, put it at
            the end of the references tab rather than leave it inside the print
