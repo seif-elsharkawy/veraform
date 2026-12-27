@@ -285,7 +285,11 @@
       /* the page is showing the copy stored with it while the live records are
          still on their way: one plain sentence, in the page's own voice, and it
          goes as soon as they arrive */
-      visitorNotice('These figures are the copy stored with this page. The live records are still loading and will replace them when they arrive.');
+      /* this is the failure branch, so the read is not "still loading": it did
+         not answer. A visitor's first screen read that as a page that was broken
+         and might never finish, when the truth is that the page is complete and
+         the database is the thing that did not reply. */
+      visitorNotice('These records are the copy built into this page. The database did not answer, so they may not be the newest versions; everything on the page works from them.');
 
       boot();
       /* If the read lands after the page has already started, say so and leave the
