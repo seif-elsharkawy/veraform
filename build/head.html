@@ -250,6 +250,7 @@ h2 .plus{font-size:15px;font-weight:500;color:var(--acc);white-space:nowrap}
 .sheet{position:fixed;inset:0;background:rgba(9,24,32,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:var(--sheet-top,12px) 12px 12px;box-sizing:border-box}
 .sheet[hidden]{display:none}
 .sheetIn{background:var(--bg);width:100%;max-width:760px;display:flex;flex-direction:column;max-height:calc(var(--sheet-height,100vh) - var(--sheet-top,12px) - 24px);overflow:hidden;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+.sheetIn.wide{max-width:1060px}
 .sheetHead{position:sticky;top:0;background:var(--ink);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3;flex:0 0 auto}
 .sheetHead h2{margin:0;font-size:16px;font-weight:650}
 .sheetHead .x{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:21px;line-height:1;width:36px;height:36px;border-radius:9px;cursor:pointer}
@@ -2175,7 +2176,7 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
 /* the excipient-to-records view: one column on a phone, with the table scrolling
    inside its own box rather than the page scrolling sideways */
 @media (max-width:760px){
-  #exrGrid{grid-template-columns:1fr!important}
+  #exrGrid{grid-template-columns:minmax(0,1fr)!important}
   #exrGrid>div:first-child{max-height:34vh!important}
 }
 </style>

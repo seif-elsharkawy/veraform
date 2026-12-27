@@ -1949,7 +1949,7 @@ function openExcToRecords(selKey){
   h+='</div></div>';
   h+='<div id="exrPane"></div>';
   h+='</div>';
-  openSheet('Excipients to records',h);
+  openSheet('Excipients to records',h,true);
   function paint(k){
     var list=rows.filter(function(x){ return x.k===k; });
     /* highest level first; a row with no level sorts last rather than at zero */
@@ -4817,8 +4817,10 @@ function positionSheet(){
   sheetEl.style.setProperty('--sheet-height',height+'px');
 }
 window.addEventListener('resize',positionSheet);
-function openSheet(title,html){
+function openSheet(title,html,wide){
   sheetTitle.textContent=title; sheetBody.innerHTML=html; sheetEl.hidden=false;
+  var _si=sheetEl.querySelector('.sheetIn');
+  if(_si) _si.classList.toggle('wide',!!wide);
   document.body.style.overflow='hidden'; sheetBody.scrollTop=0;
   positionSheet();
 }
