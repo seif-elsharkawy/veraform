@@ -4111,7 +4111,6 @@ function _wireFront(){
   function on(id,fn){ var b=document.getElementById(id); if(b) b.onclick=fn; }
   on('btnLib',_scrollToLib);
   on('btnNewFormula',function(){ try{ openForm(null); }catch(e){} });
-  on('btnFlask',function(){ try{ if(typeof aboutSheet==='function') aboutSheet(); else { var b=document.getElementById('btnAboutTool'); if(b) b.click(); } }catch(e){} });
   on('tileTrials',function(){ S.verOnly=true; S.pubMode=''; S.pubOnly=false; try{ renderChips(DATA); }catch(e){} _scrollToLib(); });
   on('tileFormulas',function(){ try{ openMine(); }catch(e){} });
   on('tileRecords',_scrollToLib);
@@ -5936,7 +5935,6 @@ document.addEventListener('click',function(e){
 });
 
 /* ---------- toolbar ---------- */
-document.getElementById('btnNew').onclick=function(){ openForm(null); };
 document.getElementById('btnMine').onclick=openMine;
 var _bChk=document.getElementById('btnChk'); if(_bChk&&_bChk.tagName!=='A') _bChk.onclick=openChecklist;
 var _bExc=document.getElementById('btnExc'); if(_bExc&&_bExc.tagName!=='A') _bExc.onclick=openExcRef;
