@@ -3853,16 +3853,17 @@ function updateMineCount(){
 var sheetEl=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), sheetTitle=document.getElementById('sheetTitle');
 function positionSheet(){
   if(sheetEl.hidden) return;
-  var landmarkBottom=0;
-  ['header','.searchbox'].forEach(function(sel){
-    var el=document.querySelector(sel);
-    if(el){ var r=el.getBoundingClientRect(); if(r.bottom>0) landmarkBottom=Math.max(landmarkBottom,r.bottom); }
-  });
-  var top=Math.ceil(landmarkBottom+12);
+  /* Every panel of this kind opened just under the header, which on a phone put
+     it near the bottom of the screen. It is anchored a tenth of the way down
+     instead, and it never grows past the viewport: the head stays fixed and the
+     body scrolls inside it. */
   var height=window.innerHeight||document.documentElement.clientHeight;
   var head=sheetEl.querySelector('.sheetHead');
   var headHeight=head?head.getBoundingClientRect().height:0;
-  if(height-top-24<headHeight) top=0;
+  var top=Math.round(height*0.10);
+  if(top<8) top=8;
+  var maxTop=height-headHeight-180;
+  if(maxTop>8&&top>maxTop) top=maxTop;
   sheetEl.style.setProperty('--sheet-top',top+'px');
   sheetEl.style.setProperty('--sheet-height',height+'px');
 }
@@ -4923,34 +4924,55 @@ try{
   var _bh=document.getElementById('btnHelpTool');
   if(_bh) _bh.onclick=function(){ try{ if(window.askOpen) askOpen('',null); }catch(e){} };
 }catch(e){}
-/* ---------- the Tools panel: one control, three groups ---------- */
+/* ---------- the Tools panel: a drawer, not a box in the column ---------- */
 (function(){
   var tb=document.getElementById('btnTools'), pn=document.getElementById('toolsPanel');
   if(!tb||!pn) return;
-  /* The panel sits inside the left pane, and a record view hides that pane, so
-     on a phone the Menu button opened a panel inside a display:none box: a
-     button that did nothing. When its home is hidden the panel moves to the
-     body and floats under the header; closing puts it back. */
-  var home=pn.parentNode, homeNext=pn.nextSibling;
+  /* The panel used to open inside the sidebar column: it pushed the API Library
+     down, shrank to the column's width, and carried the column's small type and
+     its own scrollbar. It is a drawer now, at every width: out of the flow,
+     above the page, with a backdrop, and the page behind it does not move. */
+  var home=pn.parentNode, homeNext=pn.nextSibling, lastFocus=null, lastY=0;
+  var bd=document.createElement('div'); bd.className='mdrawer-backdrop'; bd.hidden=true;
+  if(!pn.querySelector('.mdrawer-head')){
+    var hd=document.createElement('div'); hd.className='mdrawer-head';
+    hd.innerHTML='<span>Menu</span><button type="button" class="mdrawer-x" aria-label="Close menu">&times;</button>';
+    pn.insertBefore(hd,pn.firstChild);
+  }
+  var xb=pn.querySelector('.mdrawer-x');
   function setOpen(o){
     if(o){
-      var pl=pn.closest?pn.closest('.paneL'):null;
-      if(pl&&getComputedStyle(pl).display==='none'){ document.body.appendChild(pn); pn.classList.add('toolpanel-float'); }
-    } else if(pn.classList.contains('toolpanel-float')){
-      pn.classList.remove('toolpanel-float');
+      lastFocus=document.activeElement; if(!lastFocus||lastFocus===document.body) lastFocus=tb; lastY=window.scrollY||0;
+      document.body.appendChild(bd);
+      document.body.appendChild(pn);
+      pn.classList.add('mdrawer');
+      pn.hidden=false; bd.hidden=false;
+      document.documentElement.style.overflow='hidden';
+      tb.setAttribute('aria-expanded','true'); tb.classList.add('primary');
+      try{ xb.focus(); }catch(e){}
+    } else {
+      pn.hidden=true; pn.classList.remove('mdrawer');
+      bd.hidden=true; if(bd.parentNode) bd.parentNode.removeChild(bd);
       if(home){ if(homeNext&&homeNext.parentNode===home) home.insertBefore(pn,homeNext); else home.appendChild(pn); }
+      document.documentElement.style.overflow='';
+      tb.setAttribute('aria-expanded','false'); tb.classList.remove('primary');
+      /* focus without dragging the page to the button, then put the reader
+         back where they were */
+      try{ (lastFocus&&lastFocus.focus)?lastFocus.focus({preventScroll:true}):tb.focus({preventScroll:true}); }catch(e){}
+      try{ window.scrollTo(0,lastY); }catch(e){}
     }
-    pn.hidden=!o; tb.setAttribute('aria-expanded',o?'true':'false'); tb.classList.toggle('primary',!!o);
   }
   tb.addEventListener('click',function(){ setOpen(pn.hidden); });
+  if(xb) xb.addEventListener('click',function(){ setOpen(false); });
+  bd.addEventListener('click',function(){ setOpen(false); });
   pn.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('button'):null;
-    if(b) setOpen(false);
+    if(b&&!b.classList.contains('mdrawer-x')) setOpen(false);
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!pn.hidden) setOpen(false); });
   document.addEventListener('click',function(e){
     if(pn.hidden) return;
-    if(tb.contains(e.target)||pn.contains(e.target)) return;
+    if(tb.contains(e.target)||pn.contains(e.target)||bd.contains(e.target)) return;
     setOpen(false);
   });
 })();
