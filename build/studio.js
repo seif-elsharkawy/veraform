@@ -2362,7 +2362,10 @@ function trialReadingRows(a){
   try{
     var u=(typeof uspEntry==='function')?uspEntry(a):null;
     (u&&u.tests||[]).forEach(function(t,i){
-      var q=(t.q_percent!=null&&t.q_percent!=='')?(String(t.q_percent)+'%'):'';
+      /* uspQ formats a Q the way the block does: a number gains its per cent
+         sign, and a string Q (metformin Test 2 is a sentence about strengths)
+         is printed exactly as the monograph words it, with no sign appended. */
+      var q=(t.q_percent!=null&&t.q_percent!=='')?window.uspQ(t.q_percent):'';
       rows.push({test:'Dissolution, '+(t.test||('test '+(i+1)))+(t.time_min!=null?(' ('+t.time_min+' min)'):''),limit:(q?('Q '+q):'')});
     });
   }catch(e){}
