@@ -1441,6 +1441,11 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 #mdPrint:hover{border-color:var(--acc);color:var(--acc)}
 #mdPrintHead{display:none}
 .rhead #mdPrint{margin:0 0 0 auto;flex:0 0 auto;align-self:flex-start}
+/* on a phone the print mark takes its own row: it sits at the right end of it,
+   where the record's print action reads as an action and not a stray mark */
+/* the head is a block on a phone, not a flex row, so the mark is made a block of
+   its own width with an automatic left margin: that is what right-aligns it */
+@media(max-width:600px){.paneR .rhead #mdPrint{display:block;width:34px;margin:0 0 0 auto;align-self:auto}}
 #mdPrintMark{display:none}
 @media print{
   /* the running masthead sits in the top margin, so it repeats on every page
@@ -1687,6 +1692,14 @@ body.cardview #front,body.cardview .fp{display:none!important}
 #front .fp:has(#raList > .rasub:only-child){display:none!important}
 }
 @media (min-width:900px){ body.cardview .paneR{max-width:980px;margin:0 auto} }
+/* from 1280 up the record takes the width that is there: the 980 cap left a
+   gutter on a wide screen and the record is the thing being read. Below 1280
+   nothing changes. The right-hand summary rail is not built yet; when it is, it
+   takes its space out of this same column. */
+@media (min-width:1280px){ body.cardview .paneR{max-width:none;margin:0} }
+/* the shell caps the wrap at 1580px with !important in two later blocks, so this
+   carries !important to lift the cap on the record view only, from 1280 up */
+@media (min-width:1280px){ body.cardview .wrap{max-width:none!important} }
 </style>
 
 <style id="frontcss">
