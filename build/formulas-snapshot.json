@@ -7438,7 +7438,7 @@
   "bcs": "I - high solubility, high permeability (biowaiver monograph)",
   "dose": "100 mg once daily (50 mg in moderate renal impairment)",
   "sol": "Freely soluble in water; solubility is pH-independent between pH 2 and 9.",
-  "ph": "Stable across the physiological range at normal storage. That is not the same as having no degradation pathway: forced conditions can open routes that normal storage does not, and this card makes no claim about them.",
+  "ph": "Stable across the physiological range at normal storage. Forced degradation tells a narrower story than “no degradation pathway”: under ICH Q1A(R2) conditions sitagliptin was highly susceptible to alkaline hydrolysis, giving five degradation peaks, and was relatively stable under hydrogen peroxide, giving one minor oxidative degradant (Baradkar and Rajurkar, Int J Drug Deliv Technol 2026;16(7):1235-1247, doi 10.25258/ijddt.16.7.133). Those are forced conditions and they do not say the tablet degrades in normal storage; that has to be shown on the product, not inferred from stress data.",
   "challenge": "A 32% drug load with a phosphate salt that needs a low-moisture process, on a tablet that has to stay near 400 mg because the dose is 100 mg.",
   "process": "Direct compression, or roller compaction if the blend flows badly",
   "basis": "Excipient list from the sitagliptin phosphate tablet label (FDA, openFDA); percentages are a typical starting range for a 100 mg tablet, not a published quantitative formula.",
