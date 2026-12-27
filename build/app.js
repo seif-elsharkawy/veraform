@@ -548,7 +548,15 @@ function renderControls(){
     h+='<div class="ctl formctl formone" id="formCtl"><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></div>';
   } else {
     h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></summary><div class="body" style="padding-top:10px">';
-    h+='<div class="small" style="margin:0 0 8px">'+nforms+' forms with a composition for this record.</div>';
+    /* a form that carries the label's ingredient list has no published
+       composition, so counting every available form as one with a composition
+       told the reader the opposite of what the card then shows */
+    var _nComp=_okForms.filter(function(f){ var d=(FORMS[a.id]||{})[f[0]]; return !(d&&d.ings&&d.ings.length); }).length;
+    var _pickLine;
+    if(_nComp===nforms) _pickLine=nforms+' forms with a composition for this record.';
+    else if(_nComp>0) _pickLine=_nComp+' of '+nforms+' forms carries a published composition; the other '+(nforms-_nComp===1?'one carries':'ones carry')+' the label\u2019s ingredient list only.';
+    else _pickLine='No form on this record carries a published composition; each carries the label\u2019s ingredient list.';
+    h+='<div class="small" style="margin:0 0 8px">'+_pickLine+'</div>';
     h+='<div class="formgrid" id="formGrid">';
     _okForms.forEach(function(f){
       h+='<button type="button" class="fbtn'+(S.form===f[0]?' on':'')+'" data-v="'+f[0]+'">'+esc(f[1])+'</button>';
@@ -1199,6 +1207,17 @@ function noBandWhy(b,name){
 function proposalBlock(a,k,f){
   if(!f||!f.ings||!f.ings.length) return '';
   var solid=/^(tablet|capsule)/i.test(String(f.df||''));
+  /* A level in this block is a share of a tablet. That is the right object for a
+     tablet or a capsule and the wrong one for a syrup, a suspension, drops, a
+     gel, a cream, an ointment, an injection or a suppository, where a level is a
+     concentration in the vehicle or a share of the fill. Proposing tablet
+     percentages there would be a sourced-looking answer to a different question,
+     so the block is withheld and says why. */
+  if(!solid){
+    return '<div class="fproposal withheld" data-proposal-withheld="1">'+
+      '<div class="fphead"><b>No proposed composition for this form</b></div>'+
+      '<p class="small" style="margin:6px 0 0">This is '+esc(String(f.df||'a form').toLowerCase())+'. A proposed level in this tool is a share of a tablet\u2019s weight, and a form dosed by volume or by fill is not composed that way: its levels are concentrations in the vehicle, not percentages of a tablet. The label\u2019s ingredient list above is what this record holds for it, and no proposal is made on that basis.</p></div>';
+  }
   var rows=[], sum=0, unresolved=[];
   f.ings.forEach(function(x){
     splitIngs(x.n).forEach(function(nm){
@@ -1220,7 +1239,7 @@ function proposalBlock(a,k,f){
   var w=(dose!=null&&sum>0&&sum<95)?+(dose/(1-sum/100)).toFixed(1):null;
   var h='<div class="fproposal" data-proposal="1">';
   h+='<div class="fphead"><span class="fpbadge">The tool\u2019s proposal</span><b>Proposed composition for this form</b></div>';
-  h+='<p class="small" style="margin:6px 0 8px">This form carries the label\u2019s ingredient list and no published formula, so nothing here is a documented composition. Each level below is a level this tool proposes, chosen inside a range that a named document states for that excipient\u2019s use; the range and the document are printed beside it, so a level can be checked against the range rather than trusted because it is printed. A row the tool holds no range for says so and says what must be measured before it can be fixed. Change any level and the batch figures below change with it.</p>';
+  h+='<p class="small" style="margin:6px 0 8px">This form carries the label\u2019s ingredient list and no published formula for it, so nothing here is a documented composition. Each level below is a level this tool proposes, chosen inside a range that a named document states for that excipient\u2019s use; the range and the document are printed beside it, so a level can be checked against the range rather than trusted because it is printed. A row the tool holds no range for says so and says what must be measured before it can be fixed. Change any level and the batch figures below change with it.</p>';
   /* Rows are a grid, not a <table>. The composition pipeline wraps every table
      in the card in its own sideways-scrolling wrapper and re-classifies it on a
      tab click, which lifts a table out of the block that explains it; the block
@@ -1273,7 +1292,10 @@ function formCard(a,k){
     });
   });
   h+='</tbody></table>';
-  h+='<p class="formnote">The label lists these ingredients without quantities, so no percentage is shown for this form and none has been calculated. For the tablet and capsule forms the tool does calculate a formula; for the forms on this list the composition below is the sourced one.</p>';
+  h+='<p class="formnote">The label lists these ingredients without quantities, so no percentage is shown for this form and none has been calculated. '+
+     ((f.ings&&f.ings.length)
+        ? 'For the forms that carry a published formula the tool does calculate one; this form carries none, so what follows is the tool\u2019s own proposal, marked as a proposal, not a composition taken from a document.'
+        : 'For the tablet and capsule forms the tool does calculate a formula.')+'</p>';
   /* the monograph this record holds is written for the immediate-release
      article, and its limits are printed further down this card. On a form that
      monograph does not describe, that has to be said here, in the open, right
@@ -2345,7 +2367,7 @@ function renderCard(){
      to be there too. The gel record draws its own, from gelCard. */
   try{ if(window.trialForm&&!(a&&a.gel)) h+=window.trialForm(a); }catch(e){}
   h+='</div>';
-  h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):'');
+  h=h.replace('<!--SUMSLOT-->',(res&&res.ok)?cardSummary(a,res,isCap):(labelOnlyForm(a,S.form)?cardSummaryEmpty(a,isCap):''));
   card.innerHTML=h;
   sweepEmptyGroups(card);
   try{ srcWatch(a); }catch(e){}
@@ -2831,6 +2853,31 @@ function _coatOut(a){
 }
 function _filmGain(a){
   try{ var cp=bsCoatPlan(a,0,0); return (cp&&cp.wg>0)?cp.wg:0; }catch(e){ return 0; }
+}
+/* a form that carries the label's list and no published formula has nothing to
+   total. The block is drawn anyway, with the same four labels, each saying what
+   it would need: a reader who has seen it on every other record must not find it
+   silently missing here, and a missing block reads as a page that failed. */
+function labelOnlyForm(a,k){
+  try{ var d=(FORMS[a.id]||{})[k]; return !!(d&&d.ings&&d.ings.length); }catch(e){ return false; }
+}
+function cardSummaryEmpty(a,isCap){
+  var hasProp=false;
+  try{
+    var _k=(typeof S!=='undefined'&&S)?S.form:'';
+    var _d=(FORMS[a.id]||{})[_k];
+    hasProp=!!(_d&&_d.ings&&_d.ings.length&&/^(tablet|capsule)/i.test(String(_d.df||'')));
+  }catch(e){}
+  var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  var h='<div class="sum sumnone" data-summary="1">';
+  h+=cell('&mdash;','BATCH BASIS &middot; no batch is computed on this form');
+  h+=cell('&mdash;','TOTAL ACTIVES &middot; the label gives no quantities for it');
+  h+=cell('&mdash;','ROWS ADD UP TO &middot; there are no rows to add');
+  h+=cell(hasProp?'below':'none',hasProp?'EXCIPIENT LEVELS &middot; the tool\u2019s proposal, below':'EXCIPIENT LEVELS &middot; none held for this form');
+  h+='</div>';
+  h+='<div class="sumline">This form carries the label\u2019s ingredient list and no published formula for it, so there is nothing here to total. '+
+     (hasProp?'The levels below are the tool\u2019s own proposal, each inside a range a named document states, and the batch figures follow once a level is fixed for every row.':'No composition is held for this form.')+'</div>';
+  return h;
 }
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
