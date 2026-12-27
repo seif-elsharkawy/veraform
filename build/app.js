@@ -3195,9 +3195,13 @@ window.paintRowBadges=paintRowBadges;
    can hold a published 100 mg and a proposed 300 mg. */
 function libGroupKey(name){
   var t=String(name||'').replace(/\s+/g,' ').trim();
-  t=t.replace(/\s*\([^)]*\)\s*$/,'');            /* a qualifier in brackets */
-  t=t.replace(/\s+\d.*$/,'');                    /* the strength and what follows it */
-  return t.trim()||String(name||'').trim();
+  /* the substance is the name up to the first strength or the first bracketed
+     qualifier, and only where those start a new word: "Vitamin D3 1000 IU" keeps
+     its D3, "Berberine combination (four actives...)" stops before the bracket,
+     "Metformin hydrochloride 500 mg tablet" stops before the 500. */
+  var m=t.match(/^(.+?)(?=\s+\d|\s*\()/);
+  var k=(m?m[1]:t).replace(/[\s,\u2013-]+$/,'').trim();
+  return k||t;
 }
 function groupLibrary(){
   try{
@@ -3234,6 +3238,11 @@ function groupLibrary(){
           var sm=full.match(/(\d[\d.,]*\s*(?:mg\/g|mg|g|IU|%)[^,;(]*)/i);
           if(sm) rest=sm[1].replace(/\s+/g,' ').trim()+' '+rest;
         }
+        var stEl=r.querySelector('.idxst');
+        if(stEl){
+          var word=(stEl.getAttribute('data-full')||stEl.textContent||'').trim();
+          if(word) stEl.setAttribute('title',word);
+        }
         var strEl=r.querySelector('.idxstr');
         if(rest){
           if(!strEl){ strEl=document.createElement('span'); strEl.className='idxstr'; r.insertBefore(strEl, r.querySelector('.idxst')); }
@@ -3244,6 +3253,11 @@ function groupLibrary(){
       g.appendChild(h); g.appendChild(items); frag.appendChild(g);
     });
     box.innerHTML='';
+    if(!host.querySelector('.lglegend')){
+      var lg=document.createElement('div'); lg.className='lglegend';
+      lg.innerHTML='<span><i class="d-pub"></i>published</span><span><i class="d-prop"></i>proposal</span>';
+      host.insertBefore(lg, host.firstChild);
+    }
     box.appendChild(frag);
     host.setAttribute('data-grouped','1');
   }catch(e){}

@@ -1974,17 +1974,31 @@ body.used header.hero .in{padding-top:14px!important;padding-bottom:18px!importa
 @media (max-width:520px){.hchips{justify-content:flex-start}.hrow{padding:9px 11px}}
 /* grouped library: a substance heading, then its strengths as items. The item is
    still the record's own button, so a tap still opens that record. */
-.lgrp{border-bottom:1px solid var(--line);padding:7px 0 8px}
+/* the substance is a line, its strengths are pills on the next line, the way the
+   strength bar at the top of a record already reads. One line of pills per
+   substance: the most any substance holds here is three, so they fit, and a
+   substance that grew past that would scroll rather than push the list taller. */
+.lgrp{border-bottom:1px solid var(--line);padding:6px 0 7px;min-width:0}
 .lgrp:last-child{border-bottom:0}
-.lgrph{font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.25;margin:0 0 5px;padding:0}
-.lgitems{display:flex;flex-wrap:wrap;gap:5px}
-.paneL .idxrow.li-item{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;border:1px solid var(--line)!important;border-radius:7px!important;background:#fff!important;padding:4px 8px!important;margin:0!important;cursor:pointer}
-.paneL .idxrow.li-item:hover{background:#f2f6f9!important;border-color:#cfdbe3!important}
+.lgrph{font-size:12px;font-weight:800;color:var(--ink);line-height:1.3;margin:0 0 4px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgitems{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.paneL .idxrow.li-item{display:inline-flex!important;align-items:center!important;gap:5px!important;width:auto!important;flex:0 0 auto!important;border:1px solid #d5dee5!important;border-radius:999px!important;background:#fff!important;padding:3px 8px!important;margin:0!important;cursor:pointer;max-width:100%}
+.paneL .idxrow.li-item:hover{background:#f2f6f9!important;border-color:#bccbd6!important}
+.paneL .idxrow.li-item.on{background:#12202b!important;border-color:#12202b!important}
+.paneL .idxrow.li-item.on .idxstr{color:#fff!important}
 .paneL .idxrow.li-item .idxnme{display:none!important}
-.paneL .idxrow.li-item .idxstr{font-size:11.5px!important;font-weight:700!important;color:var(--ink)!important}
-.paneL .idxrow.li-item .idxst{margin-left:0!important;font-size:9px!important;padding:1px 5px!important}
-.paneL .idxrow.li-item .idxst.rb-pub{background:rgba(47,158,131,.14)!important}
-.paneL .idxrow.li-item .idxst.rb-prop{background:rgba(196,132,58,.16)!important}
+.paneL .idxrow.li-item .idxstr{font-size:11px!important;font-weight:700!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+/* the mark rides on the pill as a dot: a word per strength made the row a line
+   taller, which is what he rejected. The word stays in the element for a screen
+   reader and on the pill as its title. */
+.paneL .idxrow.li-item .idxst{width:7px!important;height:7px!important;min-width:7px!important;border:0!important;border-radius:50%!important;padding:0!important;margin:0!important;overflow:hidden!important;text-indent:-99px!important;white-space:nowrap!important;background:#9fb0bd!important}
+.paneL .idxrow.li-item .idxst.rb-pub{background:#2f9e83!important}
+.paneL .idxrow.li-item .idxst.rb-prop{background:#c4843a!important}
+.paneL .idxrow.li-item .idxst.rb-nb{background:#b9c4cc!important}
+.lglegend{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:800;color:#6b7c88;margin:0 0 7px}
+.lglegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.lglegend .d-pub{background:#2f9e83}
+.lglegend .d-prop{background:#c4843a}
 
 /* the reset chip duplicates "All 52" and is the one that strands on its own row */
 .paneL .lfilter .ff{padding-left:11px!important;padding-right:11px!important}
