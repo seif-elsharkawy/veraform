@@ -11015,7 +11015,7 @@
      "strength": 5.0,
      "pka": 2.97,
      "kind": "acid-salt",
-     "pka_src": "The cited pKa for salicylic acid is 2.97.",
+     "pka_src": "The cited pKa for salicylic acid is 2.97. The same record carries three more: 2.98 at 20 C (DrugBank, from the CRC Handbook) and 2.78 and 2.88 (ChEMBL). At pH 7 the fraction ionised is above 99.9% at every one of them, so this check does not depend on which value is used.",
      "mw": 211.26
     }
    ],
