@@ -21615,10 +21615,25 @@ function numberReferences(root){
     });
     return out;
   }
+  /* RULE 7. A row's provenance note is not a document, so it may not be
+     numbered among the references. Where the note names the document it is
+     talking about, the entry is that document: the citation opens with the
+     document and the note closes it. Where the note names no document ("no band
+     for this row: this row is the blend as supplied"), it never reaches this
+     function as a citation and stays on the row. */
+  function noteAsCitation(t){
+    var s=String(t||'').trim();
+    var m=s.match(/^no band for this row\s*[-\u2013]\s*(.+)$/i);
+    if(!m) return s;
+    var rest=m[1].replace(/\.\s*$/,'').trim();
+    if(!rest) return s;
+    return rest+' (no band for this row).';
+  }
   function addRefs(raw,forceUnv,kindHint){
     if(!raw) return [];
     var out=[], unv=!!forceUnv||/Unverified/i.test(raw);
     refSplit(raw).forEach(function(part){
+      part=noteAsCitation(part);
       var p=refParse(part);
       if(!p.docKey) return;
       p.tok=docToken(part);
