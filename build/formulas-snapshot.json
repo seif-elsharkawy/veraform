@@ -1880,7 +1880,7 @@
     null,
     null,
     0,
-    "no band for this row: the only range found for titanium dioxide is Remington's Pharmaceutical Sciences, 18th ed. (1990), ch. 90 'Coating of Pharmaceutical Dosage Forms', p.1635 - 'Often the smoothing syrups contain a low percentage of titanium dioxide (1-5%) as an opacifier' - and its basis is the smoothing syrup, not the tablet and not a film coat (corroborated in Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 3, Porter and Bruno, pp.82-83, same 1-5% span). This row is a pellet ingredient and no source states an amount for it on that basis, so the row carries no band and none is implied.",
+    "no band for this row: the only range found for titanium dioxide is Remington's Pharmaceutical Sciences, 18th ed. (1990), ch. 90 'Coating of Pharmaceutical Dosage Forms', p.1635 - 'Often the smoothing syrups contain a low percentage of titanium dioxide (1-5%) as an opacifier' - and its basis is the smoothing syrup, not the tablet and not a film coat. The same 1-5% span is stated independently in Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 3, Porter and Bruno, pp.82-83. This row is a pellet ingredient and no source states an amount for it on that basis, so the row carries no band and none is implied.",
     null,
     null
    ],
@@ -2062,7 +2062,7 @@
      null,
      null,
      0,
-     "no band for this row: the only range found for titanium dioxide is Remington's Pharmaceutical Sciences, 18th ed. (1990), ch. 90 'Coating of Pharmaceutical Dosage Forms', p.1635 - 'Often the smoothing syrups contain a low percentage of titanium dioxide (1-5%) as an opacifier' - and its basis is the smoothing syrup, not the tablet and not a film coat (corroborated in Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 3, Porter and Bruno, pp.82-83, same 1-5% span). This row is a pellet ingredient and no source states an amount for it on that basis, so the row carries no band and none is implied."
+     "no band for this row: the only range found for titanium dioxide is Remington's Pharmaceutical Sciences, 18th ed. (1990), ch. 90 'Coating of Pharmaceutical Dosage Forms', p.1635 - 'Often the smoothing syrups contain a low percentage of titanium dioxide (1-5%) as an opacifier' - and its basis is the smoothing syrup, not the tablet and not a film coat. The same 1-5% span is stated independently in Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 3, Porter and Bruno, pp.82-83. This row is a pellet ingredient and no source states an amount for it on that basis, so the row carries no band and none is implied."
     ],
     [
      "Talc",
