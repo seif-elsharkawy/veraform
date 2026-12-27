@@ -1612,6 +1612,15 @@ body.cardview .paneL{display:none}
 @media (max-width:899px){
   body.cardview header.hero{display:none!important}
   body.cardview #front{display:none!important}
+/* at phone width the reference table was wider than its box and the last
+   column was cut off: it is a four-column table, so it wraps rather than
+   overflows */
+@media (max-width:520px){.reftabwrap{max-width:100%!important}.reftab.rtab{width:100%!important;max-width:100%!important;table-layout:fixed}.reftab th,.reftab td{overflow-wrap:anywhere;word-break:break-word}}
+/* the dashboard sits above the card on every width once a record is open,
+   which pushed the card a screen down; it is the workspace's, not the record's */
+body.cardview #front,body.cardview .fp{display:none!important}
+/* an empty Recent Activity reserves a block of space and says nothing */
+#front .fp:has(#raList > .rasub:only-child){display:none!important}
 }
 @media (min-width:900px){ body.cardview .paneR{max-width:980px;margin:0 auto} }
 </style>
@@ -1854,6 +1863,14 @@ body.used .searchbox{margin-bottom:0}
   .reftabwrap thead th:nth-child(3),.reftabwrap tbody td:nth-child(3){white-space:nowrap;width:1%}
   .reftabwrap thead th:nth-child(2),.reftabwrap tbody td:nth-child(2){min-width:92px}
 }
+</style>
+<style id="declutter-css">
+/* a record is its own view at every width: the dashboard above the card is
+   the workspace's, so it does not sit above an open record */
+body.cardview #front{display:none!important}
+body.cardview #front .fp{display:none!important}
+/* an empty Recent Activity reserves space and says nothing */
+#front .fp:has(#raList > .rasub:only-child){display:none!important}
 </style>
 </head>
 <body>

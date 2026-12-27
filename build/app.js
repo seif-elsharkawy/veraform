@@ -3157,8 +3157,8 @@ function _paintWorkspace(){
   /* the dash is his: an empty tile reads as a dash in his drawing, and the
      moment there is something behind it the tile carries that number instead.
      Nothing here is a placeholder for a number that will never arrive. */
-  var t1=document.getElementById('tileTrialsN'); if(t1) t1.textContent=trials||'\u2014';
-  var t2=document.getElementById('tileFormulasN'); if(t2) t2.textContent=mine||'\u2014';
+  var t1=document.getElementById('tileTrialsN'); if(t1) t1.textContent=String(trials||0);
+  var t2=document.getElementById('tileFormulasN'); if(t2) t2.textContent=String(mine||0);
   var t3=document.getElementById('tileRecordsN'); if(t3) t3.textContent=total;
   var rl=document.getElementById('raList');
   if(!rl) return;
@@ -3604,9 +3604,11 @@ function _applyHashView(){
   try{
     var m=/^#api=([^&]+)/.exec(location.hash||'');
     if(!m) return;
-    if((window.innerWidth||0)>=900) return;
+    /* the record is its own view at every width: the dashboard above it is
+       the workspace's, and it pushed the card a screen down on a wide
+       screen too. Only the list column is hidden, and only on a phone. */
     document.body.classList.add('cardview');
-    var pl=document.querySelector('.paneL'); if(pl) pl.style.display='none';
+    if((window.innerWidth||0)<900){ var pl=document.querySelector('.paneL'); if(pl) pl.style.display='none'; }
   }catch(e){}
 }
 if(document.readyState!=='loading'){ setTimeout(_applyHashView,0); }
@@ -3639,7 +3641,7 @@ function select(id,opts){
      a shared link still opens it */
   try{
     var _phone=(window.innerWidth||0)<900;
-    if(_phone) document.body.classList.add('cardview');
+    document.body.classList.add('cardview');
     var _pl=document.querySelector('.paneL'); if(_pl&&_phone) _pl.style.display='none';
     if(location.hash!=='#api='+id) history.pushState({api:id},'','#api='+id);
   }catch(e){}
@@ -5016,6 +5018,10 @@ function mdComboState(a){
       _slot.className='msg '+(_k==='held'?'ok':(_k==='actives'?'':'warn'));
       _slot.style.display='';
       _slot.innerHTML='<b>Combination state.</b> '+esc(_t);
+      /* it is one notice about the record, so it sits in the record's head
+         rather than above the content of every tab */
+      var _head=document.querySelector('#card .card .rhead');
+      if(_head&&_slot.parentNode!==_head) _head.appendChild(_slot);
     }
   }catch(e){}
 }

@@ -875,18 +875,28 @@ function gelCard(a){
          record. The number is still printed, in the composition table's own
          footer, which is where a formula that does not add up is caught. */
       '</div>'+
-      '<p class="small">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The drug load is the actives\u2019 share of the batch, and nothing here has been recomputed. The '+rows.length+' rows add to '+f2(_allPct)+'%, which the composition table\u2019s own footer prints: it is not a fourth headline figure.</p>';
+      '<p class="small">The '+_nAct+' active level'+(_nAct===1?' is':'s are')+' the document\u2019s own; the other '+_nExc+' row'+(_nExc===1?' is':'s are')+' this tool\u2019s proposal. The '+rows.length+' rows add to '+f2(_allPct)+'%, which the composition table\u2019s own footer prints.</p>';
   }
   /* composition */
   var sum=0, sumg=0;
+  /* five rows carried the same paragraph, word for word but for the name.
+     The rule is stated once above the table; each of those rows keeps a chip
+     naming its source, and the full sentence stays on the row as a title so
+     no citation is lost. A row with a published band is untouched: it still
+     prints the band and the citation that gives it. */
+  var _noAmt=/one of the eight excipients named in section 6\.1/i;
+  var _noAmtN=rows.filter(function(r){return _noAmt.test(String(r[8]||''));}).length;
   h+='<h3>Composition, per '+fmt(batch)+' g batch</h3>';
+  if(_noAmtN) h+='<p class="small" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</p>';
   h+='<table class="mbt"><thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
     var k=srcKind(r[8]);
     var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>'+
-      '<span class="rstat none">'+esc(String(r[8]||'')+neutraliserNoteExtra(a,r))+'</span></div>';
+      (_noAmt.test(String(r[8]||''))
+        ? '<span class="rstat none" data-noamt="1" title="'+esc(String(r[8]||''))+' \u00b7 EDA-approved Reparil-Gel N leaflet, section 6.1, read 25 December 2026">no amount in the leaflet, \u00a76.1 \u00b7 this tool\u2019s proposal, no band</span>'
+        : '<span class="rstat none">'+esc(String(r[8]||'')+neutraliserNoteExtra(a,r))+'</span>')+'</div>';
     /* a second published band for the same row: its own kind, its own citation,
        and its own comparison. One reference never stands in for the other. */
     var _ins=0,_nAll=1;
@@ -1497,6 +1507,13 @@ function phTargetBlock(a){
 }
 
 function trial1Block(a){
+  /* trial 1 was written out in full here and again on Development Trials. It
+     lives there now, once; this is the pointer, so the Composition tab still
+     tells the reader the trial exists and where it is. */
+  return '<div class="wg" data-trial1pointer="1"><div class="wgh">The first trial</div>'
+    +'<div class="wgi"><div class="wgd">Trial 1 is on the <b>Development Trials</b> tab, written out in full: the composition it holds, what to measure, and what each reading is for. It is not repeated here.</div></div></div>';
+}
+function trial1BlockOld(a){
   var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
   var h='<div class="wg" data-trial1="1"><div class="wgh">The first trial: the composition, and what to measure</div>';
   h+='<div class="wgi"><div class="wgd"><b>The composition below is one starting point,</b> not a claim that it is the best formula. '+
@@ -5218,7 +5235,7 @@ function vfRefTable(a){
     wrap.className='reftabwrap';
     wrap.innerHTML='<div class="evidrow">'+
         '<span class="evidchip evidon">Extracted</span>'+
-        '<span class="evidchip">Verified 0</span>'+
+        '<span class="evidchip">Verified: none yet</span>'+
         '<span class="evidtext">Every entry here was taken from a cited source. Verified is set only after someone opens the original and compares it, and none has been yet. Needs review is not assigned here: records whose own text states something open are reported to the owner, not marked by this tool.</span>'+
       '</div>'+
       '<div class="sec">References, as a table</div>'+
