@@ -1252,7 +1252,11 @@ function proposalBlock(a,k,f){
   h+='<div class="fptrow fpthead" role="row"><span role="columnheader">Ingredient</span><span role="columnheader">Function</span><span role="columnheader">Range stated for this use</span><span role="columnheader">The tool\u2019s level</span><span role="columnheader">Where the range comes from</span></div>';
   rows.forEach(function(r){
     var band=r.band&&!r.band.none?r.band:null;
-    var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+'% w/w'+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
+    /* the basis is the document's, not ours: where its column is headed
+       Concentration (%) and does not restate a w/w basis, the row prints a
+       percentage in that column and does not claim w/w */
+    var _basis=(band&&/does not restate the w\/w basis/i.test(band.cite))?'% in the document\u2019s concentration column':'% w/w';
+    var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+_basis+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
     var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
     var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
     h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
