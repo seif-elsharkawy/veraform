@@ -905,7 +905,23 @@ function gelCard(a){
     var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>'+
       (_noAmt.test(String(r[8]||''))
         ? '<span class="rstat none" data-noamt="1" title="'+esc(String(r[8]||''))+' \u00b7 EDA-approved Reparil-Gel N leaflet, section 6.1, read 25 December 2026">no amount in the leaflet, \u00a76.1 \u00b7 this tool\u2019s proposal, no band</span>'
-        : '<span class="rstat none">'+esc(String(r[8]||'')+neutraliserNoteExtra(a,r))+'</span>')+'</div>';
+        : (function(){
+            /* A published citation belongs on the References tab, which carries it
+               in full. Reprinting the whole sentence under a composition row puts
+               the same citation twice in one card, so the row keeps the name of
+               the source and points at the tab, and the full sentence stays on
+               the row as its title: nothing is lost. Only a sentence that names
+               a document is shortened; a proposal note or a remainder note is
+               not a citation and is printed whole. */
+            var _full=String(r[8]||'');
+            var _isCite=/summary of product characteristics|handbook of pharmaceutical excipients|\bmonograph\b|retrieved \d{4}-\d{2}-\d{2}/i.test(_full);
+            if(_isCite&&_full.length>100){
+              var _m=_full.match(/^([^:;.]{6,80})[,:;]/);
+              var _name=_m?_m[1].replace(/\s+$/,''):_full.slice(0,60);
+              return '<span class="rstat src" title="'+esc(_full)+'">'+esc(_name)+' \u00b7 full citation in References</span>';
+            }
+            return '<span class="rstat none">'+esc(_full+neutraliserNoteExtra(a,r))+'</span>';
+          })())+'</div>';
     /* a second published band for the same row: its own kind, its own citation,
        and its own comparison. One reference never stands in for the other. */
     var _ins=0,_nAll=1;
