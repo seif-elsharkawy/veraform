@@ -3146,7 +3146,100 @@ function _pushRecent(id){
     localStorage.setItem(RECENT_KEY, JSON.stringify(v.slice(0,2)));
   }catch(e){}
 }
+
+/* ---------- the home screen: chips from the data, then what is unfinished and
+   what was looked at last ---------- */
+function heroRow(label,meta,badge,isProp,onclick){
+  var b=document.createElement('button');
+  b.type='button'; b.className='hrow';
+  var left=document.createElement('span');
+  var n=document.createElement('span'); n.className='hrn'; n.textContent=label;
+  var m=document.createElement('span'); m.className='hrm'; m.textContent=meta||'';
+  left.appendChild(n); left.appendChild(m); b.appendChild(left);
+  if(badge){ var x=document.createElement('span'); x.className='hrb'+(isProp?' prop':''); x.textContent=badge; b.appendChild(x); }
+  if(onclick) b.addEventListener('click',onclick);
+  return b;
+}
+try{
+  var _ht=document.getElementById('btnHeroTrials');
+  if(_ht) _ht.addEventListener('click',function(){ var t=document.getElementById('tileTrials'); if(t) t.click(); });
+}catch(e){}
+function paintHeroHome(){
+  try{
+    /* chips: taken from the library's own form filters, so the counts are the
+       counts the list will actually show. A form with one record gets no chip,
+       and "not built here" is a state, not a form. */
+    var host=document.getElementById('heroChips');
+    if(host){
+      host.innerHTML='';
+      var src=document.querySelectorAll('.ff');
+      Array.prototype.forEach.call(src,function(c){
+        var t=(c.textContent||'').replace(/\s+/g,' ').trim();
+        if(/not built/i.test(t)) return;
+        if(/\ball\b/i.test((c.className||'').toString())) return;
+        var n=parseInt((t.match(/(\d+)\s*$/)||[])[1]||'0',10);
+        if(!(n>1)) return;
+        var b=document.createElement('button');
+        b.type='button'; b.className='hchip'; b.textContent=t;
+        b.addEventListener('click',function(){ c.click(); paintHeroHome(); });
+        host.appendChild(b);
+      });
+      var pub=null;
+      Array.prototype.forEach.call(document.querySelectorAll('.lfilter .lf'),function(x){ if(/^Published/.test((x.textContent||'').trim())) pub=x; });
+      if(pub){
+        var b2=document.createElement('button');
+        b2.type='button'; b2.className='hchip mod';
+        b2.textContent='Published only';
+        b2.addEventListener('click',function(){ pub.click(); paintHeroHome(); });
+        host.appendChild(b2);
+      }
+      host.hidden=!host.children.length;
+    }
+    /* Continue: only work that is genuinely unfinished */
+    var cg=document.getElementById('heroContinue'), cl=document.getElementById('heroContinueList');
+    if(cg&&cl){
+      cl.innerHTML='';
+      var ds=(typeof DRAFTS!=='undefined'&&DRAFTS)?DRAFTS:[];
+      ds.slice(0,3).forEach(function(d){
+        var nm=(d.name||d.label||d.api||'Draft formula');
+        cl.appendChild(heroRow(String(nm),'Draft, not saved yet','Draft',true,function(){
+          var b=document.getElementById('btnDrafts'); if(b) b.click();
+        }));
+      });
+      cg.hidden=!ds.length;
+    }
+    /* Recently viewed: the library's own row for each record, so the badge and
+       the click are the same as in the list */
+    var rg=document.getElementById('heroRecent'), rl=document.getElementById('heroRecentList');
+    if(rg&&rl){
+      rl.innerHTML='';
+      var ids=_recentIds();
+      ids.slice(0,4).forEach(function(id){
+        var row=null;
+        Array.prototype.forEach.call(document.querySelectorAll('.idxrow'),function(x){
+          if(!row && x.getAttribute('data-id')===id) row=x;
+        });
+        if(row){
+          var g=function(sel){ var e=row.querySelector(sel); return e?(e.textContent||'').replace(/\s+/g,' ').trim():''; };
+          var nm=g('.idxnme')||'Record';
+          var str=g('.idxstr'), st=g('.idxst');
+          var pub2=/published/i.test(st), prop=/proposal/i.test(st);
+          var meta=str;
+          var badge=pub2?'Published':(prop?'Proposal':(st?'Composition only':''));
+          rl.appendChild(heroRow(nm,meta,badge,prop,function(){ row.click(); }));
+        }
+      });
+      rg.hidden=!ids.length;
+      var sa=document.getElementById('heroSeeAll');
+      if(sa){ sa.textContent='See all '+DATA.length; sa.onclick=function(e){ e.preventDefault(); var b=document.getElementById('btnLib'); if(b) b.click(); }; }
+    }
+  }catch(e){}
+}
+window.paintHeroHome=paintHeroHome;
+try{ document.addEventListener('DOMContentLoaded',function(){ setTimeout(paintHeroHome,300); }); }catch(e){}
+
 function _paintWorkspace(){
+  try{ if(typeof paintHeroHome==='function') setTimeout(paintHeroHome,0); }catch(e){}
   /* the three tiles are the visitor's own numbers and they always show one:
      zero is a number, and a dash reads as a broken panel. The records tile is
      the whole index, so a first visit is not a page of noughts either. */
@@ -3675,8 +3768,11 @@ function search(){
     card.innerHTML='<div class="empty">'+recordTotal()+' records on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>'; return; }
   var hits=DATA.filter(function(a){return a._n.indexOf(t)>=0;});
   renderChips(hits);
-  if(hits.length===1){ if(S.id!==hits[0].id){ select(hits[0].id); q.value=''; } }
-  else if(!hits.length){
+  /* Typing narrows the list and nothing else. It used to open the record the
+     moment the search found exactly one, which on a phone meant the matching
+     list never appeared: the reader was pulled into a record they had not
+     tapped. A single match is shown as a single row, and a tap opens it. */
+  if(!hits.length){
     /* nothing is written while he types. A name becomes an entry only when he
        commits to it, which is Enter on a search that found nothing - see the
        keydown handler below - so a half-typed word is never recorded */

@@ -1900,6 +1900,50 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
 #card .cardmenu:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:520px){.toolpanel.mdrawer{width:88vw!important}}
 </style>
+<style id="herohome-css">
+/* the home screen: header action, chips under the search, two cards, then the
+   two groups that carry unfinished work and what was looked at last */
+.hact{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.28);background:rgba(47,158,131,.18);color:#eaf6f2;border-radius:9px;padding:8px 11px;font:700 12.5px/1 system-ui,sans-serif;cursor:pointer}
+.hact:hover{background:rgba(47,158,131,.3)}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px;justify-content:center}
+.hchip{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#dceaf2;border-radius:999px;padding:7px 13px;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer}
+.hchip:hover{background:rgba(255,255,255,.13)}
+.hchip.mod{border-color:rgba(47,158,131,.55);color:#bfe8dc}
+/* two cards, side by side at every width, filling the column */
+header.hero .hbtns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px;width:100%!important;max-width:100%!important}
+header.hero .hbtns>.hbig{width:100%!important;min-width:0!important}
+.hbig{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px;width:auto!important;min-width:0;padding:12px 14px!important;text-align:left!important}
+.hbig .hbigs{white-space:normal!important;overflow-wrap:anywhere}
+/* the count lives in one place: "See all 52". It used to sit in the search box,
+   in the "All 52" chip and in the library heading as well. */
+#qCount{display:none!important}
+.hbig .hbigt{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.hbig .hbigs{font-size:11.5px;font-weight:500;opacity:.82;line-height:1.35;text-align:left}
+.hgroup{margin:14px 0 0}
+.hgh{display:flex;align-items:center;justify-content:space-between;color:#c6d6e2;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin:0 0 7px}
+.hgall{color:#8fe0cb;font-size:12px;font-weight:700;text-decoration:none;letter-spacing:0;text-transform:none}
+.hgall:hover{text-decoration:underline}
+.hgl{display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;cursor:pointer;color:#eaf2f7}
+.hrow:hover{background:rgba(255,255,255,.1)}
+.hrow .hrn{font-size:13.5px;font-weight:700;line-height:1.25;display:block}
+.hrow .hrm{font-size:11.5px;color:#a9bdca;margin-top:2px;display:block}
+.hrow .hrb{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:4px 7px;background:rgba(47,158,131,.22);color:#a9e6d6;border:1px solid rgba(47,158,131,.5)}
+.hrow .hrb.prop{background:rgba(196,132,58,.2);color:#f0cfa4;border-color:rgba(196,132,58,.5)}
+/* the home screen keeps its shape after a record has been opened. The slim-bar
+   collapse belonged to the dashboard that this screen replaces, and it took the
+   cards, the groups and the disclaimer with it. */
+body.used header.hero .htitle{display:block!important}
+body.used header.hero .htag{display:block!important}
+body.used header.hero .hbtns{display:flex!important}
+body.used header.hero .disc{display:block!important}
+body.used header.hero .relylink{display:inline-flex!important}
+body.used header.hero .in{padding-top:14px!important;padding-bottom:18px!important}
+/* the dashboard that sat under the hero is what Continue and Recently viewed
+   replace; nothing on it is reachable only from there */
+#front{display:none!important}
+@media (max-width:520px){.hchips{justify-content:flex-start}.hrow{padding:9px 11px}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="in">
@@ -1916,9 +1960,10 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
         <span class="hmark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.12)"/><path d="M16 18h8l8 22 8-22h8L36 48h-8z" fill="#ffffff"/><circle cx="50" cy="44" r="4" fill="#2f9e83"/></svg></span>
         <button type="button" class="wordmark" id="btnAbout" title="About this build">Veraform</button>
       </div>
-      <span class="hsub">Formulation Intelligence</span>
+      <span class="hsub">Evidence-traced formulation</span>
     </div>
-    <button type="button" class="hbtn hflask" id="btnFlask" aria-label="About this tool">
+    <button type="button" class="hact" id="btnHeroTrials"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> My trials</button>
+    <button type="button" class="hbtn hflask" id="btnFlask" aria-label="About this tool" hidden>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -1927,16 +1972,24 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
   <div class="searchbox">
     <input id="q" type="search" autocomplete="off" placeholder="Search API, Brand, Salt form..." aria-label="Search by API, brand or salt form">
   </div>
-  <div class="qcline"><span class="qcount" id="qCount">52 records</span><button type="button" class="dashbtn" id="btnDash">Show dashboard</button></div>
+  <div class="hchips" id="heroChips" aria-label="Filter the library"></div>
   <div class="hbtns">
     <button type="button" class="hbig dark" id="btnLib">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h5v14H4zM11 5h4v14h-4zM17.5 5.6l3.4.9-3 13-3.4-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      API Library
+      <span class="hbigt">API Library</span><span class="hbigs">Browse the records</span>
     </button>
     <button type="button" class="hbig acc" id="btnNewFormula">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      New formula
+      <span class="hbigt">New formula</span><span class="hbigs">Start from an API or your own composition</span>
     </button>
+  </div>
+  <div class="hgroup" id="heroContinue" hidden>
+    <div class="hgh"><span>Continue</span></div>
+    <div class="hgl" id="heroContinueList"></div>
+  </div>
+  <div class="hgroup" id="heroRecent" hidden>
+    <div class="hgh"><span>Recently viewed</span><a class="hgall" id="heroSeeAll" href="#">See all</a></div>
+    <div class="hgl" id="heroRecentList"></div>
   </div>
 <p class="disc">A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point.</p>
   <button type="button" class="relylink" id="relyBtn" aria-expanded="false" aria-controls="relyPanel">Before you rely on this</button>
