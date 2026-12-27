@@ -1981,6 +1981,25 @@ body.used header.hero .in{padding-top:14px!important;padding-bottom:18px!importa
    replace; nothing on it is reachable only from there */
 #front{display:none!important}
 @media (max-width:520px){.hchips{justify-content:flex-start}.hrow{padding:9px 11px}}
+/* ---- the record head at phone width ----------------------------------------
+   The head is a flow column here, not a wrapping flex row: with four cells the
+   strip is taller than the two it replaced, and in the wrap the combination
+   panel landed on top of it. Stacked, the title, the combination state and the
+   strip each take their own line and nothing overlaps at any scroll position. */
+@media (max-width:600px){
+  /* the head does not stick on a phone: it is 197px tall with the combination
+     panel inside it, and a pinned block that tall cuts the four-cell strip in
+     half as it scrolls past. Static, the strip clears it at every position and
+     the tab bar, which is opaque and bordered, is the only thing it passes
+     under. */
+  #card .rhead{display:block!important;padding:10px 11px 0!important;position:static!important}
+  #card .rhead .mdid{width:100%!important}
+  #card .rhead .msg{margin:8px 0 0!important}
+  #card .rhead .sum{display:grid!important;grid-template-columns:1fr 1fr!important;margin:8px 0 0!important;border-top:1px solid var(--line)!important}
+  #card .rhead .sumcell{padding:8px 10px 9px!important;border-left:1px solid var(--line2)!important}
+  #card .rhead .sumcell:nth-child(odd){border-left:0!important;padding-left:0!important}
+  #card .rhead .sumline{padding:6px 0!important}
+}
 /* ---- the landing page is one line ------------------------------------------
    The mark, the search and the three actions sit on one row, so the library and
    the record start at the top of the screen instead of below a hero. Nothing
@@ -2003,6 +2022,14 @@ header.hero .htop .hact{flex:0 0 auto!important;white-space:nowrap!important;pad
   header.hero .htop .hsearch{order:5;flex:1 1 100%!important;margin:2px 0 0!important}
   header.hero .htop .hact{padding:8px 10px!important;font-size:12px!important}
 }
+/* ---- the arithmetic is one tap away ----------------------------------------
+   The table stays clean: each row prints its component, its percentage and its
+   grams, and the line that says how the grams were reached opens when the row
+   is tapped. Nothing is removed from the page; the row is the control. */
+table.mbt tbody tr:not(.totrow){cursor:pointer}
+table.mbt tbody tr:not(.totrow) td.nm>div.calc{display:none}
+table.mbt tbody tr.calcopen td.nm>div.calc{display:block}
+table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \2212";color:var(--mut);font-weight:700}
 /* one card per substance. A substance with one record is the card the list
    already draws: name, its strength under the name, its status at the top
    right. A substance with more than one record is that same card with the name

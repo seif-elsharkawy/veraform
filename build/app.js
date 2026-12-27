@@ -5162,6 +5162,15 @@ var _bExc=document.getElementById('btnExc'); if(_bExc&&_bExc.tagName!=='A') _bEx
     try{ if(b) b.focus(); }catch(err){}
   });
 })();
+/* the composition row is the control for its own arithmetic: one tap opens the
+   line that says where the grams came from, another closes it. Delegated to the
+   document because the card is re-rendered on every tab click. */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('table.mbt tbody tr'):null;
+  if(!t||t.classList.contains('totrow')) return;
+  if(e.target.closest('a,button,input,select,label')) return;
+  t.classList.toggle('calcopen');
+});
 var _bSrc=document.getElementById('btnSrc'); if(_bSrc&&_bSrc.tagName!=='A') _bSrc.onclick=openSources;
 document.getElementById('btnAbout').onclick=openAbout;
 var _bTest=document.getElementById('btnTest'); if(_bTest&&_bTest.tagName!=='A') _bTest.onclick=openTests;
