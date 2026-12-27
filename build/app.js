@@ -1843,7 +1843,27 @@ function openExcRef(){
   h+='</div>';
   openSheet('Excipients ('+EXCREF.list.length+')',h);
   var _exr=document.getElementById('exToRecs');
-  if(_exr) _exr.onclick=function(){ try{ openExcToRecords(); }catch(e){} };
+  /* A swallowed exception turns a broken control into a control that appears to
+     do nothing, and it is how this shipped: on the built excipients page the
+     function was not there, the call threw, and the catch ate it. So the control
+     is only drawn where the view exists, and a failure is said out loud in the
+     sheet rather than hidden. */
+  if(_exr){
+    if(typeof openExcToRecords==='function'){
+      _exr.onclick=function(){
+        try{ openExcToRecords(); }
+        catch(e){
+          try{ console.error('[excipients] the records view failed to open:', e); }catch(_e){}
+          var _m=document.getElementById('exErr');
+          if(!_m){ _m=document.createElement('div'); _m.id='exErr'; _m.className='msg bad';
+            _m.style.margin='0 0 10px'; _exr.parentNode.insertBefore(_m,_exr.nextSibling); }
+          _m.textContent='The records view could not open: '+(e&&e.message?e.message:String(e))+'.';
+        }
+      };
+    } else {
+      _exr.style.display='none';
+    }
+  }
   var q=document.getElementById('exq');
   q.addEventListener('input',function(){
     var v=q.value.toLowerCase().trim();
@@ -1873,8 +1893,13 @@ function _excRecs(){
     (a.formula||[]).forEach(function(r){
       var k=_excKey(r[0]);
       if(!k) return;
+      /* the band is printed in the unit the record holds it in: several records
+         hold their bands in milligrams per tablet, taken from a table across the
+         paper's formulations, and printing those as a percentage would invent a
+         unit the record never claimed */
+      var bu=(a.bandUnits&&a.bandUnits[r[0]])?String(a.bandUnits[r[0]]):'%';
       out.push({k:k,name:String(r[0]),rec:a,role:String(r[1]==null?'':r[1]),pct:(r[2]==null?null:Number(r[2])),
-                lo:(r[5]==null?null:Number(r[5])),hi:(r[6]==null?null:Number(r[6])),cite:String(r[8]==null?'':r[8])});
+                lo:(r[5]==null?null:Number(r[5])),hi:(r[6]==null?null:Number(r[6])),cite:String(r[8]==null?'':r[8]),unit:bu});
     });
   });
   return out;
@@ -1917,20 +1942,25 @@ function openExcToRecords(selKey){
     t+='<div style="padding:0 0 8px"><b style="font-size:15px">'+esc(names[k]||k)+'</b> <span class="small">\u00b7 '+list.length+' of '+total+' records carry it \u00b7 '+built+' records in this tool have a built composition \u00b7 '+dg+' '+(dg===1?'is a documented composition':'are documented compositions')+' this tool does not build</span></div>';
     /* the table scrolls inside its own box on a phone rather than squeezing six
        columns into 180px or pushing the page sideways */
-    t+='<div style="overflow-x:auto"><table class="mbt" style="width:100%;min-width:560px"><thead><tr><th>Record</th><th>Function here</th><th class="num">Level</th><th>Band for that use</th><th>Source of the band</th><th>Badge</th></tr></thead><tbody>';
+    t+='<div style="overflow-x:auto"><table class="mbt" style="width:100%;min-width:560px"><thead><tr><th>Record</th><th>Function here</th><th class="num">Level (of tablet weight)</th><th>Band for that use</th><th>Source of the band</th><th>Badge</th></tr></thead><tbody>';
     list.forEach(function(x){
-      var band=(x.lo==null||x.hi==null)?'<span class="muted">no range held</span>':(fmt(x.lo)+'\u2013'+fmt(x.hi)+'%');
+      /* a band with no width is one published figure, not a range: it prints as
+         that one figure, with the unit the record holds */
+      var band;
+      if(x.lo==null||x.hi==null) band='<span class="muted">no range held</span>';
+      else if(Number(x.lo)===Number(x.hi)) band=fmt(x.lo)+(x.unit==='%'?'%':' '+esc(x.unit))+' (one figure)';
+      else band=fmt(x.lo)+'\u2013'+fmt(x.hi)+(x.unit==='%'?'%':' '+esc(x.unit));
       var src=x.cite?x.cite.split(':')[0]:'';
       if(src.length>90) src=src.slice(0,90)+'\u2026';
       t+='<tr><td><a href="#api='+esc(x.rec.id)+'" data-exopen="'+esc(x.rec.id)+'">'+esc(x.rec.name||x.rec.id)+'</a></td>'+
          '<td>'+esc(x.role)+'</td>'+
-         '<td class="num">'+(x.pct==null?'\u2014':fmt(x.pct)+'%')+'</td>'+
+         '<td class="num">'+(x.pct==null?'\u2014':fmt(x.pct)+'% w/w')+'</td>'+
          '<td>'+band+'</td>'+
          '<td class="small">'+esc(src||'\u2014')+'</td>'+
          '<td class="small">'+esc(_excBadge(x.rec))+'</td></tr>';
     });
     t+='</tbody></table></div>';
-    t+='<div class="small" style="margin:8px 0 0">This list covers only excipients that appear in a stored formula here: an excipient a document names but no record uses does not appear. A record\u2019s level is the level that record carries, not a recommendation, and a level is printed against the band that record holds for that use \u2014 a level outside its band is shown as it stands, not moved to fit.</div>';
+    t+='<div class="small" style="margin:8px 0 0">This list covers only excipients that appear in a stored formula here: an excipient a document names but no record uses does not appear. A record\u2019s level is the level that record carries, not a recommendation, and a level is printed against the band that record holds for that use, in that record\u2019s own unit \u2014 where a record holds its band in milligrams per tablet, the band prints in milligrams and the level stays the percentage of tablet weight, so the two are not the same unit and the row does not pretend they are. Nothing is moved to fit: a level outside its band would print as it stands.</div>';
     p.innerHTML=t;
   }
   paint(sel);
