@@ -2413,6 +2413,13 @@ function idxStrength(a){
      was badged 100 mg, a thousand times off, while its rows were w/w */
   var _u=String(a.doseUnit||'mg');
   var iu=(/\biu\b/i.test(txt)&&!/\bmg\b/i.test(txt))?' IU':(' '+_u);
+  /* a combination's strength is every active's, in the form the product is named:
+     printing only the first active read "80 mg" for an 80/12.5 mg tablet */
+  var _rows=(f==='capsule'&&(a.capsule||{}).formula)?a.capsule.formula:(a.formula||[]);
+  var _acts=(_rows||[]).filter(function(r){ return /^active$/i.test(String(r[1]||'')); });
+  if(_acts.length>1){
+    return _acts.map(function(r){ return fmt(r[3]); }).join('/')+' '+_u;
+  }
   if(f==='capsule'&&c) return fmt(c)+' mg capsule';
   if(t&&c&&Math.abs(t-c)>0.001) return fmt(t)+' mg tablet \u00b7 '+fmt(c)+' mg capsule';
   if(t) return fmt(t)+iu;

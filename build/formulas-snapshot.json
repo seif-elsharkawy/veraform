@@ -11204,7 +11204,8 @@
    "order": 43,
    "source": "veraform index.html, build/data-blocks.html",
    "referencesKeyedBy": "id"
-  }
+  },
+  "strength": "10 mg/g + 50 mg/g"
  },
  {
   "id": "semaglutide",
