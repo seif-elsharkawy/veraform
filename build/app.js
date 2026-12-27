@@ -1198,6 +1198,10 @@ function noBandWhy(b,name){
     head='This tool holds a range for '+name+', but not for what it does in this form: it holds a '+have.join(' and a ')+' range, and this row needs a '+(_KINDWORD[want]||want)+' range. No level is drawn from the range that is here. ';
   }else if(want){
     head='This tool holds no '+(_KINDWORD[want]||want)+' range for '+name+', so no level is drawn. ';
+  }else if(have&&have.length){
+    /* a range is held, just not one for what this form makes the excipient do:
+       saying no range is held here contradicted the range column beside it */
+    head='This tool holds a '+have.join(' and a ')+' range for '+name+', and none of them is for the function this form gives it, so no level is drawn from them. ';
   }else{
     head='This tool holds no documented use-level range for '+name+', so no level is drawn. ';
   }
@@ -1312,7 +1316,9 @@ function formCard(a,k){
   h+='</tbody></table>';
   h+='<p class="formnote">The label lists these ingredients without quantities, so no percentage is shown for this form and none has been calculated. '+
      ((f.ings&&f.ings.length)
-        ? 'For the forms that carry a published formula the tool does calculate one; this form carries none, so what follows is the tool\u2019s own proposal, marked as a proposal, not a composition taken from a document.'
+        ? (_propHasLevels
+            ? 'For the forms that carry a published formula the tool does calculate one; this form carries none, so what follows is the tool\u2019s own proposal, marked as a proposal, not a composition taken from a document.'
+            : 'For the forms that carry a published formula the tool does calculate one; this form carries none, and the tool does not build a proposal for it, so the label\u2019s ingredient list above is what this record holds.')
         : 'For the tablet and capsule forms the tool does calculate a formula.')+'</p>';
   /* the monograph this record holds is written for the immediate-release
      article, and its limits are printed further down this card. On a form that
