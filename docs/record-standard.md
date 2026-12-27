@@ -272,6 +272,39 @@ no note, and the EDA register entry gave a retrieval date while implying the
 reader could follow it. Three sources could not be reached at all in the pass
 that checked the card, and nothing on it said so.
 
+## Measured state of the automated checks
+
+Written after the re-check on 27 December 2026, on the tip 87bc7ce, because the
+same three checks failed three separate attempts each and the reasons are worth
+more than the attempts.
+
+- Rule 6. The usable check is the narrow phrase pair: a statement that no page
+  is claimed beside a printed page for the same document. A document-name match
+  is not usable, because it pairs two different documents.
+- Rule 1. Holds on ten records read by hand: amoxicillin, aescin-deas-gel,
+  omeprazole, metformin, amlodipine, atorvastatin, bisoprolol, cetirizine,
+  diclofenac, pantoprazole. To fail it, a check must print a level that no row
+  on that card carries. Ten records is not fifty-two.
+- Rule 4B. Exercised on aescin only, because it is the only record that makes
+  the claim, and consistent on that record. No failure case has been
+  constructed for it, so it is not proven: consistent on one record is not the
+  same as a check that can fail.
+
+### The three failure modes found while building those checks
+
+1. A component name appearing in a sentence is not a sentence about that
+   component's bands. A check that matches the name will fire on prose that has
+   nothing to do with bands.
+2. A percentage in a check sentence has to be tied to the row the sentence
+   names before it means anything. Comparing it against every row on the card,
+   or against no row at all, produces either noise or a pass that cannot fail.
+3. A document match on a name prefix pairs two different documents. It produced
+   thirteen hits that were not evidence, and then, by luck, the right count.
+
+A harness that cannot be shown to fire on a planted failure is not a
+measurement. Every check in this file has to carry one line saying what it was
+shown to catch before its pass is quoted.
+
 ## How to run the review
 
 Read the rendered card, not the data. Open the record on the live page and read
