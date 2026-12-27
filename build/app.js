@@ -4495,7 +4495,19 @@ q.addEventListener('keydown',function(e){
     return;
   }
   renderChips(DATA);
-  card.innerHTML='<div class="empty">'+modelledCount()+' APIs on this tool. Type a name or a brand, or tap one above.'+(DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+'</div>';
+  /* the empty pane is the first screen a visitor sees, so it says what the tool
+     is for before it says how to search, and it settles the two numbers a reader
+     meets side by side: the library's record count and the number the tool models */
+  var _built=modelledCount(), _all=recordTotal(), _dg=Math.max(0,_all-_built);
+  card.innerHTML='<div class="empty">'+
+    '<b>'+_built+' records on this tool carry a modelled composition.</b> The library lists '+_all+':'+
+    (_dg?(' the other '+_dg+(_dg===1?' is a documented composition':' are documented compositions')+' that this tool does not model, and each says so on its card.'):'.')+
+    '<br><br>Pick an active, a dose and a form, and the tool works out what that tablet or capsule would weigh and what each excipient does in it. '+
+    'Every number says where it came from: a document with an edition and a page, or this tool\u2019s own arithmetic, marked as such. '+
+    'Where no document gives a level, the tool proposes one inside a range it holds and badges it as a proposal \u2014 a proposal is not a published formula.'+
+    '<br><br>Type a name or a brand, or tap one above.'+
+    (DATA.filter(function(a){return a.user;}).length?' Your own entries are included, marked "yours".':'')+
+    '</div>';
 })();
 
 /* ================= v5: your own APIs ================= */
