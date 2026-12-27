@@ -1216,19 +1216,27 @@ var _MEASURE={
   coating:'the film thickness, and the barrier it gives, measured on the finished unit',
   diluent:'the fill weight, and the tablet weight the blend gives at that level'
 };
+/* "a binder and a binder and a release-controlling matrix" is what a bare join
+   prints; the count is the thing worth saying */
+function kindList(arr){
+  var c={};
+  arr.forEach(function(k){ var w=_KINDWORD[k]||k; c[w]=(c[w]||0)+1; });
+  var words={2:'two',3:'three',4:'four'};
+  return Object.keys(c).map(function(w){ return (c[w]>1?(words[c[w]]||String(c[w])):'a')+' '+w; }).join(' and ');
+}
 function noBandWhy(b,name){
   var want=(b&&b.want)?b.want:null;
   var have=(b&&b.have&&b.have.length)?b.have.map(function(k){ return _KINDWORD[k]||k; }):null;
   var meas=want?(_MEASURE[want]||null):null;
   var head='';
   if(want&&have&&have.length){
-    head='This tool holds a range for '+name+', but not for what it does in this form: it holds a '+have.join(' and a ')+' range, and this row needs a '+(_KINDWORD[want]||want)+' range. No level is drawn from the range that is here. ';
+    head='This tool holds a range for '+name+', but not for what it does in this form: it holds '+kindList(have)+' range'+(have.length>1?'s':'')+', and this row needs a '+(_KINDWORD[want]||want)+' range. No level is drawn from the range that is here. ';
   }else if(want){
     head='This tool holds no '+(_KINDWORD[want]||want)+' range for '+name+', so no level is drawn. ';
   }else if(have&&have.length){
     /* a range is held, just not one for what this form makes the excipient do:
        saying no range is held here contradicted the range column beside it */
-    head='This tool holds a '+have.join(' and a ')+' range for '+name+', and none of them is for the function this form gives it, so no level is drawn from them. ';
+    head='This tool holds '+kindList(have)+' range'+(have.length>1?'s':'')+' for '+name+', and none of them is for the function this form gives it, so no level is drawn from them. ';
   }else{
     head='This tool holds no documented use-level range for '+name+', so no level is drawn. ';
   }
@@ -1255,6 +1263,11 @@ function proposalBlock(a,k,f){
   f.ings.forEach(function(x){
     splitIngs(x.n).forEach(function(nm){
       var fn=fnForForm(nm,x.f,solid);
+      /* a label that names three jobs at once - "Polymer / binder / film" - does
+         not say which one this form uses. On a modified-release form the polymer
+         is the release-controlling one, and that is the kind of range the row
+         needs; the band itself is not widened, only the kind asked for. */
+      if(/_(er|sr|xr)$/i.test(String(k||''))&&/polymer/i.test(fn)) fn='Release-controlling matrix polymer';
       var b=bandFor(nm,fn), lv=proposedLevel(b);
       if(lv==null) unresolved.push(nm); else sum+=lv;
       rows.push({name:nm,fn:fn,band:b,level:lv});
