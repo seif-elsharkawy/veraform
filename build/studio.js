@@ -3479,6 +3479,13 @@ function toolAllocTotal(a,form){
   }catch(e){ return null; }
 }
 window.toolAllocTotal=toolAllocTotal;
+/* RULE 8. A level this tool proposed is marked wherever its number is printed.
+   The row's badge says PROPOSAL; a sentence that quotes the number has to say
+   it too, or the figure reads as a document's. */
+function _propMark(r,a){
+  try{ if(/proposal/i.test(String(rowStateTag(r,a)||''))) return ' (this tool\u2019s proposal)'; }catch(e){}
+  return '';
+}
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -3639,7 +3646,7 @@ function mbTable(res,label,a){
       sub='stored range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; the row below says why it is not measured against it';
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
-      sub='this row\'s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
+      sub='this row\'s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'%'+_propMark(r,a)+' against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
     } else if(r.bandMgLo!=null){
       /* the document gives milligrams per tablet; the row shows its figure and
          the share of this tablet it works out to, so the two can be read together */
@@ -3658,6 +3665,11 @@ function mbTable(res,label,a){
     if(r.refPct!=null&&!r.refOut&&!r.coat&&r.lo!=null){
       var _shown=(dp!=null?dp:(r.dispPct!=null?r.dispPct:r.pct));
       var _lvl='this row\u2019s level '+f2(_shown)+'%';
+      /* RULE 8. A level this tool proposed is marked wherever its number is
+         printed. The row's badge says PROPOSAL; the sentence that quotes the
+         number has to say it too, or the figure reads as a document's - which
+         is what six rows did until this line existed. */
+      _lvl+=_propMark(r,a);
       /* the recorded percentage and the percentage the mass works out to are
          not always the same number (a document may print 4.0% against a mass
          rounded to 0.5 mg). One of them is the row's level; the other is said
