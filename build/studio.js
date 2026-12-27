@@ -2904,6 +2904,16 @@ function appCheckInstance(){
   return _acReady;
 }
 function appCheckToken(force){
+  /* The page's loader already initialised App Check on this app, and a second
+     initialisation throws - which is what made the owner's REST read go out
+     without a token and come back "Permission denied on the service". If that
+     instance is published, ask it for the token; only a page without the loader
+     (the offline copy) initialises its own. */
+  if(typeof window!=='undefined'&&typeof window.__vfAppCheckGetToken==='function'){
+    try{
+      return Promise.resolve(window.__vfAppCheckGetToken(!!force)).then(function(t){ return t||null; }).catch(function(){ return null; });
+    }catch(e){}
+  }
   return appCheckInstance().then(function(h){
     if(!h) return null;
     /* forceRefresh asks the SDK for a new token instead of the one it holds */

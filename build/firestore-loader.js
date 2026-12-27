@@ -179,6 +179,20 @@
           isTokenAutoRefreshEnabled: true
         });
       } catch (e) { /* already initialised on this app: fine */ }
+      /* The owner view reads the same project over REST and has to carry the
+         same App Check token. It cannot initialise App Check itself: this is the
+         app's one instance, and a second initialisation throws, which left the
+         owner's read going out with a sign-in token and no App Check token, and
+         being refused as "Permission denied on the service". So the instance is
+         published here, for whoever needs a token next. */
+      try {
+        window.__vfAppCheckGetToken = function (force) {
+          if (!inst || !acMod.getToken) return Promise.resolve(null);
+          return acMod.getToken(inst, !!force)
+            .then(function (r) { return (r && r.token) ? r.token : null; })
+            .catch(function () { return null; });
+        };
+      } catch (e) {}
       var tokenP = (inst && acMod.getToken) ? acMod.getToken(inst).catch(function () { return null; }) : Promise.resolve(null);
       return import(SDK + 'firebase-firestore.js').then(function (fsMod) {
         var db = fsMod.getFirestore(app);
