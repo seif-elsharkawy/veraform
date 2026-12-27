@@ -1056,8 +1056,15 @@ function dropEmptyGroups(root){
     });
     Array.prototype.forEach.call(root.querySelectorAll('details'),function(d){
       if(d.classList.contains('csect')) return;
+      /* a disclosure whose body is a bare text node has no element children and
+         was being removed text and all: 44 explanations across the site went that
+         way. Emptiness is about text, not about elements, so the test reads the
+         disclosure's own text with the summary taken out. */
       var kids=Array.prototype.filter.call(d.children,function(c){ return c.tagName!=='SUMMARY'; });
-      if(!kids.length) d.parentNode&&d.parentNode.removeChild(d);
+      if(kids.length) return;
+      var txt='';
+      Array.prototype.forEach.call(d.childNodes,function(n){ if(n.nodeType===3) txt+=n.textContent; });
+      if(!String(txt).trim()) d.parentNode&&d.parentNode.removeChild(d);
     });
   }catch(e){}
 }
