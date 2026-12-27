@@ -105,8 +105,13 @@ for (const d of DOCS) {
   let body = got.body.replace(/<(h[2-4])([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, attrs, inner) => {
     const text = inner.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     if (!text || text.length > 90) return m;
-    n++; seen.push({ id: 's' + n, text });
-    return `<${tag}${attrs} id="s${n}">${inner}</${tag}>`;
+    const own = /id="([^"]+)"/.exec(attrs);
+    n++;
+    const id = own ? own[1] : 's' + n;
+    seen.push({ id, text });
+    /* a heading that already has an id keeps it: adding a second id attribute
+       leaves the first in force and the contents link pointing at nothing */
+    return own ? `<${tag}${attrs}>${inner}</${tag}>` : `<${tag}${attrs} id="${id}">${inner}</${tag}>`;
   });
   if (seen.length < 4) {
     body = body.replace(/<div class="sec"([^>]*)>/g, (m, attrs) => {
@@ -118,7 +123,11 @@ for (const d of DOCS) {
     for (const m of labels) { const hit = seen.find(x => x.id === m[1]); if (hit && !hit.text) hit.text = m[2].replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); }
   }
   const tocItems = seen.filter(x => x.text).slice(0, 22);
-  const toc = tocItems.length >= 4
+  /* the record-standard page brings its own jump list with its own anchors, so it
+     does not also get this one: two contents lists with the same four labels, one
+     of them pointing nowhere, is worse than none */
+  const hasOwnJump = /class="srjump"/.test(body);
+  const toc = (!hasOwnJump && tocItems.length >= 4)
     ? '<nav class="doctoc' + (tocItems.length > 12 ? ' doctoc-long' : '') + '" aria-label="Contents"><b>On this page</b><ol>' + tocItems.map(h => `<li><a href="#${h.id}">${h.text}</a></li>`).join('') + '</ol></nav>'
     : '';
 

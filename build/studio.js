@@ -197,7 +197,15 @@ function basisInfo(a){
 document.addEventListener('click',function(e){
   var t=e.target;
   if(t&&t.classList&&t.classList.contains('srgo')&&window.SRCREC){
-    var id=t.getAttribute('data-srid'); if(id) window.SRCREC.open(id);
+    var id=t.getAttribute('data-srid');
+    if(id){
+      /* the link carries the page as its href, for a reader without this script.
+         With the script, the sheet is the answer: without preventDefault the
+         browser navigated away in the same click, so the sheet opened and the
+         page it opened on was gone before anyone saw it. */
+      if(e&&e.preventDefault) e.preventDefault();
+      window.SRCREC.open(id);
+    }
   }
 });
 function basisBadge(a){
