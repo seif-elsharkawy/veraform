@@ -6362,6 +6362,7 @@ function mdPrintClean(on){
    table whose header row carries the masthead, and the browser repeats a
    thead on each page. Nothing is cloned per page; the nodes are moved once
    for the print and put back afterwards. */
+var _printRefs=null;
 function mdPrintWrap(on){
   try{
     var host=document.querySelector('#card .card'); if(!host) return;
@@ -6376,10 +6377,45 @@ function mdPrintWrap(on){
       trh.appendChild(tdh); thead.appendChild(trh); tbl.appendChild(thead);
       var tbody=document.createElement('tbody'), trb=document.createElement('tr'), tdb=document.createElement('td');
       trb.appendChild(tdb); tbody.appendChild(trb); tbl.appendChild(tbody);
+      /* THE SHEET CITES ITS SOURCES BY NUMBER, SO THE LIST HAS TO BE ON THE PAPER.
+         The numbered list lives in the "References & Source Records" tab, which is
+         closed when Print is pressed, and the print carries the open tab only: the
+         body printed [1] to [7] and never printed the list they point to, so on
+         paper every number was a dead end. It is read out of the card BEFORE the
+         card's children are moved into the print table - once they are moved the
+         table is still detached, and a lookup by selector would find nothing - then
+         put at the end of the printed flow, and returned afterwards. */
+      var _ol=document.querySelector('#card .refnumlist');
+      if(_ol){
+        var _hd=document.querySelector('#card .refnumhead');
+        _printRefs={ol:_ol, olParent:_ol.parentNode, olNext:_ol.nextSibling,
+                    hd:_hd, hdParent:_hd?_hd.parentNode:null, hdNext:_hd?_hd.nextSibling:null};
+        if(_hd) tdb.appendChild(_hd);
+        tdb.appendChild(_ol);
+      }
       nodes.forEach(function(x){ if(x===head) tdh.appendChild(x); else tdb.appendChild(x); });
       host.appendChild(tbl);
     } else if(tbl){
       var back=tbl.querySelector('tbody td'), hd=tbl.querySelector('thead td');
+      /* the reference list goes back into its own tab before anything else is
+         moved, so the panel it belongs to is still there to receive it */
+      if(_printRefs){
+        /* put it back where it came from, and if that node has gone, put it at
+           the end of the references tab rather than leave it inside the print
+           table: a list left there is a card that cannot be read. Each step is
+           guarded on its own, because one stale sibling used to abort the whole
+           restore and leave the card wrapped. */
+        try{
+          var _tgt=(_printRefs.olParent&&_printRefs.olParent.isConnected)?_printRefs.olParent
+                   :document.querySelector('#card .mdpanel[data-tab="References & Source Records"]');
+          if(_printRefs.hd){
+            var _ht=(_printRefs.hdParent&&_printRefs.hdParent.isConnected)?_printRefs.hdParent:_tgt;
+            if(_ht&&_ht.appendChild) _ht.appendChild(_printRefs.hd);
+          }
+          if(_tgt&&_tgt.appendChild) _tgt.appendChild(_printRefs.ol);
+        }catch(_x){}
+        _printRefs=null;
+      }
       if(hd&&hd.firstChild) host.insertBefore(hd.firstChild,tbl);
       while(back&&back.firstChild) host.insertBefore(back.firstChild,tbl);
       if(tbl.parentNode) tbl.parentNode.removeChild(tbl);
