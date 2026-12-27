@@ -1550,15 +1550,42 @@ function tests(){
      quietly dropped or shortened by a later edit */
   if(typeof document!=='undefined'&&document.querySelector){
     var _blk=document.querySelector('[data-rely]');
-    add('Before you rely on this','the block is present above the search box',true,!!_blk);
+    add('Before you rely on this','the block is present',true,!!_blk);
     var _items=_blk?Array.prototype.slice.call(_blk.querySelectorAll('[data-rely-item]')):[];
     add('Before you rely on this','it carries all six statements',6,_items.length);
     var _txt=_items.map(function(x){return x.textContent;}).join(' ');
     add('Before you rely on this','it keeps the six claims',true,
         /not validated software/.test(_txt)&&/carries its basis/.test(_txt)&&/does not predict stability/.test(_txt)&&
         /does not tell you the best formula/.test(_txt)&&/saved in this browser/.test(_txt)&&/copy is sent to this tool/.test(_txt)&&/saved trial is final/.test(_txt));
-    var _q=document.getElementById('q');
-    add('Before you rely on this','it sits above the search box',true,!!(_blk&&_q&&(_blk.compareDocumentPosition(_q)&Node.DOCUMENT_POSITION_FOLLOWING)));
+    /* This used to ask whether the block came before the search box in the
+       document, which was the order on the page before the front door was
+       rebuilt with the search in the middle. What has to stay true is that a
+       reader meets the caveat on the first screen: the toggle is visible
+       without scrolling, and opening it puts all six statements on screen. A
+       closed panel is not evidence, so the test opens it and closes it again.
+       The check fails if the toggle leaves the first screen, if the panel stops
+       opening, or if any of the six statements stops rendering. */
+    var _rb=document.getElementById('relyBtn');
+    var _firstScreen=false;
+    if(_rb){
+      var _rbr=_rb.getBoundingClientRect();
+      _firstScreen=!!(_rbr.width>0&&_rbr.height>0&&_rbr.top>=0&&_rbr.top<window.innerHeight);
+    }
+    add('Before you rely on this','the toggle is on the first screen, unopened',true,_firstScreen);
+    var _openedShown=false,_openedItems=0;
+    if(_rb&&_blk&&_firstScreen){
+      var _wasOpen=_blk.getBoundingClientRect().height>0;
+      try{ if(!_wasOpen) _rb.click(); }catch(e){}
+      var _br=_blk.getBoundingClientRect();
+      var _vis=Array.prototype.slice.call(_blk.querySelectorAll('[data-rely-item]')).filter(function(x){
+        var r=x.getBoundingClientRect(); return r.width>0&&r.height>0;
+      }).length;
+      _openedItems=_vis;
+      _openedShown=!!(_br.width>0&&_br.height>0&&_vis===6);
+      try{ if(!_wasOpen) _rb.click(); }catch(e){}
+    }
+    add('Before you rely on this','opening it shows the six statements on screen',true,_openedShown);
+    add('Before you rely on this','all six statements are visible when it is open',6,_openedItems);
   }
 
   /* 8. mass balance closure across the reference rows is checked in the app */
