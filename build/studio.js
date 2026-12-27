@@ -5955,6 +5955,24 @@ function numberReferences(root){
         var _SRC=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)||{};
         var _best=null,_bl=0;
         var _etl=_et.toLowerCase();
+        /* a citation whose wording does not begin with the registry's own name
+           still cites that source: "FDA label, Norvasc (openFDA)" is the FDA's
+           approved labelling, which the registry holds with a reading date under
+           its full name. The alias is exact and one-way - it only ever adds the
+           date of the source the citation names. */
+        var _ALIAS={'fda label, ':'fda-label','fda label ':'fda-label'};
+        if(!/\b\d{4}-\d{2}-\d{2}\b/.test(_et)){
+          for(var _ak in _ALIAS){
+            if(_etl.indexOf(_ak)===0){
+              var _as=_SRC[_ALIAS[_ak]];
+              if(_as&&_as.retrieved){
+                _et=_et.replace(/\.?\s*$/,'')+', retrieved '+_as.retrieved+(_as.gated?('. '+_as.gated):'.');
+                e.text=_et; _etl=_et.toLowerCase();
+              }
+              break;
+            }
+          }
+        }
         Object.keys(_SRC).forEach(function(k){
           var sc=_SRC[k]; if(!sc||!sc.retrieved) return;
           var nm=String(sc.name||'').replace(/\s+/g,' ').trim();
