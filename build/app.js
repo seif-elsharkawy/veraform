@@ -517,7 +517,13 @@ function renderControls(){
     h+='</div>';
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
-  h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Dosage form</span> <b>'+esc(formLabel(S.form))+'</b> <span class="small">\u00b7 change ('+nforms+' of '+FORMSEL.length+' form'+(FORMSEL.length===1?'':'s')+' '+(nforms===1?'has':'have')+' a sourced composition)</span></summary><div class="body" style="padding-top:10px">';
+  /* The picker is a control on the record's own title line, not a band above
+     the card: two choices do not need a full row, and on a phone the band
+     pushed the record itself down the screen. The count says the same thing in
+     one pass: how many forms the record has, and how many of them carry a
+     composition. */
+  h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></summary><div class="body" style="padding-top:10px">';
+  h+='<div class="small" style="margin:0 0 8px">'+FORMSEL.length+' forms for this record; '+nforms+' carr'+(nforms===1?'ies':'y')+' a composition.</div>';
   /* The forms this record has a composition for are the choices; the rest of
      the list is a reference. Fourteen buttons that all lead to "no data yet"
      read as a picker that is broken rather than a picker with two answers, so
@@ -5469,6 +5475,13 @@ function mdEnsurePrint(){
       _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
       var _rh=host.querySelector('.rhead');
       if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+    }
+    /* the dosage-form picker rides the title line, beside the print control */
+    var _fc=document.getElementById('formCtl');
+    var _rh2=host.querySelector('.rhead');
+    if(_fc&&_rh2&&_fc.parentNode!==_rh2){
+      var _pb2=document.getElementById('mdPrint');
+      if(_pb2&&_pb2.parentNode===_rh2) _rh2.insertBefore(_fc,_pb2); else _rh2.appendChild(_fc);
     }
   }catch(e){}
 }

@@ -564,6 +564,16 @@ table.iid td{padding:4px 5px;border-bottom:1px solid #eef2f5}
    use: the forms with a composition are choices, and the rest open an honest
    "no data yet for this form" page. Hiding the row left that page unreachable. */
 .paneR #controls #formCtl{display:block}
+/* once it moves onto the title line it is no longer inside #controls */
+.paneR .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.paneR .rhead h2{flex:1 1 auto;min-width:0}
+.paneR .rhead #formCtl{display:inline-block;flex:0 0 auto;margin:0;vertical-align:middle;position:relative}
+.paneR .rhead #mdPrint{flex:0 0 auto;margin:0}
+.paneR .rhead #formCtl>summary{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer;list-style:none}
+.paneR .rhead #formCtl>summary::-webkit-details-marker{display:none}
+.paneR .rhead #formCtl[open]>summary{border-color:var(--acc)}
+.paneR .rhead #formCtl .body{position:absolute;z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px;box-shadow:0 10px 24px rgba(16,32,44,.14);max-width:min(420px,92vw)}
+@media(max-width:600px){.paneR .rhead #formCtl{display:block;margin:6px 0 0}.paneR .rhead #formCtl .body{position:static;max-width:none}}
 .formctl summary{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;cursor:pointer;list-style:none}
 .formctl summary::-webkit-details-marker{display:none}
 .formctl summary b{font-size:14px}
