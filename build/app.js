@@ -131,8 +131,7 @@ window.__vfSwapRecords=function(recs){
     _apiOf=null; _subOf=null; _idxTags={};
     try{ if(window.SRCREC&&window.SRCREC.list){} }catch(e){}
     try{ renderChips(DATA); }catch(e){}
-    try{ _paintFormFilters(); }catch(e){}
-    try{ updateMineCount(); }catch(e){}
+      try{ updateMineCount(); }catch(e){}
     if(S&&S.id&&byId[S.id]){ try{ renderControls(); renderCard(); }catch(e){} }
     else if(S&&S.id){
       /* the open record is not in the live data: the card is closed rather than
@@ -523,7 +522,9 @@ function renderControls(){
      one pass: how many forms the record has, and how many of them carry a
      composition. */
   h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></summary><div class="body" style="padding-top:10px">';
-  h+='<div class="small" style="margin:0 0 8px">'+FORMSEL.length+' forms for this record; '+nforms+' carr'+(nforms===1?'ies':'y')+' a composition.</div>';
+  /* the picker lists the forms this record has, and says how many that is: a
+     count of every form the tool knows read as a count of this record's forms */
+  h+='<div class="small" style="margin:0 0 8px">'+nforms+(nforms===1?' form':' forms')+' with a composition. '+(FORMSEL.length-nforms)+' more are listed for reference; each opens with the reason instead of a formula.</div>';
   /* The forms this record has a composition for are the choices; the rest of
      the list is a reference. Fourteen buttons that all lead to "no data yet"
      read as a picker that is broken rather than a picker with two answers, so
@@ -536,7 +537,7 @@ function renderControls(){
   });
   h+='</div>';
   if(_offForms.length){
-    h+='<details class="formmore" style="margin-top:8px"><summary>Other forms ('+_offForms.length+')</summary>';
+    h+='<details class="formmore" style="margin-top:8px"><summary>Forms with no data ('+_offForms.length+')</summary>';
     h+='<div class="formgrid" style="margin-top:8px">';
     _offForms.forEach(function(f){
       h+='<button type="button" class="fbtn off" data-v="'+f[0]+'">'+esc(f[1])+'<i>no data yet</i></button>';
@@ -995,13 +996,6 @@ function formAvailable(a,k){
   if(k==='gel'&&a.gel) return true;
   return !!(FORMS[a.id]&&FORMS[a.id][k]);
 }
-/* the filter pills, one per form recForm() can return */
-var FORM_FILTERS=[
-  ['tablet','Tablet'],
-  ['capsule','Capsule'],
-  ['gel','Gel'],
-  ['docgap','Not built here']
-];
 function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) return FORMSEL[i][1]; } return k; }
 function noDataReason(a,k){
   if(k==='tablet') return 'No tablet composition is held for this API: its composition is a capsule fill, and no tablet source is recorded for it.';
@@ -3645,7 +3639,6 @@ function renderChips(list){
     var _nrec=recordTotal(), _nsub=substanceCount(), _nrow=rowCount();
     if(_nsub<_nrec) note.textContent+=' '+_nrec+' records, '+_nsub+' substances, '+_nrow+' rows: every record has a row of its own, and a substance with more than one record carries a heading above its rows.';
   }
-  try{ _paintFormFilters(); }catch(e){}
   var _sumEl=document.getElementById('lfSum');
   if(_sumEl){
     var _rs=_railSource();
@@ -3706,9 +3699,9 @@ function renderChips(list){
   /* the buttons count the rows they produce. The rows are APIs now, so the
      buttons count APIs: a filter that says 3 and then shows 5 rows is the defect
      this panel has produced three times. */
-  /* the form pills paint their own counts in _paintFormFilters, from the same
-     recForm() the card uses; a second counter here is how the two drifted apart
-     before */
+  /* the form facet is gone: the dosage-form filter row was removed on 27 December,
+     because the record's own Form picker answers the same question with the forms
+     that record actually has */
 
   if(S.formFilter) shown=shown.filter(function(a){ return matchForm(a,S.formFilter); });
   /* ONE group at a time. The pills above choose a form; under them sits that
@@ -5183,7 +5176,7 @@ var _bExc=document.getElementById('btnExc'); if(_bExc&&_bExc.tagName!=='A') _bEx
     /* one reset for the one row: "All" clears both questions */
     /* "All" clears both questions, the trials filter included: a reader who asks
        for every record means every record */
-    if(_f==='all'||_f===''){ S.formFilter=''; S.verOnly=false; try{ _paintFormFilters(); }catch(e){} }
+    if(_f==='all'||_f===''){ S.formFilter=''; S.verOnly=false; }
     /* "Records with my trials" is a filter over the same list, so it toggles and
        leaves the published/proposal choice where it was */
     if(_f==='trials'){
@@ -5760,88 +5753,10 @@ function matchForm(a,key){
   if(!key) return true;
   return formHeld(a,key);
 }
-function _pickForm(key){
-  /* a pill that is already lit is a second click on the same control: it goes
-     back to All records, the way the trials pill does. One control in the
-     panel behaving differently from its neighbours reads as a bug */
-  if(key&&(S.formFilter||'')===key) key='';
-  S.formFilter=key||null;
-  /* "All records" in the form row means every record, the trials filter
-     included: the two rows sit together and a reader who picks All is asking
-     for the whole library, not for the whole library minus a filter they cannot
-     see. The STATUS row's "All" does the same. */
-  if(!key) S.verOnly=false;
-  if(S.id && key && key!=='combo' && key!=='docgap'){
-    var a=byId[S.id];
-    if(a&&formAvailable(a,key)){
-      S.form=key;
-      try{ renderControls(); renderCard(); }catch(e){}
-    }
-  }
-  renderChips(DATA);
-}
 function _paintCoat(){
   Array.prototype.forEach.call(document.querySelectorAll('#coatseg button'),function(b){
     b.className=(b.getAttribute('data-v')===S.coat?'on':'');
   });
-}
-function _paintFormFilters(){
-  try{ _paintCoat(); }catch(e){}
-  var _src=(typeof _railSource==='function')?_railSource():DATA;
-  var elAll=document.getElementById('ffAllN');
-  if(elAll) elAll.textContent=apiRowsOf(_src).length;
-  FORM_FILTERS.forEach(function(f){
-    /* the number on a pill is the number of rows that pill produces: one row
-       per record, filtered by the same function the card reads */
-    var n=apiRowsOf(_src.filter(function(a){ return formHeld(a,f[0]); })).length;
-    var sp=document.querySelector('[data-n="'+f[0]+'"]');
-    if(!sp) return;
-    sp.textContent=String(n);
-    var b=sp.parentNode;
-    b.className='ff'+(S.formFilter===f[0]?' on':'');
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('#ffilter > .ff'),function(b){
-    var k=b.getAttribute('data-ff')||'';
-    b.className='ff'+(k===''?' all':'')+((S.formFilter||'')===k?' on':'');
-  });
-}
-function _buildFormFilters(){
-  var host=document.querySelector('.paneL')||document.querySelector('.wrap');
-  if(!host) return;
-  var has=document.getElementById('ffilter');
-  if(has){ _paintFormFilters(); return; }
-  var row=document.createElement('div');
-  row.className='ffilter'; row.id='ffilter';
-  row.innerHTML='<span class="flabel">Form</span>'+
-    '<button type="button" class="ff all" data-ff="">All records <span class="n" id="ffAllN">0</span></button>'+
-    '<div class="ffscroll" id="ffscroll" role="group" aria-label="Dosage form"></div>'+
-    '<div class="ffnote" id="ffnote">Every record has one form, and each record is counted under it: the four pills add up to the number of records.</div>';
-  var chipsEl=document.getElementById('chips');
-  /* the form band sits directly under the status band, so the two questions
-     read as one block; the A-Z row and the list follow both */
-  var _lf=document.getElementById('lfilter');
-  if(_lf&&_lf.parentNode) _lf.parentNode.insertBefore(row,_lf.nextSibling);
-  else host.insertBefore(row,chipsEl||null);
-  /* the record filters are a different unit from the substance filters; each
-     block says which unit it counts so the two are not read as one list */
-
-  var sc=row.querySelector('#ffscroll');
-  /* Four pills, one per value recForm() can return, which is the same function
-     the card uses to decide what form a record is. A pill therefore means what
-     it says, and because every record has exactly one form the four counts add
-     up to the number of records. The old pills were a second taxonomy: "tablet"
-     was a catch-all that swallowed every capsule, syrup and suppository, "gel"
-     matched two tablets, and the counts added to 91 over 52 records. */
-  FORM_FILTERS.forEach(function(f){
-    var b=document.createElement('button');
-    b.type='button'; b.className='ff'; b.setAttribute('data-ff',f[0]);
-    b.innerHTML=esc(f[1])+' <span class="n" data-n="'+f[0]+'">0</span>';
-    b.onclick=function(){ _pickForm(f[0]); };
-    sc.appendChild(b);
-  });
-  row.querySelector('.ff.all').onclick=function(){ _pickForm(''); };
-  _paintFormFilters();
-  setTimeout(function(){ try{ _paintFormFilters(); }catch(e){} try{ _wireLegendQ(); }catch(e){} },0);
 }
 /* the six sentences stay one click away: the ? is a real control (focusable,
    opens on click and on Enter/Space, closes on Escape) */
@@ -5907,7 +5822,6 @@ try{ if(vfUsed()) document.body.classList.add('used'); }catch(e){}
 function _mdAuto(){
   try{
     _buildListCtl();
-    _buildFormFilters();
     _mergeFilters();
     _buildWorkspace();
     _wireFront();
