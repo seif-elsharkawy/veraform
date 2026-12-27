@@ -6400,9 +6400,14 @@ function mdPrintWrap(on){
          not enough - the panel itself is hidden and the print carries the open
          tab only. Each cautions block is lifted out here, while the card is
          still in place, and put on the sheet after the body. */
+      /* two shapes carry cautions and they do not share a class: the tablet cards
+         put them in a <details> holding a ul.cau, the gel card puts them in a
+         div[data-cautions] holding a ul.blist. Both are collected here, or the gel
+         would keep printing a sheet with no cautions on it while every other card
+         printed them. */
       _printCau=[];
-      Array.prototype.forEach.call(document.querySelectorAll('#card .cau'),function(u){
-        var d=u.closest('details')||u;
+      Array.prototype.forEach.call(document.querySelectorAll('#card .cau, #card [data-cautions]'),function(u){
+        var d=(u.hasAttribute&&u.hasAttribute('data-cautions'))?u:(u.closest('details')||u);
         var pn=d.closest('.mdpanel');
         if(pn&&getComputedStyle(pn).display==='none'&&!_printCau.some(function(x){return x.el===d;})) _printCau.push({el:d,parent:d.parentNode});
       });
