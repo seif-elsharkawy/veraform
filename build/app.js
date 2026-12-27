@@ -3314,6 +3314,14 @@ function paintHeroHome(){
       }
       host.hidden=!host.children.length;
     }
+    /* Continue: only work that is genuinely unfinished, and in the one-line
+       header it is a control of its own rather than a group on the page */
+    var hc=document.getElementById('btnHContinue');
+    if(hc){
+      var hds=(typeof DRAFTS!=='undefined'&&DRAFTS)?DRAFTS:[];
+      hc.hidden=!hds.length;
+      hc.onclick=function(){ var b=document.getElementById('btnDrafts'); if(b) b.click(); };
+    }
     /* Continue: only work that is genuinely unfinished */
     var cg=document.getElementById('heroContinue'), cl=document.getElementById('heroContinueList');
     if(cg&&cl){
@@ -5118,7 +5126,16 @@ var _bExc=document.getElementById('btnExc'); if(_bExc&&_bExc.tagName!=='A') _bEx
     var t=e.target&&e.target.closest?e.target.closest('#relyBtn'):null;
     if(!t) return;
     var pn=panel(); if(!pn) return;
-    setOpen(pn.hidden);
+    var opening=pn.hidden;
+    setOpen(opening);
+    /* the link lives in the Tools drawer: on the way to the block the drawer
+       closes, and the block is scrolled to rather than left above the fold the
+       reader has already passed */
+    if(opening){
+      var x=document.querySelector('.mdrawer-x');
+      if(x&&!document.getElementById('toolsPanel').hidden) x.click();
+      try{ pn.scrollIntoView({block:'start',behavior:'smooth'}); }catch(err){}
+    }
   });
   document.addEventListener('keydown',function(e){
     if(e.key!=='Escape') return;
