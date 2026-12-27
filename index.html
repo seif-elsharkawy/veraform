@@ -21911,6 +21911,56 @@ function numberReferences(root){
        and no row in the current data departs from it */
   }
   if(!entries.length) return;
+  /* RULE 7, ONE DOCUMENT ONE ENTRY, APPLIED WHERE THE NUMBERS ARE MADE.
+     A row's note names a document the card already cites, so the note is that
+     document's and may not mint a second number for it. The pairs below are
+     written out because this is a reading, not a string test: "Ars Pharmaceutica,
+     Table 1" and "Maize starch in metronidazole tablets, Ars Pharm (Univ.
+     Granada)" are one paper, and no rule over the words could know that. A pair
+     folds only when both halves are on the same card: the note's opening, and
+     words only the owning entry carries. Every pointer is reissued with the
+     entry, so a row's number still lands on the row's own source. */
+  var NOTE_OWNER=[
+    ['ars pharmaceutica','maize starch in metronidazole tablets'],
+    ['the smpc','suprax 200 mg tablets'],
+    ['section 2 of the smpc','suprax 200 mg tablets'],
+    ['the paper this record cites','amoxicillin ir tablet formulation study'],
+    ['the approved label','shenzhen gaozhuo'],
+    /* one label, two registry records: the NMPA entry and the manufacturer's own
+       entry describe the same approved label, so the second is carried on the
+       first rather than numbered beside it */
+    ['\u56fd\u836f\u51c6\u5b57 h44021349','shenzhen gaozhuo','Also cited as: ']
+  ];
+  (function(){
+    var foldMap={}, folded=0;
+    for(var i=entries.length-1;i>=0;i--){
+      var e=entries[i], t=String(e.text||'').toLowerCase();
+      for(var k=0;k<NOTE_OWNER.length;k++){
+        var from=NOTE_OWNER[k][0], to=NOTE_OWNER[k][1];
+        if(t.indexOf(from)!==0) continue;
+        var owner=null;
+        for(var j=0;j<entries.length;j++){
+          if(j===i) continue;
+          if(String(entries[j].text||'').toLowerCase().indexOf(to)>=0){ owner=entries[j]; break; }
+        }
+        if(!owner) continue;
+        /* each folded sentence keeps its own label: the row's note and a second
+           registry record for the same label are different things and must not
+           print under one heading */
+        owner.note=(owner.note?owner.note+' ':'')+(NOTE_OWNER[k][2]||'The note on this row: ')+String(e.text).trim();
+        foldMap[e.n]=owner;
+        entries.splice(i,1); folded++; break;
+      }
+    }
+    if(!folded) return;
+    var renum={};
+    entries.forEach(function(en,idx){ renum[en.n]=idx+1; en.n=idx+1; });
+    Array.prototype.forEach.call(root.querySelectorAll('sup.rn[data-ref]'),function(sup){
+      var old=String(sup.getAttribute('data-ref'));
+      var target=foldMap[old]?foldMap[old].n:renum[old];
+      if(target&&String(target)!==old){ sup.setAttribute('data-ref',String(target)); sup.textContent='['+target+']'; }
+    });
+  })();
   try{ window.__vfRefEntries=entries; }catch(e){}
   var head=document.createElement('div'); head.className='sec refnumhead'; head.textContent='References';
   var ol=document.createElement('ol'); ol.className='reflist refnumlist';
@@ -21986,7 +22036,7 @@ function numberReferences(root){
         }
       }catch(_x){}
     }
-    li.innerHTML=esc(_et)+_more+(((KIND_WORD[e.kind]||'')&&!statesKind(_et,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    li.innerHTML=esc(_et)+_more+(e.note?' <span class="refnote">'+esc(String(e.note))+'</span>':'')+(((KIND_WORD[e.kind]||'')&&!statesKind(_et,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
     ol.appendChild(li);
   });
   var table=root.querySelector('.mbt');
