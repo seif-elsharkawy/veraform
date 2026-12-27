@@ -1168,16 +1168,33 @@ function proposedLevel(b){
   if(v>hi) v=hi;
   return +v.toFixed(2);
 }
+/* what to measure follows the job the excipient does: a viscosity test on an
+   alkaliser measures nothing. A function this tool cannot name a test for says
+   the level needs a source instead of inventing one. */
+var _MEASURE={
+  matrix:'a viscosity or swelling test on the polymer in this blend, and the release profile it gives at the chosen level',
+  alkaliser:'the microenvironmental pH inside the blend, and the pH and stability of the finished form',
+  glidant:'the flow of the blend, as flow time or angle of repose, and whether the die fills evenly at the press speed you run',
+  lubricant:'the ejection force it needs, and how sensitive the blend is to over-lubrication',
+  disintegrant:'the disintegration time, and the wetting the tablet shows at that level',
+  binder:'the strength of the granule, and the particle-size distribution it gives the granulate',
+  coating:'the film thickness, and the barrier it gives, measured on the finished unit',
+  diluent:'the fill weight, and the tablet weight the blend gives at that level'
+};
 function noBandWhy(b,name){
-  var want=(b&&b.want)?(_KINDWORD[b.want]||b.want):null;
+  var want=(b&&b.want)?b.want:null;
   var have=(b&&b.have&&b.have.length)?b.have.map(function(k){ return _KINDWORD[k]||k; }):null;
+  var meas=want?(_MEASURE[want]||null):null;
+  var head='';
   if(want&&have&&have.length){
-    return 'This tool holds a range for '+name+', but not for what it does in this form. It holds a '+have.join(' and a ')+' range; this row needs a '+want+' range, and none is held, so no level is drawn from the range that is here. The level has to come from a measurement on this form.';
+    head='This tool holds a range for '+name+', but not for what it does in this form: it holds a '+have.join(' and a ')+' range, and this row needs a '+(_KINDWORD[want]||want)+' range. No level is drawn from the range that is here. ';
+  }else if(want){
+    head='This tool holds no '+(_KINDWORD[want]||want)+' range for '+name+', so no level is drawn. ';
+  }else{
+    head='This tool holds no documented use-level range for '+name+', so no level is drawn. ';
   }
-  if(want){
-    return 'This tool holds no '+want+' range for '+name+', so no level is drawn. The level has to come from a measurement on this form: a viscosity or swelling test on the polymer in this blend, and the dissolution profile it gives at the chosen level, before a level is fixed.';
-  }
-  return 'This tool holds no documented use-level range for '+name+', so no level is drawn. The level has to come from a measurement on this form.';
+  if(meas) return head+'The level has to come from a measurement on this form: '+meas+', before a level is fixed.';
+  return head+'No test can be named for this function here, so the level needs a source rather than a test this tool invents.';
 }
 function proposalBlock(a,k,f){
   if(!f||!f.ings||!f.ings.length) return '';
@@ -1216,7 +1233,7 @@ function proposalBlock(a,k,f){
     var band=r.band&&!r.band.none?r.band:null;
     var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+'% w/w'+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
     var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
-    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'):('<span class="muted">'+esc(noBandWhy(r.band,r.name))+'</span>');
+    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
     h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
   });
   h+='</div>';
