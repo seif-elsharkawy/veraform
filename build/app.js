@@ -2387,7 +2387,7 @@ function renderCard(){
      marked not-applicable: it is not rendered at all, the same way the field in
      Properties is not rendered. A chip that says "not applicable" is still a
      chip about a field this form does not have. */
-  h+='<div class="badges">'+'<span class="b st '+_stCls(a)+'">'+esc(idxStatus(a))+'</span>'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+  h+='<div class="badges">'+'<span class="b st '+_stCls(a)+'">'+esc(idxStatus(a))+'</span>'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey" title="'+esc(String(a.process||'').replace(/\s+/g,' ').trim())+'">'+esc(_procLabel(a.process))+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
   /* a BCS class with nothing behind it is a bare claim: the note names the row
      or the report the class rests on, and where the sources disagree it prints
      both rather than choosing for the reader */
@@ -2801,6 +2801,35 @@ function _stCls(a){
   if(/proposal|no published|arithmetic only|no formula rows/.test(t)) return 'st-prop';
   if(/adapted/.test(t)) return 'st-ad';
   return 'st-grey';
+}
+/* The process chip is a label, not a paragraph. The process field is a sentence
+   on some records and five hundred characters on others, so splitting it on ';'
+   and hoping put a wall of prose in a chip on the gel card. This reads the route
+   the record itself names - never invents one - and otherwise shows the opening
+   of the process, cut at a word, with the whole text on the chip's title and in
+   the process line further down the card. */
+function _procLabel(p){
+  var t=String(p==null?'':p).replace(/\s+/g,' ').trim();
+  if(!t) return 'not stated';
+  if(/^not stated/i.test(t)) return 'not stated';
+  if(t.length<=58) return t;
+  var hits=[];
+  if(/wet granulation/i.test(t)) hits.push('wet granulation');
+  if(/dry granulation/i.test(t)) hits.push('dry granulation');
+  if(/roller compaction/i.test(t)) hits.push('roller compaction');
+  if(/direct compression/i.test(t)) hits.push('direct compression');
+  if(/fluid bed|drug layering/i.test(t)) hits.push('fluid bed');
+  if(/slug/i.test(t)&&!hits.length) hits.push('slugging');
+  if(hits.length){
+    var s2=hits.slice(0,2).join(' or ');
+    return s2.charAt(0).toUpperCase()+s2.slice(1);
+  }
+  var first=t.split(/[;.]/)[0].trim();
+  if(first.length<=58) return first;
+  var cut=first.slice(0,44);
+  var sp=cut.lastIndexOf(' ');
+  if(sp>24) cut=cut.slice(0,sp);
+  return cut.replace(/[,;:.\s]+$/,'')+'\u2026';
 }
 function apiStatus(sib){
   var n=sib.length, p=sib.filter(isPublished).length;
