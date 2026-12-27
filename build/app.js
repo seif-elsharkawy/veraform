@@ -6143,10 +6143,18 @@ function mdTitleRestore(){
 }
 window.addEventListener('beforeprint',function(){
   try{ }catch(e){}
+  /* the print stylesheet could not be trusted to win this one: a screen rule for
+     the master-detail column comes later in the sheet with the same weight, and
+     the library printed above the record. Setting it here settles it whatever the
+     cascade does, and afterprint puts it back. */
+  try{
+    var _pl=document.querySelector('.paneL');
+    if(_pl){ window.__plDisplay=_pl.style.display||''; _pl.style.setProperty('display','none','important'); }
+  }catch(e){}
   mdPrintHead(); mdPrintClean(true); mdPrintWrap(true);
   try{ if(window.__mdTitle==null) window.__mdTitle=document.title; document.title=mdPrintFileName(); }catch(e){}
 });
-window.addEventListener('afterprint',function(){ mdPrintWrap(false); mdPrintClean(false); mdTitleRestore(); try{ syncPin(); }catch(e){} });
+window.addEventListener('afterprint',function(){ try{ var _pl=document.querySelector('.paneL'); if(_pl&&window.__plDisplay!=null){ _pl.style.display=window.__plDisplay; window.__plDisplay=null; } }catch(e){} mdPrintWrap(false); mdPrintClean(false); mdTitleRestore(); try{ syncPin(); }catch(e){} });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') mdTitleRestore(); });
 var rtabT=null;
 function rtabSoon(){ if(rtabT) return; rtabT=setTimeout(function(){ rtabT=null; try{ rtabPass(); }catch(e){} try{ mdEnsure(); }catch(e){} },60); }

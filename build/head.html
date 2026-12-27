@@ -1483,7 +1483,13 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
   /* the printed mark sits at z-index -1, so the page-level surfaces must not paint
      over it: the white comes from html alone. */
   #bsheet,.bsdoc,.paneR,.card,.wrap{background:transparent!important}
-  header,.rely,.paneL,.toolbar,.searchbox,#controls,.stickstack,.namestrip,.secbar,#mdPrint,.sheet,#bsheet,.chipselwrap,.legend{display:none!important}
+  /* the hide has to outrank the screen rule further down this sheet, which sets
+     .paneL{display:block!important} for the master-detail layout: same
+     specificity and later in the file wins, so the library pane survived into
+     print and the sheet opened with the index. The record pane is the only one
+     that prints. */
+  html body .paneL,html body header,html body .rely,html body .toolbar,html body .searchbox,html body #controls,html body .stickstack,html body .namestrip,html body .secbar,html body #mdPrint,html body .sheet,html body #bsheet,html body .chipselwrap,html body .legend{display:none!important}
+  html body .paneR{display:block!important}
   .wrap{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
   .paneR{display:block!important;position:relative!important;z-index:1!important;height:auto!important;min-height:0!important;overflow:visible!important;border:0!important;padding:0!important;box-shadow:none!important}
   .card{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:transparent!important}
@@ -2142,6 +2148,19 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
 
 /* the reset chip duplicates "All 52" and is the one that strands on its own row */
 .paneL .lfilter .ff{padding-left:11px!important;padding-right:11px!important}
+</style>
+
+<style id="printscope">
+/* The main page's own print is the record, nothing else. This block sits last in
+   the sheet on purpose: the print rules earlier carry the same weight as the
+   screen rules that come after them, and a later .paneL{display:block!important}
+   was winning, so the library pane printed above the record. */
+@media print{
+  html body .paneL,html body .toolbar,html body .searchbox,html body #controls,
+  html body .stickstack,html body .namestrip,html body .secbar,html body .legend,
+  html body header.hero,html body .rely,html body .chipselwrap{display:none!important}
+  html body .paneR{display:block!important;max-width:none!important;margin:0!important}
+}
 </style>
 </head>
 <body>
