@@ -31,6 +31,45 @@
     if(f){ var a=document.getElementById('backRecord'); a.href='index.html'+f; a.hidden=false; }
   }catch(e){}
 })();
+/* The sheets carried their own filters, which ran inside the app. On a page they
+   are wired here, against the same markup, so a reader can still narrow the
+   list. Nothing in the document text changes; the filter only hides rows. */
+(function(){
+  var main=document.querySelector('.docmain'); if(!main) return;
+  function norm(s){ return (s||'').toLowerCase(); }
+  var exq=main.querySelector('#exq'), items=main.querySelectorAll('.exitem');
+  if(exq&&items.length){
+    var none=document.createElement('p'); none.className='docnone'; none.textContent='Nothing matches that filter.'; none.hidden=true;
+    if(items[0].parentNode) items[0].parentNode.insertBefore(none,items[0]);
+    var applyEx=function(){
+      var q=norm(exq.value).trim(), n=0;
+      Array.prototype.forEach.call(items,function(it){ var hit=!q||norm(it.textContent).indexOf(q)>=0; it.hidden=!hit; if(hit) n++; });
+      none.hidden=!!n;
+    };
+    exq.addEventListener('input',applyEx); applyEx();
+  }
+  var sr=main.querySelectorAll('.srec'), find=main.querySelector('#srFind'), btns=main.querySelectorAll('[data-sf]');
+  if(sr.length&&(find||btns.length)){
+    var f='all';
+    var applySr=function(){
+      var q=norm(find&&find.value).trim(), n=0;
+      Array.prototype.forEach.call(sr,function(c){
+        var badge=((c.querySelector('.sbadge')||{}).textContent||'');
+        var okB=f==='all'||(f==='pub'&&/published/i.test(badge))||(f==='start'&&/starting/i.test(badge));
+        var okQ=!q||norm(c.textContent).indexOf(q)>=0;
+        c.hidden=!(okB&&okQ); if(okB&&okQ) n++;
+      });
+      var nEl=document.getElementById('srNone'); if(nEl) nEl.hidden=!!n;
+    };
+    if(find) find.addEventListener('input',applySr);
+    Array.prototype.forEach.call(btns,function(b){ b.addEventListener('click',function(){
+      f=b.getAttribute('data-sf')||'all';
+      Array.prototype.forEach.call(btns,function(x){ x.classList.toggle('on',x===b); });
+      applySr();
+    }); });
+    applySr();
+  }
+})();
 </script>
 </body>
 </html>
