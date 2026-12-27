@@ -455,6 +455,25 @@ function _updateDl(a){
     }
   }catch(e){ el.textContent='\u2013'; }
 }
+/* The two tools the reviewer named - the strength strip and the weight bar with
+   its caveat - sit above the record's name because they are drawn in the shell's
+   control row, which is a sibling above the card. They move into a band in the
+   record head, so the name comes first and those two come under it.
+   The dose and coating editors stay where they are: they are the panel the weight
+   bar opens, and on the refusal view there is no head to move anything into, so
+   moving them would take them off the page exactly when a reader needs them. */
+function ctlBandMove(){
+  try{
+    var host=document.getElementById('controls');
+    var rh=document.querySelector('#card .card .rhead');
+    if(!host||!rh) return;
+    var band=rh.querySelector('.ctlband');
+    if(!band){ band=document.createElement('div'); band.className='ctlband'; rh.appendChild(band); }
+    Array.prototype.slice.call(host.children).forEach(function(el){
+      if(/\bsstrip\b|\btwbar\b/.test(el.className||'')) band.appendChild(el);
+    });
+  }catch(e){}
+}
 function renderControls(){
   var a=byId[S.id]; if(!a){ctl.innerHTML='';return;}
   /* a documented composition is not built here, so it has no controls - but it
@@ -5480,6 +5499,7 @@ function mdEnsurePrint(){
       var _pb2=document.getElementById('mdPrint');
       if(_pb2&&_pb2.parentNode===_rh2) _rh2.insertBefore(_fc,_pb2); else _rh2.appendChild(_fc);
     }
+    ctlBandMove();
   }catch(e){}
 }
 function mdRefHome(host){
