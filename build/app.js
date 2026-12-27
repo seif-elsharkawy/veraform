@@ -2647,7 +2647,10 @@ function subName(k){
 }
 function formWord(a){
   var f=recForm(a);
-  if(f==='docgap') return 'not built here';
+  /* a documented composition is a finished thing, not unfinished work: the
+     record prints the document's own composition, and the tool simply does not
+     build a formula for that form */
+  if(f==='docgap') return 'documented composition';
   return {tablet:'tablet',capsule:'capsule',gel:'gel'}[f]||f;
 }
 /* the strength a record is: the active mass its own composition carries, and
@@ -2779,7 +2782,7 @@ function strengthStrip(a){
   return h;
 }
 function idxStatus(a){
-  if(a.kind==='docgap') return 'not built here';
+  if(a.kind==='docgap') return 'documented composition';
   if(recForm(a)==='gel') return 'composition only';
   /* rowStateTag answers a question about a row's level, not about the record's
      provenance: on a record whose card says "Published formula, used as stated"
