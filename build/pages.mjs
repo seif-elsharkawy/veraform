@@ -48,6 +48,8 @@ const PAGE_CSS = `
 .docmain p,.docmain li{font-size:13.8px;line-height:1.6;color:#243642}
 .docfoot{max-width:900px;margin:0 auto;padding:0 18px 40px;color:#5a6b78;font-size:12px;line-height:1.6}
 .docfoot a{color:#0b62d6}
+.docnone{color:#5a6b78;font-size:13.5px;margin:10px 0 0}
+.docmain [hidden]{display:none!important}
 @media (max-width:520px){.docwrap{padding:18px 12px 40px}.docmain{padding:14px 12px 18px}.docmain h2{font-size:17px}.docbar{padding:10px 12px;gap:9px}.docwrap h1{font-size:22px}}
 `;
 
@@ -70,6 +72,20 @@ for (const d of DOCS) {
     } catch (e) { return false; }
   }, d.fn);
   await page.waitForTimeout(900);
+  if (d.fn === 'aboutSheet') {
+    /* the owner sign-in only means anything inside the app; on its own page the
+       form would be a dead control, so it is replaced by a sentence that says
+       where the owner view lives. Nothing else on the page changes. */
+    await page.evaluate(() => {
+      const bd = document.getElementById('sheetBody'); if (!bd) return;
+      const form = bd.querySelector('.askform'); if (form) form.remove();
+      const note = document.createElement('div');
+      note.className = 'iidp';
+      note.textContent = 'The owner view exists inside the app: signing in there reads the questions people leave, and nothing else. This page cannot sign you in.';
+      bd.appendChild(note);
+    });
+    await page.waitForTimeout(200);
+  }
   const got = await page.evaluate(() => {
     const t = document.getElementById('sheetTitle'), bd = document.getElementById('sheetBody'), sh = document.getElementById('sheet');
     return { title: t ? t.textContent.trim() : '', body: bd ? bd.innerHTML : '', open: sh ? !sh.hidden : false };
@@ -134,6 +150,45 @@ for (const d of DOCS) {
     var f=new URLSearchParams(location.search).get('from');
     if(f){ var a=document.getElementById('backRecord'); a.href='index.html'+f; a.hidden=false; }
   }catch(e){}
+})();
+/* The sheets carried their own filters, which ran inside the app. On a page they
+   are wired here, against the same markup, so a reader can still narrow the
+   list. Nothing in the document text changes; the filter only hides rows. */
+(function(){
+  var main=document.querySelector('.docmain'); if(!main) return;
+  function norm(s){ return (s||'').toLowerCase(); }
+  var exq=main.querySelector('#exq'), items=main.querySelectorAll('.exitem');
+  if(exq&&items.length){
+    var none=document.createElement('p'); none.className='docnone'; none.textContent='Nothing matches that filter.'; none.hidden=true;
+    if(items[0].parentNode) items[0].parentNode.insertBefore(none,items[0]);
+    var applyEx=function(){
+      var q=norm(exq.value).trim(), n=0;
+      Array.prototype.forEach.call(items,function(it){ var hit=!q||norm(it.textContent).indexOf(q)>=0; it.hidden=!hit; if(hit) n++; });
+      none.hidden=!!n;
+    };
+    exq.addEventListener('input',applyEx); applyEx();
+  }
+  var sr=main.querySelectorAll('.srec'), find=main.querySelector('#srFind'), btns=main.querySelectorAll('[data-sf]');
+  if(sr.length&&(find||btns.length)){
+    var f='all';
+    var applySr=function(){
+      var q=norm(find&&find.value).trim(), n=0;
+      Array.prototype.forEach.call(sr,function(c){
+        var badge=((c.querySelector('.sbadge')||{}).textContent||'');
+        var okB=f==='all'||(f==='pub'&&/published/i.test(badge))||(f==='start'&&/starting/i.test(badge));
+        var okQ=!q||norm(c.textContent).indexOf(q)>=0;
+        c.hidden=!(okB&&okQ); if(okB&&okQ) n++;
+      });
+      var nEl=document.getElementById('srNone'); if(nEl) nEl.hidden=!!n;
+    };
+    if(find) find.addEventListener('input',applySr);
+    Array.prototype.forEach.call(btns,function(b){ b.addEventListener('click',function(){
+      f=b.getAttribute('data-sf')||'all';
+      Array.prototype.forEach.call(btns,function(x){ x.classList.toggle('on',x===b); });
+      applySr();
+    }); });
+    applySr();
+  }
 })();
 </script>
 </body>
