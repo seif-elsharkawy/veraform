@@ -1068,6 +1068,107 @@ function dropEmptyGroups(root){
     });
   }catch(e){}
 }
+/* ---- the tool's proposal ------------------------------------------------
+   Some forms carry the label's ingredient list and no published formula. The
+   card has nothing to calculate from, so the tool proposes a level for each
+   excipient. Every level sits inside a range the tool already holds from a
+   named document, and the range and that document are printed beside it. A row
+   with no range says so and says what must be measured. None of it is a
+   recommendation: the badge and the sentence say whose proposal it is. */
+var _BANDIDX=null;
+function bandIndex(){
+  if(_BANDIDX) return _BANDIDX;
+  var ix={};
+  try{
+    var recs=(typeof DATA!=='undefined'&&DATA)?DATA:((REG&&REG.records)||[]);
+    recs.forEach(function(r){
+      (r.formula||[]).forEach(function(row){
+        if(!row||row.length<9) return;
+        var nm=String(row[0]||'').toLowerCase().trim();
+        var lo=row[5], hi=row[6];
+        if(lo==null||hi==null) return;
+        if(ix[nm]) return;
+        var _c=String(row[8]||'');
+        var _backed=!/no guideline basis|not taken from a named published source/i.test(_c);
+        ix[nm]={lo:lo,hi:hi,cite:_c,rec:r.id,name:String(row[0]||''),backed:_backed};
+      });
+    });
+  }catch(e){}
+  _BANDIDX=ix; return ix;
+}
+function bandFor(name){
+  var ix=bandIndex(), k=String(name||'').toLowerCase().trim();
+  if(!k) return null;
+  if(ix[k]) return ix[k];
+  var best=null;
+  Object.keys(ix).forEach(function(key){
+    if(key.indexOf(k)===0||k.indexOf(key)===0){
+      if(!best||key.length<best.key.length) best={key:key,v:ix[key]};
+    }
+  });
+  return best?best.v:null;
+}
+function proposedLevel(b){
+  if(!b) return null;
+  var lo=+b.lo, hi=+b.hi;
+  if(!(hi>lo)) return lo;
+  var mid=(lo+hi)/2;
+  var step=(hi-lo)>8?1:((hi-lo)>2?0.5:0.25);
+  var v=Math.round(mid/step)*step;
+  if(v<lo) v=lo;
+  if(v>hi) v=hi;
+  return +v.toFixed(2);
+}
+function proposalBlock(a,k,f){
+  if(!f||!f.ings||!f.ings.length) return '';
+  var solid=/^(tablet|capsule)/i.test(String(f.df||''));
+  var rows=[], sum=0, unresolved=[];
+  f.ings.forEach(function(x){
+    splitIngs(x.n).forEach(function(nm){
+      var b=bandFor(nm), lv=(b&&b.backed!==false)?proposedLevel(b):null;
+      if(lv==null) unresolved.push(nm); else sum+=lv;
+      rows.push({name:nm,fn:fnForForm(nm,x.f,solid),band:b,level:lv});
+    });
+  });
+  if(!rows.length) return '';
+  /* the strength, as a number: a.dose is the label's dosing sentence, not a
+     figure, and reading it as one printed a tablet weight of NaN */
+  var dose=null;
+  try{
+    var _s=String((f&&f.str)||'').match(/(\d+(?:\.\d+)?)/);
+    if(_s) dose=+_s[1];
+    else if(a&&a.refDose!=null&&!isNaN(+a.refDose)) dose=+a.refDose;
+  }catch(e){}
+  var w=(dose!=null&&sum>0&&sum<95)?+(dose/(1-sum/100)).toFixed(1):null;
+  var h='<div class="fproposal" data-proposal="1">';
+  h+='<div class="fphead"><span class="fpbadge">The tool\u2019s proposal</span><b>Proposed composition for this form</b></div>';
+  h+='<p class="small" style="margin:6px 0 8px">This form carries the label\u2019s ingredient list and no published formula, so nothing here is a documented composition. Each level below is a level this tool proposes, chosen inside a range that a named document states for that excipient\u2019s use; the range and the document are printed beside it, so a level can be checked against the range rather than trusted because it is printed. A row the tool holds no range for says so and says what must be measured before it can be fixed. Change any level and the batch figures below change with it.</p>';
+  /* Rows are a grid, not a <table>. The composition pipeline wraps every table
+     in the card in its own sideways-scrolling wrapper and re-classifies it on a
+     tab click, which lifts a table out of the block that explains it; the block
+     then reads as a heading over nothing. A grid of rows cannot be taken away
+     from its own block, and it still carries table roles for a reader that
+     needs them. */
+  h+='<div class="fpt" data-proposal-table="1" role="table">';
+  h+='<div class="fptrow fpthead" role="row"><span role="columnheader">Ingredient</span><span role="columnheader">Function</span><span role="columnheader">Range stated for this use</span><span role="columnheader">The tool\u2019s level</span><span role="columnheader">Where the range comes from</span></div>';
+  rows.forEach(function(r){
+    var range=r.band?(esc(r.band.lo)+'\u2013'+esc(r.band.hi)+'% w/w'+(r.band.backed===false?'<br><span class="muted">not from a named document</span>':'')):'<span class="muted">no range held</span>';
+    var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
+    var cite=r.band?('<span class="cite" data-cite="'+esc(r.band.cite)+'">'+esc(r.band.cite)+'</span>'+(r.band.backed===false?' The level for this row is not fixed here: a range without a named document behind it cannot support a proposed level, so it is left to be measured.':'')):'<span class="muted">This tool holds no documented use-level range for '+esc(r.name)+'. The level has to come from a measurement on this form: a viscosity or swelling test on the matrix polymer in this blend, and the dissolution profile it gives at the chosen level, before a level is fixed.</span>';
+    h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
+  });
+  h+='</div>';
+  var tail='<p class="small" style="margin:8px 0 0">';
+  if(w!=null){
+    tail+='The levels with a range add to <b>'+esc(+sum.toFixed(2))+'% w/w</b>. On a '+esc(dose)+' mg label claim that puts the tablet at about <b>'+esc(w)+' mg</b>, which is the label claim plus the excipients this block can fix, not a published tablet weight. ';
+  }else{
+    tail+='The levels with a range add to <b>'+esc(+sum.toFixed(2))+'% w/w</b>; no tablet weight is derived while a row is unresolved. ';
+  }
+  if(unresolved.length) tail+='<b>'+esc(unresolved.length)+' row'+(unresolved.length>1?'s':'')+' unresolved</b> ('+esc(unresolved.join(', '))+'), so both figures move once '+(unresolved.length>1?'those rows are':'that row is')+' measured.';
+  tail+='</p>';
+  h+=tail+'</div>';
+  return h;
+}
 function formCard(a,k){
   if(k==='gel'&&a.gel&&window.gelCard) return window.gelCard(a);
   var f=(FORMS[a.id]||{})[k];
@@ -1102,6 +1203,7 @@ function formCard(a,k){
   if(/_(er|sr|xr)$/i.test(String(k||''))&&a.spec&&a.spec.rows&&a.spec.rows.length){
     h+='<div class="formwarn" data-specform="1"><b>This monograph is not this form\u2019s.</b> The only monograph this record holds is written for the immediate-release article. This tool holds no extended-release monograph for this API, so the limits under Performance Testing Considerations are not this form\u2019s: they are printed for reference, and none of them is a limit to meet on a batch of this form.</div>';
   }
+  try{ h+=proposalBlock(a,k,f); }catch(e){}
   if(m.proc) h+='<h3>Process</h3><p style="font-size:14px;margin:0">'+esc(m.proc)+'</p>';
   if(m.ctrl&&m.ctrl.length){ h+='<h3>Critical controls for this form</h3><ul class="cau">'; m.ctrl.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
   if(m.notes&&m.notes.length){ h+='<h3>Formulation points to preserve</h3><ul class="cau">'; m.notes.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
@@ -6529,6 +6631,9 @@ function mergedUI(a){
       }
       if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Formula Summary';
       if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Formula Composition';
+      /* the proposed composition is a composition block: it carries its own
+         table, and the bare-table rule below would hoist that table out of it */
+      if(el.hasAttribute&&el.hasAttribute('data-proposal')) return 'Formula Composition';
       /* the one line that counts what the composition rows are made of belongs
          to the composition, not to the summary: it is counted from the rows
          below it and means nothing away from them */
@@ -6625,6 +6730,7 @@ function mergedUI(a){
     if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Composition';
+    if(el.hasAttribute&&el.hasAttribute('data-proposal')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-compnote')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
