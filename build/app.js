@@ -6275,7 +6275,7 @@ function mergedUI(a){
     panel.setAttribute('data-grouped','1');
     /* the trial block and the print bar arrive inside the basis box: lift them
        out so they can be sectioned on their own */
-    ['[data-trial1]','[data-briefbar]'].forEach(function(sel){
+    ['[data-trial1pointer]','[data-briefbar]'].forEach(function(sel){
       var el=panel.querySelector(sel);
       if(el&&el.parentNode!==panel) panel.insertBefore(el,el.parentNode);
     });
@@ -6285,7 +6285,10 @@ function mergedUI(a){
                ['Performance Testing Considerations',false],['Export & Reports',false]];
     function sectOf(el){
       var c=(el.className||'').toString();
-      if(el.hasAttribute&&el.hasAttribute('data-trial1')) return 'First Development Trial';
+      /* the card carries one sentence about the first trial: it says the trial
+         is written out in full on the Development Trials tab, so it opens that
+         section here rather than sitting in the summary */
+      if(el.hasAttribute&&el.hasAttribute('data-trial1pointer')) return 'First Development Trial';
       if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Scientific Rationale';
       if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Scientific Rationale';
       if(el.hasAttribute&&el.hasAttribute('data-sum')) return 'Formula Summary';
@@ -6355,10 +6358,6 @@ function mergedUI(a){
     if(el.hasAttribute&&el.hasAttribute('data-comphead')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-compnote')) return 'Composition';
-    /* the trial this formula starts with is drawn on the Composition tab, in
-       its own section: the Development Trials tab carries the trials after it,
-       so the block is routed before the class rule that claims a trial */
-    if(el.hasAttribute&&el.hasAttribute('data-trial1')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';

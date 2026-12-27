@@ -1061,8 +1061,7 @@ function gelCard(a){
   h+='<div class="wg" data-notmodelled="1"><div class="wgh">What this tool does not predict</div><div class="wgi"><div class="wgd">'+
     'No viscosity in mPa.s, no yield value, no clarity or haze, no micelle size, no shelf life, no degradation rate, and no prediction of how the gel behaves at 40 C or 75% RH. '+
     'What it does is put the arithmetic and the cited statements side by side so the bench work starts from a stated formula rather than an assumed one.</div></div></div>';
-  if(a&&a.trial&&a.trial.order&&a.trial.order.length>1) h+=trialSheet(a,{only:'first'});
-  h+=trialSheet(a,{skipFirst:true});
+  h+=trialSheet(a);
   if(window.trialForm) h+=trialForm(a);
   return h;
 }
@@ -2394,17 +2393,6 @@ function trialSheet(a,opts){
   opts=opts||{};
   var t=a&&a.trial;
   if(!t||!t.order||!t.order.length) return '';
-  /* the trial this formula starts with is drawn once, on the Composition tab,
-     in the First Development Trial section: this call renders that one trial
-     and nothing else, so the pointer on the sheet is true */
-  if(opts.only==='first'){
-    var h1='<div class="trial" data-trial="1" data-trial1="1">';
-    h1+='<h3>First development trial</h3>';
-    h1+='<p class="tintro">'+esc(t.head||'')+'</p>';
-    h1+=oneTrial(t.order[0]);
-    h1+='</div>';
-    return h1;
-  }
   var h='<div class="trial" data-trial="1">';
   h+='<h3>Next trial sheet</h3>';
   h+='<p class="tintro">'+esc(t.head||'')+'</p>';
