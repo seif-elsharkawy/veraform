@@ -294,7 +294,7 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Reparil-Gel N. As this record records it: form and route Gel, topical; physical description Transparent, colourless to light yellow gel with an aromatic odour; packaging Carton box containing 1 aluminium sealed collapsible tube of 40 g gel with an HDPE cap, with the leaflet; composition Lavender oil, Orange-flower oil (neroli oil), Carbomer 980, Macrogol-6-glycerol caprylocaprate, Disodium edetate, Trometamol, Isopropyl alcohol, Purified water; shelf life 3 years, and 6 months after opening the container; storage Store at a temperature not exceeding 30 C",
      "url": "per record, see eda.leaflet",
-     "retrieved": "2026-12-24",
+     "retrieved": "2026-12-25",
      "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--aescin-deas-gel": {
