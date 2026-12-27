@@ -2651,7 +2651,7 @@ function trialFormGeneral(a){
   }
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
   h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
-  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div class="small" data-twhy="1" style="margin:6px 0 0">Save this trial stays disabled until you tick the box above: a saved trial cannot be edited or deleted from this page.</div><div id="t_result"></div>';
   if(list.length) h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b></div>';
   return h+'</div>';
 }
@@ -2682,7 +2682,7 @@ function trialFormGel(a){
   h+='</div>';
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
   h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
-  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div id="t_result"></div>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div class="small" data-twhy="1" style="margin:6px 0 0">Save this trial stays disabled until you tick the box above: a saved trial cannot be edited or deleted from this page.</div><div id="t_result"></div>';
   if(list.length){
     h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
     list.forEach(function(e){
