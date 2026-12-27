@@ -1857,7 +1857,7 @@ function renderCard(){
        a value; it exists but is empty and says which kind of empty; or it does
        not apply to this dosage form and is not rendered at all. BCS is an oral
        solid's classification, so a gel does not show the field. */
-    var _props=[['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
+    var _props=[['Usual dose',a.dose],['Solubility',a.sol],[S.form==='gel'?'pH target':'pH stability',a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
     if(S.form!=='gel') _props.unshift(['BCS class',a.bcs]);
     _props.forEach(function(x){
       /* an empty field says which kind of empty it is: this tool has not
@@ -5974,6 +5974,11 @@ function mergedUI(a){
        references. It used to be held out of the classifier entirely, which left
        it a face-level block and showed it under every tab. */
     if(el.hasAttribute&&el.hasAttribute('data-coverage')) return 'References & Source Records';
+    /* the pH target block is the formula's own business: it says what the target
+       is, where it comes from and what was measured, so it sits with the formula
+       and not with the risk blocks it shares a class with */
+    if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Composition';
+    if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';

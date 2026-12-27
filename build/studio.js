@@ -849,6 +849,7 @@ function gelCard(a){
   h+=trial1Block(a);
   h+=briefBar(a);
   h+='</div>';
+  h+=phTargetBlock(a);
   /* the head strip: the same four numbers the tablet card opens with, on the
      record's own basis. A gel has no tablet weight, so the second cell is the
      batch the percentages are taken over, and the third is the actives' mass in
@@ -912,6 +913,7 @@ function gelCard(a){
   h+='</tbody></table>';
   h+='<p class="small">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Each row is a weighed percentage of the batch, so the grams follow from it and the batch size.</p>';
+  h+=neutraliserBlock(a);
   /* checks */
   var apis=(g.apis||[]).map(function(x){
     /* the strength a check prints is the row's, not a stored copy of it: editing
@@ -978,7 +980,7 @@ function gelCard(a){
   apis.forEach(function(x){
     if(x.pka==null) return;
     var f=1/(1+Math.pow(10,x.pka-pH));
-    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at the record\u2019s target pH '+f2(pH)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
+    h+='<div class="wgi" data-check="ionisation"><div class="wgt">'+esc(x.name)+' at Veraform\u2019s starting target pH '+f2(pH)+': '+f2(100*f)+'% of the salicylate is ionised</div>'+
       '<div class="wgd"><span class="cite" data-cite="PubChem CID 338, salicylic acid: pKa 2.97, recorded without a temperature (a second entry in the same record gives 2.98 at 20 C)">'+esc(x.pka_src)+'</span> Fraction ionised = 1 / (1 + 10^(pKa - pH)) = 1 / (1 + 10^('+x.pka+' - '+pH+')) = '+f2(100*f)+'%. '+
       'That is arithmetic from a cited constant. It says the acid is in solution as the anion at this pH, which is what the salt form relies on; it says nothing about how the gel behaves over time.</div></div>';
   });
@@ -990,7 +992,7 @@ function gelCard(a){
   }
   /* preservative */
   if(water>50){
-    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is the record\u2019s target pH '+f2(pH)+'. '+
+    h+='<div class="wgi" data-check="preservative"><div class="wgt">A water-continuous gel is a microbial growth medium</div><div class="wgd">Water is '+f2(water)+'% of this batch and the pH is Veraform\u2019s starting target of '+f2(pH)+'. '+
       (alcohols.length?('The formula carries '+alcoholSay+' (proposed), which slows growth but is not a preservative system on its own at that level. '):'')+
       'Decide deliberately: either add a preservative and test its efficacy in this vehicle, or show that the alcohol level and the container close the risk. This tool does not choose for you and does not score preservative efficacy.</div></div>';
   }
@@ -1399,6 +1401,58 @@ function unknownsBlock(a){
 }
 window.unknownsBlock=unknownsBlock;
 
+/* ---- the neutraliser, read against its own source ----------------------
+   The ratio on the Trometamol row is a chart figure. This block sets it beside
+   the stoichiometric figure from the same data sheet's constants, because a
+   reader who does that arithmetic deserves to find it already done, and
+   because the two numbers are different. Neither is a final amount. */
+function neutraliserBlock(a){
+  var rows=a.formula||[];
+  var t=rows.filter(function(r){ return /trometamol/i.test(String(r[0]||'')); })[0];
+  var c=rows.filter(function(r){ return /carbomer/i.test(String(r[0]||'')); })[0];
+  if(!t||!c) return '';
+  var tp=Number(t[2]), cp=Number(c[2]);
+  if(!isFinite(tp)||!isFinite(cp)||cp<=0) return '';
+  var chart=cp*1.32;                 /* 3.3 parts of a 40% solution per part polymer */
+  var stoichLo=cp*(1/80)*121.14, stoichHi=cp*(1/76)*121.14;
+  var h='<div class="wg" data-neutraliser="1"><div class="wgh">The neutraliser: the chart\u2019s ratio, what stoichiometry says, and why '+f2(tp)+'% is a starting point</div>';
+  h+='<div class="wgi"><div class="wgd">'+
+     '<span class="rkind manufacturer" data-kind="manufacturer">manufacturer</span> Lubrizol technical data sheet TDS-237, <i>Neutralizing Carbopol and Pemulen in Aqueous and Hydroalcoholic Systems</i>, edition 16 September 2009, Figure 4 (the neutralisation ratio chart): <b>3.3 parts of a 40% tromethamine solution per 1.0 part Carbopol polymer, for exact neutralisation at pH 7.0</b>. The 40% is part of the figure, not a detail of it: 3.3 parts of solution carries about 1.32 parts of tromethamine itself per part of polymer, which at this record\u2019s '+f2(cp)+'% carbomer is <b>about '+f2(chart)+'% tromethamine</b>.</div></div>';
+  h+='<div class="wgi"><div class="wgd">'+
+     '<span class="rkind derived" data-kind="derived">derived</span> The chart is a practical recommendation, not a stoichiometric equivalence, and the gap is worth printing. The same data sheet states that these polymers share an equivalent weight of 76 \u00b1 4 g/eq, and tromethamine is 121.14 g/mol, so full neutralisation of 1 g of polymer takes about 1.51-1.59 g of tromethamine: at '+f2(cp)+'% carbomer, <b>about '+f2(stoichLo)+' to '+f2(stoichHi)+'%</b>, against the chart\u2019s '+f2(chart)+'%. The chart\u2019s other rows sit below strict stoichiometry in the same way (sodium hydroxide at 2.3 parts of an 18% solution per part polymer works out at about 0.010 equivalents per gram, against 0.013 at that equivalent weight). <b>Neither number is a final neutralisation amount for this formula.</b></div></div>';
+  h+='<div class="wgi"><div class="wgd">'+
+     '<span class="rkind proposal" data-kind="proposal">this tool\u2019s proposal</span> This row carries <b>'+f2(tp)+'% w/w</b>: '+Math.round(100*tp/chart)+'% of the chart\u2019s ratio and about '+Math.round(100*tp/stoichHi)+' to '+Math.round(100*tp/stoichLo)+'% of the stoichiometric figure. That is why it is labelled a starting point. A batch neutralised at '+f2(tp)+'% may not reach pH 7.00, and this card does not claim it will. The amount that is right is the amount that brings <i>this</i> batch to the measured pH: add the neutraliser in portions, measure, and let the reading decide.</div></div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---- the pH target, and what was measured -------------------------------
+   The target is this tool's own: no source for this product states a pH.
+   It sits inside the manufacturer's viscosity window, and the card says so
+   where the number is printed rather than in a footnote. The measured side is
+   read back from the last saved trial, so the target and the reading sit in
+   one place and cannot drift apart. */
+function phTargetBlock(a){
+  var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
+  var list=[]; try{ list=trialsFor(a.id)||[]; }catch(e){ list=[]; }
+  var last=list.length?list[list.length-1]:null;
+  var v=function(x,suffix){ if(x==null||x===''||(typeof x==='number'&&!isFinite(x))) return '<span class="muted">not recorded</span>'; return esc(String(x))+(suffix||''); };
+  var h='<div class="wg" data-phtarget="1"><div class="wgh">pH: the target, where it comes from, and what was measured</div>';
+  h+='<div class="wgi"><div class="wgt">Target pH '+target+' <span class="rkind proposal" data-kind="proposal">this tool\u2019s starting target</span></div>'+
+     '<div class="wgd">No source for this product states a pH: the EDA-approved leaflet, the Polish summary of product characteristics sections this record uses, and the register entry print none. '+target+' sits inside the manufacturer\u2019s window, not in a specification: Lubrizol\u2019s formulation guide (document 20-237402, 2020, p.5) puts maximum viscosity typically at pH 6.0-7.0 and says at p.10 that neutraliser is introduced gradually, and TDS-237 (edition 16 September 2009) puts optimum viscosity typically at pH 6.5-7.5 and draws its neutralisation chart at pH 7.0. It is a starting point to titrate to, and the batch decides.</div></div>';
+  h+='<div class="wgi"><table class="tbt"><thead><tr><th>pH</th><th>Value</th></tr></thead><tbody>'+
+     '<tr><td class="nm">Target</td><td>'+target+'</td></tr>'+
+     '<tr><td class="nm">Target source</td><td>Veraform\u2019s starting target, inside the manufacturer\u2019s window; no source for this product states one</td></tr>'+
+     '<tr><td class="nm">Measured pH</td><td>'+v(last?last.ph:null)+'</td></tr>'+
+     '<tr><td class="nm">Method</td><td>'+v(last?last.method:null)+'</td></tr>'+
+     '<tr><td class="nm">Temperature</td><td>'+v(last&&last.temp!=null?last.temp+' C':null)+'</td></tr>'+
+     '<tr><td class="nm">Adjustment record</td><td>'+v(last?last.adjust:null)+'</td></tr>'+
+     '</tbody></table>'+
+     '<div class="refsub">'+(last?('Read from the last trial saved on this record ('+esc(last.savedAt||'date not recorded')+'). The fields are recorded in the trial form at the end of the card.'):'Nothing measured yet: the trial form at the end of the card records these four, and the last saved trial is read back here.')+'</div></div>';
+  h+='</div>';
+  return h;
+}
+
 function trial1Block(a){
   var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
   var h='<div class="wg" data-trial1="1"><div class="wgh">The first trial: the composition, and what to measure</div>';
@@ -1406,7 +1460,7 @@ function trial1Block(a){
      'Record every reading in the trial form at the end of this card: the tool reads the numbers back and says what they rule out, what stays open, and what to try next.</div></div>';
   h+='<div class="wgi"><div class="wgt">What to measure, and what each measurement is for</div><div class="t1grid">'+
      '<div class="t1cell"><b>Viscosity, in mPa&middot;s</b><span>with the spindle, the speed and the temperature. A viscosity without those is not a number anyone can compare: the reading depends on all three, so the card asks for them with it.</span></div>'+
-     '<div class="t1cell"><b>pH</b><span>the thickener only builds viscosity in a narrow range. This record\u2019s target is '+target+'.</span></div>'+
+     '<div class="t1cell"><b>pH</b><span>the thickener only builds viscosity in a narrow range. Veraform\u2019s starting target is '+target+', inside the manufacturer\u2019s window: pH 6.0-7.0 in Lubrizol\u2019s formulation guide (20-237402, p.5) and 6.5-7.5 in TDS-237, whose neutralisation chart is drawn at 7.0. No source for this product states a pH, so it is a point to titrate to, not a specification.</span></div>'+
      '<div class="t1cell"><b>Appearance</b><span>on the four-way scale the form uses: transparent, hazy, opaque, gritty. Gritty points at undispersed polymer, which is a different fault from haze.</span></div>'+
      '<div class="t1cell"><b>Separation</b><span>whether the phases separated. A separated batch can have separated because the polymer never hydrated, or because the salt broke the dispersion: different faults, different next trials, and a separated batch is judged before anything else.</span></div>'+
      '</div></div>';
@@ -1517,7 +1571,7 @@ function ownBlock(a){
         if(/aescin|diethylamine|carbomer|water|alcohol/i.test(String(x[0]||''))) return '';
         return f('o_row'+i,String(x[0]).replace(/\s*\(.*\)\s*$/,'')+', % w/w (this tool\'s proposal)',x[2]);
       }).join('')+
-      f('o_ph','pH (this record\u2019s target; type your own to test it)',(g.ph!=null?g.ph:7),0.01)+
+      f('o_ph','pH (Veraform\u2019s starting target; type your own to test it)',(g.ph!=null?g.ph:7),0.01)+
     '</div></div><div id="ownOut"></div></div>';
 }
 function ownCalc(a){
@@ -2291,7 +2345,7 @@ function evalTrial(a,e){
       cite:'Measured pH '+e.ph.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
   } else if(e.gelFormed==='yes'&&above){
     v.push({state:'survives',text:'The batch gelled above the documented pH window, so the polymer is over-neutralised against the guide\u2019s maximum-viscosity range even though a gel formed.',basis:'doc',
-      cite:'Measured pH '+e.ph.toFixed(2)+' against this record\u2019s target of '+target.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+      cite:'Measured pH '+e.ph.toFixed(2)+' against Veraform\u2019s starting target of '+target.toFixed(2)+'; the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5) and TDS-237 puts optimum at 6.5-7.5.'});
     v.push({state:'open',text:'Whether the over-neutralisation matters for clarity and stability is open: the sources give no tolerance figure above the window.',basis:'proposal',
       cite:'The guide states the window and no figure beyond it, so the effect has to be measured.'});
   } else if(e.gelFormed==='no'&&above){
@@ -2306,7 +2360,7 @@ function evalTrial(a,e){
       cite:'This tool\'s reading: the guide states that electrolytes can reduce clarity and contribute to precipitation, and gives no figure (Figure 5 and p.11).'});
   } else if(e.gelFormed==='yes'&&atTarget&&e.separation==='no'){
     v.push({state:'ruled out',text:'Neutralisation is done: the batch gelled at the target pH and did not separate, so the pH step is not the problem.',basis:'doc',
-      cite:'The record\'s target pH is '+target.toFixed(2)+' and the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5).'});
+      cite:'Veraform\'s starting target pH is '+target.toFixed(2)+' and the guide puts maximum viscosity at pH 6.0-7.0 (Lubrizol 20-237402, p.5), with TDS-237 putting optimum at 6.5-7.5.'});
     v.push({state:'open',text:'The electrolyte effect and the polymer level are still open. The next trial is the paired placebo, which is the only way to see the salt\'s own effect.',basis:'proposal',
       cite:'The guide gives no salt-tolerance figure for any grade (p.11), so the size of the effect has to be measured.'});
   }
@@ -2447,6 +2501,8 @@ function trialFormGel(a){
   h+='<label>Spindle<input id="t_spindle" class="tin" placeholder="e.g. RV sp 5"></label>';
   h+='<label>Speed (rpm)<input id="t_speed" class="tin" placeholder="e.g. 20"></label>';
   h+='<label>Temperature (C)<input id="t_temp" class="tin" placeholder="e.g. 25"></label>';
+  h+='<label>pH method<input id="t_phmethod" class="tin" placeholder="e.g. meter, buffers 4.0/7.0/10.0"></label>';
+  h+='<label>pH adjustment record<input id="t_phadj" class="tin" placeholder="e.g. tris in 3 portions, final 7.02"></label>';
   h+='<label>Appearance<select id="t_app"><option value="">-</option><option value="transparent">transparent</option><option value="hazy">hazy</option><option value="opaque">opaque</option><option value="grit">grit visible</option></select></label>';
   h+='<label>Phases separated?<select id="t_sep"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
   h+='</div>';
@@ -2457,7 +2513,7 @@ function trialFormGel(a){
     h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
     list.forEach(function(e){
       h+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
-      h+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
+      h+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
       if(e.notes) h+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
       var cs=e.cloud||'local';
       var ctxt=(cs==='sent')?'Upload: sent to the maintainer':
@@ -2490,6 +2546,7 @@ function trialReadForm(a){
   });
   var out={n:tNum(q('t_num')),batch:batch,gelFormed:q('t_gel'),ph:tNum(q('t_ph')),visc:tNum(q('t_visc')),
           spindle:q('t_spindle').trim()||null,speed:tNum(q('t_speed')),temp:tNum(q('t_temp')),
+          method:q('t_phmethod').trim()||null,adjust:q('t_phadj').trim()||null,
           appearance:q('t_app'),separation:q('t_sep'),notes:q('t_notes').trim()||'',
           savedAt:trialStamp()};
   /* a tablet or capsule trial records the record's own specification tests, each
