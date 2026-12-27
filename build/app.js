@@ -1206,7 +1206,9 @@ function noBandWhy(b,name){
 }
 function proposalBlock(a,k,f){
   if(!f||!f.ings||!f.ings.length) return '';
-  var solid=/^(tablet|capsule)/i.test(String(f.df||''));
+  /* a liquid-filled capsule is a shell around a liquid: its excipient levels are
+     shares of the fill, not of a tablet, so it is not a solid oral form here */
+  var solid=/^(tablet|capsule)/i.test(String(f.df||''))&&!/liquid.?fill/i.test(String(f.df||''));
   /* A level in this block is a share of a tablet. That is the right object for a
      tablet or a capsule and the wrong one for a syrup, a suspension, drops, a
      gel, a cream, an ointment, an injection or a suppository, where a level is a
@@ -1284,7 +1286,15 @@ function formCard(a,k){
   /* the head figures block belongs at the top of the card, and this branch is
      the one that paints a form with no quantities: the slot the other states use
      is not in this path, so it is emitted here */
-  try{ if(!(a&&a.gel)) h+=cardSummaryEmpty(a,/^capsule/i.test(String(f.df||''))); }catch(e){}
+  /* the head cell and the sentence under it promise a proposal, so they are
+     written from the block that was actually built rather than from a guess
+     about it: a card that says "the tool's proposal, below" and carries no
+     proposal is the worst of both */
+  var _propHtml='';
+  try{ _propHtml=proposalBlock(a,k,f); }
+  catch(e){ _propHtml='<div class="fproposal withheld" data-proposal-withheld="1"><div class="fphead"><b>No proposed composition for this form</b></div><p class="small" style="margin:6px 0 0">The tool could not build a proposal for this form, so none is shown. The label\u2019s ingredient list above is what this record holds for it.</p></div>'; }
+  var _propHasLevels=!!_propHtml&&_propHtml.indexOf('data-proposal-withheld')<0;
+  try{ if(!(a&&a.gel)) h+=cardSummaryEmpty(a,/^capsule/i.test(String(f.df||'')),_propHasLevels); }catch(e){}
   h+='<div class="fblock"><div class="fname">'+esc(f.brand||'')+' &middot; '+esc(f.str||'')+'</div>';
   h+='<div class="fmeta">'+esc(f.df||'')+(f.route?' &middot; '+esc(f.route):'')+' &middot; '+esc(f.lab||'')+(f.cat?' &middot; '+esc(f.cat):'')+(f.appno?' &middot; '+esc(f.appno):'')+(f.ndc?' &middot; NDC '+esc(f.ndc):'')+'</div></div>';
   h+='<h3>Composition stated on the label</h3>';
@@ -1308,7 +1318,7 @@ function formCard(a,k){
   if(/_(er|sr|xr)$/i.test(String(k||''))&&a.spec&&a.spec.rows&&a.spec.rows.length){
     h+='<div class="formwarn" data-specform="1"><b>This monograph is not this form\u2019s.</b> The only monograph this record holds is written for the immediate-release article. This tool holds no extended-release monograph for this API, so the limits under Performance Testing Considerations are not this form\u2019s: they are printed for reference, and none of them is a limit to meet on a batch of this form.</div>';
   }
-  try{ h+=proposalBlock(a,k,f); }catch(e){}
+  h+=_propHtml;
   if(m.proc) h+='<h3>Process</h3><p style="font-size:14px;margin:0">'+esc(m.proc)+'</p>';
   if(m.ctrl&&m.ctrl.length){ h+='<h3>Critical controls for this form</h3><ul class="cau">'; m.ctrl.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
   if(m.notes&&m.notes.length){ h+='<h3>Formulation points to preserve</h3><ul class="cau">'; m.notes.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
@@ -2865,13 +2875,7 @@ function _filmGain(a){
 function labelOnlyForm(a,k){
   try{ var d=(FORMS[a.id]||{})[k]; return !!(d&&d.ings&&d.ings.length); }catch(e){ return false; }
 }
-function cardSummaryEmpty(a,isCap){
-  var hasProp=false;
-  try{
-    var _k=(typeof S!=='undefined'&&S)?S.form:'';
-    var _d=(FORMS[a.id]||{})[_k];
-    hasProp=!!(_d&&_d.ings&&_d.ings.length&&/^(tablet|capsule)/i.test(String(_d.df||'')));
-  }catch(e){}
+function cardSummaryEmpty(a,isCap,hasProp){
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
   var h='<div class="sum sumnone" data-summary="1" data-sum="1">';
   h+=cell('&mdash;','BATCH BASIS &middot; no batch is computed on this form');
