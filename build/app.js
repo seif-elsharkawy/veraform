@@ -3185,8 +3185,82 @@ function paintRowBadges(){
   }catch(e){}
 }
 window.paintRowBadges=paintRowBadges;
+
+/* ---------- the library list, grouped by active substance ----------
+   One heading per substance, with that substance's strengths under it. Every
+   strength stays its own button with its own handler, because every strength is
+   its own record with its own formula: grouping must not cost a record its own
+   way in. The rows are moved, never rebuilt, so nothing about a record changes.
+   The published / proposal mark stays on each strength, because one substance
+   can hold a published 100 mg and a proposed 300 mg. */
+function libGroupKey(name){
+  var t=String(name||'').replace(/\s+/g,' ').trim();
+  t=t.replace(/\s*\([^)]*\)\s*$/,'');            /* a qualifier in brackets */
+  t=t.replace(/\s+\d.*$/,'');                    /* the strength and what follows it */
+  return t.trim()||String(name||'').trim();
+}
+function groupLibrary(){
+  try{
+    var host=document.getElementById('chips');
+    if(!host) return;
+    if(host.getAttribute('data-grouped')==='1' && host.querySelectorAll('.lgrp').length) return;
+    var rows=Array.prototype.slice.call(host.querySelectorAll('.idxrow'));
+    if(!rows.length) return;
+    var box=rows[0].parentNode;                 /* the list container the rows live in */
+    var order=[], groups={};
+    rows.forEach(function(r){
+      var nm=(r.querySelector('.idxnme')||{}).textContent||'';
+      var k=libGroupKey(nm);
+      if(!groups[k]){ groups[k]=[]; order.push(k); }
+      groups[k].push(r);
+    });
+    var frag=document.createDocumentFragment();
+    order.forEach(function(k){
+      var g=document.createElement('div'); g.className='lgrp';
+      var h=document.createElement('div'); h.className='lgrph';
+      h.textContent=k;
+      var items=document.createElement('div'); items.className='lgitems';
+      groups[k].forEach(function(r){
+        r.classList.add('li-item');
+        /* the strength is sometimes in the name ("Berberine hydrochloride 100 mg
+           (marketed tablet, China)") and sometimes in its own span. The item
+           shows whatever follows the substance name, so every item carries the
+           thing that tells it apart from its neighbours. */
+        var full=((r.querySelector('.idxnme')||{}).textContent||'').replace(/\s+/g,' ').trim();
+        var rest=full.slice(k.length).replace(/^[\s,\u2013-]+/,'').trim();
+        /* a qualifier without a strength ("(sustained release)") is not enough to
+           tell two items apart, so the strength the name carries goes in front */
+        if(rest && !/\d/.test(rest)){
+          var sm=full.match(/(\d[\d.,]*\s*(?:mg\/g|mg|g|IU|%)[^,;(]*)/i);
+          if(sm) rest=sm[1].replace(/\s+/g,' ').trim()+' '+rest;
+        }
+        var strEl=r.querySelector('.idxstr');
+        if(rest){
+          if(!strEl){ strEl=document.createElement('span'); strEl.className='idxstr'; r.insertBefore(strEl, r.querySelector('.idxst')); }
+          strEl.textContent=rest;
+        }
+        items.appendChild(r);
+      });
+      g.appendChild(h); g.appendChild(items); frag.appendChild(g);
+    });
+    box.innerHTML='';
+    box.appendChild(frag);
+    host.setAttribute('data-grouped','1');
+  }catch(e){}
+}
+window.groupLibrary=groupLibrary;
+try{
+  var _chipsHost=document.getElementById('chips');
+  if(_chipsHost&&window.MutationObserver){
+    var _gt=0;
+    new MutationObserver(function(){
+      if(_gt) return;
+      _gt=setTimeout(function(){ _gt=0; if(_chipsHost.getAttribute('data-grouped')!=='1') groupLibrary(); },60);
+    }).observe(_chipsHost,{childList:true});
+  }
+}catch(e){}
 function paintHeroHome(){
-  try{ paintRowBadges();
+  try{ paintRowBadges(); groupLibrary();
     /* chips: taken from the library's own form filters, so the counts are the
        counts the list will actually show. A form with one record gets no chip,
        and "not built here" is a state, not a form. */

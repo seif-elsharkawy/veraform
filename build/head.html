@@ -1972,6 +1972,20 @@ body.used header.hero .in{padding-top:14px!important;padding-bottom:18px!importa
    replace; nothing on it is reachable only from there */
 #front{display:none!important}
 @media (max-width:520px){.hchips{justify-content:flex-start}.hrow{padding:9px 11px}}
+/* grouped library: a substance heading, then its strengths as items. The item is
+   still the record's own button, so a tap still opens that record. */
+.lgrp{border-bottom:1px solid var(--line);padding:7px 0 8px}
+.lgrp:last-child{border-bottom:0}
+.lgrph{font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.25;margin:0 0 5px;padding:0}
+.lgitems{display:flex;flex-wrap:wrap;gap:5px}
+.paneL .idxrow.li-item{display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important;border:1px solid var(--line)!important;border-radius:7px!important;background:#fff!important;padding:4px 8px!important;margin:0!important;cursor:pointer}
+.paneL .idxrow.li-item:hover{background:#f2f6f9!important;border-color:#cfdbe3!important}
+.paneL .idxrow.li-item .idxnme{display:none!important}
+.paneL .idxrow.li-item .idxstr{font-size:11.5px!important;font-weight:700!important;color:var(--ink)!important}
+.paneL .idxrow.li-item .idxst{margin-left:0!important;font-size:9px!important;padding:1px 5px!important}
+.paneL .idxrow.li-item .idxst.rb-pub{background:rgba(47,158,131,.14)!important}
+.paneL .idxrow.li-item .idxst.rb-prop{background:rgba(196,132,58,.16)!important}
+
 /* the reset chip duplicates "All 52" and is the one that strands on its own row */
 .paneL .lfilter .ff{padding-left:11px!important;padding-right:11px!important}
 </style>
