@@ -535,37 +535,26 @@ function renderControls(){
     h+='</div>';
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
-  /* The picker is a control on the record's own title line, not a band above
-     the card: two choices do not need a full row, and on a phone the band
-     pushed the record itself down the screen. The count says the same thing in
-     one pass: how many forms the record has, and how many of them carry a
-     composition. */
-  h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></summary><div class="body" style="padding-top:10px">';
-  /* the picker lists the forms this record has, and says how many that is: a
-     count of every form the tool knows read as a count of this record's forms */
-  h+='<div class="small" style="margin:0 0 8px">'+nforms+(nforms===1?' form':' forms')+' with a composition. '+(FORMSEL.length-nforms)+' more are listed for reference; each opens with the reason instead of a formula.</div>';
-  /* The forms this record has a composition for are the choices; the rest of
-     the list is a reference. Fourteen buttons that all lead to "no data yet"
-     read as a picker that is broken rather than a picker with two answers, so
-     they sit behind one control that says how many there are. */
-  var _okForms=[], _offForms=[];
-  FORMSEL.forEach(function(f){ (formAvailable(a,f[0])?_okForms:_offForms).push(f); });
-  h+='<div class="formgrid" id="formGrid">';
-  _okForms.forEach(function(f){
-    h+='<button type="button" class="fbtn'+(S.form===f[0]?' on':'')+'" data-v="'+f[0]+'">'+esc(f[1])+'</button>';
-  });
-  h+='</div>';
-  if(_offForms.length){
-    h+='<details class="formmore" style="margin-top:8px"><summary>Forms with no data ('+_offForms.length+')</summary>';
-    h+='<div class="formgrid" style="margin-top:8px">';
-    _offForms.forEach(function(f){
-      h+='<button type="button" class="fbtn off" data-v="'+f[0]+'">'+esc(f[1])+'<i>no data yet</i></button>';
+  /* The picker holds the forms this record actually has, and nothing else. Seif,
+     27 December: he does not want to click something that does not exist, and a
+     card offering fourteen forms it has no composition for was offering
+     information it should not. The refusal those buttons led to is still
+     reachable by URL, but nothing on the page leads to it now.
+     A record with one form has no choice to make, so it states the form and
+     drops the control. */
+  var _okForms=[];
+  FORMSEL.forEach(function(f){ if(formAvailable(a,f[0])) _okForms.push(f); });
+  if(nforms<=1){
+    h+='<div class="ctl formctl formone" id="formCtl"><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></div>';
+  } else {
+    h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></summary><div class="body" style="padding-top:10px">';
+    h+='<div class="small" style="margin:0 0 8px">'+nforms+' forms with a composition for this record.</div>';
+    h+='<div class="formgrid" id="formGrid">';
+    _okForms.forEach(function(f){
+      h+='<button type="button" class="fbtn'+(S.form===f[0]?' on':'')+'" data-v="'+f[0]+'">'+esc(f[1])+'</button>';
     });
-    h+='</div>';
-    h+='<div class="small" style="margin-top:7px">These forms have no composition for this record. Each opens with the reason instead of a made-up formula.</div>';
-    h+='</details>';
+    h+='</div></div></details>';
   }
-  h+='</div></details>';
   /* The second-API control is gone. It assembled a design for APIs that have no
      published formula together, and on metformin with paracetamol it printed
      paracetamol's own published record under metformin's head figures: two
@@ -876,7 +865,7 @@ function coatBlock(a,core){
       var powder=S.batch*wg/100;
       h+='<div class="msg ok">'+esc(a.coatName)+'. Ready-mix powder <b>'+fmt(powder)+' g</b> for '+fmt(S.batch)+' g of cores at '+fmt(wg)+'% weight gain, dispersed in water to 15% solids (about '+fmt(powder*(100/15-1))+' g of water).</div>';
     }
-    h+='<details><summary>Process parameters<span></span></summary><div class="body"><table><tbody>';
+    h+='<details><summary>Coating parameters<span></span></summary><div class="body"><table><tbody>';
     (t==='enteric'?rec.process:COAT.cosmetic.ready.process).forEach(function(p){ h+='<tr><td class="nm">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'; });
     h+='</tbody></table><p class="small">Source: '+(t==='enteric'?'the row sources':'Colorcon Opadry sheet (ref 36)')+'. Starting ranges only: set them on your own pan and check the appearance and the weight gain.</p></div></details>';
     h+='<p class="small">'+esc('Source: '+(t==='enteric'?'the enteric system in the row references':'Colorcon Opadry aqueous coating sheet'))+'</p>';
@@ -895,7 +884,7 @@ function coatBlock(a,core){
       h+='</div>';
     });
     h+='</div>';
-    h+='<details><summary>Process parameters<span></span></summary><div class="body"><table><tbody>';
+    h+='<details><summary>Coating parameters<span></span></summary><div class="body"><table><tbody>';
     rec.process.forEach(function(p){ h+='<tr><td class="nm">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'; });
     h+='</tbody></table></div></details>';
     return h;
@@ -909,7 +898,7 @@ function coatBlock(a,core){
   h+='</tbody></table>';
   h+='<div class="total">Dry film <b>'+fmt(dry)+' g</b> at '+fmt(ih.wg)+'% weight gain · dispersion <b>'+fmt(disp)+' g</b> at '+fmt(ih.solids)+'% solids · water <b>'+fmt(water)+' g</b></div>';
   h+='<p class="small" style="margin-top:8px">'+esc(ih.gradeNote)+'</p>';
-  h+='<details><summary>Process parameters<span></span></summary><div class="body"><table><tbody>';
+  h+='<details><summary>Coating parameters<span></span></summary><div class="body"><table><tbody>';
   ih.process.forEach(function(p){ h+='<tr><td class="nm">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>'; });
   h+='</tbody></table><p class="small">Starting ranges from the film-coating study (ref 37) and the Colorcon sheet (ref 36). Set them on your own pan.</p></div></details>';
   return h;
@@ -2716,7 +2705,10 @@ function cardSummary(a,res,isCap){
       });
       var _excV;
       if(!_excN) _excV='-';
-      else _excV=String(_excN)+(_excProp===_excN?', all proposed':(_excProp?(', '+_excProp+' proposed'):', none proposed'));
+      /* the tile said '9, none proposed', which cannot be read without opening
+         Why each excipient. It says the thing in words: how many levels, and how
+         many of them are this tool's proposal rather than the document's. */
+      else _excV=String(_excN)+(_excProp===_excN?', all a proposal':(_excProp?(', '+_excProp+' a proposal'):', none a proposal'));
       var _bs=((typeof S!=='undefined'&&S&&S.batch!=null)?S.batch:100);
       return cell(fmt(_bs)+' g','batch basis')+
         cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nAct>1?(nAct+' actives'):'total actives')+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
@@ -6559,14 +6551,14 @@ function mergedUI(a){
       if(/^Properties/i.test(sm)) return 'Composition';
       if(/^(Regulatory listing|Dissolution)/i.test(sm)) return 'References & Source Records';
       if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
-      if(/^Process parameters/i.test(sm)) return 'Development Trials';
+      if(/^Coating parameters/i.test(sm)) return 'Development Trials';
       if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
       if(/^(References|US regulatory|Chemical data)/i.test(sm)) return 'References & Source Records';
       if(/^Cautions/i.test(sm)) return 'Risk Assessment';
       return 'Composition';
     }
     if(t==='p'&&cl.indexOf('small')>-1){
-      return (prev&&prev.tagName.toLowerCase()==='details'&&/^Process parameters/i.test(((prev.querySelector('summary')||{}).textContent||'')))?'Development Trials':'References & Source Records';
+      return (prev&&prev.tagName.toLowerCase()==='details'&&/^Coating parameters/i.test(((prev.querySelector('summary')||{}).textContent||'')))?'Development Trials':'References & Source Records';
     }
     if(cl.indexOf('msg')>-1&&cl.indexOf('ok')>-1){ el.setAttribute('data-mdtrial','1'); return 'Development Trials'; }
     return 'Composition';
