@@ -2387,7 +2387,7 @@ function renderCard(){
      marked not-applicable: it is not rendered at all, the same way the field in
      Properties is not rendered. A chip that says "not applicable" is still a
      chip about a field this form does not have. */
-  h+='<div class="badges">'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+  h+='<div class="badges">'+'<span class="b st '+_stCls(a)+'">'+esc(idxStatus(a))+'</span>'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey">'+esc(String(a.process||'not stated').split(';')[0])+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
   /* a BCS class with nothing behind it is a bare claim: the note names the row
      or the report the class rests on, and where the sources disagree it prints
      both rather than choosing for the reader */
@@ -2792,6 +2792,16 @@ function apiSiblingsAnyForm(a){
 /* a row's state has to be true of every record it stands for: "published
    formula" on a substance whose other strengths are the tool's proposal asserts
    provenance for the strength that is open and, by proximity, for the rest. */
+/* which of the status words the index uses is this record's, and how loudly it
+   should say it. One function, so the chip in the head and the word in the
+   library row can never disagree. */
+function _stCls(a){
+  var t=idxStatus(a);
+  if(/^published/.test(t)) return 'st-pub';
+  if(/proposal|no published|arithmetic only|no formula rows/.test(t)) return 'st-prop';
+  if(/adapted/.test(t)) return 'st-ad';
+  return 'st-grey';
+}
 function apiStatus(sib){
   var n=sib.length, p=sib.filter(isPublished).length;
   if(n>1){

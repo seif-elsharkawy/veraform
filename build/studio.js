@@ -3131,7 +3131,13 @@ function docGapCard(a){
   var _cap=(a.capsule&&a.capsule.primary);
   var _formName=a.formLabel||(a.gel?'Gel':(_cap?'Capsule':'Tablet'));
   var _wtTerm=a.gel?'gel weight':(_cap?'capsule fill weight':'tablet weight');
-  h+='<div class="badges"><span class="b grey">'+esc((typeof bcsChip==='function')?bcsChip(a.bcs):String(a.bcs||'not stated'))+'</span><span class="b grey">'+esc(_formName)+'</span></div>';
+  /* the provenance chip, first, on this card too: a documented composition is
+     the shape whose status a reader is most likely to misread as a formula, and
+     this was the only card without the chip in its head */
+  var _pv='documented composition', _pc='st-grey';
+  try{ if(typeof idxStatus==='function') _pv=idxStatus(a); }catch(_e){}
+  try{ if(typeof _stCls==='function') _pc=_stCls(a); }catch(_e){}
+  h+='<div class="badges"><span class="b st '+_pc+'">'+esc(_pv)+'</span><span class="b grey">'+esc((typeof bcsChip==='function')?bcsChip(a.bcs):String(a.bcs||'not stated'))+'</span><span class="b grey">'+esc(_formName)+'</span></div>';
   h+='<div class="basisbox" data-basis="docgap">';
   h+='<span class="obadge dg" data-basis="docgap">'+esc(d.badge||'Documented composition, gap published')+'</span>';
   h+='<div class="bt">'+esc(d.what||'')+'</div>';
