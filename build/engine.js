@@ -296,20 +296,21 @@ function allocColumns(rows,W,mgDec){
   return true;
 }
 function fallbackPct(rows,W,mgDec){
-  /* last resort only: the largest remainder, applied to the free excipient
-     rows alone. The display assertion reports it if this is ever reached. */
-  var free=[],i;
+  /* Last resort, reached only when no mass precision closes the column.
+     Every row prints the correct rounding of its own mass and nothing is
+     redistributed: on atorvastatin-80 the six rows are all figures a document
+     prints, so no row can absorb the remainder, and spreading it across them
+     moved the colloidal silicon dioxide to 0.5% when its own 2 mg is 0.51% of
+     the 392.9 mg batch. A row that prints a percentage its own mass does not
+     give is a worse fault than a column that reads a hundredth off 100.00,
+     because the row is the claim and the column is the sum of the claims. The
+     card's Total row already says when the hundredth is rounding. */
+  var i;
   for(i=0;i<rows.length;i++){
     var r=rows[i];
     if(r.pctPrimary||r.fixed||r.kind==='api') continue;
-    if(r.dispPct==null) r.dispPct=roundTo(100*r.dispMg/W,2);
-    free.push(i);
+    r.dispPct=roundTo(100*r.dispMg/W,2);
   }
-  if(!free.length) return;
-  var rest=0;
-  for(i=0;i<rows.length;i++) if(free.indexOf(i)<0) rest+=rows[i].dispPct;
-  var fx=roundToSum(free.map(function(k){ return rows[k].dispPct; }),2,roundTo(100-rest,2));
-  free.forEach(function(k,j){ rows[k].dispPct=fx[j]; });
 }
 
 /* ---------- display assertion ----------
@@ -339,7 +340,11 @@ function checkDisplay(res){
         bad.push({name:r.name,why:'API shows '+r.dispPct+'% against 100 x '+roundTo(r.mg,4)+' / '+roundTo(W,4)+' = '+want2+'%'});
     }
   }
-  if(Math.abs(roundTo(sp,2)-100)>1e-9)
+  /* The column may sit a hundredth off 100.00 when every row above prints the
+     correct rounding of its own mass: that is arithmetic, not a fault, and no
+     row is moved to hide it. Anything larger is a real disagreement. */
+  var spR=roundTo(sp,2);
+  if(Math.abs(spR-100)>0.011)
     bad.push({name:'column',why:'the displayed percentages add up to '+roundTo(sp,4)+', not 100.00'});
   if(Math.abs(roundTo(sm,mgDec)-roundTo(W,mgDec))>1e-9)
     bad.push({name:'column',why:'the displayed masses add up to '+roundTo(sm,mgDec)+' mg against a stated '+roundTo(W,mgDec)+' mg'});
