@@ -5954,12 +5954,18 @@ function numberReferences(root){
       try{
         var _SRC=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)||{};
         var _best=null,_bl=0;
+        var _etl=_et.toLowerCase();
         Object.keys(_SRC).forEach(function(k){
           var sc=_SRC[k]; if(!sc||!sc.retrieved) return;
           var nm=String(sc.name||'').replace(/\s+/g,' ').trim();
-          if(nm.length<18) return;
+          if(nm.length<6) return;
           var pre=nm.slice(0,Math.min(40,nm.length)).toLowerCase();
-          if(_et.toLowerCase().indexOf(pre)===0&&pre.length>_bl){ _best=sc; _bl=pre.length; }
+          if(_etl.indexOf(pre)!==0) return;
+          /* a short name is only a match when the entry ends it there: "DailyMed"
+             is the whole name, so "DailyMed, Norvasc" is the same document and
+             "DailyMedicine Weekly" is not */
+          if(pre.length<18&&!/[,.(\s:;\u00b7]/.test(_etl.charAt(pre.length))) return;
+          if(pre.length>_bl){ _best=sc; _bl=pre.length; }
         });
         if(_best){
           _et=_et.replace(/\.?\s*$/,'')+', retrieved '+_best.retrieved+(_best.gated?('. '+_best.gated):'.');
