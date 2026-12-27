@@ -128,7 +128,12 @@ function counts(){
 
 function render(focus){
   var c=counts();
-  var h='<div class="srlead">Every stored formula in this tool now points at a source record. The badge beside each value is computed from the record, so a record missing a page, a table or a link cannot render as Published. Where a document could not be opened, the record says so instead of filling the field.</div>';
+  /* the page is long and had one heading: a reader could not jump to the part
+     they came for. Three stages, each with its own heading and anchor, and a
+     short list at the top that points at them. */
+  var h='<nav class="srjump" aria-label="On this page"><b>On this page</b> <a href="#sr-what">What this page covers</a> <a href="#sr-legend">What the badges mean</a> <a href="#sr-find">Find a record</a> <a href="#sr-list">The records, one by one</a></nav>';
+  h+='<h2 id="sr-what" class="srh2">What this page covers</h2>';
+  h+='<div class="srlead">Every stored formula in this tool now points at a source record. The badge beside each value is computed from the record, so a record missing a page, a table or a link cannot render as Published. Where a document could not be opened, the record says so instead of filling the field.</div>';
   h+='<div class="srsum"><b>'+SRCREC.length+'</b> records with a formula · <b>'+c.pub+'</b> Published · <b>'+c.start+'</b> Starting range · <b>'+c.inc+'</b> Citation incomplete'+
      (function(){
        try{
@@ -144,12 +149,15 @@ function render(focus){
          return ' \u00b7 '+bits.join(', and ')+'.';
        }catch(e){ return ''; }
      })()+'</div>';
+  h+='<h2 id="sr-legend" class="srh2">What the badges mean</h2>';
   h+='<div class="srlegend"><div><b>Two separate axes.</b> Source type says where the numbers come from (published formula, starting range, in-house). Verification says what has been done about them (not reviewed, self-checked, independently verified). One does not imply the other.</div>'
     +'<div class="small">Published means a named document with an edition, a page, a table and a link, and the values below were matched to it. Starting range means the tool wrote the numbers around documents that do not state them as a formula, and the note says which document says what. <b>Self-checked</b> means the person who built the record opened the document and confirmed the page and the table. <b>Independently verified</b> is a status the field accepts and that nothing in this tool currently earns.</div></div>';
+  h+='<h2 id="sr-find" class="srh2">Find a record</h2>';
   h+='<div class="srfind"><input id="srFind" type="search" placeholder="Filter by API, document or badge" autocomplete="off" value="'+esc(find)+'">'
     +'<button type="button" class="lf'+(filt==='all'?' on':'')+'" data-sf="all">All '+SRCREC.length+'</button>'
     +'<button type="button" class="lf'+(filt==='pub'?' on':'')+'" data-sf="pub">Published '+c.pub+'</button>'
     +'<button type="button" class="lf'+(filt==='start'?' on':'')+'" data-sf="start">Starting range '+c.start+'</button></div>';
+  h+='<h2 id="sr-list" class="srh2">The records, one by one</h2>';
   var n=0;
   SRCREC.forEach(function(r,i){
     var d=derive(r);

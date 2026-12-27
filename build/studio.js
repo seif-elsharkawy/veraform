@@ -250,6 +250,76 @@ function basisBlock(a){
   }
   /* a cited document that disagrees with itself: both figures printed, the
      contradiction named, and nothing picked or averaged */
+
+/* ---- an example list as a table ------------------------------------------------
+   One conflict in the records is not two figures that disagree: it is three
+   example formulations printed as one paragraph, nine amounts per example. The
+   numbers exist nowhere else, and a paragraph is not where a reader can compare
+   them. This turns such a list into a table of the same numbers, one column per
+   example, with a cell that says "not stated" where the document gives no value
+   for that example - a blank cell in a table of amounts reads as zero. If the
+   text does not parse cleanly the caller keeps the paragraph, so nothing is lost
+   and nothing is invented. */
+function exAmounts(txt, firstLabel){
+  var t=String(txt||'').trim();
+  if(!t) return null;
+  var parts=[], m, re=/Example\s+(\d+)\s*:/g, marks=[];
+  while((m=re.exec(t))) marks.push({n:m[1], i:m.index, end:re.lastIndex});
+  if(marks.length){
+    for(var i=0;i<marks.length;i++){
+      parts.push({label:'Example '+marks[i].n, body:t.slice(marks[i].end, i+1<marks.length?marks[i+1].i:undefined)});
+    }
+  } else {
+    parts.push({label:firstLabel||'This example', body:t});
+  }
+  var out=[], keys=[], display={};
+  for(var k=0;k<parts.length;k++){
+    var p=parts[k], b=p.body;
+    var mc=/core\s*([\d.]+)/i.exec(b), mt=/coated\s*([\d.]+)/i.exec(b);
+    var core=mc?mc[1]:null, coated=mt?mt[1]:null;
+    /* the parenthetical that carries the core and coated weights is a note, not
+       an ingredient: it comes out whole, whether or not it prints mg */
+    b=b.replace(/\([^)]*\b(core|coated)\b[^)]*\)/gi,' ');
+    b=b.replace(/\b(core|coated)\s*[\d.]+\s*(mg)?/gi,' ');
+    var items={}, ok=true;
+    b.split(',').forEach(function(seg){
+      var q=seg.replace(/\s+/g,' ').replace(/^[\s;.]+|[\s;.]+$/g,'');
+      if(!q) return;
+      var mm=/^(.*?)\s+([\d.]+)\s*(?:mg)?$/.exec(q);
+      if(!mm){ ok=false; return; }
+      var name=mm[1].replace(/\s+/g,' ').trim();
+      /* no merging of near-names: Example 2 prints "berberine hydrochloride" and
+         Examples 3 and 4 print "berberine", so the table shows two rows rather
+         than putting one document's word in the other's cell */
+      var key=name.toLowerCase();
+      if(!(key in display)){ display[key]=name; keys.push(key); }
+      items[key]=mm[2];
+    });
+    if(!ok||!Object.keys(items).length) return null;
+    out.push({label:p.label, items:items, core:core, coated:coated});
+  }
+  return {parts:out, keys:keys, display:display};
+}
+function exTable(parsed){
+  var h='<div class="tblwrap"><table class="mbt exptab"><thead><tr><th>Ingredient (mg)</th>';
+  parsed.parts.forEach(function(p){ h+='<th class="num">'+esc(p.label||'This example')+'</th>'; });
+  h+='</tr></thead><tbody>';
+  parsed.keys.forEach(function(k){
+    h+='<tr><td class="nm">'+esc((parsed.display&&parsed.display[k])||k)+'</td>';
+    parsed.parts.forEach(function(p){
+      var v=p.items[k];
+      h+='<td class="num">'+(v==null?'<span class="muted">not stated</span>':esc(v))+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='<tr class="totrow"><td class="nm">Core</td>';
+  parsed.parts.forEach(function(p){ h+='<td class="num">'+(p.core==null?'<span class="muted">not stated</span>':esc(p.core))+'</td>'; });
+  h+='</tr><tr class="totrow"><td class="nm">Coated tablet</td>';
+  parsed.parts.forEach(function(p){ h+='<td class="num">'+(p.coated==null?'<span class="muted">not stated</span>':esc(p.coated))+'</td>'; });
+  h+='</tr></tbody></table></div>';
+  return h;
+}
+
   var _srec=(window.SRCREC&&window.SRCREC.get&&a)?(window.SRCREC.get(a.id)||{}):{};
   var _dc=_srec.docConflicts||[];
   if(_dc.length){
@@ -259,14 +329,29 @@ function basisBlock(a){
     h+='<ul class="cau" style="margin:4px 0 0">';
     _dc.forEach(function(c){
       var body;
+      var _ex=null;
       if(c.a_label){
+        /* if both sides parse as lists of amounts, print them as a table of the
+           same numbers; otherwise the paragraph stays exactly as it was */
+        var _p1=exAmounts(c.a||'', c.a_label), _p2=exAmounts(c.b||'', c.b_label);
+        if(_p1&&_p2){
+          _ex={parts:_p1.parts.concat(_p2.parts), keys:[], display:{}};
+          [_p1,_p2].forEach(function(pp){
+            Object.keys(pp.display||{}).forEach(function(k){ if(!(k in _ex.display)) _ex.display[k]=pp.display[k]; });
+            pp.keys.forEach(function(k){ if(_ex.keys.indexOf(k)<0) _ex.keys.push(k); });
+          });
+        }
         body=esc(c.a_label)+': '+esc(c.a||'')+(c.b_label?'; '+esc(c.b_label)+': '+esc(c.b||''):'');
       } else {
         body='table: '+esc(c.table||'')+' Text: '+esc(c.text||'');
       }
       var _ef=String(c.effect||'');
       var _b=String(body).replace(/[\s,;]+$/,'');
-      h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+_b+(_ef?((/[.!?]$/.test(_b)?' ':'. ')+esc(_ef)):'')+'</li>';
+      if(_ex){
+        h+='<li><b>'+esc(c.what||'')+'</b>'+(c.a_label?(' &mdash; '+esc(c.a_label)+', '+esc(c.b_label||'')):'')+exTable(_ex)+(_ef?('<div class="small">'+esc(_ef)+'</div>'):'')+'</li>';
+      } else {
+        h+='<li><b>'+esc(c.what||'')+'</b> &mdash; '+_b+(_ef?((/[.!?]$/.test(_b)?' ':'. ')+esc(_ef)):'')+'</li>';
+      }
     });
     h+='</ul></div>';
   }
