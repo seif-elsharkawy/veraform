@@ -4948,7 +4948,31 @@ function refSplit(text){
   }
   var doc=(parts[0].match(/^(.*?)\bpp?\.\s*\d/i)||[])[1]||'';
   doc=doc.replace(/[,:;\s]+$/,'').trim();
-  return parts.map(function(p,i){ return i===0?p.trim():(doc?doc+', ':'')+p.trim(); });
+  /* A note can cite one document and then another. When a part is a bare
+     locator ("pp.82-83."), its document is the one named at the end of the part
+     before it, not the first part's document: the sentence that names the second
+     book closes the part that carries the first locator. Without this the second
+     entry printed the first document's sentence with the second locator, which is
+     two different claims in one citation. */
+  function docNamedLate(prev){
+    var t=String(prev||'').trim();
+    var m=t.match(/\bin\s+([A-Z][\s\S]{7,120})$/);
+    if(!m) return '';
+    var cand=m[1].replace(/[,;.\s]+$/,'').trim();
+    /* a phrase that names a document carries a year, an edition, a volume or a
+       title colon; anything else is prose that happens to end in "in ..." */
+    if(!/(\(\d{4}\)|\bed\.|\bvol\.|:)/i.test(cand)) return '';
+    return cand;
+  }
+  return parts.map(function(p,i){
+    if(i===0) return p.trim();
+    var own=(p.match(/^(.*?)\bpp?\.\s*\d/i)||[])[1]||'';
+    own=own.replace(/[\s,;.]+$/,'').trim();
+    if(own) return p.trim();
+    var late=docNamedLate(parts[i-1]);
+    var use=late||doc;
+    return (use?use+', ':'')+p.trim();
+  });
 }
 /* a document's stable token: the patent or publication number when there is
    one, otherwise the leading words of its title. Two mentions of the same
