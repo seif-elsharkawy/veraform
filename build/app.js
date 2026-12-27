@@ -3303,8 +3303,20 @@ function cardSummary(a,res,isCap){
     +fmt(_fg)+'% on the core, so the finished tablet is about '+fmt(Math.round(w*(1+_fg/100)*100)/100)+' mg.'; }
   /* the weight and the active mass are not cells any more: they print in the
      sentence under the cells, and only when the record holds them */
-  if(w!=null) line+=' The tablet weighs '+fmt(w)+' mg'+(apiMg!=null?' and carries '+fmt(apiMg)+' mg of active':'')+'.';
-  else if(apiMg!=null) line+=' The active mass is '+fmt(apiMg)+' mg.';
+  /* the active row weighs the substance the record names, not the bare claim:
+     300 mg of cefuroxime axetil is its 250 mg dose at the record's own 1.2
+     factor. Without the clause a reader meets 300 and 250 on one card and cannot
+     tell which of them is wrong. Only where both figures are in mg - the vitamin
+     D record's factor turns IU into a blend mass, which is a different sentence
+     and is not claimed here. */
+  var _fac=(a&&a.factor!=null&&isFinite(Number(a.factor))&&Number(a.factor)>0)?Number(a.factor):1;
+  var _rd=(a&&a.refDose!=null&&isFinite(Number(a.refDose)))?Number(a.refDose):null;
+  var _facNote='';
+  if(_fac!==1&&_rd!=null&&apiMg!=null&&((a&&a.doseUnit)||'mg')==='mg'&&Math.abs(Number(apiMg)-_rd)>=0.05){
+    _facNote=', which is the record\u2019s '+fmt(_rd)+' mg dose at its own '+String(Math.round(_fac*1000)/1000)+' salt/hydrate factor';
+  }
+  if(w!=null) line+=' The tablet weighs '+fmt(w)+' mg'+(apiMg!=null?' and carries '+fmt(apiMg)+' mg of active'+_facNote:'')+'.';
+  else if(apiMg!=null) line+=' The active mass is '+fmt(apiMg)+' mg'+_facNote+'.';
   return '<div class="sum" data-summary="1">'+
     /* the drug load cell prints the figure the table prints: for a combination
        that is the sum of the actives' printed percentages, and the label says
