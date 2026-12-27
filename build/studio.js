@@ -2794,7 +2794,14 @@ document.addEventListener('click',function(ev){
   if(t.getAttribute('data-trialexport')){
     var id2=(window.S&&window.S.id)||null; if(!id2) return;
     var a2=(window.byId&&window.byId[id2])||((window.DATA||[]).filter(function(x){return x.id===id2;})[0]);
-    if(a2) trialExport(a2);
+    if(!a2) return;
+    var _n=trialExport(a2);
+    /* the file left the page and the page said nothing: no toast, no line,
+       nothing in the result box. This is the line that says what was written. */
+    var _box=document.getElementById('t_result');
+    if(_box) _box.innerHTML='<div class="small" style="margin:8px 0 0">Wrote <b>veraform-trials-'+esc(a2.id)+'.json</b> to your downloads: '+
+      _n+' trial'+(_n===1?'':'s')+' for this record'+
+      (_n?', each with the composition it was run on.':'. Nothing is saved for this record yet, so the file carries the composition and no trials.')+'</div>';
   }
 });
 
@@ -5869,5 +5876,8 @@ function aboutSheet(){
     if(box) box.innerHTML='<div class="iidp">The lists could not be read just now: '+esc(String(err&&err.message||err))+'. The rules allow only the owner to read them, so if this persists the account may not be the owner account.</div>';
   });
 }
-function openAbout(){ openSheet('About this build', aboutNotesHTML()); }
+/* The wordmark used to open a second About carrying the build notes and nothing
+   else: one control, no owner route. There is one About, and the wordmark and the
+   drawer's About both open it. */
+function openAbout(){ aboutSheet(); }
 window.aboutSheet=aboutSheet; window.openAbout=openAbout;

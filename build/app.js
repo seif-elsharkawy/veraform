@@ -4919,13 +4919,18 @@ function openMine(){
   h+='<div id="impBox" hidden style="margin:0 0 12px"><div class="fld"><label>Pick the JSON file</label><input type="file" id="impFile" accept=".json,application/json"></div><div class="fld"><label>or paste the JSON here</label><textarea id="impText" placeholder="Paste the exported JSON"></textarea></div><button class="tbtn" id="impGo" type="button">Import the pasted text</button></div>';
   h+='<div id="impMsg"></div>';
   h+='<div class="sec">Your entries ('+USR.length+')</div>';
-  if(!USR.length) h+='<div class="empty">Nothing added yet. Use "+ Add new API".</div>';
+  /* the sheet covers the header control this sentence used to name, and the
+     backdrop swallowed the click on the header at 1280: so the way to add one is
+     a control inside the sheet, which closes the sheet and opens the form */
+  if(!USR.length) h+='<div class="empty">Nothing added yet.<br><button class="tbtn primary" id="myAdd" type="button">+ Add an API</button></div>';
   USR.forEach(function(a){
     h+='<div class="myrow"><div><div class="nm">'+esc(a.name)+markChip(a)+'</div><div class="meta">'+esc(fmt(a.refDose)+' mg \u00b7 '+a.formula.length+' ingredients \u00b7 added '+String(a.addedAt||'').slice(0,10))+'</div></div>';
     h+='<div style="display:flex;gap:6px"><button class="mini" type="button" data-open="'+esc(a.id)+'">Open</button><button class="mini" type="button" data-edit="'+esc(a.id)+'">Edit</button><button class="mini danger" type="button" data-del="'+esc(a.id)+'">Delete</button></div></div>';
   });
   h+='<p class="small" style="margin-top:10px">The 35 built-in APIs cannot be edited or deleted: they are curated, with a source per row. To change one, add your own version instead, and send it back so the next version carries the correction.</p>';
   openSheet('My entries',h);
+  var _myAdd=document.getElementById('myAdd');
+  if(_myAdd) _myAdd.onclick=function(){ try{ closeSheet(); }catch(e){} try{ openForm(null); }catch(e){} };
   document.getElementById('expJson').onclick=exportJSON;
   document.getElementById('expCsv').onclick=exportCSV;
   document.getElementById('impBtn').onclick=function(){ var b=document.getElementById('impBox'); b.hidden=!b.hidden; };
@@ -7274,12 +7279,13 @@ function mergedUI(a){
   if(!host.querySelector('#mdPrint')){
     var _pb=document.createElement('button');
     _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
-    /* the control is a mark now, not a sentence: a printer glyph with the words
-       kept as its accessible name and its hover text, so nothing is lost for a
-       screen reader or for anyone who wants the label before clicking */
+    /* the control carries its words on screen as well as in its accessible name:
+       an icon alone, beside a visible "Print the one-page brief" at the foot of
+       the same pane, left two print controls doing different things with only one
+       of them saying so. The glyph is kept, and the short label tells them apart. */
     _pb.setAttribute('aria-label','Print this tab as it looks');
     _pb.title='Print this tab as it looks';
-    _pb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.8h10V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="1.6"/><path d="M7 16.4h10v3.8H7z"/><circle cx="17.1" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg>';
+    _pb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.8h10V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="1.6"/><path d="M7 16.4h10v3.8H7z"/><circle cx="17.1" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg><span class="mdprint-lbl">Print this tab</span>';
     _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
     var _rh=host.querySelector('.rhead');
     if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
