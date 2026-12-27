@@ -1094,6 +1094,14 @@ function formCard(a,k){
   });
   h+='</tbody></table>';
   h+='<p class="formnote">The label lists these ingredients without quantities, so no percentage is shown for this form and none has been calculated. For the tablet and capsule forms the tool does calculate a formula; for the forms on this list the composition below is the sourced one.</p>';
+  /* the monograph this record holds is written for the immediate-release
+     article, and its limits are printed further down this card. On a form that
+     monograph does not describe, that has to be said here, in the open, right
+     after the sentence about the label: inside the collapsed specification
+     section it was a footnote to a table a reader might never open. */
+  if(/_(er|sr|xr)$/i.test(String(k||''))&&a.spec&&a.spec.rows&&a.spec.rows.length){
+    h+='<div class="formwarn" data-specform="1"><b>This monograph is not this form\u2019s.</b> The only monograph this record holds is written for the immediate-release article. This tool holds no extended-release monograph for this API, so the limits under Performance Testing Considerations are not this form\u2019s: they are printed for reference, and none of them is a limit to meet on a batch of this form.</div>';
+  }
   if(m.proc) h+='<h3>Process</h3><p style="font-size:14px;margin:0">'+esc(m.proc)+'</p>';
   if(m.ctrl&&m.ctrl.length){ h+='<h3>Critical controls for this form</h3><ul class="cau">'; m.ctrl.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
   if(m.notes&&m.notes.length){ h+='<h3>Formulation points to preserve</h3><ul class="cau">'; m.notes.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); h+='</ul>'; }
@@ -6506,6 +6514,9 @@ function mergedUI(a){
          is written out in full on the Development Trials tab, so it opens that
          section here rather than sitting in the summary */
       if(el.hasAttribute&&el.hasAttribute('data-trial1pointer')) return 'First Development Trial';
+      /* the sentence about the monograph not being this form's belongs to the
+         summary, right under the label sentence it qualifies */
+      if(el.hasAttribute&&el.hasAttribute('data-specform')) return 'Formula Summary';
       if(el.hasAttribute&&el.hasAttribute('data-phtarget')) return 'Scientific Rationale';
       if(el.hasAttribute&&el.hasAttribute('data-neutraliser')) return 'Scientific Rationale';
       /* the calculation blocks keep their own section: the mass balance, the
@@ -6618,6 +6629,7 @@ function mergedUI(a){
     if(el.hasAttribute&&el.hasAttribute('data-compnote')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if(el.hasAttribute&&el.hasAttribute('data-specform')) return 'Composition';
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';
     /* the register entry and the dissolution table are checks on the product, not
        part of its composition: they belong beside the specification */
