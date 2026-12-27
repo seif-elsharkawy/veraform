@@ -1857,7 +1857,7 @@ function renderCard(){
        a value; it exists but is empty and says which kind of empty; or it does
        not apply to this dosage form and is not rendered at all. BCS is an oral
        solid's classification, so a gel does not show the field. */
-    var _props=[['Usual dose',a.dose],['Solubility',a.sol],[S.form==='gel'?'pH target':'pH stability',a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
+    var _props=[['Usual dose',a.dose],['Solubility',a.sol],[S.form==='gel'?'pH target':'pH stability',(S.form==='gel'&&typeof window.phTargetSentence==='function')?(window.phTargetSentence(a)||a.ph):a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
     if(S.form!=='gel') _props.unshift(['BCS class',a.bcs]);
     _props.forEach(function(x){
       /* an empty field says which kind of empty it is: this tool has not

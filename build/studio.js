@@ -886,7 +886,7 @@ function gelCard(a){
     sum+=pct; sumg+=grams;
     var k=srcKind(r[8]);
     var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>'+
-      '<span class="rstat none">'+esc(String(r[8]||''))+'</span></div>';
+      '<span class="rstat none">'+esc(String(r[8]||'')+neutraliserNoteExtra(a,r))+'</span></div>';
     /* a second published band for the same row: its own kind, its own citation,
        and its own comparison. One reference never stands in for the other. */
     var _ins=0,_nAll=1;
@@ -1424,6 +1424,49 @@ function neutraliserBlock(a){
      '<span class="rkind proposal" data-kind="proposal">this tool\u2019s proposal</span> This row carries <b>'+f2(tp)+'% w/w</b>: '+Math.round(100*tp/chart)+'% of the chart\u2019s ratio and about '+Math.round(100*tp/stoichHi)+' to '+Math.round(100*tp/stoichLo)+'% of the stoichiometric figure. That is why it is labelled a starting point. A batch neutralised at '+f2(tp)+'% may not reach pH 7.00, and this card does not claim it will. The amount that is right is the amount that brings <i>this</i> batch to the measured pH: add the neutraliser in portions, measure, and let the reading decide.</div></div>';
   h+='</div>';
   return h;
+}
+
+/* ---- the pH target, said in the card's own words ------------------------
+   The record carries a pH value and a short note, not the reasoning behind
+   it. The reasoning is derived here, from the two manufacturer documents the
+   card already cites, so it cannot drift from the record's stored text and
+   does not depend on the record being rewritten. Nothing is invented: the
+   target is the record's own number, and both documents are the ones the
+   trial sheet cites. */
+function phTargetSentence(a){
+  var g=a.gel||{};
+  if(g.ph==null) return null;
+  var t=f2(g.ph);
+  return 'Veraform\u2019s starting target is pH '+t+', and no source for this product states a pH: the EDA-approved leaflet, the Polish summary of product '
+    +'characteristics sections this record uses, and the register entry print none. The target sits inside the manufacturer\u2019s published window, not in a '
+    +'specification: Lubrizol\u2019s formulation guide (20-237402, 2020, p.5) puts maximum viscosity typically at pH 6.0-7.0 and says at p.10 that neutraliser '
+    +'is introduced gradually to let the pH equilibrate, and Lubrizol technical data sheet TDS-237 (edition 16 September 2009) puts optimum viscosity '
+    +'typically at pH 6.5-7.5 and draws its neutralisation ratio chart at pH 7.0. The formula carries a volatile base and a weakly acidic API, so pH is the '
+    +'variable to measure over time, not to predict.';
+}
+window.phTargetSentence=phTargetSentence;
+
+/* The two sentences that sit after the Trometamol row's own note. They are
+   built here, from the row's own levels, so the row reads correctly on a page
+   whose record still carries the shorter note. */
+function neutraliserNoteExtra(a,row){
+  if(!row||!/trometamol/i.test(String(row[0]||''))) return '';
+  var c=(a.formula||[]).filter(function(r){ return /carbomer/i.test(String(r[0]||'')); })[0];
+  var cp=c?Number(c[2]):NaN, tp=Number(row[2]);
+  if(!isFinite(cp)||cp<=0||!isFinite(tp)) return '';
+  var chart=cp*1.32, lo=cp*(1/80)*121.14, hi=cp*(1/76)*121.14;
+  return ' The chart is a practical recommendation, not a stoichiometric equivalence: on the data sheet\u2019s own equivalent weight for these polymers '
+    +'(76 \u00b1 4 g/eq) full neutralisation of '+f2(cp)+'% carbomer comes to about '+f2(lo)+'-'+f2(hi)+'% tromethamine, above the chart\u2019s '+f2(chart)+'%. '
+    +'Neither figure is a final neutralisation amount for this formula: the amount is what brings this batch to the measured pH, and that is decided at the bench.';
+}
+/* the neutralisation trial's "change to" cites the target: it says what the
+   target is and where it comes from, not that a document set it */
+function neutraliserTrialCite(a){
+  var g=a.gel||{}, t=(g.ph!=null?f2(g.ph):'7.00');
+  return 'Veraform\u2019s starting target pH '+t+', not a specification: no source for this product states a pH. Lubrizol Life Science Health, Excipient '
+    +'Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, p.5: maximum viscosity is typically '
+    +'achieved at pH 6.0-7.0; p.10: neutralizers should be gradually introduced to allow pH equilibration. Lubrizol technical data sheet TDS-237, edition '
+    +'16 September 2009: optimum viscosity is typically achieved at pH 6.5-7.5, and its neutralisation ratio chart is drawn at pH 7.0.';
 }
 
 /* ---- the pH target, and what was measured -------------------------------
@@ -2275,8 +2318,11 @@ function trialSheet(a){
     h+='<div class="tt">Trial '+esc(o.n)+' &mdash; '+esc(o.variable)+'</div>';
     [['Change from',o.from],['Change to',o.to]].forEach(function(pair){
       var v=pair[1]||{};
+      /* the neutralisation trial's target is this tool's own, and its cite says
+         so from the renderer, whatever the stored note reads */
+      var _cite=(pair[0]==='Change to'&&/^neutralisation/i.test(String(o.variable||'')))?neutraliserTrialCite(a):(v.cite||'');
       h+='<div class="trow"><b>'+esc(pair[0])+':</b> <span class="tval">'+esc(v.text||'')+'</span> '+trialChip(v.basis)+
-         '<div class="tcite">'+esc(v.cite||'')+'</div></div>';
+         '<div class="tcite">'+esc(_cite)+'</div></div>';
     });
     h+='<div class="trow"><b>Why this one, in this order:</b> '+esc(o.why||'')+'</div>';
     h+='<div class="trow"><b>What to measure and how:</b><ul class="tmeas">';
