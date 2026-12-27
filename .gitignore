@@ -7,3 +7,7 @@ node_modules/
 test-results/
 playwright-report/
 __pycache__/
+
+# scratch: debug scripts and the local node_modules symlink live outside the repo
+node_modules
+.*.mjs
