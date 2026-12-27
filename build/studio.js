@@ -900,6 +900,12 @@ function gelCard(a){
      no citation is lost. A row with a published band is untouched: it still
      prints the band and the citation that gives it. */
   var _noAmt=/one of the eight excipients named in section 6\.1/i;
+  /* six rows carried the same sentence after their own description: "One of the
+     marketed product's own excipients; the level is this tool's proposal." Each
+     of those rows already carries the THIS TOOL'S PROPOSAL badge, so the sentence
+     is said once, in the table's caption, and the rows keep their description. */
+  var _propRe=/One of the marketed product[\u2019']s own excipients; the level is this tool[\u2019']s proposal\.?/;
+  var _propN=rows.filter(function(r){return _propRe.test(String(r[4]||''));}).length;
   var _noAmtN=rows.filter(function(r){return _noAmt.test(String(r[8]||''));}).length;
   /* the strip above this table already carries the batch basis as its own cell
      ("100 g / batch basis"), so the heading does not state it a second time.
@@ -923,7 +929,8 @@ function gelCard(a){
   h+=rowSumSentence(rows.map(function(r){ return srcKind(r[8]); }));
   /* the legend is the table's own caption, so it cannot be separated from the
      rows it governs at any width */
-  h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th><th class="basis">Basis</th></tr></thead><tbody>';
+  var _propCap=_propN?('<caption class="complegend" data-propcaption="1">'+_propN+' of these rows are the marketed product\u2019s own excipients, at levels this tool proposes: each of them carries the THIS TOOL\u2019S PROPOSAL badge, and the level is this tool\u2019s, not the leaflet\u2019s.</caption>'):'';
+  h+='<table class="mbt">'+_propCap+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th><th class="basis">Basis</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
@@ -983,7 +990,8 @@ function gelCard(a){
     var calcLine='<div class="refsub calc" data-calc="1">'+esc(calc)+'</div>';
     /* the row states its own provenance in its own column: the kind of source,
        the band when the record carries one, and the citation's own words */
-    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+calcLine+'</td>'+
+    var _n4=String(r[4]==null?'':r[4]).replace(_propRe,'').replace(/\s+/g,' ').trim();
+  h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(_n4?' &middot; '+esc(_n4):'')+'</div>'+calcLine+'</td>'+
       '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td>'+
       '<td class="basis">'+stat+'</td></tr>';
   });

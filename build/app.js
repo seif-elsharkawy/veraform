@@ -1810,7 +1810,7 @@ function iidBlock(d){
 }
 function exItem(d){
   var h='<div class="exitem" data-n="'+esc((d.name+' '+(d.grades||[]).join(' ')+' '+(d.fn||[]).join(' ')).toLowerCase())+'">';
-  h+='<h4>'+esc(d.name)+'</h4>';
+  h+='<h3>'+esc(d.name)+'</h3>';
   h+='<p class="sub">'+esc((d.fn||[]).join(' \u00b7 ')||'Function not stated in the tool data')+(d.cid?' \u00b7 PubChem CID '+d.cid:'')+'</p>';
   if(d.fnsrc) h+='<p class="sub">Where the function comes from: '+esc(d.fnsrc)+'</p>';
   h+='<details><summary>Properties</summary><div class="body">';
@@ -1846,8 +1846,17 @@ function openExcRef(){
     ? '<a class="btn" id="exToRecs" href="index.html#exc='+encodeURIComponent('magnesium stearate')+'">Records that use an excipient</a>'
     : '<button type="button" class="btn" id="exToRecs">Records that use an excipient</button>')+'</div>';
   h+='<input class="exq" id="exq" type="search" placeholder="Filter excipients \u00b7 hypromellose, stearate, surfactant">';
+  h+='<div class="small" id="exqnote" style="margin:-4px 0 8px">This box filters this excipient list. The record search on the main page does not look at excipients: typing one there finds nothing.</div>';
+  /* the page went h1 straight to 88 entry headings with nothing between, so its
+     outline was a flat list to a screen reader and a heading menu. The entries
+     are grouped under a letter heading, and each entry is one level under that. */
   h+='<div id="exlist">';
-  EXCREF.list.forEach(function(d){ h+=exItem(d); });
+  var _exLetter='';
+  EXCREF.list.slice().sort(function(x,y){ return String(x.name||'').localeCompare(String(y.name||'')); }).forEach(function(d){
+    var _L=String(d.name||'').trim().charAt(0).toUpperCase()||'#';
+    if(_L!==_exLetter){ _exLetter=_L; h+='<h2 class="exgrp" data-exgroup="'+esc(_L)+'">'+esc(_L)+'</h2>'; }
+    h+=exItem(d);
+  });
   h+='</div>';
   if(!_isDoc) h+='<div class="small" style="margin:10px 0 0">The full reference page is <a href="excipients.html">excipients.html</a>.</div>';
   openSheet('Excipients ('+EXCREF.list.length+')',h);
@@ -2589,9 +2598,14 @@ function renderCard(){
       +'<div class="sline"><span class="slab">% w/w stored</span><span class="sval">'+fmt(f[2])+'</span></div>'
       +'<div class="sline"><span class="slab">mg stored</span><span class="sval">'+fmt(f[3])+'</span></div>'+extra+'</div>';
   });
+  /* this paragraph states the weights, and it used to append the whole basis
+     sentence after them: the same sentence the basis box above already prints in
+     the record's own words, and the provenance table prints again beside its
+     citation. A reader met one sentence three times before the first figure. The
+     weights stay here; the sentence stays where it is the record's own words. */
   h+='</div><p class="small">'+(_coatOut(a)?('Reference core weight: '+fmt(a.tw)+' mg; the coat adds '+fmt(_filmGain(a))
-      +'% on the core, so the finished tablet is about '+fmt(Math.round(a.tw*(1+_filmGain(a)/100)*100)/100)+' mg. ')
-      :('Reference tablet weight: '+fmt(a.tw)+' mg. '))+esc(a.basis)+'.</p></div></details>';
+      +'% on the core, so the finished tablet is about '+fmt(Math.round(a.tw*(1+_filmGain(a)/100)*100)/100)+' mg.')
+      :('Reference tablet weight: '+fmt(a.tw)+' mg.'))+'</p></div></details>';
   }
 
   var refIds=a.refs.slice();
@@ -3242,9 +3256,9 @@ function cardSummary(a,res,isCap){
     if(!isCap&&a&&a.twDoc!=null&&w!=null&&Math.abs(Number(a.twDoc)-Number(w))>=0.5){
       line+=' The tablet weighs '+fmt(w)+' mg, the sum of the document\u2019s rows; the document prints '+fmt(Number(a.twDoc))+' mg for the tablet, and neither is corrected to the other.';
     }
-    if(_tileV!=null&&_spPN&&Math.abs(_tileV-_spP)>=0.005){
-      line+=' The cell above prints the printed percentage column, which adds to '+f2(_spP)+'%, each row rounded as the record gives it; the rows\u2019 masses add to '+f2(_tileV)+'%, and the difference is that rounding.';
-    }
+    /* the rounding is explained once, in the total row under the table, where a
+       reader meets the figures it is about. Restating it here, and again in the
+       note under the cells, gave one record three explanations of one thing. */
   }catch(e){}
   if(!isCap&&_coatOut(a)&&w!=null){ var _fg=_filmGain(a); if(_fg>0) line+=' The coat is not one of the rows: it adds '
     +fmt(_fg)+'% on the core, so the finished tablet is about '+fmt(Math.round(w*(1+_fg/100)*100)/100)+' mg.'; }
@@ -3296,7 +3310,8 @@ function cardSummary(a,res,isCap){
     ((a&&a.transcribed)?('<div class="srctrans">'+esc(a.transcribed)+'</div>'):'')+
     regBlock(a)+
     uspBlock(a)+
-    ((function(){ var _n=_allocNote(a); return _n?('<div class="sumnote">'+esc(_n.trim())+'</div>'):''; })())+
+    /* the note that used to sit here repeated the rounding statement the total
+       row already makes, in the same words. The total row keeps it. */
     '</div>';
 }
 /* ---- regulatory status ------------------------------------------------------
