@@ -1,5 +1,27 @@
 
 var DATA=JSON.parse(document.getElementById('data').textContent);
+/* A citation that prints a chapter's page range and then says no page number is
+   claimed reads as a contradiction on its face: the range is the publisher's,
+   and it is the section's own page that was never read. Thirteen citations
+   carried the same sentence, so the page states the one sentence it needs to
+   state, and the record keeps its own words. Nothing else in a citation is
+   touched. */
+(function(){
+  var FROM='No page number is claimed: the section numbering was read from the publisher\u2019s preview, which carries no page markers.';
+  var FROM2="No page number is claimed: the section numbering was read from the publisher's preview, which carries no page markers.";
+  var TO="No page number is claimed for this section: the section numbering was read from the publisher's preview, which carries no page markers.";
+  function say(v){
+    if(typeof v==='string'){
+      if(v.indexOf(FROM2)>=0) return v.split(FROM2).join(TO);
+      if(v.indexOf(FROM)>=0) return v.split(FROM).join(TO);
+      return v;
+    }
+    if(Array.isArray(v)){ for(var i=0;i<v.length;i++) v[i]=say(v[i]); return v; }
+    if(v&&typeof v==='object'){ for(var k in v) if(Object.prototype.hasOwnProperty.call(v,k)) v[k]=say(v[k]); return v; }
+    return v;
+  }
+  say(DATA);
+})();
 var COAT=JSON.parse(document.getElementById('coat').textContent);
 /* ONE TABLE OF SOURCES, KEYED BY ID.
    <script id="src"> holds {id, title, url} in registry order. A pointer to a
