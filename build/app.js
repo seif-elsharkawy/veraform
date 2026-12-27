@@ -2010,7 +2010,11 @@ function renderCard(){
   if(S.form==='tablet'){
   var _bi=basisInfo(a);
   var _title=a.user?'The formula you entered':(_bi.cls==='starting'?'Stored composition':'Published formula');
-  h+='<details><summary>'+_title+' ('+fmt(a.refDose)+' '+esc(a.doseUnit)+')'+(a.user?'':' - for comparison')+'</summary><div class="body">';
+  /* a combination states every active's strength: printing the record's own
+     reference dose put "Published formula (80 mg)" on an 80/12.5 mg tablet */
+  var _aRows=((S.form==='capsule'&&(a.capsule||{}).formula)?a.capsule.formula:(a.formula||[])).filter(function(r){ return /^active$/i.test(String(r&&r[1]||'')); });
+  var _aStr=(_aRows.length>1)?(_aRows.map(function(r){ return fmt(Number(r[3])); }).join('/')+' '+esc(a.doseUnit||'mg')):(fmt(a.refDose)+' '+esc(a.doseUnit));
+  h+='<details><summary>'+_title+' ('+_aStr+')'+(a.user?'':' - for comparison')+'</summary><div class="body">';
   h+=basisBlock(a);
   /* The stored figures and the calculated ones are both shown, each labelled.
      Two unlabelled numbers for the same row read as a contradiction. */
@@ -6073,6 +6077,9 @@ function rbForeign(fr){
   if(p.status) h+='<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(p.status)+'</span></div>';
   if(fr.registeredInEgypt===false) h+='<div class="rbrow"><span class="rbk">In Egypt</span><span class="rbv">not registered at this strength</span></div>';
   if(fr.whyThisProduct) h+='<div class="rbnote">'+esc(fr.whyThisProduct)+'</div>';
+  /* the sentence above points at this block, so it is rendered here and not in a
+     collapsed section: a pointer a reader cannot follow is worse than no pointer */
+  h+=checkedElsewhereBlock(fr);
   if(fr.note) h+='<div class="rbnote">'+esc(fr.note)+'</div>';
   if(p.sourceUrl) h+='<div class="rbfoot"><a href="'+esc(p.sourceUrl)+'" target="_blank" rel="noopener">The regulator\u2019s document</a>'+
     (p.retrieved?(' \u00b7 retrieved '+esc(p.retrieved)):'')+'</div>';
@@ -6080,6 +6087,29 @@ function rbForeign(fr){
   return h;
 }
 
+/* The market checks behind a record whose product is not approved here or in the
+   markets named: the card's sentence sends the reader to this block, so it is
+   rendered where that sentence is, in the reference block at the top of the
+   record, rather than inside a section the reader has to open to find it. One
+   line per market, in the record's own words, and a market whose register could
+   not be queried says so instead of claiming an absence. */
+function checkedElsewhereBlock(fr){
+  var c=fr&&fr.checkedElsewhere;
+  if(!c) return '';
+  var LAB={unitedStates:'United States',unitedKingdom:'United Kingdom',europeanUnion:'European Union',egypt:'Egypt',india:'India',canada:'Canada',australia:'Australia',japan:'Japan'};
+  var ORDER=['unitedStates','unitedKingdom','europeanUnion','egypt','india'];
+  var keys=[];
+  ORDER.forEach(function(k){ if(c[k]) keys.push(k); });
+  Object.keys(c).forEach(function(k){ if(keys.indexOf(k)<0&&c[k]&&typeof c[k]==='string') keys.push(k); });
+  if(!keys.length) return '';
+  var h='<div class="rbsec rbext ceblock"><div class="rbk2">Checked elsewhere</div>';
+  keys.forEach(function(k){
+    var lab=LAB[k]||(k.charAt(0).toUpperCase()+k.slice(1).replace(/([A-Z])/g,' $1'));
+    h+='<div class="rbrow"><span class="rbk">'+esc(lab)+'</span><span class="rbv">'+esc(String(c[k]))+'</span></div>';
+  });
+  h+='</div>';
+  return h;
+}
 /* A registered supplement, for the actives that have no approved reference product
    anywhere. The register publishes the composition; it is not an approved medicine
    and the block says so in its own words before it prints anything. */
@@ -6491,6 +6521,12 @@ function mergedUI(a){
       var body=document.createElement('div'); body.className='csectbody';
       list.forEach(function(el){ body.appendChild(el); });
       d.appendChild(sm); d.appendChild(body); wrap.appendChild(d);
+      /* the reference block carries the card's own sentence about the other
+         markets and, under it, the checks that sentence points at: a section
+         holding them opens, so neither the claim nor the evidence sits behind a
+         click the reader has to guess at. Tested after the body is filled: read
+         before it, the selector threw and took the whole section with it. */
+      if(!d.open&&body.querySelector('.ceblock')) d.open=true;
       _drawn++;
     });
     /* a record with nothing at all to section says so once, not once per
