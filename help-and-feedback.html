@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask about this - Veraform</title>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="docpage">
+<header class="docbar">
+  <a class="dbbrand" href="index.html">Veraform</a>
+  <span class="dbsep">/</span>
+  <a href="index.html">API Library</a>
+  <span class="dbsep">/</span>
+  <span class="dbhere">Ask about this</span>
+  <a class="dbback" id="backRecord" href="index.html" hidden>Back to the record</a>
+</header>
+<main class="docwrap">
+  <h1>Ask about this</h1>
+  <p class="doclede">Part of the Veraform formulation workspace. The text here is the tool's own; it does not change a value, a source or a proposal label in any record.</p>
+  
+  <div class="docmain"><div class="askform" data-askform="1"><div class="asknote">This message goes to the person who maintains this tool, who answers when he can. There is no promised reply time, and nothing here is a support desk.</div><label class="askf"><span>What you are asking about</span><textarea id="ask_text" rows="4" placeholder="the API, the formula, or the question itself"></textarea></label><label class="askf"><span>Your email or number <i>(optional: leave it only if you want an answer, and the message still goes without it)</i></span><input id="ask_contact" type="text" placeholder="optional"></label><div class="askbtns"><button type="button" class="btn" id="ask_send">Send this message</button></div><div id="ask_out"></div></div></div>
+</main>
+<footer class="docfoot">
+  <p>A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point for a trial. <a href="index.html">Back to the library</a>.</p>
+</footer>
+<script>
+(function(){
+  try{
+    var f=new URLSearchParams(location.search).get('from');
+    if(f){ var a=document.getElementById('backRecord'); a.href='index.html'+f; a.hidden=false; }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

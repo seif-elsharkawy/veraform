@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About - Veraform</title>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="docpage">
+<header class="docbar">
+  <a class="dbbrand" href="index.html">Veraform</a>
+  <span class="dbsep">/</span>
+  <a href="index.html">API Library</a>
+  <span class="dbsep">/</span>
+  <span class="dbhere">About</span>
+  <a class="dbback" id="backRecord" href="index.html" hidden>Back to the record</a>
+</header>
+<main class="docwrap">
+  <h1>About</h1>
+  <p class="doclede">Part of the Veraform formulation workspace. The text here is the tool's own; it does not change a value, a source or a proposal label in any record.</p>
+  
+  <div class="docmain"><div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification and no regulatory approval, and a formula in it is a starting point for a trial. The trial decides.</div><div class="iidp">One HTML file, and it works offline. Your entries, your measured densities and your saved versions stay in this browser on this device; the JSON export is the copy that leaves it.</div><div class="sec" id="s1">The owner view</div><div class="iidp">The questions people leave for the person who maintains this tool are readable only from the owner account.</div><div class="askform"><div class="asknote">The owner view. Signing in here reads the two lists and nothing else; a trial you save is still attached to this device, not to this account.</div><label class="askf"><span>Email</span><input id="own_email" type="email" autocomplete="username" value=""></label><label class="askf"><span>Password</span><input id="own_pass" type="password" autocomplete="current-password" value=""></label><div class="askbtns"><button type="button" class="btn" id="own_go">Sign in</button></div><div id="own_out"></div></div></div>
+</main>
+<footer class="docfoot">
+  <p>A personal decision-support tool. Not validated software, not a regulatory document, and every formula it prints is a starting point for a trial. <a href="index.html">Back to the library</a>.</p>
+</footer>
+<script>
+(function(){
+  try{
+    var f=new URLSearchParams(location.search).get('from');
+    if(f){ var a=document.getElementById('backRecord'); a.href='index.html'+f; a.hidden=false; }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
