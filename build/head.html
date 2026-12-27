@@ -343,6 +343,9 @@ details.sub>summary:after{font-size:17px}
 .fphead b{font-size:14px}
 .fpbadge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--st-prop);border-radius:999px;padding:3px 9px}
 .fpt{margin:8px 0 0;border-top:1px solid var(--line)}
+/* the sentence a summary with no figures carries: it spans the whole grid and
+   stays inside the block, so it cannot be separated from the cells it explains */
+.sumwhynot{grid-column:1/-1;font-size:12px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
 .fptrow{display:grid;grid-template-columns:1.15fr .95fr .85fr .8fr 1.9fr;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45;align-items:start}
 .fpthead{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
 .fptrow .nm{font-weight:600}

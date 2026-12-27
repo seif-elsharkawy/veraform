@@ -1281,6 +1281,10 @@ function formCard(a,k){
     }
     return h;
   }
+  /* the head figures block belongs at the top of the card, and this branch is
+     the one that paints a form with no quantities: the slot the other states use
+     is not in this path, so it is emitted here */
+  try{ if(!(a&&a.gel)) h+=cardSummaryEmpty(a,/^capsule/i.test(String(f.df||''))); }catch(e){}
   h+='<div class="fblock"><div class="fname">'+esc(f.brand||'')+' &middot; '+esc(f.str||'')+'</div>';
   h+='<div class="fmeta">'+esc(f.df||'')+(f.route?' &middot; '+esc(f.route):'')+' &middot; '+esc(f.lab||'')+(f.cat?' &middot; '+esc(f.cat):'')+(f.appno?' &middot; '+esc(f.appno):'')+(f.ndc?' &middot; NDC '+esc(f.ndc):'')+'</div></div>';
   h+='<h3>Composition stated on the label</h3>';
@@ -2869,14 +2873,20 @@ function cardSummaryEmpty(a,isCap){
     hasProp=!!(_d&&_d.ings&&_d.ings.length&&/^(tablet|capsule)/i.test(String(_d.df||'')));
   }catch(e){}
   var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
-  var h='<div class="sum sumnone" data-summary="1">';
+  var h='<div class="sum sumnone" data-summary="1" data-sum="1">';
   h+=cell('&mdash;','BATCH BASIS &middot; no batch is computed on this form');
   h+=cell('&mdash;','TOTAL ACTIVES &middot; the label gives no quantities for it');
   h+=cell('&mdash;','ROWS ADD UP TO &middot; there are no rows to add');
-  h+=cell(hasProp?'below':'none',hasProp?'EXCIPIENT LEVELS &middot; the tool\u2019s proposal, below':'EXCIPIENT LEVELS &middot; none held for this form');
+  /* every cell's value slot carries a dash: the word that says where the levels
+     are belongs in the caption, and one cell printing a word where the other
+     three print a dash makes the row read as if that figure existed */
+  h+=cell('&mdash;',hasProp?'EXCIPIENT LEVELS &middot; the tool\u2019s proposal, below':'EXCIPIENT LEVELS &middot; none held for this form');
+  /* the sentence rides inside the block: a sibling under it was not painted on
+     this state, and a block with four labels and no sentence says nothing about
+     why it carries no figures */
+  h+='<div class="sumwhynot">This form carries the label\u2019s ingredient list and no published formula for it, so there is nothing here to total. '+
+     (hasProp?'The levels below are the tool\u2019s own proposal, each inside a range a named source states, and the batch figures follow once a level is fixed for every row.':'No composition is held for this form.')+'</div>';
   h+='</div>';
-  h+='<div class="sumline">This form carries the label\u2019s ingredient list and no published formula for it, so there is nothing here to total. '+
-     (hasProp?'The levels below are the tool\u2019s own proposal, each inside a range a named document states, and the batch figures follow once a level is fixed for every row.':'No composition is held for this form.')+'</div>';
   return h;
 }
 function cardSummary(a,res,isCap){
