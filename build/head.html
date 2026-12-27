@@ -2156,9 +2156,15 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
    screen rules that come after them, and a later .paneL{display:block!important}
    was winning, so the library pane printed above the record. */
 @media print{
-  html body .paneL,html body .toolbar,html body .searchbox,html body #controls,
-  html body .stickstack,html body .namestrip,html body .secbar,html body .legend,
-  html body header.hero,html body .rely,html body .chipselwrap{display:none!important}
+  /* body.cardview .paneL{display:block!important} in #deskguard carries two
+     classes, so a selector with one class loses however late it is written. This
+     one carries the same two and comes later, so it wins without any help from
+     script. */
+  html body.cardview .paneL,html body .paneL,
+  html body.cardview .toolbar,html body.cardview .searchbox,html body.cardview #controls,
+  html body.cardview .stickstack,html body.cardview .namestrip,html body.cardview .secbar,
+  html body.cardview .legend,html body.cardview header.hero,html body.cardview .rely,
+  html body.cardview .chipselwrap{display:none!important}
   html body .paneR{display:block!important;max-width:none!important;margin:0!important}
 }
 </style>
