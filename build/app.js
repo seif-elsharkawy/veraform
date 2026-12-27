@@ -1836,11 +1836,14 @@ function openExcRef(){
   h+='<div class="iidp">It is <b>not</b> a recommended concentration, <b>not</b> a typical use level, <b>not</b> a universal safety limit, and <b>not</b> a maximum allowable concentration for every formulation. Those are four different claims and this tool makes none of them.</div>';
   h+='<div class="iidp">What the tool shows: the maximum potency per unit dose with its dosage form and route, the number of IID records behind it, the database date and the access date. What it does not have: a literature typical level or an in-house precedent for each excipient. Those are named as missing rather than estimated.</div>';
   h+='<div class="iidp">An actual formulation-specific justification belongs with the formula, not with the database: record it on the excipient row in the studio, and it is kept with the version.</div></div>';
+  h+='<div class="askbtns" style="margin:0 0 10px"><button type="button" class="btn" id="exToRecs">Records that use an excipient</button></div>';
   h+='<input class="exq" id="exq" type="search" placeholder="Filter excipients \u00b7 hypromellose, stearate, surfactant">';
   h+='<div id="exlist">';
   EXCREF.list.forEach(function(d){ h+=exItem(d); });
   h+='</div>';
   openSheet('Excipients ('+EXCREF.list.length+')',h);
+  var _exr=document.getElementById('exToRecs');
+  if(_exr) _exr.onclick=function(){ try{ openExcToRecords(); }catch(e){} };
   var q=document.getElementById('exq');
   q.addEventListener('input',function(){
     var v=q.value.toLowerCase().trim();
@@ -1851,6 +1854,112 @@ function openExcRef(){
   });
 }
 
+
+
+/* ---------- one excipient, and the records that carry it ----------
+   The reference list answers "what is this excipient"; this answers "where does
+   this tool use it, and at what level". Both come from the same stored formulas,
+   so a level here is the level on the card, and the badge here is the card's own
+   badge - taken from the same derive() the card calls, never re-derived here, so
+   the two cannot drift apart. The band column is the band that record holds for
+   that row, with that row's own source: a lubricant's range on a binder row would
+   be worse than no range at all. Nothing is clamped or hidden: a level and its
+   band print side by side and the reader draws the conclusion. */
+function _excKey(n){ return String(n==null?'':n).toLowerCase().replace(/\s+/g,' ').trim(); }
+function _excRecs(){
+  var out=[];
+  (window.DATA||[]).forEach(function(a){
+    if(a.user) return;
+    (a.formula||[]).forEach(function(r){
+      var k=_excKey(r[0]);
+      if(!k) return;
+      out.push({k:k,name:String(r[0]),rec:a,role:String(r[1]==null?'':r[1]),pct:(r[2]==null?null:Number(r[2])),
+                lo:(r[5]==null?null:Number(r[5])),hi:(r[6]==null?null:Number(r[6])),cite:String(r[8]==null?'':r[8])});
+    });
+  });
+  return out;
+}
+function _excBadge(a){
+  /* the card's own badge, from the same function the card uses */
+  try{ if(window.SRCREC&&window.SRCREC.badgeFor){ var b=window.SRCREC.badgeFor(a.id); if(b&&b.badge) return b.badge; } }catch(e){}
+  if(a.kind==='docgap') return 'Documented, gap';
+  return '';
+}
+function openExcToRecords(selKey){
+  var rows=_excRecs();
+  var counts={},names={};
+  rows.forEach(function(x){ counts[x.k]=(counts[x.k]||0)+1; names[x.k]=names[x.k]||x.name; });
+  var keys=Object.keys(counts).sort(function(x,y){ return (counts[y]-counts[x])||names[x].localeCompare(names[y]); });
+  var sel=selKey&&counts[selKey]?selKey:(keys[0]||'');
+  var total=(window.DATA||[]).filter(function(a){ return !a.user; }).length;
+  var built=(window.DATA||[]).filter(function(a){ return !a.user&&!a.docgap; }).length;
+  var dg=total-built;
+  var h='';
+  h+='<div class="iidp">Every stored formula that carries an excipient, with the function it is given in that record, the level that record carries, and the band that record holds for that use with its own source. The level and the badge are the record\u2019s, not a second reading of it.</div>';
+  h+='<input class="exq" id="exrq" type="search" placeholder="Find an excipient">';
+  h+='<div id="exrGrid" style="display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:14px;align-items:start">';
+  h+='<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;max-height:56vh;overflow-y:auto"><div id="exrList">';
+  keys.forEach(function(k){
+    h+='<button type="button" class="exrbtn'+(k===sel?' on':'')+'" data-exk="'+esc(k)+'" style="display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:'+(k===sel?'#e8f2ef':'none')+';border:0;border-bottom:1px solid var(--line);padding:8px 10px;font:inherit;cursor:pointer">'+
+       '<span>'+esc(names[k])+'</span><span class="small" style="color:#5b6b76">'+counts[k]+'</span></button>';
+  });
+  h+='</div></div>';
+  h+='<div id="exrPane"></div>';
+  h+='</div>';
+  openSheet('Excipients to records',h);
+  function paint(k){
+    var list=rows.filter(function(x){ return x.k===k; });
+    /* highest level first; a row with no level sorts last rather than at zero */
+    list.sort(function(x,y){ var a=(x.pct==null?-1:x.pct),b=(y.pct==null?-1:y.pct); return b-a; });
+    var p=document.getElementById('exrPane');
+    if(!p) return;
+    var t='';
+    t+='<div style="padding:0 0 8px"><b style="font-size:15px">'+esc(names[k]||k)+'</b> <span class="small">\u00b7 '+list.length+' of '+total+' records carry it \u00b7 '+built+' records in this tool have a built composition \u00b7 '+dg+' '+(dg===1?'is a documented composition':'are documented compositions')+' this tool does not build</span></div>';
+    /* the table scrolls inside its own box on a phone rather than squeezing six
+       columns into 180px or pushing the page sideways */
+    t+='<div style="overflow-x:auto"><table class="mbt" style="width:100%;min-width:560px"><thead><tr><th>Record</th><th>Function here</th><th class="num">Level</th><th>Band for that use</th><th>Source of the band</th><th>Badge</th></tr></thead><tbody>';
+    list.forEach(function(x){
+      var band=(x.lo==null||x.hi==null)?'<span class="muted">no range held</span>':(fmt(x.lo)+'\u2013'+fmt(x.hi)+'%');
+      var src=x.cite?x.cite.split(':')[0]:'';
+      if(src.length>90) src=src.slice(0,90)+'\u2026';
+      t+='<tr><td><a href="#api='+esc(x.rec.id)+'" data-exopen="'+esc(x.rec.id)+'">'+esc(x.rec.name||x.rec.id)+'</a></td>'+
+         '<td>'+esc(x.role)+'</td>'+
+         '<td class="num">'+(x.pct==null?'\u2014':fmt(x.pct)+'%')+'</td>'+
+         '<td>'+band+'</td>'+
+         '<td class="small">'+esc(src||'\u2014')+'</td>'+
+         '<td class="small">'+esc(_excBadge(x.rec))+'</td></tr>';
+    });
+    t+='</tbody></table></div>';
+    t+='<div class="small" style="margin:8px 0 0">This list covers only excipients that appear in a stored formula here: an excipient a document names but no record uses does not appear. A record\u2019s level is the level that record carries, not a recommendation, and a level is printed against the band that record holds for that use \u2014 a level outside its band is shown as it stands, not moved to fit.</div>';
+    p.innerHTML=t;
+  }
+  paint(sel);
+  var q=document.getElementById('exrq');
+  if(q) q.addEventListener('input',function(){
+    var v=q.value.toLowerCase().trim();
+    Array.prototype.forEach.call(document.querySelectorAll('#exrList .exrbtn'),function(b){
+      var k=b.getAttribute('data-exk')||'';
+      b.style.display=(!v||k.indexOf(v)>=0)?'':'none';
+    });
+  });
+  document.getElementById('exrList').addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('.exrbtn'):null;
+    if(!b) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#exrList .exrbtn'),function(x){
+      x.classList.remove('on'); x.style.background='none';
+    });
+    b.classList.add('on'); b.style.background='#e8f2ef';
+    paint(b.getAttribute('data-exk'));
+  });
+  document.getElementById('exrPane').addEventListener('click',function(ev){
+    var a=ev.target&&ev.target.closest?ev.target.closest('[data-exopen]'):null;
+    if(!a) return;
+    ev.preventDefault();
+    var id=a.getAttribute('data-exopen');
+    try{ closeSheet(); }catch(e){}
+    if(id){ location.hash='#api='+id; }
+  });
+}
 
 /* ---------- v8: verified in-house records ---------- */
 var VER_KEY='apiform.v8.verified';

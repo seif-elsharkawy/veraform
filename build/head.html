@@ -2171,6 +2171,14 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
   html body .paneR{display:block!important;max-width:none!important;margin:0!important}
 }
 </style>
+<style id="excrec-css">
+/* the excipient-to-records view: one column on a phone, with the table scrolling
+   inside its own box rather than the page scrolling sideways */
+@media (max-width:760px){
+  #exrGrid{grid-template-columns:1fr!important}
+  #exrGrid>div:first-child{max-height:34vh!important}
+}
+</style>
 </head>
 <body>
 <header class="hero"><div class="in">
