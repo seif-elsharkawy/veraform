@@ -5106,8 +5106,12 @@ function openBatchSheet(id){
     try{
       var _e=document.getElementById('bsheet');
       if(_e){
+        /* on a cold sheet there is no .bsdoc yet: the overlay's own markup is an
+           empty div, so writing into a missing body and then unhiding gave a
+           blank full screen. The body is made if it is not there. */
         var _d=_e.querySelector('.bsdoc');
-        if(_d) _d.innerHTML='<h1>Trial batch sheet</h1><p class="bsub">This record is not loaded, so the sheet has nothing to fill in. Open the record again and press the button on its card.</p>';
+        if(!_d){ _d=document.createElement('div'); _d.className='bsdoc'; _e.appendChild(_d); }
+        _d.innerHTML='<h1>Trial batch sheet</h1><p class="bsub">This record is not loaded, so the sheet has nothing to fill in. Open the record again and press the button on its card.</p>';
         _e.hidden=false; _e.classList.add('on'); document.body.classList.add('bs-on');
       }
     }catch(e){}
