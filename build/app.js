@@ -3012,7 +3012,7 @@ function cardSummary(a,res,isCap){
       line+=' The tablet weighs '+fmt(w)+' mg, the sum of the document\u2019s rows; the document prints '+fmt(Number(a.twDoc))+' mg for the tablet, and neither is corrected to the other.';
     }
     if(_tileV!=null&&_spPN&&Math.abs(_tileV-_spP)>=0.005){
-      line+=' The total tile adds the rows\u2019 masses and reads '+f2(_tileV)+'%; the printed percentage column adds to '+f2(_spP)+'%, each row rounded as the record gives it.';
+      line+=' The cell above prints the printed percentage column, which adds to '+f2(_spP)+'%, each row rounded as the record gives it; the rows\u2019 masses add to '+f2(_tileV)+'%, and the difference is that rounding.';
     }
   }catch(e){}
   if(!isCap&&_coatOut(a)&&w!=null){ var _fg=_filmGain(a); if(_fg>0) line+=' The coat is not one of the rows: it adds '
@@ -3055,7 +3055,10 @@ function cardSummary(a,res,isCap){
       var _bs=((typeof S!=='undefined'&&S&&S.batch!=null)?S.batch:100);
       return cell(fmt(_bs)+' g','batch basis')+
         cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nAct>1?(nAct+' actives'):'total actives')+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
-        cell(f2(_v)+'%','rows add up to')+
+        /* the cell prints the column's own total, which is what the note under
+           it explains. Printing the mass-based figure here gave a card two
+           figures for one quantity: 100.00 in the cell and 100.01 in the note */
+        cell(f2(_spPN?_spP:_v)+'%','rows add up to')+
         cell(_excV,'excipient levels');
     })()+
     '<div class="sumline">'+esc(line)+'</div>'+
