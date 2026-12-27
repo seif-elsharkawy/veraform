@@ -1,4 +1,14 @@
-import json, re, sys
+#!/usr/bin/env python3
+"""SUPERSEDED - DO NOT RUN. This script must not be run.
+
+It wrote build/refprod.js in an older shape: flat state, trade, strength and
+applicant keys, with no per-record source entries. build/refprod.js has since
+been merged by hand into a different and larger shape, and running this script
+would overwrite it with the old one. Its input, /downloads/eda_reference_products-
+74b7c859.json, is no longer in the tree either, so it cannot complete.
+
+It is kept, not deleted, because it records what the file used to look like.
+"""
 
 src=json.load(open('/downloads/eda_reference_products-74b7c859.json'))
 recs=src['records']

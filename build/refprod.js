@@ -60,7 +60,7 @@ var REFPROD={
     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry",
     "url": "per record, see eda.leaflet",
     "retrieved": "2026-12-24",
-    "gated": "Captcha-gated: one reading, not independently re-checkable."
+    "gated": "Linked from the captcha-gated EDA register; the PDF itself opens from a direct address whose certificate does not match it, so the browser warns first."
    },
    "eda-register-bio": {
     "type": "national medicines register",
@@ -185,7 +185,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Glucophage 500 mg. As this record records it: form and route Film-coated tablet, oral; physical description White, circular, convex film-coated tablets; packaging Carton box containing 5 blisters (Al/transparent PVC) of 10 film-coated tablets, with the leaflet; storage Store at a temperature not exceeding 30 C, in a dry place; composition Povidone K30, Magnesium stearate, Hypromellose, Purified water",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--metformin": {
      "type": "national medicines register",
@@ -291,9 +292,10 @@ var REFPROD={
     },
     "eda-leaflet--aescin-deas-gel": {
      "type": "regulator-approved leaflet (PDF)",
-     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Reparil-Gel N. As this record records it: form and route Gel, topical; physical description Transparent, colourless to light yellow gel with an aromatic odour; packaging Carton box containing 1 aluminium sealed collapsible tube of 40 g gel with an HDPE cap, with the leaflet; composition Lavender oil, Orange-flower oil (neroli oil), Carbomer 980, Macrogol-6-glycerol caprylocaprate, Disodium edetate, Trometamol, Isopropyl alcohol, Purified water",
+     "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Reparil-Gel N. As this record records it: form and route Gel, topical; physical description Transparent, colourless to light yellow gel with an aromatic odour; packaging Carton box containing 1 aluminium sealed collapsible tube of 40 g gel with an HDPE cap, with the leaflet; composition Lavender oil, Orange-flower oil (neroli oil), Carbomer 980, Macrogol-6-glycerol caprylocaprate, Disodium edetate, Trometamol, Isopropyl alcohol, Purified water; shelf life 3 years, and 6 months after opening the container; storage Store at a temperature not exceeding 30 C",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--aescin-deas-gel": {
      "type": "national medicines register",
@@ -309,7 +311,7 @@ var REFPROD={
     },
     "plspc--aescin-deas-gel": {
      "type": "summary of product characteristics (national register)",
-     "name": "Reparil-Gel N, summary of product characteristics, Polish register of medicinal products (R/1166), sections 2, 4.4, 6.1, 6.3 and 6.4, Reparil-Gel N. As this record records it: shelf life Aluminium tube: 5 years, and 6 months after the first opening. Laminated tube: 3 years, and 12 months after the first opening (summary of product characteristics, section 6.3, Polish register); The EDA-approved leaflet states 3 years, and 6 months after opening the container; storage Store below 25 C (summary of product characteristics, section 6.4, Polish register); Store at a temperature not exceeding 30 C (the EDA-approved leaflet)",
+     "name": "Reparil-Gel N, summary of product characteristics, Polish register of medicinal products (R/1166), sections 2, 4.4, 6.1, 6.3 and 6.4, Reparil-Gel N. As this record records it: shelf life Aluminium tube: 5 years, and 6 months after the first opening. Laminated tube: 3 years, and 12 months after the first opening (summary of product characteristics, section 6.3, Polish register); storage Store below 25 C (summary of product characteristics, section 6.4, Polish register)",
      "url": "https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/24716/characteristic",
      "retrieved": ""
     },
@@ -521,7 +523,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Panadol 500 mg. As this record records it: form and route Film-coated tablet, oral",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--paracetamol": {
      "type": "national medicines register",
@@ -539,7 +542,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Brufen 200 mg. As this record records it: form and route Sugar-coated tablet, oral; physical description Light magenta round biconvex sugar-coated tablet; shelf life 3 years (36 months); storage Store at a temperature not exceeding 30 C, away from light, in a dry place; composition Maize starch, Magnesium stearate, Acacia, Sucrose, Calcium sulphate, Sodium carboxymethylcellulose, Opalux pink, Hard paraffin, Talc",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--ibuprofen": {
      "type": "national medicines register",
@@ -557,7 +561,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Voltaren. As this record records it: form and route Enteric-coated (delayed-release) tablet, oral; composition Maize starch, Lactose monohydrate, Sodium starch glycolate type A, Microcrystalline cellulose, Colloidal anhydrous silica, Povidone K30, Magnesium stearate, Hypromellose, Talc, Iron oxide yellow, Titanium dioxide, Macrogolglycerol hydroxystearate, Iron oxide red, Methacrylic acid - ethyl acrylate copolymer (1:1) dispersion 30% and 2 more",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--diclofenac": {
      "type": "national medicines register",
@@ -593,7 +598,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Zithromax. As this record records it: form and route Film-coated tablet, oral; physical description White to off-white, scored, modified oval film-coated tablet, approximately 17.0 x 8.5 mm, engraved ZTM 500 on one side and Pfizer on the other; the score is only to ease swallowing, not to divide equal doses; packaging Carton box containing one opaque PVC/aluminium foil blister of 3 film-coated tablets with the leaflet; storage Store below 30 C; composition Pregelatinised starch, Calcium phosphate dibasic anhydrous, Carmellose sodium, Magnesium stearate, Sodium lauryl sulphate 90/10 blend, Purified water, Titanium dioxide, Lactose (in the coating), Hypromellose, Triacetin",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--azithromycin": {
      "type": "national medicines register",
@@ -641,7 +647,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, SUPRAX 200 mg. As this record records it: composition Carmellose calcium (carboxymethylcellulose calcium), Magnesium stearate, Colloidal silicon dioxide (Aerosil 200), Azorubine (carmoisine), Indigotine (FD&C Blue 2), Titanium dioxide, Gelatin, Shellac, propylene glycol, sodium hydroxide, povidone (capsule ink)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--cefixime": {
      "type": "national medicines register",
@@ -677,7 +684,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Tavanic. As this record records it: form and route Film-coated tablet, oral; composition Crospovidone, Hypromellose, Microcrystalline cellulose, Sodium stearyl fumarate, Titanium dioxide, Talc, Macrogol, Yellow ferric oxide (E 172), Red ferric oxide (E 172)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--levofloxacin": {
      "type": "national medicines register",
@@ -695,7 +703,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Klacid 500 mg. As this record records it: form and route Film-coated tablet, oral; composition Croscarmellose sodium, Microcrystalline cellulose, Silicon dioxide, Povidone K29-32, Stearic acid, Magnesium stearate, Talc, Hypromellose, Sorbitan monooleate, Propylene glycol",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--clarithromycin": {
      "type": "national medicines register",
@@ -713,7 +722,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Vibramycin. As this record records it: form and route Hard gelatin capsule, oral; composition Gelatin, Titanium dioxide, Quinoline yellow, Ponceau red, Brilliant blue, Lactose monohydrate, Corn starch, Alginic acid, Magnesium stearate, Sodium lauryl sulfate",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--doxycycline": {
      "type": "national medicines register",
@@ -731,7 +741,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Concor 5mg. As this record records it: form and route Film-coated tablet, oral; composition Colloidal anhydrous silica, Magnesium stearate, Crospovidone, Microcrystalline cellulose, Maize starch, Calcium hydrogen phosphate anhydrous, Iron oxide yellow, Dimethicone 100, Macrogol 400, Hypromellose, Titanium dioxide",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--bisoprolol": {
      "type": "national medicines register",
@@ -803,7 +814,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Amaryl 2mg. As this record records it: composition Lactose monohydrate, Sodium starch glycolate grade A, Povidone (polyvinylpyrrolidone 250000), Microcrystalline cellulose PH101, Magnesium stearate, Purified water, Yellow ferric oxide (E 172), Indigo carmine aluminium lake (E 132)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--glimepiride": {
      "type": "national medicines register",
@@ -821,7 +833,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Januvia 100 mg. As this record records it: form and route Film-coated tablet, oral; composition Microcrystalline cellulose, Calcium hydrogen phosphate (dibasic calcium phosphate anhydrous), Croscarmellose sodium, Magnesium stearate, Sodium stearyl fumarate, Propyl gallate (US label only), Polyvinyl alcohol, polyethylene glycol, talc, titanium dioxide, red iron oxide, yellow iron oxide (US film coat)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--sitagliptin": {
      "type": "national medicines register",
@@ -839,7 +852,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Jardiance. As this record records it: form and route Film-coated tablet, oral; composition Lactose monohydrate, Microcrystalline cellulose, Hydroxypropyl cellulose, Croscarmellose sodium, Colloidal anhydrous silica, Magnesium stearate, Hypromellose, Titanium dioxide (E171), Talc, Macrogol 400, Iron oxide yellow (E172)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--empagliflozin": {
      "type": "national medicines register",
@@ -875,7 +889,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Celebrex 200 mg. As this record records it: form and route Hard gelatin capsule, oral",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--celecoxib": {
      "type": "national medicines register",
@@ -911,7 +926,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Controloc 40mg. As this record records it: form and route Gastro-resistant (delayed-release) tablet, oral; composition Sodium carbonate anhydrous, Mannitol, Crospovidone, Povidone K90 (core) and K25 (coat), Calcium stearate, Hypromellose 2910, Titanium dioxide (E171), Yellow iron oxide (E172), Propylene glycol, Methacrylic acid-ethyl acrylate copolymer (1:1), Polysorbate 80, Sodium laurilsulfate, Triethyl citrate, Shellac and red iron oxide (printing ink)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--pantoprazole": {
      "type": "national medicines register",
@@ -929,7 +945,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Crestor 10 mg. As this record records it: form and route Film-coated tablet, oral; composition Lactose monohydrate, Microcrystalline cellulose, Calcium phosphate (tribasic), Crospovidone, Magnesium stearate, Hypromellose, Glycerol triacetin (triacetin), Titanium dioxide (E171), Ferric oxide red (E172) - 10, 20 and 40 mg tablets, Ferric oxide yellow (E172) - 5 mg tablet only",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--rosuvastatin": {
      "type": "national medicines register",
@@ -965,7 +982,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Zyrtec 10mg F.C.T. As this record records it: form and route Film-coated tablet, oral; composition Microcrystalline cellulose, Lactose monohydrate, Colloidal anhydrous silica, Magnesium stearate, Hypromellose (US label, film coat), Polyethylene glycol (US label, film coat), Titanium dioxide (US label, film coat), Croscarmellose sodium (US label)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--cetirizine": {
      "type": "national medicines register",
@@ -983,7 +1001,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Aerius. As this record records it: form and route Film-coated tablet, oral; composition Calcium hydrogen phosphate dihydrate, Microcrystalline cellulose, Maize starch, Talc, Carnauba wax, White wax, Lactose monohydrate (coat), Hypromellose (coat), Titanium dioxide (coat), Macrogol 400 (coat), Indigotin (E132) (Egyptian coat) / FD&C Blue No. 2 aluminium lake (US coat)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--desloratadine": {
      "type": "national medicines register",
@@ -1085,7 +1104,8 @@ var REFPROD={
      "type": "regulator-approved leaflet (PDF)",
      "name": "The product's package leaflet, as approved by the Egyptian Drug Authority and linked from its register entry, Azithromycin- Zeta Pharma 250 mg. As this record records it: form and route Hard gelatin capsule, oral; composition Anhydrous lactose, Magnesium stearate, Sodium lauryl sulfate, Partially pregelatinised starch, Purified talc, Colloidal silicon dioxide (Aerosil 200), Gelatin (shell), Methylparaben (shell), Propylparaben (shell), Titanium dioxide (shell), Sunset yellow (shell), Carmoisine red (shell), Brilliant blue (shell)",
      "url": "per record, see eda.leaflet",
-     "retrieved": ""
+     "retrieved": "2026-12-24",
+     "gated": "The file opens from a direct address whose certificate does not match it, so the browser warns before the leaflet opens; continue past the warning."
     },
     "eda-register--azithromycin-250": {
      "type": "national medicines register",
@@ -5279,7 +5299,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Not from the Egyptian leaflet: that PDF is a scan with an empty text layer. This list is the US Tylenol Extra Strength 500 mg label, recorded in ref.fields.qualitativeComposition with its source.",
-   "leaflet": "https://196.46.22.218/Attachments/178788224_231131653202388.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/178788224_231131653202388.pdf",
    "retrieved": "2026-12-24",
    "caution": "Prices at retrieval: 1 strip of 6 tablets 1.75 EGP, 2 strips of 12 13.50 EGP. The leaflet PDF is a scan with an empty text layer, so nothing here comes from it.",
    "ref": {
@@ -5490,7 +5510,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/5449884_169124572026348.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/5449884_169124572026348.pdf",
    "retrieved": "2026-12-24",
    "caution": "Prices at retrieval: 1 strip of 10 tablets 16.00 EGP, 1 strip of 15 23.00 EGP.",
    "ref": {
@@ -5698,7 +5718,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/24660750_101491392026735.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/24660750_101491392026735.pdf",
    "retrieved": "2026-12-24",
    "caution": "Two attachments: the professional leaflet and the patient leaflet (24660750_2612257212025951.pdf). Price at retrieval: 1 strip of 10 tablets 24.00 EGP. The leaflet states 4.16 mg sodium per 50 mg enteric-coated tablet.",
    "ref": {
@@ -6103,7 +6123,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/35263181184_3141123162026329.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/35263181184_3141123162026329.pdf",
    "retrieved": "2026-12-24",
    "caution": "Applicant is Pfizer Biopharmaceuticals Egypt LLC. Storage site is an Egyptian logistics company. Price at retrieval: 1 blister of 3 tablets 160.00 EGP. The leaflet is an EDA translation of the Italian SmPC. EDA route field says I.V. infusion for a tablet record.",
    "ref": {
@@ -6294,7 +6314,7 @@ var REFPROD={
    ],
    "excipients": [],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/235484-Cholecalcital 1000 IU.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/235484-Cholecalcital 1000 IU.pdf",
    "retrieved": "2026-12-24",
    "caution": "This is a local product, not an originator brand: no vitamin D3 1000 IU originator is registered in Egypt. Price at retrieval: 1 strip of 10 tablets 11.00 EGP. The leaflet PDF is a scan with an empty text layer.",
    "ref": {
@@ -6425,7 +6445,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/9401016_410101519202364.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/9401016_410101519202364.pdf",
    "retrieved": "2026-12-24",
    "caution": "Prices at retrieval: 1 blister of 10 tablets 54.00 EGP. A second attachment is the patient leaflet.",
    "ref": {
@@ -6600,7 +6620,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/18508664_814254192026733.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/18508664_814254192026733.pdf",
    "retrieved": "2026-12-24",
    "caution": "Price at retrieval: 1 blister of 8 capsules 138.00 EGP. Two storage sites: HIKMA PHARMA and Pharma Overseas Trading.",
    "ref": {
@@ -6990,7 +7010,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/49244754_1514913572026565.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/49244754_1514913572026565.pdf",
    "retrieved": "2026-12-24",
    "caution": "Price at retrieval: 1 blister of 5 tablets 192.00 EGP. Each tablet contains 512.46 mg levofloxacin hemihydrate, equivalent to 500 mg levofloxacin.",
    "ref": {
@@ -7184,7 +7204,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/124351436_141259252025123.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/124351436_141259252025123.pdf",
    "retrieved": "2026-12-24",
    "caution": "Abbott Scientific Office is the applicant, but the register has no Licensor Holder row for this product. Price at retrieval: 1 pack of 2 strips of 7 tablets 257.00 EGP.",
    "ref": {
@@ -7382,7 +7402,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/15820464_109654162024488.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15820464_109654162024488.pdf",
    "retrieved": "2026-12-24",
    "caution": "Applicant is Pfizer Biopharmaceuticals Egypt LLC; manufacturer and packager are Viatris Egypt. Price at retrieval: 1 pack of 2 blisters of 5 capsules 65.00 EGP.",
    "ref": {
@@ -7587,7 +7607,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet; the leaflet carries an approval date of 21/5/2026.",
-   "leaflet": "https://196.46.22.218/Attachments/20870516_1014649202026939.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/20870516_1014649202026939.pdf",
    "leafletApproved": "2026-05-21",
    "retrieved": "2026-12-24",
    "caution": "",
@@ -8326,7 +8346,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/34454756_2110102122024929.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/34454756_2110102122024929.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -8517,7 +8537,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/177410000_31131010192024957.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/177410000_31131010192024957.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -8706,7 +8726,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/15928858164_813819362023980.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15928858164_813819362023980.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -9066,7 +9086,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/55300700_710556232025361.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55300700_710556232025361.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -9250,7 +9270,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/129228504_2515918582025824.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/129228504_2515918582025824.pdf",
    "retrieved": "2026-12-24",
    "caution": "The register's Physical Characters field says only 'gastro resistant tablets' and its Storage Conditions field only ' C'; no leaflet PDF is attached to this registration. The registration type is Bulk.",
    "ref": {
@@ -9458,7 +9478,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/35263514_13965312024514.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/35263514_13965312024514.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -9681,7 +9701,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/141418716_69134322026758.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/141418716_69134322026758.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -10070,7 +10090,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/15635286_113141142025745.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15635286_113141142025745.pdf",
    "retrieved": "2026-12-24",
    "caution": "The register has no Licensor Holder row for this product; GlaxoSmithKline appears as manufacturer and storage site.",
    "ref": {
@@ -10265,7 +10285,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/Attachments/115833486_2812810162025347.pdf",
+   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/115833486_2812810162025347.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
