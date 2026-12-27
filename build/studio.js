@@ -910,7 +910,7 @@ function gelCard(a){
   h+='<h3 data-comphead="1">Composition</h3>';
   /* the legend is the table's own caption, so it cannot be separated from the
      rows it governs at any width */
-  h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th></tr></thead><tbody>';
+  h+='<table class="mbt">'+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th><th class="basis">Basis</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
@@ -968,10 +968,13 @@ function gelCard(a){
       calc+=' \u00b7 basis: weight percentage of the batch'+(_isAct?' \u00b7 conversion: % w/w \u2192 mg/g (\u00d710), the same figure in another unit':' \u00b7 conversion: none');
     }
     var calcLine='<div class="refsub calc" data-calc="1">'+esc(calc)+'</div>';
-    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+stat+calcLine+'</td>'+
-      '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td></tr>';
+    /* the row states its own provenance in its own column: the kind of source,
+       the band when the record carries one, and the citation's own words */
+    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(r[4]?' &middot; '+esc(r[4]):'')+'</div>'+calcLine+'</td>'+
+      '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td>'+
+      '<td class="basis">'+stat+'</td></tr>';
   });
-  h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td></tr>';
+  h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td><td class="basis"></td></tr>';
   h+='</tbody></table>';
   h+='<p class="small" data-compnote="1">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Every row is a weight percentage of the batch, so its grams are that percentage of the batch and nothing else: grams = % w/w &times; '+fmt(batch)+' g &divide; 100. The actives\u2019 rows also print the same level in mg/g, which is that one number converted, not a second figure. Water is the remainder: it is what the other rows leave of 100.00%, so it is computed and never typed.</p>';

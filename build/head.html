@@ -2022,6 +2022,23 @@ header.hero .htop .hact{flex:0 0 auto!important;white-space:nowrap!important;pad
   header.hero .htop .hsearch{order:5;flex:1 1 100%!important;margin:2px 0 0!important}
   header.hero .htop .hact{padding:8px 10px!important;font-size:12px!important}
 }
+/* ---- the basis column -------------------------------------------------------
+   Every row says where its level comes from, in its own column: the kind of
+   source, the band when the record carries one, and the citation's words. The
+   column is narrow on purpose; the full sentence stays on the chip as its
+   title and in full on the Sources tab. */
+table.mbt th.basis{width:34%}
+table.mbt td.basis{font-size:11px!important;line-height:1.35;color:#3d4a51;max-width:330px}
+table.mbt td.basis .refsub{margin:0 0 3px!important}
+table.mbt td.basis .rstat{display:inline}
+/* the column is a label, not the whole note: three lines at most, and the note
+   itself stays in the cell, on the chip as its title and in full on Sources */
+table.mbt td.basis>div.refsub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:600px){
+  table.mbt th.basis{display:none!important}
+  table.mbt td.basis{display:block!important;width:auto!important;border-bottom:0!important;padding-top:0!important}
+  table.mbt td.basis::before{content:"Basis";display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800;margin:0 0 2px}
+}
 /* ---- the arithmetic is one tap away ----------------------------------------
    The table stays clean: each row prints its component, its percentage and its
    grams, and the line that says how the grams were reached opens when the row
