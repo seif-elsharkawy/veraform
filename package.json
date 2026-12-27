@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test",
+    "build": "python3 build/assemble.py && node build/minify.mjs index.html && node build/pages.mjs && node build/verify-built.mjs"
   },
   "repository": {
     "type": "git",
