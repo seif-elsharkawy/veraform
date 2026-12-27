@@ -1076,42 +1076,91 @@ function dropEmptyGroups(root){
    with no range says so and says what must be measured. None of it is a
    recommendation: the badge and the sentence say whose proposal it is. */
 var _BANDIDX=null;
+/* a range is only usable for the job the excipient does in this form: binder,
+   matrix former, coating, glidant, lubricant and disintegrant ranges are
+   different numbers for the same material, and taking the first the record
+   holds is how a proposal ends up technically sourced and practically wrong */
+function bandKind(role,cite,name){
+  var t=(String(role||'')+' '+String(cite||'')+' '+String(name||'')).toLowerCase();
+  if(/release-controlling|matrix|sustained.?release|extended.?release/.test(t)) return 'matrix';
+  if(/disintegrant/.test(t)) return 'disintegrant';
+  if(/glidant|antiadherent/.test(t)) return 'glidant';
+  if(/lubricant/.test(t)) return 'lubricant';
+  /* binder before coating: a monograph line reads "tablet binder, tablet
+     diluent or coating agent", and the first noun there is the job */
+  if(/binder|granulat/.test(t)) return 'binder';
+  if(/coating/.test(t)) return 'coating';
+  if(/diluent|filler/.test(t)) return 'diluent';
+  if(/alkali|ph adjust/.test(t)) return 'alkaliser';
+  return 'unspecified';
+}
+var _FNKIND={'release-controlling matrix polymer':'matrix','binder':'binder','glidant':'glidant',
+  'glidant / antiadherent':'glidant','lubricant':'lubricant','disintegrant':'disintegrant',
+  'coating':'coating','diluent':'diluent','alkaliser / ph adjuster':'alkaliser'};
+var _KINDWORD={matrix:'release-controlling matrix',binder:'binder',glidant:'glidant',lubricant:'lubricant',
+  coating:'coating',disintegrant:'disintegrant',diluent:'diluent',alkaliser:'alkaliser'};
 function bandIndex(){
   if(_BANDIDX) return _BANDIDX;
-  var ix={};
+  var ix=[];
   try{
     var recs=(typeof DATA!=='undefined'&&DATA)?DATA:((REG&&REG.records)||[]);
     recs.forEach(function(r){
       (r.formula||[]).forEach(function(row){
         if(!row||row.length<9) return;
-        var nm=String(row[0]||'').toLowerCase().trim();
         var lo=row[5], hi=row[6];
         if(lo==null||hi==null) return;
-        if(ix[nm]) return;
-        var _c=String(row[8]||'');
-        var _backed=!/no guideline basis|not taken from a named published source/i.test(_c);
-        ix[nm]={lo:lo,hi:hi,cite:_c,rec:r.id,name:String(row[0]||''),backed:_backed};
+        var cite=String(row[8]||'');
+        /* a band with no named document behind it supports no proposal */
+        if(/no guideline basis|not taken from a named published source/i.test(cite)) return;
+        var nm=String(row[0]||'').trim();
+        /* the unit is whatever the document states. A milligram band is not a
+           percentage: turning one into the other needs the tablet weight of the
+           formulation the band was stated for, and the record holds it. */
+        var unit=/%/.test(cite)?'%':(/(\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)\s*mg/i.test(cite)?'mg':'%');
+        var l2=+lo, h2=+hi, conv=null;
+        if(unit==='mg'){
+          var tw=+r.tw;
+          if(!(tw>0)) return;
+          conv={lo:+lo,hi:+hi,tw:tw};
+          l2=+(+lo/tw*100).toFixed(2); h2=+(+hi/tw*100).toFixed(2);
+        }
+        ix.push({name:nm,key:nm.toLowerCase(),lo:l2,hi:h2,unit:unit,conv:conv,cite:cite,
+                 rec:r.id,kind:bandKind(row[1],cite,nm),role:String(row[1]||'')});
       });
     });
   }catch(e){}
   _BANDIDX=ix; return ix;
 }
-function bandFor(name){
+function bandFor(name,fn){
   var ix=bandIndex(), k=String(name||'').toLowerCase().trim();
-  if(!k) return null;
-  if(ix[k]) return ix[k];
-  var best=null;
-  Object.keys(ix).forEach(function(key){
-    if(key.indexOf(k)===0||k.indexOf(key)===0){
-      if(!best||key.length<best.key.length) best={key:key,v:ix[key]};
+  var want=_FNKIND[String(fn||'').toLowerCase().trim()]||null;
+  var cands=ix.filter(function(b){ return b.key===k||b.key.indexOf(k)===0||k.indexOf(b.key)===0; });
+  if(want){
+    var m=cands.filter(function(b){ return b.kind===want; });
+    if(m.length){
+      /* the best band for the job, in this order: one a monograph states for
+         the use (a use-level range), then one that is actually a range rather
+         than a single formulation's figure, then the one whose name carries the
+         grade, because a matrix polymer is named by its grade */
+      var mono=function(c){ return /^Handbook of Pharmaceutical Excipients|monograph/i.test(String(c||''))?1:0; };
+      m.sort(function(a,b){
+        if(mono(b.cite)!==mono(a.cite)) return mono(b.cite)-mono(a.cite);
+        var ra=(+b.hi>+b.lo)?1:0, rb=(+a.hi>+a.lo)?1:0;
+        if(ra!==rb) return ra-rb;
+        return b.name.length-a.name.length;
+      });
+      return m[0];
     }
-  });
-  return best?best.v:null;
+  }
+  return {none:true,want:want,have:cands.map(function(b){ return b.kind; }),name:name};
 }
 function proposedLevel(b){
-  if(!b) return null;
+  if(!b||b.none) return null;
   var lo=+b.lo, hi=+b.hi;
   if(!(hi>lo)) return lo;
+  /* a matrix polymer at the bottom of its range: the label claim is most of
+     this tablet, and a matrix former is the row that eats the room left */
+  if(b.kind==='matrix') return +lo.toFixed(2);
   var mid=(lo+hi)/2;
   var step=(hi-lo)>8?1:((hi-lo)>2?0.5:0.25);
   var v=Math.round(mid/step)*step;
@@ -1119,15 +1168,27 @@ function proposedLevel(b){
   if(v>hi) v=hi;
   return +v.toFixed(2);
 }
+function noBandWhy(b,name){
+  var want=(b&&b.want)?(_KINDWORD[b.want]||b.want):null;
+  var have=(b&&b.have&&b.have.length)?b.have.map(function(k){ return _KINDWORD[k]||k; }):null;
+  if(want&&have&&have.length){
+    return 'This tool holds a range for '+name+', but not for what it does in this form. It holds a '+have.join(' and a ')+' range; this row needs a '+want+' range, and none is held, so no level is drawn from the range that is here. The level has to come from a measurement on this form.';
+  }
+  if(want){
+    return 'This tool holds no '+want+' range for '+name+', so no level is drawn. The level has to come from a measurement on this form: a viscosity or swelling test on the polymer in this blend, and the dissolution profile it gives at the chosen level, before a level is fixed.';
+  }
+  return 'This tool holds no documented use-level range for '+name+', so no level is drawn. The level has to come from a measurement on this form.';
+}
 function proposalBlock(a,k,f){
   if(!f||!f.ings||!f.ings.length) return '';
   var solid=/^(tablet|capsule)/i.test(String(f.df||''));
   var rows=[], sum=0, unresolved=[];
   f.ings.forEach(function(x){
     splitIngs(x.n).forEach(function(nm){
-      var b=bandFor(nm), lv=(b&&b.backed!==false)?proposedLevel(b):null;
+      var fn=fnForForm(nm,x.f,solid);
+      var b=bandFor(nm,fn), lv=proposedLevel(b);
       if(lv==null) unresolved.push(nm); else sum+=lv;
-      rows.push({name:nm,fn:fnForForm(nm,x.f,solid),band:b,level:lv});
+      rows.push({name:nm,fn:fn,band:b,level:lv});
     });
   });
   if(!rows.length) return '';
@@ -1152,9 +1213,10 @@ function proposalBlock(a,k,f){
   h+='<div class="fpt" data-proposal-table="1" role="table">';
   h+='<div class="fptrow fpthead" role="row"><span role="columnheader">Ingredient</span><span role="columnheader">Function</span><span role="columnheader">Range stated for this use</span><span role="columnheader">The tool\u2019s level</span><span role="columnheader">Where the range comes from</span></div>';
   rows.forEach(function(r){
-    var range=r.band?(esc(r.band.lo)+'\u2013'+esc(r.band.hi)+'% w/w'+(r.band.backed===false?'<br><span class="muted">not from a named document</span>':'')):'<span class="muted">no range held</span>';
+    var band=r.band&&!r.band.none?r.band:null;
+    var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+'% w/w'+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
     var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
-    var cite=r.band?('<span class="cite" data-cite="'+esc(r.band.cite)+'">'+esc(r.band.cite)+'</span>'+(r.band.backed===false?' The level for this row is not fixed here: a range without a named document behind it cannot support a proposed level, so it is left to be measured.':'')):'<span class="muted">This tool holds no documented use-level range for '+esc(r.name)+'. The level has to come from a measurement on this form: a viscosity or swelling test on the matrix polymer in this blend, and the dissolution profile it gives at the chosen level, before a level is fixed.</span>';
+    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'):('<span class="muted">'+esc(noBandWhy(r.band,r.name))+'</span>');
     h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
   });
   h+='</div>';
@@ -1884,6 +1946,10 @@ function srcSubNodes(root,a){
     /* the record's name is its identifier: it reads the same in the rail and on
        the card, so it is not renamed here */
     var p=t.parentNode, skip=false;
+    /* the proposed-composition block words its own rows: the noun for the
+       record's kind of source ("paper") is wrong inside a sentence about a
+       document that states a use-level range, so nothing here is renamed */
+    if(t.parentNode&&t.parentNode.closest&&t.parentNode.closest('[data-proposal]')) return;
     while(p&&p!==root){
       var cl=(p.className||'').toString();
       if(/\bnamestrip\b/.test(cl)||(/\brhead\b/.test(cl)&&p.querySelector&&p.querySelector('h2')&&p.contains(t)&&/^H2$/.test(t.parentNode.tagName))){ skip=true; break; }
