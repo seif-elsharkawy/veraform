@@ -526,30 +526,17 @@ function renderControls(){
   h+='</div>';
   h+='<div class="small" style="margin-top:7px">A form marked "no data yet" opens with the reason instead of a made-up formula.</div>';
   h+='</div></details>';
-  /* the second-API control is back, and it proposes rather than assembles: a
-     combination built here is a product no document has made, so the card says
-     which state it is in and prints no formula it cannot source */
-  if(S.form==='tablet'&&a.doseMode!=='fixed'){
-    var _used={}; _used[a.id]=1; if(S.api2)_used[S.api2]=1; if(S.api3)_used[S.api3]=1;
-    var _opts=DATA.filter(function(x){return !_used[x.id]&&x.kind!=='docgap';}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(short(x))+'</option>';}).join('');
-    var _lab=(S.api2?esc(short(byId[S.api2])):'one API')+(S.api3?(' + '+esc(short(byId[S.api3]))):'');
-    h+='<details class="ctl formctl" id="comboCtl"><summary><span class="lab" style="margin:0">Propose a combination</span> <b>'+_lab+'</b> <span class="small">\u00b7 add a second or third API</span></summary><div class="body" style="padding-top:10px">';
-    h+='<div class="small">This proposes a design for APIs that have no published formula together. It prints no formula and no number that is not sourced; where nothing is published for the set, it says so and gives the reasoning with its sources.</div>';
-    h+='<div class="doserow" style="margin-top:8px"><select id="api2sel" style="min-height:38px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);max-width:100%">'+_opts+'</select>';
-    h+='<button type="button" class="mini" id="add2" style="margin-left:8px">'+(S.api2?'Replace second API':'Add second API')+'</button></div>';
-    if(S.api2) h+='<div class="small" style="margin-top:8px">Second API: <b>'+esc(short(byId[S.api2]))+'</b> <button type="button" class="mini" id="rm2" style="margin-left:6px">Remove</button>'+(S.api3?' &middot; Third API: <b>'+esc(short(byId[S.api3]))+'</b> <button type="button" class="mini" id="rm3" style="margin-left:6px">Remove</button>':'')+'</div>';
-    if(S.api2&&!S.api3) h+='<div class="doserow" style="margin-top:8px"><select id="api3sel" style="min-height:38px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);max-width:100%">'+_opts+'</select><button type="button" class="mini" id="add3" style="margin-left:8px">Add third API</button></div>';
-    h+='</div></details>';
-  }
+  /* The second-API control is gone. It assembled a design for APIs that have no
+     published formula together, and on metformin with paracetamol it printed
+     paracetamol's own published record under metformin's head figures: two
+     records in one card, neither of them described by the banner above it. It
+     was agreed on 23 December that a combination nobody has made is not
+     something this tool should propose, so the control, its picker, its
+     replace/remove/add-third buttons and their handlers are removed here.
+     S.api2 and S.api3 stay in the state object, unset, because the card's
+     renderer still asks whether a combination is open; nothing can now set
+     them from the page. */
   ctl.innerHTML=h;
-  (function(){
-    var s2=document.getElementById('api2sel'), a2=document.getElementById('add2');
-    if(a2) a2.onclick=function(){ var v=s2&&s2.value; if(!v) return; S.api2=v; S.dose2=byId[v]?byId[v].refDose:null; renderControls(); renderCard(); };
-    var s3=document.getElementById('api3sel'), a3=document.getElementById('add3');
-    if(a3) a3.onclick=function(){ var v=s3&&s3.value; if(!v) return; S.api3=v; S.dose3=byId[v]?byId[v].refDose:null; renderControls(); renderCard(); };
-    var r2=document.getElementById('rm2'); if(r2) r2.onclick=function(){ S.api2=null; S.api3=null; S.dose2=null; S.dose3=null; renderControls(); renderCard(); };
-    var r3=document.getElementById('rm3'); if(r3) r3.onclick=function(){ S.api3=null; S.dose3=null; renderControls(); renderCard(); };
-  })();
   _updateDl(a);
   Array.prototype.forEach.call(ctl.querySelectorAll('#segcoat button'),function(b){
     b.onclick=function(){ S.coat=b.getAttribute('data-v'); renderControls(); renderCard(); };
@@ -3576,12 +3563,20 @@ function renderChips(list){
      saved it is a control that can only return zero records. Conditional, not
      deleted - it appears with its count the moment a trial is saved. */
   var _tr=document.getElementById('lfTrials');
+  var _trN=0;
+  try{ _trN=DATA.filter(function(a){ return verFor(a.id).length; }).length; }catch(e){}
   if(_tr){
-    var _trN=0;
-    try{ _trN=DATA.filter(function(a){ return verFor(a.id).length; }).length; }catch(e){}
     _tr.style.display=_trN?'':'none';
     var _trn=document.getElementById('lfTrialsN'); if(_trn) _trn.textContent=_trN;
   }
+  /* The header's My trials button is drawn only where there is a trial to show.
+     A first-time visitor has none by definition, so the control that would
+     empty their library is not on the page at all; it appears, with its count,
+     the moment a trial is saved. The filter is dropped with it, so no state can
+     outlive the control that set it. */
+  var _htb=document.getElementById('btnHeroTrials');
+  if(_htb) _htb.style.display=_trN?'':'none';
+  if(!_trN&&S.verOnly) S.verOnly=false;
   try{ _paintWorkspace(); }catch(e){}
   /* the count is at each record's own dose: a record displayed at an adapted
      dose carries the adapted badge and is not claimed as published here */
@@ -3778,9 +3773,23 @@ function renderChips(list){
   /* a filter that hides every record has to say so: a first-time visitor
      clicking it otherwise watches the whole strip disappear with no reason */
   if(S.verOnly && !shown.length){
-    var _em='No record here has one of your trials yet: this shows only the records you have saved a trial version of, and nothing is saved on this device yet. Tap the filter again to see all '+all+' records.';
+    var _em='No record here has one of your trials yet: this shows only the records you have saved a trial version of, and nothing is saved on this device yet.';
     var em=document.createElement('div');
     em.className='chipempty'; em.textContent=_em;
+    /* the way back is a control on the notice, not a sentence telling the reader
+       to tap something that may not be drawn: the old copy said "tap the filter
+       again" while the filter chip was hidden, leaving a reload as the only way
+       out of an empty library */
+    var _back=document.createElement('button');
+    _back.type='button'; _back.className='chipempty-back';
+    _back.textContent='Show all '+all+' records';
+    _back.onclick=function(){
+      S.verOnly=false;
+      var q0=document.getElementById('q');
+      renderChips(q0&&q0.value?DATA.filter(function(x){ return x._n.indexOf(norm(q0.value))>=0; }):DATA);
+    };
+    em.appendChild(document.createElement('br'));
+    em.appendChild(_back);
     chips.appendChild(em);
     /* the strip is hidden on the landing page and on a phone, so the sentence
        has to reach the line that is visible there, or the filter looks broken */
@@ -3952,6 +3961,23 @@ q.addEventListener('keydown',function(e){
   if(hits.length){ if(S.id!==hits[0].id) select(hits[0].id); q.value=''; return; }
   if(typed.length>=3 && window.demandLog){ try{ demandLog(typed); }catch(err){} search(); }
 });
+/* A link from a document page can open a sheet in the app: the owner's sign-in
+   and the message form are the two doors a reader needs from a static page, and
+   both live in a sheet rather than on a page of their own. The hash names which
+   one; nothing else about the app changes. */
+(function(){
+  try{
+    var _h=location.hash||'';
+    if(/[#&]owner=1/.test(_h)){
+      setTimeout(function(){ try{ if(typeof aboutSheet==='function') aboutSheet(); }catch(e){} },700);
+    }
+    var _a=/[#&]ask=([^&]*)/.exec(_h);
+    if(_a){
+      var _txt=''; try{ _txt=decodeURIComponent(_a[1]||''); }catch(e){ _txt=''; }
+      setTimeout(function(){ try{ if(typeof askOpen==='function') askOpen(_txt,null); }catch(e){} },700);
+    }
+  }catch(e){}
+})();
 (function(){
   var doOpen=/[#&]open=1/.test(location.hash);
   var m=/[#&]api=([^&]+)/.exec(location.hash);
@@ -5105,7 +5131,9 @@ var _bExc=document.getElementById('btnExc'); if(_bExc&&_bExc.tagName!=='A') _bEx
        the published/proposal choice on its way through this one */
     if(b.hasAttribute('data-ff')) return;
     /* one reset for the one row: "All" clears both questions */
-    if(_f==='all'||_f===''){ S.formFilter=''; try{ _paintFormFilters(); }catch(e){} }
+    /* "All" clears both questions, the trials filter included: a reader who asks
+       for every record means every record */
+    if(_f==='all'||_f===''){ S.formFilter=''; S.verOnly=false; try{ _paintFormFilters(); }catch(e){} }
     /* "Records with my trials" is a filter over the same list, so it toggles and
        leaves the published/proposal choice where it was */
     if(_f==='trials'){
@@ -5681,6 +5709,11 @@ function _pickForm(key){
      panel behaving differently from its neighbours reads as a bug */
   if(key&&(S.formFilter||'')===key) key='';
   S.formFilter=key||null;
+  /* "All records" in the form row means every record, the trials filter
+     included: the two rows sit together and a reader who picks All is asking
+     for the whole library, not for the whole library minus a filter they cannot
+     see. The STATUS row's "All" does the same. */
+  if(!key) S.verOnly=false;
   if(S.id && key && key!=='combo' && key!=='docgap'){
     var a=byId[S.id];
     if(a&&formAvailable(a,key)){
@@ -6387,22 +6420,33 @@ function mergedUI(a){
     var buckets={};
     kids.forEach(function(el){ var k=sectOf(el); (buckets[k]=buckets[k]||[]).push(el); });
     var wrap=document.createElement('div'); wrap.className='csects';
+    var _drawn=0;
     order.forEach(function(pair){
+      var list=buckets[pair[0]]||[];
+      /* An empty section is not drawn. It used to print "Nothing in this record
+         belongs to this section." under its own heading, which on a record with
+         little in it filled the panel with apologies; worse, those paragraphs
+         were then swept into the Sources tab by the block classifier, so one
+         record opened on a run of them before any real content. A section with
+         nothing in it is simply not offered. */
+      if(!list.length) return;
+      /* a heading opens its section, whatever order the card drew it in */
+      list.sort(function(a,b){ var ah=/^H3$/.test(a.tagName)?0:1, bh=/^H3$/.test(b.tagName)?0:1; return ah-bh; });
       var d=document.createElement('details'); d.className='csect'; d.setAttribute('data-csect',pair[0]);
       if(pair[1]) d.open=true;
       var sm=document.createElement('summary'); sm.textContent=pair[0];
       var body=document.createElement('div'); body.className='csectbody';
-      var list=buckets[pair[0]]||[];
-      /* a heading opens its section, whatever order the card drew it in */
-      list.sort(function(a,b){ var ah=/^H3$/.test(a.tagName)?0:1, bh=/^H3$/.test(b.tagName)?0:1; return ah-bh; });
-      if(!list.length){
-        var p=document.createElement('p'); p.className='small';
-        p.textContent='Nothing in this record belongs to this section.';
-        body.appendChild(p);
-      }
       list.forEach(function(el){ body.appendChild(el); });
       d.appendChild(sm); d.appendChild(body); wrap.appendChild(d);
+      _drawn++;
     });
+    /* a record with nothing at all to section says so once, not once per
+       empty section */
+    if(!_drawn){
+      var _none=document.createElement('p'); _none.className='small';
+      _none.textContent='Nothing in this record belongs to this section.';
+      wrap.appendChild(_none);
+    }
     while(panel.firstChild) panel.removeChild(panel.firstChild);
     panel.appendChild(wrap);
   }

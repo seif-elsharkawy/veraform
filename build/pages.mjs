@@ -81,7 +81,12 @@ for (const d of DOCS) {
       const form = bd.querySelector('.askform'); if (form) form.remove();
       const note = document.createElement('div');
       note.className = 'iidp';
-      note.textContent = 'The owner view exists inside the app: signing in there reads the questions people leave, and nothing else. This page cannot sign you in.';
+      note.textContent = 'The owner view lives inside the app: signing in there reads the questions people leave and the log of searches that found nothing, and nothing else. ';
+      const door = document.createElement('a');
+      door.href = 'index.html#owner=1';
+      door.textContent = 'Open the maintainer sign-in';
+      door.style.fontWeight = '700';
+      note.appendChild(door);
       bd.appendChild(note);
     });
     await page.waitForTimeout(200);
@@ -118,7 +123,7 @@ for (const d of DOCS) {
     : '';
 
   const title = got.title || d.slug;
-  const out = `<!doctype html>
+  let out = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -193,6 +198,31 @@ for (const d of DOCS) {
 </script>
 </body>
 </html>`;
+  /* The Help and feedback page is the only route from the site to the person
+     who maintains it, so its Send button has to send. The sending code lives in
+     the app, where the sheet, the rules and the account are; this page hands
+     the words over to that same sheet instead of growing a second sender that
+     could drift from it. */
+  let extra = '';
+  if (d.slug === 'help-and-feedback') {
+    extra = `<script>
+(function(){
+  var btn=document.getElementById('ask_send');
+  if(!btn) return;
+  btn.className='btn btn-primary';
+  btn.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=document.getElementById('ask_text'), c=document.getElementById('ask_contact'), out=document.getElementById('ask_out');
+    var text=t?String(t.value||'').trim():'';
+    if(text.length<3){ if(out) out.innerHTML='<div class="tcite">Write a few words first.</div>'; return; }
+    var u='index.html#ask='+encodeURIComponent(text);
+    if(c&&String(c.value||'').trim()) u+='&contact='+encodeURIComponent(String(c.value).trim());
+    window.location.href=u;
+  });
+})();
+</script>`;
+  }
+  if (extra) out = out.replace('</body>', extra + '\n</body>');
   fs.writeFileSync(path.join(ROOT, d.slug + '.html'), out);
   written.push({ slug: d.slug, title, kb: Math.round(out.length / 1024), toc: tocItems.length });
 }
