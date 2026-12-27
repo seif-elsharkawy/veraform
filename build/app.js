@@ -3164,8 +3164,29 @@ try{
   var _ht=document.getElementById('btnHeroTrials');
   if(_ht) _ht.addEventListener('click',function(){ var t=document.getElementById('tileTrials'); if(t) t.click(); });
 }catch(e){}
-function paintHeroHome(){
+/* ---------- the library row: one line, and a badge instead of a sentence ----------
+   The status wording is the record's own, so it is kept on the row as its title
+   and shortened to a badge here. Nothing about which records exist changes. */
+function paintRowBadges(){
   try{
+    Array.prototype.forEach.call(document.querySelectorAll('.paneL .idxrow .idxst'),function(el){
+      var full=(el.getAttribute('data-full')||el.textContent||'').replace(/\s+/g,' ').trim();
+      if(!full) return;
+      if(!el.getAttribute('data-full')) el.setAttribute('data-full',full);
+      var t=full.toLowerCase(), cls='rb-comp', short=full;
+      if(/published/.test(t)){ cls='rb-pub'; short='published'; }
+      else if(/proposal/.test(t)){ cls='rb-prop'; short='proposal'; }
+      else if(/composition/.test(t)){ cls='rb-comp'; short='composition'; }
+      else if(/not built/.test(t)){ cls='rb-nb'; short='not built'; }
+      if(el.textContent.trim()!==short) el.textContent=short;
+      el.className=el.className.replace(/\brb-\w+\b/g,'').trim()+' '+cls;
+      el.setAttribute('title',full);
+    });
+  }catch(e){}
+}
+window.paintRowBadges=paintRowBadges;
+function paintHeroHome(){
+  try{ paintRowBadges();
     /* chips: taken from the library's own form filters, so the counts are the
        counts the list will actually show. A form with one record gets no chip,
        and "not built here" is a state, not a form. */
