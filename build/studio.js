@@ -1779,19 +1779,26 @@ function ownerToken(){
     });
 }
 function ownerRead(col){
+  var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
+          '/databases/(default)/documents/'+encodeURIComponent(col)+'?pageSize=300';
   return ownerToken().then(function(tok){
     /* the project enforces App Check on Firestore, so a read without the app's
        own token is refused before the rules are even consulted */
-    var ac=(typeof appCheckToken==='function')?appCheckToken():Promise.resolve(null);
-    return Promise.resolve(ac).then(function(act){
-      var h={'Authorization':'Bearer '+tok};
-      if(act) h['X-Firebase-AppCheck']=act;
-      return fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
-      '/databases/(default)/documents/'+encodeURIComponent(col)+'?pageSize=300',
-      {headers:h})
-      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error('HTTP '+r.status+(j&&j.error&&j.error.status?(' '+j.error.status):'')); return (j.documents||[]).map(function(d){
-        var f={}; Object.keys(d.fields||{}).forEach(function(k){ f[k]=d.fields[k].stringValue||d.fields[k].integerValue||''; }); return f; }); }); });
-    });
+    function attempt(force){
+      var ac=(typeof appCheckToken==='function')?appCheckToken(force):Promise.resolve(null);
+      return Promise.resolve(ac).then(function(act){
+        var h={'Authorization':'Bearer '+tok};
+        if(act) h['X-Firebase-AppCheck']=act;
+        return fetch(url,{headers:h});
+      });
+    }
+    return attempt(false).then(function(r){
+      /* a refusal that names the token gets one more try with a fresh one */
+      if(!acRefused(r)) return r;
+      return attempt(true);
+    })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error('HTTP '+r.status+(j&&j.error&&j.error.status?(' '+j.error.status):'')); return (j.documents||[]).map(function(d){
+      var f={}; Object.keys(d.fields||{}).forEach(function(k){ f[k]=d.fields[k].stringValue||d.fields[k].integerValue||''; }); return f; }); }); });
   });
 }
 function ownerSheet(){
@@ -2637,27 +2644,39 @@ function cfPayload(a,e,uid){
    missing token simply means the write is refused and the entry says so. */
 var APPCHECK_SITE_KEY='6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';
 var APPCHECK_SDK='https://www.gstatic.com/firebasejs/12.7.0/';
-var AC_KEY='veraform.appcheck.v1';
-var _acLoading=null;
-function acCached(){ try{ var v=JSON.parse(localStorage.getItem(AC_KEY)||'null'); if(v&&v.token&&v.exp>Date.now()) return v.token; }catch(e){} return null; }
-function acSave(tok){ try{ localStorage.setItem(AC_KEY,JSON.stringify({token:tok,exp:Date.now()+45*60*1000})); }catch(e){} }
-function appCheckToken(){
-  var c=acCached(); if(c) return Promise.resolve(c);
-  if(_acLoading) return _acLoading;
+/* The token is the SDK's to keep. This page used to store one in localStorage
+   with an expiry of its own invention - forty-five minutes from the moment it
+   was handed over - and replay that string on later loads. A token can be
+   handed over close to the end of its own life, so that guess could put a dead
+   token on the wire, which the backend records as an invalid request. Nothing
+   is stored now: the App Check instance is kept for the life of the page and
+   getToken is asked each time, which is what refreshes it. */
+var _acReady=null;
+function appCheckInstance(){
+  if(_acReady) return _acReady;
   if(typeof navigator!=='undefined'&&navigator.onLine===false) return Promise.resolve(null);
-  _acLoading=Promise.all([import(APPCHECK_SDK+'firebase-app.js'),import(APPCHECK_SDK+'firebase-app-check.js')])
+  _acReady=Promise.all([import(APPCHECK_SDK+'firebase-app.js'),import(APPCHECK_SDK+'firebase-app-check.js')])
     .then(function(mods){
       var app=mods[0], ac=mods[1];
       var theApp=(app.getApps&&app.getApps().length)?app.getApp():app.initializeApp({
         apiKey:CLOUD.apiKey,authDomain:CLOUD.authDomain,projectId:CLOUD.projectId,
         storageBucket:CLOUD.storageBucket,messagingSenderId:CLOUD.messagingSenderId,appId:CLOUD.appId});
       var inst=ac.initializeAppCheck(theApp,{provider:new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:true});
-      return ac.getToken(inst).then(function(r){ if(r&&r.token){ acSave(r.token); return r.token; } return null; });
+      return {ac:ac,inst:inst};
     })
-    .catch(function(){ return null; })
-    .then(function(t){ _acLoading=null; return t; });
-  return _acLoading;
+    .catch(function(){ _acReady=null; return null; });
+  return _acReady;
 }
+function appCheckToken(force){
+  return appCheckInstance().then(function(h){
+    if(!h) return null;
+    /* forceRefresh asks the SDK for a new token instead of the one it holds */
+    return h.ac.getToken(h.inst,!!force).then(function(r){ return (r&&r.token)?r.token:null; }).catch(function(){ return null; });
+  }).catch(function(){ return null; });
+}
+/* A refusal that says the token was the problem gets exactly one more try with
+   a fresh token. One, not a loop: a second refusal is reported as it is. */
+function acRefused(r){ return !!r&&(r.status===401||r.status===403); }
 function cfOutbox(){ try{ var v=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
 function cfOutboxSave(v){ try{ localStorage.setItem(OUTBOX_KEY,JSON.stringify(v)); }catch(e){} }
 function cfQueue(docId,payload,entryId,recordId){
@@ -2699,11 +2718,15 @@ function cfSend(docId,payload,col){
     var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CLOUD.projectId)+
             '/databases/(default)/documents/'+encodeURIComponent(col)+'?documentId='+encodeURIComponent(docId);
     var fields={}; Object.keys(p).forEach(function(k){ fields[k]=cfVal(p[k]); });
-    return appCheckToken().then(function(act){
-      var headers={'Content-Type':'application/json','Authorization':'Bearer '+a.token};
-      if(act) headers['X-Firebase-AppCheck']=act;
-      return fetch(url,{method:'POST',headers:headers,body:JSON.stringify({fields:fields})});
-    });
+    function attempt(force){
+      return appCheckToken(force).then(function(act){
+        var headers={'Content-Type':'application/json','Authorization':'Bearer '+a.token};
+        if(act) headers['X-Firebase-AppCheck']=act;
+        return fetch(url,{method:'POST',headers:headers,body:JSON.stringify({fields:fields})});
+      });
+    }
+    /* one retry with a fresh token when the refusal is about the token */
+    return attempt(false).then(function(r){ return acRefused(r)?attempt(true):r; });
   }).then(function(r){
     /* 409 means the document is already there: the collection is append-only and
        the id is the entry's own, so an identical retry has already succeeded */
