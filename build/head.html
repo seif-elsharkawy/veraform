@@ -1893,6 +1893,10 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
 .toolpanel.mdrawer .tbtn.tp:hover{background:#f2f6f9!important}
 .mdrawer-backdrop{position:fixed;inset:0;background:rgba(11,26,42,.4);z-index:10000}
 .mdrawer-backdrop[hidden]{display:none}
+/* the record's own copy of the menu button, for the widths where the hero that
+   holds the real one is off the screen */
+#card .cardmenu{display:inline-flex;align-items:center;gap:6px;margin:0 8px 6px 0;padding:6px 10px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:600 12.5px/1 system-ui,sans-serif;cursor:pointer}
+#card .cardmenu:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:520px){.toolpanel.mdrawer{width:88vw!important}}
 </style>
 </head>

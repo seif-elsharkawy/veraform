@@ -4940,6 +4940,32 @@ try{
     pn.insertBefore(hd,pn.firstChild);
   }
   var xb=pn.querySelector('.mdrawer-x');
+  /* The button lives in the hero, and a phone takes the hero off the screen when
+     a record is open, so the record itself carries a copy of the control. It is
+     added only where the hero is gone and taken away again wherever the hero is
+     on screen, so no width ends up with two of them. */
+  function heroGone(){
+    var h=document.querySelector('header.hero'); if(!h) return false;
+    var cs=window.getComputedStyle(h);
+    return cs.display==='none'||cs.visibility==='hidden'||h.getBoundingClientRect().width===0;
+  }
+  function syncCardMenu(){
+    try{
+      var card=document.querySelector('#card .card'); if(!card) return;
+      var have=card.querySelector('.cardmenu');
+      if(!heroGone()){ if(have&&have.parentNode) have.parentNode.removeChild(have); return; }
+      if(have) return;
+      var rh=card.querySelector('.rhead'); if(!rh) return;
+      var b=document.createElement('button');
+      b.type='button'; b.className='cardmenu';
+      b.setAttribute('aria-label','Menu'); b.setAttribute('aria-controls','toolsPanel');
+      b.setAttribute('aria-expanded', pn.hidden?'false':'true');
+      b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>';
+      b.addEventListener('click',function(e){ e.stopPropagation(); setOpen(pn.hidden); });
+      var bk=rh.querySelector('.backlist');
+      if(bk) rh.insertBefore(b,bk); else rh.appendChild(b);
+    }catch(e){}
+  }
   function setOpen(o){
     if(o){
       lastFocus=document.activeElement; if(!lastFocus||lastFocus===document.body) lastFocus=tb; lastY=window.scrollY||0;
@@ -4949,6 +4975,7 @@ try{
       pn.hidden=false; bd.hidden=false;
       document.documentElement.style.overflow='hidden';
       tb.setAttribute('aria-expanded','true'); tb.classList.add('primary');
+      try{ var cm1=document.querySelector('#card .cardmenu'); if(cm1) cm1.setAttribute('aria-expanded','true'); }catch(e){}
       try{ xb.focus(); }catch(e){}
     } else {
       pn.hidden=true; pn.classList.remove('mdrawer');
@@ -4956,9 +4983,15 @@ try{
       if(home){ if(homeNext&&homeNext.parentNode===home) home.insertBefore(pn,homeNext); else home.appendChild(pn); }
       document.documentElement.style.overflow='';
       tb.setAttribute('aria-expanded','false'); tb.classList.remove('primary');
+      try{ var cm2=document.querySelector('#card .cardmenu'); if(cm2) cm2.setAttribute('aria-expanded','false'); }catch(e){}
       /* focus without dragging the page to the button, then put the reader
          back where they were */
-      try{ (lastFocus&&lastFocus.focus)?lastFocus.focus({preventScroll:true}):tb.focus({preventScroll:true}); }catch(e){}
+      /* a tap does not always move focus, so the element to return to can be
+         the body: fall back to the control that is actually on screen */
+      var _lf=(lastFocus&&lastFocus!==document.body&&document.contains(lastFocus))?lastFocus:null;
+      if(!_lf){ var _cmf=document.querySelector('#card .cardmenu'); if(_cmf) _lf=_cmf; }
+      if(!_lf) _lf=tb;
+      try{ _lf.focus({preventScroll:true}); }catch(e){}
       try{ window.scrollTo(0,lastY); }catch(e){}
     }
   }
@@ -4975,6 +5008,20 @@ try{
     if(tb.contains(e.target)||pn.contains(e.target)||bd.contains(e.target)) return;
     setOpen(false);
   });
+  /* the card's copy of the button follows the card, not the load */
+  syncCardMenu();
+  window.addEventListener('resize',syncCardMenu);
+  window.addEventListener('hashchange',function(){ setTimeout(syncCardMenu,60); });
+  try{
+    var _ch=document.getElementById('card');
+    if(_ch&&window.MutationObserver){
+      var _pend=0;
+      new MutationObserver(function(){
+        if(_pend) return;
+        _pend=setTimeout(function(){ _pend=0; syncCardMenu(); },80);
+      }).observe(_ch,{childList:true,subtree:true});
+    }
+  }catch(e){}
 })();
 updateMineCount();
 
