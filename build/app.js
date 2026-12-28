@@ -6819,7 +6819,7 @@ function rbSrc(k){
   var m=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)||{};
   return m[k]||null;
 }
-function rbSrcLine(k){
+function rbSrcLine(k, sec){
   var s=rbSrc(k);
   if(!s) return '';
   /* the document is named in a citation span, so it takes a number and an entry
@@ -6841,11 +6841,17 @@ function rbSrcLine(k){
      it', and cutting the label there used to cut the date and the gate off with
      it, so a captcha-gated leaflet printed as though a reader could open it
      again. The full citation and the printed line now both carry them. */
-  var _full=nm+((s.gated)?(', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated):'');
+  /* the numbered entry carries the document's own text, which can be longer than the
+     label a row prints; a source that states it puts it in cite */
+  var _full=(s.cite||nm)+((s.gated)?(', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated):'');
   var t=(s.type?(' \u00b7 '+s.type):'')+((s.retrieved&&!s.gated)?(' \u00b7 retrieved '+s.retrieved):'');
   /* the row prints a short label; the entry in the numbered list carries the
      full text. The pointer keeps the full citation, so nothing is minted short. */
   var _disp=String(nm).split('. As this record records it')[0];
+  /* a field can name the section of the document it used: the row says which
+     section, and the numbered entry keeps the document's own text, so the two
+     stay one citation rather than becoming two */
+  if(sec) _disp=_disp+', '+sec;
   /* one gate, said once: the register line above already prints its own gate in
      full, so the leaflet line carries its date and points at that gate instead
      of restating it. Read together, the two lines no longer look equally
@@ -6908,7 +6914,7 @@ function rbField(label, f){
     } else noteHtml='<div class="rbnote">'+esc(f.note)+'</div>';
   }
   return '<div class="rbrow"><span class="rbk">'+esc(label)+'</span><span class="rbv">'+body+
-    noteHtml+(f.src?rbSrcLine(f.src):'')+(f.src2?rbSrcLine(f.src2):'')+'</span></div>';
+    noteHtml+(f.src?rbSrcLine(f.src,f.sec):'')+(f.src2?rbSrcLine(f.src2,f.sec2):'')+'</span></div>';
 }
 /* A reference product approved outside Egypt: named in full, with its regulator,
    its authorisation number and the regulator's own document, because it is not an

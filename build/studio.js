@@ -35,7 +35,7 @@ var BASIS_CLASS={
   incomplete:{key:'incomplete',label:'Citation incomplete',cls:'inc',
     what:'The source record behind this row is missing a field it needs: a document, an edition, a page, a table or a link. The record cannot claim a published formula until that field is filled, so it does not.'},
   docgap:{key:'docgap',label:'Documented composition, gap published',cls:'dg',
-    what:'The document states the peptide and the absorption enhancer by amount, names three further excipients without their amounts, and this tool prints only what the document prints.'},
+    what:'The document lists the excipients, publishes amounts for the peptide and for the enhancer only, publishes no quantitative composition for the product, and this tool proposes none.'},
   user:{key:'user',label:'Your own entry',cls:'usr',
     what:'These figures were entered by you, with the source you gave.'}
 };

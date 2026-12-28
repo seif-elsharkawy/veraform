@@ -11331,7 +11331,7 @@
   },
   "coatType": "none"
  },
- {
+{
   "_meta": {
    "referencesKeyedBy": "id",
    "source": "veraform index.html, build/data-blocks.html",
@@ -11458,7 +11458,7 @@
      "kind": "paper"
     }
    ],
-   "what": "The document states the peptide and the absorption enhancer by amount, names three further excipients without their amounts, and this tool prints only what the document prints.",
+   "what": "The document lists the excipients, publishes amounts for the peptide and for the enhancer only, publishes no quantitative composition for the product, and this tool proposes none.",
    "noTrial": "What varies between failures here is where and when the tablet disintegrates, not a proportion, so there is nothing for the trial loop to turn.",
    "rows": [
     {
