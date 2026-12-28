@@ -1,0 +1,153 @@
+name: Promote a reviewed draft
+
+# Runs when the owner opens an issue from a draft card. The card cannot write to
+# the store and cannot open a pull request, so it carries his decision here.
+#
+# approve-draft  -> read the draft from the store, run every check again, and
+#                   open a pull request with the record in it. Nothing merges.
+# reject-draft   -> say so on the issue and close it. The draft stays where it is.
+#
+# The issue is a request, not evidence: the draft in the store is what gets
+# checked, and the checks are the same ones the card showed him.
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: promote-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: contains(github.event.issue.labels.*.name, 'approve-draft') || contains(github.event.issue.labels.*.name, 'reject-draft')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Read the decision
+        id: decision
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -u
+          SLUG=$(printf '%s' "$BODY" | sed -n 's/^Draft: *\([A-Za-z0-9._-]*\).*/\1/p' | head -1)
+          if [ -z "$SLUG" ]; then
+            echo "::error::The issue body has no 'Draft: <slug>' line, so there is nothing to promote."
+            exit 1
+          fi
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          if printf '%s' '${{ toJSON(github.event.issue.labels.*.name) }}' | grep -q 'reject-draft'; then
+            echo "kind=reject" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=approve" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Draft $SLUG, decision from the labels."
+
+      - name: Close a rejection
+        if: steps.decision.outputs.kind == 'reject'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.decision.outputs.slug }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "Recorded: **$SLUG** is not promoted. The draft stays in the store and nothing in the tool changed."
+          gh issue close "${{ github.event.issue.number }}"
+
+      - name: Read the draft from the store
+        if: steps.decision.outputs.kind == 'approve'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SLUG: ${{ steps.decision.outputs.slug }}
+        run: |
+          npm install --no-save google-auth-library
+          mkdir -p /tmp/draft
+          node tools/draft-from-firestore.mjs "$SLUG" /tmp/draft/record.json
+
+      - name: Run the checks and build the record
+        id: promote
+        if: steps.decision.outputs.kind == 'approve'
+        env:
+          SLUG: ${{ steps.decision.outputs.slug }}
+        run: |
+          set +e
+          python3 tools/promote.py --draft /tmp/draft/record.json --apply > /tmp/promote.log 2>&1
+          CODE=$?
+          set -e
+          cat /tmp/promote.log
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          if [ "$CODE" -ne 0 ]; then
+            {
+              echo "**Nothing was promoted.** \`tools/promote.py\` refused this draft:"
+              echo
+              echo '```'
+              cat /tmp/promote.log
+              echo '```'
+              echo
+              echo "The draft stays in the store exactly as it was. No pull request was opened and no file changed."
+            } > /tmp/comment.md
+            gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/comment.md
+          fi
+
+      - name: Open the pull request
+        if: steps.decision.outputs.kind == 'approve' && steps.promote.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.decision.outputs.slug }}
+        run: |
+          set -euo pipefail
+          BRANCH="promote/$SLUG"
+          git config user.name "veraform-promote"
+          git config user.email "veraform-promote@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add build/data-blocks.html build/formulas-snapshot.json index.html
+          if git diff --cached --quiet; then
+            gh issue comment "${{ github.event.issue.number }}" --body "Nothing to promote: the build already carries this record."
+            exit 0
+          fi
+          git commit -m "Record: $SLUG, promoted from a reviewed draft" \
+                     -m "Opened from issue #${{ github.event.issue.number }}. The record is the page's own composition, its printed total and its printed strength; every number carries the page's line as its note. Fields the page does not print are empty, not written from memory. Merge this pull request to publish it."
+          git push origin "$BRANCH"
+          {
+            echo "Promoted from draft \`$SLUG\`, approved in issue #${{ github.event.issue.number }}."
+            echo
+            echo '```'
+            cat /tmp/promote.log
+            echo '```'
+            echo
+            echo "**What this record does not carry.** The page prints the composition, the tablet weight and the strength. It does not print the class, the BCS note, the dose text, the solubility, the pH, the challenge, the process, the cautions or the brands, so those fields are empty rather than written from memory. Fill them from a source before or after merging, and the card will show what you fill."
+            echo
+            echo "Merging this pull request publishes the record. Nothing here merges it for you."
+          } > /tmp/pr.md
+          PR_URL=$(gh pr create --base main --head "$BRANCH" \
+            --title "Record: $SLUG (from a reviewed draft)" \
+            --body-file /tmp/pr.md)
+          {
+            echo "Pull request opened: $PR_URL"
+            echo
+            echo "It carries the record, the source it cites, and the rebuilt page. The checks ran again on the draft as it is in the store, and they passed. Merging it publishes the record; nothing merges it for you."
+          } > /tmp/issue-comment.md
+          gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/issue-comment.md
+          gh issue close "${{ github.event.issue.number }}"
+
+      - name: The run as evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promote-${{ github.event.issue.number }}
+          path: /tmp/promote.log
+          if-no-files-found: ignore
+          retention-days: 14

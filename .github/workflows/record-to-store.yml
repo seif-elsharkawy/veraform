@@ -1,0 +1,98 @@
+name: Record to the store
+
+# Runs when a promotion pull request is merged, and only then.
+#
+# The promotion path keeps one promise: a record reaches the page and the store
+# together, or it does not reach either. tools/promote.py puts it in the page's
+# files and the gates check it; this job puts the same record in the Firestore
+# formulas collection, which the nightly export reads. Without this step the next
+# export would drop the record from the snapshot while the page still showed it,
+# which is the silent loss the whole path exists to prevent.
+#
+# A pull request that is closed without merging never runs this, so a rejected
+# draft leaves the store untouched.
+#
+# If the write fails, the run fails and says so on the pull request. Nothing here
+# retries quietly and nothing here reports success it did not verify.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  store:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'promote/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the merged commit on main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Which record
+        id: rec
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -u
+          ID="${BRANCH#promote/}"
+          if [ -z "$ID" ] || [ "$ID" = "$BRANCH" ]; then
+            echo "::error::The merged branch is not a promotion branch, so there is no record id to store."
+            exit 1
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "record: $ID"
+
+      - name: Write the record to the store
+        id: write
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          RECORD_ID: ${{ steps.rec.outputs.id }}
+        run: |
+          set +e
+          npm install --no-save google-auth-library
+          node tools/record-to-firestore.mjs "$RECORD_ID" > /tmp/store.log 2>&1
+          CODE=$?
+          set -e
+          cat /tmp/store.log
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          exit "$CODE"
+
+      - name: Say what happened on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORD_ID: ${{ steps.rec.outputs.id }}
+        run: |
+          set -u
+          if [ "${{ steps.write.outputs.code }}" = "0" ]; then
+            {
+              echo "Stored. \`$RECORD_ID\` is now in the Firestore \`formulas\` collection as well as in the page, so the nightly export will find it there."
+              echo
+              echo '```'
+              cat /tmp/store.log
+              echo '```'
+            } > /tmp/comment.md
+          else
+            {
+              echo "**The record is on the page and NOT in the store.** The write to Firestore failed after this pull request merged, so the page and the store disagree and the next nightly export would drop the record from the snapshot."
+              echo
+              echo '```'
+              cat /tmp/store.log
+              echo '```'
+              echo
+              echo "Re-run this workflow to retry the write. Do not leave it as it is."
+            } > /tmp/comment.md
+          fi
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md

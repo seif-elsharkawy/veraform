@@ -30801,6 +30801,48 @@ function draftReadBlock(x){
   return h;
 }
 
+
+/* Approving is a request, not a write. The page cannot write to the store - the
+   rules close every collection to clients - and it cannot open a pull request
+   either. What it can do is carry his decision to the one place that can: a
+   GitHub issue with a label the promotion workflow listens for. That workflow
+   re-reads this draft from the store, runs every check again, and opens the
+   pull request; he merges it. Nothing here publishes anything, and nothing
+   here is trusted as evidence: the issue is a request, and the draft itself is
+   the evidence. */
+var VF_REPO='seif-elsharkawy/veraform';
+function draftIssueUrl(d, kind){
+  var s=d.source||{}, p=d.page||{}, x=d.extraction||{}, r=x.result||{}, t=r.totals||{}, q=r.quote_check||{};
+  var slug=String(d.slug||'');
+  var body=[
+    'Draft: '+slug,
+    '',
+    'API: '+String(d.api||''),
+    'Paper: '+String(s.title||'')+' ('+String(s.doi||'no DOI')+')',
+    'Page: '+String(p.number||'?')+' of '+String(p.of_pages||'?')+', table "'+String(p.table_caption||'')+'"',
+    'Rows: '+String((r.rows||[]).length)+', totals '+String(t.computed)+' mg against '+String(t.printed)+' mg printed, quotes '+String(q.verbatim||0)+' of '+String(q.rows||0)+' verbatim',
+    '',
+    kind==='reject'
+      ? 'I looked at this draft and do not want it promoted.'
+      : 'I read the page and the rows on this card and accept them as the record.',
+    '',
+    'Opened from the draft card.'
+  ].join('\n');
+  var title=(kind==='reject'?'Reject draft: ':'Approve draft: ')+slug;
+  return 'https://github.com/'+VF_REPO+'/issues/new?labels='+(kind==='reject'?'reject-draft':'approve-draft')
+    +'&title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+}
+function draftApproveBlock(d){
+  var h='';
+  h+='<div class="sec">Accept or reject</div>';
+  h+='<div class="iidp">Approving publishes nothing by itself. It opens a request that runs every check on this card again and prepares a pull request with the record in it. The record reaches the tool when you merge that pull request, and not before.</div>';
+  h+='<div class="verbar" style="display:flex;gap:8px;flex-wrap:wrap">';
+  h+='<a class="btn" target="_blank" rel="noopener" style="background:#12313f;color:#ffffff;border:1px solid #12313f;padding:9px 16px;border-radius:8px;font:600 13px/1.2 inherit;text-decoration:none" href="'+esc(draftIssueUrl(d,'approve'))+'">Approve and prepare the pull request</a>';
+  h+='<a class="btn ghost" target="_blank" rel="noopener" style="color:#12313f;background:#ffffff;border:1px solid #c9d6e2;padding:9px 16px;border-radius:8px;font:600 13px/1.2 inherit;text-decoration:none" href="'+esc(draftIssueUrl(d,'reject'))+'">Reject this draft</a>';
+  h+='</div>';
+  return h;
+}
+
 function draftHtml(d){
   var s=d.source||{}, p=d.page||{}, x=d.extraction||{}, e=d.evidence||{};
   var h='<div class="draftrec">';
@@ -30831,8 +30873,9 @@ function draftHtml(d){
   }
   if(e.excerpt){
     h+='<div class="sec">The passage around the API name</div>';
-    h+='<div class="iidp" style="white-space:pre-wrap;font-size:12px;background:#faf9f8;border:1px solid var(--line);border-radius:8px;padding:8px 10px">'+esc(e.excerpt)+'</div>';
+    h+='<div class="iidp" style="white-space:pre;overflow-x:auto;font-size:12px;background:#faf9f8;border:1px solid var(--line);border-radius:8px;padding:8px 10px">'+esc(e.excerpt)+'</div>';
   }
+  h+=draftApproveBlock(d);
   h+='<div class="iidp" style="margin-top:8px;font-size:11.5px;color:var(--muted)">Found '+esc(String(d.generated_at||''))+' by the lookup, from an open-access document only. Licence above is what the open-access record states; if it says not stated, check the document before anything of it is published.</div>';
   h+='</div>';
   return h;
