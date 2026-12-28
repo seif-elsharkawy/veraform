@@ -27,6 +27,9 @@ on:
       record_id:
         description: 'Record id to store (the record''s own id, for a recovery run)'
         required: false
+      draft_slug:
+        description: 'Draft slug to retire (the draft''s own slug, for a recovery run)'
+        required: false
 
 permissions:
   contents: read
@@ -96,6 +99,52 @@ jobs:
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           exit "$CODE"
 
+      - name: Which draft this record came from
+        id: draft
+        if: steps.write.outputs.code == '0'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          MANUAL_SLUG: ${{ github.event.inputs.draft_slug }}
+        run: |
+          set -u
+          # The branch is the only place a merge names its draft: a promotion
+          # branch is promote/<draft slug>. A recovery run has no branch, so the
+          # slug is typed, and a run that names neither says so rather than
+          # guessing at a document to delete.
+          SLUG=""
+          if [ -n "${MANUAL_SLUG:-}" ]; then
+            SLUG="$MANUAL_SLUG"
+            echo "draft: $SLUG (named by hand for a recovery run)"
+          elif [ -n "${HEAD_REF:-}" ]; then
+            case "$HEAD_REF" in
+              promote/*) SLUG="${HEAD_REF#promote/}" ;;
+            esac
+            echo "draft: ${SLUG:-<none>} (from branch $HEAD_REF)"
+          else
+            echo "draft: <none> (this run has no branch and no slug)"
+          fi
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+
+      - name: Retire the draft it came from
+        id: retire
+        if: steps.write.outputs.code == '0' && steps.draft.outputs.slug != ''
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SLUG: ${{ steps.draft.outputs.slug }}
+          RECORD_ID: ${{ steps.rec.outputs.id }}
+          MERGE: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+        run: |
+          set +e
+          # after the record is written AND read back, and never before: the
+          # tool copies the page image to record_pages/<record id> first and
+          # deletes the draft only once that copy is in the store
+          node tools/retire-draft.mjs "$SLUG" "$RECORD_ID" --merge-commit "$MERGE" > /tmp/retire.log 2>&1
+          CODE=$?
+          set -e
+          cat /tmp/retire.log
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          exit "$CODE"
+
       - name: Say what happened on the pull request
         if: always() && github.event.pull_request.number != null
         env:
@@ -133,5 +182,25 @@ jobs:
               echo
               echo "Re-run this workflow to retry the write. Do not leave it as it is."
             } > /tmp/comment.md
+          fi
+          # what happened to the draft the record came from
+          if [ -n "${{ steps.draft.outputs.slug }}" ]; then
+            {
+              echo
+              if [ "${{ steps.retire.outputs.code }}" = "0" ]; then
+                echo "**The draft is retired.** Its page image is kept at \`record_pages/$RECORD_ID\`, and it is no longer in the Drafts sheet, because the sheet is what is waiting for you and this is finished."
+              else
+                echo "**The draft is still in the Drafts sheet.** The record is stored, and retiring the draft failed, so the sheet still lists work that is already published. Nothing was deleted from the store by this attempt unless the log says so."
+              fi
+              echo
+              echo '```'
+              cat /tmp/retire.log 2>/dev/null || echo 'no log'
+              echo '```'
+            } >> /tmp/comment.md
+          else
+            {
+              echo
+              echo "**The draft this record came from was not named,** so it is still in the Drafts sheet. Re-run this workflow with the record id and the draft's slug to retire it."
+            } >> /tmp/comment.md
           fi
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md

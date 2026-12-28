@@ -24,6 +24,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // The page a record was read from, kept after its draft was retired. The
+    // draft is deleted when the record is published; the page image is not,
+    // because it is the one thing about a draft that cannot be re-derived: a DOI
+    // leads to a paper, not to the page as it looked when the numbers were read.
+    // Keyed by the record's id, and never listed by the Drafts sheet, which
+    // reads the drafts collection only.
+    match /record_pages/{recordId} {
+      allow read: if owner();
+      allow write: if false;
+    }
+
     match /trials/{doc} {
 
       // The exact key set the page's own cfPayload() sends, checked against a
