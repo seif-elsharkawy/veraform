@@ -665,6 +665,23 @@ table.mbt.fmt th.num{text-align:right}
 table.mbt td.num{font-weight:600;color:var(--ink)}
 table.mbt.fmt th .coltag{display:block;margin:0 0 3px 0;font-size:9.5px;padding:1px 4px}
 table.mbt.fmt th .thlab{display:block}
+table.lyrtab{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 10px;table-layout:fixed}
+table.lyrtab th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;padding:5px 6px;border-bottom:1px solid var(--line)}
+table.lyrtab td{padding:6px;border-bottom:1px solid #eef2f5;vertical-align:top}
+table.lyrtab td.nm{font-weight:550}
+table.lyrtab td.num{font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
+table.lyrtab th.num{text-align:right}
+table.lyrtab th .thlab{display:block}
+table.lyrtab tr.act td{background:#f7fbf9}
+table.lyrtab tr.totrow td{border-top:1px solid var(--line);font-weight:650;background:#fafcfd}
+table.lyrtab th:nth-child(1),table.lyrtab td:nth-child(1){width:36%}
+table.lyrtab th:nth-child(2),table.lyrtab td:nth-child(2){width:20%}
+table.lyrtab th:nth-child(3),table.lyrtab td:nth-child(3){width:20%}
+table.lyrtab th:nth-child(4),table.lyrtab td:nth-child(4){width:24%}
+.layerblock{margin:0 0 14px}
+.layerhead{margin:0 0 4px;font-size:13px}
+.layerhead b{font-weight:650}
+.layersub{margin-left:8px;color:var(--muted);font-size:11.5px}
 table.mbt.fmt tr.det td{width:auto}
 table.mbt.fmt th{vertical-align:bottom}
 .colkey{font-size:11.5px;color:var(--muted);margin:0 0 4px 2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -19725,6 +19742,93 @@ function _propMark(r,a){
   try{ if(/proposal/i.test(String(rowStateTag(r,a)||''))) return ' (this tool\u2019s proposal)'; }catch(e){}
   return '';
 }
+/* A layered tablet: the paper prints its own rows for each layer, under its own
+   name, and the record keeps its printed total weight and strength at the top.
+   The layer tables are cut out of the record's own printed table rather than
+   built beside it, so every cell a layer shows is the cell the record printed
+   for that row: a layer cannot print a figure the record does not, and no row
+   figure is recomputed at a layer's own mass. A row belongs to the layer it was
+   printed under and is never flattened into another layer's table. A record
+   with no layers gets its table back untouched, byte for byte. */
+function _lyText(html){ return String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim(); }
+function _lyNumCells(rowHtml){
+  var out=[], re=/<td class="[^"]*\bnum\b[^"]*"[^>]*>([\s\S]*?)<\/td>/g, m;
+  while((m=re.exec(rowHtml))) out.push(_lyText(m[1]));
+  return out;
+}
+function _lyAmt(n){ var s=Number(n).toFixed(2).replace(/\.?0+$/,''); return s; }
+function _lySum(vals){
+  var n=0, seen=0;
+  vals.forEach(function(v){ var x=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); if(isFinite(x)){ n+=x; seen++; } });
+  return seen?n:null;
+}
+function layersFromTable(tbl,a){
+  if(!a||!Array.isArray(a.layers)||!a.layers.length) return tbl;
+  var i0=tbl.indexOf('<tbody>'), i1=tbl.indexOf('</tbody>');
+  if(i0<0||i1<0) return tbl;
+  var lead=tbl.slice(0,i0), body=tbl.slice(i0+7,i1), after=tbl.slice(i1+8);
+  var thead=(/<thead>[\s\S]*?<\/thead>/.exec(lead)||[''])[0];
+  var cut=lead.lastIndexOf('<div class="tblwrap">');
+  if(cut<0) cut=lead.lastIndexOf('<table');
+  if(cut<0) return tbl;
+  lead=lead.slice(0,cut);
+  after=after.replace(/^\s*<\/table>\s*(<\/div>)?/,'');
+  var rows=body.split('</tr>').filter(function(x){return x.replace(/\s+/g,'')!=='';}).map(function(x){return x+'</tr>';});
+  var groups=[], tot=[];
+  rows.forEach(function(r){
+    var cls=(/^<tr[^>]*class="([^"]*)"/.exec(r)||[])[1]||'';
+    if(/(^|\s)(tot|totrow)(\s|$)/.test(cls)){ tot.push(r); return; }
+    if(/(^|\s)main(\s|$)/.test(cls)||!groups.length) groups.push([r]);
+    else groups[groups.length-1].push(r);
+  });
+  /* the rows each layer names, in the order the record prints them */
+  var want=[];
+  a.layers.forEach(function(L){ ((L&&L.rows)||[]).forEach(function(r){ want.push(String((r&&r[0])||'')); }); });
+  var used={}, order=[], bad=false;
+  want.forEach(function(nm,k){
+    var hit=-1;
+    if(!used[k]&&groups[k]&&_lyText(groups[k][0]).indexOf(nm)>=0) hit=k;
+    if(hit<0){ for(var j=0;j<groups.length;j++){ if(used[j]) continue; if(_lyText(groups[j][0]).indexOf(nm)>=0){ hit=j; break; } } }
+    if(hit<0){ bad=true; return; }
+    used[hit]=1; order.push(hit);
+  });
+  /* a row the record prints that no layer names, or a layer row the record does
+     not print, leaves the table as it is and says so on it: the page never
+     drops a row to make a layer look complete. */
+  if(bad||order.length!==groups.length) return tbl.replace('<tbody>','<tbody data-layersfailed="1">');
+  var h='', at=0;
+  a.layers.forEach(function(L,li){
+    var n=((L&&L.rows)||[]).length, idxs=order.slice(at,at+n); at+=n;
+    var nm=String((L&&L.name)||('Layer '+(li+1)));
+    var bodyRows='';
+    idxs.forEach(function(gi){ bodyRows+=groups[gi].join(''); });
+    var pcts=[], mgs=[];
+    idxs.forEach(function(gi){ var c=_lyNumCells(groups[gi][0]); if(c.length>1){ pcts.push(c[0]); mgs.push(c[1]); } });
+    var subTxt='', subRow='';
+    if(L&&L.subtotal&&(L.subtotal.pct!=null||L.subtotal.mg!=null)){
+      subTxt='<span class="layersub">the paper prints '+(L.subtotal.pct!=null?f2(L.subtotal.pct)+'%':'')+
+        (L.subtotal.pct!=null&&L.subtotal.mg!=null?' and ':'')+
+        (L.subtotal.mg!=null?fmt(L.subtotal.mg)+' mg':'')+
+        (L.subtotal.label?(' ('+esc(String(L.subtotal.label))+')'):'')+' for this layer</span>';
+      subRow='<tr class="totrow"><td>Total for this layer</td><td class="num">'+(L.subtotal.pct!=null?f2(L.subtotal.pct):'')+
+        '</td><td class="num">'+(L.subtotal.mg!=null?fmt(L.subtotal.mg):'')+
+        '</td><td>the paper prints this subtotal for the layer</td></tr>';
+    } else {
+      var sp=_lySum(pcts), sm=_lySum(mgs);
+      subRow='<tr class="totrow"><td>Total for this layer</td><td class="num">'+(sp!=null?_lyAmt(sp):'')+
+        '</td><td class="num">'+(sm!=null?_lyAmt(sm):'')+
+        '</td><td>the sum of this layer\u2019s rows</td></tr>';
+    }
+    h+='<div class="layerblock" data-layer="'+(li+1)+'" data-layername="'+esc(nm)+'">'+
+       '<div class="layerhead"><b>'+esc(nm)+'</b>'+subTxt+'</div>'+
+       '<div class="tblwrap"><table class="lyrtab fmt">'+thead+'<tbody>'+bodyRows+subRow+'</tbody></table></div></div>';
+  });
+  if(tot.length){
+    h+='<div class="layerblock" data-layer="total"><div class="layerhead"><b>The record\u2019s printed total</b></div>'+
+       '<div class="tblwrap"><table class="lyrtab fmt">'+thead+'<tbody>'+tot.join('')+'</tbody></table></div></div>';
+  }
+  return lead+h+after;
+}
 function mbTable(res,label,a){
   var mb=res.mb; if(!mb) return '';
   var srcAll=rowSource(a||{});
@@ -20646,7 +20750,7 @@ function tabletResultHTML(res,a,list){
      (list.length?' \u00b7 API total <b>'+fmt(res.totalMg)+' mg</b>'+lockMark('Computed: the sum of the APIs.'):'')+'</div>';
   h+=mbStrip(res,'tablet weight',a);
   h+=mbBlock(res,'tablet weight',a);
-  h+=mbTable(res,'tablet weight',a);
+  h+=layersFromTable(mbTable(res,'tablet weight',a),a);
   /* the engine on a tablet: built from the same result the table above is
      printed from, so the two cannot disagree about a figure */
   try{ h+=proposalTabletBlock(a,res); }catch(e){}
@@ -20887,7 +20991,7 @@ function stRender(){
     h+='<div class="formula-head"><div class="fh-top">'+basisBadge(a)+'<span class="fh-basis">calculated by this tool &middot; '+esc(res.basis==='min'?'smallest feasible weight':(res.basis==='load'?'target drug loading':'target tablet weight'))+'</span></div>';
     h+='<b>'+fmtMg(res.tw,res.mgDec)+' mg per tablet</b><br>Drug load <b>'+f2(res.dispDrug!=null?res.dispDrug:res.drug)+'%</b> \u00b7 API substance <b>'+fmt(res.apiMg)+' mg</b> \u00b7 excipients <b>'+fmt(res.tw-res.apiMg)+' mg</b></div>';
     h+=mbBlock(res,'tablet weight',a);
-    h+=mbTable(res,'tablet weight',a);
+    h+=layersFromTable(mbTable(res,'tablet weight',a),a);
     h+='<div class="interval"><b>Every tablet weight these constraints allow:</b> '+fmt(res.interval.lo)+' mg to '+(res.interval.hi==null?'no upper bound':fmt(res.interval.hi)+' mg')+
       '<br><span class="small">Lower bound: '+esc(res.interval.lbWhy)+'. Upper bound: '+esc(res.interval.ubWhy||'nothing limits it')+'.</span></div>';
     h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res)+'</div></details>';

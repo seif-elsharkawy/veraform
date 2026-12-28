@@ -134,7 +134,13 @@ def main():
         for rid, fig, path, sentence in _p:
             sys.stderr.write("  %s: %s in .%s: %s\n" % (rid, fig, path, sentence))
         sys.exit("recordchecks: a proposed level is printed without its marker; nothing built")
-    print("recordchecks: conflict states and proposal markers clean")
+    _l = recordchecks.check_layers(_recs)
+    if _l:
+        sys.stderr.write("recordchecks: %d layered record(s) whose layers do not match their rows:\n" % len(_l))
+        for rid, why in _l:
+            sys.stderr.write("  %s: %s\n" % (rid, why))
+        sys.exit("recordchecks: a layered record names its rows wrongly; nothing built")
+    print("recordchecks: conflict states and proposal markers clean, layers name their rows once each")
     # the draft rules: the five refusals the promotion workflow applies are the
     # same sentences the draft card must print, and the card is JavaScript in the
     # page, so the contract between them is data - build/draft-rules.fixtures.json.

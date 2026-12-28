@@ -173,3 +173,65 @@ def check_proposal_markers(recs):
                     sentence = text[sent_start: sent_end + 1 if sent_end > 0 else len(text)]
                     bad.append((a.get("id"), p, path, sentence.strip()[:200]))
     return bad
+
+def check_layers(recs):
+    """A record that carries layers has to name every one of its rows, once.
+
+    The page prints a layered record as one table per layer, cut from the
+    record's own printed rows. If a layer names a row the record does not print,
+    or two layers name the same row, or a printed row is named by no layer, the
+    page would either drop a row or print it twice - so the build stops here
+    instead. The masses are checked the same way: where every layer carries a
+    subtotal, the subtotals have to add up to the record's own rows, or a layer
+    is printing a figure the record does not.
+    """
+    bad = []
+    for a in recs:
+        layers = a.get("layers")
+        if layers is None:
+            continue
+        if not isinstance(layers, list) or not layers:
+            bad.append((a.get("id"), "layers is present but empty or not a list"))
+            continue
+        formula = a.get("formula") or ((a.get("capsule") or {}).get("formula")) or []
+        printed = [str(r[0] or "") for r in formula if isinstance(r, (list, tuple)) and r]
+        named = []
+        for i, L in enumerate(layers):
+            if not isinstance(L, dict):
+                bad.append((a.get("id"), "layer %d is not an object" % (i + 1)))
+                continue
+            name = str(L.get("name") or "").strip()
+            if not name:
+                bad.append((a.get("id"), "layer %d has no name" % (i + 1)))
+            rows = L.get("rows")
+            if not isinstance(rows, list) or not rows:
+                bad.append((a.get("id"), "layer %r has no rows" % name))
+                continue
+            for r in rows:
+                if not isinstance(r, (list, tuple)) or not r:
+                    bad.append((a.get("id"), "layer %r holds a row that is not a row" % name))
+                    continue
+                named.append(str(r[0] or ""))
+        if bad:
+            continue
+        if sorted(named) != sorted(printed):
+            missing = [n for n in printed if n not in named]
+            extra = [n for n in named if n not in printed]
+            bad.append((a.get("id"), "the layers do not name the record's rows once each (unnamed: %r, named but not printed: %r)"
+                        % (missing[:3], extra[:3])))
+            continue
+        subs = [L.get("subtotal") for L in layers if isinstance(L, dict)]
+        if subs and all(isinstance(s, dict) and (s.get("mg") is not None or s.get("pct") is not None) for s in subs):
+            try:
+                sp = round(sum(float(s.get("pct") or 0) for s in subs), 2)
+                sm = round(sum(float(s.get("mg") or 0) for s in subs), 2)
+                rp = round(sum(float(r[2] or 0) for r in formula if isinstance(r, (list, tuple)) and len(r) > 2), 2)
+                rm = round(sum(float(r[3] or 0) for r in formula if isinstance(r, (list, tuple)) and len(r) > 3), 2)
+            except (TypeError, ValueError):
+                bad.append((a.get("id"), "a layer subtotal is not a number"))
+                continue
+            if abs(sp - rp) > 0.011 or abs(sm - rm) > 0.011:
+                bad.append((a.get("id"), "the layer subtotals add to %s%% / %s mg but the record's rows add to %s%% / %s mg"
+                            % (sp, sm, rp, rm)))
+    return bad
+
