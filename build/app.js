@@ -532,54 +532,56 @@ function renderControls(){
   var capOK=(c.state==='full'||c.state==='qualitative'||c.state==='brands_only'||c.state==='softgel'||c.state==='sr_pellets');
   var capTitle=capOK?'':(c.reason||'No capsule data for this API');
   var h=strengthStrip(a);
-  /* the bar is a what-if, not a form to fill in: a reader opening a record
-     wants the record's own figures, so the inputs stay shut until asked for */
-  var _twOpen=!!window.VF_TWOPEN;
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="twbar"><button type="button" class="mini" id="twToggle">'+(_twOpen?'Close and go back to the record\u2019s own figures':'Change the dose or the tablet weight')+'</button>'+
-       '<span class="small twtogglenote">'+(_twOpen?'Everything in this bar is this tool\u2019s; the record\u2019s own figures are on the card below, unchanged.':(isPublished(a)?'This record prints the composition a document states, at that document\u2019s own dose. Another tablet weight is this tool\u2019s arithmetic on it; another dose is refused, because there is no document to print at a dose this one was not written for.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.'))+'</span></div>';
-  }
+  /* The four cells, in the order he confirmed: the two things a formulator
+     changes and the two figures he reads. Dose, then the drug load at another
+     tablet weight, then the drug load at this dose, then the coating last at the
+     right edge - coating is a fact about the product and that is where he looks
+     for it. The merged "Change the dose or the tablet weight" box is gone: two
+     controls doing one job is the duplication he objects to everywhere else, and
+     its caption is the row note under the four cells. */
   var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
-  if(!otherFormCtl&&_twOpen){
+  if(!otherFormCtl){
   h+='<div class="ctl edit"><div class="lab">Dose</div><div class="doserow">';
   var noCapFormula=(S.form==='capsule'&&c.state!=='full');
   h+='<input id="dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="'+esc(S.dose==null?'':String(S.dose))+'"'+((a.doseMode==='fixed'||noCapFormula)?' disabled':'')+'>';
   h+='<span class="unit">'+esc(a.doseUnit)+'</span>';
-  h+='</div>';
+  h+='</div><div class="small" style="margin-top:6px">Active dose: <b id="activeDose">'+fmt(S.dose)+' '+esc(a.doseUnit)+'</b></div>';
   if(noCapFormula) h+='<div class="small" style="margin-top:6px">No quantitative capsule formula for this API, so there is nothing to recalculate from a dose.</div>';
   if(a.doseMode==='fixed') h+='<div class="small" style="margin-top:6px">Dose is fixed for this row: the drug is a 100,000 IU/g premix, so a different dose means a different premix strength, not a different tablet weight.</div>';
   h+='</div>';
-  /* Coating is a fact about the product, and it is edited here beside the dose:
-     the two things a reader changes sit together, the two figures they read sit
-     beside them */
+  /* the target tablet weight, which the refusal messages point at. The record's
+     own weight is the default; a weight the person types is theirs, and the
+     composition is then this tool's refit at that weight. */
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+    h+='<div class="ctl edit"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
+    var _twSame=(S.tw==null||Math.abs(Number(S.tw)-Number(a.tw))<=0.05);
+    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr"'+(_twSame?' class="same"':'')+' value="'+esc((function(v){var n=Number(v);return isFinite(n)?String(Math.round(n*10)/10):String(v);})(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
+    h+='<div class="small" id="twCap">Record\u2019s own tablet weight: <b>'+fmt(a.tw)+' mg</b></div>';
+    h+='</div>';
+  }
+  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+    h+='<div class="ctl read dlcell"><div class="lab">Drug load at this dose</div>'+
+       '<div class="dlread"><b id="dlRead">\u2013</b></div>'+
+       '<div class="small" id="dlNote">The card prints this for this dose.</div></div>';
+  }
+  /* coating last, at the right edge: the standing instruction, raised again
+     tonight to check it had not been lost */
   if(S.form==='tablet'){
     h+='<div class="ctl edit"><div class="lab">Coating</div>'+
        '<div class="seg" id="segcoat">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
        '<div class="small">'+(S.coat==='inhouse'?'In-house coat, made on the line.':'Ready-mix coat, bought as a powder.')+'</div></div>';
   }
-  /* the target tablet weight, which the refusal messages point at. The record's
-     own weight is the default; a weight the person types is theirs, and the
-     composition is then this tool's refit at that weight. */
+  }
+  /* the row note under all four: the caption the merged box used to carry, then
+     the readout's own note and the way back to the record's weight */
   if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
-    h+='<div class="ctl edit"><div class="lab">New tablet weight</div><div class="doserow">';
-    var _twSame=(S.tw==null||Math.abs(Number(S.tw)-Number(a.tw))<=0.05);
-    h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr"'+(_twSame?' class="same"':'')+' value="'+esc((function(v){var n=Number(v);return isFinite(n)?String(Math.round(n*10)/10):String(v);})(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
-    h+='<div class="small" id="twCap"></div>';
-    h+='</div>';
-  }
-  }
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'&&_twOpen){
-    h+='<div class="ctl read dlcell"><div class="lab">Drug load at this dose</div>'+
-       '<div class="dlread"><b id="dlRead">\u2013</b></div>'+
-       '<div class="small" id="dlNote">The card prints this for this dose.</div></div>';
-  }
-  /* the long explanation and the reset belong to the row, not inside one of
-     its cells: every cell keeps the same three lines - label, figure, caption -
-     and the prose sits under all three, where it explains all three. */
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'&&_twOpen){
-    h+='<div class="ctlrowNote" style="grid-column:1/-1">';
-    h+='<div class="small" id="twNote">'+twReadout(a)+twMgTable(a)+'</div>';
-    h+='<div class="small" style="margin-top:6px'+(S.tw!=null?'':' display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\'s weight</button></div>';
+    h+='<div class="ctlrowNote" style="grid-column:1/-1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word">';
+    h+='<div class="small" style="white-space:normal;overflow-wrap:anywhere">'+(isPublished(a)?'This record prints the composition a document states, at that document\u2019s own dose. Another tablet weight is this tool\u2019s arithmetic on it; another dose is refused, because there is no document to print at a dose this one was not written for.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.')+'</div>';
+    h+='<div class="small" id="twNote" style="margin-top:6px">'+twReadout(a)+twMgTable(a)+'</div>';
+    /* the way back appears only once a weight has actually been changed: at the
+       record's own weight there is nothing to go back from */
+    var _twChanged=(S.tw!=null&&Math.abs(Number(S.tw)-Number(a.tw))>0.05);
+    h+='<div class="small" style="margin-top:6px;'+(_twChanged?'':'display:none')+'" id="twResetWrap"><button type="button" class="mini" id="twReset">Back to the record\u2019s weight</button></div>';
     h+='</div>';
   }
   var nforms=FORMSEL.filter(function(f){return formAvailable(a,f[0]);}).length;
