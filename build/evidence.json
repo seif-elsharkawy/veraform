@@ -27,7 +27,12 @@
     ["ascorbic acid, citric acid and BHA are in the reference product for a reason,", "ls", "s-zy6dqkxmvh"],
     ["and their job is oxidation.", "ec"],
     ["The hydroxy acid is a different route: it forms when the lactone ring opens by hydrolysis, and removing the antioxidants does not cause it.", "ec"],
-    ["This record carries no stability data that says how fast either route runs without them.", null]
+    ["The tablet work on this card follows the hydrolysis route: at 25 C/90% RH the rise in related substances in 5 mg direct-compression tablets was almost entirely simvastatin acid, 5% sorbitol slowed it, 5% citric acid did not slow it, and the authors put that down to its acidity, 5% PVPP made it worse, and the same tablets in PVDC-Al blisters barely moved.", "ls", "s-clu52mykaq"],
+    ["Packs rank by moisture barrier: Al-Al above PVDC-Al above PVC-Al.", "ls", "s-jku5ftxgtq"],
+    ["At 40 C/75% RH over six months a 20 mg tablet lost about 10% of its assay with BHT 0.9% (98.2% to 88.2%) and about 32% with cysteine (95.2% to 63.5%).", "ls", "s-j7rov4k52a"],
+    ["A regulator granted three years with no special storage condition for a 10-80 mg product from 36 months at 30 C/70% RH and 6 months at 40 C/75% RH.", "ls", "s-dktnkdmjux"],
+    ["The tablet studies disagree on BHA: 0.02% of it increased hydrolysis in the humidity study, while the 40 C/75% RH comparison ranked it second of five, and this record does not pick a winner.", "ls", "s-clu52mykaq"],
+    ["No tablet-level rate constant for either route and no tablet oxidation rate were found in the published work, and no shelf life was predicted from kinetics, so this record still cannot say how fast either route runs without the antioxidants.", null]
    ],
    [
     ["Moisture: simvastatin hydrolyses,", "ec"],

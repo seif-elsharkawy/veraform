@@ -9494,7 +9494,7 @@
   "id": "simvastatin",
   "bcs": "II - low solubility, high permeability",
   "cautions": [
-   "Keep the antioxidant package: ascorbic acid, citric acid and BHA are in the reference product for a reason, and their job is oxidation. The hydroxy acid is a different route: it forms when the lactone ring opens by hydrolysis, and removing the antioxidants does not cause it. This record carries no stability data that says how fast either route runs without them.",
+   "Keep the antioxidant package: ascorbic acid, citric acid and BHA are in the reference product for a reason, and their job is oxidation. The hydroxy acid is a different route: it forms when the lactone ring opens by hydrolysis, and removing the antioxidants does not cause it. The tablet work on this card follows the hydrolysis route: at 25 C/90% RH the rise in related substances in 5 mg direct-compression tablets was almost entirely simvastatin acid, 5% sorbitol slowed it, 5% citric acid did not slow it, and the authors put that down to its acidity, 5% PVPP made it worse, and the same tablets in PVDC-Al blisters barely moved. Packs rank by moisture barrier: Al-Al above PVDC-Al above PVC-Al. At 40 C/75% RH over six months a 20 mg tablet lost about 10% of its assay with BHT 0.9% (98.2% to 88.2%) and about 32% with cysteine (95.2% to 63.5%). A regulator granted three years with no special storage condition for a 10-80 mg product from 36 months at 30 C/70% RH and 6 months at 40 C/75% RH. The tablet studies disagree on BHA: 0.02% of it increased hydrolysis in the humidity study, while the 40 C/75% RH comparison ranked it second of five, and this record does not pick a winner. No tablet-level rate constant for either route and no tablet oxidation rate were found in the published work, and no shelf life was predicted from kinetics, so this record still cannot say how fast either route runs without the antioxidants.",
    "Moisture: simvastatin hydrolyses, so controlling water is a reasonable strategy. A low granule LOD and a moisture-barrier pack are proposals for this product, not requirements: the target and the pack have to come from this formulation's own stability data.",
    "Do not use alkaline excipients: the lactone opens to the acid, which is the wrong form for absorption.",
    "An 8% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant."
@@ -9515,7 +9515,11 @@
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-clu52mykaq",
+   "s-j7rov4k52a",
+   "s-jku5ftxgtq",
+   "s-dktnkdmjux"
   ],
   "challenge": "Oxidation and hydrolysis of an 8% drug load: the formulation is an antioxidant package plus a moisture barrier, not a solubility exercise.",
   "process": "Wet granulation or direct compression. Where the antioxidant is added is a manufacturing decision to settle by compatibility and stability work, not a property of the molecule.",
