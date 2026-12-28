@@ -30451,6 +30451,10 @@ function openDrafts(view){
   var COLLECTION = 'formulas';
   var APP_SRC = 'poc-app.js';
   var TIMEOUT_MS = 2000;
+  /* how long a read may still be on its way before the page says anything about
+     it. A cold read takes 3 to 4.5 seconds; past this, it is not slow, it is
+     stuck, and the visitor deserves the sentence. */
+  var GRACE_MS = 12000;
   var OFF = /(\?|&)firestore=off\b/.test(location.search);
   /* The corner panel and the reading card are evidence for the people who
      maintain this tool, not something a formulator should have to read. They
@@ -30657,6 +30661,8 @@ function openDrafts(view){
     var t0 = Date.now();
     preload();
     var done = false;
+    var settled = false;
+    var graceTimer = null;
     var fsPromise;
 
     if (OFF) {
@@ -30686,6 +30692,8 @@ function openDrafts(view){
     fsPromise = readFirestore();
     Promise.race([fsPromise, timeout(TIMEOUT_MS)]).then(function (recs) {
       done = true;
+      settled = true;
+      if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
       var ms = Date.now() - t0;
       if (recs && recs.length) {
         var m = merge(snap, recs);
@@ -30717,13 +30725,22 @@ function openDrafts(view){
          not answer. A visitor's first screen read that as a page that was broken
          and might never finish, when the truth is that the page is complete and
          the database is the thing that did not reply. */
-      visitorNotice('These records are the copy built into this page. The database did not answer, so they may not be the newest versions; everything on the page works from them.');
-
+      /* The read is slow here, not broken: it was allowed two seconds and a cold
+         one takes three to four and a half. This used to say "the database did
+         not answer" on every visit and take it back a second later, which is a
+         warning about nothing. The page paints with its own copy quietly, and
+         the sentence waits for a read that is genuinely stuck. */
       boot();
+      graceTimer = setTimeout(function () {
+        if (settled) return;
+        visitorNotice('These records are the copy built into this page. The database has not answered yet, so they may not be the newest versions; everything on the page works from them.');
+      }, GRACE_MS);
       /* If the read lands after the page has already started, say so and leave the
          page alone: swapping the records under an open calculation is worse than a
          stale banner. */
       fsPromise.then(function (late) {
+        settled = true;
+        if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
         /* The read was slow, not broken. The records it returns are the live
            ones, so they are swapped in rather than discarded: a cold read takes
            3 to 4.5 seconds and the first paint is allowed two, which used to
@@ -30749,6 +30766,8 @@ function openDrafts(view){
           window.__FSPOC = { projectId: FB.projectId, collection: COLLECTION, source: 'snapshot', records: snap, error: 'late records could not be swapped in' };
         }
       }, function (lateErr) {
+        settled = true;
+        if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
         visitorNotice('These records are the copy built into this page. The database could not be reached, so they may not be the newest versions.');
         /* a refusal used to be swallowed here, which made a broken read look
            like a slow one. If Firestore says no, the panel has to say so. */
