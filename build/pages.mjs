@@ -80,7 +80,7 @@ for (const d of DOCS) {
       const form = bd.querySelector('.askform'); if (form) form.remove();
       const note = document.createElement('div');
       note.className = 'iidp';
-      note.textContent = 'The owner view lives inside the app: signing in there reads the questions people leave and the log of searches that found nothing, and nothing else. ';
+      note.textContent = 'The owner view lives inside the app: signing in there reads the questions people leave, and nothing else. A search that found nothing is recorded on your own device and is not sent anywhere. ';
       const door = document.createElement('a');
       door.href = 'index.html#owner=1';
       door.textContent = 'Open the maintainer sign-in';

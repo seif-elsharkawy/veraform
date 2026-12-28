@@ -2282,7 +2282,7 @@ function ownerSheet(){
   });
 }
 function ownerFormHTML(signedOut){
-  return '<div class="askform"><div class="asknote">The owner view. Signing in here reads the two lists and nothing else; a trial you save is still attached to this device, not to this account.</div>'+
+  return '<div class="askform"><div class="asknote">The owner view. Signing in here reads the questions people leave, and nothing else; a trial you save is still attached to this device, not to this account.</div>'+
     (signedOut?'<div class="tcite" style="margin-bottom:8px">Signed out, or that account is not the owner account.</div>':'')+
     '<label class="askf"><span>Email</span><input id="own_email" type="email" autocomplete="username" value=""></label>'+
     '<label class="askf"><span>Password</span><input id="own_pass" type="password" autocomplete="current-password" value=""></label>'+
@@ -6445,7 +6445,7 @@ function numberReferences(root){
    build notes folded away so nothing is lost. */
 function aboutSheet(){
   var st='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification and no regulatory approval, and a formula in it is a starting point for a trial. The trial decides.</div>'+
-         '<div class="iidp">One HTML file, and it works offline. Your entries, your measured densities and your saved versions stay in this browser on this device; the JSON export is the copy that leaves it.</div>';
+         '<div class="iidp">One HTML file, and it works offline. What you type and your saved versions stay in this browser on this device, and the JSON export is the copy that leaves it. One exception, and the trial form says it where you save: a trial you save is sent to this tool&rsquo;s database, without your name, your email or your notes.</div>';
   var h=st+'<div class="sec">The owner view</div>';
   if(!ownerIs()){
     h+='<div class="iidp">The questions people leave for the person who maintains this tool are readable only from the owner account.</div>'+ownerFormHTML();
