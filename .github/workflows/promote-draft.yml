@@ -148,15 +148,26 @@ jobs:
           SLUG: ${{ steps.decision.outputs.slug }}
         run: |
           set -u
-          # an earlier click, a retry, or a second issue about the same draft:
-          # if a pull request already exists for this draft's branch, stop here
-          # rather than writing the record twice
-          URL=$(gh pr list --head "promote/$SLUG" --state all --json url --jq '.[0].url // ""' || true)
+          # An earlier click, a retry, or a second issue about the same draft must
+          # not write the record twice. Two things count as a promotion, and only
+          # two: a pull request that is still open, and a record already on main.
+          # A pull request closed without merging is neither, and it cannot be
+          # deleted, so counting it as done would stop every later attempt at a
+          # draft whose first attempt was abandoned.
+          URL=$(gh pr list --head "promote/$SLUG" --state open --json url --jq '.[0].url // ""' || true)
           if [ -n "$URL" ]; then
             {
-              echo "This draft already has a pull request from an earlier click: $URL"
+              echo "This draft already has an open pull request from an earlier click: $URL"
               echo
               echo "Nothing was done twice, and nothing changed."
+            } > /tmp/comment.md
+            gh issue comment "$ISSUE_NUMBER" --body-file /tmp/comment.md
+            echo "already=1" >> "$GITHUB_OUTPUT"
+          elif SLUG="$SLUG" python3 -c "import json,os,sys;d=json.load(open('build/formulas-snapshot.json'));r=d['records'] if isinstance(d,dict) else d;sys.exit(0 if any(x.get('id')==os.environ['SLUG'] for x in r) else 1)"; then
+            {
+              echo "This draft is already a record on main: build/formulas-snapshot.json carries an entry with id $SLUG, so an earlier promotion of it was merged."
+              echo
+              echo "Nothing was done twice, and nothing changed. If that record is wrong, fix the record rather than promoting the draft again."
             } > /tmp/comment.md
             gh issue comment "$ISSUE_NUMBER" --body-file /tmp/comment.md
             echo "already=1" >> "$GITHUB_OUTPUT"
