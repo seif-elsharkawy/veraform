@@ -238,9 +238,23 @@ def build_record(rec, source_id, order=0):
     src = rec.get("source") or {}
     plan = layer_plan(r, api)[0]
     rows = []
+    # A table that prints several formulations side by side prints one row of
+    # numbers per column, so the quote repeats figures that are not this record's:
+    # "Upper Pregabalin 150 150 150 60 60 60" is six values and this record took
+    # the 60. The quote stays the page's line character for character, and the
+    # column is stated beside it, so a reader can check the record against the page
+    # without counting columns in their head.
+    columns = [c.get("label") for c in (r.get("columns") or []) if c.get("label")]
+    selected = r.get("selected") or ""
+    multi = len(columns) > 1 and bool(selected)
     for row in r["rows"]:
         quote = str(row.get("quote") or "")
-        note = "Printed as %s mg; the page's line: \"%s\"" % (row.get("mg_per_tablet"), quote)
+        if multi:
+            note = ("Printed as %s mg from the %s column (the page prints %d: %s); "
+                    "the page's line: \"%s\""
+                    % (row.get("mg_per_tablet"), selected, len(columns), ", ".join(columns), quote))
+        else:
+            note = "Printed as %s mg; the page's line: \"%s\"" % (row.get("mg_per_tablet"), quote)
         rows.append([
             str(row.get("name") or ""),
             # the layer's row of the active is the active row for that layer; a
