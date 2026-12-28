@@ -33,6 +33,16 @@ var VF_FB={apiKey:"AIzaSyDuOuwNd2pd2f27wMavPYIt2WNy5nm7oGA",
            projectId:"veraform-5dc23"};
 var VF_SDK='https://www.gstatic.com/firebasejs/12.7.0/';
 
+/* The page's own config, published by the loader. The draft app is the same web
+   app as the page (same project, same app id) under a different instance name,
+   so it takes the page's config rather than a second copy of it. Without the
+   app id the App Check token exchange asks for apps/undefined and is refused,
+   and every read here hangs waiting for a token that never comes. */
+function draftsConfig(){
+  var pub=(typeof window!=='undefined'&&window.__vfAppConfig)||null;
+  return pub||VF_FB;
+}
+
 /* One accepted draft, or null. The shape check is the guard the old embedded
    block had, kept because the store is now a network answer rather than a
    build step. */
@@ -51,7 +61,7 @@ function draftsFirebase(){
     import(VF_SDK+'firebase-auth.js'),
     import(VF_SDK+'firebase-firestore.js')
   ]).then(function(m){
-    var app=m[0].initializeApp(VF_FB,'drafts');
+    var app=m[0].initializeApp(draftsConfig(),'drafts');
     /* App Check is per app instance, and the page's instance covers the page's
        own app only. Without one of its own, every read from this app goes out
        with a sign-in token and no App Check token, and the store refuses it.
