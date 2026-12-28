@@ -21,14 +21,44 @@ paid account.
 5. **Keep the page.** That page is rendered to a PNG with `pdftoppm`, at 130 dpi.
 6. **Write the draft.** `drafts/<slug>/record.json` plus the page image.
 
-## The one step that is not built
+## The reading step
 
-`tools/extract_table.py` holds `extract_formulation_table()`. It raises
-`NotImplementedError` on purpose: reading the numbers off the page needs a
-model call, and that needs a key. The draft records `extraction.state` as
-`pending-model` and says, in the tool, that no numbers were read. The function's
-docstring states the exact shape it must return and the rules it must keep: a
-verbatim quote for every number, nothing inferred, nothing corrected.
+`tools/extract_table.py` holds `extract_formulation_table()`. It has two readers.
+
+**The text layer** (built, no key, no cost). A table a PDF carries as text is
+read by column position: the caption names the table, the header line gives the
+column positions, and every body line is split at those positions into a layer
+cell, an ingredient cell and one cell per printed formulation. What it returns,
+and why each part is there:
+
+- `rows`: one per ingredient per layer, with the mg the page prints and the
+  whole printed line as its `quote`. A cell the page leaves empty is `None`,
+  never zero.
+- `layers`: the layer labels printed in the margin (upper, middle, lower...).
+  A layered tablet prints the same ingredient once per layer, so each becomes
+  its own row: flattening them would put three actives in one formula.
+- `columns`: one per printed formulation (MM1..MM3, TL1..TL3), each with the
+  strength and the total weight the page prints for it. `selected` says which
+  column the draft reads, and `selected_because` says why in words: a strength
+  that was asked for, a sentence that names the optimised batch, or the first
+  column with rows in every printed layer.
+- `totals`: the sum of the rows against the total weight the page prints. A
+  mismatch is not corrected: both numbers are returned and `state` becomes
+  `extracted-total-mismatch`.
+- `strength`: the API's mg in the selected column, summed across the layers it
+  is printed in, with the sentence that produced the sum.
+- `quote_check`: how many rows were found verbatim in the page's text layer.
+- `cost`: what the read spent. The text reader spends nothing.
+
+**A model** (not built). A page with no text layer, or a table the position
+reader cannot resolve, returns `state: "needs-model"` with a note naming what is
+needed: `VERAFORM_MODEL_KEY` in the workflow's environment, as a repository
+secret. No key is stored in the repository, in a record, or in a message.
+
+States a draft can carry: `extracted`, `extracted-total-mismatch` (rows and
+printed total disagree), `needs-model` (no text layer, no key), `no-table` (a
+table was found but not the column that was asked for). The draft card shows the
+rows, the layers, the quote beside every number, the totals check and the cost.
 
 ## The licence rule
 

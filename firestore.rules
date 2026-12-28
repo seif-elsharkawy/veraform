@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Veraform: who may read what.
+//
+// Two collections, two answers:
+//
+//   formulas      the published records. Read by anyone, written by nobody
+//                 through a browser: the records are loaded by the daily export
+//                 and by the owner, never by a client.
+//   drafts        the owner's working material: papers the lookup found and the
+//                 numbers read off their pages, before any person approved
+//                 them. Read only for the owner's verified address. Written by
+//                 no client at all; the workflow writes them with a service
+//                 account, which is not subject to these rules.
+//   draft_pages   the page image that belongs to a draft. Same rule.
+//
+// Everything else in the database is closed. A collection added later is closed
+// until it is named here, which is the direction a mistake should fail in.
+//
+// The owner is named once. request.auth.token.email is the address Google
+// verified for the sign-in, and email_verified is checked so an unverified
+// address that merely looks like it cannot read these.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function owner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'eseif033@gmail.com';
+    }
+
+    match /formulas/{recordId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /drafts/{slug} {
+      allow read: if owner();
+      allow write: if false;
+    }
+
+    match /draft_pages/{slug} {
+      allow read: if owner();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

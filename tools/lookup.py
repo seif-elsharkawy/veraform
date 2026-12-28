@@ -495,7 +495,14 @@ def page_texts(pdf_path):
     if proc.returncode != 0:
         log("    pdftotext failed: " + proc.stderr.decode("utf-8", "replace")[:200])
         return []
-    return proc.stdout.decode("utf-8", "replace").split("\f")
+    out = proc.stdout.decode("utf-8", "replace")
+    texts = out.split("\f")
+    # pdftotext ends every page with a form feed, so a file that ends with one
+    # leaves an empty chunk after the last page. Counting it would put a page
+    # number on the card that the paper does not have.
+    if out.endswith("\f") and texts and not texts[-1].strip():
+        texts.pop()
+    return texts
 
 
 def score_page(text, api_name):
@@ -681,11 +688,35 @@ def process_candidate(c, api_name, out_root):
         ),
     }
     try:
-        result = extract_formulation_table(page_text=text, page_image_path=png_path, api_name=api_name)
-        extraction["state"] = "extracted"
+        result = extract_formulation_table(page_text=text, page_image_path=png_path,
+                                           api_name=api_name)
+    except Exception as e:                      # a reader bug must not lose the draft
+        result = None
+        extraction["note"] = "the reader failed on this page: %s" % e
+        log("5. the reader failed: %s" % e)
+    if result:
+        extraction["state"] = result.get("state") or EXTRACTION_STATE
         extraction["result"] = result
-    except NotImplementedError as e:
-        extraction["note"] = str(e)
+        extraction["note"] = result.get("note") or ""
+        extraction["cost"] = result.get("cost") or {"model_calls": 0, "usd": 0.0}
+        log("5. read the page: %s" % extraction["state"])
+        rows = result.get("rows") or []
+        if rows:
+            totals = result.get("totals") or {}
+            checks = result.get("quote_check") or {}
+            log("   column %s of %d printed formulation(s): %d rows in %d layer(s)"
+                % (result.get("selected"), len(result.get("columns") or []), len(rows),
+                   len({r.get("layer") for r in rows})))
+            log("   totals: page prints %s mg, the rows add to %s mg (%s)"
+                % (totals.get("printed"), totals.get("computed"),
+                   "agree" if totals.get("match") else
+                   ("NOT CHECKED" if totals.get("match") is None else "DO NOT AGREE")))
+            log("   quotes: %d of %d rows verbatim in the page's text layer"
+                % (checks.get("verbatim", 0), checks.get("rows", 0)))
+            for w in (result.get("warnings") or []):
+                log("   warning: %s" % w)
+        cost = extraction["cost"]
+        log("   cost: %d model call(s), $%.4f" % (cost.get("model_calls", 0), cost.get("usd", 0.0)))
 
     record = {
         "schema": "veraform-draft/1",
@@ -724,6 +755,17 @@ def process_candidate(c, api_name, out_root):
             "pdf_sha256": sha256_bytes(data),
         },
         "extraction": extraction,
+        # Where this draft may be read, written down in the draft itself so the
+        # claim can be checked rather than remembered. The enforcement is
+        # firestore.rules; this block says what that file says.
+        "visibility": {
+            "read": "the owner only, eseif033@gmail.com, signed in and verified",
+            "write": "the draft-lookup workflow only, through the service account; no browser has a write path",
+            "stored_in": "Firestore collections drafts and draft_pages",
+            "in_public_page": False,
+            "in_repository": False,
+            "rules": "firestore.rules: read if request.auth.token.email is the owner's and verified; write if false",
+        },
         "review": {"approved": False, "approved_by": None, "approved_at": None},
     }
     with open(os.path.join(out_dir, "record.json"), "w", encoding="utf-8") as f:

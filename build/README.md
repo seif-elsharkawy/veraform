@@ -26,13 +26,34 @@ optional: with it, page images are shrunk to 1000 px wide JPEGs before they go
 into the page; without it the PNG is embedded as it is, and the file gets
 bigger.
 
-## What a draft can and cannot do
+## What a draft is, and who can see it
 
-A draft adds the paper, the page, the passage and the page image to the Drafts
-sheet, and nothing else. It is not one of the records the tool ships, and the published count
-does not move, and no calculation reads it. `drafts.js` refuses to display any
-draft whose record does not say `"status": "draft"` and
-`"counts_as_published": false`.
+A draft is the owner's working material: the paper the lookup found, the page it
+rests on, the passage around the API name, and the numbers read off that page.
+It is not one of the records the tool ships, the published count does not move,
+and no calculation reads it. `drafts.js` refuses to display any draft whose
+record does not say `"status": "draft"` and `"counts_as_published": false`.
+
+Drafts are private, and the build is what makes that true:
+
+- `assemble.py` does not read `drafts/` and has no flag that puts drafts into
+  the page. A draft cannot reach `index.html`'s bytes, a build artifact, or a
+  commit, because the build never sees one.
+- the repository does not carry drafts. `drafts/` is in `.gitignore`, and the
+  workflow's guard step fails the run if a tracked file changed.
+- the workflow stores each draft in Firestore, in the `drafts` and
+  `draft_pages` collections. `firestore.rules` allows a client to read those two
+  collections only for the owner's verified address, and to write them never.
+  The page asks for them at runtime, after the signed-in account is the owner's,
+  and drops the answer for anyone else.
+
+The page's web config (project id, API key) is public by design: it names the
+project. The rules are what decide who reads what, so a browser that is not the
+owner is refused by the server before a draft is sent.
+
+Deploying the rules is a separate, deliberate step:
+
+    firebase deploy --only firestore:rules
 
 ## Changing the data the tool ships with
 

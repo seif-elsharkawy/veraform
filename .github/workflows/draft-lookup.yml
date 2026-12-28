@@ -1,8 +1,13 @@
 name: Draft lookup
 
 # Finds an open-access paper about an API that is not in the tool, keeps the
-# page that carries the formulation table, and writes a draft record. It never
-# publishes anything: a draft is reviewed by a person before it becomes a record.
+# page that carries the formulation table, and writes a draft record.
+#
+# A draft is the owner's working material. It is stored in Firestore, in the
+# drafts and draft_pages collections, which firestore.rules opens to the owner's
+# verified address and to nobody else. It is never committed to this repository
+# and never built into index.html: both are public, and a draft in either one is
+# a draft anyone can read.
 
 on:
   workflow_dispatch:
@@ -11,14 +16,9 @@ on:
         description: "API name to look up, e.g. lacosamide"
         required: true
         type: string
-      commit_draft:
-        description: "Commit the draft back to this branch"
-        required: false
-        default: true
-        type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: draft-lookup
@@ -31,15 +31,13 @@ jobs:
     steps:
       - name: Check out the branch the run was started from
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
 
       - name: Install poppler (pdftotext and pdftoppm)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
 
-      - name: Install Pillow (page images are shrunk before they go into the page)
+      - name: Install Pillow (the page image is shrunk before it is stored)
         run: python3 -m pip install --quiet --disable-pip-version-check pillow
 
       - name: Look up the API
@@ -47,29 +45,21 @@ jobs:
           API_NAME: ${{ inputs.api }}
         run: python3 tools/lookup.py --api "$API_NAME" --out drafts
 
-      - name: Rebuild the tool from the drafts
-        run: python3 build/assemble.py
-
-      - name: Show what was written
-        run: |
-          ls -la drafts
-          cat drafts/index.json
-
-      - name: Commit the draft
-        if: ${{ inputs.commit_draft }}
+      - name: Store the drafts for the owner
         env:
-          API_NAME: ${{ inputs.api }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          git config user.name "veraform-lookup"
-          git config user.email "veraform-lookup@users.noreply.github.com"
-          git add drafts index.html
-          if git diff --cached --quiet; then
-            echo "Nothing new to commit."
-            exit 0
+          npm install --no-save google-auth-library
+          node tools/drafts-to-firestore.mjs drafts
+
+      - name: Guard - a draft must not reach the repository
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::The run changed tracked files. A draft belongs in Firestore, not in this repository."
+            git status --porcelain
+            exit 1
           fi
-          git commit -m "Draft: ${API_NAME} (found by the lookup, not reviewed)" \
-                     -m "index.html rebuilt from build/ so the draft shows in the tool. Still a draft: not in the 35, not counted as published, not read by any calculation."
-          git push origin HEAD
+          echo "tracked files unchanged: the draft went to Firestore only"
 
       - name: Keep the run as evidence
         if: always()
@@ -77,4 +67,5 @@ jobs:
         with:
           name: draft-output
           path: drafts/
+          retention-days: 7
           if-no-files-found: warn
