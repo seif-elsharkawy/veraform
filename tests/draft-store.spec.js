@@ -16,9 +16,12 @@ const FIXTURES = JSON.parse(readFileSync(join(__dirname, '..', 'build', 'draft-s
 test.describe('a document from the drafts collection', () => {
   test('becomes a draft that names itself', async ({ page }) => {
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-    // the function is in the page's own bundle, ahead of the drafts code
-    const has = await page.evaluate(() => typeof draftFromStoreDoc === 'function');
-    expect(has, 'the page carries draftFromStoreDoc').toBe(true);
+    // The page's own bundle is started by the loader, after the records settle,
+    // so the function is not there at domcontentloaded and is there a couple of
+    // seconds later. Asking once was the bug in the first version of this test:
+    // it asserted the page's timing rather than the function's behaviour, and
+    // failed a page that works. Wait for it, then test it.
+    await page.waitForFunction(() => typeof window.draftFromStoreDoc === 'function', null, { timeout: 15_000 });
 
     for (const c of FIXTURES.cases) {
       const got = await page.evaluate((doc) => {
