@@ -248,6 +248,24 @@ def build_record(rec, source_id, order=0):
         # the record is named for the drug, the way every record in the build is;
         # the slug names the paper, and the two are not the same thing
         "id": rec.get("api") or rec.get("slug"),
+        # what the record is and where its figures come from, in the shape the
+        # page's badge is derived from: a document, a page and a table. Without
+        # it the card says the formal basis is not stated, which is false for a
+        # record whose basis sentence names all three.
+        "srcRec": {
+            "id": rec.get("api") or rec.get("slug"),
+            "sourceType": "published",
+            "document": {
+                "title": src.get("title") or "",
+                "edition": " ".join(x for x in [src.get("journal") or "",
+                                                str(src.get("year") or "")] if x),
+                "locator": "page %s" % (page.get("number") if page.get("number") is not None else ""),
+                "table": page.get("table_caption") or "",
+                "doi": src.get("doi") or "",
+                "url": src.get("url") or "",
+            },
+            "reviewState": "self-checked",
+        },
         "name": api[:1].upper() + api[1:] if api else "",
         "aliases": [api] if api else [],
         # nothing below this line is on the page, so nothing below this line is written

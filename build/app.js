@@ -271,6 +271,32 @@ function calcTablet(a,dose,list,over){
      engTabletInput as a list and threw on its forEach */
   var res=ENG.tablet(engTabletInput(a,dose,list||[],over||{}));
   res.apiName=(a.formula&&a.formula[0])?a.formula[0][0]:a.name;
+  /* The engine works the API out first, so it lists every active row before the
+     excipients. A document prints its composition in its own order, and a
+     layered tablet prints its active once per layer: the same rows, in different
+     places. Zipping the two lists by position put the upper layer's 60 mg
+     pregabalin row in the middle layer and paired a 2 mg row with a 1 mg note,
+     which then printed a layer total of 137 mg where the paper's layer holds
+     106. The rows are put back in the record's order here, matched on the
+     component and on its own mass, because the mass is what tells three rows of
+     one API apart. */
+  if(a&&a.formula&&res&&res.rows&&res.rows.length===a.formula.length){
+    var used=[], out=[], miss=false;
+    a.formula.forEach(function(fr){
+      if(miss) return;
+      var nm=String((fr&&fr[0])||''), mg=Number(fr&&fr[3]);
+      var best=-1, bestd=Infinity;
+      res.rows.forEach(function(r,i){
+        if(used[i]) return;
+        if(String((r&&r.name)||'').indexOf(nm)<0) return;
+        var d=Math.abs(Number(r.mg)-mg);
+        if(d<bestd){ bestd=d; best=i; }
+      });
+      if(best<0){ miss=true; return; }
+      used[best]=1; out.push(res.rows[best]);
+    });
+    if(!miss&&out.length===res.rows.length) res.rows=out;
+  }
   return res;
 }
 function calcCapsule(a,dose){
@@ -3091,10 +3117,19 @@ function idxStrength(a){
 /* the drug load the card prints, computed once: the summary cell and the
    live readout beside the dose both read this, so they cannot disagree */
 function apiFigures(a,res){
-  var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
+  /* the table's row i is the record's row i (calcTablet restores that order), so
+     the record's own figure for a row is read by position. Three rows of a
+     layered record are named Pregabalin, and a lookup by name gave all three the
+     last one's figures: the summary then read 33.96% of actives where the tablet
+     carries 28.30%. */
+  var _fr=(function(){
+    var cap=(window.S&&S.form)?S.form==='capsule':false;
+    return ((cap&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]));
+  })();
   var apiPct=null, apiMg=null, nAct=0, usedStored=false;
-  ((res&&res.rows)||[]).forEach(function(r){
-    var st=sm[String(r.name)];
+  ((res&&res.rows)||[]).forEach(function(r,i){
+    var f=_fr[i];
+    var st=(f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
     var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
     if(r.kind==='api'){
@@ -3204,10 +3239,11 @@ function cardSummaryEmpty(a,isCap,hasProp){
 }
 function cardSummary(a,res,isCap){
   if(!res||!res.ok) return '';
-  var sm={}; try{ sm=storedRowMap(a)||{}; }catch(e){ sm={}; }
+  var _fr=(isCap&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]);
   var sp=0, apiMg=null, apiPct=null, m=0, nAct=0;
-  (res.rows||[]).forEach(function(r){
-    var s=sm[String(r.name)];
+  (res.rows||[]).forEach(function(r,i){
+    var f=_fr[i];
+    var s=(f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
     var dp=(s&&s[0]!=null)?s[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(s&&s[1]!=null)?s[1]:(r.dispMg!=null?r.dispMg:r.mg);
     m++;
@@ -3224,6 +3260,18 @@ function cardSummary(a,res,isCap){
   var frows=(a.formula||[]).filter(function(r){ return !!r; });
   var tags=frows.map(function(r){ return rowStateTag(r,a); });
   var _af=apiFigures(a,res); apiPct=_af.pct; apiMg=_af.mg; nAct=_af.n||nAct;
+  /* how many substances the active rows are, not how many rows: a layered tablet
+     prints its one active once per layer, and "3 actives" would read as a
+     fixed-dose combination */
+  var nSub=(function(){
+    var seen={};
+    (res.rows||[]).forEach(function(r){
+      if(r.kind!=='api') return;
+      var k=String(r.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(k) seen[k]=1;
+    });
+    return Object.keys(seen).length||nAct;
+  })();
   var n=tags.length||m;
   var doc=tags.filter(function(t){return t==='DOCUMENT';}).length;
   var der=tags.filter(function(t){return t==='DERIVED';}).length;
@@ -3262,7 +3310,7 @@ function cardSummary(a,res,isCap){
      resolve, and the sweep found it on 30 cards */
   var _dlPct=apiPct;
   var _dlRec=!!_af.stored;
-  var _dlLab=(nAct>1?('drug load, '+nAct+' actives'):'drug load')+(_dlRec?' (the record’s own figure)':' (computed here)');
+  var _dlLab=(nSub>1?('drug load, '+nSub+' actives'):'drug load')+(_dlRec?' (the record’s own figure)':' (computed here)');
   try{
     /* the drug-load figure follows the column the table prints: on a record
        whose column this tool builds, the table's active percentage is the
@@ -3278,10 +3326,10 @@ function cardSummary(a,res,isCap){
         if(_ps && _ps[calcIdx]!=null){
           _dlPct=_ps[calcIdx];
           _dlLab=(Math.abs(_ps[calcIdx]-(apiPct==null?0:apiPct))>0.005)
-            ?(nAct>1?('drug load, '+nAct+' actives (computed here)'):'drug load (computed here)')
+            ?(nSub>1?('drug load, '+nSub+' actives (computed here)'):'drug load (computed here)')
             :_dlLab;
         }else if(window.VF_CALC.state(_ci.tw,_ci.masses)!=='ok'){
-          _dlLab=(nAct>1?('drug load, '+nAct+' actives (record figure)'):'drug load (record figure)');
+          _dlLab=(nSub>1?('drug load, '+nSub+' actives (record figure)'):'drug load (record figure)');
         }
       }
     }
@@ -3382,7 +3430,7 @@ function cardSummary(a,res,isCap){
       else _excV=String(_excN)+(_excProp===_excN?(', all this tool\u2019s'):(_excProp?(', '+_excProp+' this tool\u2019s'):', all from the document'));
       var _bs=((typeof S!=='undefined'&&S&&S.batch!=null)?S.batch:100);
       return cell(fmt(_bs)+' g','batch basis')+
-        cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nAct>1?(nAct+' actives'):'total actives')+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
+        cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nSub>1?(nSub+' actives'):(nAct>1?('one active, in '+nAct+' rows'):'total actives'))+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
         /* the cell prints the column's own total, which is what the note under
            it explains. Printing the mass-based figure here gave a card two
            figures for one quantity: 100.00 in the cell and 100.01 in the note */
@@ -6253,7 +6301,19 @@ function mdComboState(a){
     var _slot=document.getElementById('comboState');
     if(!_slot) return;
     var _list=(typeof others==='function')?others():[];
-    var _actives=((a&&a.formula)||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); }).length;
+    /* the number of substances, not the number of active rows: a layered tablet
+       prints its one active once per layer, and counting rows called this record
+       a combination of three APIs */
+    var _actives=(function(){
+      var seen={}, n=0;
+      ((a&&a.formula)||[]).forEach(function(r){
+        if(!/active/i.test(String(r&&r[1]||''))) return;
+        var k=String((r&&r[0])||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+        if(!k||seen[k]) return;
+        seen[k]=1; n++;
+      });
+      return n;
+    })();
     var _nrefs=document.querySelectorAll('#card ol.reflist li').length;
     var _propRows=document.querySelectorAll('#card table.mbt tbody .rkind.proposal, #card table.mbt tbody [data-kind="proposal"]').length;
     var _k='', _t='';

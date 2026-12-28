@@ -161,8 +161,15 @@ function basisInfo(a){
   var cls=e?e.cls:'unclassified';
   /* the badge comes from the source record, not from this table: BASIS_TABLE
      now only supplies the record's own words for the quote */
-  var _rec=(window.SRCREC&&a)?window.SRCREC.get(a.id):null;
-  if(_rec){
+  /* A promoted record carries its own source record: the registry in the build
+     is written for the built-in records, and a record added from a reviewed draft
+     is not in it, so without this the card said "formal basis not stated" about a
+     record whose basis sentence names its document, its page and its table. */
+  var _rec=(a&&a.srcRec)?a.srcRec:((window.SRCREC&&a)?window.SRCREC.get(a.id):null);
+  /* the badge is derived by the registry's own rules, and only when the registry
+     is loaded: a page without it (the engine check runs the page's code with no
+     DOM) keeps the unclassified class instead of throwing */
+  if(_rec&&window.SRCREC&&typeof window.SRCREC.derive==='function'){
     var _dv=window.SRCREC.derive(_rec);
     cls = _dv.badge==='Published'?'published':(_dv.badge==='Starting range'?'starting':'incomplete');
   }
@@ -584,6 +591,33 @@ function engTabletInput(a,dose,list,over){
     var nm=(row&&row.name!=null)?row.name:(row?row[0]:'');
     return apiNameKey(nm)===_apiKey;
   };
+  /* A layered tablet prints its active once per layer, and those rows are the
+     API split across the layers, not a second active and not excipient. They are
+     handed to the engine as one API row per layer, so the API mass is their sum
+     (60 + 30 + 60 = 150 mg) and the table keeps every row the record prints.
+     Folding them into a single API row kept the arithmetic right and lost the
+     two rows, which left the table short of the record and the layer blocks
+     unable to place their rows. The card's dose still sets the API mass, so the
+     layer rows scale with it. */
+  var _splitRows=[];
+  if(!(list||[]).length&&a&&a.formula){
+    for(var _s=1;_s<a.formula.length;_s++){
+      var _sr=a.formula[_s];
+      if(!/^active$/i.test(String((_sr&&_sr[1])||''))) continue;
+      if(!_sameApi(_sr)) continue;
+      var _smg=Number(_sr&&_sr[3]);
+      if(isFinite(_smg)&&_smg>0) _splitRows.push(_sr);
+    }
+  }
+  if(_splitRows.length){
+    var _mgs=[Number((a.formula[0]||[])[3])||0].concat(_splitRows.map(function(r){ return Number(r[3])||0; }));
+    var _sum=_mgs.reduce(function(x,y){ return x+y; },0);
+    var _k=(_sum>0&&Number(dose)>0)?(Number(dose)/_sum):1;
+    apis=_mgs.map(function(m,i){
+      return {name:String((i===0?(a.formula[0]||[])[0]:_splitRows[i-1][0])||apis[0].name),
+              dose:m*_k, unit:a.doseUnit||'mg', factor:apiFactor(a), fromRecord:i>0};
+    });
+  }
   var _promoted=0;
   if(!(list||[]).length){
     var _acts=((a&&a.formula)||[]).filter(function(r){ return /^active$/i.test(String((r&&r[1])||'')); });
@@ -890,8 +924,15 @@ function mbStrip(res,label,a){
 
 function mbBlock(res,label,a){
   var mb=res.mb; if(!mb) return '';
-  var sp=0,sm=0,_moved=0, _stM=storedRowMap(a);
-  (res.rows||[]).forEach(function(r){ var st=_stM[String(r.name)];
+  var sp=0,sm=0,_moved=0;
+  /* the record's figure for row i is its row i: calcTablet puts the engine's rows
+     in the record's order, so the sum reads the record by position. Summing
+     through a map keyed by name counted the last Pregabalin row (60 mg) once for
+     each of the three, and the tablet's 530 mg was reported as 561. */
+  var _mbForm=(label==='fill weight')?(((a||{}).capsule||{}).formula||[]):((a||{}).formula||[]);
+  (res.rows||[]).forEach(function(r,i){
+    var f=_mbForm[i];
+    var st=(f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
     var _dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var _dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
     var _pc=rowPctCol(_dp,_dm,(r.tw!=null?Number(r.tw):(mb.tw!=null?Number(mb.tw):0)),r.note);
@@ -987,12 +1028,19 @@ function gelCard(a){
      that batch. This record prints a composition that totals 100.00 and had no
      strip at all, which made it the one card a reader could not size up without
      reading the table. */
-  var _actPct=0,_actG=0,_nAct=0,_allPct=0;
+  var _actPct=0,_actG=0,_nAct=0,_allPct=0,_actNames={};
   rows.forEach(function(r){
     var p=Number(r[2]); if(!isFinite(p)) return;
     _allPct+=p;
-    if(/^active$/i.test(String(r[1]||''))){ _actPct+=p; _actG+=p*batch/100; _nAct++; }
+    if(/^active$/i.test(String(r[1]||''))){
+      _actPct+=p; _actG+=p*batch/100; _nAct++;
+      /* a layered tablet prints its one active once per layer: the cell counts
+         substances, so three rows of one API do not read as three actives */
+      var _k=String(r[0]||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(_k) _actNames[_k]=1;
+    }
   });
+  var _nSub=Object.keys(_actNames).length||_nAct;
   if(rows.length){
     var _nExc=rows.length-_nAct;
     /* how many of the excipient levels are this tool's proposal, read the same
@@ -1004,7 +1052,7 @@ function gelCard(a){
     });
     h+='<div class="sum" data-summary="1">'+
       '<div class="sumcell"><b>'+fmt(batch)+' g</b><span>batch basis</span></div>'+
-      '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>'+(_nAct>1?(_nAct+' actives'):'total actives')+' (the record\u2019s own figure)</span></div>'+
+      '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>'+(_nSub>1?(_nSub+' actives'):(_nAct>1?('one active, in '+_nAct+' rows'):'total actives'))+' (the record\u2019s own figure)</span></div>'+
       '<div class="sumcell"><b>'+f2(_allPct)+'%</b><span>rows add up to</span></div>'+
       '<div class="sumcell"><b>'+_nExc+(_nExc?(_propExc===_nExc?', all proposed':(_propExc?(', '+_propExc+' proposed'):', none proposed')):'')+'</b><span>excipient levels</span></div>'+
       /* on a 100 g batch the active mass is the percentage with the decimal
@@ -1312,6 +1360,9 @@ function briefHTML(){
     if(list.length) _kindMap[nm]=list;
   });
   var rowsHtml='';
+  /* one entry per record row, in the record's order, so a layered record can be
+     grouped the way the card groups it */
+  var rowParts=[];
   /* the rows the card prints, not the tablet field: a capsule record keeps its
      rows in capsule.formula and carries an empty formula, so the sheet printed
      a composition table with no rows on every capsule record */
@@ -1370,8 +1421,52 @@ function briefHTML(){
       var _chipCls=tag.toLowerCase().replace(/\s+/g,'');
       _chipHtml='<span class="mk '+_chipCls+'">'+esc2(_chipTxt)+'</span>'+(tag==='DOCUMENT'&&_nums?(' <b>'+esc2(_nums)+'</b>'):'');
     }
-    rowsHtml+='<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k">'+_chipHtml+'</td></tr>';
+    rowParts.push('<tr><td>'+nm+'</td><td class="n">'+pct+'</td><td class="n">'+mg+'</td><td class="k">'+_chipHtml+'</td></tr>');
   });
+  /* A layered tablet goes on the sheet the way it goes on the card: each layer
+     under its own heading with its own total, and the record's printed total
+     kept separate underneath. The sheet is what someone takes to the bench, and
+     a flat list of ten rows where three are named Pregabalin says nothing about
+     which layer a row belongs to. The rows are taken in the record's order -
+     layer i takes the next n rows - and the counts have to agree before
+     anything is grouped. */
+  (function(){
+    var _rows=_rowsOf(a)||[];
+    var _layers=(a&&a.layers)||[];
+    var _want=0;
+    _layers.forEach(function(L){ _want+=((L&&L.rows)||[]).length; });
+    if(!_layers.length||_want!==rowParts.length){ rowsHtml=rowParts.join(''); return; }
+    var at=0;
+    _layers.forEach(function(L,li){
+      var n=((L&&L.rows)||[]).length;
+      rowsHtml+='<tr style="background:#f3f5f4"><td colspan="4"><b>'+esc2(String((L&&L.name)||('Layer '+(li+1))))+'</b></td></tr>';
+      var _p=0,_m=0;
+      for(var i=0;i<n;i++){
+        var rr=_rows[at+i]||[];
+        if(rr[2]!=null&&isFinite(Number(rr[2]))) _p+=Number(rr[2]);
+        if(rr[3]!=null&&isFinite(Number(rr[3]))) _m+=Number(rr[3]);
+        rowsHtml+=rowParts[at+i];
+      }
+      at+=n;
+      rowsHtml+='<tr><td><b>Total for this layer</b></td><td class="n">'+f2(_p)+'</td>'+
+        '<td class="n">'+(Math.round(_m*100)/100).toFixed(2)+'</td>'+
+        '<td class="k">'+esc2('the sum of this layer\u2019s rows \u2014 this tool\u2019s arithmetic, not a figure the paper prints')+'</td></tr>';
+    });
+    /* the record's own total, separate from the layer totals above it: the paper
+       prints one figure for the tablet, and the sheet may not let a reader add the
+       layer totals up and call that the paper's number */
+    var _tp=0,_tm=0;
+    _rows.forEach(function(rr){
+      if(rr[2]!=null&&isFinite(Number(rr[2]))) _tp+=Number(rr[2]);
+      if(rr[3]!=null&&isFinite(Number(rr[3]))) _tm+=Number(rr[3]);
+    });
+    _tm=Math.round(_tm*100)/100;
+    var _doc=(a&&a.twDoc!=null)?Number(a.twDoc):((a&&a.tw!=null)?Number(a.tw):null);
+    var _okW=(_doc!=null&&Math.abs(_tm-_doc)<0.011);
+    rowsHtml+='<tr class="tot"><td><b>Total</b> <span class="ok">'+
+      (_okW?'the record\u2019s printed total, and the column adds up':'the record\u2019s printed total')+'</span></td>'+
+      '<td class="n">'+f2(_tp)+'</td><td class="n">'+_tm.toFixed(2)+'</td><td class="k"></td></tr>';
+  })();
   /* checks: the claim each one makes, one line each */
   /* one item per check, with the heading, the body and the citation that sits
      inside the body. The sheet used to copy the heading element alone, so a
@@ -2353,12 +2448,17 @@ function proposalTabletBlock(a,res){
   var strDocSpan=strDoc?('<span class="cite" data-cite="'+esc(strDoc)+'">'+esc(strDoc)+'</span>'):'';
   var act=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));})[0];
   if(!act) return '';
-  var row=(res.rows||[]).filter(function(r){return String(r.name)===String(act[0]);})[0];
+  /* the active row is the record's first row of the active, and the table's row
+     for it sits at the same position: a layered record prints its active once per
+     layer, so the position is the only thing that says which row is meant */
+  var _actIdx=-1;
+  (a.formula||[]).forEach(function(r,i){ if(_actIdx<0&&r===act) _actIdx=i; });
+  var row=(_actIdx>=0)?(res.rows||[])[_actIdx]:null;
   if(!row) return '';
   /* the figures the table above prints, read the way the table reads them: a
      stored record figure wins over a recomputed one, and the mass column is the
      stored mass. Printing anything else here would put two numbers on one row. */
-  var stored=(function(){ try{ return (storedRowMap(a)||{})[String(row.name)]||null; }catch(e){ return null; } })();
+  var stored=(function(){ var fr=(a.formula||[])[_actIdx]; return (fr&&(fr[2]!=null||fr[3]!=null))?[fr[2],fr[3]]:null; })();
   var dp=(stored&&stored[0]!=null)?stored[0]:(row.dispPct!=null?row.dispPct:row.pct);
   var dm=(stored&&stored[1]!=null)?stored[1]:(row.dispMg!=null?row.dispMg:row.mg);
   var tw=(res.tw!=null?res.tw:Number(a.tw));
@@ -3575,16 +3675,17 @@ function layersFromTable(tbl,a){
     else groups[groups.length-1].push(r);
   });
   /* the rows each layer names, in the order the record prints them */
-  var want=[];
-  a.layers.forEach(function(L){ ((L&&L.rows)||[]).forEach(function(r){ want.push(String((r&&r[0])||'')); }); });
-  var used={}, order=[], bad=false;
-  want.forEach(function(nm,k){
-    var hit=-1;
-    if(!used[k]&&groups[k]&&_lyText(groups[k][0]).indexOf(nm)>=0) hit=k;
-    if(hit<0){ for(var j=0;j<groups.length;j++){ if(used[j]) continue; if(_lyText(groups[j][0]).indexOf(nm)>=0){ hit=j; break; } } }
-    if(hit<0){ bad=true; return; }
-    used[hit]=1; order.push(hit);
-  });
+  /* The table's rows are the record's rows, in the record's order: calcTablet
+     restores that order before anything is drawn, so layer i takes the next n
+     rows of the table and nothing is matched by name. Three rows of this record
+     are named Pregabalin and three more are named Magnesium stearate, so a name
+     lookup put the upper layer's 60 mg row in the middle layer and printed 60
+     where the paper prints 30. The count is the only thing that has to agree. */
+  var want=0;
+  a.layers.forEach(function(L){ want+=((L&&L.rows)||[]).length; });
+  var order=[], bad=false;
+  if(want!==groups.length) bad=true;
+  else for(var gi=0;gi<groups.length;gi++) order.push(gi);
   /* a row the record prints that no layer names, or a layer row the record does
      not print, leaves the table as it is and says so on it: the page never
      drops a row to make a layer look complete. */
@@ -3664,12 +3765,23 @@ function mbTable(res,label,a){
      rows or from the engine. The line above the table, the legend under it and
      the style of the cells all read this one fact, so none of them can
      contradict another or the rows beside it. */
-  var _storedRows=(srcAll.stored||{});
+  /* The table's row i is the record's row i. calcTablet puts the engine's rows
+     back into the record's order, so the pairing is the position and nothing
+     else. Three rows of a layered record are named Pregabalin, and three more
+     are named Magnesium stearate: a lookup by name handed the middle layer's
+     rows the upper layer's figures, which printed 60 mg where the paper prints
+     30 and made the layer total 137 mg instead of 106. */
+  var _formRows=(label==='fill weight')?(((a||{}).capsule||{}).formula||[]):((a||{}).formula||[]);
+  function _storedAt(i){
+    var fr=_formRows[i];
+    if(!fr||(fr[2]==null&&fr[3]==null)) return null;
+    return [fr[2],fr[3]];
+  }
   function colFromStored(k){
     var rows=(res.rows||[]);
     if(!rows.length) return false;
-    return rows.every(function(r){
-      var st=_storedRows[String(r.name)];
+    return rows.every(function(r,i){
+      var st=_storedAt(i);
       return !!(st&&st[k]!=null);
     });
   }
@@ -3688,8 +3800,8 @@ function mbTable(res,label,a){
   /* a sentence every row would repeat is said once, above the table */
   var _lv=(res.rows||[]).map(function(r){return r.levelFrom||'';}).filter(function(x){return x;});
   var _lvOne=(_lv.length&&_lv.every(function(x){return x===_lv[0];}))?_lv[0]:null;
-  var _pctCols=(res.rows||[]).map(function(r){
-    var st=(srcAll.stored||{})[String(r.name)];
+  var _pctCols=(res.rows||[]).map(function(r,i){
+    var st=_storedAt(i);
     var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
     var tw=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
@@ -3742,7 +3854,7 @@ function mbTable(res,label,a){
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
-    var _stR=(srcAll.stored||{})[String(r.name)];
+    var _stR=_storedAt(i);
     var dp=(_stR&&_stR[0]!=null)?_stR[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(_stR&&_stR[1]!=null)?_stR[1]:(r.dispMg!=null?r.dispMg:r.mg);
     /* the percentage column is the row's own printed mass over the record's own
