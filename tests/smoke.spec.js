@@ -123,8 +123,8 @@ test('a published record refuses another dose, and prints its table at its own d
   await expect(compositionTable(page)).toBeVisible();
   await expect(refusal(page)).toHaveCount(0);
 
-  // Another dose: the refusal, and no composition table at all.
-  await page.locator('#twToggle').click();
+  // Another dose: the refusal, and no composition table at all. The dose field
+  // is in the four-cell row and always editable; it used to sit behind a toggle.
   const dose = page.locator('#dose');
   await expect(dose).toBeVisible();
   await dose.fill('800');
