@@ -1,0 +1,47 @@
+{
+ "simvastatin": {
+  "fields": {
+   "cls": [["HMG-CoA reductase inhibitor (statin, a lactone prodrug)", "ec"]],
+   "bcs": [["II - low solubility, high permeability", "ls", "s-32zlmy7dhr"]],
+   "dose": [["10-40 mg once daily in the evening (up to 80 mg)", "ls", "s-zy6dqkxmvh"]],
+   "sol": [
+    ["Practically insoluble in water;", "ls", "s-zy6dqkxmvh"],
+    ["it is a lactone rather than a salt, so it does not ionise and its solubility does not improve with pH.", "ec"]
+   ],
+   "ph": [
+    ["Hydrolyses to the hydroxy acid in alkaline media and oxidises in air.", "ec"],
+    ["The reference tablet carries ascorbic acid, citric acid and BHA specifically as an antioxidant package.", "ls", "s-zy6dqkxmvh"]
+   ],
+   "challenge": [
+    ["Oxidation and hydrolysis of an 8% drug load:", "ec"],
+    ["the formulation is an antioxidant package plus a moisture barrier, not a solubility exercise.", "fr"]
+   ],
+   "process": [
+    ["Wet granulation or direct compression.", "fr"],
+    ["Where the antioxidant is added is a manufacturing decision to settle by compatibility and stability work, not a property of the molecule.", "er"]
+   ]
+  },
+  "cautions": [
+   [
+    ["Keep the antioxidant package:", "fr"],
+    ["ascorbic acid, citric acid and BHA are in the reference product for a reason,", "ls", "s-zy6dqkxmvh"],
+    ["and their job is oxidation.", "ec"],
+    ["The hydroxy acid is a different route: it forms when the lactone ring opens by hydrolysis, and removing the antioxidants does not cause it.", "ec"],
+    ["This record carries no stability data that says how fast either route runs without them.", null]
+   ],
+   [
+    ["Moisture: simvastatin hydrolyses,", "ec"],
+    ["so controlling water is a reasonable strategy.", "mi"],
+    ["A low granule LOD and a moisture-barrier pack are proposals for this product, not requirements:", "fr"],
+    ["the target and the pack have to come from this formulation's own stability data.", "er"]
+   ],
+   [
+    ["Do not use alkaline excipients:", "fr"],
+    ["the lactone opens to the acid, which is the wrong form for absorption.", "ec"]
+   ],
+   [
+    ["An 8% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant.", "er"]
+   ]
+  ]
+ }
+}

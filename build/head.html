@@ -175,6 +175,16 @@ details .body{padding:0 0 12px}
 .kv b{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 ul.why,ul.cau{margin:0;padding-left:18px}
 ul.why li,ul.cau li{margin:7px 0;font-size:14px}
+/* the evidence layer: what kind of claim a sentence is making. One grey word
+   after the sentence, no colour and no badge, because the class is a label on
+   the claim and not a status of the record. It wraps to its own line on a
+   phone rather than being cut. */
+.evs{display:block;margin:5px 0}
+.evt{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.evt:after{content:"\00b7";margin:0 6px 0 5px;color:#c2ccd3}
+.evt.evn{font-style:italic;text-transform:none;letter-spacing:0;font-size:11px}
+.evref{font-size:11px;color:var(--muted);white-space:nowrap}
+.evc,#card p.evc{font-size:12px;color:var(--muted);margin:8px 0 10px;line-height:1.5}
 ol.refs{margin:0;padding-left:18px;font-size:12.5px;color:#33454f}
 ol.refs li{margin:7px 0;word-break:break-word}
 ol.refs a{color:#0b5347}

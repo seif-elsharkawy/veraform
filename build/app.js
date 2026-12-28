@@ -2392,6 +2392,20 @@ function renderCard(){
      or the report the class rests on, and where the sources disagree it prints
      both rather than choosing for the reader */
   if(a.bcsNote) h+='<p class="small" data-bcsnote="1">BCS: '+esc(a.bcsNote)+'</p>';
+  /* the evidence layer, counted. One line above the tabs, so a reader knows the
+     card's sentences are classified and where the classes sit; the classes
+     themselves are printed on the sentences, not here. The counts come from the
+     same entries the tags do and only from statements whose text still matches
+     the record, so this line cannot outlive the tags it counts. */
+  try{
+    var _evc=(typeof evCounts==='function')?evCounts(a):null;
+    if(_evc){
+      /* the convention, said once, where the card starts. A convention a
+         reader has to infer is one half of them will get wrong, and with the
+         labels thinned out to four the two unlabelled states need naming. */
+      h+='<p class="evc" data-evlegend="1">How to read these lines: a reference number means a document on this card states it; a grey label means it is this tool\u2019s reasoning, a proposal, a test still to be run, or an absence the record is stating; with neither, it is established chemistry.</p>';
+    }
+  }catch(e){}
 
   if(otherForm){
     h+=formCard(a,S.form);
@@ -2444,7 +2458,10 @@ function renderCard(){
        same way possibleHTML does; escaping it printed the markup as visible
        text. The risk tab has always rendered this field unescaped. */
     if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+String(c)+'</li>'; }); }
-    else { a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; }); }
+    else { a.cautions.forEach(function(c,i){
+      var _c=null; try{ _c=(typeof evCautionHtml==='function')?evCautionHtml(a,i,c):null; }catch(e){ _c=null; }
+      h+='<li>'+(_c||esc(c))+'</li>';
+    }); }
     h+='</ul></div></details>';
     }
       if(S.form==='gel'){
@@ -2527,8 +2544,12 @@ function renderCard(){
 
   if(window.unknownsBlock) h+=window.unknownsBlock(a);
   h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
-  [['BCS class',a.bcs],['Usual dose',a.dose],['Solubility',a.sol],['pH stability',a.ph],['Main challenge',a.challenge],['Process'+(isCap&&cap.process?' (capsule)':' (tablet)'),(isCap&&cap.process)?cap.process:a.process]].forEach(function(x){
-    h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
+  [['BCS class','bcs',a.bcs],['Usual dose','dose',a.dose],['Solubility','sol',a.sol],['pH stability','ph',a.ph],['Main challenge','challenge',a.challenge],['Process'+(isCap&&cap.process?' (capsule)':' (tablet)'),'process',(isCap&&cap.process)?cap.process:a.process]].forEach(function(x){
+    /* the field keeps its sentence and gains the kind of claim it is; a field
+       that is not classified, or whose text moved since it was, prints exactly
+       what it printed before */
+    var _v=null; try{ _v=(typeof evHtml==='function')?evHtml(a,x[1],x[2]):null; }catch(e){ _v=null; }
+    h+='<div><b>'+esc(x[0])+'</b>'+(_v||esc(x[2]))+'</div>';
   });
   h+='</div></div></details>';
   h+=solConflictBlock(a);
@@ -2557,8 +2578,12 @@ function renderCard(){
   if(_propRows) h+='<p class="small">'+_propRows+' of these are the marketed product\u2019s own excipients, at levels this tool proposes: those rows carry the THIS TOOL\u2019S PROPOSAL badge in the table.</p>';
   h+='</div></details>';
 
-  h+='<details><summary>Cautions</summary><div class="body"><ul class="cau">';
-  a.cautions.forEach(function(c){ h+='<li>'+esc(c)+'</li>'; });
+  h+='<details><summary>Cautions</summary><div class="body">';
+  h+='<ul class="cau">';
+  a.cautions.forEach(function(c,i){
+    var _c=null; try{ _c=(typeof evCautionHtml==='function')?evCautionHtml(a,i,c):null; }catch(e){ _c=null; }
+    h+='<li>'+(_c||esc(c))+'</li>';
+  });
   h+='</ul></div></details>';
 
   h+='<details><summary>Brands in Egypt</summary><div class="body">'+brandsBlock(a,S.form);

@@ -200,6 +200,23 @@ def main():
             sys.stderr.write("  %s: %s in .%s: %s\n" % (rid, fig, path, sentence))
         sys.exit("recordchecks: a proposed level is printed without its marker; nothing built")
     print("recordchecks: conflict states and proposal markers clean")
+    # the evidence layer: every class sits on a sentence that is the record's
+    # own words, and every pointer is a reference that record holds. A sentence
+    # that was reworded in the sidecar stops the build rather than printing a
+    # class on words nobody wrote.
+    try:
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location("evidence_check", os.path.join(HERE, "evidence-check.py"))
+        _evmod = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_evmod)
+    except Exception as _e:
+        sys.exit("evidence-check.py cannot be loaded (%s): the evidence layer cannot be checked, so nothing is built" % _e)
+    _probs, _evcounts = _evmod.check()
+    if _probs:
+        for _rid, _f, _why in _probs:
+            sys.stderr.write("  %s .%s: %s\n" % (_rid, _f, _why))
+        sys.exit("evidence-check: a class would sit on a sentence that is not the record's own; nothing built")
+    print("evidence: %d statement(s) - %s" % (sum(_evcounts.values()), _evmod.report(_evcounts)))
     head = read("head.html")
     data = read("data-blocks.html")
     prov = read("prov.js")
@@ -213,6 +230,9 @@ def main():
     srcp = read("srcrec.js")
     drf = read("drafts.js")
     refp = read("refprod.js")
+    ev = ("var EVIDENCE=" + json.dumps(
+              json.load(open(os.path.join(HERE, "evidence.json"), encoding="utf-8")),
+              ensure_ascii=False, separators=(",", ":")) + ";\n" + read("evidence.js"))
     uspd = read("uspdiss.js")
 
     # Error reporting sits first, before any of the app's scripts, so that a
@@ -254,6 +274,7 @@ def main():
         + "<script>\n" + refp + "\n</script>\n"
         + "<script>\n" + uspd + "\n</script>\n"
         + "<script>\n" + calc + "\n</script>\n"
+        + "<script>\n" + ev + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
         + '<script id="appsrc" type="text/plain">' + app_js + "</script>\n"
         + "<script>\n" + loader + "\n</script>\n"
