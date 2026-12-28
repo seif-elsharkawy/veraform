@@ -36,6 +36,18 @@ var REFPROD={
    "documentsNotReadNote": "The four documents behind the eight Physical rows that used to cite a register for shape and colour were not read for this patch. Those rows are no longer thin because the generated entry carries the description the record already asserted, not because a label was opened: do not read 'no longer thin' as 'verified against a label'."
   },
   "sources": {
+   "reparil-fachinfo": {
+    "type": "summary of product characteristics (national register)",
+    "name": "Reparil-Gel, summary of product characteristics, fachinfo.de document 002989, sections 2 and 6.1",
+    "url": "https://www.fachinfo.de/fi/pdf/002989/reparil-gel",
+    "retrieved": "2026-12-28"
+   },
+   "reparil-ansm": {
+    "type": "summary of product characteristics (national register)",
+    "name": "Reparil, resume des caracteristiques du produit, ANSM base de donnees publique R0438324, sections 2 and 6.1",
+    "url": "https://agence-prd.ansm.sante.fr/php/ecodex/rcp/R0438324.htm",
+    "retrieved": "2026-12-28"
+   },
    "cosing-39780": {
     "type": "European Commission cosmetic ingredient database (CosIng), entry 39780",
     "name": "CosIng 39780",
