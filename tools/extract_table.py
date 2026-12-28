@@ -393,10 +393,29 @@ def pick_column(table, api_name, requested_mg):
                    "is kept" % first)
 
 
+def api_name_pat(api_name):
+    parts = [re.escape(p) for p in re.split(r"[\s\-]+", (api_name or "").strip()) if p]
+    return re.compile(r"\b" + r"[\s\-]?".join(parts) + r"\b", re.I) if parts else None
+
+
+def is_api_row(row, pat):
+    """Whether this row is a row of the active itself.
+
+    A layered tablet prints the active once per layer, so every layer carries
+    its own row of it and every one of them is the active for that layer. The
+    row's role says so; the name decides it, because a layer's row arrives with
+    no role whenever the page's line is just the name and a number.
+    """
+    if pat and pat.search(row.get("name") or ""):
+        return True
+    return (row.get("role") or "").lower() == "active"
+
+
 def build_formulation(table, label, api_name, page_text):
     """One printed column as a formulation, with a quote on every row."""
     total = table["totals_printed"].get(label)
     active = api_row(table["rows"], api_name)
+    pat = api_name_pat(api_name)
     rows, warnings = [], []
     for r in table["rows"]:
         mg = r["values"].get(label)
@@ -408,7 +427,7 @@ def build_formulation(table, label, api_name, page_text):
             pct_from = "%g mg / printed total weight %g mg" % (mg, total)
         rows.append({
             "name": r["name"],
-            "role": ("Active" if r is active else r["role"]),
+            "role": ("Active" if (is_api_row(r, pat) or r is active) else r["role"]),
             "layer": r["layer"],
             "mg_per_tablet": mg,
             "percent_ww": pct,

@@ -654,6 +654,7 @@ function tablet(inp){
       return null;
     })(),note:x.note,rsrc:x.rsrc||'',alts:x.alts||[],noBand:!!x.noBand,altIn:!!x.altIn});
   });
+  var ALLOC_TOL=1e-4;   /* percentage points; see the comparison below */
   var outOfRange=[];
   items.forEach(function(x,i){
     /* a row held at the record's own figure is printed as stored and flagged;
@@ -663,7 +664,15 @@ function tablet(inp){
        even where that figure sits outside the band cited for the row */
     if(x.fixedRef) return;
     if(x.loE==null||x.hiE==null) return;
-    if(pctE[i]<x.loE-1e-6||pctE[i]>x.hiE+1e-6) outOfRange.push({name:x.name,pct:pctE[i],lo:x.lo,hi:x.hi});
+    /* The solved share is compared with a band derived from the same printed
+       figures, and the division does not come back bit-exact: 150 mg of a
+       530 mg tablet solves to 28.301888% against a reference of
+       28.30188679245283%, a difference of 1.2e-6 of a percentage point. A
+       tolerance finer than that refused a tablet the page prints, in the
+       document's own rounding. The shares here are percentages of a tablet
+       weight, so 1e-4 of a percentage point is below anything the printed
+       numbers can express and far below any constraint. */
+    if(pctE[i]<x.loE-ALLOC_TOL||pctE[i]>x.hiE+ALLOC_TOL) outOfRange.push({name:x.name,pct:pctE[i],lo:x.lo,hi:x.hi});
   });
   if(outOfRange.length){
     err('allocation','An excipient could not be held inside its stated range',

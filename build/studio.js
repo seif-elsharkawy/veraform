@@ -550,6 +550,13 @@ function processOf(a){
 }
 function apiFactor(a){ return (a&&a.factor!=null&&isFinite(a.factor)&&a.factor>0)?a.factor:1; }
 
+/* An API's name as the rows may spell it: "Paracetamol (acetaminophen)" and
+   "Paracetamol" are one API, and so are "Pregabalin" and "pregabalin". Used to
+   tell a layer's row of the active from an excipient row. */
+function apiNameKey(s){
+  return String(s==null?'':s).toLowerCase().split(/[(\[,;]/)[0].replace(/[^a-z0-9]+/g,'');
+}
+
 function engTabletInput(a,dose,list,over){
   over=over||{};
   var apis=[{name:(a.formula&&a.formula[0]?a.formula[0][0]:a.name),dose:dose,unit:a.doseUnit||'mg',factor:apiFactor(a)}];
@@ -564,11 +571,25 @@ function engTabletInput(a,dose,list,over){
      combination against 72.83%. The extra actives are held at the mass the
      record states, because a combination's ratio is the product, not a
      variable: the dose field moves the first API and nothing else. */
+  /* A layered tablet prints its active once per layer: 60 + 30 + 60 mg of
+     pregabalin over three layers is one API of 150 mg, not three actives and
+     not two excipients. Those rows are matched to the first API by name and are
+     neither promoted nor counted as excipient. Counting them as excipient is
+     what refused a 530 mg trilayer tablet at 150 mg: the two pregabalin rows
+     went in with the excipients (470 mg, 88.68% w/w) while the dose still
+     demanded 28.3%, so no weight could satisfy both. */
+  var _apiKey=apiNameKey(apis[0].name||(a&&a.name));
+  var _sameApi=function(row){
+    if(!_apiKey) return false;
+    var nm=(row&&row.name!=null)?row.name:(row?row[0]:'');
+    return apiNameKey(nm)===_apiKey;
+  };
   var _promoted=0;
   if(!(list||[]).length){
     var _acts=((a&&a.formula)||[]).filter(function(r){ return /^active$/i.test(String((r&&r[1])||'')); });
     for(var _i=1;_i<_acts.length;_i++){
       var _row=_acts[_i];
+      if(_sameApi(_row)) continue;
       var _mg=Number(_row&&_row[3]);
       if(!isFinite(_mg)||_mg<=0) continue;
       apis.push({name:String(_row[0]||''),dose:_mg,unit:'mg',factor:1,fromRecord:true});
@@ -590,6 +611,7 @@ function engTabletInput(a,dose,list,over){
        excipient row: it was counted twice, and the four-active berberine
        combination went from a formula to a negative excipient mass */
     excipients:(over.excipients||refExcipients(a)).filter(function(x){
+      if(_sameApi(x)) return false;
       return !(_promoted&&/^active$/i.test(String((x&&x.role)||'')));
     }).map(function(x){ if(documented) x.hold=true; return x; }),
     documented:documented,
@@ -3588,7 +3610,7 @@ function layersFromTable(tbl,a){
       var sp=_lySum(pcts), sm=_lySum(mgs);
       subRow='<tr class="totrow"><td>Total for this layer</td><td class="num">'+(sp!=null?_lyAmt(sp):'')+
         '</td><td class="num">'+(sm!=null?_lyAmt(sm):'')+
-        '</td><td>the sum of this layer\u2019s rows</td></tr>';
+        '</td><td>the sum of this layer\u2019s rows \u2014 this tool\u2019s arithmetic, not a figure the paper prints</td></tr>';
     }
     h+='<div class="layerblock" data-layer="'+(li+1)+'" data-layername="'+esc(nm)+'">'+
        '<div class="layerhead"><b>'+esc(nm)+'</b>'+subTxt+'</div>'+

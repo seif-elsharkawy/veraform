@@ -11,8 +11,22 @@
           "result": {
             "layers": [],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "", "mg_per_tablet": 50.0, "percent_ww": 25.0, "quote": "Example 50"},
-              {"name": "Lactose", "role": "Diluent", "layer": "", "mg_per_tablet": 150.0, "percent_ww": 75.0, "quote": "Lactose 150"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "",
+                "mg_per_tablet": 50.0,
+                "percent_ww": 25.0,
+                "quote": "Example 50"
+              },
+              {
+                "name": "Lactose",
+                "role": "Diluent",
+                "layer": "",
+                "mg_per_tablet": 150.0,
+                "percent_ww": 75.0,
+                "quote": "Lactose 150"
+              }
             ],
             "totals": {"computed": 200.0, "printed": 200.0, "match": true},
             "quote_check": {"rows": 2, "verbatim": 2},
@@ -22,13 +36,8 @@
       }
     },
     {
-      "name": "a three-layer tablet, which the record shape cannot hold",
-      "expect": [
-        {
-          "rule": "layered",
-          "says": "This draft is a layered tablet: the page prints 3 layers (Lower layer, Middle layer, Upper layer), and the record shape has no layer field. Flattening them would put the same ingredient in one formula more than once. It stays a draft until the record shape can hold a layer."
-        }
-      ],
+      "name": "a three-layer tablet whose rows all land in one layer, which now passes",
+      "expect": [],
       "draft": {
         "api": "example",
         "extraction": {
@@ -36,9 +45,30 @@
           "result": {
             "layers": ["Upper layer", "Middle layer", "Lower layer"],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "Upper layer", "mg_per_tablet": 60.0, "percent_ww": 11.32, "quote": "Upper Example 60"},
-              {"name": "Example", "role": "Active", "layer": "Middle layer", "mg_per_tablet": 30.0, "percent_ww": 5.66, "quote": "Middle Example 30"},
-              {"name": "Example", "role": "Active", "layer": "Lower layer", "mg_per_tablet": 60.0, "percent_ww": 11.32, "quote": "Lower Example 60"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 11.32,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Middle layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 5.66,
+                "quote": "Middle Example 30"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 11.32,
+                "quote": "Lower Example 60"
+              }
             ],
             "totals": {"computed": 530.0, "printed": 530.0, "match": true},
             "quote_check": {"rows": 3, "verbatim": 3},
@@ -48,13 +78,8 @@
       }
     },
     {
-      "name": "rows that carry layers while the page prints no labels",
-      "expect": [
-        {
-          "rule": "layered",
-          "says": "This draft is a layered tablet: the page prints 2 layers (Core, Shell), and the record shape has no layer field. Flattening them would put the same ingredient in one formula more than once. It stays a draft until the record shape can hold a layer."
-        }
-      ],
+      "name": "rows that carry their own layer labels, which now passes",
+      "expect": [],
       "draft": {
         "api": "example",
         "extraction": {
@@ -62,8 +87,22 @@
           "result": {
             "layers": [],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "Core", "mg_per_tablet": 40.0, "percent_ww": 20.0, "quote": "Core Example 40"},
-              {"name": "Example", "role": "Active", "layer": "Shell", "mg_per_tablet": 10.0, "percent_ww": 5.0, "quote": "Shell Example 10"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Core",
+                "mg_per_tablet": 40.0,
+                "percent_ww": 20.0,
+                "quote": "Core Example 40"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Shell",
+                "mg_per_tablet": 10.0,
+                "percent_ww": 5.0,
+                "quote": "Shell Example 10"
+              }
             ],
             "totals": {"computed": 200.0, "printed": 200.0, "match": true},
             "quote_check": {"rows": 2, "verbatim": 2},
@@ -87,8 +126,22 @@
           "result": {
             "layers": [],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "", "mg_per_tablet": 50.0, "percent_ww": 25.0, "quote": "Example 50"},
-              {"name": "Lactose", "role": "Diluent", "layer": "", "mg_per_tablet": 145.0, "percent_ww": 72.5, "quote": "Lactose 145"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "",
+                "mg_per_tablet": 50.0,
+                "percent_ww": 25.0,
+                "quote": "Example 50"
+              },
+              {
+                "name": "Lactose",
+                "role": "Diluent",
+                "layer": "",
+                "mg_per_tablet": 145.0,
+                "percent_ww": 72.5,
+                "quote": "Lactose 145"
+              }
             ],
             "totals": {"computed": 195.0, "printed": 200.0, "match": false},
             "quote_check": {"rows": 2, "verbatim": 2},
@@ -112,7 +165,14 @@
           "result": {
             "layers": [],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "", "mg_per_tablet": 50.0, "percent_ww": null, "quote": "Example 50"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "",
+                "mg_per_tablet": 50.0,
+                "percent_ww": null,
+                "quote": "Example 50"
+              }
             ],
             "totals": {"computed": 50.0, "printed": null, "match": null},
             "quote_check": {"rows": 1, "verbatim": 1},
@@ -134,23 +194,30 @@
         "extraction": {
           "state": "needs-model",
           "note": "Reading the table needs a model call and a key.",
-          "result": {"rows": [], "layers": [], "totals": {}, "quote_check": {}, "strength": {}}
+          "result": {
+            "rows": [],
+            "layers": [],
+            "totals": {},
+            "quote_check": {},
+            "strength": {}
+          }
         }
       }
     },
     {
       "name": "the reader ran and returned nothing",
-      "expect": [
-        {
-          "rule": "no rows",
-          "says": "No numbers were read from this page. There is nothing to promote."
-        }
-      ],
+      "expect": [{"rule": "no rows", "says": "No numbers were read from this page. There is nothing to promote."}],
       "draft": {
         "api": "example",
         "extraction": {
           "state": "extracted",
-          "result": {"rows": [], "layers": [], "totals": {}, "quote_check": {}, "strength": {}}
+          "result": {
+            "rows": [],
+            "layers": [],
+            "totals": {},
+            "quote_check": {},
+            "strength": {}
+          }
         }
       }
     },
@@ -169,8 +236,22 @@
           "result": {
             "layers": [],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "", "mg_per_tablet": 50.0, "percent_ww": 25.0, "quote": "Example 50"},
-              {"name": "Lactose", "role": "Diluent", "layer": "", "mg_per_tablet": 150.0, "percent_ww": 75.0, "quote": "a line the page does not print"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "",
+                "mg_per_tablet": 50.0,
+                "percent_ww": 25.0,
+                "quote": "Example 50"
+              },
+              {
+                "name": "Lactose",
+                "role": "Diluent",
+                "layer": "",
+                "mg_per_tablet": 150.0,
+                "percent_ww": 75.0,
+                "quote": "a line the page does not print"
+              }
             ],
             "totals": {"computed": 200.0, "printed": 200.0, "match": true},
             "quote_check": {"rows": 2, "verbatim": 1},
@@ -194,7 +275,14 @@
           "result": {
             "layers": [],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "", "mg_per_tablet": 50.0, "percent_ww": 25.0, "quote": "Example 50"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "",
+                "mg_per_tablet": 50.0,
+                "percent_ww": 25.0,
+                "quote": "Example 50"
+              }
             ],
             "totals": {"computed": 200.0, "printed": 200.0, "match": true},
             "quote_check": {"rows": 1, "verbatim": 1},
@@ -204,12 +292,8 @@
       }
     },
     {
-      "name": "layered and the totals disagree, so both rules fire in order",
+      "name": "a layered draft whose totals disagree, so the totals rule fires alone",
       "expect": [
-        {
-          "rule": "layered",
-          "says": "This draft is a layered tablet: the page prints 2 layers (Lower layer, Upper layer), and the record shape has no layer field. Flattening them would put the same ingredient in one formula more than once. It stays a draft until the record shape can hold a layer."
-        },
         {
           "rule": "totals",
           "says": "The rows do not add up to the total the page prints: the rows add to 90.0 mg, the page prints 100.0 mg. Nothing was adjusted."
@@ -222,12 +306,351 @@
           "result": {
             "layers": ["Upper layer", "Lower layer"],
             "rows": [
-              {"name": "Example", "role": "Active", "layer": "Upper layer", "mg_per_tablet": 60.0, "percent_ww": 60.0, "quote": "Upper Example 60"},
-              {"name": "Example", "role": "Active", "layer": "Lower layer", "mg_per_tablet": 30.0, "percent_ww": 30.0, "quote": "Lower Example 30"}
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 60.0,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 30.0,
+                "quote": "Lower Example 30"
+              }
             ],
             "totals": {"computed": 90.0, "printed": 100.0, "match": false},
             "quote_check": {"rows": 2, "verbatim": 2},
             "strength": {"printed": 90.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "a layered draft where one row lands in no layer",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "This draft is a layered tablet, but its rows do not all land in one layer: 1 row names no layer (\"Magnesium stearate\"). A record names every row in exactly one layer, so this draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer", "Lower layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 60.0,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 30.0,
+                "quote": "Lower Example 30"
+              },
+              {
+                "name": "Magnesium stearate",
+                "role": "Lubricant",
+                "layer": "",
+                "mg_per_tablet": 2.0,
+                "percent_ww": 2.0,
+                "quote": "Magnesium stearate 2"
+              }
+            ],
+            "totals": {"computed": 92.0, "printed": 92.0, "match": true},
+            "quote_check": {"rows": 3, "verbatim": 3},
+            "strength": {"printed": 90.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "a layer that carries no name",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "This draft is a layered tablet, but its rows do not all land in one layer: 1 row names no layer (\"Example\"). A record names every row in exactly one layer, so this draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 60.0,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 30.0,
+                "quote": "Example 30"
+              }
+            ],
+            "totals": {"computed": 90.0, "printed": 90.0, "match": true},
+            "quote_check": {"rows": 2, "verbatim": 2},
+            "strength": {"printed": 90.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "a row inside a layer with no ingredient name",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "This draft is a layered tablet, but one of its rows has no ingredient name (in \"Upper layer\"), and the record shape holds only named rows. This draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 60.0,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "",
+                "role": "Diluent",
+                "layer": "Upper layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 30.0,
+                "quote": "30"
+              }
+            ],
+            "totals": {"computed": 90.0, "printed": 90.0, "match": true},
+            "quote_check": {"rows": 2, "verbatim": 2},
+            "strength": {"printed": 90.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "per-layer subtotals the paper prints that do not add up",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "The paper prints a subtotal for each layer, and they add to 88.0 mg against the record's own rows at 90.0 mg. A subtotal is the paper's figure or it is not written, so this draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer", "Lower layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 60.0,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 30.0,
+                "quote": "Lower Example 30"
+              }
+            ],
+            "layer_subtotals": {
+              "Upper layer": {"mg": 60.0, "pct": 60.0, "label": "Upper layer total"},
+              "Lower layer": {"mg": 28.0, "pct": 28.0, "label": "Lower layer total"}
+            },
+            "totals": {"computed": 90.0, "printed": 90.0, "match": true},
+            "quote_check": {"rows": 2, "verbatim": 2},
+            "strength": {"printed": 90.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "a layer with no row of the active itself",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "This draft is a layered tablet, and its \"Middle layer\" holds no row of the active itself (example), so that layer's share of the API is not on the page. A record's active is the sum of its layers' API rows, and a layer with none of them cannot be part of that sum. This draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer", "Middle layer", "Lower layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60,
+                "percent_ww": 11.32,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Lactose",
+                "role": "Diluent",
+                "layer": "Middle layer",
+                "mg_per_tablet": 410.0,
+                "percent_ww": 77.36,
+                "quote": "Middle Lactose 410"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 60,
+                "percent_ww": 11.32,
+                "quote": "Lower Example 60"
+              }
+            ],
+            "totals": {"computed": 530.0, "printed": 530.0, "match": true},
+            "quote_check": {"rows": 3, "verbatim": 3},
+            "strength": {"printed": 150.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "a layer with two rows of the active",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "This draft is a layered tablet, and its \"Upper layer\" holds 2 rows of the active (example), so the layer's API would be counted more than once. This draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer", "Middle layer", "Lower layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 30,
+                "percent_ww": 5.66,
+                "quote": "Upper Example 30"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 30,
+                "percent_ww": 5.66,
+                "quote": "Upper Example 30"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Middle layer",
+                "mg_per_tablet": 30,
+                "percent_ww": 5.66,
+                "quote": "Middle Example 30"
+              },
+              {
+                "name": "Lactose",
+                "role": "Diluent",
+                "layer": "Middle layer",
+                "mg_per_tablet": 380.0,
+                "percent_ww": 71.7,
+                "quote": "Middle Lactose 380"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 60,
+                "percent_ww": 11.32,
+                "quote": "Lower Example 60"
+              }
+            ],
+            "totals": {"computed": 530.0, "printed": 530.0, "match": true},
+            "quote_check": {"rows": 5, "verbatim": 5},
+            "strength": {"printed": 150.0}
+          }
+        }
+      }
+    },
+    {
+      "name": "layers whose active rows do not sum to the printed strength",
+      "expect": [
+        {
+          "rule": "layers",
+          "says": "This draft is a layered tablet, and its layers hold 120.0 mg of example while the page prints a 150.0 mg strength. A record's active is the sum of its layers' API rows, so the two cannot disagree. This draft stays a draft."
+        }
+      ],
+      "draft": {
+        "api": "example",
+        "extraction": {
+          "state": "extracted",
+          "result": {
+            "layers": ["Upper layer", "Middle layer", "Lower layer"],
+            "rows": [
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Upper layer",
+                "mg_per_tablet": 60.0,
+                "percent_ww": 11.32,
+                "quote": "Upper Example 60"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Middle layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 5.66,
+                "quote": "Middle Example 30"
+              },
+              {
+                "name": "Example",
+                "role": "Active",
+                "layer": "Lower layer",
+                "mg_per_tablet": 30.0,
+                "percent_ww": 5.66,
+                "quote": "Lower Example 30"
+              }
+            ],
+            "totals": {"computed": 120.0, "printed": 120.0, "match": true},
+            "quote_check": {"rows": 3, "verbatim": 3},
+            "strength": {"printed": 150.0}
           }
         }
       }
