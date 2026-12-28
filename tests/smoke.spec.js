@@ -18,18 +18,20 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const APP_ORIGIN = new URL(BASE_URL).origin;
 const APP = '/index.html';
 
-// The four tabs a full record carries, in the order the card draws them.
-// It was five until the landing page merged Calculation & Traceability into the
-// record's own arithmetic and renamed the rest. The count is still asserted
-// exactly, so a tab that goes missing, or a fifth that appears unannounced,
-// fails here rather than being noticed by a reader.
+// The five tabs a full record carries, in the order the card draws them.
+// It was four until the finished-product tests moved out of the references tab
+// into a tab of their own, and six before that, until the landing page merged
+// Calculation & Traceability into the record's own arithmetic. The count is
+// still asserted exactly, so a tab that goes missing, or a sixth that appears
+// unannounced, fails here rather than being noticed by a reader.
 // The label the bar prints, and the panel it opens. The two differ for three of
-// the four: the bar was shortened when the page became a one-line header, and
+// the five: the bar was shortened when the page became a one-line header, and
 // the panels kept their own names.
 const TABS = [
   { label: 'Composition', panel: 'Composition' },
   { label: 'Risk assessment', panel: 'Risk Assessment' },
   { label: 'Trials', panel: 'Development Trials' },
+  { label: 'Finished-product tests', panel: 'Finished-product tests' },
   { label: 'Sources', panel: 'References & Source Records' },
 ];
 
@@ -50,8 +52,9 @@ function watch(page) {
 
 const card = (page) => page.locator('#card .card');
 const cells = (page) => card(page).locator('.sumcell');
-const compositionTable = (page) =>
-  card(page).locator('.mdpanel[data-tab="Composition"] table.mbt').first();
+const compositionTables = (page) =>
+  card(page).locator('.mdpanel[data-tab="Composition"] table.mbt');
+const compositionTable = (page) => compositionTables(page).first();
 const refusal = (page) => card(page).locator('[data-doserefused]');
 
 async function openRecord(page, id) {
@@ -129,7 +132,9 @@ test('a published record refuses another dose, and prints its table at its own d
   await expect(refusal(page)).toBeVisible();
   await expect(refusal(page)).toContainText('800 mg');
   await expect(refusal(page)).toContainText('500 mg');
-  await expect(card(page).locator('table.mbt')).toHaveCount(0);
+  // the composition table, not every table in the card: the finished-product
+  // tests tab draws a table of its own and a refusal has nothing to say about it
+  await expect(compositionTables(page)).toHaveCount(0);
 
   // Back to the record's own dose: the table returns, whole.
   await dose.fill('500');
@@ -144,7 +149,7 @@ test('a deep link to another dose refuses on first paint, without a render', asy
   // No click, no key, no reload: the first paint has to carry the refusal.
   await expect(refusal(page)).toBeVisible();
   await expect(refusal(page)).toContainText('800 mg');
-  await expect(card(page).locator('table.mbt')).toHaveCount(0);
+  await expect(compositionTables(page)).toHaveCount(0);
 
   // The same link at the record's own dose draws the table. A fresh load,
   // because editing only the hash of the page already open is not a load.
@@ -219,7 +224,7 @@ test('the head tiles agree with the composition table underneath them', async ({
   }
 });
 
-test('all four section tabs open and show content', async ({ page }) => {
+test('all five section tabs open and show content', async ({ page }) => {
   await openRecord(page, 'paracetamol');
 
   const buttons = card(page).locator('.secbar .secbtn');
