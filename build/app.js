@@ -942,7 +942,7 @@ function brandsBlock(a,form){
     if(alt.length){ h+='<p class="small">Capsules that do exist in Egypt for this API:</p>'; list=alt; }
     else return h;
   }
-  if(!list.length) return h+(a.user?'<p class="small">Your own entry: no brand table was recorded. Add the products you know if you have them.</p>':'<p class="small">No brand found for this form in the source used.</p>');
+  if(!list.length) return h+(a.user?'<p class="small">Your own entry: no brand table was recorded. Add the products you know if you have them.</p>':'<p class="small">No brand for this form appears in this tool\u2019s Egyptian market snapshot.</p>');
   h+='<div class="stack">';
   list.forEach(function(b){ h+='<div class="sitem"><div class="sname">'+esc(b[0])+'</div>'
     +'<div class="sline"><span class="slab">Strength</span><span class="sval">'+esc(b[1]||'-')+'</span></div>'
