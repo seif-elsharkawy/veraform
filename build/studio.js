@@ -5961,7 +5961,11 @@ function numberReferences(root){
     /* one label, two registry records: the NMPA entry and the manufacturer's own
        entry describe the same approved label, so the second is carried on the
        first rather than numbered beside it */
-    ['\u56fd\u836f\u51c6\u5b57 h44021349','shenzhen gaozhuo','Also cited as: ']
+    ['\u56fd\u836f\u51c6\u5b57 h44021349','shenzhen gaozhuo','Also cited as: '],
+    /* the same Polish summary of product characteristics cited twice on the
+       aescin card: once with the sections the composition is read from, once
+       with section 2 alone and a reading date. One document, one entry. */
+    ['reparil-gel n, summary of product characteristics, polish register of medicinal products (r/1166), section 2','sections 2, 4.4','Also cited as: ']
   ];
   (function(){
     var foldMap={}, folded=0;
