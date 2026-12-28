@@ -254,18 +254,24 @@ Handbook monograph and the manufacturer's guide, so a reader who followed
 chips on their verdict alone, which is how a label and a number that do not
 belong together became one line.
 
-## 15. A source nobody can re-check says when it was read
+## 15. A source nobody can re-check says on the card when it was read
 
 Where a claim rests on a source the reader cannot open again - a captcha-gated
-register, a gated leaflet, a subscription chapter - the entry says when it was
-read and that it is not independently re-checkable. The card does not imply a
-check it cannot support was made.
+register, a gated leaflet, a subscription chapter - the card says so in the
+block where it names that source: when it was read, and that it cannot be
+re-checked independently. The card does not imply a check it cannot support was
+made.
+
+The obligation sits on the card, not on the entry. The entry-level reading was
+measured on the 28 December 2026 tip (0678ab1) and rejected: it would have put
+the same sentence on 104 entries across the 49 stored records, for no reader's
+benefit.
 
 Test: for each source, try to open it as a reader would. Where it cannot be
-opened, read every entry that rests on it and look for the date of the reading
-and the statement that nobody can re-check it. Then look at what the card says
-about how the check was made: a card that presents a gated source as something
-the reader can go and verify fails.
+opened, open every card that names it and look, in the block where the source is
+named, for the date of the reading and the statement that nobody can re-check
+it. Then look at what the card says about how the check was made: a card that
+presents a gated source as something the reader can go and verify fails.
 
 Failure: the excipient list rested on a captcha-gated leaflet with no date and
 no note, and the EDA register entry gave a retrieval date while implying the
