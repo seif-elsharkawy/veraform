@@ -16307,6 +16307,16 @@ function citedRefs(a){
 /* every row of a record must carry a band that names a published source
    before the record may be called a proposal. A band with no source is not
    a band, and a proposal cannot stand on one. */
+/* WHICH KINDS OF BAND SOURCE ARE A PUBLISHED DOCUMENT.
+   A handbook monograph is one: the band is printed in a book with an edition and
+a page, and a reader can look it up. The kind stays named "monograph", because
+naming it anything else would send a reader to a guideline that does not exist;
+what was wrong was that the proposal check kept its own list of acceptable kinds
+and left this one out, so a card claimed that five cited bands had no published
+source behind them. The answer now lives here, once, and every caller reads it
+rather than keeping a list of its own. */
+var PUBLISHED_BAND_KIND={guideline:1,patent:1,manufacturer:1,derived:1,paper:1,monograph:1,leaflet:1};
+function bandKindIsPublished(kind){ return !!PUBLISHED_BAND_KIND[kind]; }
 function unsourcedRows(a){
   var out=[];
   ((a&&a.formula)||[]).forEach(function(r){
@@ -16314,7 +16324,7 @@ function unsourcedRows(a){
     var k=srcKind(r[8]);
     var claims=(r[5]!=null&&r[6]!=null);
     /* a band that names a published document is a band */
-    if(k==='guideline'||k==='patent'||k==='manufacturer'||k==='derived'||k==='paper') return;
+    if(bandKindIsPublished(k)) return;
     /* no band, and the row says why it has none: a filler's share is what the
        formula leaves, or the source does not cover this row. That is not an
        unsourced band, so it does not stop a proposal. */
@@ -16450,7 +16460,7 @@ function basisBlock(a){
     var L=KIND_LABEL[k].toLowerCase();
     return n===1?(n+' '+L):(n+' '+L+'s');
   }
-  var _kt=[];['guideline','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kindPhrase(k,_kinds[k])); });
+  var _kt=[];['guideline','monograph','manufacturer','patent','paper','derived','remainder','noband','none'].forEach(function(k){ if(_kinds[k]) _kt.push(_kindPhrase(k,_kinds[k])); });
   if(_kt.length) h+='<div class="bd" data-kinds="1" style="margin-top:4px"><b>Where this record\'s bands come from:</b> '+esc(_kt.join(', '))+'. Each row says which kind its own band is, and the kinds are not added together or treated as equivalent.</div>';
   var _ps=proposalState(a||{});
   if(!_ps.allowed){
