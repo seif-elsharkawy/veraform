@@ -14,9 +14,11 @@ Open the link, or download `index.html` and open it in a browser. No build step,
 
 ## How the data is organised
 
-Thirty-five active ingredients, each a record with its own formulation.
+Each active ingredient the tool ships with is a record with its own formulation. The count
+is on the page, computed from the records: a number written down here goes stale the first
+time a record is added, and the engine now adds them.
 
-Every record carries a mark saying where its numbers come from: Published, Published (adapted), or Starting range. Seven of the thirty-five rest on a published formula. The mark is on the list and the card, before any number.
+Every record carries a mark saying where its numbers come from: Published, Published (adapted), or Starting range. Some rest on a published formula; each record says which, and the page prints how many. The mark is on the list and the card, before any number.
 
 Each row carries its own source status, because a formula's basis and a single percentage's basis are not always the same. Where two sources give different values for the same figure, both are shown and labelled as conflicting. Nothing is averaged or adjusted to make a calculation come out.
 

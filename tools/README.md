@@ -39,6 +39,37 @@ document, and the image is withheld with the reason printed in the record.
 When the best paper carries no licence, the lookup also drafts the best
 licensed alternative, so the reviewer has something they can actually look at.
 
+## How the PDF is found
+
+A gold open-access paper often carries no direct PDF link: OpenAlex's best
+location is the publisher page, and the PDF hangs off it. Dropping a candidate
+on a missing link reported "no data" about a paper anyone can read, so the link
+is resolved before a candidate is dropped:
+
+1. the record's own PDF link;
+2. the PDF link of any open-access location (PubMed Central, a repository);
+3. the record's landing page, then each open-access location's landing page:
+   the `citation_pdf_url` metadata, a `link rel=alternate type=application/pdf`,
+   then an anchor whose href or label says PDF;
+4. Unpaywall, which needs one contact address. Set `UNPAYWALL_EMAIL` in the
+   workflow environment to turn this step on. With it unset the step is skipped
+   and the skip is recorded against the candidate.
+
+A server that answers with a web page instead of a file is recorded as such,
+browser check included: PubMed Central serves its PDFs behind a JavaScript
+challenge, so a paper that exists only there is named as such rather than
+counted as an absence of data.
+
+## What a run leaves behind
+
+- `drafts/<slug>/record.json` and the page image: the draft, as before. Its
+  source block now also says where the PDF came from (`pdf_found_via`) and what
+  was tried first (`pdf_resolution`).
+- `drafts/search-<api>.json`: the run log. The exact queries, how many records
+  each returned, and every candidate considered with its outcome and the reason
+  it was dropped. A run that finds nothing still writes it, so an absence is a
+  searched absence with a reason attached.
+
 ## Running it
 
 On GitHub: Actions → Draft lookup → Run workflow, on the branch you want the

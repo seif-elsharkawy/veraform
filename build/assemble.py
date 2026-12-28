@@ -11,9 +11,9 @@ repository root. The workflow runs this after a lookup so a new draft shows up
 in the tool without anyone doing it by hand.
 
 What a draft contributes: the paper, the page, the passage and the page image,
-plus the statement that it is not a record. It never contributes to the 35, to
-the "5 of 35" line, or to any calculation: drafts.js refuses anything whose
-record does not say status "draft" and counts_as_published false.
+plus the statement that it is not a record. It never contributes to the record
+count, to the published count, or to any calculation: drafts.js refuses anything
+whose record does not say status "draft" and counts_as_published false.
 
 Pillow is optional. With it, page images are shrunk to 1000 px wide JPEGs
 before they go into the page; without it, the PNG is embedded as it is.

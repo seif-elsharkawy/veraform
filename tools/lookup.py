@@ -40,6 +40,13 @@ USER_AGENT = (
 MAX_PDF_BYTES = 30 * 1024 * 1024
 MAX_CANDIDATES = 3
 RENDER_DPI = 130
+# Unpaywall asks for one contact address per call. It is not a key and not a
+# secret: it is an address the API can write to if a caller misbehaves. Leave
+# it unset and the Unpaywall step is skipped, and the skip says so in the
+# reason attached to the candidate. Set it (env: UNPAYWALL_EMAIL) to turn the
+# step on.
+UNPAYWALL_EMAIL = os.environ.get("UNPAYWALL_EMAIL", "").strip()
+MAX_HTML_BYTES = 3 * 1024 * 1024
 
 # Words that show a page is talking about a tablet formulation rather than,
 # say, a bioequivalence study or a review.
@@ -88,22 +95,197 @@ def get_json(url, tries=4):
     return None
 
 
-def get_bytes(url, limit=MAX_PDF_BYTES):
-    """GET a file, refusing anything bigger than `limit`."""
+def browser_check_note(data):
+    """Name the wall when a server answers with a page instead of a file."""
+    low = data[:6000].lower()
+    if (b"preparing to download" in low or b"captcha" in low
+            or b"cf-browser-verification" in low or b"just a moment" in low
+            or b"<script" in low and b"challenge" in low):
+        return " behind a browser check: it will not hand the file to a plain HTTP client"
+    return ""
+
+
+def fetch(url, limit=MAX_PDF_BYTES):
+    """GET a URL. Returns (data, note): data is the bytes of a PDF, or None.
+
+    A note is always written when data is None, because that note is what a
+    reviewer reads when a paper is dropped: "no data" is only honest when it
+    says what was tried and what came back.
+    """
     try:
         req = urllib.request.Request(url, headers={
             "User-Agent": USER_AGENT,
-            "Accept": "application/pdf,*/*",
+            "Accept": "application/pdf,text/html;q=0.9,*/*;q=0.8",
         })
         with urllib.request.urlopen(req, timeout=90) as r:
+            ctype = (r.headers.get("Content-Type") or "").lower()
             data = r.read(limit + 1)
-            if len(data) > limit:
-                log(f"    refused: larger than {limit // (1024 * 1024)} MB")
-                return None
-            return data
+    except urllib.error.HTTPError as e:
+        return None, f"HTTP {e.code}"
     except Exception as e:
-        log(f"    download failed: {e}")
-        return None
+        return None, f"the request failed ({e})"
+    if len(data) > limit:
+        return None, f"the file is larger than {limit // (1024 * 1024)} MB"
+    if data[:5] == b"%PDF-":
+        return data, None
+    if "html" in ctype or data[:200].lstrip()[:1] == b"<":
+        return None, "the server sent a web page, not a PDF" + browser_check_note(data)
+    return None, f"the server sent {(ctype or 'an unknown type')}, not a PDF"
+
+
+def get_text(url, limit=MAX_HTML_BYTES):
+    """GET an HTML page. Returns (html, final_url) or (None, reason)."""
+    try:
+        req = urllib.request.Request(url, headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+        })
+        with urllib.request.urlopen(req, timeout=60) as r:
+            final = r.geturl() or url
+            raw = r.read(limit + 1)
+    except urllib.error.HTTPError as e:
+        return None, f"HTTP {e.code} from the landing page"
+    except Exception as e:
+        return None, f"the landing page could not be read ({e})"
+    if len(raw) > limit:
+        return None, "the landing page is too large to scan"
+    return raw.decode("utf-8", "replace"), final
+
+
+def landing_pdf_link(html, base):
+    """The PDF a landing page points at, if it points at one.
+
+    Three signals, in the order a publisher is most likely to be precise:
+    the citation_pdf_url metadata (what reference managers read), a
+    link rel=alternate of type application/pdf, then an anchor whose href or
+    label says PDF.
+    """
+    for pat in (
+        r'<meta[^>]+(?:name|property)=["\']citation_pdf_url["\'][^>]*content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:name|property)=["\']citation_pdf_url["\']',
+    ):
+        m = re.search(pat, html, re.I)
+        if m:
+            return urllib.parse.urljoin(base, m.group(1))
+    for pat in (
+        r'<link[^>]+type=["\']application/pdf["\'][^>]*href=["\']([^"\']+)["\']',
+        r'<link[^>]+href=["\']([^"\']+)["\'][^>]*type=["\']application/pdf["\']',
+    ):
+        m = re.search(pat, html, re.I)
+        if m:
+            return urllib.parse.urljoin(base, m.group(1))
+    for m in re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.{0,240}?)</a>', html, re.I | re.S):
+        href, label = m.group(1), re.sub(r"<[^>]+>", " ", m.group(2))
+        if re.search(r"\.pdf($|[?#])", href, re.I) or re.search(r"\bpdf\b", label, re.I):
+            return urllib.parse.urljoin(base, href)
+    return None
+
+
+def candidate_pdf_urls(c):
+    """Every place this candidate's PDF might be, in the order to try them.
+
+    A gold open-access paper often carries no direct PDF link on its best
+    location: the publisher page is the open copy, and the PDF hangs off it.
+    Rejecting the candidate on a missing link reports "no data" about a paper
+    anyone can read, so the link is resolved instead of assumed.
+    """
+    out, seen = [], set()
+
+    def add(url, how):
+        if not url:
+            return
+        key = url.split("#")[0]
+        if key in seen:
+            return
+        seen.add(key)
+        out.append((url, how))
+
+    add(c.get("pdf_url"), "the open-access record's own PDF link")
+    for loc in c.get("oa_locations") or []:
+        if not loc.get("is_oa"):
+            continue
+        src = loc.get("source") or "an open-access location"
+        add(loc.get("pdf_url"), f"the PDF link at {src}")
+    add(c.get("landing_url"), "the record's landing page")
+    for loc in c.get("oa_locations") or []:
+        if not loc.get("is_oa"):
+            continue
+        src = loc.get("source") or "an open-access location"
+        add(loc.get("landing_page_url"), f"the landing page at {src}")
+    return out
+
+
+def unpaywall_pdf_urls(doi, notes):
+    """PDF links Unpaywall knows that OpenAlex did not list."""
+    if not doi:
+        return []
+    if not UNPAYWALL_EMAIL:
+        notes.append("Unpaywall was not asked: no UNPAYWALL_EMAIL is configured")
+        return []
+    url = ("https://api.unpaywall.org/v2/%s?email=%s"
+           % (urllib.parse.quote(doi), urllib.parse.quote(UNPAYWALL_EMAIL)))
+    data = get_json(url, tries=2)
+    if not data:
+        notes.append("Unpaywall did not answer")
+        return []
+    if not data.get("is_oa"):
+        notes.append("Unpaywall records this DOI as not open access")
+        return []
+    out, seen = [], set()
+    for loc in [data.get("best_oa_location")] + (data.get("oa_locations") or []):
+        if not loc:
+            continue
+        for key in ("url_for_pdf", "url"):
+            u = loc.get(key)
+            if u and u not in seen:
+                seen.add(u)
+                out.append((u, "Unpaywall" + (" (" + loc["host_type"] + ")" if loc.get("host_type") else "")))
+    return out
+
+
+def obtain_pdf(c, notes):
+    """Download the candidate's PDF, resolving a link first when it has none.
+
+    Returns (data, url, how). notes collects one sentence per thing tried, so a
+    candidate that ends up dropped can say exactly what was attempted.
+    """
+    tried_landings = set()
+    queue = candidate_pdf_urls(c)
+    if c.get("doi"):
+        queue = queue + unpaywall_pdf_urls(c["doi"], notes)
+    for url, how in queue:
+        data, why = fetch(url)
+        if data:
+            log(f"   PDF from {how}: {url}")
+            return data, url, how
+        notes.append(f"{how}: {why}")
+        log(f"   {how}: {why}")
+        # whatever that URL was, it may be a page that names the PDF: a landing
+        # page by design, or a PDF link that now serves an HTML page
+        if url in tried_landings:
+            continue
+        tried_landings.add(url)
+        html, final = get_text(url)
+        if not html:
+            notes.append(f"{url}: {final}")
+            continue
+        link = landing_pdf_link(html, final)
+        if not link:
+            notes.append(f"{url}: the page names no PDF")
+            continue
+        data, why = fetch(link)
+        if data:
+            log(f"   PDF from the page at {url}: {link}")
+            return data, link, how + " (its PDF link)"
+        notes.append(f"the PDF link on {url}: {why}")
+    # one sentence per distinct thing tried, in the order tried
+    seen, kept = set(), []
+    for n in notes:
+        if n not in seen:
+            seen.add(n)
+            kept.append(n)
+    notes[:] = kept
+    return None, None, None
 
 
 def slugify(text):
@@ -138,7 +320,7 @@ def search_openalex(api_name, per_page=25):
         f"?search={query}"
         "&filter=is_oa:true,type:article"
         f"&per-page={per_page}"
-        "&select=id,doi,title,publication_year,open_access,best_oa_location,primary_location,is_retracted"
+        "&select=id,doi,title,publication_year,open_access,best_oa_location,primary_location,locations,is_retracted"
     )
     data = get_json(url)
     if not data:
@@ -150,6 +332,19 @@ def search_openalex(api_name, per_page=25):
         source = (primary.get("source") or {})
         out.append({
             "from": "openalex",
+            # every location, not just the best one: the open copy of a gold
+            # paper is often the publisher page, and its PDF link hangs off a
+            # location OpenAlex does not call "best"
+            "oa_locations": [
+                {
+                    "source": (l.get("source") or {}).get("display_name"),
+                    "is_oa": bool(l.get("is_oa")),
+                    "pdf_url": l.get("pdf_url"),
+                    "landing_page_url": l.get("landing_page_url"),
+                    "license": l.get("license"),
+                }
+                for l in (w.get("locations") or [])
+            ],
             "doi": (w.get("doi") or "").replace("https://doi.org/", "").lower() or None,
             "title": w.get("title") or "",
             "year": w.get("publication_year"),
@@ -191,6 +386,7 @@ def search_crossref(api_name, rows=40):
                 break
         out.append({
             "from": "crossref",
+            "oa_locations": [],
             "doi": (it.get("DOI") or "").lower() or None,
             "title": title,
             "year": year,
@@ -263,15 +459,17 @@ def rank(c):
     for w in OFF_SCOPE:
         if w in t:
             score -= 6
-    if c.get("pdf_url"):
+    if c.get("pdf_url") or any(l.get("pdf_url") for l in (c.get("oa_locations") or [])):
         score += 5
     if c.get("doi"):
         score += 2
     # A licence that allows the page to be shown is worth a lot here: without
     # one the draft can name the page but cannot carry its image.
-    if c.get("license") in REDISTRIBUTABLE:
+    licence = (c.get("license")
+               or next((l.get("license") for l in (c.get("oa_locations") or []) if l.get("license")), None))
+    if licence in REDISTRIBUTABLE:
         score += 6
-    elif c.get("license"):
+    elif licence:
         score += 1
     if any(h in ((c.get("journal") or "") + " " + (c.get("publisher") or "")).lower()
            for h in PREPRINT_HOSTS):
@@ -409,14 +607,16 @@ def process_candidate(c, api_name, out_root):
     label = f"{c['year']} {c['title'][:70]}"
     log(f"2. candidate: {label}")
     log(f"   doi={c.get('doi')} license={c.get('license')} pdf={bool(c.get('pdf_url'))}")
-    if not c.get("pdf_url"):
-        return None, "no open-access PDF"
     if c.get("is_retracted"):
         return None, "retracted"
 
-    data = get_bytes(c["pdf_url"])
-    if not data or not data.startswith(b"%PDF"):
-        return None, "PDF download failed or was not a PDF"
+    # A candidate is not dropped because it carries no PDF link: the link is
+    # resolved first (its own, any open-access location, the landing page, then
+    # Unpaywall), and every attempt is kept so the drop can say what it tried.
+    notes = []
+    data, pdf_url, pdf_how = obtain_pdf(c, notes)
+    if not data:
+        return None, "no downloadable open-access PDF (" + "; ".join(notes) + ")"
 
     slug = slugify(api_name) + "-" + (c["doi"].split("/")[-1] if c.get("doi") else slugify(c["title"])[:40])
     slug = slug[:90]
@@ -501,7 +701,9 @@ def process_candidate(c, api_name, out_root):
             "publisher": c.get("publisher"),
             "year": c.get("year"),
             "url": c.get("landing_url"),
-            "pdf_url": c.get("pdf_url"),
+            "pdf_url": pdf_url,
+            "pdf_found_via": pdf_how,
+            "pdf_resolution": notes,
             "license": c.get("license"),
             "oa_status": c.get("oa_status"),
             "found_via": sorted(set(c.get("also_in") or [])),
@@ -540,6 +742,12 @@ def lookup(api_name, out_root):
     The second one exists only when the best paper carries no licence that
     lets its page be shown: then the best licensed alternative is drafted too,
     so the reviewer has something they can actually look at.
+
+    Whatever the outcome, the run writes drafts/search-<api>.json: the exact
+    queries, how many records each returned, and what happened to every
+    candidate that was considered. A run that finds nothing leaves that file
+    behind, so "no data" is a searched absence with a reason attached rather
+    than an empty result.
     """
     log(f"API: {api_name}")
     log("1. searching OpenAlex and Crossref")
@@ -550,38 +758,104 @@ def lookup(api_name, out_root):
     candidates = merge_candidates(openalex, crossref, api_name)
     log(f"   {len(candidates)} mention the API name in the title")
     candidates.sort(key=rank)
-    if not candidates:
-        log("   nothing to work with: no open-access paper about this API was found")
-        return {"api": api_name, "drafts": [], "tried": []}
+
+    searched = {
+        "schema": "veraform-search-log/1",
+        "api": api_name,
+        "searched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "queries": [
+            {"source": "OpenAlex", "query": f"{api_name} tablet formulation",
+             "filter": "is_oa:true,type:article", "returned": len(openalex)},
+            {"source": "Crossref", "query": f"{api_name} tablet formulation",
+             "filter": "type:journal-article", "returned": len(crossref)},
+        ],
+        "candidates": [
+            {
+                "title": c.get("title"),
+                "doi": c.get("doi"),
+                "year": c.get("year"),
+                "journal": c.get("journal"),
+                "licence": c.get("license"),
+                "pdf_links_listed": len([1 for l in (c.get("oa_locations") or []) if l.get("pdf_url")]),
+                "outcome": "not reached",
+                "reason": None,
+            }
+            for c in candidates
+        ],
+        "drafts": [],
+        "found": False,
+    }
+    outcomes = {}
+
+    def attempt(c):
+        rec, reason = process_candidate(c, api_name, out_root)
+        outcomes[c.get("doi") or norm_title(c.get("title"))] = (
+            "drafted" if rec else "skipped", reason)
+        if not rec:
+            log(f"   skipped: {reason}")
+        return rec, reason
 
     chosen = []
     tried = []
     primary_index = None
     for i, c in enumerate(candidates):
-        rec, reason = process_candidate(c, api_name, out_root)
+        rec, reason = attempt(c)
         if rec:
             chosen.append(rec)
             primary_index = i
             break
         tried.append({"title": c.get("title"), "doi": c.get("doi"), "result": reason})
-        log(f"   skipped: {reason}")
 
     # If the best paper carries no licence that lets its page be shown, look
     # for the next one that does: a draft the reviewer can see beats a better
     # paper they cannot.
     if chosen and (chosen[0]["source"].get("license") or "").lower() not in REDISTRIBUTABLE:
         for c in candidates[primary_index + 1:]:
-            if (c.get("license") or "").lower() not in REDISTRIBUTABLE:
+            licence = (c.get("license")
+                       or next((l.get("license") for l in (c.get("oa_locations") or [])
+                                if l.get("license")), None))
+            if (licence or "").lower() not in REDISTRIBUTABLE:
                 continue
-            rec, reason = process_candidate(c, api_name, out_root)
+            rec, reason = attempt(c)
             if rec:
                 chosen.append(rec)
                 break
             tried.append({"title": c.get("title"), "doi": c.get("doi"), "result": reason})
-            log(f"   skipped: {reason}")
+
+    # what happened to every candidate, in the order they were ranked
+    for c, entry in zip(candidates, searched["candidates"]):
+        state = outcomes.get(c.get("doi") or norm_title(c.get("title")))
+        if state:
+            entry["outcome"], entry["reason"] = state
+    searched["drafts"] = [
+        {
+            "slug": os.path.basename((d.get("_dir") or "").rstrip("/")),
+            "doi": d["source"].get("doi"),
+            "page": d["page"].get("number"),
+            "pdf_found_via": d["source"].get("pdf_found_via"),
+            "extraction": d["extraction"].get("state"),
+        }
+        for d in chosen
+    ]
+    searched["found"] = bool(chosen)
     if not chosen:
+        if candidates:
+            searched["why_nothing"] = (
+                "Every candidate above was tried and dropped; each one names what was "
+                "tried and what came back.")
+        else:
+            searched["why_nothing"] = (
+                "Neither OpenAlex nor Crossref returned a paper about this API in a tablet "
+                "formulation whose title carries the API name.")
         log("no candidate produced a usable page; nothing was written")
-    return {"api": api_name, "drafts": chosen, "tried": tried}
+    os.makedirs(out_root, exist_ok=True)
+    log_path = os.path.join(out_root, "search-%s.json" % slugify(api_name))
+    with open(log_path, "w", encoding="utf-8") as f:
+        json.dump(searched, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    log(f"search log: {log_path}")
+    return {"api": api_name, "drafts": chosen, "tried": tried,
+            "searched": searched, "search_log": log_path}
 
 
 def write_index(out_root):
@@ -637,8 +911,14 @@ def main():
         ],
         "tried": res.get("tried"),
     }
-    print(json.dumps(summary, ensure_ascii=False, indent=2)[:2500])
+    summary["search_log"] = res.get("search_log")
+    summary["found"] = bool(res["drafts"])
     if not res["drafts"]:
+        summary["why_nothing"] = res["searched"].get("why_nothing")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if not res["drafts"]:
+        print("no draft was produced. Every candidate that was tried, and why it was "
+              "dropped, is in %s" % res.get("search_log"))
         sys.exit(3)
 
 

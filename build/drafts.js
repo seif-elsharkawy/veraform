@@ -1,6 +1,6 @@
 /* ================= drafts =================
    A draft is what the lookup found: a real paper, a real page, and no numbers
-   read out of it yet. It is not one of the 35 records, it is not counted
+   read out of it yet. It is not one of the records the tool ships, it is not counted
    anywhere, and no calculation reads it. The only way a draft becomes a record
    is a person approving it outside this file, after which it is rebuilt in as
    a record with its source.
@@ -51,7 +51,7 @@ function draftHtml(d){
   var s=d.source||{}, p=d.page||{}, x=d.extraction||{}, e=d.evidence||{};
   var h='<div class="draftrec">';
   h+='<div><b style="font-size:15px">'+esc(draftSlugSafe(d.api))+'</b> <i class="pmk draft">Draft</i></div>';
-  h+='<div class="draftbanner"><b>This is not a record.</b> No person has approved it, it is not one of the 35, it is not counted as published anywhere in this tool, and no calculation reads it. It becomes a record only when the paper on this page is checked and the numbers are read out of it.</div>';
+  h+='<div class="draftbanner"><b>This is not a record.</b> No person has approved it, it is not one of the '+_recTotal()+' records the tool ships, it is not counted as published anywhere in this tool, and no calculation reads it. It becomes a record only when the paper on this page is checked and the numbers are read out of it.</div>';
   if(s.title) h+='<div class="iidp" style="margin-top:6px"><b>'+esc(s.title)+'</b></div>';
   h+='<div class="sec">Source</div>'+draftSourceRows(d);
   if(p.image_data){
