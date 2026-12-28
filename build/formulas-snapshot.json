@@ -3209,7 +3209,7 @@
   "refDose": 25,
   "bcs": "III/IV"
  },
-{
+ {
   "bcsNote": "Two positions are printed because they disagree. This card follows class IV, on the monograph this record holds. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 69, prints class 3 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
   "brandNote": "",
   "doseUnit": "mg",
@@ -4467,7 +4467,7 @@
   "factor": 0.01,
   "dose": "400-1000 IU daily (10-25 micrograms); higher maintenance doses up to 4000 IU/day"
  },
-{
+ {
   "brands": {
    "tablet": [
     [
@@ -10755,7 +10755,7 @@
   "factor": 1,
   "name": "Lacosamide (sustained release)"
  },
-{
+ {
   "cls": "Aescin 10 mg/g with diethylamine salicylate 50 mg/g, topical gel",
   "process": "Hydrate the carbomer in water, neutralise it with the trometamol, then add the isopropyl alcohol with the macrogol-6-glycerol caprylocaprate and the two oils with the APIs dispersed. Adding the electrolyte before neutralisation costs more viscosity than adding it after. This tool's proposal: dissolve the disodium edetate in part of the purified water before the carbomer is dispersed, so the chelating agent is already in solution when the polymer hydrates; the leaflet prints no step order for it.",
   "doseUnit": "g",
@@ -12300,5 +12300,317 @@
   "dose": "One tablet of Example 1: valsartan 80.0 mg with hydrochlorothiazide 12.5 mg",
   "challenge": "Valsartan is of low density and bulky, so a tablet of a practical size needs roller compaction of the blend before compression (the patent's own method).",
   "basis": "Published formula, exactly as Example 1 of US 6,485,745 B1 states it for a 150.0 mg tablet"
+ },
+ {
+  "id": "pregabalin",
+  "name": "Pregabalin",
+  "aliases": [
+   "pregabalin"
+  ],
+  "cls": "",
+  "bcs": "",
+  "dose": "",
+  "sol": "",
+  "ph": "",
+  "challenge": "",
+  "process": "",
+  "basis": "Composition printed by Development of a Novel Controlled-Release Tablet of Pregabalin: Formulation Variation and Pharmacokinetics in Dogs and Humans, Drug Design, Development and Therapy, page 3, table \"Table 1 Composition of CR Tablets of Pregabalin\", in milligrams per tablet and used as printed: 150 mg pregabalin at a 150 mg label claim, so this record is the document's own strength, not the tool's refit. The page prints the tablet weight as 530 mg.",
+  "cautions": [],
+  "refs": [
+   "s-c6mvt3n4ep"
+  ],
+  "tw": 530,
+  "twDoc": 530,
+  "formula": [
+   [
+    "Pregabalin",
+    "Active",
+    11.32,
+    60,
+    "Printed as 60 mg; the page's line: \"Upper Pregabalin 150 150 150 60 60 60\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Polyethylene oxide",
+    "Release-controlling polymer",
+    28.3,
+    150,
+    "Printed as 150 mg; the page's line: \"layer Polyethylene oxide 300 200 100 150 100 147.5\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.38,
+    2,
+    "Printed as 2 mg; the page's line: \"Magnesium stearate 6 6 6 2 2 2\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Pregabalin",
+    "Active",
+    5.66,
+    30,
+    "Printed as 30 mg; the page's line: \"Middle Pregabalin 30 30 30\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "L-tartaric acid",
+    "pH modifier",
+    5.66,
+    30,
+    "Printed as 30 mg; the page's line: \"layer L-tartaric acid 30 30 30\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "D-mannitol",
+    "Diluent",
+    8.49,
+    45,
+    "Printed as 45 mg; the page's line: \"D-mannitol 45 45 45\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.19,
+    1,
+    "Printed as 1 mg; the page's line: \"Magnesium stearate 1 1 1\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Pregabalin",
+    "Active",
+    11.32,
+    60,
+    "Printed as 60 mg; the page's line: \"Lower Pregabalin 60 60 60\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Polyethylene oxide",
+    "Release-controlling polymer",
+    28.3,
+    150,
+    "Printed as 150 mg; the page's line: \"layer Polyethylene oxide 150 100 147.5\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.38,
+    2,
+    "Printed as 2 mg; the page's line: \"Magnesium stearate 2 2 2\"",
+    null,
+    null,
+    0,
+    "printed on page 3 of the source document",
+    null,
+    null
+   ]
+  ],
+  "doseUnit": "mg",
+  "refDose": 150,
+  "factor": 1,
+  "doseMode": "scale",
+  "_meta": {
+   "schema": 2,
+   "order": 54,
+   "referencesKeyedBy": "id",
+   "schemaName": "veraform.formula-record",
+   "source": "promoted from a reviewed draft by tools/promote.py",
+   "revision": 2
+  },
+  "layers": [
+   {
+    "name": "Upper layer",
+    "rows": [
+     [
+      "Pregabalin",
+      "Active",
+      11.32,
+      60,
+      "Printed as 60 mg; the page's line: \"Upper Pregabalin 150 150 150 60 60 60\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "Polyethylene oxide",
+      "Release-controlling polymer",
+      28.3,
+      150,
+      "Printed as 150 mg; the page's line: \"layer Polyethylene oxide 300 200 100 150 100 147.5\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "Magnesium stearate",
+      "Lubricant",
+      0.38,
+      2,
+      "Printed as 2 mg; the page's line: \"Magnesium stearate 6 6 6 2 2 2\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ]
+    ]
+   },
+   {
+    "name": "Middle layer",
+    "rows": [
+     [
+      "Pregabalin",
+      "Active",
+      5.66,
+      30,
+      "Printed as 30 mg; the page's line: \"Middle Pregabalin 30 30 30\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "L-tartaric acid",
+      "pH modifier",
+      5.66,
+      30,
+      "Printed as 30 mg; the page's line: \"layer L-tartaric acid 30 30 30\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "D-mannitol",
+      "Diluent",
+      8.49,
+      45,
+      "Printed as 45 mg; the page's line: \"D-mannitol 45 45 45\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "Magnesium stearate",
+      "Lubricant",
+      0.19,
+      1,
+      "Printed as 1 mg; the page's line: \"Magnesium stearate 1 1 1\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ]
+    ]
+   },
+   {
+    "name": "Lower layer",
+    "rows": [
+     [
+      "Pregabalin",
+      "Active",
+      11.32,
+      60,
+      "Printed as 60 mg; the page's line: \"Lower Pregabalin 60 60 60\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "Polyethylene oxide",
+      "Release-controlling polymer",
+      28.3,
+      150,
+      "Printed as 150 mg; the page's line: \"layer Polyethylene oxide 150 100 147.5\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ],
+     [
+      "Magnesium stearate",
+      "Lubricant",
+      0.38,
+      2,
+      "Printed as 2 mg; the page's line: \"Magnesium stearate 2 2 2\"",
+      null,
+      null,
+      0,
+      "printed on page 3 of the source document",
+      null,
+      null
+     ]
+    ]
+   }
+  ]
  }
 ]
