@@ -1701,28 +1701,17 @@
    "order": 6
   }
  },
- {
+{
   "process": "Drug layering onto sugar spheres in a fluid bed, subcoat, then enteric coat; filled into hard capsules (or pressed into tablets with care)",
   "id": "omeprazole",
   "sol": "Very low in neutral water; solubility increases as pH rises above 7. Practically insoluble in gastric acid.",
   "ph": "Degrades within minutes in acid. Stable only in alkaline surroundings, and it also reacts with the free carboxyl groups of an enteric polymer if the two touch directly.",
-  "tw": 225,
+  "tw": null,
   "cls": "Proton pump inhibitor (substituted benzimidazole)",
   "coatType": "enteric",
-  "basis": "The 225 mg pellet fill for 20 mg omeprazole is the patent's; the layer-by-layer split is this tool's. The assessment report names the ten pellet ingredients and states an amount for none of them, so no amount in this formula is the product's. Five rows carry a level this tool sets from the fill and the coating practice; five rows are this tool's proposal alone and say so on the row.",
+  "basis": "Composition from EP 0 519 144 B1 (Ilsan Ilac, published 23 December 1992): the drug layer, the protective layer and the enteric layer printed in milligrams per capsule, and the inert core printed as saccharose 65-85%, corn starch 15-25% and glucose 2-6% with no mass.",
   "factor": 1,
-  "bandUnits": {
-   "Sugar spheres (20/25 mesh)": "%",
-   "Methacrylic acid-ethyl acrylate copolymer": "%",
-   "Hypromellose": "%",
-   "Povidone K-30": "%",
-   "Hypromellose (subcoat)": "%",
-   "Potassium oleate": "%",
-   "Talc": "%",
-   "Sodium starch glycolate": "%",
-   "Sodium laurilsulphate": "%",
-   "Triethyl citrate": "%"
-  },
+  "bandUnits": {},
   "_meta": {
    "schemaName": "veraform.formula-record",
    "order": 7,
@@ -1733,363 +1722,13 @@
   },
   "challenge": "Two problems in one molecule: acid instability and coating incompatibility. It is made as enteric-coated pellets in a capsule, not as a simple tablet, and moisture must be kept out of the finished unit.",
   "capsule": {
-   "reason": "Omeprazole is not made as a plain powder capsule: it is enteric-coated pellets filled into a hard capsule. The fill weight of 225 mg per 20 mg capsule is stated in US 4,786,505 Example 2.",
+   "state": "sr_pellets",
    "kind": "Hard capsule, enteric-coated pellets",
-   "fill": 225,
-   "refDose": 20,
-   "process": "Drug layering and coating in a fluid bed; dry to a water content of 0.5%, then fill 225 mg of pellets per capsule with a desiccant in the pack",
-   "refs": [
-    "s-dzxpxy4em5",
-    "s-7ahvdnzfta"
-   ],
-   "sizeNote": "225 mg of pellets fits a size 2 capsule at a bulk density of about 0.7 g/mL (calculated from the capsule size table, not stated in the patent)",
-   "formula": [
-    [
-     "Omeprazole",
-     "Active",
-     8.89,
-     20,
-     "Dose; the pellets carry only a thin drug layer on a sugar core.",
-     null,
-     null,
-     0,
-     null
-    ],
-    [
-     "Sugar spheres (20/25 mesh)",
-     "Pellet core",
-     62.04,
-     139.6,
-     "Inert, round, uniform cores - the geometry that makes coating uniform. It takes the remainder of the 225 mg fill.",
-     55,
-     70,
-     0,
-     "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal."
-    ],
-    [
-     "Sodium starch glycolate",
-     "Disintegrant / stabiliser",
-     1.78,
-     4,
-     "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-     2,
-     8,
-     0,
-     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.663: disintegrant 2-8% w/w, optimum about 4% (the monograph states it in prose as % w/w).",
-     null,
-     null,
-     [
-      {
-       "hi": 8,
-       "lo": 2,
-       "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): sodium starch glycolate as disintegrant 2-8%."
-      }
-     ]
-    ],
-    [
-     "Sodium laurilsulphate",
-     "Wetting agent",
-     0.27,
-     0.6,
-     "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-     0.2,
-     1,
-     0,
-     "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal."
-    ],
-    [
-     "Povidone K-30",
-     "Binder (drug layering)",
-     1.33,
-     3,
-     "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-     0.5,
-     5,
-     0,
-     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.582: tablet binder, tablet diluent or coating agent 0.5-5% (Table column headed Concentration (%), which does not restate the w/w basis).",
-     null,
-     null,
-     [
-      {
-       "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration).",
-       "lo": 0.5,
-       "hi": 5
-      }
-     ]
-    ],
-    [
-     "Potassium oleate",
-     "Stabiliser / wetting agent",
-     0.67,
-     1.5,
-     "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-     0.2,
-     1,
-     0,
-     "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal."
-    ],
-    [
-     "Hypromellose",
-     "Binder (drug layering)",
-     1.78,
-     4,
-     "Binds the drug layer to the sphere and forms the first barrier to acid.",
-     2,
-     5,
-     0,
-     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.326: binder in wet- or dry-granulation 2-5% w/w (the monograph states it in prose as % w/w)."
-    ],
-    [
-     "Hypromellose (subcoat)",
-     "Separating layer",
-     6.67,
-     15,
-     "Keeps the alkaline core away from the acidic enteric polymer; without it the pellet discolours and loses assay.",
-     5,
-     10,
-     1,
-     "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal."
-    ],
-    [
-     "Methacrylic acid-ethyl acrylate copolymer",
-     "Enteric polymer",
-     12.44,
-     28,
-     "Dissolves above pH 5.5, so the drug is released in the small intestine, not the stomach.",
-     10,
-     20,
-     0,
-     "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal."
-    ],
-    [
-     "Triethyl citrate",
-     "Plasticiser",
-     1.24,
-     2.8,
-     "Keeps the enteric film flexible so it survives compression and swallowing.",
-     1,
-     2,
-     0,
-     "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal."
-    ],
-    [
-     "Titanium dioxide",
-     "Opacifier / colourant",
-     0.67,
-     1.5,
-     "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-     null,
-     null,
-     0,
-     "no band for this row: the only range found for titanium dioxide is Remington's Pharmaceutical Sciences, 18th ed. (1990), ch. 90 'Coating of Pharmaceutical Dosage Forms', p.1635 - 'Often the smoothing syrups contain a low percentage of titanium dioxide (1-5%) as an opacifier' - and its basis is the smoothing syrup, not the tablet and not a film coat. The same 1-5% span is stated independently in Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 3, Porter and Bruno, pp.82-83. This row is a pellet ingredient and no source states an amount for it on that basis, so the row carries no band and none is implied."
-    ],
-    [
-     "Talc",
-     "Anti-tacking / glidant",
-     2.22,
-     5,
-     "Stops pellets sticking during coating and improves flow into the capsule machine.",
-     1,
-     10,
-     0,
-     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-     null,
-     null,
-     [
-      {
-       "lo": 1,
-       "hi": 5,
-       "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%."
-      }
-     ]
-    ]
-   ],
-   "useTabletFormula": true,
-   "size": "2",
    "primary": true,
-   "state": "full",
-   "factor": 1
+   "reason": "The document describes enteric-coated pellets filled into a hard gelatin capsule and states the capsule contents as 233 mg ± 10%."
   },
   "brandNote": "Esomeprazole products are a different molecule and are excluded.",
-  "formula": [
-   [
-    "Omeprazole",
-    "Active",
-    8.89,
-    20,
-    "Dose; the pellets carry only a thin drug layer on a sugar core.",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "Sugar spheres (20/25 mesh)",
-    "Pellet core",
-    62.04,
-    139.6,
-    "Inert, round, uniform cores - the geometry that makes coating uniform. It takes the remainder of the 225 mg fill.",
-    55,
-    70,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Sodium starch glycolate",
-    "Disintegrant / stabiliser",
-    1.78,
-    4,
-    "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-    2,
-    8,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.663: disintegrant 2-8% w/w, optimum about 4% (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "hi": 8,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): sodium starch glycolate as disintegrant 2-8%.",
-      "lo": 2
-     }
-    ]
-   ],
-   [
-    "Sodium laurilsulphate",
-    "Wetting agent",
-    0.27,
-    0.6,
-    "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-    0.2,
-    1,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Povidone K-30",
-    "Binder (drug layering)",
-    1.33,
-    3,
-    "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-    0.5,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.582: tablet binder, tablet diluent or coating agent 0.5-5% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration).",
-      "hi": 5,
-      "lo": 0.5
-     }
-    ]
-   ],
-   [
-    "Potassium oleate",
-    "Stabiliser / wetting agent",
-    0.67,
-    1.5,
-    "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-    0.2,
-    1,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Hypromellose",
-    "Binder (drug layering)",
-    1.78,
-    4,
-    "Binds the drug layer to the sphere and forms the first barrier to acid.",
-    2,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.326: binder in wet- or dry-granulation 2-5% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null
-   ],
-   [
-    "Hypromellose (subcoat)",
-    "Separating layer",
-    6.67,
-    15,
-    "Keeps the alkaline core away from the acidic enteric polymer; without it the pellet discolours and loses assay.",
-    5,
-    10,
-    1,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Methacrylic acid-ethyl acrylate copolymer",
-    "Enteric polymer",
-    12.44,
-    28,
-    "Dissolves above pH 5.5, so the drug is released in the small intestine, not the stomach.",
-    10,
-    20,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Triethyl citrate",
-    "Plasticiser",
-    1.24,
-    2.8,
-    "Keeps the enteric film flexible so it survives compression and swallowing.",
-    1,
-    2,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Titanium dioxide",
-    "Opacifier / colourant",
-    0.67,
-    1.5,
-    "The assessment report names this ingredient among the pellet ingredients and states no amount for it. This level is this tool's proposal.",
-    null,
-    null,
-    0,
-    "no band for this row: the only range found for titanium dioxide is Remington's Pharmaceutical Sciences, 18th ed. (1990), ch. 90 'Coating of Pharmaceutical Dosage Forms', p.1635 - 'Often the smoothing syrups contain a low percentage of titanium dioxide (1-5%) as an opacifier' - and its basis is the smoothing syrup, not the tablet and not a film coat. The same 1-5% span is stated independently in Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 3, Porter and Bruno, pp.82-83. This row is a pellet ingredient and no source states an amount for it on that basis, so the row carries no band and none is implied.",
-    null,
-    null
-   ],
-   [
-    "Talc",
-    "Anti-tacking / glidant",
-    2.22,
-    5,
-    "Stops pellets sticking during coating and improves flow into the capsule machine.",
-    1,
-    10,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%.",
-      "lo": 1,
-      "hi": 5
-     }
-    ]
-   ]
-  ],
+  "formula": [],
   "dose": "20 mg once daily before breakfast (10-40 mg/day)",
   "doseMode": "scale",
   "refDose": 20,
@@ -2105,7 +1744,8 @@
    "s-47rb5ddrg5",
    "s-dzxpxy4em5",
    "s-32zlmy7dhr",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-omep051914"
   ],
   "methods": {
    "capsule": {
@@ -2175,7 +1815,114 @@
    "Never use acidic excipients (cellulose acetate phthalate alone, citric acid, stearic acid).",
    "Pellets pressed into tablets need a soft, highly compressible filler and a protective coat, or the enteric film cracks."
   ],
-  "coatName": "Subcoat HPMC + enteric methacrylic acid copolymer (pellets are coated, not the tablet)"
+  "coatName": "Subcoat HPMC + enteric methacrylic acid copolymer (pellets are coated, not the tablet)",
+  "kind": "docgap",
+  "docgap": {
+   "badge": "Documented composition, gap published",
+   "what": "The document designs three layers - the drug layer, the protective layer and the enteric layer - and prints every one of them to the milligram; the starting pellet it prints only as a percentage range. The capsule contents are 233 mg ± 10% as the document prints them, and this tool proposes nothing here.",
+   "noFormulaLabel": "Nine layers printed in milligrams, and the starting pellet printed only as a percentage range.",
+   "whyNoFormula": "The document prints the layers it designs and describes the pellet it buys; a capsule of pellets has no single tablet weight to take percentages of, so this card prints the amounts and no percentage column.",
+   "noPercent": "No percentage column is shown and no batch basis is given: the capsule contents are 233 mg ± 10%, a range, and the inert core has no mass in the document. A percentage needs a total, and printing one would invent the denominator.",
+   "noTrial": "What varies between failures here is the coating and the moisture of the pellets, not a proportion, so there is nothing for the trial loop to turn.",
+   "rows": [
+    {
+     "name": "Omeprazole",
+     "role": "Active",
+     "amount": "20 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (drug layer)"
+    },
+    {
+     "name": "Hypromellose",
+     "role": "Binder (drug layering)",
+     "amount": "5.3 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (drug layer)"
+    },
+    {
+     "name": "Lactose anhydrous",
+     "role": "Diluent (drug layering)",
+     "amount": "8 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (drug layer)"
+    },
+    {
+     "name": "L-Hydroxypropylcellulose",
+     "role": "Binder (drug layering)",
+     "amount": "6 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (drug layer)"
+    },
+    {
+     "name": "Sodium lauryl sulphate",
+     "role": "Wetting agent",
+     "amount": "0.5 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (drug layer)"
+    },
+    {
+     "name": "Disodium hydrogen phosphate dihydrate",
+     "role": "Buffer",
+     "amount": "0.8 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (drug layer)"
+    },
+    {
+     "name": "Hypromellose (protective layer)",
+     "role": "Separating layer",
+     "amount": "3.4 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (protective layer, between the drug layer and the enteric coat)"
+    },
+    {
+     "name": "Hypromellose phthalate",
+     "role": "Enteric polymer",
+     "amount": "24 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (enteric layer)"
+    },
+    {
+     "name": "Diethyl phthalate",
+     "role": "Plasticiser",
+     "amount": "0.13 mg per capsule",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule (enteric layer)"
+    },
+    {
+     "name": "Inert core (saccharose 65-85%, corn starch 15-25%, glucose 2-6%)",
+     "role": "Pellet core",
+     "amount": "amount not published",
+     "kind": "patent",
+     "src": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule: the starting pellet is printed as saccharose 65-85%, corn starch 15-25% and glucose 2-6%, sieved to 0.71-0.85 mm, with no mass for it. It is a purchased starting material, described rather than designed."
+    }
+   ],
+   "refs": [
+    {
+     "name": "EP 0 519 144 B1, New galenic process for omeprazole containing pellets (Ilsan Ilac, published 23 December 1992)",
+     "note": "opened: the description's four process steps and their worked example"
+    },
+    {
+     "name": "US 4,786,505, omeprazole enteric-coated pellets",
+     "note": "not opened in this pass"
+    }
+   ],
+   "blocks": [
+    {
+     "t": "What the document designs and what it buys",
+     "d": "The drug layer, the protective layer and the enteric layer are printed to the milligram; the inert core is printed as three percentage ranges and no mass. That is the shape of a pellet formulation: the starting pellet is a material bought to a specification, and the layers over it are the part the formulator designs.",
+     "s": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule",
+     "kind": "patent",
+     "flag": ""
+    },
+    {
+     "t": "The capsule contents",
+     "d": "The document states the capsule contents as 233 mg ± 10% after the pellets are sieved and filled into a gelatin capsule. That is a range for a filled capsule, not a weight for this card to divide by, and the difference between it and the printed layers is the inert core the document does not weigh.",
+     "s": "EP 0 519 144 B1, the worked example of the pellet process, printed in milligrams per capsule",
+     "kind": "patent",
+     "flag": ""
+    }
+   ]
+  }
  },
  {
   "capsule": {
