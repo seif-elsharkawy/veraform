@@ -3823,6 +3823,9 @@ function mbTable(res,label,a){
   }
   function colFromStored(k){
     var rows=(res.rows||[]);
+  /* how many rows this record gives to the coat: one row may be swapped for the
+     tool's recipe, two may not - the swap would print one recipe twice */
+  var _coatRowN=0; rows.forEach(function(r){ if(r.kind!=='api'&&/coat|film/i.test(String(r.fn||''))) _coatRowN++; });
     if(!rows.length) return false;
     return rows.every(function(r,i){
       var st=_storedAt(i);
@@ -3895,6 +3898,9 @@ function mbTable(res,label,a){
   h+=rowSumSentence((res.rows||[]).map(function(r){ return srcKind(r.rsrc); }));
   h+='<div class="tblwrap"><table class="mbt fmt"><thead><tr><th>Component</th><th class="num"><span class="thlab">% w/w</span>'+lockMark('Computed from the mass and the stated weight.')+'</th><th class="num"><span class="thlab">mg</span>'+lockMark('Computed from the percentage and the stated weight.')+'</th><th>Check</th></tr></thead><tbody>';
   var sp=0,sm=0,_pmSum=0;
+  /* how many rows this record gives to the coat: one row may be swapped for the
+     tool's recipe, two may not - the swap would print one recipe twice */
+  var _coatRowN=0; (res.rows||[]).forEach(function(r){ if(r.kind!=='api'&&/coat|film/i.test(String(r.fn||''))) _coatRowN++; });
   (res.rows||[]).forEach(function(r,i){
     var _adp=!!srcAll.adapted;
     var src=(r.rsrc)?{value:srcAll.value,valueCls:srcAll.valueCls,range:(_adp?(/guideline|paper/i.test(String(srcKind(r.rsrc)))?'the cited band, ':'the document\'s band, '):'')+String(r.rsrc),rangeCls:'src',adapted:_adp}:srcAll;
@@ -4062,6 +4068,44 @@ function mbTable(res,label,a){
         }
       }
     }
+    /* The coating row follows the control, and there is still only one row.
+       In-house prints this tool's HPMC film; ready-mix prints the Opadry powder.
+       Whichever of the two replaces the record's own row, the note names what the
+       record itself stated, so the swap hides nothing. The level and the mass are
+       the record's stored figures and are not moved here: changing them would
+       re-allocate every other row in the table. Where the tool's own weight gain
+       differs from the stored level, the note says so and the coat block below
+       builds at the tool's figure. */
+    var _coatOv=null;
+    if(r.kind!=='api' && /coat|film/i.test(String(r.fn||'')) && _coatRowN===1 && window.COAT && (window.S&&S.form)!=='capsule'){
+      var _recName=String(r.name||'');
+      var _recReady=/opadry|ready-mix/i.test(_recName);
+      var _wantReady=(S.coat!=='inhouse');
+      if(_recReady!==_wantReady){
+        var _recLine='The record states '+_recName+(dp!=null?(', '+f2(dp)+'% w/w'):'')+'.';
+        var _chip='<span class="rkind proposal" data-kind="proposal">this tool\u2019s proposal</span>';
+        if(_wantReady){
+          _coatOv={name:'Opadry film coat',
+            note:'Ready-mix film, bought as a powder, at this tool\u2019s starting level of '+f2(COAT.cosmetic.ready.wg)+'% weight gain from the Colorcon Opadry coating sheet. '+_recLine,
+            chip:_chip,
+            src:'Colorcon, \u2018Coating Parameters - Aqueous Formulas\u2019, Opadry product sheet (BPSI Holdings LLC, 2011)'};
+        } else {
+          var _ih=COAT.cosmetic.inhouse;
+          var _same=(dp!=null&&Math.abs(Number(_ih.wg)-Number(dp))<=0.005);
+          _coatOv={name:'Hypromellose film coat, made in-house',
+            note:'This tool\u2019s in-house film: HPMC 5 cPs, PEG 400, titanium dioxide and colourant, made on the line'+
+              (_same?(', at the same '+f2(_ih.wg)+'% weight gain this row carries'):(', at its own '+f2(_ih.wg)+'% weight gain; this row keeps the record\u2019s stored '+f2(dp)+'% and the coat block below builds at '+f2(_ih.wg)+'%'))+'. '+_recLine,
+            chip:_chip,
+            src:'HPMC film-coating study, Table 3 (the in-house recipe)'};
+        }
+      }
+    }
+    if(_coatOv){
+      _disp=_coatOv.name;
+      _rn=_coatOv.note;
+      stat='<div class="refsub srcgroup" style="margin-top:3px"><span class="chkpair">'+_coatOv.chip+
+        '<span class="rstat none" data-coatsrc="1" title="'+esc(_coatOv.src)+'">source: '+esc(_coatOv.src)+'</span></span></div>';
+    }
     var _rnote=(_rn?'<div class="refsub" data-rownote="1" style="margin-top:3px">'+esc(_rn)+'</div>':'');
     /* A percentage this card states on one basis while its source stated it on
        another carries a mark, so a reader who sees 1.75% where the patent says
@@ -4073,6 +4117,10 @@ function mbTable(res,label,a){
     /* the row says the state the engine block names, from the same function */
     var _stR2=(_fr.length)?(_fr.filter(function(f){return f&&String(f[0])===String(r.name);})[0]||null):null;
     var _stTag=_stR2?rowStateTag(_stR2,a):'';
+    /* the row's badge follows its name: once the tool's recipe stands in this
+       row, the record's badge (a patent, a leaflet) would be claiming that
+       document for a film it never states */
+    if(_coatOv) _stTag='PROPOSAL';
     h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a)+'</td><td class="num '+_colPct+'">'+_pbMark+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';

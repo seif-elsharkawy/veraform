@@ -3369,7 +3369,12 @@ function cardSummary(a,res,isCap){
      resolve, and the sweep found it on 30 cards */
   var _dlPct=apiPct;
   var _dlRec=!!_af.stored;
-  var _dlLab=(nSub>1?('drug load, '+nSub+' actives'):'drug load')+(_dlRec?' (the record’s own figure)':' (computed here)');
+  /* the suffix only: the cell prints its own wording ("total actives") and
+     takes the basis from here. The full phrase was built and never read, so when
+     the guard below replaced the number with the tool's own figure the cell went
+     on calling it the record's - which is how one screen carried 66.16% under
+     "the record's own figure". */
+  var _dlLab=(_dlRec?' (the record\u2019s own figure)':' (computed here)');
   try{
     /* the drug-load figure follows the column the table prints: on a record
        whose column this tool builds, the table's active percentage is the
@@ -3385,10 +3390,10 @@ function cardSummary(a,res,isCap){
         if(_ps && _ps[calcIdx]!=null){
           _dlPct=_ps[calcIdx];
           _dlLab=(Math.abs(_ps[calcIdx]-(apiPct==null?0:apiPct))>0.005)
-            ?(nSub>1?('drug load, '+nSub+' actives (computed here)'):'drug load (computed here)')
+            ?' (computed here)'
             :_dlLab;
         }else if(window.VF_CALC.state(_ci.tw,_ci.masses)!=='ok'){
-          _dlLab=(nSub>1?('drug load, '+nSub+' actives (record figure)'):'drug load (record figure)');
+          _dlLab=' (the record\u2019s own figure)';
         }
       }
     }
@@ -3489,7 +3494,7 @@ function cardSummary(a,res,isCap){
       else _excV=String(_excN)+(_excProp===_excN?(', all this tool\u2019s'):(_excProp?(', '+_excProp+' this tool\u2019s'):', all from the document'));
       var _bs=((typeof S!=='undefined'&&S&&S.batch!=null)?S.batch:100);
       return cell(fmt(_bs)+' g','batch basis')+
-        cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nSub>1?(nSub+' actives'):(nAct>1?('one active, in '+nAct+' rows'):'total actives'))+(_dlRec?' (the record\u2019s own figure)':' (computed here)'))+
+        cell((_dlPct!=null?f2(_dlPct):'-')+'%',(nSub>1?(nSub+' actives'):(nAct>1?('one active, in '+nAct+' rows'):'total actives'))+_dlLab)+
         /* the cell prints the column's own total, which is what the note under
            it explains. Printing the mass-based figure here gave a card two
            figures for one quantity: 100.00 in the cell and 100.01 in the note */
