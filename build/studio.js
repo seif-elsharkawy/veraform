@@ -1750,8 +1750,22 @@ document.addEventListener('click',function(ev){
    generic points below are still true of it, so they are shown as such. */
 function unknownsBlock(a){
   var own=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
+  /* the first point is counted from the rows, not asserted: it read "No document
+     found states them for this product" on paracetamol, whose six rows are all
+     stamped DOCUMENT. Same source as the chips, so the two cannot disagree. */
+  var _uDoc=0,_uProp=0;
+  ((a&&a.formula)||[]).forEach(function(r){
+    if(/^active$/i.test(String(r[1]||''))) return;
+    var _t=''; try{ _t=rowStateTag(r,a); }catch(e){ _t=''; }
+    if(_t==='DOCUMENT') _uDoc++; else if(_t==='PROPOSAL') _uProp++;
+  });
+  var _uFirst=(_uDoc&&!_uProp)
+    ? 'The excipient levels are the document\u2019s own figures, as each row in the table says; where a row carries a band from a different document, the row says so.'
+    : ((_uDoc&&_uProp)
+      ? ('Of the '+(_uDoc+_uProp)+' excipient levels, '+_uDoc+' are a document\u2019s own figures and '+_uProp+' are this tool\u2019s starting proposal; each row says which it is.')
+      : 'The excipient levels are this tool\u2019s starting proposal; no document found states them for this product.');
   var items=own||[
-    'The excipient levels are this tool\u2019s starting proposal unless the row says a document states it. No document found states them for this product.',
+    _uFirst,
     'The checks say nothing about whether the formulation is sound, and nothing about stability, manufacture or scale.',
     'Only the documents cited on this card were searched. No systematic search of the literature or of any register has been made for this API unless the coverage line says one was.'
   ];
@@ -2550,8 +2564,25 @@ function proposalTabletBlock(a,res){
   }
 
   /* 2. the excipients */
-  h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> The excipient levels are this tool\u2019s</div><div class="wgd">'+
-     '<div class="ownline">No document states them for this product. The bands they sit inside are cited row by row in the table above, and each row says which kind of source its band is.</div></div></div>';
+  /* read from the rows, not asserted: this said "No document states them for
+     this product" on paracetamol while the same card stamped every row DOCUMENT,
+     and letrozole's said "No patent states them" over five PATENT rows. The
+     count comes from the same rowStateTag the chips are built from. */
+  var _excRows=(a.formula||[]).filter(function(r){ return !/^active$/i.test(String(r[1]||'')); });
+  var _nDoc=0,_nProp=0;
+  _excRows.forEach(function(r){ var _t=''; try{ _t=rowStateTag(r,a); }catch(e){ _t=''; }
+    if(_t==='DOCUMENT') _nDoc++; else if(_t==='PROPOSAL') _nProp++; });
+  if(!_nDoc){
+    h+='<div class="wgi" data-propstate="proposal"><div class="wgt"><span class="rkind proposal" data-kind="proposal">proposal</span> The excipient levels are this tool\u2019s</div><div class="wgd">'+
+       '<div class="ownline">No document states them for this product. The bands they sit inside are cited row by row in the table above, and each row says which kind of source its band is.</div></div></div>';
+  } else {
+    var _excLine=(!_nProp)
+      ? ('All '+_nDoc+' excipient levels are a document\u2019s own figures, as the row chips in the table above say.')
+      : (_nDoc+' of the '+_excRows.length+' excipient levels are a document\u2019s own figures, and '+
+         _nProp+( _nProp===1?' is':' are')+' this tool\u2019s proposal, as the row chips in the table above say.');
+    h+='<div class="wgi" data-propstate="document"><div class="wgt"><span class="rkind document" data-kind="document">document</span> The excipient levels are the document\u2019s</div><div class="wgd">'+
+       '<div class="ownline">'+_excLine+'</div></div></div>';
+  }
 
   /* 3. the trial as a whole: neither a document\u2019s formula nor the tool\u2019s invention */
   h+='<div class="wgi" data-propstate="trial"><div class="wgt">The trial as a whole</div><div class="wgd">';
@@ -3443,6 +3474,13 @@ function srcKind(rsrc){
    batch. Counted from the same srcKind the row's own basis chip is built from,
    at render time, so it cannot drift from the rows under it. */
 function rowSumSentence(kinds){
+  /* Deleted, not reworded. This counted the rows from r.rsrc while the row chips
+     are stamped from the row's own source field, so on 8 of 15 records the
+     sentence said "none carried by a cited source, all 6 this tool's proposal"
+     over six DOCUMENT chips - and the other way round on amoxicillin. The chips
+     carry the truth row by row; a second place to be wrong is what made them
+     disagree, so the second place is gone. */
+  if(true) return '';
   var c={doc:0,prop:0,rem:0};
   kinds.forEach(function(k){
     if(k==='remainder') c.rem++;
