@@ -1,0 +1,38 @@
+{
+  "about": "One document from the drafts collection, as the page reads it, and the draft it must produce. The record.json the lookup writes has no slug of its own: the slug was the folder it sat in, and it does not survive being parsed back out of the store. On 2026-12-28 that produced an approve issue titled 'Approve draft:' with an empty Draft: line, and the workflow had nothing to work on. These cases pin the repair: the document's id is the draft's slug. The records here are shapes, not anybody's paper.",
+  "cases": [
+    {
+      "name": "a document whose record carries no slug, which is what the store actually holds",
+      "doc": {
+        "id": "pregabalin-dddt.s222505",
+        "slug": "pregabalin-dddt.s222505",
+        "record": "{\"schema\":\"veraform-draft/1\",\"status\":\"draft\",\"counts_as_published\":false,\"api\":\"pregabalin\"}"
+      },
+      "expect_slug": "pregabalin-dddt.s222505"
+    },
+    {
+      "name": "a document whose id is the only thing that names it",
+      "doc": {
+        "id": "example-2019-1234",
+        "record": "{\"status\":\"draft\",\"counts_as_published\":false,\"api\":\"example\"}"
+      },
+      "expect_slug": "example-2019-1234"
+    },
+    {
+      "name": "a record that already carries its own slug, which must not be overwritten",
+      "doc": {
+        "id": "the-document-id",
+        "record": "{\"status\":\"draft\",\"counts_as_published\":false,\"api\":\"example\",\"slug\":\"the-record-says-this\"}"
+      },
+      "expect_slug": "the-record-says-this"
+    },
+    {
+      "name": "a document whose record is not readable, which must produce nothing rather than a nameless draft",
+      "doc": {
+        "id": "broken-doc",
+        "record": "not json at all"
+      },
+      "expect_slug": null
+    }
+  ]
+}

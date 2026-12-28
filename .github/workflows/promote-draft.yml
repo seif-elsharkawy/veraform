@@ -1,18 +1,35 @@
 name: Promote a reviewed draft
 
-# Runs when the owner opens an issue from a draft card. The card cannot write to
-# the store and cannot open a pull request, so it carries his decision here.
+# Runs when an issue is opened. The draft card cannot write to the store and
+# cannot open a pull request, so it carries his decision here.
 #
-# approve-draft  -> read the draft from the store, run every check again, and
-#                   open a pull request with the record in it. Nothing merges.
-# reject-draft   -> say so on the issue and close it. The draft stays where it is.
+# The title decides, not the label: the card sets both, and the one time the
+# label did not arrive the job's own condition swallowed the run and nothing was
+# said. A human clicked, so a human gets an answer - every opened issue ends in a
+# comment on itself, either the result or the reason there is none.
 #
-# The issue is a request, not evidence: the draft in the store is what gets
-# checked, and the checks are the same ones the card showed him.
+#   "Approve draft: <slug>"  read the draft from the store, run every check again,
+#                            and open a pull request with the record in it.
+#   "Reject draft: <slug>"   say so on the issue and close it. Nothing changes.
+#   anything else            one line saying this is not a draft decision.
+#
+# A missing label is reported and does not stop the work: the title is the card's
+# own sentence and the label is a convenience that can fail on its own.
+#
+# One issue promotes once. The card's link carries a label, and GitHub used to
+# fire this workflow twice for it - once for the issue being opened and once for
+# the label landing - so two runs raced over the same draft. Two things stop that
+# now: only "opened" triggers it, and before any work the job looks for a pull
+# request that an earlier click already opened for this draft and stops if it
+# finds one. The guard is the real fix and the trigger is the cheaper half of it:
+# a guard survives a manual re-run, a workflow_dispatch, or a second issue about
+# the same draft, and a trigger does not.
+#
+# Nothing merges. The record reaches the tool when he merges the pull request.
 
 on:
   issues:
-    types: [opened, labeled]
+    types: [opened]
 
 permissions:
   contents: write
@@ -25,7 +42,6 @@ concurrency:
 
 jobs:
   promote:
-    if: contains(github.event.issue.labels.*.name, 'approve-draft') || contains(github.event.issue.labels.*.name, 'reject-draft')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,36 +55,103 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Read the decision
+      - name: Decide what this issue is
         id: decision
         env:
+          TITLE: ${{ github.event.issue.title }}
           BODY: ${{ github.event.issue.body }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
         run: |
           set -u
-          SLUG=$(printf '%s' "$BODY" | sed -n 's/^Draft: *\([A-Za-z0-9._-]*\).*/\1/p' | head -1)
-          if [ -z "$SLUG" ]; then
-            echo "::error::The issue body has no 'Draft: <slug>' line, so there is nothing to promote."
-            exit 1
+          KIND=none
+          case "$TITLE" in
+            "Approve draft:"*) KIND=approve ;;
+            "Reject draft:"*)  KIND=reject ;;
+          esac
+          SLUG=$(printf '%s' "$BODY" | sed -n 's/^Draft: *\([A-Za-z0-9._-][A-Za-z0-9._-]*\).*/\1/p' | head -1)
+          WANT=""
+          [ "$KIND" = "approve" ] && WANT="approve-draft"
+          [ "$KIND" = "reject" ] && WANT="reject-draft"
+          NOTE=""
+          if [ -n "$WANT" ]; then
+            case "$LABELS" in
+              *"\"$WANT\""*) : ;;
+              *) NOTE="The label \`$WANT\` was not on this issue. It ran anyway, because the title says it came from a draft card." ;;
+            esac
           fi
-          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
-          if printf '%s' '${{ toJSON(github.event.issue.labels.*.name) }}' | grep -q 'reject-draft'; then
-            echo "kind=reject" >> "$GITHUB_OUTPUT"
-          else
-            echo "kind=approve" >> "$GITHUB_OUTPUT"
-          fi
-          echo "Draft $SLUG, decision from the labels."
+          {
+            echo "kind=$KIND"
+            echo "slug=$SLUG"
+            echo "want=$WANT"
+            echo "note=$NOTE"
+          } >> "$GITHUB_OUTPUT"
+          echo "title: $TITLE"
+          echo "kind: $KIND, slug: ${SLUG:-<none>}, missing label: ${NOTE:-none}"
 
-      - name: Close a rejection
-        if: steps.decision.outputs.kind == 'reject'
+      - name: Not a draft decision
+        if: steps.decision.outputs.kind == 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" \
+            --body "This issue did not come from a draft card, so there was nothing to promote and nothing changed. A draft is approved from the button on its card in the tool."
+
+      - name: No draft named
+        if: steps.decision.outputs.kind != 'none' && steps.decision.outputs.slug == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "**Nothing was promoted.** This issue says it came from a draft card, but its body carries no \`Draft: <slug>\` line, so I cannot tell which draft you approved."
+            echo
+            echo "Open the draft in the tool and press the button on its card again; the new issue will name the draft."
+          } > /tmp/comment.md
+          if [ -n "${{ steps.decision.outputs.note }}" ]; then
+            printf '\n%s\n' "${{ steps.decision.outputs.note }}" >> /tmp/comment.md
+          fi
+          gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/comment.md
+
+      - name: Record a rejection
+        if: steps.decision.outputs.kind == 'reject' && steps.decision.outputs.slug != ''
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ steps.decision.outputs.slug }}
         run: |
-          gh issue comment "${{ github.event.issue.number }}" --body "Recorded: **$SLUG** is not promoted. The draft stays in the store and nothing in the tool changed."
+          {
+            echo "Recorded: **$SLUG** is not promoted. The draft stays in the store and nothing in the tool changed."
+          } > /tmp/comment.md
+          if [ -n "${{ steps.decision.outputs.note }}" ]; then
+            printf '\n%s\n' "${{ steps.decision.outputs.note }}" >> /tmp/comment.md
+          fi
+          gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/comment.md
           gh issue close "${{ github.event.issue.number }}"
 
+      - name: Has this draft already been promoted
+        id: already
+        if: steps.decision.outputs.kind == 'approve' && steps.decision.outputs.slug != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.decision.outputs.slug }}
+        run: |
+          set -u
+          # an earlier click, a re-run, or a second issue about the same draft:
+          # if a pull request already exists for this draft's branch, stop here
+          # rather than writing the record twice
+          URL=$(gh pr list --head "promote/$SLUG" --state all --json url --jq '.[0].url // ""' || true)
+          if [ -n "$URL" ]; then
+            {
+              echo "This draft already has a pull request from an earlier click: $URL"
+              echo
+              echo "Nothing was done twice, and nothing changed."
+            } > /tmp/comment.md
+            gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/comment.md
+            echo "already=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "already=0" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Read the draft from the store
-        if: steps.decision.outputs.kind == 'approve'
+        if: steps.decision.outputs.kind == 'approve' && steps.decision.outputs.slug != '' && steps.already.outputs.already == '0'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SLUG: ${{ steps.decision.outputs.slug }}
@@ -79,7 +162,7 @@ jobs:
 
       - name: Run the checks and build the record
         id: promote
-        if: steps.decision.outputs.kind == 'approve'
+        if: steps.decision.outputs.kind == 'approve' && steps.decision.outputs.slug != '' && steps.already.outputs.already == '0'
         env:
           SLUG: ${{ steps.decision.outputs.slug }}
         run: |
@@ -99,11 +182,14 @@ jobs:
               echo
               echo "The draft stays in the store exactly as it was. No pull request was opened and no file changed."
             } > /tmp/comment.md
+            if [ -n "${{ steps.decision.outputs.note }}" ]; then
+              printf '\n%s\n' "${{ steps.decision.outputs.note }}" >> /tmp/comment.md
+            fi
             gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/comment.md
           fi
 
       - name: Open the pull request
-        if: steps.decision.outputs.kind == 'approve' && steps.promote.outputs.code == '0'
+        if: steps.decision.outputs.kind == 'approve' && steps.decision.outputs.slug != '' && steps.already.outputs.already == '0' && steps.promote.outputs.code == '0'
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ steps.decision.outputs.slug }}
@@ -139,8 +225,11 @@ jobs:
             echo "Pull request opened: $PR_URL"
             echo
             echo "It carries the record, the source it cites, and the rebuilt page. The checks ran again on the draft as it is in the store, and they passed. Merging it publishes the record; nothing merges it for you."
-          } > /tmp/issue-comment.md
-          gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/issue-comment.md
+          } > /tmp/comment.md
+          if [ -n "${{ steps.decision.outputs.note }}" ]; then
+            printf '\n%s\n' "${{ steps.decision.outputs.note }}" >> /tmp/comment.md
+          fi
+          gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/comment.md
           gh issue close "${{ github.event.issue.number }}"
 
       - name: The run as evidence

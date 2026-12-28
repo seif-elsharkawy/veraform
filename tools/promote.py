@@ -49,9 +49,12 @@ def refusals(rec):
     state = x.get("state")
 
     if state == "needs-model" or not (r.get("rows") or []):
+        # the note is the reader's own sentence, already punctuated: taking its
+        # full stop off is what stops the refusal printing ".." at the end of it
+        note = str(x.get("note") or "").strip().rstrip(".")
         out.append(("no rows",
                     "No numbers were read from this page%s. There is nothing to promote."
-                    % (": " + str(x.get("note")) if x.get("note") else "")))
+                    % (": " + note if note else "")))
         return out
 
     layers = [l for l in (r.get("layers") or []) if l]

@@ -135,6 +135,21 @@ def main():
             sys.stderr.write("  %s: %s in .%s: %s\n" % (rid, fig, path, sentence))
         sys.exit("recordchecks: a proposed level is printed without its marker; nothing built")
     print("recordchecks: conflict states and proposal markers clean")
+    # the draft rules: the five refusals the promotion workflow applies are the
+    # same sentences the draft card must print, and the card is JavaScript in the
+    # page, so the contract between them is data - build/draft-rules.fixtures.json.
+    # This checks the Python side of that contract on every build; the smoke suite
+    # checks the card side against the same file. A reworded rule fails both.
+    try:
+        import draftrules
+    except ImportError:
+        sys.exit("draftrules.py is missing from build/: the draft-rule contract cannot be checked, so nothing is built")
+    _dprobs, _dcounts = draftrules.check()
+    if _dprobs:
+        for _case, _what, _want, _got in _dprobs:
+            sys.stderr.write("  %s: %s\n    expected: %r\n    got:      %r\n" % (_case, _what, _want, _got))
+        sys.exit("draftrules: the refusals and the fixtures disagree, so nothing is built")
+    print("draftrules: " + draftrules.report(_dcounts))
     # the evidence layer: every class sits on a sentence that is the record's
     # own words, and every pointer is a reference that record holds. A sentence
     # that was reworded in the sidecar stops the build rather than printing a
@@ -163,7 +178,7 @@ def main():
     app = read("app.js")
     trace = read("trace.js")
     srcp = read("srcrec.js")
-    drf = read("drafts.js")
+    drf = read("draft-store.js") + "\n;\n" + read("drafts.js")
     refp = read("refprod.js")
     ev = ("var EVIDENCE=" + json.dumps(
               json.load(open(os.path.join(HERE, "evidence.json"), encoding="utf-8")),

@@ -90,11 +90,16 @@ function draftsFetch(f){
   var fs=f.fs, db=f.db;
   return fs.getDocs(fs.collection(db,'drafts')).then(function(snap){
     var rows=[];
-    snap.forEach(function(doc){ rows.push(doc.data()||{}); });
+    snap.forEach(function(doc){
+      var data=doc.data()||{};
+      /* the document id is the draft's slug; keep it, because the record inside
+         the document does not carry one */
+      rows.push({id:String(doc.id||data.slug||''), slug:data.slug, record:data.record, has_image:data.has_image});
+    });
     return Promise.all(rows.map(function(row){
-      var rec=null;
-      try{ rec=JSON.parse(row.record||'{}'); }catch(e){ rec=null; }
-      var d=draftAccept(rec);
+      /* the record in the store has no slug of its own: draftFromStoreDoc puts
+         the document's id back on it before anything reads it */
+      var d=draftAccept(draftFromStoreDoc(row));
       if(!d) return null;
       if(d.page) delete d.page.image_data;
       if(row.has_image){
