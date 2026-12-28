@@ -1,26 +1,5 @@
 rules_version = '2';
 
-// Veraform: who may read what.
-//
-// Two collections, two answers:
-//
-//   formulas      the published records. Read by anyone, written by nobody
-//                 through a browser: the records are loaded by the daily export
-//                 and by the owner, never by a client.
-//   drafts        the owner's working material: papers the lookup found and the
-//                 numbers read off their pages, before any person approved
-//                 them. Read only for the owner's verified address. Written by
-//                 no client at all; the workflow writes them with a service
-//                 account, which is not subject to these rules.
-//   draft_pages   the page image that belongs to a draft. Same rule.
-//
-// Everything else in the database is closed. A collection added later is closed
-// until it is named here, which is the direction a mistake should fail in.
-//
-// The owner is named once. request.auth.token.email is the address Google
-// verified for the sign-in, and email_verified is checked so an unverified
-// address that merely looks like it cannot read these.
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -42,6 +21,130 @@ service cloud.firestore {
 
     match /draft_pages/{slug} {
       allow read: if owner();
+      allow write: if false;
+    }
+
+    match /trials/{doc} {
+
+      // The exact key set the page's own cfPayload() sends, checked against a
+      // real save on 2026-12-22: 19 fields, no more. Anything else is refused,
+      // so a junk document cannot carry arbitrary content.
+      function pageKeys() {
+        return ['record','recordName','trialNo','savedAt','savedAtISO','batch',
+                'gelFormed','ph','viscosity','spindle','speed','temperature',
+                'appearance','separation','verdict','nextTrial','toolVersion',
+                'uid','install'];
+      }
+      function capped(v, n) { return v is string && v.size() <= n; }
+
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(pageKeys())
+        && capped(request.resource.data.record, 64)
+        && capped(request.resource.data.recordName, 200)
+        && capped(request.resource.data.install, 64)
+        && capped(request.resource.data.toolVersion, 32)
+        && capped(request.resource.data.spindle, 32)
+        && capped(request.resource.data.appearance, 64)
+        && capped(request.resource.data.separation, 64)
+        && capped(request.resource.data.gelFormed, 8)
+        && request.resource.data.batch is list
+        && request.resource.data.batch.size() <= 40
+        && request.resource.data.verdict is list
+        && request.resource.data.verdict.size() <= 40;
+
+      allow read: if request.auth != null && request.auth.uid == resource.data.uid;
+      allow update, delete: if false;
+    }
+
+    // A search that found nothing. Its own collection, counted forever, never
+    // read from the page: it is his build queue, not a public roadmap. Only the
+    // words typed and a timestamp, and nothing that names a person.
+    match /demand/{doc} {
+      function keys() { return ['query','ts','source','uid','install']; }
+      function capped(v, n) { return v is string && v.size() <= n; }
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(keys())
+        && capped(request.resource.data.query, 120)
+        && capped(request.resource.data.ts, 40)
+        && capped(request.resource.data.source, 64)
+        && capped(request.resource.data.install, 64);
+      allow read, update, delete: if false;
+    }
+
+    // A message from a person to the person who maintains this tool. Separate
+    // from demand on purpose: a count lives forever, a message may be answered
+    // and then removed. A contact is optional, so the message still lands
+    // without one.
+    match /asks/{doc} {
+      function keys() { return ['text','contact','ts','source','uid','install']; }
+      function capped(v, n) { return v is string && v.size() <= n; }
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(keys())
+        && capped(request.resource.data.text, 2000)
+        && capped(request.resource.data.contact, 200)
+        && capped(request.resource.data.ts, 40)
+        && capped(request.resource.data.source, 64)
+        && capped(request.resource.data.install, 64);
+      allow read, update, delete: if false;
+    }
+
+
+
+    // The owner's own account reads the demand list and the questions, and
+    // nobody else does. The address is unique in this project, so once his
+    // account exists nobody else can register it and nobody can reset its
+    // password without his mailbox: that uniqueness is what protects these
+    // reads. A password account does not carry an email-verified claim until
+    // the address is confirmed, so this rule does not ask for one.
+    match /demand/{doc} {
+      allow read: if request.auth != null
+        && request.auth.token.email == 'eseif033@gmail.com';
+    }
+
+    match /asks/{doc} {
+      allow read: if request.auth != null
+        && request.auth.token.email == 'eseif033@gmail.com';
+    }
+
+
+    // ---- company accounts (proof of concept, 2026-12-25) -------------------
+    // A company's records are readable only by accounts whose users document
+    // names that company, and by the owner. The binding and the owner marker
+    // are documents no client can write.
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(me()));
+    }
+    function myCompany() {
+      return get(/databases/$(database)/documents/users/$(me())).data.companyId;
+    }
+    function isMember(cid) { return hasProfile() && myCompany() == cid; }
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/staff/$(me()));
+    }
+
+    match /companies/{cid} {
+      allow read: if isMember(cid) || isOwner();
+      allow write: if false;
+    }
+
+    match /companies/{cid}/records/{rid} {
+      allow read: if isMember(cid) || isOwner();
+      allow create: if isMember(cid) && request.resource.data.companyId == cid;
+      allow update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (uid == me() || isOwner());
+      allow write: if false;
+    }
+
+    match /staff/{uid} {
+      allow read: if signedIn() && uid == me();
       allow write: if false;
     }
 
