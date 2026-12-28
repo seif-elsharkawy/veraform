@@ -15,24 +15,85 @@
 // loud rather than best-effort.
 
 import { readFileSync } from 'node:fs';
-import { GoogleAuth } from 'google-auth-library';
+/* the client library is imported where it is used, so the round-trip self test
+   (which needs no key and no network) runs without it installed */
 
 const id = process.argv[2];
-if (!id) {
-  console.error('usage: record-to-firestore.mjs <record-id>');
+const SELFTEST = id === '--selftest';
+if (!id || (!SELFTEST && id.startsWith('-'))) {
+  console.error('usage: record-to-firestore.mjs <record-id> | --selftest');
   process.exit(2);
 }
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-if (!raw) {
+if (!raw && !SELFTEST) {
   console.error('FIREBASE_SERVICE_ACCOUNT is not set: the record was NOT written to the store');
   process.exit(1);
 }
-const creds = JSON.parse(raw);
-const projectId = creds.project_id || 'veraform-5dc23';
+const creds = raw ? JSON.parse(raw) : null;
+const projectId = (creds && creds.project_id) || 'veraform-5dc23';
 
 const snapshot = JSON.parse(readFileSync(new URL('../build/formulas-snapshot.json', import.meta.url), 'utf8'));
-const record = snapshot.find(r => r.id === id);
+const record = SELFTEST ? snapshot.find(r => Array.isArray(r.layers) && r.layers.length) : snapshot.find(r => r.id === id);
+if (SELFTEST && !record) {
+  console.error('selftest: the snapshot holds no layered record to test the round trip with');
+  process.exit(1);
+}
+
+/* What came back has to be what was sent. A write that reports success and
+   stores something else is the same loss with a green tick on it, so the read
+   back is compared with the record the page carries: every formula row, every
+   layer, and every layer's rows. */
+function listAt(back, field) {
+  const f = ((back.fields || {})[field] || {}).mapValue;
+  const v = f && f.fields && f.fields._vfa;
+  return v && v.arrayValue ? (v.arrayValue.values || []) : null;
+}
+function rowsOf(layerValue) {
+  /* a layer is a map whose "rows" field is the wrapped list, so the rows sit one
+     level below the layer, not on it */
+  const f = (layerValue || {}).mapValue;
+  const rowsField = f && f.fields && f.fields.rows;
+  const m = rowsField && rowsField.mapValue;
+  const v = m && m.fields && m.fields._vfa;
+  return v && v.arrayValue ? (v.arrayValue.values || []) : null;
+}
+function compare(record, back) {
+  const problems = [];
+  const formula = listAt(back, 'formula');
+  const want = (record.formula || []).length;
+  const got = formula ? formula.length : 0;
+  if (got !== want) problems.push(`the record carries ${want} formula row(s) and the store returned ${got}`);
+  const layersWant = (record.layers || []).length;
+  const layers = listAt(back, 'layers');
+  const layersGot = layers ? layers.length : 0;
+  if (layersWant !== layersGot) problems.push(`the record carries ${layersWant} layer(s) and the store returned ${layersGot}`);
+  (record.layers || []).forEach((L, i) => {
+    const wantRows = ((L && L.rows) || []).length;
+    const backLayers = layers || [];
+    const gotRows = rowsOf(backLayers[i]) ? rowsOf(backLayers[i]).length : 0;
+    if (wantRows !== gotRows) problems.push(`layer ${i + 1} (${(L && L.name) || 'unnamed'}) carries ${wantRows} row(s) and the store returned ${gotRows}`);
+  });
+  const fieldsWant = Object.keys(record).length;
+  const fieldsGot = Object.keys(back.fields || {}).length;
+  if (fieldsWant !== fieldsGot) problems.push(`the record carries ${fieldsWant} field(s) and the store returned ${fieldsGot}`);
+  return { problems, rows: got, layers: layersGot, fields: fieldsGot };
+}
+
+if (SELFTEST) {
+  /* the same functions the live path uses, run against a read-back built from the
+     record by the same wrap/typed pair the write uses: no network, no key */
+  const back = { fields: {} };
+  for (const k of Object.keys(record)) back.fields[k] = typed(wrap(record[k]));
+  const r = compare(record, back);
+  if (r.problems.length) {
+    console.error('selftest FAILED: ' + r.problems.join('; '));
+    process.exit(1);
+  }
+  console.log(`selftest ok: ${record.id} round-trips - ${r.rows} formula row(s), ${r.layers} layer(s), ${r.fields} field(s)`);
+  process.exit(0);
+}
+
 if (!record) {
   console.error(`record ${id} is not in build/formulas-snapshot.json on this commit, so there is nothing to write`);
   process.exit(1);
@@ -70,6 +131,7 @@ function typed(v) {
 const fields = {};
 for (const k of Object.keys(record)) fields[k] = typed(wrap(record[k]));
 
+const { GoogleAuth } = await import('google-auth-library');
 const auth = new GoogleAuth({ credentials: creds, scopes: ['https://www.googleapis.com/auth/datastore'] });
 const token = (await (await auth.getClient()).getAccessToken()).token;
 
@@ -85,14 +147,15 @@ if (!res.ok) {
   process.exit(1);
 }
 
-// Read it back: a write that reported success and stored something else is the
-// same loss with a green tick on it.
 const check = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
 if (!check.ok) {
   console.error(`WRITE UNVERIFIED: ${id} was written but could not be read back (${check.status})`);
   process.exit(1);
 }
 const back = await check.json();
-const rowCount = ((((back.fields || {}).formula || {}).mapValue || {}).fields || {})._vfa;
-const rows = rowCount && rowCount.arrayValue ? (rowCount.arrayValue.values || []).length : 0;
-console.log(`wrote record ${id} to formulas: ${rows} formula row(s) read back, ${Object.keys(back.fields || {}).length} field(s)`);
+const rt = compare(record, back);
+if (rt.problems.length) {
+  console.error(`WRITE VERIFIED AS WRONG: ${id} was written but does not round-trip: ${rt.problems.join('; ')}`);
+  process.exit(1);
+}
+console.log(`wrote record ${id} to formulas: ${rt.rows} formula row(s) and ${rt.layers} layer(s) read back, ${rt.fields} field(s), and they match the record on the page`);

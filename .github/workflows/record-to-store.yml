@@ -18,6 +18,15 @@ name: Record to the store
 on:
   pull_request:
     types: [closed]
+  # A recovery run, for a record whose merge ran before this job could name it.
+  # The id is typed by a person and is the record's own id, never a branch name or
+  # a slug; with the field empty this job does what a merge does and reads the id
+  # from the diff.
+  workflow_dispatch:
+    inputs:
+      record_id:
+        description: 'Record id to store (the record''s own id, for a recovery run)'
+        required: false
 
 permissions:
   contents: read
@@ -25,7 +34,7 @@ permissions:
 
 jobs:
   store:
-    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'promote/')
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'promote/'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,7 +42,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 1
+          # two commits, because the record this merge added is the difference
+          # between the merge commit and its parent
+          fetch-depth: 2
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -43,16 +54,32 @@ jobs:
       - name: Which record
         id: rec
         env:
-          BRANCH: ${{ github.event.pull_request.head.ref }}
+          MANUAL_ID: ${{ github.event.inputs.record_id }}
         run: |
           set -u
-          ID="${BRANCH#promote/}"
-          if [ -z "$ID" ] || [ "$ID" = "$BRANCH" ]; then
-            echo "::error::The merged branch is not a promotion branch, so there is no record id to store."
+          if [ -n "${MANUAL_ID:-}" ]; then
+            echo "id=$MANUAL_ID" >> "$GITHUB_OUTPUT"
+            echo "record: $MANUAL_ID (named by hand for a recovery run)"
+            exit 0
+          fi
+          # Ask the merge what changed, never the branch name. A promotion branch
+          # is named for the draft's slug and a record is named for the drug:
+          # promote/pregabalin-dddt.s222505 merged a record whose id is
+          # "pregabalin", and reading the slug from the branch found nothing in the
+          # snapshot, so the store was never written. A slug is not an id.
+          if ! ID="$(node tools/new-record-id.mjs HEAD~1 HEAD)"; then
+            echo "::error::This merge added no record to build/formulas-snapshot.json, so there is nothing to store. The page and the store are unchanged, and this run is a fault rather than a success."
             exit 1
           fi
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "record: $ID"
+
+      - name: The round trip this job relies on
+        run: |
+          # the comparison the write is verified with, run offline against the
+          # record on this commit: if it cannot pass here it cannot pass after a
+          # write either
+          node tools/record-to-firestore.mjs --selftest
 
       - name: Write the record to the store
         id: write
@@ -70,12 +97,24 @@ jobs:
           exit "$CODE"
 
       - name: Say what happened on the pull request
-        if: always()
+        if: always() && github.event.pull_request.number != null
         env:
           GH_TOKEN: ${{ github.token }}
           RECORD_ID: ${{ steps.rec.outputs.id }}
         run: |
           set -u
+          if [ -z "$RECORD_ID" ]; then
+            # the run could not name the record this merge added, so nothing was
+            # written and the page and the store disagree: say that, do not report
+            # a write that never happened
+            {
+              echo "**Nothing was written to the store.** This run could not name the record the merge added: it looks for a new record in \`build/formulas-snapshot.json\` between the merge commit and its parent, and found none (or more than one)."
+              echo
+              echo "The record is on the page and not in the store, so the next nightly export would drop it from the snapshot. Re-run this workflow once the cause is fixed; do not leave it as it is."
+            } > /tmp/comment.md
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md
+            exit 1
+          fi
           if [ "${{ steps.write.outputs.code }}" = "0" ]; then
             {
               echo "Stored. \`$RECORD_ID\` is now in the Firestore \`formulas\` collection as well as in the page, so the nightly export will find it there."
