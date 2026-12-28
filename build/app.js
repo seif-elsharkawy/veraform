@@ -1899,7 +1899,9 @@ function openExcRef(){
     h+=exItem(d);
   });
   h+='</div>';
-  if(!_isDoc) h+='<div class="small" style="margin:10px 0 0">The full reference page is <a href="excipients.html">excipients.html</a>.</div>';
+  /* one door: the menu opens this sheet and the sheet is the whole list. The
+     standalone excipients.html page is gone, so nothing here points at a second
+     copy of these rows. */
   openSheet('Excipients ('+EXCREF.list.length+')',h);
   var _exr=document.getElementById('exToRecs');
   /* A swallowed exception turns a broken control into a control that appears to
@@ -4016,17 +4018,8 @@ function heroRow(label,meta,badge,isProp,onclick){
   if(onclick) b.addEventListener('click',onclick);
   return b;
 }
-try{
-  var _ht=document.getElementById('btnHeroTrials');
-  /* My trials used to click a tile on the hidden front screen. That screen is
-     gone, so the button does its own job: it turns on the trials filter and puts
-     the reader at the top of the list. */
-  if(_ht) _ht.addEventListener('click',function(){
-    S.verOnly=true; S.pubMode=''; S.pubOnly=false;
-    try{ renderChips(DATA); }catch(e){}
-    try{ _scrollToLib(); }catch(e){}
-  });
-}catch(e){}
+/* the header's My trials button is gone: the filter pill in the list band is the
+   one control for that filter, and it is on the page at zero as well. */
 /* ---------- the library row: one line, and a badge instead of a sentence ----------
    The status wording is the record's own, so it is kept on the row as its title
    and shortened to a badge here. Nothing about which records exist changes. */
@@ -4327,7 +4320,12 @@ function _buildListCtl(){
       var b=document.createElement('button');
       b.type='button'; b.className='lt'; b.setAttribute('data-l',L); b.textContent=L;
       b.setAttribute('aria-label','Substances starting with '+L);
-      b.onclick=function(){ S.letter=(S.letter===L?'':L); apply(); };
+      b.onclick=function(){
+        /* a letter with no substance under it can only empty the list: it looks
+           inert and it is inert */
+        if(b.getAttribute('aria-disabled')==='true') return;
+        S.letter=(S.letter===L?'':L); apply();
+      };
       box.appendChild(b);
     });
     /* the strip scrolls sideways in a narrow pane, so the rest of the alphabet
@@ -4419,26 +4417,23 @@ function renderChips(list){
   var nAll=document.getElementById('lfAllN'), nPub=document.getElementById('lfPubN'), note=document.getElementById('lfNote');
   if(nAll) nAll.textContent=all;
   if(nPub) nPub.textContent=pub;
-  /* the trials pill exists only where a trial does: in a browser with nothing
-     saved it is a control that can only return zero records. Conditional, not
-     deleted - it appears with its count the moment a trial is saved. */
+  /* the trials pill is shown at zero: a browser with nothing saved is exactly
+     the reader who has to be told that trials exist, and the count says the
+     list is empty rather than the control being absent. */
   var _tr=document.getElementById('lfTrials');
   /* The count is saved trials, not in-house records: the button says "My
      trials", and a browser with a trial saved on metformin was showing no
      button at all because it counted apiform.v8.verified instead. */
   var _trN=DATA.filter(function(a){ return hasMyTrial(a.id); }).length;
   if(_tr){
-    _tr.style.display=_trN?'':'none';
+    _tr.style.display='';
     var _trn=document.getElementById('lfTrialsN'); if(_trn) _trn.textContent=_trN;
   }
-  /* The header's My trials button is drawn only where there is a trial to show.
-     A first-time visitor has none by definition, so the control that would
-     empty their library is not on the page at all; it appears, with its count,
-     the moment a trial is saved. The filter is dropped with it, so no state can
-     outlive the control that set it. */
-  var _htb=document.getElementById('btnHeroTrials');
-  if(_htb) _htb.style.display=_trN?'':'none';
-  if(!_trN&&S.verOnly) S.verOnly=false;
+  /* the filter is not dropped when the browser holds no trial: the pill is on the
+     page at zero, so a click has to light it and show what an empty trial list
+     means. Trials cannot be deleted, so no state can outlive the data it
+     filtered. */
+
   try{ _paintWorkspace(); }catch(e){}
   /* the count is at each record's own dose: a record displayed at an adapted
      dose carries the adapted badge and is not claimed as published here */
@@ -4475,6 +4470,22 @@ function renderChips(list){
     var _nsub=Object.keys(_ksub).length;
     _sumEl.textContent=(S.pubMode==='pub'?'Published formulas only \u00b7 ':S.pubMode==='prop'?'Proposals only \u00b7 ':'')+
       _nr+(1===_nr?' record':' records')+' \u00b7 '+_nsub+(1===_nsub?' substance':' substances')+' \u00b7 '+_nrow+(1===_nrow?' row':' rows');
+  }
+  /* an empty list with a search in it is a dead end unless it says where the
+     thing it did not find is searched: this box never looks at excipients, and
+     their list lives behind the menu. */
+  var _hintEl=document.getElementById('lfHint');
+  if(_hintEl){
+    var _qv=String((document.getElementById('q')||{}).value||'').replace(/\s+/g,' ').trim();
+    if(S.verOnly&&_trN===0){
+      /* the pill is on the page at zero, so its empty list has to say what it is
+         empty of, and where a trial comes from */
+      _hintEl.innerHTML='No trial saved on this device yet. A trial is one batch you made and measured: open a record, then <b>Trials</b>, and save what you saw at the bench.';
+      _hintEl.hidden=false;
+    } else if(_nr===0&&_qv){
+      _hintEl.innerHTML='No record matches this search. Excipients are not searched here: open <b>Menu</b>, then <b>Excipients</b>.';
+      _hintEl.hidden=false;
+    } else if(!_hintEl.hidden){ _hintEl.hidden=true; _hintEl.textContent=''; }
   }
   /* the count beside the search box is this list's own count, never a fixed
      total: filtered to 19 it says 19, so it cannot claim 52 rows on screen */
@@ -5183,7 +5194,7 @@ function openForm(e){
 function renderExc(){
   var h='';
   EXC.forEach(function(x,i){
-    h+='<div class="exc"><div class="excHead"><span>Excipient '+(i+1)+'</span><button type="button" class="xrow" data-rm="'+i+'" aria-label="Remove">&times;</button></div>';
+    h+='<div class="exc"><div class="excHead"><span>Excipient '+(i+1)+'</span><button type="button" class="xrow xrowtext" data-rm="'+i+'" aria-label="Remove this excipient row">Remove</button></div>';
     h+='<div class="grid2"><div class="fld" style="margin:0"><label>Ingredient</label><input data-k="n" data-i="'+i+'" autocomplete="off" value="'+esc(x.n)+'" placeholder="MCC PH102"></div>';
     h+='<div class="fld" style="margin:0"><label>Function</label><input data-k="f" data-i="'+i+'" autocomplete="off" value="'+esc(x.f)+'" placeholder="Diluent"></div></div>';
     h+='<div class="grid3"><div class="fld" style="margin:0"><label>% w/w</label><input data-k="p" data-i="'+i+'" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="'+esc(x.p)+'"></div>';
@@ -5682,7 +5693,7 @@ function renderBatchSheet(){
       bar+='<div class="bsbgrp"><label for="bsLiqPct">Liquid, % of solids</label><input id="bsLiqPct" type="text" inputmode="decimal" dir="ltr" value="'+BS.liqPct+'"></div>';
     }
   }
-  bar+='<div class="bsbgrp bsbact"><button type="button" class="tbtn primary" id="bsPrint">Print</button><button type="button" class="tbtn" id="bsClose">Close</button></div>';
+  bar+='<div class="bsbgrp bsbact"><button type="button" class="tbtn primary" id="bsPrint">Print the batch sheet</button><button type="button" class="tbtn" id="bsClose">Close</button></div>';
   bar+='</div>';
   if(BS.route==='wg'||BS.route==='dg'||BS.route==='pellet'){
     bar+='<details class="bssplit"><summary>Where each component goes in the process</summary><div class="bssplitin">';
@@ -6230,18 +6241,35 @@ try{
   function syncCardMenu(){
     try{
       var card=document.querySelector('#card .card'); if(!card) return;
-      var have=card.querySelector('.cardmenu');
-      if(!heroGone()){ if(have&&have.parentNode) have.parentNode.removeChild(have); return; }
-      if(have) return;
+      var have=card.querySelector('.cardmenu'), haveS=card.querySelector('.cardsearch');
+      if(!heroGone()){
+        if(have&&have.parentNode) have.parentNode.removeChild(have);
+        if(haveS&&haveS.parentNode) haveS.parentNode.removeChild(haveS);
+        return;
+      }
       var rh=card.querySelector('.rhead'); if(!rh) return;
-      var b=document.createElement('button');
-      b.type='button'; b.className='cardmenu';
-      b.setAttribute('aria-label','Menu'); b.setAttribute('aria-controls','toolsPanel');
-      b.setAttribute('aria-expanded', pn.hidden?'false':'true');
-      b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>';
-      b.addEventListener('click',function(e){ e.stopPropagation(); setOpen(pn.hidden); });
-      var bk=rh.querySelector('.backlist');
-      if(bk) rh.insertBefore(b,bk); else rh.appendChild(b);
+      if(!have){
+        var b=document.createElement('button');
+        b.type='button'; b.className='cardmenu';
+        b.setAttribute('aria-label','Menu'); b.setAttribute('aria-controls','toolsPanel');
+        b.setAttribute('aria-expanded', pn.hidden?'false':'true');
+        b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>';
+        b.addEventListener('click',function(e){ e.stopPropagation(); setOpen(pn.hidden); });
+        var bk=rh.querySelector('.backlist');
+        if(bk) rh.insertBefore(b,bk); else rh.appendChild(b);
+      }
+      /* the record takes the hero off the screen, and the hero carries the only
+         search box on the page: the bar keeps one, and it returns the reader to
+         the list with the cursor already in the box */
+      if(!haveS){
+        var s=document.createElement('button');
+        s.type='button'; s.className='cardsearch';
+        s.setAttribute('aria-label','Search the library');
+        s.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span>';
+        s.addEventListener('click',function(e){ e.stopPropagation(); try{ leaveCardToList(); }catch(err){} });
+        var bk2=rh.querySelector('.backlist');
+        if(bk2) rh.insertBefore(s,bk2); else rh.appendChild(s);
+      }
     }catch(e){}
   }
   function setOpen(o){
@@ -6429,10 +6457,11 @@ function mdEnsurePrint(){
       var bar=host.querySelector('.secbar');
       var _pb=document.createElement('button');
       _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
-      _pb.textContent='Print this tab as it looks';
+      _pb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.8h10V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="1.6"/><path d="M7 16.4h10v3.8H7z"/><circle cx="17.1" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg><span class="mdprint-lbl"></span>';
       _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
-      var _rh=host.querySelector('.rhead');
-      if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+      if(bar) bar.appendChild(_pb);
+      else { var _rh=host.querySelector('.rhead'); if(_rh) _rh.appendChild(_pb); else host.appendChild(_pb); }
+      try{ mdPrintLabel(host.getAttribute('data-mdtab')||''); }catch(e){}
     }
     /* the dosage-form picker rides the title line, beside the print control */
     var _fc=document.getElementById('formCtl');
@@ -7570,6 +7599,48 @@ function tidySourcesPanel(panel){
   if(wrap.querySelector('ol')) panel.insertBefore(wrap, panel.firstChild);
 }
 window.refBlock=refBlock;
+/* leaving the card on a phone: close it, clear the hash and put the list back.
+   "Back to the list" and the phone bar's search both do it, and the search puts
+   the cursor in the search box it returns to. */
+function leaveCardToList(){
+  try{
+    var _q=document.getElementById('q'), _l=document.getElementById('chips');
+    var t=(_l||_q);
+    if(t){ var y=t.getBoundingClientRect().top+window.scrollY-8; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }
+    if(_q) _q.focus({preventScroll:true});
+    /* below 1100 the card sits under the list, so this reads as "leave this
+       record": it closes the card and clears the hash as well as scrolling, or a
+       refresh reopens the record the reader left */
+    var _narrow=(window.matchMedia?window.matchMedia('(max-width:1099px)').matches:(window.innerWidth<1100));
+    if(_narrow){
+      try{ if(typeof S!=='undefined'){ S.id=null; S.api2=null; S.api3=null; } }catch(e){}
+      var _c=document.getElementById('card'); if(_c) _c.innerHTML='';
+      var _ctl=document.getElementById('controls'); if(_ctl) _ctl.innerHTML='';
+      /* backToList, not a bare hash clear: it is the function that takes the
+         card view off the body and puts the list pane back. Clearing only the
+         hash left the phone on a hidden list with no card. */
+      try{ backToList(); }catch(e){}
+      try{ renderChips(DATA); }catch(e){}
+      /* the focus has to come after the list is rebuilt: focusing first left
+         activeElement on BODY, because the re-render replaced the node the
+         cursor had just been put in */
+      try{ if(_q) setTimeout(function(){ try{ _q.focus({preventScroll:true}); }catch(e){} },0); }catch(e){}
+    }
+  }catch(e){}
+}
+window.leaveCardToList=leaveCardToList;
+/* the tab bar's print names the tab it prints. A short word per tab, because the
+   bar is one row: "Finished-product tests" would push the pills off it. */
+var MDPRINTNAME={'Composition':'Composition','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','References & Source Records':'sources'};
+function mdPrintLabel(name){
+  var b=document.getElementById('mdPrint'); if(!b) return;
+  var w=MDPRINTNAME[name]||'';
+  var l=b.querySelector('.mdprint-lbl');
+  if(l) l.textContent=w?('Print '+w):'Print this tab';
+  var aria=w?('Print the '+w+' tab as it looks'):'Print this tab as it looks';
+  b.setAttribute('aria-label',aria); b.title=aria;
+}
+window.mdPrintLabel=mdPrintLabel;
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
@@ -7587,32 +7658,7 @@ function mergedUI(a){
       var _bk=document.createElement('button');
       _bk.type='button'; _bk.className='backlist';
       _bk.textContent='\u2190 Back to the list';
-      _bk.onclick=function(){
-        try{
-          var _q=document.getElementById('q'), _l=document.getElementById('chips');
-          var t=(_l||_q);
-          if(t){ var y=t.getBoundingClientRect().top+window.scrollY-8; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }
-          if(_q) _q.focus({preventScroll:true});
-          /* below 1100 the card sits under the list, so this button reads as
-             "leave this record": it closes the card and clears the hash as well
-             as scrolling, or a refresh reopens the record the reader left */
-          var _narrow=(window.matchMedia?window.matchMedia('(max-width:1099px)').matches:(window.innerWidth<1100));
-          if(_narrow){
-            try{ if(typeof S!=='undefined'){ S.id=null; S.api2=null; S.api3=null; } }catch(e){}
-            var _c=document.getElementById('card'); if(_c) _c.innerHTML='';
-            var _ctl=document.getElementById('controls'); if(_ctl) _ctl.innerHTML='';
-            /* backToList, not a bare hash clear: it is the function that takes
-               the card view off the body and puts the list pane back. Clearing
-               only the hash left the phone on a hidden list with no card. */
-            try{ backToList(); }catch(e){}
-            try{ renderChips(DATA); }catch(e){}
-            /* the focus has to come after the list is rebuilt: focusing first
-               left activeElement on BODY, because the re-render replaced the
-               node the cursor had just been put in */
-            try{ if(_q) setTimeout(function(){ try{ _q.focus({preventScroll:true}); }catch(e){} },0); }catch(e){}
-          }
-        }catch(e){}
-      };
+      _bk.onclick=function(){ leaveCardToList(); };
       var _id0=host.querySelector('.rhead')||host;
       if(_id0.firstChild) _id0.insertBefore(_bk,_id0.firstChild); else _id0.appendChild(_bk);
     }
@@ -8121,6 +8167,7 @@ function mergedUI(a){
       S.mdtab=name; host.setAttribute('data-mdtab',name);
       bar.classList.remove('open');
       mergedUI(a); _mdShowPanel(name);
+      try{ mdPrintLabel(name); }catch(e){}
       return false;
     };
     bar.appendChild(b);
@@ -8134,16 +8181,15 @@ function mergedUI(a){
   if(!host.querySelector('#mdPrint')){
     var _pb=document.createElement('button');
     _pb.type='button'; _pb.id='mdPrint'; _pb.className='mdprint';
-    /* the control carries its words on screen as well as in its accessible name:
-       an icon alone, beside a visible "Print the one-page brief" at the foot of
-       the same pane, left two print controls doing different things with only one
-       of them saying so. The glyph is kept, and the short label tells them apart. */
-    _pb.setAttribute('aria-label','Print this tab as it looks');
-    _pb.title='Print this tab as it looks';
-    _pb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.8h10V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="1.6"/><path d="M7 16.4h10v3.8H7z"/><circle cx="17.1" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg><span class="mdprint-lbl">Print this tab</span>';
+    /* the print sits in the tab bar and carries the name of the tab it prints.
+       Beside a visible "Print the one-page brief" in the same pane, "Print this
+       tab" read as the same command with a second result; the bar knows which tab
+       is open, so the control says which tab it prints. */
+    _pb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.8h10V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="1.6"/><path d="M7 16.4h10v3.8H7z"/><circle cx="17.1" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg><span class="mdprint-lbl"></span>';
     _pb.onclick=function(){ try{ mdPrintHead(); mdPrintClean(true); mdPrintWrap(true); window.print(); }catch(e){} };
-    var _rh=host.querySelector('.rhead');
-    if(_rh) _rh.appendChild(_pb); else if(bar&&bar.parentNode) bar.parentNode.insertBefore(_pb,bar.nextSibling); else host.appendChild(_pb);
+    if(bar) bar.appendChild(_pb);
+    else { var _rh=host.querySelector('.rhead'); if(_rh) _rh.appendChild(_pb); else host.appendChild(_pb); }
+    mdPrintLabel(active);
   }
   if(!host.querySelector('#mdPrintHead')){
     var _ph=document.createElement('div');

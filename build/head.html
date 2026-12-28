@@ -2064,6 +2064,30 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
 #card .cardmenu{display:inline-flex;align-items:center;gap:6px;margin:0 8px 6px 0;padding:6px 10px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:600 12.5px/1 system-ui,sans-serif;cursor:pointer}
 #card .cardmenu:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:520px){.toolpanel.mdrawer{width:88vw!important}}
+/* ================= one pass over the controls, 28 Dec =================
+   One rule per approved change. Nothing here touches the card's own content:
+   these are the controls, their words and the phone bar. */
+/* the phone record bar: search, menu and back, three pills in one row */
+.cardsearch{display:inline-flex;align-items:center;gap:5px;margin:0 0 6px;padding:6px 10px;min-height:36px;
+  border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);
+  font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.cardsearch svg{display:block}
+.cardsearch:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the tab bar's print names the tab it prints. On a phone the tab's own pill
+   sits beside it, so the words come off there and the glyph stays. */
+.secbar #mdPrint{margin:0 0 0 auto;height:30px;padding:4px 9px;font-size:11.5px;border-radius:999px;align-self:center}
+@media(max-width:600px){.secbar #mdPrint{margin:0 0 0 auto;padding:4px 8px}.secbar #mdPrint .mdprint-lbl{display:none}}
+/* an excipient row's control says what it does: the x belongs to the sheet */
+.xrow.xrowtext{width:auto;height:28px;padding:0 10px;font-size:11.5px;font-weight:650;line-height:1;white-space:nowrap}
+@media(max-width:600px){.xrow.xrowtext{height:34px;padding:0 12px}}
+/* a drawer entry that leaves the app says so, and opens in its own tab */
+.tbtn .extmark{font-size:11px;line-height:1;margin-left:6px;opacity:.65}
+.sronly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* an empty letter is not a filter: it already looks inert, and now it is */
+#listctl .lt[aria-disabled="true"]{cursor:default}
+/* the line under an empty list that says where the thing is searched */
+.lfhint{margin:2px 0 8px;font-size:11.5px;line-height:1.45;color:#3d4a51}
+.lfhint[hidden]{display:none!important}
 </style>
 <style id="herohome-css">
 /* the home screen: header action, chips under the search, two cards, then the
@@ -2150,8 +2174,7 @@ header.hero .htop .hact{flex:0 0 auto!important;white-space:nowrap!important;pad
   header.hero .htop{flex-wrap:wrap!important;gap:8px!important}
   header.hero .htop .hbrand{order:1}
   header.hero .htop #btnNewFormula{order:2;margin-left:auto}
-  header.hero .htop #btnHeroTrials{order:3}
-  header.hero .htop #btnHContinue{order:4}
+  header.hero .htop #btnHContinue{order:3}
   header.hero .htop .hsearch{order:5;flex:1 1 100%!important;margin:2px 0 0!important}
   header.hero .htop .hact{padding:8px 10px!important;font-size:12px!important}
 }
@@ -2254,7 +2277,9 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
     <div class="searchbox hsearch"><input id="q" type="search" autocomplete="off" placeholder="Search API, Brand, Salt form..." aria-label="Search by API, brand or salt form"></div>
     <button type="button" class="hact" id="btnHContinue" hidden>Drafts</button>
     <button type="button" class="hact" id="btnNewFormula">Add an API</button>
-    <button type="button" class="hact" id="btnHeroTrials"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> My trials</button>
+    <!-- My trials used to sit here as well as in the filter band. It was the same
+         filter in two places, and the pill below is the one that carries the
+         count and sits with the other two, so the header copy is gone. -->
   </div>
 </div></header>
 <div class="wrap">
@@ -2284,24 +2309,24 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
       <div class="tgroup">
         <div class="tgh">Your work</div>
         <button type="button" class="tbtn tp" id="btnMine">My saved APIs <span class="n" id="mineN">0</span></button>
-        <button type="button" class="tbtn tp" id="btnDrafts" hidden>Drafts <span class="n" id="draftsN">0</span></button>
+        <button type="button" class="tbtn tp" id="btnDrafts">Drafts <span class="n" id="draftsN">0</span></button>
       </div>
       <div class="tgroup">
         <div class="tgh">Reference</div>
-        <a class="tbtn tp" id="btnChk" href="what-to-gather-first.html" data-doc>What to gather first</a>
+        <a class="tbtn tp ext" id="btnChk" href="what-to-gather-first.html" data-doc target="_blank" rel="noopener">What to gather first<span class="extmark" aria-hidden="true">&#8599;</span><span class="sronly">opens in a new tab</span></a>
         <button type="button" class="tbtn tp" id="btnExc">Excipients</button>
-        <a class="tbtn tp" id="btnSrc" href="sources-and-quality.html" data-doc>Sources and quality</a>
-        <a class="tbtn tp" id="btnSrcRec" href="how-a-record-is-built.html" data-doc>How a record is built</a>
+        <a class="tbtn tp ext" id="btnSrc" href="sources-and-quality.html" data-doc target="_blank" rel="noopener">Sources and quality<span class="extmark" aria-hidden="true">&#8599;</span><span class="sronly">opens in a new tab</span></a>
+        <a class="tbtn tp ext" id="btnSrcRec" href="how-a-record-is-built.html" data-doc target="_blank" rel="noopener">How a record is built<span class="extmark" aria-hidden="true">&#8599;</span><span class="sronly">opens in a new tab</span></a>
       </div>
       <div class="tgroup">
         <div class="tgh">About the tool</div>
-        <a class="tbtn tp" id="btnTest" href="self-checks.html" data-doc>Self-checks</a>
+        <a class="tbtn tp ext" id="btnTest" href="self-checks.html" data-doc target="_blank" rel="noopener">Self-checks<span class="extmark" aria-hidden="true">&#8599;</span><span class="sronly">opens in a new tab</span></a>
         <!-- the six statements about what this tool is and is not. The header used to
              carry the link; the landing page is one line now, so the drawer does, and
              it says exactly what the block says. -->
         <button type="button" class="tbtn tp" id="relyBtn" aria-expanded="false" aria-controls="relyPanel">Before you rely on this</button>
-        <a class="tbtn tp" id="btnAboutTool" href="about-this-tool.html" data-doc>About this tool</a>
-        <a class="tbtn tp" id="btnHelpTool" href="help-and-feedback.html" data-doc>Help and feedback</a>
+        <a class="tbtn tp ext" id="btnAboutTool" href="about-this-tool.html" data-doc target="_blank" rel="noopener">About this tool<span class="extmark" aria-hidden="true">&#8599;</span><span class="sronly">opens in a new tab</span></a>
+        <a class="tbtn tp ext" id="btnHelpTool" href="help-and-feedback.html" data-doc target="_blank" rel="noopener">Help and feedback<span class="extmark" aria-hidden="true">&#8599;</span><span class="sronly">opens in a new tab</span></a>
       </div>
     </div>
   </div>
@@ -2309,12 +2334,15 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
     <span class="flabel">Status</span>
     <button type="button" class="lf on" data-f="all">All <span class="n" id="lfAllN"></span></button>
     <button type="button" class="lf" data-f="pub">Published <span class="n" id="lfPubN"></span></button>
-    <!-- the trials pill is drawn by the script only when this browser holds a
-         saved trial: with none saved it can only return zero records -->
-    <button type="button" class="lf" data-f="trials" id="lfTrials" style="display:none">Records with my trials <span class="n" id="lfTrialsN"></span></button>
+    <!-- the trials pill is on the page at zero as well. A control that is drawn
+         only once a trial exists is a feature a first-time reader never learns
+         about: the count is what tells them it is empty, not the control's
+         absence. -->
+    <button type="button" class="lf" data-f="trials" id="lfTrials">Records with my trials <span class="n" id="lfTrialsN"></span></button>
     <button type="button" class="lfq" id="lfQ" aria-expanded="false" aria-controls="lfNote" title="How these counts are counted">?</button>
   </div>
   <div class="lfsum" id="lfSum"></div>
+  <div class="lfhint" id="lfHint" hidden></div>
   <div class="lffull" id="lfNote" hidden></div>
   <div class="chips" id="chips"></div>
   <div class="legend" id="legend"><b>Published</b>: the formula is published in the document named on the record's card, and the record carries that document's page and table. The badge is computed from the record, not typed: open <i>How a record is built</i> to see the fields behind it. This tool has not verified it independently, and it is not a pharmacopoeial text. <b>Starting range</b>: a typical starting range written by this tool around a document that lists the excipients, not a published formula.</div>

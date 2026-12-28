@@ -14,7 +14,6 @@ const styles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m
 
 const DOCS = [
   { fn: 'openChecklist',  slug: 'what-to-gather-first' },
-  { fn: 'openExcRef',     slug: 'excipients' },
   { fn: 'openSources',    slug: 'sources-and-quality' },
   { fn: 'openSrcRec',     slug: 'how-a-record-is-built' },
   { fn: 'openTests',      slug: 'self-checks' },

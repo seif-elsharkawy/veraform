@@ -162,10 +162,10 @@ function draftSyncButton(){
   var n=document.getElementById('draftsN');
   if(!b) return;
   b.hidden=false;
-  if(n){
-    if(DRAFTS.length){ n.textContent=String(DRAFTS.length); n.hidden=false; }
-    else { n.textContent=''; n.hidden=true; }
-  }
+  /* the count is shown at zero like My saved APIs': a control that carries its
+     zero tells the reader the list is empty, and one that drops its number
+     reads as a control with nothing behind it */
+  if(n){ n.textContent=String(DRAFTS.length); n.hidden=false; }
 }
 
 function draftSlugSafe(s){ return String(s==null?'':s); }

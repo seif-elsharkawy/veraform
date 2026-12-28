@@ -1293,8 +1293,11 @@ function gelCard(a){
    that leaves without it would be the one page where the tool stops being
    honest. */
 function briefBar(a){
-  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Print the one-page brief</button>'+
-    '<span class="small">A4, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
+  /* the record's own print: the tab bar's print takes the tab in front of the
+     reader, and this one takes the record, so the two controls say which is
+     which instead of both reading as "print" */
+  return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Print the record brief</button>'+
+    '<span class="small">The record on one A4 sheet, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
 }
 function briefHTML(){
   var card=document.getElementById('card');
@@ -4923,7 +4926,7 @@ function renderStudioExc(){
   var h='';
   if(!STU.exc.length) h='<p class="small">No excipients: the formula is the API alone.</p>';
   STU.exc.forEach(function(x,i){
-    h+='<div class="exc"><div class="excHead"><span>Excipient '+(i+1)+'</span><button type="button" class="xrow" data-exrm="'+i+'" aria-label="Remove">&times;</button></div>';
+    h+='<div class="exc"><div class="excHead"><span>Excipient '+(i+1)+'</span><button type="button" class="xrow xrowtext" data-exrm="'+i+'" aria-label="Remove this excipient row">Remove</button></div>';
     h+='<div class="grid2"><div class="fld" style="margin:0"><label>Ingredient</label><input data-ex="'+i+'" data-ek="name" autocomplete="off" value="'+esc(x.name)+'"></div>';
     h+='<div class="fld" style="margin:0"><label>Function</label><input data-ex="'+i+'" data-ek="role" autocomplete="off" value="'+esc(x.role)+'"></div></div>';
     h+='<div class="grid3"><div class="fld" style="margin:0"><label>Reference %</label><input data-ex="'+i+'" data-ek="ref" type="text" inputmode="decimal" dir="ltr" value="'+esc(String(x.ref))+'"></div>';
