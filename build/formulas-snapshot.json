@@ -7206,116 +7206,136 @@
    "refs": []
   }
  },
- {
-  "capsule": {
-   "reason": "Glimepiride is sold as tablets in Egypt; no capsule product was found in the market snapshot.",
-   "state": "none",
-   "refs": []
-  },
-  "basis": "Excipient list from the glimepiride tablet label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 2 mg glimepiride tablet was opened in the sources searched, so the percentages here are still this tool's proposal.",
-  "dose": "1-4 mg once daily before breakfast (up to 8 mg/day)",
-  "factor": 1,
-  "tw": 117.5,
-  "coatType": "cosmetic",
-  "ph": "Stable as a solid at pH 5-8; hydrolyses slowly in strong acid and alkali. No pH-driven impurity route at normal storage.",
+{
   "id": "glimepiride",
   "name": "Glimepiride",
-  "process": "Direct compression; micronise the API and use a validated geometric dilution",
-  "_meta": {
-   "schemaName": "veraform.formula-record",
-   "revision": 2,
-   "order": 29,
-   "referencesKeyedBy": "id",
-   "schema": 2,
-   "source": "veraform index.html, build/data-blocks.html"
-  },
-  "refs": [
-   "s-rolzka475e",
-   "s-32zlmy7dhr",
-   "s-3vxk4jownd",
-   "s-hudejup2ht",
-   "s-xqaapx2x5e"
+  "aliases": [
+   "glimepiride",
+   "amaryl",
+   "diabenor",
+   "جليمبيريد",
+   "أماريل"
   ],
+  "cls": "Sulfonylurea antidiabetic (third generation)",
   "bcs": "II - low solubility, high permeability",
-  "bandUnits": {
-   "MCC PH102": "%",
-   "Colloidal silicon dioxide": "%",
-   "Lactose monohydrate": "%",
-   "Magnesium stearate": "%",
-   "Povidone K30": "%",
-   "Sodium starch glycolate": "%"
-  },
+  "dose": "1-4 mg once daily before breakfast (up to 8 mg/day)",
+  "sol": "Practically insoluble in water; solubility rises above pH 5, so the 1-4 mg dose dissolves slowly even in gastric fluid.",
+  "ph": "Stable as a solid at pH 5-8; hydrolyses slowly in strong acid and alkali. No pH-driven impurity route at normal storage.",
+  "challenge": "A 1-2% drug load with a poorly soluble API: content uniformity and dissolution are both tight, and they are fixed by different levers, blending versus particle size.",
+  "process": "Direct compression; micronise the API and use a validated geometric dilution",
+  "basis": "Composition from CN 101433524 A (Shanghai Fosun Pharmaceutical Group, published 20 May 2009), Example 2, '1000 glimepiride tablets (specification 2mg)', printed as grams per 1000 tablets with the patent's own percentages and used as printed: glimepiride 2 g (3.1%), lactose 15 g (23.6%), microcrystalline cellulose 15 g (23.6%), pregelatinised starch 30 g (47.2%), hypromellose 1 g (1.6%) and magnesium stearate 0.6 g (0.9%). One gram per 1000 tablets is one milligram per tablet, so the rows read 2 / 15 / 15 / 30 / 1 / 0.6 mg and the tablet is 63.6 mg. The patent calls them tablets and prints no coating: the marketed tablets this record's brand list names are film coated, and that coat is not in these figures.",
   "cautions": [
    "At a 1.7% drug load the blend is a low-dose blend by any definition. Validate uniformity, and consider a common blend across 1/2/3/4 mg with a coloured coat to tell strengths apart.",
    "Micronised API dissolves faster but flows worse; that trade-off is the whole development.",
    "Lactose is the reference filler; the API is a sulfonylurea with an acidic NH, so run a 40 C/75% RH check for browning.",
    "Do not over-lubricate: at 1.3% magnesium stearate the dissolution of a 2 mg tablet is already at risk."
   ],
-  "methods": {
-   "tablet": {
-    "fda": {
-     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
-     "note": "The FDA database publishes recommended methods, not requirements, and carries no acceptance criteria for any drug. The row was updated 07/23/2004.",
-     "rows": [
-      {
-       "form": "Tablet",
-       "speed": "75",
-       "upd": "07/23/2004",
-       "n": "Glimepiride",
-       "med": "Phosphate Buffer, pH 7.8",
-       "app": "II (Paddle)",
-       "vol": "900",
-       "t": "5, 10, 15 and 30"
-      }
-     ]
-    },
-    "usp": {
-     "match": "The database lists 3 rows that name this product and this dosage form: Glimepiride Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one.",
-     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
-     "rows": [
-      {
-       "ph": "7.8",
-       "med": "phosphate buffer",
-       "proc": "HPLC",
-       "t": "15 min",
-       "vol": "900 mL",
-       "exc": "centrifugation",
-       "speed": "75 rpm",
-       "app": "Apparatus 2",
-       "n": "Glimepiride Tablets"
-      },
-      {
-       "proc": "HPLC",
-       "app": "Apparatus 2",
-       "speed": "75 rpm",
-       "n": "Glimepiride Tablets",
-       "ph": "7.8",
-       "vol": "900 mL",
-       "t": "45 min",
-       "exc": "",
-       "med": "phosphate buffer"
-      },
-      {
-       "med": "phosphate buffer",
-       "exc": "",
-       "t": "20 min",
-       "vol": "900 mL",
-       "proc": "HPLC",
-       "n": "Glimepiride Tablets",
-       "ph": "7.8",
-       "app": "Apparatus 2",
-       "speed": "75 rpm"
-      }
-     ]
-    }
-   }
-  },
-  "sol": "Practically insoluble in water; solubility rises above pH 5, so the 1-4 mg dose dissolves slowly even in gastric fluid.",
-  "coatName": "Opadry (HPMC) 2-3% weight gain; the colour identifies the strength",
-  "challenge": "A 1-2% drug load with a poorly soluble API: content uniformity and dissolution are both tight, and they are fixed by different levers, blending versus particle size.",
-  "cls": "Sulfonylurea antidiabetic (third generation)",
-  "brandNote": "",
+  "refs": [
+   "s-rolzka475e",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd",
+   "s-hudejup2ht",
+   "s-xqaapx2x5e",
+   "s-cn10143352"
+  ],
+  "tw": 63.6,
+  "formula": [
+   [
+    "Glimepiride",
+    "Active",
+    3.1,
+    2.0,
+    "Printed as 2 g per 1000 tablets (3.1%); 2 mg is the example's own specification.",
+    null,
+    null,
+    0,
+    "no band for this row - CN 101433524 A, Example 2, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Lactose monohydrate",
+    "Diluent",
+    23.6,
+    15.0,
+    "Printed as 15 g per 1000 tablets (23.6%).",
+    null,
+    null,
+    0,
+    "no band for this row - CN 101433524 A, Example 2, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Microcrystalline cellulose",
+    "Diluent",
+    23.6,
+    15.0,
+    "Printed as 15 g per 1000 tablets (23.6%).",
+    null,
+    null,
+    0,
+    "no band for this row - CN 101433524 A, Example 2, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Pregelatinised starch",
+    "Disintegrant / binder",
+    47.2,
+    30.0,
+    "Printed as 30 g per 1000 tablets (47.2%).",
+    null,
+    null,
+    0,
+    "no band for this row - CN 101433524 A, Example 2, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Hypromellose",
+    "Binder",
+    1.6,
+    1.0,
+    "Printed as 1 g per 1000 tablets (1.6%).",
+    null,
+    null,
+    0,
+    "no band for this row - CN 101433524 A, Example 2, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.9,
+    0.6,
+    "Printed as 0.6 g per 1000 tablets (0.9%).",
+    null,
+    null,
+    0,
+    "no band for this row - CN 101433524 A, Example 2, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ]
+  ],
   "doseUnit": "mg",
+  "refDose": 2,
+  "factor": 1.0,
+  "doseMode": "scale",
+  "capsule": {
+   "state": "none",
+   "reason": "Glimepiride is sold as tablets in Egypt; no capsule product was found in the market snapshot.",
+   "refs": []
+  },
+  "coatType": "none",
+  "coatName": "No coat: the patent prints none. These are the patent's core figures only.",
   "brands": {
    "tablet": [
     [
@@ -7350,153 +7370,82 @@
     ]
    ]
   },
-  "aliases": [
-   "glimepiride",
-   "amaryl",
-   "diabenor",
-   "جليمبيريد",
-   "أماريل"
-  ],
-  "refDose": 2,
-  "formula": [
-   [
-    "Glimepiride",
-    "Active",
-    1.7,
-    2,
-    "The label claim; the 1 mg strength uses the same blend at half the API share.",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "Lactose monohydrate",
-    "Diluent",
-    51.1,
-    60,
-    "The reference filler and the bulk of the tablet.",
-    10,
-    90,
-    0,
-    "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.13 'Pharmatose 150M': 'Lactose monohydrate. Lactose is probably the most common diluent in tablets; used in 10-90% concentration. The basis is stated only as concentration, not w/w. The same 10-90% is given word for word to microcrystalline cellulose (section 1.3.3) and to mannitol (section 1.3.9), so this is the author's generic diluent band and not a finding specific to lactose. No page number is claimed: the section numbering was read from the publisher's preview, which carries no page markers.'",
-    null,
-    null
-   ],
-   [
-    "MCC PH102",
-    "Diluent / dry binder",
-    34,
-    40,
-    "Gives the small tablet its strength.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "lo": 10,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
-      "hi": 90
-     }
-    ]
-   ],
-   [
-    "Sodium starch glycolate",
-    "Disintegrant",
-    6.8,
-    8,
-    "The reference disintegrant; swells fast in a small compact.",
-    2,
-    8,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.663: disintegrant 2-8% w/w, optimum about 4% (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): sodium starch glycolate as disintegrant 2-8%.",
-      "lo": 2,
-      "hi": 8
-     }
-    ]
-   ],
-   [
-    "Povidone K30",
-    "Binder",
-    4.3,
-    5,
-    "Dry binder; in the reference product.",
-    0.5,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.582: tablet binder, tablet diluent or coating agent 0.5-5% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 5,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration).",
-      "lo": 0.5
-     }
-    ]
-   ],
-   [
-    "Colloidal silicon dioxide",
-    "Glidant",
-    0.9,
-    1,
-    "This tool’s addition: the label this record cites does not list it, so this level is a proposal and not the product’s. Flow aid for a low-dose blend.",
-    0.1,
-    1,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.186: glidant 0.1-1.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 0.5,
-      "lo": 0.1,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): colloidal silicon dioxide as glidant 0.1-0.5%."
-     },
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%.",
-      "hi": 1,
-      "lo": 0.1
-     }
-    ]
-   ],
-   [
-    "Magnesium stearate",
-    "Lubricant",
-    1.3,
-    1.5,
-    "Ejection aid.",
-    0.25,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "hi": 2,
-      "lo": 0.5,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%."
-     },
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5,
-      "lo": 0.2
-     }
-    ]
-   ]
-  ],
-  "doseMode": "scale"
+  "brandNote": "",
+  "bandUnits": {
+   "Lactose monohydrate": "%",
+   "MCC PH102": "%",
+   "Sodium starch glycolate": "%",
+   "Povidone K30": "%",
+   "Colloidal silicon dioxide": "%",
+   "Magnesium stearate": "%"
+  },
+  "methods": {
+   "tablet": {
+    "usp": {
+     "rows": [
+      {
+       "n": "Glimepiride Tablets",
+       "app": "Apparatus 2",
+       "speed": "75 rpm",
+       "med": "phosphate buffer",
+       "ph": "7.8",
+       "vol": "900 mL",
+       "t": "15 min",
+       "proc": "HPLC",
+       "exc": "centrifugation"
+      },
+      {
+       "n": "Glimepiride Tablets",
+       "app": "Apparatus 2",
+       "speed": "75 rpm",
+       "med": "phosphate buffer",
+       "ph": "7.8",
+       "vol": "900 mL",
+       "t": "45 min",
+       "proc": "HPLC",
+       "exc": ""
+      },
+      {
+       "n": "Glimepiride Tablets",
+       "app": "Apparatus 2",
+       "speed": "75 rpm",
+       "med": "phosphate buffer",
+       "ph": "7.8",
+       "vol": "900 mL",
+       "t": "20 min",
+       "proc": "HPLC",
+       "exc": ""
+      }
+     ],
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database lists 3 rows that name this product and this dosage form: Glimepiride Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
+    },
+    "fda": {
+     "rows": [
+      {
+       "n": "Glimepiride",
+       "form": "Tablet",
+       "app": "II (Paddle)",
+       "speed": "75",
+       "med": "Phosphate Buffer, pH 7.8",
+       "vol": "900",
+       "t": "5, 10, 15 and 30",
+       "upd": "07/23/2004"
+      }
+     ],
+     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
+     "note": "The FDA database publishes recommended methods, not requirements, and carries no acceptance criteria for any drug. The row was updated 07/23/2004."
+    }
+   }
+  },
+  "_meta": {
+   "schemaName": "veraform.formula-record",
+   "revision": 2,
+   "order": 29,
+   "referencesKeyedBy": "id",
+   "schema": 2,
+   "source": "veraform index.html, build/data-blocks.html"
+  }
  },
  {
   "dose": "100 mg once daily (50 mg in moderate renal impairment)",
@@ -8584,17 +8533,168 @@
   },
   "bcs": "II - low solubility, high permeability"
  },
- {
-  "_meta": {
-   "source": "veraform index.html, build/data-blocks.html",
-   "revision": 2,
-   "schemaName": "veraform.formula-record",
-   "order": 34,
-   "referencesKeyedBy": "id",
-   "schema": 2
-  },
+{
+  "id": "esomeprazole",
+  "name": "Esomeprazole 20 mg gastro-resistant capsule",
+  "aliases": [
+   "esomeprazole",
+   "nexium",
+   "esomeprazole magnesium",
+   "إيزوميبرازول",
+   "نيكسيوم"
+  ],
+  "cls": "Proton pump inhibitor (the S-isomer of omeprazole)",
   "bcs": "III",
+  "dose": "20-40 mg once daily before food",
+  "sol": "Practically insoluble in water at neutral pH; soluble in alkaline solution and it degrades in acid.",
+  "ph": "Degrades within minutes in acid and is stable above pH 7. The pellet needs an alkaline core (magnesium carbonate and oxide) and an enteric coat, and the two must not touch without a separating layer.",
+  "challenge": "The same two problems as omeprazole, acid instability and incompatibility with the enteric polymer, at a lower dose and a smaller pellet load.",
+  "process": "Drug layering onto sugar spheres in a fluid bed, subcoat, enteric coat, then fill into hard capsules",
+  "basis": "Excipient list from the esomeprazole magnesium capsule label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 20 mg esomeprazole capsule is published - EP 2 345 408 A2, Examples 1-2, printed in milligrams per capsule - but those examples print the active as 'Esomeprazole 20' dissolved with potassium hydroxide and meglumine, which is the free acid, while this record is the magnesium trihydrate at 22.4 mg, so it is not the composition on this card: the percentages here are still this tool's proposal.",
+  "cautions": [
+   "Subcoat first: esomeprazole in direct contact with the methacrylic acid copolymer degrades.",
+   "Keep the finished pellet at or below 1.5% water and put a desiccant in the pack.",
+   "No acidic excipients and no acidic granulating liquid; the alkaline core is what makes the coating step possible.",
+   "The 40 mg strength doubles the drug layer on the same sugar sphere: check that the pellet still fits the capsule size."
+  ],
+  "refs": [
+   "s-i6yqebijdh",
+   "s-aga6p3bhfo",
+   "s-3vxk4jownd",
+   "s-32zlmy7dhr",
+   "s-hudejup2ht"
+  ],
+  "tw": 214.4,
+  "formula": [
+   [
+    "Esomeprazole magnesium trihydrate (22.4 mg delivers 20 mg esomeprazole base)",
+    "Active",
+    10.4,
+    22.4,
+    "20 mg of esomeprazole is 22.4 mg of the magnesium salt.",
+    null,
+    null,
+    0,
+    null,
+    null,
+    null
+   ],
+   [
+    "Sugar spheres (20/25 mesh)",
+    "Pellet core",
+    65.3,
+    140.0,
+    "Inert, round cores; the geometry is what makes the coat uniform.",
+    55,
+    68,
+    0,
+    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
+    null,
+    null
+   ],
+   [
+    "Hypromellose",
+    "Binder (drug layering)",
+    1.9,
+    4.0,
+    "Binds the drug layer to the sphere.",
+    2,
+    5,
+    0,
+    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.326: binder in wet- or dry-granulation 2-5% w/w (the monograph states it in prose as % w/w).",
+    null,
+    null
+   ],
+   [
+    "Magnesium carbonate",
+    "Alkaliniser",
+    3.7,
+    8.0,
+    "Keeps the drug layer alkaline so the benzimidazole does not degrade during layering.",
+    2,
+    5,
+    0,
+    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
+    null,
+    null
+   ],
+   [
+    "Methacrylic acid-ethyl acrylate copolymer",
+    "Enteric polymer",
+    13.1,
+    28.0,
+    "Dissolves above pH 5.5, so release happens in the small intestine.",
+    10,
+    16,
+    0,
+    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
+    null,
+    null
+   ],
+   [
+    "Triethyl citrate",
+    "Plasticiser",
+    1.4,
+    3.0,
+    "Keeps the enteric film flexible.",
+    1,
+    2,
+    0,
+    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
+    null,
+    null
+   ],
+   [
+    "Talc",
+    "Anti-tacking",
+    2.8,
+    6.0,
+    "Stops the pellets sticking during coating.",
+    1.0,
+    10.0,
+    0,
+    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
+    null,
+    null,
+    [
+     {
+      "lo": 1.0,
+      "hi": 5.0,
+      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%."
+     }
+    ]
+   ],
+   [
+    "Mono- and diglycerides",
+    "Glidant / anti-tacking",
+    1.4,
+    3.0,
+    "In the reference product; improves pellet flow and film slip.",
+    1,
+    2,
+    0,
+    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
+    null,
+    null
+   ]
+  ],
+  "doseUnit": "mg",
+  "refDose": 20,
+  "factor": 1.12,
+  "doseMode": "scale",
   "capsule": {
+   "state": "full",
+   "kind": "Hard capsule, enteric-coated pellets",
+   "size": "2",
+   "fill": 214.4,
+   "refDose": 20,
+   "factor": 1.12,
+   "sizeNote": "214 mg of pellets fits a size 2 capsule at a bulk density of about 0.7 g/mL (calculated from the capsule size table, not stated in a published formula)",
+   "process": "Drug layering and coating in a fluid bed; dry to 1.5% water, then fill 214 mg of pellets per capsule with a desiccant in the pack",
+   "reason": "Esomeprazole is not made as a powder capsule: it is enteric-coated pellets filled into a hard capsule. The fill weight follows the pellet formula above.",
+   "refs": [
+    "s-i6yqebijdh"
+   ],
    "formula": [
     [
      "Esomeprazole magnesium trihydrate",
@@ -8607,72 +8707,55 @@
      "Sugar spheres (20/25 mesh)",
      "Pellet core",
      65.3,
-     140,
+     140.0,
      "Inert cores for uniform coating."
     ],
     [
      "Hypromellose",
      "Binder (drug layering)",
      1.9,
-     4,
+     4.0,
      "Binds the drug layer."
     ],
     [
      "Magnesium carbonate",
      "Alkaliniser",
      3.7,
-     8,
+     8.0,
      "Keeps the drug layer alkaline."
     ],
     [
      "Methacrylic acid-ethyl acrylate copolymer",
      "Enteric polymer",
      13.1,
-     28,
+     28.0,
      "Releases the drug above pH 5.5."
     ],
     [
      "Triethyl citrate",
      "Plasticiser",
      1.4,
-     3,
+     3.0,
      "Film flexibility."
     ],
     [
      "Talc",
      "Anti-tacking",
      2.8,
-     6,
+     6.0,
      "Anti-tacking in the coat."
     ],
     [
      "Mono- and diglycerides",
      "Glidant",
      1.4,
-     3,
+     3.0,
      "Pellet flow and film slip."
     ]
-   ],
-   "sizeNote": "214 mg of pellets fits a size 2 capsule at a bulk density of about 0.7 g/mL (calculated from the capsule size table, not stated in a published formula)",
-   "process": "Drug layering and coating in a fluid bed; dry to 1.5% water, then fill 214 mg of pellets per capsule with a desiccant in the pack",
-   "refs": [
-    "s-i6yqebijdh"
-   ],
-   "factor": 1.12,
-   "refDose": 20,
-   "reason": "Esomeprazole is not made as a powder capsule: it is enteric-coated pellets filled into a hard capsule. The fill weight follows the pellet formula above.",
-   "size": "2",
-   "state": "full",
-   "fill": 214.4,
-   "kind": "Hard capsule, enteric-coated pellets"
+   ]
   },
-  "challenge": "The same two problems as omeprazole, acid instability and incompatibility with the enteric polymer, at a lower dose and a smaller pellet load.",
-  "ph": "Degrades within minutes in acid and is stable above pH 7. The pellet needs an alkaline core (magnesium carbonate and oxide) and an enteric coat, and the two must not touch without a separating layer.",
-  "tw": 214.4,
-  "process": "Drug layering onto sugar spheres in a fluid bed, subcoat, enteric coat, then fill into hard capsules",
-  "brandNote": "Nexium and the Egyptian 20/40 mg products are capsules or enteric-coated tablets; the tablet strengths are a different dosage form and are not covered by this pellet formula.",
-  "id": "esomeprazole",
   "coatType": "enteric",
+  "coatName": "HPMC subcoat then methacrylic acid-ethyl acrylate copolymer (pellets coated, not the capsule)",
   "brands": {
    "capsule": [
     [
@@ -8702,18 +8785,16 @@
     ]
    ]
   },
+  "brandNote": "Nexium and the Egyptian 20/40 mg products are capsules or enteric-coated tablets; the tablet strengths are a different dosage form and are not covered by this pellet formula.",
   "bandUnits": {
-   "Mono- and diglycerides": "%",
-   "Magnesium carbonate": "%",
    "Sugar spheres (20/25 mesh)": "%",
+   "Hypromellose": "%",
+   "Magnesium carbonate": "%",
+   "Methacrylic acid-ethyl acrylate copolymer": "%",
    "Triethyl citrate": "%",
    "Talc": "%",
-   "Methacrylic acid-ethyl acrylate copolymer": "%",
-   "Hypromellose": "%"
+   "Mono- and diglycerides": "%"
   },
-  "basis": "Excipient list from the esomeprazole magnesium capsule label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 20 mg esomeprazole capsule is published - EP 2 345 408 A2, Examples 1-2, printed in milligrams per capsule - and its full table was not read in this pass, so it is not the composition on this card: the percentages here are still this tool's proposal.",
-  "factor": 1.12,
-  "bcsNote": "Class III, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 119. This card printed \"not established here\" until that row was applied.",
   "methods": {
    "tablet": {
     "none": "No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists."
@@ -8722,147 +8803,15 @@
     "none": "No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists."
    }
   },
-  "doseUnit": "mg",
-  "refs": [
-   "s-i6yqebijdh",
-   "s-aga6p3bhfo",
-   "s-3vxk4jownd",
-   "s-32zlmy7dhr",
-   "s-hudejup2ht"
-  ],
-  "name": "Esomeprazole 20 mg gastro-resistant capsule",
-  "coatName": "HPMC subcoat then methacrylic acid-ethyl acrylate copolymer (pellets coated, not the capsule)",
-  "cautions": [
-   "Subcoat first: esomeprazole in direct contact with the methacrylic acid copolymer degrades.",
-   "Keep the finished pellet at or below 1.5% water and put a desiccant in the pack.",
-   "No acidic excipients and no acidic granulating liquid; the alkaline core is what makes the coating step possible.",
-   "The 40 mg strength doubles the drug layer on the same sugar sphere: check that the pellet still fits the capsule size."
-  ],
-  "formula": [
-   [
-    "Esomeprazole magnesium trihydrate (22.4 mg delivers 20 mg esomeprazole base)",
-    "Active",
-    10.4,
-    22.4,
-    "20 mg of esomeprazole is 22.4 mg of the magnesium salt.",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "Sugar spheres (20/25 mesh)",
-    "Pellet core",
-    65.3,
-    140,
-    "Inert, round cores; the geometry is what makes the coat uniform.",
-    55,
-    68,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Hypromellose",
-    "Binder (drug layering)",
-    1.9,
-    4,
-    "Binds the drug layer to the sphere.",
-    2,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.326: binder in wet- or dry-granulation 2-5% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null
-   ],
-   [
-    "Magnesium carbonate",
-    "Alkaliniser",
-    3.7,
-    8,
-    "Keeps the drug layer alkaline so the benzimidazole does not degrade during layering.",
-    2,
-    5,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Methacrylic acid-ethyl acrylate copolymer",
-    "Enteric polymer",
-    13.1,
-    28,
-    "Dissolves above pH 5.5, so release happens in the small intestine.",
-    10,
-    16,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Triethyl citrate",
-    "Plasticiser",
-    1.4,
-    3,
-    "Keeps the enteric film flexible.",
-    1,
-    2,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Talc",
-    "Anti-tacking",
-    2.8,
-    6,
-    "Stops the pellets sticking during coating.",
-    1,
-    10,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "lo": 1,
-      "hi": 5,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%."
-     }
-    ]
-   ],
-   [
-    "Mono- and diglycerides",
-    "Glidant / anti-tacking",
-    1.4,
-    3,
-    "In the reference product; improves pellet flow and film slip.",
-    1,
-    2,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ]
-  ],
-  "dose": "20-40 mg once daily before food",
-  "sol": "Practically insoluble in water at neutral pH; soluble in alkaline solution and it degrades in acid.",
-  "cls": "Proton pump inhibitor (the S-isomer of omeprazole)",
-  "aliases": [
-   "esomeprazole",
-   "nexium",
-   "esomeprazole magnesium",
-   "إيزوميبرازول",
-   "نيكسيوم"
-  ],
-  "doseMode": "scale",
-  "refDose": 20
+  "bcsNote": "Class III, from the NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 119. This card printed \"not established here\" until that row was applied.",
+  "_meta": {
+   "source": "veraform index.html, build/data-blocks.html",
+   "revision": 2,
+   "schemaName": "veraform.formula-record",
+   "order": 34,
+   "referencesKeyedBy": "id",
+   "schema": 2
+  }
  },
 {
   "id": "pantoprazole",
