@@ -3337,7 +3337,14 @@ function cardSummary(a,res,isCap){
   var _fac=(a&&a.factor!=null&&isFinite(Number(a.factor))&&Number(a.factor)>0)?Number(a.factor):1;
   var _rd=(a&&a.refDose!=null&&isFinite(Number(a.refDose)))?Number(a.refDose):null;
   var _facNote='';
-  if(_fac!==1&&_rd!=null&&apiMg!=null&&((a&&a.doseUnit)||'mg')==='mg'&&Math.abs(Number(apiMg)-_rd)>=0.05){
+  /* ...and only where the printed active mass really is the dose times that
+     factor. A document's own figure can sit above the exact equivalent - the
+     levofloxacin paper prints 530.5 mg of the hemihydrate for a 500 mg tablet,
+     about 3.5% over the 512.4 mg the factor gives - and the clause would then
+     state an arithmetic that is not the card's. The row's own note carries the
+     explanation there, so nothing is added here. */
+  if(_fac!==1&&_rd!=null&&apiMg!=null&&((a&&a.doseUnit)||'mg')==='mg'&&Math.abs(Number(apiMg)-_rd)>=0.05
+     &&Math.abs(Number(apiMg)-_rd*_fac)<=Math.max(0.05,_rd*_fac*0.005)){
     _facNote=', which is the record\u2019s '+fmt(_rd)+' mg dose at its own '+String(Math.round(_fac*1000)/1000)+' salt/hydrate factor';
   }
   if(w!=null) line+=' The tablet weighs '+fmt(w)+' mg'+(apiMg!=null?' and carries '+fmt(apiMg)+' mg of active'+_facNote:'')+'.';

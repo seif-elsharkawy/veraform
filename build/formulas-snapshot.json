@@ -4228,15 +4228,50 @@
    "Croscarmellose sodium": "%"
   }
  },
- {
-  "basis": "Composition from EP 0 679 400 A1 (Pfizer), azithromycin capsule formulations, Tables I-II: a 250 mg azithromycin capsule with a 470 mg fill in a size 0 capsule. The 500 mg film-coated tablet is a separate record with its own sources.",
+{
+  "id": "azithromycin-250",
+  "name": "Azithromycin dihydrate 250 mg capsule",
+  "aliases": [
+   "azithromycin",
+   "zithromax",
+   "azithral",
+   "أزيثرومايسين",
+   "زيثروماكس"
+  ],
+  "cls": "Macrolide antibiotic (azalide)",
   "bcs": "II/IV - low solubility; absorption is permeability-limited (WHO list)",
-  "brandNote": "Capsules are the form this record covers; the 500 mg film-coated tablet is its own record.",
   "dose": "500 mg once daily for 3 days, or 500 mg then 250 mg daily; 2 g single dose for chlamydia",
+  "sol": "Low in water; solubility rises in acid. The dihydrate is the commercial form.",
+  "ph": "Unusually acid-stable for a macrolide (that is its advantage over erythromycin); the practical risks are heat and moisture, not gastric acid.",
+  "challenge": "High dose, low solubility, very bitter, and a hydrate that must not be over-dried. Needs granulation and a film coat.",
+  "process": "Dry granulation, filled into size 0 opaque locking capsules",
+  "basis": "Composition from EP 0 679 400 A1 (Pfizer), published 2 November 1995, Example 2, Table II, printed in milligrams per capsule and used as printed: azithromycin dihydrate 262.05 mg, lactose anhydrous 151.55 mg, corn starch hydrous 47.00 mg and magnesium stearate/sodium lauryl sulfate (90/10) 9.40 mg, adding to the 470.00 mg the table prints as its total, filled into a size 0 opaque locking capsule. The 262.05 mg is the table's own figure for 250 mg of azithromycin at a bulk potency of 95.4%, as its footnote says, not this tool's adjustment. The percentages here are this tool's division of each printed mass by that 470.00 mg, because the table prints no percentages. This is an example capsule in a patent, not the marketed product. The 500 mg film-coated tablet is a separate record with its own sources.",
+  "cautions": [
+   "Do not over-dry: the dihydrate can lose water and the crystal form changes. Cap the drying temperature around 50-60 C.",
+   "Bitterness is extreme; an uncoated tablet is not acceptable to patients.",
+   "Absorption is permeability-limited, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
+   "The reference coat contains lactose: declare it for lactose-intolerant patients."
+  ],
+  "refs": [
+   "s-2mrnmivs2i"
+  ],
+  "doseUnit": "mg",
+  "refDose": 250,
+  "factor": 1.0482,
+  "doseMode": "scale",
   "capsule": {
    "state": "full",
+   "kind": "Hard capsule, powder fill",
+   "size": "0",
+   "fill": 470.0,
+   "refDose": 250,
    "factor": 1.0482,
-   "sizeNote": "470 mg fill in a size 0 capsule: this tool's proposal, not a figure any document states",
+   "sizeNote": "470 mg fill in a size 0 capsule, as stated in the source",
+   "process": "Dry granulation, filled into size 0 opaque locking capsules",
+   "reason": "A published 250 mg azithromycin capsule formula with full amounts, filled into a size 0 capsule.",
+   "refs": [
+    "s-2mrnmivs2i"
+   ],
    "formula": [
     [
      "Azithromycin dihydrate",
@@ -4255,29 +4290,19 @@
     [
      "Maize starch",
      "Diluent / dry binder",
-     10,
-     47,
+     10.0,
+     47.0,
      "Dry binder for the granulation; also aids disintegration."
     ],
     [
      "Magnesium stearate / sodium lauryl sulfate (90/10)",
      "Lubricant / wetting agent",
-     2,
+     2.0,
      9.4,
      "The SLS improves wetting of a poorly soluble drug; the stearate lubricates the fill."
     ]
-   ],
-   "size": "0",
-   "fill": 470,
-   "kind": "Hard capsule, powder fill",
-   "process": "Dry granulation, filled into size 0 opaque locking capsules",
-   "refDose": 250,
-   "reason": "This tool's proposal for a 250 mg azithromycin capsule: a 470 mg fill in a size 0 shell. No document was found that states these four levels.",
-   "refs": [
-    "s-2mrnmivs2i"
    ]
   },
-  "challenge": "High dose, low solubility, very bitter, and a hydrate that must not be over-dried. Needs granulation and a film coat.",
   "brands": {
    "capsule": [
     [
@@ -4312,57 +4337,33 @@
     ]
    ]
   },
+  "brandNote": "Capsules are the form this record covers; the 500 mg film-coated tablet is its own record.",
   "methods": {
    "capsule": {
+    "usp": {
+     "rows": [
+      {
+       "n": "Azithromycin Capsules",
+       "app": "Apparatus 2",
+       "speed": "100 rpm",
+       "med": "sodium phosphate buffer",
+       "ph": "6",
+       "vol": "900 mL",
+       "t": "45 min",
+       "proc": "HPLC",
+       "exc": "use water w/ resistivity NLT 18MO-cm, amperometric detector"
+      }
+     ],
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database row names the product and the dosage form, Azithromycin Capsules. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
+    },
     "fda": {
      "rows": [],
      "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
      "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to USP” (row updated 12/22/2016). It adds nothing except the fact that FDA sets no separate method for it."
-    },
-    "usp": {
-     "match": "The database row names the product and the dosage form, Azithromycin Capsules. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one.",
-     "rows": [
-      {
-       "n": "Azithromycin Capsules",
-       "exc": "use water w/ resistivity NLT 18MO-cm, amperometric detector",
-       "vol": "900 mL",
-       "ph": "6",
-       "med": "sodium phosphate buffer",
-       "t": "45 min",
-       "speed": "100 rpm",
-       "proc": "HPLC",
-       "app": "Apparatus 2"
-      }
-     ],
-     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026"
     }
    }
   },
-  "doseMode": "scale",
-  "factor": 1.0482,
-  "cls": "Macrolide antibiotic (azalide)",
-  "aliases": [
-   "azithromycin",
-   "zithromax",
-   "azithral",
-   "أزيثرومايسين",
-   "زيثروماكس"
-  ],
-  "refDose": 250,
-  "sol": "Low in water; solubility rises in acid. The dihydrate is the commercial form.",
-  "ph": "Unusually acid-stable for a macrolide (that is its advantage over erythromycin); the practical risks are heat and moisture, not gastric acid.",
-  "cautions": [
-   "Do not over-dry: the dihydrate can lose water and the crystal form changes. Cap the drying temperature around 50-60 C.",
-   "Bitterness is extreme; an uncoated tablet is not acceptable to patients.",
-   "Absorption is permeability-limited, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
-   "The reference coat contains lactose: declare it for lactose-intolerant patients."
-  ],
-  "refs": [
-   "s-2mrnmivs2i"
-  ],
-  "doseUnit": "mg",
-  "id": "azithromycin-250",
-  "name": "Azithromycin dihydrate 250 mg capsule",
   "_meta": {
    "source": "veraform index.html, build/data-blocks.html",
    "referencesKeyedBy": "id",
@@ -4370,8 +4371,7 @@
    "order": 16,
    "schemaName": "veraform.formula-record",
    "revision": 2
-  },
-  "process": "Dry granulation, filled into size 0 opaque locking capsules"
+  }
  },
  {
   "saltBasis": "The label claim on this card is berberine hydrochloride, the salt: the 100 mg strength is 100 mg of the hydrochloride as the label writes it, and no base conversion is applied because the claim is written on the salt. A product that states its strength as berberine base would need a different factor, and this tool would say so on the row.",
@@ -5466,15 +5466,191 @@
   "id": "cefuroxime",
   "brandNote": ""
  },
- {
+{
+  "id": "levofloxacin",
+  "name": "Levofloxacin",
+  "aliases": [
+   "levofloxacin",
+   "tavanic",
+   "levoflox",
+   "ليفوفلوكساسين",
+   "تافانيك"
+  ],
+  "cls": "Fluoroquinolone antibiotic (the S-enantiomer of ofloxacin)",
+  "bcs": "I - high solubility, high permeability (biowaiver monograph)",
   "dose": "250-750 mg once daily",
-  "bandUnits": {
-   "MCC PH102": "%",
-   "Croscarmellose sodium": "%",
-   "Magnesium stearate": "%",
-   "Povidone K30": "%",
-   "Colloidal silicon dioxide": "%"
+  "sol": "Freely soluble in water across the physiological range; solubility is not the limitation at any strength.",
+  "ph": "Stable in solution and as a solid between pH 3 and 7; degrades under strong light. It chelates di- and trivalent cations, which matters for excipient choice more than for assay.",
+  "challenge": "High dose and a high drug load (about 78%), on a tablet that must still disintegrate fast; photodegradation and metal chelation are the two formulation traps.",
+  "process": "Direct compression or wet granulation; film coat for light protection",
+  "basis": "Composition from J. Pharm. Res. 2019;18(1):7-12, 'Process Validation of Solid Oral Dosage Form of Levofloxacin Tablet I.P 500mg' (published 28 March 2019), printed in milligrams per tablet and used as printed: an 800 mg core of levofloxacin hemihydrate 530.5, microcrystalline cellulose 60.5 + 120, pregelatinised starch 40, sodium starch glycolate 20, colloidal silicon dioxide 8, talc 8, magnesium stearate 8 and povidone K30 5, then a film coat of Instacoat Sol Pink 16.0 and Instaglow White 1.028. It is the paper's own tablet from a validation study, not a marketed product, and it is not the Egyptian product this card's brand list names.",
+  "cautions": [
+   "Avoid fillers that carry polyvalent metals at gram level (dibasic calcium phosphate): levofloxacin chelates calcium and the absorbed fraction falls.",
+   "Light: the molecule degrades on exposure, so use an amber or opaque pack and consider a pigmented film.",
+   "The 750 mg strength needs about 768 mg of API substance; at a 78% load the tablet passes 950 mg, which is where compression defects start.",
+   "Do not design a split tablet: the label requires the tablet whole."
+  ],
+  "refs": [
+   "s-jtjbgl2mmm",
+   "s-dnqtlaj2hy",
+   "s-3vxk4jownd",
+   "s-hudejup2ht",
+   "s-levopr2019"
+  ],
+  "tw": 817.028,
+  "formula": [
+   [
+    "Levofloxacin, as the hemihydrate",
+    "Active",
+    64.93,
+    530.5,
+    "The paper prints 530.5 mg of the hemihydrate for its 500 mg tablet; 500 mg of levofloxacin base is 512.4 mg of the hemihydrate, and the paper does not say why its figure is about 3.5% higher.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Microcrystalline cellulose PH102",
+    "Diluent / dry binder",
+    7.4,
+    60.5,
+    "Printed as the first microcrystalline cellulose addition.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Microcrystalline cellulose PH102 (second addition)",
+    "Diluent / dry binder",
+    14.69,
+    120.0,
+    "The paper prints a further 120 mg of microcrystalline cellulose; it keeps its own row because the paper prints it as a separate addition.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Pregelatinised starch",
+    "Diluent / binder",
+    4.9,
+    40.0,
+    "Printed as pre-gelatinised starch I.P.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Sodium starch glycolate",
+    "Disintegrant",
+    2.45,
+    20.0,
+    "Printed as sodium starch glycolate I.P.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Povidone K30",
+    "Binder",
+    0.61,
+    5.0,
+    "Printed as PVP K30, added in the aqueous binder solution.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Colloidal silicon dioxide",
+    "Glidant",
+    0.98,
+    8.0,
+    "Printed in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Talc",
+    "Glidant / antiadherent",
+    0.98,
+    8.0,
+    "Printed in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.98,
+    8.0,
+    "Printed in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Film coat (Instacoat Sol Pink IC-S-3751 + Instaglow White IG 001)",
+    "Coating",
+    2.08,
+    17.028,
+    "The paper prints 16 mg Instacoat Sol Pink and 1.028 mg Instaglow White per tablet, applied from isopropyl alcohol 114.29 mg and methylene chloride 214.29 mg; the two solvents are not in the finished tablet.",
+    null,
+    null,
+    0,
+    "no band for this row - the paper prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ]
+  ],
+  "doseUnit": "mg",
+  "refDose": 500,
+  "factor": 1.024,
+  "doseMode": "scale",
+  "capsule": {
+   "state": "none",
+   "reason": "Levofloxacin is sold as film-coated tablets in Egypt; no capsule product was found in the market snapshot.",
+   "refs": []
   },
+  "coatType": "cosmetic",
+  "coatName": "As the paper prints it: Instacoat Sol Pink IC-S-3751 16.0 mg and Instaglow White IG 001 1.028 mg per tablet, applied from isopropyl alcohol and methylene chloride.",
   "brands": {
    "tablet": [
     [
@@ -5509,38 +5685,73 @@
     ]
    ]
   },
-  "challenge": "High dose and a high drug load (about 78%), on a tablet that must still disintegrate fast; photodegradation and metal chelation are the two formulation traps.",
-  "doseMode": "scale",
   "brandNote": "",
+  "bandUnits": {
+   "MCC PH102": "%",
+   "Croscarmellose sodium": "%",
+   "Povidone K30": "%",
+   "Colloidal silicon dioxide": "%",
+   "Magnesium stearate": "%"
+  },
   "methods": {
    "tablet": {
     "fda": {
-     "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to FDA's Dissolution Guidance, 2018” (row updated 07/02/2020). It adds nothing except the fact that FDA sets no separate method for it.",
+     "rows": [],
      "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
-     "rows": []
+     "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to FDA's Dissolution Guidance, 2018” (row updated 07/02/2020). It adds nothing except the fact that FDA sets no separate method for it."
     }
    }
   },
+  "_meta": {
+   "source": "veraform index.html, build/data-blocks.html",
+   "order": 22,
+   "revision": 2,
+   "schemaName": "veraform.formula-record",
+   "schema": 2,
+   "referencesKeyedBy": "id"
+  }
+ },
+{
+  "id": "clarithromycin",
+  "name": "Clarithromycin",
   "aliases": [
-   "levofloxacin",
-   "tavanic",
-   "levoflox",
-   "ليفوفلوكساسين",
-   "تافانيك"
+   "clarithromycin",
+   "klacid",
+   "clarimicin",
+   "كلاريثروميسين",
+   "كلاسيد"
   ],
-  "id": "levofloxacin",
-  "refDose": 500,
-  "sol": "Freely soluble in water across the physiological range; solubility is not the limitation at any strength.",
-  "ph": "Stable in solution and as a solid between pH 3 and 7; degrades under strong light. It chelates di- and trivalent cations, which matters for excipient choice more than for assay.",
-  "tw": 657,
-  "cls": "Fluoroquinolone antibiotic (the S-enantiomer of ofloxacin)",
+  "cls": "Macrolide antibiotic (14-membered ring)",
+  "bcs": "II - low solubility, high permeability",
+  "dose": "250-500 mg twice daily; 500 mg twice daily in H. pylori regimens",
+  "sol": "Practically insoluble in water: 0.342 µg/mL (0.000342 mg/mL), the measured value; solubility rises in acid, which is also where it degrades.",
+  "ph": "Degrades in gastric acid by acid-catalysed hydrolysis and cyclisation; stable between pH 4 and 7. That is why the modified-release 500 mg strengths are coated.",
+  "challenge": "Low solubility at a high dose, a bitter taste, and a powder that flows badly at 500 mg. Practically every clarithromycin tablet is film coated.",
+  "process": "Wet granulation, then film coat",
+  "basis": "Excipient list from the clarithromycin tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg clarithromycin tablet is published - US 2006/0083759 A1, Example 1, printed in milligrams per tablet - but that example is built on a lipid matrix (glyceryl behenate 250 mg, hypromellose 200 mg) that the patent describes as a skeleton controlling release over 24 hours, not the immediate-release tablet on this card, so it is not the composition here: the percentages are still this tool's proposal.",
+  "cautions": [
+   "The 500 mg tablet carries about 72% API: granulate for flow, and expect sticking unless the punches are polished and the granule is not over-lubricated.",
+   "Coat it: the taste is not acceptable uncoated, and the coat also slows acid attack at the surface.",
+   "Do not add acidic excipients: acid-catalysed degradation to the descladinose derivative.",
+   "Clarithromycin is a CYP3A4 inhibitor; that is a clinical interaction rather than a formulation one, but it is why fixed-dose H. pylori packs are common."
+  ],
+  "refs": [
+   "s-lgw7npliae",
+   "s-oviapzrmw2",
+   "s-3vxk4jownd",
+   "s-32zlmy7dhr",
+   "s-clr2014a01",
+   "s-clr1992cpb",
+   "s-hudejup2ht"
+  ],
+  "tw": 697.0,
   "formula": [
    [
-    "Levofloxacin, as the hemihydrate (512 mg delivers 500 mg levofloxacin base)",
+    "Clarithromycin",
     "Active",
-    77.9,
-    512,
-    "500 mg of levofloxacin is 512 mg of the hemihydrate.",
+    71.7,
+    500.0,
+    "The label claim itself; the base is what is weighed.",
     null,
     null,
     0,
@@ -5551,9 +5762,9 @@
    [
     "MCC PH102",
     "Diluent / dry binder",
-    13.7,
-    90,
-    "Carries a high drug load and still gives a compact that survives coating.",
+    17.2,
+    120.0,
+    "The reference filler; carries a 500 mg load and gives a hard compact.",
     20,
     90,
     0,
@@ -5562,20 +5773,20 @@
     null,
     [
      {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
+      "lo": 10,
       "hi": 90,
-      "lo": 10
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration."
      }
     ]
    ],
    [
     "Croscarmellose sodium",
     "Disintegrant",
-    3.8,
-    25,
-    "At 78% drug load the tablet needs a strong wicking disintegrant to hit Q30 in 30 minutes.",
+    5.0,
+    35.0,
+    "Breaks a dense 72% drug-load tablet.",
     0.5,
-    5,
+    5.0,
     0,
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.206: disintegrant in tablets 0.5-5.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
     null,
@@ -5584,9 +5795,9 @@
    [
     "Povidone K30",
     "Binder",
-    3,
-    20,
-    "Dry binder that holds a high-load compact together; in the reference product.",
+    3.6,
+    25.0,
+    "Granulation binder; the reference product contains povidone.",
     0.5,
     5,
     0,
@@ -5596,44 +5807,64 @@
     [
      {
       "lo": 0.5,
-      "hi": 5,
+      "hi": 5.0,
       "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration)."
+     }
+    ]
+   ],
+   [
+    "Talc",
+    "Glidant / antiadherent",
+    1.0,
+    7.0,
+    "Reduces sticking of a tacky granule; in the reference product.",
+    1.0,
+    10.0,
+    0,
+    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
+    null,
+    null,
+    [
+     {
+      "lo": 1.0,
+      "hi": 5.0,
+      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%."
      }
     ]
    ],
    [
     "Colloidal silicon dioxide",
     "Glidant",
-    0.5,
-    3,
-    "This tool’s addition: the label this record cites does not list it, so this level is a proposal and not the product’s. Flow aid at a high drug load.",
+    0.4,
+    3.0,
+    "This tool’s addition: the label this record cites does not list it, so this level is a proposal and not the product’s. Flow aid for the granule.",
     0.1,
-    1,
+    1.0,
     0,
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.186: glidant 0.1-1.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
     null,
     null,
     [
      {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): colloidal silicon dioxide as glidant 0.1-0.5%.",
       "lo": 0.1,
-      "hi": 0.5
+      "hi": 0.5,
+      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): colloidal silicon dioxide as glidant 0.1-0.5%."
      },
      {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%.",
       "lo": 0.1,
-      "hi": 1
+      "hi": 1.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%."
      }
     ]
    ],
    [
     "Magnesium stearate",
     "Lubricant",
-    1.1,
-    7,
-    "Ejection aid; the reference product contains it at about 1%.",
+    1.0,
+    7.0,
+    "Ejection aid at about 1%.",
     0.25,
-    5,
+    5.0,
     0,
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
     null,
@@ -5641,78 +5872,28 @@
     [
      {
       "lo": 0.5,
-      "hi": 2,
+      "hi": 2.0,
       "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%."
      },
      {
-      "hi": 5,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "lo": 0.2
+      "lo": 0.2,
+      "hi": 5.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level."
      }
     ]
    ]
   ],
-  "coatName": "Opadry (HPMC) 2-3% weight gain, pigmented for light protection",
-  "refs": [
-   "s-jtjbgl2mmm",
-   "s-dnqtlaj2hy",
-   "s-3vxk4jownd",
-   "s-hudejup2ht"
-  ],
-  "cautions": [
-   "Avoid fillers that carry polyvalent metals at gram level (dibasic calcium phosphate): levofloxacin chelates calcium and the absorbed fraction falls.",
-   "Light: the molecule degrades on exposure, so use an amber or opaque pack and consider a pigmented film.",
-   "The 750 mg strength needs about 768 mg of API substance; at a 78% load the tablet passes 950 mg, which is where compression defects start.",
-   "Do not design a split tablet: the label requires the tablet whole."
-  ],
   "doseUnit": "mg",
-  "name": "Levofloxacin",
-  "coatType": "cosmetic",
-  "bcs": "I - high solubility, high permeability (biowaiver monograph)",
-  "_meta": {
-   "source": "veraform index.html, build/data-blocks.html",
-   "order": 22,
-   "revision": 2,
-   "schemaName": "veraform.formula-record",
-   "schema": 2,
-   "referencesKeyedBy": "id"
-  },
-  "capsule": {
-   "state": "none",
-   "reason": "Levofloxacin is sold as film-coated tablets in Egypt; no capsule product was found in the market snapshot.",
-   "refs": []
-  },
-  "factor": 1.024,
-  "basis": "Excipient list from the levofloxacin tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg levofloxacin tablet is published - J. Pharm. Res. 2019;18(1):7-12, printed in milligrams per tablet - but that paper prints the core only and names no coating material, so the composition it gives is incomplete and it is not the composition on this card: the percentages here are still this tool's proposal.",
-  "process": "Direct compression or wet granulation; film coat for light protection"
- },
- {
-  "name": "Clarithromycin",
-  "refs": [
-   "s-lgw7npliae",
-   "s-oviapzrmw2",
-   "s-3vxk4jownd",
-   "s-32zlmy7dhr",
-   "s-clr2014a01",
-   "s-clr1992cpb",
-   "s-hudejup2ht"
-  ],
-  "process": "Wet granulation, then film coat",
+  "refDose": 500,
+  "factor": 1.0,
   "doseMode": "scale",
-  "basis": "Excipient list from the clarithromycin tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg clarithromycin tablet is published - US 2006/0083759 A1, Example 1, printed in milligrams per tablet - and it is not the composition on this card: the percentages here are still this tool's proposal.",
-  "_meta": {
-   "schemaName": "veraform.formula-record",
-   "referencesKeyedBy": "id",
-   "source": "veraform index.html, build/data-blocks.html",
-   "schema": 2,
-   "revision": 2,
-   "order": 23
-  },
   "capsule": {
-   "reason": "Clarithromycin is sold as film-coated tablets and granules for suspension in Egypt; no capsule product was found in the market snapshot.",
    "state": "none",
+   "reason": "Clarithromycin is sold as film-coated tablets and granules for suspension in Egypt; no capsule product was found in the market snapshot.",
    "refs": []
   },
+  "coatType": "cosmetic",
+  "coatName": "Opadry (HPMC) 2-3% weight gain; functional for taste",
   "brands": {
    "tablet": [
     [
@@ -5747,205 +5928,49 @@
     ]
    ]
   },
-  "cautions": [
-   "The 500 mg tablet carries about 72% API: granulate for flow, and expect sticking unless the punches are polished and the granule is not over-lubricated.",
-   "Coat it: the taste is not acceptable uncoated, and the coat also slows acid attack at the surface.",
-   "Do not add acidic excipients: acid-catalysed degradation to the descladinose derivative.",
-   "Clarithromycin is a CYP3A4 inhibitor; that is a clinical interaction rather than a formulation one, but it is why fixed-dose H. pylori packs are common."
-  ],
-  "coatName": "Opadry (HPMC) 2-3% weight gain; functional for taste",
-  "sol": "Practically insoluble in water: 0.342 µg/mL (0.000342 mg/mL), the measured value; solubility rises in acid, which is also where it degrades.",
-  "cls": "Macrolide antibiotic (14-membered ring)",
-  "dose": "250-500 mg twice daily; 500 mg twice daily in H. pylori regimens",
-  "doseUnit": "mg",
+  "brandNote": "Klacid XL and the other XL/SR 500 mg products are modified release and are not the same formula as this immediate-release row.",
   "bandUnits": {
+   "MCC PH102": "%",
+   "Croscarmellose sodium": "%",
+   "Povidone K30": "%",
    "Talc": "%",
    "Colloidal silicon dioxide": "%",
-   "Croscarmellose sodium": "%",
-   "MCC PH102": "%",
-   "Povidone K30": "%",
    "Magnesium stearate": "%"
   },
-  "coatType": "cosmetic",
-  "refDose": 500,
-  "aliases": [
-   "clarithromycin",
-   "klacid",
-   "clarimicin",
-   "كلاريثروميسين",
-   "كلاسيد"
-  ],
-  "challenge": "Low solubility at a high dose, a bitter taste, and a powder that flows badly at 500 mg. Practically every clarithromycin tablet is film coated.",
-  "formula": [
-   [
-    "Clarithromycin",
-    "Active",
-    71.7,
-    500,
-    "The label claim itself; the base is what is weighed.",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "MCC PH102",
-    "Diluent / dry binder",
-    17.2,
-    120,
-    "The reference filler; carries a 500 mg load and gives a hard compact.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 90,
-      "lo": 10,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration."
-     }
-    ]
-   ],
-   [
-    "Croscarmellose sodium",
-    "Disintegrant",
-    5,
-    35,
-    "Breaks a dense 72% drug-load tablet.",
-    0.5,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.206: disintegrant in tablets 0.5-5.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null
-   ],
-   [
-    "Povidone K30",
-    "Binder",
-    3.6,
-    25,
-    "Granulation binder; the reference product contains povidone.",
-    0.5,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.582: tablet binder, tablet diluent or coating agent 0.5-5% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 5,
-      "lo": 0.5,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration)."
-     }
-    ]
-   ],
-   [
-    "Talc",
-    "Glidant / antiadherent",
-    1,
-    7,
-    "Reduces sticking of a tacky granule; in the reference product.",
-    1,
-    10,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%.",
-      "hi": 5,
-      "lo": 1
-     }
-    ]
-   ],
-   [
-    "Colloidal silicon dioxide",
-    "Glidant",
-    0.4,
-    3,
-    "This tool’s addition: the label this record cites does not list it, so this level is a proposal and not the product’s. Flow aid for the granule.",
-    0.1,
-    1,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.186: glidant 0.1-1.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 0.5,
-      "lo": 0.1,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): colloidal silicon dioxide as glidant 0.1-0.5%."
-     },
-     {
-      "hi": 1,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%.",
-      "lo": 0.1
-     }
-    ]
-   ],
-   [
-    "Magnesium stearate",
-    "Lubricant",
-    1,
-    7,
-    "Ejection aid at about 1%.",
-    0.25,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "hi": 2,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%.",
-      "lo": 0.5
-     },
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5,
-      "lo": 0.2
-     }
-    ]
-   ]
-  ],
-  "brandNote": "Klacid XL and the other XL/SR 500 mg products are modified release and are not the same formula as this immediate-release row.",
-  "bcs": "II - low solubility, high permeability",
-  "factor": 1,
-  "tw": 697,
-  "ph": "Degrades in gastric acid by acid-catalysed hydrolysis and cyclisation; stable between pH 4 and 7. That is why the modified-release 500 mg strengths are coated.",
-  "id": "clarithromycin",
-  "bcsNote": "Two positions are printed because they disagree. This card follows class II, on the monograph this record holds, which classifies clarithromycin as low solubility and high permeability. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 71, prints class 4 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
   "methods": {
    "tablet": {
     "usp": {
-     "match": "The database row names the product and the dosage form, Clarithromycin Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one.",
      "rows": [
       {
-       "exc": "",
-       "vol": "900 mL",
-       "med": "acetate buffer",
        "n": "Clarithromycin Tablets",
-       "proc": "HPLC",
-       "t": "30 min",
        "app": "Apparatus 2",
+       "speed": "50 rpm",
+       "med": "acetate buffer",
        "ph": "5",
-       "speed": "50 rpm"
+       "vol": "900 mL",
+       "t": "30 min",
+       "proc": "HPLC",
+       "exc": ""
       }
      ],
-     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026"
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database row names the product and the dosage form, Clarithromycin Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
     },
     "fda": {
-     "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to USP” (row updated 07/25/2007). It adds nothing except the fact that FDA sets no separate method for it.",
+     "rows": [],
      "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
-     "rows": []
+     "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to USP” (row updated 07/25/2007). It adds nothing except the fact that FDA sets no separate method for it."
     }
    }
+  },
+  "bcsNote": "Two positions are printed because they disagree. This card follows class II, on the monograph this record holds, which classifies clarithromycin as low solubility and high permeability. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 71, prints class 4 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
+  "_meta": {
+   "schemaName": "veraform.formula-record",
+   "referencesKeyedBy": "id",
+   "source": "veraform index.html, build/data-blocks.html",
+   "schema": 2,
+   "revision": 2,
+   "order": 23
   }
  },
  {
@@ -8839,36 +8864,234 @@
   "doseMode": "scale",
   "refDose": 20
  },
- {
-  "bandUnits": {
-   "Sodium carbonate": "%",
-   "Calcium stearate": "%",
-   "Mannitol": "%",
-   "MCC PH102": "%",
-   "Talc": "%",
-   "Crospovidone": "%"
-  },
-  "process": "Wet granulation of the alkaline core, compression, then enteric coating",
-  "sol": "Freely soluble in water as the sodium salt and practically insoluble as the free base; the salt is what is formulated.",
-  "challenge": "A soluble but acid-labile salt: the enteric coat must survive an alkaline, hygroscopic core, and the sodium carbonate load makes that core friable.",
-  "brandNote": "",
-  "doseMode": "scale",
-  "basis": "Excipient list from the pantoprazole delayed-release tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 40 mg pantoprazole tablet core is published - US 5,997,903, Example 1, printed in milligrams per tablet - and it has not been put on this card, so it is not the composition on this card: the percentages here are still this tool's proposal.",
-  "cls": "Proton pump inhibitor (substituted benzimidazole)",
+{
   "id": "pantoprazole",
-  "_meta": {
-   "source": "veraform index.html, build/data-blocks.html",
-   "referencesKeyedBy": "id",
-   "revision": 2,
-   "schema": 2,
-   "order": 35,
-   "schemaName": "veraform.formula-record"
-  },
+  "name": "Pantoprazole sodium sesquihydrate",
+  "aliases": [
+   "pantoprazole",
+   "controloc",
+   "antopral",
+   "بانتوبرازول",
+   "كونترولوك"
+  ],
+  "cls": "Proton pump inhibitor (substituted benzimidazole)",
+  "bcs": "III - high solubility as the sodium salt, low-to-moderate permeability; acid-labile",
+  "dose": "20-40 mg once daily before food",
+  "sol": "Freely soluble in water as the sodium salt and practically insoluble as the free base; the salt is what is formulated.",
+  "ph": "Degrades rapidly in acid and is stable above pH 7. The core is built alkaline with sodium carbonate and the tablet is enteric coated, exactly like omeprazole.",
+  "challenge": "A soluble but acid-labile salt: the enteric coat must survive an alkaline, hygroscopic core, and the sodium carbonate load makes that core friable.",
+  "process": "Wet granulation of the alkaline core, compression, then enteric coating",
+  "basis": "Composition stated by US 5,997,903 (published 7 December 1999), Example 1, printed in milligrams per tablet for a 40 mg pantoprazole tablet: a 155.0 mg core, a 20.00 mg intermediate layer and a 15.00 mg coat resistant to gastric juice, adding to the 190.00 mg the patent prints as the total weight of the film-coated tablet. Every mass below is the patent's own figure. The patent prints no percentages, so the percentages here are this tool's division of each printed mass by that 190.00 mg, and they add to 100.00. The active is the sodium sesquihydrate at 45.1 mg for the 40 mg dose, which is the salt this record names. This is an example tablet in a patent, not the marketed product the brand list names.",
+  "cautions": [
+   "Sodium carbonate is the alkaline agent in the reference product: keep it dry, because it picks up water and carbon dioxide and the core softens.",
+   "The enteric coat must pass 2 h in 0.1 N HCl; a cosmetic HPMC film is not a substitute.",
+   "Calcium stearate is a weak lubricant; if the alkaline core sticks, fix the granule rather than adding magnesium stearate over 1%.",
+   "The 20 mg and 40 mg strengths share a core weight in the reference product; decide between a common blend and proportional weights before you validate."
+  ],
+  "refs": [
+   "s-pantoex001",
+   "s-ezfwhawo4u",
+   "s-aga6p3bhfo",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd",
+   "s-hudejup2ht"
+  ],
+  "tw": 190.0,
+  "formula": [
+   [
+    "Pantoprazole sodium sesquihydrate",
+    "Active",
+    23.74,
+    45.1,
+    "Printed as 45.1 mg, the sesquihydrate carrying the 40 mg dose.",
+    null,
+    null,
+    0,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Sodium carbonate",
+    "Alkaliniser",
+    5.26,
+    10.0,
+    "Printed as 10.0 mg in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Mannitol",
+    "Diluent",
+    22.47,
+    42.7,
+    "Printed as 42.7 mg in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Crospovidone",
+    "Disintegrant",
+    26.32,
+    50.0,
+    "Printed as 50.0 mg in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Povidone (PVP 90)",
+    "Binder",
+    2.11,
+    4.0,
+    "Printed as PVP 90 (povidone) 4.0 mg in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Calcium stearate",
+    "Lubricant",
+    1.68,
+    3.2,
+    "Printed as 3.2 mg in the core.",
+    null,
+    null,
+    0,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Hypromellose 2910, 3 cps",
+    "Subcoat",
+    8.33,
+    15.83,
+    "Printed as HPMC 2910, 3 cps 15.83 mg in the intermediate layer.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Povidone 25",
+    "Subcoat",
+    0.17,
+    0.32,
+    "Printed as PVP 25 0.32 mg in the intermediate layer.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Titanium dioxide",
+    "Subcoat",
+    0.15,
+    0.28,
+    "Printed as 0.28 mg in the intermediate layer.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Iron oxide yellow",
+    "Subcoat",
+    0.01,
+    0.025,
+    "Printed as LB Iron oxide yellow 100 E 172, 0.025 mg.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Propylene glycol",
+    "Subcoat",
+    1.86,
+    3.54,
+    "Printed as 3.54 mg in the intermediate layer.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Methacrylic acid-ethyl acrylate copolymer (Eudragit L 30 D)",
+    "Enteric polymer",
+    7.18,
+    13.64,
+    "Printed as Eudragit L 30 D 13.64 mg in the gastric-juice-resistant coat.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Triethyl citrate",
+    "Plasticiser",
+    0.72,
+    1.36,
+    "Printed as 1.36 mg in the gastric-juice-resistant coat.",
+    null,
+    null,
+    1,
+    "no band for this row - US 5,997,903, Example 1, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ]
+  ],
+  "doseUnit": "mg",
+  "refDose": 40,
+  "factor": 1.1278,
+  "doseMode": "scale",
   "capsule": {
+   "state": "none",
    "reason": "Pantoprazole is sold as gastro-resistant tablets in Egypt (Controloc, Antopral, Delpanto); no capsule product was found in the market snapshot.",
-   "refs": [],
-   "state": "none"
+   "refs": []
   },
+  "coatType": "enteric",
+  "coatName": "As Example 1 prints it: intermediate layer hypromellose 15.83 + povidone 0.32 + titanium dioxide 0.28 + iron oxide yellow 0.025 + propylene glycol 3.54 mg, then the enteric layer Eudragit L 30 D 13.64 + triethyl citrate 1.36 mg per tablet",
   "brands": {
    "tablet": [
     [
@@ -8903,167 +9126,28 @@
     ]
    ]
   },
-  "ph": "Degrades rapidly in acid and is stable above pH 7. The core is built alkaline with sodium carbonate and the tablet is enteric coated, exactly like omeprazole.",
-  "tw": 252.11,
-  "cautions": [
-   "Sodium carbonate is the alkaline agent in the reference product: keep it dry, because it picks up water and carbon dioxide and the core softens.",
-   "The enteric coat must pass 2 h in 0.1 N HCl; a cosmetic HPMC film is not a substitute.",
-   "Calcium stearate is a weak lubricant; if the alkaline core sticks, fix the granule rather than adding magnesium stearate over 1%.",
-   "The 20 mg and 40 mg strengths share a core weight in the reference product; decide between a common blend and proportional weights before you validate."
-  ],
-  "coatName": "Methacrylic acid-ethyl acrylate copolymer (enteric), about 8-12% weight gain, optionally over a subcoat",
-  "doseUnit": "mg",
-  "coatType": "enteric",
-  "refDose": 40,
-  "aliases": [
-   "pantoprazole",
-   "controloc",
-   "antopral",
-   "بانتوبرازول",
-   "كونترولوك"
-  ],
-  "dose": "20-40 mg once daily before food",
-  "formula": [
-   [
-    "Pantoprazole sodium sesquihydrate (45.11 mg delivers 40 mg pantoprazole base)",
-    "Active",
-    17.9,
-    45.11,
-    "40 mg of pantoprazole is 45.11 mg of the sesquihydrate (factor 1.1278).",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "Mannitol",
-    "Diluent",
-    39.7,
-    100,
-    "Non-hygroscopic filler that suits an alkaline, water-sensitive core.",
-    10,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.425: sugar diluent in tablet formulations 10-90% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "lo": 10,
-      "hi": 90,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.9: mannitol as diluent 10-90% concentration."
-     }
-    ]
-   ],
-   [
-    "MCC PH102",
-    "Diluent / dry binder",
-    23.8,
-    60,
-    "This tool’s addition: the label this record cites does not list it, so this level is a proposal and not the product’s. Gives the friable alkaline core its strength.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 90,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
-      "lo": 10
-     }
-    ]
-   ],
-   [
-    "Crospovidone",
-    "Disintegrant",
-    7.9,
-    20,
-    "Non-ionic disintegrant; in the reference product.",
-    2,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.208: tablet disintegrant 2-5% (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "lo": 0.5,
-      "hi": 5,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): crospovidone as tablet disintegrant 0.5-5%."
-     },
-     {
-      "hi": 8,
-      "lo": 2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): crospovidone as disintegrant 2-8%."
-     }
-    ]
-   ],
-   [
-    "Sodium carbonate",
-    "Alkaliniser",
-    5.9,
-    15,
-    "Holds the micro-environment above pH 7 so the benzimidazole survives.",
-    4,
-    8,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ],
-   [
-    "Talc",
-    "Glidant / anti-tacking",
-    3.2,
-    8,
-    "Flow aid and anti-tacking for the coat.",
-    1,
-    10,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.728: glidant and tablet lubricant 1.0-10.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%.",
-      "lo": 1,
-      "hi": 5
-     }
-    ]
-   ],
-   [
-    "Calcium stearate",
-    "Lubricant",
-    1.6,
-    4,
-    "The reference lubricant; weaker than magnesium stearate, which matters for a friable core.",
-    1,
-    3,
-    0,
-    "no guideline basis: this band is not taken from a named published source, so it cannot support a proposal.",
-    null,
-    null
-   ]
-  ],
-  "factor": 1.1278,
-  "name": "Pantoprazole sodium sesquihydrate",
-  "refs": [
-   "s-ezfwhawo4u",
-   "s-aga6p3bhfo",
-   "s-32zlmy7dhr",
-   "s-3vxk4jownd",
-   "s-hudejup2ht"
-  ],
+  "brandNote": "",
+  "bandUnits": {
+   "Mannitol": "%",
+   "MCC PH102": "%",
+   "Crospovidone": "%",
+   "Sodium carbonate": "%",
+   "Talc": "%",
+   "Calcium stearate": "%"
+  },
   "methods": {
    "tablet": {
     "none": "No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists."
    }
   },
-  "bcs": "III - high solubility as the sodium salt, low-to-moderate permeability; acid-labile"
+  "_meta": {
+   "source": "veraform index.html, build/data-blocks.html",
+   "referencesKeyedBy": "id",
+   "revision": 2,
+   "schema": 2,
+   "order": 35,
+   "schemaName": "veraform.formula-record"
+  }
  },
  {
   "coatName": "Opadry (HPMC) 2-3% weight gain, pigmented",
