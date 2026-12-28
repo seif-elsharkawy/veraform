@@ -3563,13 +3563,26 @@ function regRows(a){
           tone:'part'});
       }
     }catch(e){}
+    /* a register that was actually read outranks the blanket "not checked"
+       row below: a record whose reference was looked for in the United States
+       says what the FDA holds, not that nobody looked */
+    try{
+      var _rr=(typeof refEntry==='function')?refEntry(a.id):null;
+      var _us=_rr&&_rr.ref&&_rr.ref.usRld;
+      if(_us&&_us.finding){
+        rows.push({country:'United States', authority:'FDA', form:'\u2013',
+          number:_us.applNo?String(_us.applNo):'not recorded',
+          status:(_us.state==='none'?'no product at this record\u2019s strength':'product on file'),
+          note:String(_us.finding), tone:(_us.state==='none'?'none':'part')});
+      }
+    }catch(e){}
     if(/openFDA|FDA label|US label/i.test(all)){
       rows.push({country:'United States', authority:'FDA', form:(window.S&&S.form)?formLabel(S.form):'\u2013',
         number:'not recorded', status:'label on file',
         note:'this record cites the FDA label; a label is not a registration number', tone:'part'});
     }
     rows.push({country:'Every other country', authority:'\u2013', form:'\u2013', number:'\u2013',
-      status:'not checked', note:'no register has been searched for this record', tone:'none'});
+      status:'not checked', note:'no other register has been searched for this record', tone:'none'});
   }catch(e){}
   return rows;
 }
@@ -7178,6 +7191,26 @@ function rbTabs(eda){
   }
   return head+'<span class="rbnull">Not recorded for this lookup. The register splits products over seven tabs (Human Pharmaceutical, Biological, Herbal Medicine, Veterinary, Biocides, Cosmetics, Complementary) and this lookup did not record which it used.</span></span></div>';
 }
+/* The reference product, in one line on the face of the card, for the records
+   that have none. The block that carries the register reading sits inside the
+   Composition panel's collapsed Product & Market Information section, so a
+   reader meeting the card saw nothing about a reference product at all.
+   Two states, two claims: a register that was searched and came back empty is a
+   finding and carries its date; a register nobody searched is not a finding,
+   and prints no date. A record whose reference exists (found here, or approved
+   outside Egypt) gets no line: its block states it. */
+function refFaceLine(a){
+  if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
+  var r=refEntry(a.id);
+  var st=r?String(r.state||(r.ref&&r.ref.eda&&r.ref.eda.state)||''):'';
+  if(r&&st!=='none') return '';
+  if(!r){
+    return '<b>No reference product</b> on file for this active and strength. The EDA register has not been searched for this record, so this is not a finding that none exists.';
+  }
+  var when=String((r.ref&&r.ref.retrieved)||r.retrieved||'');
+  return '<b>No reference product</b> was found in Egypt or outside it for this active and strength.'
+    +(when?(' EDA register searched '+esc(when)+'.'):'');
+}
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
   var r=refEntry(a.id);
@@ -7205,7 +7238,7 @@ function refBlock(a){
     if(state==='foreign_reference'){
       h+='<div class="rbmsg">No originator product is registered in Egypt at this strength. The reference below is approved by a regulator outside Egypt and is marked as such: it is not an Egyptian registration.</div>';
     } else {
-      h+='<div class="rbmsg">No reference product was found in Egypt or outside it, so this record has none to compare against.</div>';
+      h+='<div class="rbmsg">No reference product was found in Egypt or outside it at this record\u2019s strength, so this record has none to compare against.</div>';
     }
     if(finding) h+='<details class="rbdet"><summary class="rbsum">What the search returned</summary>'+
       '<div class="rbsec"><div class="rbtxt">'+esc(finding)+'</div>'+(eda.src?rbSrcLine(eda.src):'')+'</div></details>';
@@ -7404,6 +7437,23 @@ function mergedUI(a){
       while(_tmp.firstChild) _wrap.appendChild(_tmp.firstChild);
     }
   }catch(e){}
+  /* the reference product on the face: no record is silent about whether it
+     has one, and the line is placed outside every panel so it reads before the
+     tabs rather than behind a collapsed section */
+  try{
+    var _oldRl=host.querySelector('.refnoline'); if(_oldRl&&_oldRl.parentNode) _oldRl.parentNode.removeChild(_oldRl);
+    var _rl=refFaceLine(a);
+    if(_rl){
+      var _rlEl=document.createElement('div'); _rlEl.className='refnoline'; _rlEl.innerHTML=_rl;
+      /* a quiet line, not body copy: it sits directly above the tabs, on the
+         face, where a reader meets the record without opening anything */
+      _rlEl.setAttribute('style','margin:8px 0 0;padding:7px 10px;border-left:3px solid #c9d6e2;background:#faf9f8;font-size:12.5px;line-height:1.45;color:#41505e');
+      var _bar=host.querySelector('.secbar');
+      if(_bar&&_bar.parentNode===host) host.insertBefore(_rlEl,_bar);
+      else if(head&&head.parentNode) host.insertBefore(_rlEl,head.nextSibling);
+      else host.insertBefore(_rlEl,host.firstChild);
+    }
+  }catch(e){}
   if(sumline){
     if(!sumline.classList.contains('mdsumline')){ sumline.className='mdsumline'; }
     /* the sentence that explains the basis is not part of the pinned block: it
@@ -7573,6 +7623,10 @@ function mergedUI(a){
     if(el.hasAttribute&&el.hasAttribute('data-proposal')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-compnote')) return 'Composition';
+    /* the line that counts what the composition rows are made of belongs to the
+       composition: without this it fell through to the p.small rule below and
+       printed at the top of the Sources tab, above the references it counts */
+    if(el.hasAttribute&&el.hasAttribute('data-rows-sum')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(el.hasAttribute&&el.hasAttribute('data-specform')) return 'Composition';
@@ -7642,7 +7696,7 @@ function mergedUI(a){
      the Composition tab's own last section. Every one of them is kept. */
   var order=['Composition','Risk Assessment','Development Trials','References & Source Records'];
   var TABLABEL={'Risk Assessment':'Risk assessment','Development Trials':'Trials','References & Source Records':'Sources'};
-  var skipList=[head,sumline,host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
+  var skipList=[head,sumline,host.querySelector('.refnoline'),host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
   /* A tab click re-renders the card, so this function runs on DOM it has

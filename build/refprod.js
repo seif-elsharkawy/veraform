@@ -10896,6 +10896,60 @@ var REFPROD={
     }
    }
   },
+  "pregabalin": {
+   "state": "none",
+   "api": "Pregabalin (controlled release)",
+   "strength": "150 mg",
+   "finding": "No extended-release pregabalin product is registered at 150 mg in either register read. Egypt, EDA register, generic name pregabalin: 50 products, 44 hard gelatin capsules from 25 to 300 mg and 6 oral solutions, and no tablet of any kind. United States, FDA: the originator's extended-release product is Lyrica CR (pregabalin extended-release tablets, NDA 209501, approved 11 October 2017, holder Upjohn US 2 LLC) at 82.5, 165 and 330 mg only, so it has no 150 mg strength either.",
+   "sources": [
+    "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx",
+    "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?ApplNo=209501&event=overview.process"
+   ],
+   "retrieved": "2026-12-28",
+   "ref": {
+    "retrieved": "2026-12-28",
+    "eda": {
+     "state": "none",
+     "tabs": [
+      "Human Pharmaceutical"
+     ],
+     "tabsNote": "only the Human Pharmaceutical tab was searched; the other six tabs were not",
+     "finding": "50 pregabalin products: 44 hard gelatin capsules and 6 oral solutions. No tablet, and nothing extended-release.",
+     "queries": [
+      "generic=pregabalin (50 rows)"
+     ],
+     "src": "eda-register--pregabalin"
+    },
+    "usRld": {
+     "state": "none",
+     "applNo": "NDA 209501",
+     "finding": "Lyrica CR (pregabalin extended-release tablets, NDA 209501, approved 2017-10-11, holder Upjohn US 2 LLC) is the originator extended-release product and is registered at 82.5, 165 and 330 mg. It has no 150 mg strength, so nothing in this application matches this record's strength.",
+     "src": "fda--209501"
+    },
+    "label": {
+     "state": "none",
+     "finding": "The Lyrica CR prescribing information covers 82.5, 165 and 330 mg extended-release tablets; it has no 150 mg tablet.",
+     "src": "dailymed--lyrica-cr"
+    },
+    "fields": {
+     "dosageFormRoute": {
+      "v": null,
+      "reason": "No extended-release pregabalin product at 150 mg is registered in either market, so no form is claimed for this record."
+     },
+     "availableStrengths": {
+      "v": [
+       "Egypt: hard gelatin capsules from 25 to 300 mg, and oral solutions",
+       "United States: Lyrica CR extended-release tablets at 82.5, 165 and 330 mg"
+      ],
+      "src": "eda-register--pregabalin"
+     },
+     "qualitativeComposition": {
+      "v": null,
+      "reason": "No 150 mg extended-release product in either market to have a label from. The Egyptian capsules are a different form with a different release, and their composition is not this record's."
+     }
+    }
+   }
+  },
   "lacosamide-sr": {
    "state": "none",
    "api": "Lacosamide (sustained release)",
