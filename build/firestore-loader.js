@@ -34,6 +34,11 @@
   };
   var SDK = 'https://www.gstatic.com/firebasejs/12.7.0/';
   var SITE_KEY = '6Le1n04uAAAAACa30QqIixWD9IuTTILJq_Jisf6l';  /* same App Check key as the live page */
+  /* The drafts module is appended as its own script and cannot see inside this
+     closure, but it needs the same key: App Check is per app instance, and the
+     instance built here covers only this page's own app. The key is published
+     for it rather than written out a second time. */
+  try { window.__vfAppCheckSiteKey = SITE_KEY; } catch (e) {}
   var COLLECTION = 'formulas';
   var APP_SRC = 'poc-app.js';
   var TIMEOUT_MS = 2000;

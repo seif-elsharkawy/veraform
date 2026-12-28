@@ -47,11 +47,24 @@ function draftsFirebase(){
   if(_draftsFB) return _draftsFB;
   _draftsFB=Promise.all([
     import(VF_SDK+'firebase-app.js'),
+    import(VF_SDK+'firebase-app-check.js'),
     import(VF_SDK+'firebase-auth.js'),
     import(VF_SDK+'firebase-firestore.js')
   ]).then(function(m){
     var app=m[0].initializeApp(VF_FB,'drafts');
-    return {app:app, auth:m[1].getAuth(app), db:m[2].getFirestore(app), api:m[1], fs:m[2]};
+    /* App Check is per app instance, and the page's instance covers the page's
+       own app only. Without one of its own, every read from this app goes out
+       with a sign-in token and no App Check token, and the store refuses it.
+       The key is the page's, published by the loader, so it is not written out
+       twice. */
+    try{
+      var key=(typeof window!=='undefined'&&window.__vfAppCheckSiteKey)||'';
+      if(key && m[1].initializeAppCheck && m[1].ReCaptchaEnterpriseProvider){
+        m[1].initializeAppCheck(app,{provider:new m[1].ReCaptchaEnterpriseProvider(key),
+                                    isTokenAutoRefreshEnabled:true});
+      }
+    }catch(e){}
+    return {app:app, auth:m[2].getAuth(app), db:m[3].getFirestore(app), api:m[2], fs:m[3]};
   });
   return _draftsFB;
 }
