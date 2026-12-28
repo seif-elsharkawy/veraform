@@ -12216,7 +12216,7 @@
     "Diluent",
     21,
     31.5,
-    "Filler or diluent. The patent lists this excipient under fillers or diluents and again under binders; the amount is the patent\\u2019s own preferred 21%, and this row prints the document\\u2019s figures without claiming which list this example was drawn from.",
+    "Filler or diluent. The patent lists this excipient under fillers or diluents and again under binders; the amount is the patent\u2019s own preferred 21%, and this row prints the document\u2019s figures without claiming which list this example was drawn from.",
     10,
     30,
     0,
@@ -12229,7 +12229,7 @@
     "Disintegrant",
     13.3,
     20,
-    "Disintegrant, in the document\\u2019s own wording: the Example 1 row reads \"polyvinylpyrrolidone CROSPOVIDONE\", the patent lists crosslinked PVP (Crospovidone) among disintegrants, and for the valsartan + HCTZ combination it prefers \"crosslinked polyvinylpyrollidone\".",
+    "Disintegrant, in the document\u2019s own wording: the Example 1 row reads \"polyvinylpyrrolidone CROSPOVIDONE\", the patent lists crosslinked PVP (Crospovidone) among disintegrants, and for the valsartan + HCTZ combination it prefers \"crosslinked polyvinylpyrollidone\".",
     10,
     20,
     0,
@@ -12254,10 +12254,10 @@
   "tw": 150,
   "cautions": [
    "This is Example 1 of the patent, one composition at one strength: 80.0 mg valsartan with 12.5 mg hydrochlorothiazide in a 150.0 mg tablet.",
-   "The patent states \\u201c150 mg of the homogenous mixture is compressed into tablets\\u201d. It never uses the words tablet weight, and this card says so wherever it reports the figure. The rows sum to the same 150.0 mg.",
+   "The patent states \u201c150 mg of the homogenous mixture is compressed into tablets\u201d. It never uses the words tablet weight, and this card says so wherever it reports the figure. The rows sum to the same 150.0 mg.",
    "The patent prints each amount and each percentage; the amounts add to exactly 150.0 mg and the printed percentages add to 99.9%, because the document rounds each to one decimal. Both are printed here and neither is corrected.",
-   "Example 1\\u2019s tablets are not coated: the film coat is Example 1a\\u2019s and is not part of this composition. The tablets Example 1 reports measure 10.0-10.2 mm by 5.2-5.4 mm by 3.3-3.9 mm.",
-   "The bands on the rows are the patent\\u2019s own preferred ranges for this combination, quoted on each row; every row sits inside its own band."
+   "Example 1\u2019s tablets are not coated: the film coat is Example 1a\u2019s and is not part of this composition. The tablets Example 1 reports measure 10.0-10.2 mm by 5.2-5.4 mm by 3.3-3.9 mm.",
+   "The bands on the rows are the patent\u2019s own preferred ranges for this combination, quoted on each row; every row sits inside its own band."
   ],
   "aliases": [
    "valsartan hctz",
