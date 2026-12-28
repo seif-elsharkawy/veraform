@@ -1701,7 +1701,7 @@
    "order": 6
   }
  },
-{
+ {
   "process": "Drug layering onto sugar spheres in a fluid bed, subcoat, then enteric coat; filled into hard capsules (or pressed into tablets with care)",
   "id": "omeprazole",
   "sol": "Very low in neutral water; solubility increases as pH rises above 7. Practically insoluble in gastric acid.",
@@ -3209,7 +3209,7 @@
   "refDose": 25,
   "bcs": "III/IV"
  },
-{
+ {
   "bcsNote": "Two positions are printed because they disagree. This card follows class IV, on the monograph this record holds. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 69, prints class 3 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
   "brandNote": "",
   "doseUnit": "mg",
@@ -3933,7 +3933,7 @@
    "Croscarmellose sodium": "%"
   }
  },
-{
+ {
   "id": "azithromycin-250",
   "name": "Azithromycin dihydrate 250 mg capsule",
   "aliases": [
@@ -4515,104 +4515,8 @@
    ]
   },
   "doseMode": "scale",
-  "formula": [
-   [
-    "Amlodipine besylate (6.94 mg delivers 5 mg amlodipine base)",
-    "Active",
-    5.8,
-    6.94,
-    "6.94 mg of the besylate delivers 5 mg amlodipine base.",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "MCC PH102",
-    "Diluent",
-    54.6,
-    65,
-    "Main diluent and dry binder; the reference product uses MCC.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 90,
-      "lo": 10,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration."
-     }
-    ]
-   ],
-   [
-    "Dibasic calcium phosphate, anhydrous",
-    "Diluent",
-    33.6,
-    40,
-    "Dense filler that carries a very small dose into a normal-sized tablet.",
-    null,
-    null,
-    0,
-    "remainder, not a band: the usual-concentration tables give binders, lubricants, disintegrants and glidants a range and give fillers no amount column at all, because a filler's share is what the dose and the other ingredients leave. This row's level is the remainder, not a band from any document.",
-    null,
-    null
-   ],
-   [
-    "Sodium starch glycolate",
-    "Disintegrant",
-    5,
-    6,
-    "Fast disintegration of a small, hard compact.",
-    2,
-    8,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.663: disintegrant 2-8% w/w, optimum about 4% (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "hi": 8,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): sodium starch glycolate as disintegrant 2-8%.",
-      "lo": 2
-     }
-    ]
-   ],
-   [
-    "Magnesium stearate",
-    "Lubricant",
-    1,
-    1.2,
-    "Ejection aid.",
-    0.25,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%.",
-      "lo": 0.5,
-      "hi": 2
-     },
-     {
-      "lo": 0.2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5
-     }
-    ]
-   ]
-  ],
-  "bandUnits": {
-   "Sodium starch glycolate": "%",
-   "MCC PH102": "%",
-   "Magnesium stearate": "%"
-  },
+  "formula": [],
+  "bandUnits": {},
   "name": "Amlodipine besylate",
   "brandNote": "",
   "sol": "2.93 mg/mL in water at 37 C - far more than a 10 mg dose needs; solubility decreases as pH rises but stays adequate.",
@@ -4627,11 +4531,12 @@
   "refs": [
    "s-stcuoybvo3",
    "s-t3xmhxawku",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-aml4583840"
   ],
   "refDose": 5,
-  "challenge": "Very low dose (5 mg in about 120 mg), so content uniformity and photostability are the two things that decide the batch.",
-  "tw": 119.14,
+  "challenge": "Very low dose - 5 mg of amlodipine in a tablet whose mass no document prints - so content uniformity and photostability are the two things that decide the batch.",
+  "tw": null,
   "doseUnit": "mg",
   "ph": "Stable at physiological pH. The degradation route is photochemical oxidation of the dihydropyridine ring to the pyridine analogue.",
   "methods": {
@@ -4687,15 +4592,15 @@
   },
   "cautions": [
    "Photostability: protect the API, the blend and the tablets from light; amber blister or opaque HDPE.",
-   "Content uniformity at 5.8% drug load: sieve the API through a fine screen and use a validated geometric dilution.",
-   "Amlodipine besylate is the salt in the marketed product; 5 mg base equals 6.94 mg besylate - do not confuse the two on the batch record.",
+   "Content uniformity at a very low dose: sieve the API through a fine screen and use a validated geometric dilution.",
+   "Amlodipine besylate is the salt in the marketed product; 5 mg of base is 6.94 mg of besylate by the salt factor - do not confuse the two on the batch record.",
    "Class III: dissolution is the critical test, and it is fast - a small lubricant or coat change can move it."
   ],
   "dose": "5 mg once daily (2.5-10 mg/day)",
   "id": "amlodipine",
-  "coatName": "None, or Opadry 2-3% for light protection",
+  "coatName": "None in the label; a light-protective film is this tool's suggestion, and no document prints a weight gain",
   "process": "Direct compression",
-  "basis": "Reference product excipient list; percentages are a typical starting range for a 5 mg tablet",
+  "basis": "The FDA label names the strength as amlodipine and names four inactive ingredients, with no amount for any of them and no tablet weight; no document read for this record prints a mass for the marketed 5 mg tablet. The only quantitative composition found is EP 1 458 384 B1 Example 1, a 10 mg tablet of 280 mg: a different strength, named in the note below and not printed on this card.",
   "coatType": "cosmetic",
   "_meta": {
    "source": "veraform index.html, build/data-blocks.html",
@@ -4711,7 +4616,90 @@
    "reason": "A capsule product is registered in Egypt (Amvasc, Jamjoom), but no published fill composition was found, so no capsule formula is shown."
   },
   "factor": 1.388,
-  "bcs": "III - high solubility, low permeability (conservative classification; 2.93 mg/mL in water at 37 C)"
+  "bcs": "III - high solubility, low permeability (conservative classification; 2.93 mg/mL in water at 37 C)",
+  "kind": "docgap",
+  "docgap": {
+   "badge": "Documented composition, gap published",
+   "what": "The label states the strength as amlodipine - 2.5, 5 and 10 mg - and names four inactive ingredients: microcrystalline cellulose, dibasic calcium phosphate anhydrous, sodium starch glycolate and magnesium stearate. It prints no amount for any of them and no tablet weight, so this card carries one printed strength and four names, and nothing to take a percentage of. The only quantitative composition found for this product is EP 1 458 384 B1's Example 1, a 10 mg tablet of 280 mg: a different strength, and it is not printed on this card.",
+   "noFormulaLabel": "One printed strength, and four inactive ingredients named without amounts.",
+   "whyNoFormula": "The label is a labelling document, not a formulation: it says what the tablet contains and not how much of it. This card prints what the label prints and no percentage column, because a percentage needs a mass for every component and the label gives none.",
+   "noPercent": "No percentage column and no tablet weight. The label prints no mass for the tablet or for any ingredient, so a percentage would need a denominator that nothing here supplies; the 119.14 mg this record used to carry was this tool's arithmetic, not a document's figure, and it is gone.",
+   "noTrial": "There is no proportion here for the trial loop to turn, and nothing to build a batch from. What decides this product is content uniformity at a very low dose and photostability, and the cautions on this card say so.",
+   "rows": [
+    {
+     "name": "Amlodipine (as besylate)",
+     "role": "Active",
+     "amount": "5 mg amlodipine per tablet",
+     "kind": "label",
+     "src": "FDA label, Norvasc (openFDA): the description states tablets \"equivalent to 2.5, 5, and 10 mg of amlodipine\" and prints no besylate mass"
+    },
+    {
+     "name": "Microcrystalline cellulose",
+     "role": "Diluent",
+     "amount": "amount not published",
+     "kind": "named",
+     "src": "FDA label, Norvasc (openFDA): named in the inactive-ingredient sentence, with no amount printed for it"
+    },
+    {
+     "name": "Dibasic calcium phosphate, anhydrous",
+     "role": "Diluent",
+     "amount": "amount not published",
+     "kind": "named",
+     "src": "FDA label, Norvasc (openFDA): named in the inactive-ingredient sentence, with no amount printed for it"
+    },
+    {
+     "name": "Sodium starch glycolate",
+     "role": "Disintegrant",
+     "amount": "amount not published",
+     "kind": "named",
+     "src": "FDA label, Norvasc (openFDA): named in the inactive-ingredient sentence, with no amount printed for it"
+    },
+    {
+     "name": "Magnesium stearate",
+     "role": "Lubricant",
+     "amount": "amount not published",
+     "kind": "named",
+     "src": "FDA label, Norvasc (openFDA): named in the inactive-ingredient sentence, with no amount printed for it"
+    }
+   ],
+   "refs": [
+    {
+     "name": "FDA label, Norvasc (amlodipine besylate) tablets, openFDA",
+     "note": "opened: the description's strength statement and its inactive-ingredient sentence"
+    },
+    {
+     "name": "EP 1 458 384 B1, amlodipine tablet compositions (granted EP of WO 2003/051364)",
+     "note": "opened: Example 1 (10 mg, 280 mg tablet, six components printed) and Example 2 (5 mg, 140 mg tablet, drug mass only); a different strength, so not printed on this card"
+    },
+    {
+     "name": "J Pharm Sci biowaiver monograph, amlodipine besylate (2025)",
+     "note": "not opened in this pass: jpharmsci.org returned 403 when re-checked on 28 December 2026"
+    }
+   ],
+   "blocks": [
+    {
+     "t": "What the label prints and what it does not",
+     "d": "The label states the strength as amlodipine and names four inactive ingredients. It prints no mass for the tablet and no mass for any ingredient, so there is nothing on this card to divide by and nothing for a percentage column to sit on.",
+     "s": "FDA label, Norvasc (openFDA), the description's strength statement and its inactive-ingredient sentence",
+     "kind": "label",
+     "flag": ""
+    },
+    {
+     "t": "The one quantitative composition found, and why it is not on this card",
+     "d": "EP 1 458 384 B1 prints a complete composition, but for a 10 mg tablet of 280 mg: amlodipine besylate 13.9 mg with microcrystalline cellulose 83.6 mg and 170.0 mg, colloidal silicon dioxide 1.5 mg, sodium carboxymethyl starch 8.0 mg and magnesium stearate 3.0 mg, which adds up to the printed 280 mg. Its 5 mg tablet is printed at 140 mg with 6.95 mg of the besylate and no excipient amounts at all. A 10 mg tablet's masses are not this record's, and halving them would be this tool's arithmetic on a different strength, so they are named here and printed on no card.",
+     "s": "EP 1 458 384 B1, Example 1 and Example 2",
+     "kind": "patent",
+     "flag": ""
+    },
+    {
+     "t": "The salt",
+     "d": "The label prints the strength as amlodipine, which is the base. The marketed salt is the besylate: 5 mg of base is 6.94 mg of besylate by the salt factor, and the patent's own 5 mg tablet prints 6.95 mg. That conversion is chemistry this tool does; it is not a figure the label prints.",
+     "s": "FDA label, Norvasc (openFDA), strength statement",
+     "kind": "label",
+     "flag": ""
+    }
+   ]
+  }
  },
  {
   "basis": "Strength and form from the Suprax 200 mg Tablets SmPC (UK, PL 12762/0684): section 2 gives 200 mg cefixime, anhydrous, per tablet and section 3 describes a film-coated tablet. The excipients are the ones section 6.1 lists for that product: microcrystalline cellulose, pregelatinised starch, calcium hydrogen phosphate dihydrate and magnesium stearate in the core, hypromellose, Macrogol 6000 and titanium dioxide in the coat. Section 6.1 states no amounts for any of them, so every level here is this tool’s proposal for a 200 mg tablet and not the marketed product’s composition; the product is a UK one, so even the ingredient list is that product’s and not a generic 200 mg tablet’s. The coat is not in the mass balance because no amount is stated for it.",
@@ -5171,7 +5159,7 @@
   "id": "cefuroxime",
   "brandNote": ""
  },
-{
+ {
   "id": "levofloxacin",
   "name": "Levofloxacin",
   "aliases": [
@@ -5416,7 +5404,7 @@
    "referencesKeyedBy": "id"
   }
  },
-{
+ {
   "id": "clarithromycin",
   "name": "Clarithromycin",
   "aliases": [
@@ -6911,7 +6899,7 @@
    "refs": []
   }
  },
-{
+ {
   "id": "glimepiride",
   "name": "Glimepiride",
   "aliases": [
@@ -8238,7 +8226,7 @@
   },
   "bcs": "II - low solubility, high permeability"
  },
-{
+ {
   "id": "esomeprazole",
   "name": "Esomeprazole 20 mg gastro-resistant capsule",
   "aliases": [
@@ -8518,7 +8506,7 @@
    "schema": 2
   }
  },
-{
+ {
   "id": "pantoprazole",
   "name": "Pantoprazole sodium sesquihydrate",
   "aliases": [
@@ -10897,7 +10885,9 @@
    "s-hudejup2ht",
    "s-ooupfuwerx",
    "s-3jo625uosm",
-   "s-rkq4kbc2d3"
+   "s-rkq4kbc2d3",
+   "s-reparilfac",
+   "s-reparilans"
   ],
   "bandUnits": {
    "Carbomer (Carbopol 980 NF)": "%"
@@ -10992,9 +10982,10 @@
    "Every other level in this record is this tool's starting proposal, and each of those rows says so. Nothing else here is a document's number.",
    "Three cited facts back the checks below: the manufacturer's statement about electrolytes and carbomer, the measured critical micelle concentration of aescin, and the pKa of salicylic acid.",
    "The tool does not predict viscosity, clarity, shelf life or a degradation rate, and says so on the card.",
-   "The registration row is a registration record and prints no excipient amounts: the qualitative excipient list comes from section 6.1 of the EDA-approved leaflet, read 25 December 2026, and the excipient levels in the table are this tool's proposal, not either document's figures."
+   "The registration row is a registration record and prints no excipient amounts: the qualitative excipient list comes from section 6.1 of the EDA-approved leaflet, read 25 December 2026, and the excipient levels in the table are this tool's proposal, not either document's figures.",
+   "Re-checked on 28 December 2026 the Polish register returned 500 with the page blocked, so the 25 December reading stands as recorded; the German summary of product characteristics (fachinfo.de, document 002989) and the French one (ANSM R0438324), both read on 28 December 2026, print the same two actives at 10 mg/g and 50 mg/g, and the German list names the same eight excipients with no amount in either document."
   ],
-  "basis": "The carbomer's 0.80% sits inside both bands published for that use: 0.5-2.0% as a gelling agent, from the excipient handbook , and 0.5-3.0% for topical gels, from the polymer's manufacturer . Every other level in this record is this tool's starting proposal, and each of those rows says so. Nothing else here is a document's number. Three cited facts back the checks below: the manufacturer's statement about electrolytes and carbomer, the measured critical micelle concentration of aescin, and the pKa of salicylic acid. The tool does not predict viscosity, clarity, shelf life or a degradation rate, and says so on the card. The registration row is a registration record and prints no excipient amounts: the qualitative excipient list comes from section 6.1 of the EDA-approved leaflet, read 25 December 2026, and the excipient levels in the table are this tool's proposal, not either document's figures.",
+  "basis": "The carbomer's 0.80% sits inside both bands published for that use: 0.5-2.0% as a gelling agent, from the excipient handbook , and 0.5-3.0% for topical gels, from the polymer's manufacturer . Every other level in this record is this tool's starting proposal, and each of those rows says so. Nothing else here is a document's number. Three cited facts back the checks below: the manufacturer's statement about electrolytes and carbomer, the measured critical micelle concentration of aescin, and the pKa of salicylic acid. The tool does not predict viscosity, clarity, shelf life or a degradation rate, and says so on the card. The registration row is a registration record and prints no excipient amounts: the qualitative excipient list comes from section 6.1 of the EDA-approved leaflet, read 25 December 2026, and the excipient levels in the table are this tool's proposal, not either document's figures. Re-checked on 28 December 2026 the Polish register returned 500 with the page blocked, so the 25 December reading stands as recorded; the German summary of product characteristics (fachinfo.de, document 002989) and the French one (ANSM R0438324), both read on 28 December 2026, print the same two actives at 10 mg/g and 50 mg/g, and the German list names the same eight excipients with no amount in either document.",
   "gel": {
    "ph": 7,
    "apis": [
@@ -11036,7 +11027,7 @@
   },
   "coatType": "none"
  },
-{
+ {
   "_meta": {
    "referencesKeyedBy": "id",
    "source": "veraform index.html, build/data-blocks.html",

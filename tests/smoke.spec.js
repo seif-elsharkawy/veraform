@@ -275,15 +275,20 @@ test('a documented composition renders one card, no batch basis, and its gap', a
   // it: it has one card, no head tiles, and an amounts table whose gap is
   // printed as words. This is also the assertion that catches a card rendered
   // inside a card, which is what the documented compositions did until today.
-  await openRecord(page, 'omeprazole');
-  await expect(page.locator('#card > .card')).toHaveCount(1);
-  await expect(page.locator('#card .card')).toHaveCount(1);
-  await expect(cells(page)).toHaveCount(0);
-  await expect(card(page).locator('h2')).toContainText(/omeprazole/i);
-  await expect(
-    card(page).locator('text=amount not published').first(),
-    'the documented composition prints no row whose amount is the gap',
-  ).toBeVisible();
+  // Two of them now: a capsule of pellets whose core is a percentage range, and
+  // a tablet the label describes without weighing any of it. Both are checked,
+  // because a shape asserted on one record is a shape the next one can miss.
+  for (const id of ['omeprazole', 'amlodipine']) {
+    await openRecord(page, id);
+    await expect(page.locator('#card > .card'), `${id}: more than one card`).toHaveCount(1);
+    await expect(page.locator('#card .card'), `${id}: more than one card`).toHaveCount(1);
+    await expect(cells(page), `${id}: a documented composition grew head tiles`).toHaveCount(0);
+    await expect(card(page).locator('h2')).toContainText(new RegExp(id, 'i'));
+    await expect(
+      card(page).locator('text=amount not published').first(),
+      `${id}: the documented composition prints no row whose amount is the gap`,
+    ).toBeVisible();
+  }
 });
 
 test('nothing is thrown on load or when a record opens', async ({ page }) => {
