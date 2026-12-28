@@ -2350,7 +2350,7 @@ function renderCard(){
        next render can move or drop, and the section classifier moves every
        child of the card into a tab unless it is told otherwise. */
     card.innerHTML='<p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build a formula from them. What follows is what the record holds and where it came from. There is nothing here to measure until a formula is entered.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
-      (typeof methodsBlock==='function'?methodsBlock(a):'')+(typeof specBlock==='function'?specBlock(a):'')+((window.trialForm)?window.trialForm(a):'');
+      (typeof finishedTestsBlock==='function'?finishedTestsBlock(a):'')+(typeof dissolutionCite==='function'?dissolutionCite(a):'')+((window.trialForm)?window.trialForm(a):'');
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
@@ -2519,12 +2519,10 @@ function renderCard(){
     h+='<details><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>';
     /* a gel is not a tablet or a capsule, so no engine section renders one: the
        methods section still appears, and says what the databases hold or do not */
-    if(S.form==='gel'&&window.methodsBlock){ try{ h+=methodsBlock(a); }catch(e){} }
-    /* the specification block mounts on every card, not only the ones with a
-       formula table: on a gel it prints the semi-solid sentence, and a card
-       without it is the blank this rule forbids rather than a card with no
-       dissolution question to answer */
-    if(window.specBlock){ try{ h+=specBlock(a); }catch(e){} }
+    /* the performance tests and the specification both live in the
+       finished-product tests tab now, on every form: a gel says there what the
+       tests are for and what stands in their place, which is what these two
+       calls used to do here, twice */
   h+=verSection(a);
     var rid=a.refs.slice();
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
@@ -3667,6 +3665,12 @@ function uspProfileTable(profile){
 }
 function uspBlock(a){
   var e=uspEntry(a); if(!e) return '';
+  /* a block that holds nothing but the absence of a monograph is one more line
+     saying what the tests row already says: it prints only where the entry
+     carries something (a Q, a profile, or a monograph it names) */
+  var _m=String(e.monograph||'');
+  var _has=((e.tests||[]).length>0)||((e.profile||[]).length>0)||(_m&&!/^none/i.test(_m));
+  if(!_has) return '';
   var src=(typeof USPDISS!=='undefined'&&USPDISS.source)||{};
   var h='<div class="uspbox"><div class="usphead">USP dissolution</div>';
   var mon=(e.monograph||'');
@@ -3680,7 +3684,15 @@ function uspBlock(a){
     mon=mon.replace(/\s+for\s+(the\s+)?[a-z][^()]*?(?=\s*\(|$)/i,'');
   }
   var off=(e.monograph_official_as_of&&e.monograph_official_as_of!=='-')?e.monograph_official_as_of:'';
-  h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(' \u00b7 official as of '+esc(off)):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
+  /* the state line below says the same thing in words when there is no
+     monograph: printing "USP monograph: none" and then "No USP monograph." put
+     one fact on the card twice in a row. The heading above already names the
+     database, so the absence is stated once, by whichever line has more to say. */
+  var _monNone=(!mon||/^none/i.test(String(mon)));
+  var _line=(e.display_line||'');
+  if(!(_monNone&&/no usp monograph/i.test(String(_line)))){
+    h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(' \u00b7 official as of '+esc(off)):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
+  }
   if(e.__exact===false){
     h+='<div class="uspflag">This record\u2019s own dosage form is not named in the USP entry. The entry was read for '+
        esc(e.api||'this API')+' and is printed below as it stands, so the reason is visible rather than the block being left out.</div>';
@@ -7350,6 +7362,213 @@ function refNoInnovatorTail(r){
   if(api==='omeprazole') return 'no single-ingredient 20 mg product is registered either.';
   return 'the products registered are local or imported generics, which are not the reference product.';
 }
+/* ---- one pass over the panels the tab classifier built ----
+   Three faults the tabs shared, found by walking every tab on every record:
+   a drawer with nothing in it, one fact printed twice in a row, and a tab whose
+   content was a row of drawers with the same content open underneath them. The
+   empty drawers and the Sources arrangement are fixed here, once, rather than in
+   each of the three renderers that emit them. */
+/* one line per reference: the citation and the locator stay, the explanation
+   after them goes, and the whole original text is kept on the element so nothing
+   is lost. The numbering is not touched. */
+function trimRefLines(panel){
+  var host=document.querySelector('#card .card');
+  var pan=panel||(host?host.querySelector('.mdpanel[data-tab="References & Source Records"]'):null);
+  if(!pan) return;
+  var ol=pan.querySelector('ol.reflist');
+  if(!ol) return;
+  Array.prototype.forEach.call(ol.querySelectorAll('li'),function(li){
+    if(li.getAttribute('data-short')==='1') return;
+    var full=String(li.textContent||'').replace(/\s+/g,' ').trim();
+    if(full.length<70) return;
+    var loc=full.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
+    var cutAt=-1;
+    if(loc){ var from=loc.index+loc[0].length; var m=full.slice(from).match(/\.\s/); if(m) cutAt=from+m.index+1; }
+    if(cutAt<0){ var c=full.indexOf(': '); if(c>0) cutAt=c; }
+    if(cutAt<0){
+      /* a period inside an abbreviation is not the end of the citation: "2nd
+         ed. 1998" was cut to "2nd ed." and lost the year */
+      var re=/\.\s/g, m2;
+      while((m2=re.exec(full))){
+        var before=full.slice(0,m2.index);
+        if(/(?:\b(?:ed|al|no|vol|pp|p|dr|inc|ltd|co))$/i.test(before)) continue;
+        if(m2.index>20&&m2.index<full.length-20){ cutAt=m2.index+1; }
+        break;
+      }
+    }
+    if(cutAt>20&&cutAt<full.length-10){
+      var short=full.slice(0,cutAt).trim();
+      li.setAttribute('title',full);
+      li.setAttribute('data-short','1');
+      while(li.firstChild) li.removeChild(li.firstChild);
+      li.appendChild(document.createTextNode(short));
+    }
+  });
+}
+/* A block left at card level prints above the panels, on every tab. This is the
+   one place that puts such a block into the tab it belongs to, and it is called
+   both from the render and from an observer on the card. */
+function sweepLoose(host){
+  if(!host) return;
+  /* Anything left loose at card level prints above the panels, on every tab: a
+     block that escaped its panel is the fault he photographed, and it is not a
+     margin problem. Every loose child that is not part of the head, the bar or
+     the print sheet is put into the tab it belongs to. */
+  try{
+    var keep=['rhead','secbar','stickstack','namestrip','stubline','sumline','refnoline','mdid','backlist','draftrec'];
+    Array.prototype.forEach.call(Array.prototype.slice.call(host.children),function(c){
+      if(!c.classList) return;
+      if(c.classList.contains('mdpanel')) return;
+      for(var i=0;i<keep.length;i++){ if(c.classList.contains(keep[i])) return; }
+      if(c.id==='mdPrintHead'||c.id==='mdPrint'||c.id==='comboState') return;
+      if(c.tagName==='SCRIPT'||c.tagName==='STYLE') return;
+      var target='Composition';
+      if(c.classList.contains('uspbox')) target='Finished-product tests';
+      var pan=host.querySelector('.mdpanel[data-tab="'+target+'"]');
+      if(!pan){ var first=host.querySelector('.mdpanel'); if(!first) return; pan=first; }
+      pan.appendChild(c);
+    });
+  }catch(e){}
+}
+function tidyTabs(){
+  var host=document.querySelector('#card .card'); if(!host) return;
+  try{ sweepLoose(host); }catch(e){}
+  /* a render that happens after this pass recreates the loose blocks, so the
+     sweep is also attached to the card: anything appended at card level is moved
+     into its tab in the same tick it appears, and the observer stops by itself
+     because a sweep that finds nothing appends nothing */
+  try{
+    if(!window._looseWatch){
+      window._looseWatch=1;
+      var mo=new MutationObserver(function(){ try{ sweepLoose(document.querySelector('#card .card')); }catch(e){} });
+      mo.observe(host,{childList:true});
+    }
+  }catch(e){}
+  Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(panel){
+    /* a drawer with nothing in it is not a section: it reads as a fault. Read
+       with textContent, not innerText: a closed drawer has no rendered text and
+       every one of them would look empty. */
+    Array.prototype.forEach.call(panel.querySelectorAll('details'),function(d){
+      var body=d.querySelector('.body')||d;
+      var txt=String(body.textContent||'').replace(/\s+/g,' ').trim();
+      var sum=d.querySelector('summary');
+      var st=sum?String(sum.textContent||'').replace(/\s+/g,' ').trim():'';
+      if(!txt||txt===st){ if(d.parentNode) d.parentNode.removeChild(d); }
+    });
+  });
+  /* the trial tab's two drawers held real content behind a click, and a drawer
+     is the shell he asked to be rid of: they print as plain sections now */
+  var tr=host.querySelector('.mdpanel[data-tab="Development Trials"]');
+  if(tr){
+    Array.prototype.forEach.call(tr.querySelectorAll('details'),function(d){
+      var sum=d.querySelector('summary');
+      var title=sum?String(sum.textContent||'').trim():'';
+      if(!/^(Coating parameters|In-house batch records)/i.test(title)) return;
+      var body=d.querySelector('.body')||d;
+      var w=document.createElement('div');
+      var hd=document.createElement('div'); hd.className='sec'; hd.textContent=title; w.appendChild(hd);
+      while(body.firstChild) w.appendChild(body.firstChild);
+      if(d.parentNode) d.parentNode.replaceChild(w,d);
+    });
+  }
+  /* the trial this tool proposes is a trial, not a risk judgement: it moves to
+     the Trials tab, ahead of the trial form, and Risk assessment keeps the
+     unknowns and the cautions */
+  try{
+    var rp=host.querySelector('.mdpanel[data-tab="Risk Assessment"]');
+    var tp=host.querySelector('.mdpanel[data-tab="Development Trials"]');
+    if(rp&&tp){
+      Array.prototype.forEach.call(rp.querySelectorAll('.wg'),function(w){
+        if(!/^\s*THE TRIAL THIS TOOL PROPOSES/i.test(String(w.innerText||''))) return;
+        tp.appendChild(w);
+      });
+    }
+  }catch(e){}
+  var src=host.querySelector('.mdpanel[data-tab="References & Source Records"]');
+  if(src) tidySourcesPanel(src);
+  try{ trimRefLines(); }catch(e){}
+}
+/* The Sources tab was a row of collapsible drawers with the same material open
+   underneath them, so a reader met a drawer and then the thing it held, and the
+   drawers read as empty. It is plain sections now, each fact once, in the order
+   the tab exists for: the references that resolve a figure's number, then the
+   regulatory status, then the chemical data. */
+function tidySourcesPanel(panel){
+  if(panel.getAttribute('data-tidied')==='1') return;
+  panel.setAttribute('data-tidied','1');
+  function head(txt){ var d=document.createElement('div'); d.className='sec'; d.textContent=txt; return d; }
+  Array.prototype.forEach.call(panel.querySelectorAll(':scope > details'),function(d){
+    if(d.hasAttribute('data-methods')){ if(d.parentNode) d.parentNode.removeChild(d); return; }
+    var sum=d.querySelector('summary');
+    var title=sum?String(sum.textContent||'').trim():'';
+    var body=d.querySelector('.body')||d;
+    var w=document.createElement('div'); w.className='srcsec';
+    w.setAttribute('data-srcsec',title.toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+    if(title) w.appendChild(head(title));
+    while(body.firstChild) w.appendChild(body.firstChild);
+    if(d.parentNode) d.parentNode.replaceChild(w,d);
+  });
+  /* the numbered list is the references: it is what the card's [n] markers
+     resolve to. A second list holding the same entries is dropped, and one
+     holding entries of its own keeps them under the same heading. */
+  var numList=panel.querySelector('ol.reflist');
+  var refSec=panel.querySelector('[data-srcsec="references"]');
+  if(refSec&&numList){
+    var have={};
+    Array.prototype.forEach.call(numList.querySelectorAll('li'),function(li){
+      have[String(li.textContent||'').replace(/\s+/g,' ').trim().slice(0,90)]=1;
+    });
+    var ol=refSec.querySelector('ol');
+    if(ol){
+      Array.prototype.forEach.call(ol.querySelectorAll('li'),function(li){
+        var k=String(li.textContent||'').replace(/\s+/g,' ').trim().slice(0,90);
+        if(have[k]&&li.parentNode) li.parentNode.removeChild(li);
+      });
+      if(!ol.querySelector('li')&&refSec.parentNode) refSec.parentNode.removeChild(refSec);
+    }
+  }
+  var numHead=panel.querySelector('.refnumhead');
+  var wrap=document.createElement('div'); wrap.className='srcsec';
+  wrap.setAttribute('data-srcsec','numbered-references');
+  if(numHead&&numList){
+    wrap.appendChild(head('References'));
+    wrap.appendChild(numList);
+    if(numHead.parentNode) numHead.parentNode.removeChild(numHead);
+  }
+  /* One line per reference. Each entry is the citation, the locator and then a
+     sentence or two of explanation; the explanation is what makes the list read
+     as prose. The entry is cut at the first sentence end after its locator, the
+     locator stays, and the whole original text is kept on the element as its
+     title, so nothing is lost and no number moves: the numbering is not touched
+     here, only the words inside each entry. */
+  try{ trimRefLines(panel); }catch(e){}
+  try{
+    var _ol=panel.querySelector('ol.reflist');
+    if(_ol){
+      Array.prototype.forEach.call(_ol.querySelectorAll('li'),function(li){
+        if(li.getAttribute('data-short')==='1') return;
+        var full=String(li.textContent||'').replace(/\s+/g,' ').trim();
+        if(full.length<70) return;
+        var loc=full.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
+        var cutAt=-1;
+        if(loc){ var from=loc.index+loc[0].length; var m=full.slice(from).match(/\.\s/); if(m) cutAt=from+m.index+1; }
+        if(cutAt<0){ var c=full.indexOf(': '); if(c>0) cutAt=c; }
+        if(cutAt>20&&cutAt<full.length-10){
+          var short=full.slice(0,cutAt).trim();
+          li.setAttribute('title',full);
+          li.setAttribute('data-short','1');
+          while(li.firstChild) li.removeChild(li.firstChild);
+          li.appendChild(document.createTextNode(short));
+        }
+      });
+    }
+  }catch(e){}
+  /* References first: the tab exists to resolve the number a figure cites, so
+     that list opens it. Moving the rest around the numbered list was fragile -
+     the list is re-homed later in the render than this pass - so the list is
+     put at the top and everything else keeps the order it already had. */
+  if(wrap.querySelector('ol')) panel.insertBefore(wrap, panel.firstChild);
+}
 window.refBlock=refBlock;
 function mergedUI(a){
   var host=document.querySelector('#card .card');
@@ -7496,7 +7715,10 @@ function mergedUI(a){
       if(el&&el.parentNode!==panel) panel.insertBefore(el,el.parentNode);
     });
     var kids=Array.prototype.slice.call(panel.children);
-    var order=[['Formula Summary',true],['Formula Composition',true],['Scientific Rationale',false],
+    /* the table opens the tab: a formulator opens Composition to see the
+       formula, and it used to sit under five paragraphs of explanation, a quoted
+       block and the reference list. The prose follows the table now. */
+    var order=[['Formula Composition',true],['Formula Summary',true],['Scientific Rationale',false],
                ['First Development Trial',false],['Product & Market Information',false],
                ['Performance Testing Considerations',false],['Export & Reports',false],
                ['Calculation & Traceability',false]];
@@ -7636,7 +7858,11 @@ function mergedUI(a){
     /* the dissolution table answers "what must this pass", the same question the
        specification and the cautions answer, so it sits with them; the register
        entry is provenance and goes with the references */
-    if(cl.indexOf('uspbox')>-1) return 'Risk Assessment';
+    /* the USP box carries dissolution criteria: a test, not a risk judgement,
+       so it goes with the finished-product tests */
+    if(cl.indexOf('uspbox')>-1) return 'Finished-product tests';
+    if(el.hasAttribute&&el.hasAttribute('data-tests')) return 'Finished-product tests';
+    if(el.hasAttribute&&el.hasAttribute('data-disscite')) return 'References & Source Records';
     if(cl.indexOf('regbox')>-1) return 'References & Source Records';
     if(cl.indexOf('formula-head')>-1) return 'Calculation & Traceability';
     if(cl.indexOf('mbstrip')>-1) return 'Calculation & Traceability';
@@ -7694,8 +7920,8 @@ function mergedUI(a){
   /* his four tabs. Calculation & Traceability is not a fifth tab any more: its
      blocks are the mass-balance strip and the calculation steps, and they open
      the Composition tab's own last section. Every one of them is kept. */
-  var order=['Composition','Risk Assessment','Development Trials','References & Source Records'];
-  var TABLABEL={'Risk Assessment':'Risk assessment','Development Trials':'Trials','References & Source Records':'Sources'};
+  var order=['Composition','Risk Assessment','Development Trials','Finished-product tests','References & Source Records'];
+  var TABLABEL={'Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','References & Source Records':'Sources'};
   var skipList=[head,sumline,host.querySelector('.refnoline'),host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
@@ -7818,9 +8044,13 @@ function mergedUI(a){
      stayed on the face in front of the formula. They are moved into Checks here,
      beside the specification, and they keep every row and every citation. */
   try{
-    if(panels['Risk Assessment']){
-      var _u=host.querySelector('.uspbox');
-      if(_u&&!panels['Risk Assessment'].contains(_u)) panels['Risk Assessment'].appendChild(_u);
+    /* the USP box carries dissolution criteria: a test, not a risk judgement.
+       It was moved into Risk Assessment by this block, which outranks routing,
+       and that is why dissolution kept printing on a tab that is not about it */
+    var _u=host.querySelector('.uspbox');
+    if(_u){
+      var _ftp0=panels['Finished-product tests'];
+      if(_ftp0&&!_ftp0.contains(_u)){ _ftp0.appendChild(_u); }
     }
     if(panels['References & Source Records']){
       var _refP=panels['References & Source Records'];
@@ -7850,6 +8080,23 @@ function mergedUI(a){
       if(ol&&ol.tagName&&ol.tagName.toLowerCase()==='ol') refP.appendChild(ol);
     });
   }
+  }catch(e){}
+  /* the sixth tab is on every record, not only on the ones whose renderer
+     emitted its block: a gel and a record drawn by its own renderer never reach
+     the composition renderer, and a tab that exists on 52 records and not on two
+     is the same fault as a fact printed twice. The block is placed here, once,
+     where every record passes. */
+  try{
+    if(!panels['Finished-product tests']){
+      var _ftp=document.createElement('div');
+      _ftp.className='mdpanel';
+      _ftp.setAttribute('data-tab','Finished-product tests');
+      _ftp.innerHTML='<div class="csects"><div class="csect">'+(typeof finishedTestsBlock==='function'?finishedTestsBlock(a):'')+'</div></div>';
+      var _srcp=panels['References & Source Records']||null;
+      if(_srcp&&_srcp.parentNode) _srcp.parentNode.insertBefore(_ftp,_srcp); else host.appendChild(_ftp);
+      panels['Finished-product tests']=_ftp;
+      present['Finished-product tests']=1;
+    }
   }catch(e){}
   /* 6. the tabs: pills, one selected */
   if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
@@ -7971,5 +8218,9 @@ function mergedUI(a){
       }
     }
   }catch(e){}
+  try{ tidyTabs(); }catch(e){}
+  /* the numbered reference list is re-homed later in this render than the pass
+     above, so the trim runs once more when the card has settled */
+  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} },0);
 }
 window.mergedUI=mergedUI;

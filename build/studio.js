@@ -4446,82 +4446,179 @@ function dissCiteRows(dbName,rows,fields){
   return dbName+', '+(parts.join('; ')||'no conditions recorded for this product')+(tail.length?(' ('+tail.join('; ')+')'):'');
 }
 window.dissCiteRows=dissCiteRows;
+/* ---- dissolution, as the finished-product tests tab prints it ----
+   Two labelled methods, side by side, never merged: the reference method the
+   public databases hold for this product, and the method the record's own
+   document used, which binds nothing. The heading belongs to the tab and the
+   citation belongs to the Sources tab, so neither is printed here: what this
+   returns is the method itself, once. */
 function methodsBlock(a){
   var all=(a&&a.methods)||{};
-  var m=all[(window.S&&S.form)||'tablet'];
-  /* a form the databases do not describe gets the same named absence, never a silent omission */
+  var form=String((window.S&&S.form)||'tablet');
+  var m=all[form];
+  var _solidForm=/^(tablet|capsule)$/.test(form);
   if(!m) m={none:'No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists.'};
-  /* dissolution is a test for a solid oral form. On a semi-solid the absence is
-     not missing data, so the card says what the test is for and what stands in
-     its place, and prints no method, no number and no limit for either. */
-  var _form=String((window.S&&S.form)||'tablet');
-  var _solidForm=/^(tablet|capsule)$/.test(_form);
-  /* the performance tests belong to the dosage form, not to the record: a
-     semi-solid is not tested by dissolution at all, and a form this tool has no
-     tests for says so rather than borrowing the oral ones */
   if(m.none&&!_solidForm){
-    var _semi=/^(gel|cream|ointment)$/.test(_form);
-    var _fw=({gel:'a gel',cream:'a cream',ointment:'an ointment'})[_form]||'a '+_form;
+    var _semi=/^(gel|cream|ointment)$/.test(form);
+    var _fw=({gel:'a gel',cream:'a cream',ointment:'an ointment'})[form]||('a '+form);
     if(_semi){
-      return '<details class="spec" data-methods="1" data-methodsForm="semisolid" open><summary>Performance tests for this dosage form: release testing, not dissolution</summary><div class="body">'+
-        '<div class="msg ok" style="margin:0 0 10px"><b>This record is '+esc(_fw)+', a semi-solid for topical use, so a dissolution method does not apply to it and none is missing.</b> '+
+      return '<div class="msg ok" style="margin:0 0 10px"><b>This record is '+esc(_fw)+', a semi-solid for topical use, so a dissolution method does not apply to it and none is missing.</b> '+
         'Dissolution is the test for a solid oral form that must disintegrate and release its drug in the gut. '+
         'The performance tests for a semi-solid are in-vitro release testing (IVRT) on diffusion cells, and skin-permeation testing: '+
         'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests covers creams, gels, ointments, pastes, suspensions, lotions and foams, and the FDA '+
-        '<b>draft</b> guidance In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs (FDA-2022-D-1859, published October 2022; the Federal Register notice of availability is 24 October 2022) sets out the IVRT approach for a topical product in an ANDA; that document states its own status as draft and non-binding. '+
-        'This tool carries no IVRT method, no release rate, no permeation figure and no acceptance criterion for this product, and none should be read into this card.</div>'+
-        '<p class="small">Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests</a>, and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. '+
-        'Neither is a method for this product and neither carries a limit for it. USP &lt;1724&gt; is general information, not a requirement. It was read on 24 December 2026; the page sits behind a captcha and could not be reached again on 26 December 2026, so what this card says about it is one reading and cannot be re-checked independently.</p>'+
-        '</div></details>';
+        '<b>draft</b> guidance In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs (FDA-2022-D-1859, published October 2022) sets out the IVRT approach for a topical product in an ANDA; that document states its own status as draft and non-binding. '+
+        'This tool carries no IVRT method, no release rate, no permeation figure and no acceptance criterion for this product, and none should be read into this card.'+
+        '<p class="small">Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt;</a> and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. Neither is a method for this product and neither carries a limit for it. It was read on 24 December 2026 and could not be reached again on 26 December 2026, so what this card says about it is one reading.</p></div>';
     }
-    return '<details class="spec" data-methods="1" data-methodsForm="other" open><summary>Performance tests for this dosage form: none carried here</summary><div class="body">'+
-      '<div class="msg warn" style="margin:0 0 10px"><b>This tool carries no performance tests for a '+esc(_form)+'.</b> '+
+    return '<div class="msg warn" style="margin:0 0 10px"><b>This tool carries no performance tests for a '+esc(form)+'.</b> '+
       'The tests that apply to it depend on the form and on the route, and this build holds none of them for this form. '+
-      'No dissolution line is printed for it, because dissolution is the test for a solid oral form and this is not one.</div>'+
-      '</div></details>';
+      'No dissolution line is printed for it, because dissolution is the test for a solid oral form and this is not one.</div>';
   }
   if(m.none){
-    return '<details class="spec" data-methods="1" data-methodsNone="1"><summary>Dissolution method: nothing recorded in either public database for this product and form</summary><div class="body">'+
-      '<div class="msg warn" style="margin:0 0 10px"><b>No dissolution method is on this card for this product and dosage form.</b> '+esc(m.none)+
-      ' The limit, if a monograph sets one, has to come from the monograph for this product.</div>'+
-      '<p class="small">This tool computes the mass balance and the drug load. It cannot predict dissolution and prints no predicted value for it.</p>'+
-      solidTestsBlock(a)+
-      '</div></details>';
+    return '<p class="small"><b>No method is on file for this product and form, and this record\u2019s method is to be set in-house.</b> '+esc(m.none)+'</p>';
   }
-  var h='<details class="spec" data-methods="1"><summary>Dissolution method from the public databases: conditions only, and no limit on this card</summary><div class="body">';
-  h+='<div class="msg warn" data-noLimit="1" style="margin:0 0 10px"><b>No acceptance criterion is on this card for this product.</b> '+
-     'Neither database publishes a limit: the USP database carries conditions and never a Q, and the FDA database carries no acceptance criteria for any drug. '+
-     'The limit has to come from the monograph for this product, and the monograph has not been opened for this card.</div>';
+  var h='';
   var u=m.usp;
   if(u&&u.rows&&u.rows.length){
-    /* the row-count sentence still points at the database, because a row count
-       is a fact about the database; the conditions point at the product's own
-       row entry, which prints them. */
-    h+='<p class="small"><span class="cite" data-cite="'+esc(dissCiteRows('USP Dissolution Methods Database, '+String((u.rows[0]&&u.rows[0].n)||'').trim()+' row',u.rows,['app','speed','med','ph','vol','t','proc']))+'">USP Dissolution Methods Database</span> '+esc(u.match||'')+'</p>';
+    h+='<div class="ftsub"><div class="ftsubhead">Reference method (USP Dissolution Methods Database, '+esc(String((u.rows[0]&&u.rows[0].n)||'').trim())+' row)</div>';
+    h+='<p class="small">'+esc(u.match||'')+'</p>';
     h+='<table class="mbt fmt spect"><thead><tr><th>Database row</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th>pH</th><th class="num">Volume</th><th>Time</th><th>Procedure</th></tr></thead><tbody>';
     u.rows.forEach(function(r){
       h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td>'+esc(r.ph||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.proc||'-')+'</td></tr>';
       if(r.exc) h+='<tr class="det"><td colspan="8"><div class="refsub">Exception recorded in the database: '+esc(r.exc)+'</div></td></tr>';
     });
-    h+='</tbody></table>';
+    h+='</tbody></table></div>';
   }
   var f=m.fda;
   if(f){
     if(f.rows&&f.rows.length){
-      h+='<p class="small"><span class="cite" data-cite="'+esc('FDA Dissolution Methods Database, '+f.rows.map(function(r){ return [r.n,r.form,r.app,r.speed,r.med,r.vol,r.t,(r.upd?('row updated '+r.upd):'')].map(function(x){ return String(x==null?'':x).trim(); }).filter(Boolean).join(', '); }).join('; '))+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+      h+='<div class="ftsub"><div class="ftsubhead">Reference method (FDA Dissolution Methods Database, '+esc(f.rows.map(function(r){ return String(r.n||'').trim(); }).join(', '))+' row)</div>';
+      if(f.note) h+='<p class="small">'+esc(f.note)+'</p>';
       h+='<table class="mbt fmt spect"><thead><tr><th>Drug</th><th>Dosage form</th><th>Apparatus</th><th>Speed</th><th>Medium</th><th class="num">Volume</th><th>Sampling</th><th>Row updated</th></tr></thead><tbody>';
       f.rows.forEach(function(r){
         h+='<tr><td class="nm">'+esc(r.n)+'</td><td>'+esc(r.form)+'</td><td>'+esc(r.app||'-')+'</td><td>'+esc(r.speed||'-')+'</td><td>'+esc(r.med||'-')+'</td><td class="num">'+esc(r.vol||'-')+'</td><td>'+esc(r.t||'-')+'</td><td>'+esc(r.upd||'-')+'</td></tr>';
       });
-      h+='</tbody></table>';
-    } else {
-      /* a row with no conditions of its own is one sentence, not a table of dashes */
-      h+='<p class="small"><span class="cite" data-cite="'+esc(f.src)+'">FDA Dissolution Methods Database</span> '+esc(f.note||'')+'</p>';
+      h+='</tbody></table></div>';
+    } else if(f.note){
+      h+='<div class="ftsub"><div class="ftsubhead">Reference method (FDA Dissolution Methods Database)</div><p class="small">'+esc(f.note)+'</p></div>';
     }
   }
-  h+='<p class="small">This tool computes the mass balance and the drug load. It cannot predict dissolution and prints no predicted value for it. A method is what a laboratory runs; a limit is what a specification sets, and only the monograph for this product can set it.</p>';
-  h+='</div></details>';
   return h;
+}
+/* the method the record's own document used, labelled as not binding, and only
+   where the document gives one. A paper that names a medium and nothing else
+   says that, rather than implying a full method. */
+function dissolutionPatent(a){
+  var p=(typeof FT_PATENT!=='undefined'&&FT_PATENT&&a&&a.id)?FT_PATENT[a.id]:null;
+  if(!p) return '';
+  var LAB={medium:'Medium',medium_pH:'Medium pH',speed:'Speed',time:'Time',timepoint:'Time point',
+           replicates:'Replicates',result:'Result',spec:'Specification'};
+  var h='<div class="ftsub" data-patent="1"><div class="ftsubhead">'+esc(p.label||'Patent method')+' <span class="muted">(the record\u2019s own document; not binding)</span></div>';
+  if(p.stated) h+='<p class="small">'+esc(p.stated)+'</p>';
+  var keys=Object.keys(p.conditions||{});
+  if(keys.length){
+    h+='<table class="mbt fmt spect"><thead><tr><th>Condition</th><th>As the document gives it</th></tr></thead><tbody>';
+    keys.forEach(function(k){ h+='<tr><td class="nm">'+esc(LAB[k]||k)+'</td><td>'+esc(String(p.conditions[k]))+'</td></tr>'; });
+    h+='</tbody></table>';
+  }
+  if(p.apparatusNote) h+='<p class="small">'+esc(p.apparatusNote)+'</p>';
+  if(p.source) h+='<p class="small">Source: '+esc(p.source)+'.</p>';
+  return h+'</div>';
+}
+/* the citation only, for the Sources tab: the database, the product row and the
+   date. The conditions are the method, and a method printed twice is the
+   duplication this tab had. */
+function dissolutionCite(a){
+  var all=(a&&a.methods)||{};
+  var form=String((window.S&&S.form)||'tablet');
+  var m=all[form];
+  if(!m) return '';
+  var out=[];
+  if(m.usp&&m.usp.rows&&m.usp.rows.length){
+    out.push(dissCiteRows('USP Dissolution Methods Database, '+String((m.usp.rows[0]&&m.usp.rows[0].n)||'').trim()+' row', m.usp.rows, []));
+  }
+  if(m.fda){
+    if(m.fda.rows&&m.fda.rows.length){
+      var _u=m.fda.rows[0]&&m.fda.rows[0].upd;
+      out.push('FDA Dissolution Methods Database, '+m.fda.rows.map(function(r){ return [r.n,r.form].map(function(x){ return String(x==null?'':x).trim(); }).filter(Boolean).join(', '); }).join('; ')+(_u?(' (row updated '+String(_u)+')'):''));
+    } else {
+      out.push('FDA Dissolution Methods Database (1,717 rows, recommended methods only, no acceptance criteria for any drug; no conditions for this product)');
+    }
+  }
+  if(!out.length) return '';
+  return '<p class="small" data-disscite="1">Dissolution method, as cited: '+out.map(esc).join('. ')+'.</p>';
+}
+/* ---- the sixth tab: finished-product tests ----
+   A dissolution method is a test, not a source record, so it does not live with
+   the references, and the tests that go to the bench belong together. Six rows,
+   always in this order, always present, each resolving to exactly one state: a
+   limit on file, no limit on file, an SOP limit, or not applicable to the form.
+   The empty state is designed rather than blank: 53 of 54 records hold no limit,
+   and a row that says nothing reads as missing data. */
+var FT_ORDER=[['dissolution','Dissolution'],['assay','Assay'],['uniformity','Uniformity of content'],
+              ['hardness','Hardness'],['friability','Friability'],['water','Water content']];
+function ftNotApplicable(test,form){
+  if(test==='friability'||test==='hardness'){
+    return 'Not applicable to this form: '+test+' is a tablet test, and this record is a '+form+'.';
+  }
+  return '';
+}
+function ftRowHtml(test,label,r,form,solid,a){
+  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
+  h+='<div style="font-weight:600;margin-bottom:4px">'+esc(label)+'</div>';
+  var na=solid?'':ftNotApplicable(test,form);
+  if(na){
+    h+='<p class="small" style="margin:0">'+esc(na)+'</p>';
+  } else if(!r){
+    h+='<div>No limit on file.</div>';
+  } else if(r.sop){
+    h+='<div>'+esc(r.limit||'No limit on file.')+'</div>';
+    h+='<p class="small" style="margin:4px 0 0"><span class="cite">In-house SOP'+
+       (r.sopVersion?esc(', version '+r.sopVersion):', version not stated')+
+       (r.sopDate?esc(', '+r.sopDate):', date not stated')+'</span> \u00b7 a house limit, not a compendial one</p>';
+  } else {
+    h+='<div>'+esc(r.limit||'No limit on file.')+'</div>';
+    if(r.src) h+='<p class="small" style="margin:4px 0 0"><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></p>';
+  }
+  if(test==='dissolution'){
+    h+=methodsBlock(a);
+    h+=dissolutionPatent(a);
+  }
+  return h+'</div>';
+}
+function finishedTestsBlock(a){
+  var form=String((window.S&&S.form)||'tablet');
+  var solid=/^(tablet|capsule)$/.test(form);
+  var sp=(a&&a.spec)||{}, rows=sp.rows||[];
+  var used=[];
+  function take(re){ for(var i=0;i<rows.length;i++){ if(used.indexOf(i)<0&&re.test(String(rows[i].test||''))){ used.push(i); return rows[i]; } } return null; }
+  var by={};
+  by.dissolution=take(/^dissolution/i);
+  by.assay=take(/^assay/i);
+  by.uniformity=take(/^uniformity/i);
+  var both=take(/hardness[\s\S]*water|water[\s\S]*hardness/i);
+  by.hardness=both||take(/hardness/i);
+  by.water=both||take(/water/i);
+  by.friability=take(/^friability/i);
+  var extras=[];
+  rows.forEach(function(r,i){ if(used.indexOf(i)<0) extras.push(r); });
+  var any=FT_ORDER.some(function(p){ return by[p[0]]; });
+  var h='<div class="ftblock" data-tests="1">';
+  h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit and its source, and a row with no limit on file says exactly that. A limit would have to come from the monograph for this product or from your SOP, and this build holds neither for the rows that say so. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
+  if(!any){
+    h+='<div class="msg warn" style="margin:0 0 10px">No finished-product limit is on file for this record. The six tests this tab carries are listed below with the state of each; a limit has to come from the monograph for this product or from your SOP, and this build holds neither.</div>';
+  }
+  FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a); });
+  if(extras.length){
+    h+='<div class="ftrow" style="padding:10px 0;border-top:1px solid var(--line)"><div style="font-weight:600;margin-bottom:4px">Other tests this record carries</div>';
+    extras.forEach(function(r){
+      h+='<div>'+esc(String(r.test||''))+'</div><div>'+esc(r.limit||'No limit on file.')+'</div>';
+      if(r.src) h+='<p class="small" style="margin:4px 0 0"><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></p>';
+      if(r.keep&&r.say) h+='<p class="small" style="margin:4px 0 0">'+esc(specSayForForm(r.say,a))+'</p>';
+    });
+    h+='</div>';
+  }
+  return h+'</div>';
 }
 window.methodsBlock=methodsBlock;
 /* A row's sentence can carry a figure computed for the form that has a
@@ -4659,8 +4756,8 @@ function tabletResultHTML(res,a,list){
   /* the engine on a tablet: built from the same result the table above is
      printed from, so the two cannot disagree about a figure */
   try{ h+=proposalTabletBlock(a,res); }catch(e){}
-  try{ h+=specBlock(a); }catch(e){}
-  try{ h+=methodsBlock(a); }catch(e){}
+  try{ h+=finishedTestsBlock(a); }catch(e){}
+  try{ h+=dissolutionCite(a); }catch(e){}
   h+='<div class="stack2">';
   h+='<details open><summary>Calculation steps</summary><div class="body">'+auditBlock(res,{load:_dispLoad})+'</div></details>';
   h+='<details><summary>Reference product, for comparison</summary><div class="body">'+refCompareBlock(res)+'</div></details>';
@@ -4695,8 +4792,8 @@ function capsuleResultHTML(res,a){
      one renders it here, the way the tablet path does, so a card with no
      specification block is a card whose monograph was never swept and not a card
      whose block failed to render */
-  try{ h+=specBlock(a); }catch(e){}
-  try{ h+=methodsBlock(a); }catch(e){}
+  try{ h+=finishedTestsBlock(a); }catch(e){}
+  try{ h+=dissolutionCite(a); }catch(e){}
   if(!res.ok){
     h+='<div class="refuse">No capsule size is printed for this request. The arithmetic above says why.</div>';
     return h;

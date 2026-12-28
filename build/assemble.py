@@ -190,6 +190,7 @@ def main():
               json.load(open(os.path.join(HERE, "evidence.json"), encoding="utf-8")),
               ensure_ascii=False, separators=(",", ":")) + ";\n" + read("evidence.js"))
     uspd = read("uspdiss.js")
+    ft = read("finished-tests.js")
 
     # Error reporting sits first, before any of the app's scripts, so that a
     # throw on the first render is still reported. The SDK is not inlined: the
@@ -224,6 +225,7 @@ def main():
         + "<script>\n" + eng + "\n</script>\n"
         + "<script>\n" + refp + "\n</script>\n"
         + "<script>\n" + uspd + "\n</script>\n"
+        + "<script>\n" + ft + "\n</script>\n"
         + "<script>\n" + calc + "\n</script>\n"
         + "<script>\n" + ev + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"

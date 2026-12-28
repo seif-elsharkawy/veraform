@@ -1381,6 +1381,14 @@ body{background:#f2f5f8!important}
 .secbtn.on:hover{background:var(--navy)!important;color:#fff!important}
 /* panels */
 .mdpanel{padding:0 0 4px!important}
+/* The panel styles its children by selector, one rule per kind, and anything
+   that is not one of those selectors had no margin and no padding at all: it sat
+   flush against the panel's edge, which is the card's edge, so lines rendered
+   outside the card at the left of the page, and a long block had no bottom
+   margin, so the next thing started on top of it and its tail was cut. One
+   default for every child clears both; the rules below are more specific and
+   still win where they exist. */
+.mdpanel>*{margin:10px 14px!important;padding:1px 2px!important;box-sizing:border-box!important}
 .mdpanel[hidden]{display:none!important}
 /* status chips: tint, and only for meaning */
 .b{border-radius:999px!important;font-size:10px!important;font-weight:750!important;padding:3px 9px!important;background:#eef2f6!important;border:1px solid #dde5ec!important;color:#42525c!important}
