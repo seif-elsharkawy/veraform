@@ -12340,6 +12340,8 @@
    "pregabalin"
   ],
   "refDose": 150,
+  "form": "Tablet, controlled release",
+  "formQuote": "Controlled-Release",
   "id": "pregabalin",
   "bcs": "",
   "layers": [

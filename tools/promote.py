@@ -88,6 +88,30 @@ def refusals(rec):
     return out
 
 
+# The paper's own words for the dosage form, and the label they stand for. A
+# record that states no form leaves the field empty, and the card then says the
+# record states no form rather than printing the tool's own selection as if the
+# record had said it: an empty form once read as "Tablet, immediate release" on a
+# published controlled-release trilayer tablet.
+FORM_WORDS = (
+    (r"controlled[- ]release|controlled release|\bCR\b", "Tablet, controlled release"),
+    (r"extended[- ]release|sustained[- ]release|prolonged[- ]release", "Tablet, extended release"),
+    (r"gastro[- ]retentive|floating", "Tablet, gastro-retentive"),
+    (r"immediate[- ]release|\bIR\b", "Tablet, immediate release"),
+)
+
+
+def form_from_source(src, page):
+    """The form the paper states, and the words it used, or empty and empty."""
+    import re as _re
+    text = " ".join(str(x or "") for x in (src.get("title"), page.get("table_caption")))
+    for pat, label in FORM_WORDS:
+        m = _re.search(pat, text, _re.I)
+        if m:
+            return label, m.group(0)
+    return "", ""
+
+
 def api_key(name):
     """An API's name as rows may spell it: "Paracetamol (acetaminophen)" and
     "Paracetamol" are one API, and so are "Pregabalin" and "pregabalin"."""
@@ -231,6 +255,7 @@ def build_record(rec, source_id, order=0):
             "printed on page %s of the source document" % page.get("number"),
             None, None,
         ])
+    form_label, form_quote = form_from_source(src, page)
     basis = ("Composition printed by %s, %s, page %s, table \"%s\", in milligrams per tablet and "
              "used as printed: %s mg %s at a %s mg label claim, so this record is the document's own "
              "strength, not the tool's refit. The page prints the tablet weight as %s mg."
@@ -270,6 +295,8 @@ def build_record(rec, source_id, order=0):
         "aliases": [api] if api else [],
         # nothing below this line is on the page, so nothing below this line is written
         "cls": "", "bcs": "", "dose": "", "sol": "", "ph": "", "challenge": "", "process": "",
+        # the form the paper states, in its own words; empty when it states none
+        "form": form_label, "formQuote": form_quote,
         "basis": basis,
         "cautions": [],
         "refs": [source_id],

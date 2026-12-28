@@ -593,9 +593,11 @@ function renderControls(){
   var _okForms=[];
   FORMSEL.forEach(function(f){ if(formAvailable(a,f[0])) _okForms.push(f); });
   if(nforms<=1){
-    h+='<div class="ctl formctl formone" id="formCtl"><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></div>';
+    h+='<div class="ctl formctl formone" id="formCtl"><span class="lab" style="margin:0">Form</span> <b>'+esc(statedFormLine(a))+'</b>'+
+      (statedForm(a)?'':(' <span class="small">this tool computes '+esc(formLabel(S.form))+'</span>'))+'</div>';
   } else {
-    h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(formLabel(S.form))+'</b></summary><div class="body" style="padding-top:10px">';
+    h+='<details class="ctl formctl" id="formCtl"><summary><span class="lab" style="margin:0">Form</span> <b>'+esc(statedFormLine(a))+'</b>'+
+      (statedForm(a)?'':(' <span class="small">this tool computes '+esc(formLabel(S.form))+'</span>'))+'</summary><div class="body" style="padding-top:10px">';
     /* a form that carries the label's ingredient list has no published
        composition, so counting every available form as one with a composition
        told the reader the opposite of what the card then shows */
@@ -1061,6 +1063,19 @@ function formAvailable(a,k){
   return !!(FORMS[a.id]&&FORMS[a.id][k]);
 }
 function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) return FORMSEL[i][1]; } return k; }
+/* What the RECORD says its form is, as against what this tool is set to compute.
+   A record that states no form gets no form invented for it: the control used to
+   print the tool's own selection ("Tablet, immediate release") as if the record
+   said it, which put an immediate-release label on a published controlled-release
+   trilayer tablet. */
+function statedForm(a){
+  var f=(a&&a.form!=null)?String(a.form).trim():'';
+  return f;
+}
+function statedFormLine(a){
+  var f=statedForm(a);
+  return f?f:'no form stated by the record';
+}
 function noDataReason(a,k){
   if(k==='tablet') return 'No tablet composition is held for this API: its composition is a capsule fill, and no tablet source is recorded for it.';
   if(k==='nasal') return 'None of the APIs in this tool has a nasal product in the US listing set used for this snapshot, so there is no sourced nasal composition to show.';
@@ -2413,7 +2428,7 @@ function renderCard(){
      marked not-applicable: it is not rendered at all, the same way the field in
      Properties is not rendered. A chip that says "not applicable" is still a
      chip about a field this form does not have. */
-  h+='<div class="badges">'+'<span class="b st '+_stCls(a)+'">'+esc(idxStatus(a))+'</span>'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey" title="'+esc(String(a.process||'').replace(/\s+/g,' ').trim())+'">'+esc(_procLabel(a.process))+'</span><span class="b grey">'+(otherForm?formLabel(S.form):(isCap?'Capsule':(list.length?'Tablet, '+(list.length+1)+' APIs':'Tablet')))+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
+  h+='<div class="badges">'+'<span class="b st '+_stCls(a)+'">'+esc(idxStatus(a))+'</span>'+(S.form==='gel'?'':'<span class="b">'+esc(bcsChip(a.bcs))+'</span>')+'<span class="b grey" title="'+esc(String(a.process||'').replace(/\s+/g,' ').trim())+'">'+esc(_procLabel(a.process))+'</span><span class="b grey">'+esc(statedForm(a)?statedForm(a):'form not stated')+'</span>'+(verFor(a.id).length?'<span class="b ver">Your in-house record</span>':'')+'</div>';
   /* a BCS class with nothing behind it is a bare claim: the note names the row
      or the report the class rests on, and where the sources disagree it prints
      both rather than choosing for the reader */
@@ -2628,7 +2643,15 @@ function renderCard(){
   /* a combination states every active's strength: printing the record's own
      reference dose put "Published formula (80 mg)" on an 80/12.5 mg tablet */
   var _aRows=((S.form==='capsule'&&(a.capsule||{}).formula)?a.capsule.formula:(a.formula||[])).filter(function(r){ return /^active$/i.test(String(r&&r[1]||'')); });
-  var _aStr=(_aRows.length>1)?(_aRows.map(function(r){ return fmt(Number(r[3])); }).join('/')+' '+esc(a.doseUnit||'mg')):(fmt(a.refDose)+' '+esc(a.doseUnit));
+  /* the substances, not the rows: one active printed once per layer is one
+     strength, and its figure is the record's reference dose */
+  var _aSubs={}, _aFirst=[];
+  _aRows.forEach(function(r){
+    var k=String((r&&r[0])||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+    if(!k||_aSubs[k]) return;
+    _aSubs[k]=1; _aFirst.push(r);
+  });
+  var _aStr=(_aFirst.length>1)?(_aFirst.map(function(r){ return fmt(Number(r[3])); }).join('/')+' '+esc(a.doseUnit||'mg')):(fmt(a.refDose)+' '+esc(a.doseUnit));
   h+='<details><summary>'+_title+' ('+_aStr+')'+(a.user?'':' - for comparison')+'</summary><div class="body">';
   h+=basisBlock(a);
   /* The stored figures and the calculated ones are both shown, each labelled.
@@ -2949,16 +2972,41 @@ function activeMassOf(a){
   });
   return {parts:parts,tot:tot};
 }
+/* How many substances the active rows are, as against how many rows they are. A
+   layered tablet prints its one active once per layer, and the strength is the
+   record's own reference dose, not a row's mass: reading the rows as strengths
+   put "60/30/60 mg" in the library list and in the line under the card for a
+   150 mg tablet. */
+function activeSubstances(rows){
+  var seen={}, n=0;
+  (rows||[]).forEach(function(r){
+    if(!/active/i.test(String((r&&r[1])||''))) return;
+    var k=String((r&&r[0])||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+    if(!k||seen[k]) return;
+    seen[k]=1; n++;
+  });
+  return n;
+}
+
 function strengthLabel(a){
   /* a topical or per-gram product states its strength per gram or per 100 g,
      and a milligram figure would be the batch, not the strength */
   if(a&&a.strength) return String(a.strength);
   var unit=(/\biu\b/i.test(String(a.dose||''))&&!/\bmg\b/i.test(String(a.dose||'')))?' IU':' mg';
   var rows=(a.formula||[]).filter(function(r){ return /active/i.test(String(r&&r[1]||'')); });
-  /* a combination states the actives it carries, in the document's order */
-  if(rows.length>1){
-    if(rows.length>2) return rows.length+' actives';
-    return rows.map(function(r){ return fmt(Number(r[3])); }).join('/')+' mg';
+  /* a combination states the substances it carries, in the document's order. One
+     substance printed over several layers is not a combination: its strength is
+     the record's reference dose, below. */
+  var nSub=activeSubstances(rows);
+  if(nSub>1){
+    if(nSub>2) return nSub+' actives';
+    var seen={}, firsts=[];
+    rows.forEach(function(r){
+      var k=String((r&&r[0])||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(!k||seen[k]) return;
+      seen[k]=1; firsts.push(r);
+    });
+    return firsts.map(function(r){ return fmt(Number(r[3])); }).join('/')+' mg';
   }
   /* the record's own reference dose is its label strength; the active mass in
      the formula can be a salt (20.7 mg of atorvastatin calcium is 20 mg of
@@ -3100,8 +3148,17 @@ function idxStrength(a){
      printing only the first active read "80 mg" for an 80/12.5 mg tablet */
   var _rows=(f==='capsule'&&(a.capsule||{}).formula)?a.capsule.formula:(a.formula||[]);
   var _acts=(_rows||[]).filter(function(r){ return /^active$/i.test(String(r[1]||'')); });
-  if(_acts.length>1){
-    return _acts.map(function(r){ return fmt(r[3]); }).join('/')+' '+_u;
+  /* substances, not rows: a layered tablet prints its one active once per layer,
+     and the index read those three rows as three strengths - "Pregabalin
+     60/30/60 mg" for a 150 mg tablet */
+  if(activeSubstances(_acts)>1){
+    var _seen={}, _first=[];
+    _acts.forEach(function(r){
+      var k=String((r&&r[0])||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(!k||_seen[k]) return;
+      _seen[k]=1; _first.push(r);
+    });
+    return _first.map(function(r){ return fmt(r[3]); }).join('/')+' '+_u;
   }
   if(f==='capsule'&&c) return fmt(c)+' mg capsule';
   if(t&&c&&Math.abs(t-c)>0.001) return fmt(t)+' mg tablet \u00b7 '+fmt(c)+' mg capsule';
