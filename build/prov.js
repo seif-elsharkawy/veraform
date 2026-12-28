@@ -14,10 +14,11 @@ var STATUSES=[
  'Manufacturer Technical Documentation',
  'Secondary Database',
  'User-Entered Data',
+ 'Patent Document',
  'Unverified / Requires confirmation'
 ];
 
-var STATUS_NOTE='"Secondary Database" covers aggregator databases and secondary compilations such as textbooks. Data status says what kind of source a value came from. It is not a judgement that the value is correct, and it is not a verification. "Primary Regulatory Source" means the value is published by a medicines regulator; "Secondary Database" means an aggregator whose record may lag or mis-transcribe its own sources; "Unverified / Requires confirmation" means this build could not classify the source, and the value should be checked before it is used for a decision.';
+var STATUS_NOTE='"Secondary Database" covers aggregator databases and secondary compilations such as textbooks. Data status says what kind of source a value came from. It is not a judgement that the value is correct, and it is not a verification. "Primary Regulatory Source" means the value is published by a medicines regulator; "Secondary Database" means an aggregator whose record may lag or mis-transcribe its own sources; "Unverified / Requires confirmation" means this build could not classify the source, and the value should be checked before it is used for a decision. "Patent Document" means the source is a patent: it prints a composition, and it is not a regulatory, pharmacopoeial or peer-reviewed text. The entry says which of the two cases the patent is - a marketed product\u2019s own composition, or an example that was never a product - in its own words.';
 
 /* Ordered rules. The first match wins, and the rule that matched is shown,
    so a reader can disagree with the classification and see why it was made. */
@@ -40,7 +41,14 @@ var RULES=[
  {re:/^(?:[A-Z][A-Za-z\-']+(?:,\s*|\s+and\s+)){2,}/i, status:'Peer-Reviewed Literature', why:'author list before the title: a journal article'},
  {re:/(edition|\bed\.|handbook|a practical guide|crc press|informa|elsevier|springer|wiley)/i, status:'Secondary Database', why:'book or secondary compilation'},
  {re:/(jrs|basf|ashland|iff\b|roquette|colorcon|dow\b|dupont|merck kgaa|capsugel|lonza|torpac|technical|formulation example|application note|data ?sheet|brochure|vivion|lfamachines|lubrizol)/i, status:'Manufacturer Technical Documentation', why:'manufacturer document'},
- {re:/(\bUS\s?[\d,]{6,}|\bEP\s?[\d,]{6,}|\bCN\s?[\d,]{6,}|\bWO\s?[\d,]{6,}|patent)/i, status:'Unverified / Requires confirmation', why:'patent disclosure: not a regulatory, pharmacopoeial, peer-reviewed or manufacturer document, so it does not fit these categories. Treat the composition as a lead to check, not as a source'}
+ /* A patent is a document that prints a composition, and that is all this
+    status says about it: it is not a regulator's text, a pharmacopoeia or a
+    peer-reviewed paper, and the status is not a judgement that the figures are
+    right or wrong. Which of the two cases it is - a marketed product's own
+    composition, or an example that was never a product - is a fact about the
+    document, so the source entry carries it in its own words and the list
+    prints that sentence beside the status. */
+ {re:/(\b(?:US|EP|CN|WO|JP|KR)\s?[\d][\d,\/\s]{4,}|patent)/i, status:'Patent Document', why:'a patent: it prints a composition, and it is not a regulatory, pharmacopoeial or peer-reviewed text'}
 ];
 
 function classify(name){
@@ -57,6 +65,7 @@ function statusClass(st){
   if(st==='Manufacturer Technical Documentation') return 's4';
   if(st==='Secondary Database') return 's5';
   if(st==='User-Entered Data') return 's6';
+  if(st==='Patent Document') return 's7';
   return 's7';
 }
 function yearOf(s){
@@ -112,7 +121,8 @@ return {
     var s=(typeof srcById==='function')?srcById(ref):null;
     if(!s) return null;
     var c=classify(s.title);
-    return {id:s.id,name:s.title,url:s.url,status:c.status,rule:c.why,date:yearOf(s.title),accessed:accessedOf(s.url)};
+    return {id:s.id,name:s.title,url:s.url,status:c.status,rule:c.why,date:yearOf(s.title),accessed:accessedOf(s.url),
+            patentNote:(c.status==='Patent Document')?(s.patentNote||''):''};
   },
   list:function(){
     var out=[];

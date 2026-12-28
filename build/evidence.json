@@ -13,7 +13,7 @@
     ["The reference tablet carries ascorbic acid, citric acid and BHA specifically as an antioxidant package.", "ls", "s-zy6dqkxmvh"]
    ],
    "challenge": [
-    ["Oxidation and hydrolysis of an 8% drug load:", "ec"],
+    ["Oxidation and hydrolysis of a 9.6% drug load:", "ec"],
     ["the formulation is an antioxidant package plus a moisture barrier, not a solubility exercise.", "fr"]
    ],
    "process": [
@@ -45,7 +45,7 @@
     ["the lactone opens to the acid, which is the wrong form for absorption.", "ec"]
    ],
    [
-    ["An 8% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant.", "er"]
+    ["A 9.6% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant.", "er"]
    ]
   ]
  },

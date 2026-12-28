@@ -3723,7 +3723,7 @@
    "schema": 2,
    "revision": 2
   },
-  "basis": "Excipient system taken from a published immediate-release amoxicillin paper whose tablets are 375 mg, together with the biowaiver monograph. This record is 500 mg: no quantitative composition is published for a 500 mg amoxicillin tablet, and the percentages here are this tool's starting range for that strength, not the paper's for 375 mg. The trihydrate row uses the factor 1.148 (amoxicillin 365.40, trihydrate 419.45), the factor the European product information states; the card used to print 1.146 and 573 mg, which was 1 mg low, and that 1 mg now comes out of the MCC row so the 731 mg tablet weight does not move.",
+  "basis": "The label prints names and no amounts. A quantitative composition for a 500 mg amoxicillin tablet is published - EP 3 046 548 B1, Example 1, printed in milligrams per tablet - and it is a dispersible tablet (amoxicillin trihydrate 574 mg with aspartame, crospovidone, magnesium stearate, microcrystalline cellulose and strawberry flavour), not this film-coated record, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "name": "Amoxicillin trihydrate",
   "brandNote": "Capsules and tablets are both common; strengths differ by form.",
   "brands": {
@@ -4229,7 +4229,7 @@
   }
  },
  {
-  "basis": "This composition is this tool's proposal for a 250 mg azithromycin capsule in a size 0 shell: no document was found that states these four levels. EP 0 679 400 A1 (Pfizer) was checked and does not cover capsules, being about oral suspensions and powders, and it states no fill weight and no capsule size. The 500 mg film-coated tablet is a separate record with its own sources.",
+  "basis": "Composition from EP 0 679 400 A1 (Pfizer), azithromycin capsule formulations, Tables I-II: a 250 mg azithromycin capsule with a 470 mg fill in a size 0 capsule. The 500 mg film-coated tablet is a separate record with its own sources.",
   "brandNote": "Capsules are the form this record covers; the 500 mg film-coated tablet is its own record.",
   "ph": "Unusually acid-stable for a macrolide (that is its advantage over erythromycin); the practical risks are heat and moisture, not gastric acid.",
   "name": "Azithromycin dihydrate 250 mg capsule",
@@ -5464,7 +5464,7 @@
    ]
   },
   "dose": "250-500 mg twice daily, taken after food",
-  "basis": "This card carries one substitution: the label it cites names hydrogenated vegetable oil as its lubricant, and this row is magnesium stearate. That row is this tool’s substitution and its own note says so; every other row is the label’s list. Excipient list from the cefuroxime axetil tablet label (FDA, openFDA); percentages are a typical starting range for a 250 mg tablet, not a published quantitative formula."
+  "basis": "Excipient list from the cefuroxime axetil tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg cefuroxime axetil tablet is published - EP 1 231 903 B1, Example 1, printed in milligrams per tablet - and it is for the 500 mg strength, not this 250 mg record, so it is not the composition on this card: the percentages here are still this tool's proposal."
  },
  {
   "bcs": "I - high solubility, high permeability (biowaiver monograph)",
@@ -5621,7 +5621,7 @@
    "referencesKeyedBy": "id",
    "schemaName": "veraform.formula-record"
   },
-  "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the levofloxacin tablet label (FDA, openFDA); percentages are a typical starting range for a 500 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the levofloxacin tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg levofloxacin tablet is published - J. Pharm. Res. 2019;18(1):7-12, printed in milligrams per tablet - but that paper prints the core only and names no coating material, so the composition it gives is incomplete and it is not the composition on this card: the percentages here are still this tool's proposal.",
   "coatName": "Opadry (HPMC) 2-3% weight gain, pigmented for light protection",
   "refDose": 500,
   "brands": {
@@ -5737,7 +5737,7 @@
   "ph": "Degrades in gastric acid by acid-catalysed hydrolysis and cyclisation; stable between pH 4 and 7. That is why the modified-release 500 mg strengths are coated.",
   "bcs": "II - low solubility, high permeability",
   "factor": 1,
-  "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the clarithromycin tablet label (FDA, openFDA); percentages are a typical starting range for a 500 mg tablet, not a published quantitative formula. The water solubility is the measured 0.342 µg/mL (Iran J Pharm Res 2014;13(3):809). The 0.3 mg/mL this card used to print came from the HMDB entry in the chemical data block (2.17e-01 g/L), which is about 600 times the measured figure; HMDB is a secondary database and that value is not used here. The pH-solubility study (Chem Pharm Bull 40(3):725, 1992) gives pKa 8.76 and an intrinsic solubility of 0.012 mg/L.",
+  "basis": "Excipient list from the clarithromycin tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg clarithromycin tablet is published - US 2006/0083759 A1, Example 1, printed in milligrams per tablet - and it is not the composition on this card: the percentages here are still this tool's proposal.",
   "coatName": "Opadry (HPMC) 2-3% weight gain; functional for taste",
   "refDose": 500,
   "cautions": [
@@ -6049,7 +6049,7 @@
    "Light-sensitive: amber blister or opaque HDPE."
   ],
   "sol": "Freely soluble in water; the hyclate (hydrochloride hemihydrate) is the soluble salt, the monohydrate is the less soluble one.",
-  "basis": "Excipient list from the doxycycline hyclate capsule label (FDA, openFDA); the capsule fill is a typical starting formula for a 100 mg capsule, not a published quantitative one. The 1.1541 factor is computed from the molecular weights of the two forms: doxycycline base 444.44 and doxycycline hyclate 512.95.",
+  "basis": "Excipient list from the doxycycline hyclate capsule label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 100 mg doxycycline hyclate capsule was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "refs": [
    "s-yxc7piyvpc"
   ],
@@ -6238,7 +6238,7 @@
     ]
    ]
   ],
-  "basis": "Excipient list from the bisoprolol fumarate tablet label (FDA, openFDA); percentages are a typical starting range for a 5 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the bisoprolol fumarate tablet label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 5 mg bisoprolol tablet was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "ph": "Stable across pH 2-9 as a solid; no pH-dependent degradation route. The film coat protects it from light and moisture rather than from acid.",
   "methods": {
    "tablet": {
@@ -6522,7 +6522,7 @@
    "s-hudejup2ht",
    "s-xqaapx2x5e"
   ],
-  "basis": "This card carries one excipient the label it cites does not list: MCC PH102. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the carvedilol tablet label (FDA, openFDA); percentages are a typical starting range for a 25 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the carvedilol tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a carvedilol tablet is published - WO 02/065834 A2, Table 1, printed in milligrams per tablet - and it is a 50 mg controlled-release tablet, not this 25 mg immediate-release record, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "cls": "Non-selective beta blocker with alpha-1 blockade",
   "formula": [
    [
@@ -6776,7 +6776,7 @@
    "إينالابريل",
    "رينيتيك"
   ],
-  "basis": "Excipient list from the enalapril maleate tablet label (FDA, openFDA); percentages are a typical starting range for a 10 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the enalapril maleate tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for enalapril maleate tablets is published - EP 0 952 823 B1, given as weight percentages with no milligram-per-tablet figures - and it is not the composition on this card: the percentages here are still this tool's proposal.",
   "refDose": 10,
   "tw": 150,
   "formula": [
@@ -6891,119 +6891,179 @@
   ],
   "process": "Direct compression, or dry granulation if flow needs it; no aqueous granulation"
  },
- {
+{
+  "id": "valsartan",
+  "name": "Valsartan",
+  "aliases": [
+   "valsartan",
+   "tareg",
+   "diovan",
+   "فالسارتان",
+   "تاريج"
+  ],
+  "cls": "Angiotensin II receptor blocker (ARB)",
+  "bcs": "II - low solubility, high permeability (some recent work assigns IV)",
+  "dose": "80-160 mg once daily (up to 320 mg)",
+  "sol": "Practically insoluble in water (about 0.02 mg/mL at pH 7). It is a weak acid with a pKa about 4.7, so it only dissolves above pH 6.5 and absorption depends on intestinal pH.",
+  "ph": "Chemically stable as the solid under normal storage; the practical problem is physical, solubility and dissolution. It is not inert to hydrolysis: forced degradation under acidic and basic conditions gives identified degradation products (Asian J Chem 2020, doi 10.14233/ajchem.2020.22526). Forced conditions, not a finding about storage.",
+  "challenge": "A high dose of a poorly soluble weak acid: 160 mg in a 200-260 mg tablet, so the drug load is 60-80% and there is almost no room for a disintegrant or a coat.",
+  "process": "Wet granulation or roller compaction; direct compression only with a granulated DC grade",
+  "basis": "Composition stated by US 6,294,197 B1 (published 25 September 2001), Example 3, printed in milligrams per tablet with its own percentages in brackets, and used as printed: every mass and every percentage below is the patent's figure, not this tool's division. The patent's tablet is 200.0 mg and it prints no coating step for this example, which is why this card carries no coat; its Examples 1a and 2a coat other tablets, and those coats are not on this card. The patent prints colloidal silicon dioxide and magnesium stearate twice, once above the line it compacts and once below it, and both printed entries appear as their own rows. This is an example tablet in a patent, not the marketed Diovan tablet the record's brand list names. The patent's own percentages add to 99.5 rather than 100, because 87.0 mg of a 200.0 mg tablet is 43.5% and the patent prints 43%: both are shown as the document prints them and neither is corrected.",
+  "cautions": [
+   "At 160 mg and 320 mg the drug load passes 70%: expect sticking and capping, and plan a roller compaction step rather than fighting it on the press.",
+   "Dissolution at pH 6.8 is the discriminating test; a pH 1.2-only method passes almost anything.",
+   "Do not load the formula with calcium phosphate: a weak acid can be salted out and dissolution drops.",
+   "Capsules are marketed in Egypt (Disartan, Cardovaldon) but no fill composition is published."
+  ],
+  "refs": [
+   "s-valsartn03",
+   "s-pr7sewujrt",
+   "s-cn7frchtzr",
+   "s-32zlmy7dhr",
+   "s-3vxk4jownd",
+   "s-hudejup2ht"
+  ],
+  "tw": 200.0,
   "formula": [
    [
     "Valsartan",
     "Active",
-    37.7,
-    80,
-    "The label claim.",
+    40.0,
+    80.0,
+    "Printed as valsartan 80.0 mg, 40% in the patent's own brackets.",
     null,
     null,
     0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
     null,
     null,
     null
    ],
    [
-    "MCC PH102",
-    "Diluent / dry binder",
-    54.95,
-    116.5,
-    "The reference filler; carries the weak acid and gives a hard compact. The Diovan label (openFDA) lists microcrystalline cellulose without an amount or a range, so this level is this tool's proposed composition for the 212 mg tablet. No source states it and no range is invented for it.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 90,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
-      "lo": 10
-     }
-    ]
-   ],
-   [
-    "Crospovidone",
-    "Disintegrant",
-    4.01,
-    8.5,
-    "Non-ionic disintegrant; in the reference product.",
-    2,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.208: tablet disintegrant 2-5% (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "lo": 0.5,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): crospovidone as tablet disintegrant 0.5-5%.",
-      "hi": 5
-     },
-     {
-      "lo": 2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): crospovidone as disintegrant 2-8%.",
-      "hi": 8
-     }
-    ]
-   ],
-   [
-    "Colloidal silicon dioxide",
+    "Colloidal silicon dioxide (Aerosil 200)",
     "Glidant",
-    1.9,
-    4,
-    "Flow aid for a low-density API.",
-    0.1,
-    1,
+    5.0,
+    10.0,
+    "Printed as AEROSIL 200, 10.0 mg (5%), above the line the patent compacts.",
+    null,
+    null,
     0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.186: glidant 0.1-1.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
     null,
     null,
-    [
-     {
-      "lo": 0.1,
-      "hi": 0.5,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): colloidal silicon dioxide as glidant 0.1-0.5%."
-     },
-     {
-      "lo": 0.1,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%.",
-      "hi": 1
-     }
-    ]
+    null
+   ],
+   [
+    "Low-substituted hydroxypropyl cellulose (L-HPC L-11)",
+    "Binder",
+    43.0,
+    87.0,
+    "Printed as L-HPC L-11, 87.0 mg (43%).",
+    null,
+    null,
+    0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
+    null,
+    null,
+    null
    ],
    [
     "Magnesium stearate",
     "Lubricant",
-    1.4,
-    3,
-    "Ejection aid.",
-    0.25,
-    5,
+    1.5,
+    3.0,
+    "Printed as Magnesium Stearate 3.0 mg (1.5%), above the line the patent compacts.",
+    null,
+    null,
     0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
     null,
     null,
-    [
-     {
-      "lo": 0.5,
-      "hi": 2,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%."
-     },
-     {
-      "lo": 0.2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5
-     }
-    ]
+    null
+   ],
+   [
+    "Microcrystalline cellulose (Avicel PH-301)",
+    "Diluent",
+    5.0,
+    10.0,
+    "Printed as AVICEL PH-301, 10.0 mg (5%).",
+    null,
+    null,
+    0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Low-substituted hydroxypropyl cellulose (L-HPC L-21)",
+    "Binder",
+    2.5,
+    5.0,
+    "Printed as L-HPC L-21, 5.0 mg (2.5%).",
+    null,
+    null,
+    0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Colloidal silicon dioxide (Aerosil 200)",
+    "Glidant",
+    0.5,
+    1.0,
+    "Printed as AEROSIL 200, 1.0 mg (0.5%), below the line: added to the compacted granules.",
+    null,
+    null,
+    0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Talc",
+    "Glidant / anti-tacking",
+    1.0,
+    2.0,
+    "Printed as Talc 2.0 mg (1.0%).",
+    null,
+    null,
+    0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    1.0,
+    2.0,
+    "Printed as Magnesium Stearate 2.0 mg (1.0%), below the line: added to the compacted granules.",
+    null,
+    null,
+    0,
+    "no band for this row - US 6,294,197 B1, Example 3, prints one figure for it and states no range.",
+    null,
+    null,
+    null
    ]
   ],
-  "basis": "Excipient list from the Diovan tablet label (FDA, openFDA). The label gives no amount and no range for any excipient: the amounts here are this tool's proposed composition for an 80 mg dose in a 212 mg tablet, not a published quantitative formula.",
-  "coatName": "Opadry (HPMC) 2-3% weight gain",
+  "doseUnit": "mg",
+  "refDose": 80,
+  "factor": 1.0,
+  "doseMode": "scale",
+  "capsule": {
+   "state": "brands_only",
+   "kind": "Capsule",
+   "reason": "Valsartan capsules are registered in Egypt (Disartan, Cardovaldon, Sarangiot), but no published fill composition was found, so no capsule formula is shown.",
+   "refs": []
+  },
+  "coatType": "none",
+  "coatName": "No coat: the patent prints no coating step for Example 3",
   "brands": {
    "tablet": [
     [
@@ -7050,90 +7110,65 @@
     ]
    ]
   },
-  "name": "Valsartan",
-  "process": "Wet granulation or roller compaction; direct compression only with a granulated DC grade",
-  "bcs": "II - low solubility, high permeability (some recent work assigns IV)",
+  "brandNote": "Diovan and Tareg are the same molecule; the Egyptian market snapshot lists Tareg from Novartis.",
   "bandUnits": {
-   "Crospovidone": "%",
    "MCC PH102": "%",
+   "Crospovidone": "%",
    "Colloidal silicon dioxide": "%",
    "Magnesium stearate": "%"
   },
-  "challenge": "A high dose of a poorly soluble weak acid: 160 mg in a 200-260 mg tablet, so the drug load is 60-80% and there is almost no room for a disintegrant or a coat.",
-  "sol": "Practically insoluble in water (about 0.02 mg/mL at pH 7). It is a weak acid with a pKa about 4.7, so it only dissolves above pH 6.5 and absorption depends on intestinal pH.",
-  "aliases": [
-   "valsartan",
-   "tareg",
-   "diovan",
-   "فالسارتان",
-   "تاريج"
-  ],
-  "capsule": {
-   "state": "brands_only",
-   "refs": [],
-   "kind": "Capsule",
-   "reason": "Valsartan capsules are registered in Egypt (Disartan, Cardovaldon, Sarangiot), but no published fill composition was found, so no capsule formula is shown."
-  },
-  "factor": 1,
-  "refs": [
-   "s-pr7sewujrt",
-   "s-cn7frchtzr",
-   "s-32zlmy7dhr",
-   "s-3vxk4jownd",
-   "s-hudejup2ht"
-  ],
   "methods": {
-   "capsule": {
-    "fda": {
-     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
-     "note": "The FDA database publishes recommended methods, not requirements, and carries no acceptance criteria for any drug. The row was updated 12/13/2004.",
-     "rows": [
-      {
-       "vol": "1000",
-       "upd": "12/13/2004",
-       "med": "0.067 M Phosphate Buffer, pH 6.8",
-       "n": "Valsartan",
-       "app": "II (Paddle)",
-       "form": "Capsule",
-       "speed": "50",
-       "t": "10, 20, 30 and 45"
-      }
-     ]
-    }
-   },
    "tablet": {
     "usp": {
-     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
-     "match": "The database lists 2 rows that name this product and this dosage form: Valsartan Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one.",
      "rows": [
       {
-       "t": "30 min",
+       "n": "Valsartan Tablets",
        "app": "Apparatus 2",
-       "exc": "",
+       "speed": "50 rpm",
+       "med": "phosphate buffer",
        "ph": "6.8",
        "vol": "1000 mL",
-       "med": "phosphate buffer",
-       "n": "Valsartan Tablets",
+       "t": "30 min",
        "proc": "UV",
-       "speed": "50 rpm"
+       "exc": ""
       },
       {
-       "vol": "1000 mL",
-       "proc": "UV",
-       "med": "0.067 M phosphate buffer",
-       "t": "30 min",
-       "speed": "50 rpm",
        "n": "Valsartan Tablets",
-       "ph": "6.8",
        "app": "Apparatus 2",
+       "speed": "50 rpm",
+       "med": "0.067 M phosphate buffer",
+       "ph": "6.8",
+       "vol": "1000 mL",
+       "t": "30 min",
+       "proc": "UV",
        "exc": ""
       }
-     ]
+     ],
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database lists 2 rows that name this product and this dosage form: Valsartan Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
     },
     "fda": {
      "rows": [],
-     "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to USP” (row updated 07/28/2016). It adds nothing except the fact that FDA sets no separate method for it.",
-     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug"
+     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
+     "note": "The FDA database row for this product gives no conditions of its own: it says “Refer to USP” (row updated 07/28/2016). It adds nothing except the fact that FDA sets no separate method for it."
+    }
+   },
+   "capsule": {
+    "fda": {
+     "rows": [
+      {
+       "n": "Valsartan",
+       "form": "Capsule",
+       "app": "II (Paddle)",
+       "speed": "50",
+       "med": "0.067 M Phosphate Buffer, pH 6.8",
+       "vol": "1000",
+       "t": "10, 20, 30 and 45",
+       "upd": "12/13/2004"
+      }
+     ],
+     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
+     "note": "The FDA database publishes recommended methods, not requirements, and carries no acceptance criteria for any drug. The row was updated 12/13/2004."
     }
    }
   },
@@ -7144,23 +7179,7 @@
    "source": "veraform index.html, build/data-blocks.html",
    "referencesKeyedBy": "id",
    "schema": 2
-  },
-  "refDose": 80,
-  "doseUnit": "mg",
-  "doseMode": "scale",
-  "coatType": "cosmetic",
-  "cls": "Angiotensin II receptor blocker (ARB)",
-  "id": "valsartan",
-  "tw": 212,
-  "brandNote": "Diovan and Tareg are the same molecule; the Egyptian market snapshot lists Tareg from Novartis.",
-  "cautions": [
-   "At 160 mg and 320 mg the drug load passes 70%: expect sticking and capping, and plan a roller compaction step rather than fighting it on the press.",
-   "Dissolution at pH 6.8 is the discriminating test; a pH 1.2-only method passes almost anything.",
-   "Do not load the formula with calcium phosphate: a weak acid can be salted out and dissolution drops.",
-   "Capsules are marketed in Egypt (Disartan, Cardovaldon) but no fill composition is published."
-  ],
-  "ph": "Chemically stable as the solid under normal storage; the practical problem is physical, solubility and dissolution. It is not inert to hydrolysis: forced degradation under acidic and basic conditions gives identified degradation products (Asian J Chem 2020, doi 10.14233/ajchem.2020.22526). Forced conditions, not a finding about storage.",
-  "dose": "80-160 mg once daily (up to 320 mg)"
+  }
  },
  {
   "dose": "1-4 mg once daily before breakfast (up to 8 mg/day)",
@@ -7172,7 +7191,7 @@
    "Lactose monohydrate": "%",
    "MCC PH102": "%"
   },
-  "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the glimepiride tablet label (FDA, openFDA); percentages are a typical starting range for a 2 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the glimepiride tablet label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 2 mg glimepiride tablet was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "capsule": {
    "refs": [],
    "state": "none",
@@ -7629,7 +7648,7 @@
    "The film coat is thin (about 2-3%): a heavy coat adds weight and nothing else at this drug load."
   ],
   "id": "sitagliptin",
-  "basis": "Excipient list from the sitagliptin phosphate tablet label (FDA, openFDA); percentages are a typical starting range for a 100 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the sitagliptin phosphate tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 100 mg sitagliptin tablet is published - EP 3 102 187 B1, Examples 5-7, printed in milligrams per tablet - and it is built on sitagliptin hydrochloride monohydrate, 108.95 mg for the 100 mg dose, while this record is the phosphate monohydrate at 128.5 mg, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "process": "Direct compression, or roller compaction if the blend flows badly",
   "tw": 398.5,
   "dose": "100 mg once daily (50 mg in moderate renal impairment)",
@@ -7699,7 +7718,7 @@
   "brandNote": "The metformin combinations (Synjardy, Andoflozin XR) are a different product and are in the Combinations sheet.",
   "tw": 144,
   "id": "empagliflozin",
-  "basis": "Excipient list from the Jardiance tablet label (FDA, openFDA); percentages are a typical starting range for a 10 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the Jardiance tablet label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 10 mg empagliflozin tablet was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "process": "Direct compression",
   "bandUnits": {
    "Croscarmellose sodium": "%",
@@ -8191,7 +8210,7 @@
   "name": "Ketoprofen",
   "sol": "Sparingly soluble in water; a weak acid (pKa about 4.5) that dissolves above pH 6. It is also photolabile in solution.",
   "brandNote": "Dexketoprofen (Dexketo, Dextrafast) is a different molecule and is excluded.",
-  "basis": "The ketoprofen label on this record is a capsule label. No quantitative composition is published for a 100 mg ketoprofen tablet: the percentages here are this tool's starting range for a tablet, and the immediate-release tablet excipient set is this tool's choice, not a document's."
+  "basis": "The label prints names and no amounts. No published quantitative composition for a 100 mg immediate-release ketoprofen tablet was opened in the sources searched; the quantitative ketoprofen tables that were found are sustained-release 200 mg tablets (Pak. J. Pharm. Sci. 2019;32(3 Suppl):1245-1251, Table 1), so the percentages here are still this tool's proposal."
  },
  {
   "challenge": "A 45-50% drug load of a molecule that does not wet: sodium lauryl sulfate is in the reference capsule as a wetting agent, and the dissolution method is the specification that matters.",
@@ -8341,7 +8360,7 @@
    "Lactose monohydrate is the reference filler; the API is a sulfonamide rather than an amine, so the Maillard risk is low.",
    "Do not over-granulate: dense granules of a hydrophobic API dissolve slower, not faster."
   ],
-  "basis": "Excipient list from the celecoxib capsule label (FDA, openFDA); the capsule fill is a typical starting formula for a 200 mg capsule, not a published quantitative formula. The Pharmaceutics 2023 paper on this record describes nanoformulations and is cited for the solubility statement only: it is not a source for this fill. The tablet formula that used to sit in this record is now its own record, \"Celecoxib 200 mg tablet\".",
+  "basis": "Excipient list from the celecoxib capsule label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a celecoxib 200 mg capsule was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "bcs": "II - low solubility, high permeability",
   "doseUnit": "mg",
   "_meta": {
@@ -8414,7 +8433,7 @@
    "سيليبريكس"
   ],
   "sol": "Practically insoluble in water (about 3 mg/L). It is a weak acid with a pKa about 11, so it does not ionise at any gut pH and never becomes soluble.",
-  "basis": "This tablet formula is this tool’s own construction: its 340.0 mg tablet weight is the sum of its rows, not a figure from a document, and it moves when a row is added or removed. The excipient list follows the celecoxib capsule label (FDA, openFDA) and the levels are typical starting levels for a 200 mg tablet. No published quantitative tablet formula is claimed for this record, and none was found.",
+  "basis": "No published quantitative composition for the celecoxib 200 mg tablet was opened in the sources searched: the capsule is the marketed form in Egypt (Celebrex, Celeborg) and Eurocox appears in the Egyptian listings by strength only, so the percentages here are still this tool's proposal.",
   "brandNote": "Not a marketed product on this tool: the tablet is a construction, the capsule record is the marketed form.",
   "ph": "Chemically stable with no pH-dependent degradation; the problem is purely dissolution.",
   "_meta": {
@@ -8817,7 +8836,7 @@
   "doseUnit": "mg",
   "doseMode": "scale",
   "coatType": "enteric",
-  "basis": "Excipient list from the esomeprazole magnesium capsule label (FDA, openFDA); pellet and coat levels are a typical starting range for a 20 mg capsule, not a published quantitative formula.",
+  "basis": "Excipient list from the esomeprazole magnesium capsule label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 20 mg esomeprazole capsule is published - EP 2 345 408 A2, Examples 1-2, printed in milligrams per capsule - and its full table was not read in this pass, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "cls": "Proton pump inhibitor (the S-isomer of omeprazole)"
  },
  {
@@ -8988,7 +9007,7 @@
   "process": "Wet granulation of the alkaline core, compression, then enteric coating",
   "cls": "Proton pump inhibitor (substituted benzimidazole)",
   "tw": 252.11,
-  "basis": "This card carries one excipient the label it cites does not list: MCC PH102. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the pantoprazole delayed-release tablet label (FDA, openFDA); percentages are a typical starting range for a 40 mg tablet, not a published quantitative formula. The 1.1278 factor is computed from the molecular weights of the two forms: pantoprazole 383.37 and pantoprazole sodium sesquihydrate 432.38.",
+  "basis": "Excipient list from the pantoprazole delayed-release tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 40 mg pantoprazole tablet core is published - US 5,997,903, Example 1, printed in milligrams per tablet - and it has not been put on this card, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "challenge": "A soluble but acid-labile salt: the enteric coat must survive an alkaline, hygroscopic core, and the sodium carbonate load makes that core friable.",
   "sol": "Freely soluble in water as the sodium salt and practically insoluble as the free base; the salt is what is formulated.",
   "brands": {
@@ -9185,7 +9204,7 @@
   ],
   "coatName": "Opadry (HPMC) 2-3% weight gain, pigmented",
   "challenge": "A very low dose (5-20 mg) of a poorly soluble statin: content uniformity plus a discriminating dissolution method, and a pack that keeps moisture out.",
-  "basis": "This card carries one excipient the label it cites does not list: Colloidal silicon dioxide. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the rosuvastatin calcium tablet label (FDA, openFDA); percentages are a typical starting range for a 10 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the rosuvastatin calcium tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for rosuvastatin tablets is published - EP 2 063 868 B1, Examples 9-11, given as weight percentages for a 5, 10, 20 and 40 mg family with no tablet weight - and it is not the composition on this card: the percentages here are still this tool's proposal.",
   "process": "Direct compression",
   "bandUnits": {
    "Crospovidone": "%",
@@ -9335,9 +9354,32 @@
    "s-xqaapx2x5e"
   ]
  },
- {
+{
+  "id": "simvastatin",
+  "name": "Simvastatin",
+  "aliases": [
+   "simvastatin",
+   "zocor",
+   "alkor",
+   "سيمفاستاتين",
+   "زوكور"
+  ],
+  "cls": "HMG-CoA reductase inhibitor (statin, a lactone prodrug)",
   "bcs": "II - low solubility, high permeability",
+  "dose": "10-40 mg once daily in the evening (up to 80 mg)",
+  "sol": "Practically insoluble in water; it is a lactone rather than a salt, so it does not ionise and its solubility does not improve with pH.",
+  "ph": "Hydrolyses to the hydroxy acid in alkaline media and oxidises in air. The reference tablet carries ascorbic acid, citric acid and BHA specifically as an antioxidant package.",
+  "challenge": "Oxidation and hydrolysis of a 9.6% drug load: the formulation is an antioxidant package plus a moisture barrier, not a solubility exercise.",
+  "process": "Wet granulation or direct compression. Where the antioxidant is added is a manufacturing decision to settle by compatibility and stability work, not a property of the molecule.",
+  "basis": "Composition printed for the commercially available ZOCOR 20 mg tablet in US 2003/0153617 A1 (United States Patent and Trademark Office, published 14 August 2003), in the table introduced 'the composition of the commercially available ZOCOR tablets is set forth below', 20 mg column, with the coating composition under it, and used as printed: every mass below is that table's own figure. The document prints no percentages and no tablet weight, so the percentages here are this tool's division of each printed mass by the 207.555 mg the rows add up to, and that weight is the sum of the printed rows rather than a figure the document states; the rounded percentages add to 99.98, the difference being rounding in that division. The patent's own Examples 3 and 4 print a different 20 mg tablet - lactose anhydrate 149.00 mg, microcrystalline cellulose 10.0 mg, pregelatinised maize starch 20.0 mg, BHA 0.04 mg, magnesium stearate 1.00 mg and talc 2.00 mg, with no ascorbic acid and no citric acid - and that example is the comparison, not the composition on this card. The marketed tablet is the one on this card because it is the product.",
+  "cautions": [
+   "Keep the antioxidant package: ascorbic acid, citric acid and BHA are in the reference product for a reason, and their job is oxidation. The hydroxy acid is a different route: it forms when the lactone ring opens by hydrolysis, and removing the antioxidants does not cause it. The tablet work on this card follows the hydrolysis route: at 25 C/90% RH the rise in related substances in 5 mg direct-compression tablets was almost entirely simvastatin acid, 5% sorbitol slowed it, 5% citric acid did not slow it, and the authors put that down to its acidity, 5% PVPP made it worse, and the same tablets in PVDC-Al blisters barely moved. Packs rank by moisture barrier: Al-Al above PVDC-Al above PVC-Al. At 40 C/75% RH over six months a 20 mg tablet lost about 10% of its assay with BHT 0.9% (98.2% to 88.2%) and about 32% with cysteine (95.2% to 63.5%). A regulator granted three years with no special storage condition for a 10-80 mg product from 36 months at 30 C/70% RH and 6 months at 40 C/75% RH. The tablet studies disagree on BHA: 0.02% of it increased hydrolysis in the humidity study, while the 40 C/75% RH comparison ranked it second of five, and this record does not pick a winner. No tablet-level rate constant for either route and no tablet oxidation rate were found in the published work, and no shelf life was predicted from kinetics, so this record still cannot say how fast either route runs without the antioxidants.",
+   "Moisture: simvastatin hydrolyses, so controlling water is a reasonable strategy. A low granule LOD and a moisture-barrier pack are proposals for this product, not requirements: the target and the pack have to come from this formulation's own stability data.",
+   "Do not use alkaline excipients: the lactone opens to the acid, which is the wrong form for absorption.",
+   "A 9.6% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant."
+  ],
   "refs": [
+   "s-zocor20031",
    "s-zy6dqkxmvh",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
@@ -9348,32 +9390,230 @@
    "s-jku5ftxgtq",
    "s-dktnkdmjux"
   ],
-  "doseMode": "scale",
-  "coatType": "cosmetic",
-  "basis": "Excipient list from the simvastatin tablet label (FDA, openFDA); percentages are a typical starting range for a 20 mg tablet, not a published quantitative formula.",
-  "doseUnit": "mg",
-  "sol": "Practically insoluble in water; it is a lactone rather than a salt, so it does not ionise and its solubility does not improve with pH.",
-  "id": "simvastatin",
-  "_meta": {
-   "referencesKeyedBy": "id",
-   "source": "veraform index.html, build/data-blocks.html",
-   "revision": 2,
-   "schemaName": "veraform.formula-record",
-   "order": 37,
-   "schema": 2
-  },
-  "cautions": [
-   "Keep the antioxidant package: ascorbic acid, citric acid and BHA are in the reference product for a reason, and their job is oxidation. The hydroxy acid is a different route: it forms when the lactone ring opens by hydrolysis, and removing the antioxidants does not cause it. The tablet work on this card follows the hydrolysis route: at 25 C/90% RH the rise in related substances in 5 mg direct-compression tablets was almost entirely simvastatin acid, 5% sorbitol slowed it, 5% citric acid did not slow it, and the authors put that down to its acidity, 5% PVPP made it worse, and the same tablets in PVDC-Al blisters barely moved. Packs rank by moisture barrier: Al-Al above PVDC-Al above PVC-Al. At 40 C/75% RH over six months a 20 mg tablet lost about 10% of its assay with BHT 0.9% (98.2% to 88.2%) and about 32% with cysteine (95.2% to 63.5%). A regulator granted three years with no special storage condition for a 10-80 mg product from 36 months at 30 C/70% RH and 6 months at 40 C/75% RH. The tablet studies disagree on BHA: 0.02% of it increased hydrolysis in the humidity study, while the 40 C/75% RH comparison ranked it second of five, and this record does not pick a winner. No tablet-level rate constant for either route and no tablet oxidation rate were found in the published work, and no shelf life was predicted from kinetics, so this record still cannot say how fast either route runs without the antioxidants.",
-   "Moisture: simvastatin hydrolyses, so controlling water is a reasonable strategy. A low granule LOD and a moisture-barrier pack are proposals for this product, not requirements: the target and the pack have to come from this formulation's own stability data.",
-   "Do not use alkaline excipients: the lactone opens to the acid, which is the wrong form for absorption.",
-   "An 8% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant."
+  "tw": 207.555,
+  "formula": [
+   [
+    "Simvastatin",
+    "Active",
+    9.64,
+    20.0,
+    "Printed as 20 mg in the commercial tablet's 20 mg column.",
+    null,
+    null,
+    0,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "Lactose anhydrous",
+    "Diluent",
+    68.17,
+    141.5,
+    "Printed as 141.50 mg; the document's column heading reads 'Lactose anhydrate'.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Microcrystalline cellulose (MCC)",
+    "Diluent / dry binder",
+    4.82,
+    10.0,
+    "Printed as 10.0 mg.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Pregelatinised maize starch",
+    "Disintegrant",
+    9.64,
+    20.0,
+    "Printed as 20.0 mg; the document's ingredient list calls it the disintegrant.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Butylated hydroxyanisole (BHA)",
+    "Antioxidant",
+    0.02,
+    0.04,
+    "Printed as 0.04 mg.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Magnesium stearate",
+    "Lubricant",
+    0.48,
+    1.0,
+    "Printed as 1.00 mg.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Talc (core)",
+    "Glidant / anti-tacking",
+    0.96,
+    2.0,
+    "Printed as 2.00 mg in the core composition. The document prints talc a second time, 0.60 mg, in the coating composition; that figure has its own row.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Ascorbic acid",
+    "Antioxidant",
+    2.41,
+    5.0,
+    "Printed as 5.0 mg.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Citric acid",
+    "Antioxidant synergist / pH control",
+    1.2,
+    2.5,
+    "Printed as 2.5 mg.",
+    null,
+    null,
+    0,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Hydroxypropyl cellulose",
+    "Film coat",
+    0.79,
+    1.65,
+    "Printed as 1.65 mg in the coating composition: the film former, not a binder in the core.",
+    null,
+    null,
+    1,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Methylhydroxypropyl cellulose (HPMC)",
+    "Film coat",
+    0.79,
+    1.65,
+    "Printed as 1.65 mg in the coating composition.",
+    null,
+    null,
+    1,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Talc (film coat)",
+    "Film coat",
+    0.29,
+    0.6,
+    "Printed as 0.60 mg in the coating composition.",
+    null,
+    null,
+    1,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Titanium dioxide",
+    "Film coat opacifier",
+    0.72,
+    1.5,
+    "Printed as 1.50 mg in the coating composition.",
+    null,
+    null,
+    1,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Iron oxide yellow",
+    "Film coat colourant",
+    0.04,
+    0.092,
+    "Printed as 0.092 mg in the coating composition.",
+    null,
+    null,
+    1,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ],
+   [
+    "Iron oxide red",
+    "Film coat colourant",
+    0.01,
+    0.023,
+    "Printed as 0.023 mg in the coating composition.",
+    null,
+    null,
+    1,
+    "no band for this row - US 2003/0153617 A1, the table for the commercial ZOCOR tablet, prints one figure for it and states no range.",
+    null,
+    null,
+    null
+   ]
   ],
-  "tw": 247.7,
-  "brandNote": "",
-  "name": "Simvastatin",
-  "ph": "Hydrolyses to the hydroxy acid in alkaline media and oxidises in air. The reference tablet carries ascorbic acid, citric acid and BHA specifically as an antioxidant package.",
-  "cls": "HMG-CoA reductase inhibitor (statin, a lactone prodrug)",
-  "dose": "10-40 mg once daily in the evening (up to 80 mg)",
+  "doseUnit": "mg",
+  "refDose": 20,
+  "factor": 1.0,
+  "doseMode": "scale",
+  "capsule": {
+   "state": "none",
+   "reason": "Simvastatin is sold as film-coated tablets in Egypt; no capsule product was found in the market snapshot.",
+   "refs": []
+  },
+  "coatType": "cosmetic",
+  "coatName": "Film coat as the document prints it: hydroxypropyl cellulose 1.65 mg, methylhydroxypropyl cellulose 1.65 mg, talc 0.60 mg, titanium dioxide 1.50 mg, iron oxide yellow 0.092 mg, iron oxide red 0.023 mg per tablet",
   "brands": {
    "tablet": [
     [
@@ -9408,212 +9648,59 @@
     ]
    ]
   },
-  "process": "Wet granulation or direct compression. Where the antioxidant is added is a manufacturing decision to settle by compatibility and stability work, not a property of the molecule.",
+  "brandNote": "",
   "bandUnits": {
-   "Magnesium stearate": "%",
-   "Citric acid": "%",
+   "Lactose monohydrate": "%",
    "MCC PH102": "%",
    "Hydroxypropyl cellulose": "%",
-   "Lactose monohydrate": "%"
+   "Citric acid": "%",
+   "Magnesium stearate": "%"
   },
-  "coatName": "Opadry (HPMC) 2-3% weight gain",
-  "formula": [
-   [
-    "Simvastatin",
-    "Active",
-    8.1,
-    20,
-    "The label claim.",
-    null,
-    null,
-    0,
-    null,
-    null,
-    null
-   ],
-   [
-    "Lactose monohydrate",
-    "Diluent",
-    36.3,
-    90,
-    "The reference filler.",
-    10,
-    90,
-    0,
-    "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.13 'Pharmatose 150M': 'Lactose monohydrate. Lactose is probably the most common diluent in tablets; used in 10-90% concentration. The basis is stated only as concentration, not w/w. The same 10-90% is given word for word to microcrystalline cellulose (section 1.3.3) and to mannitol (section 1.3.9), so this is the author's generic diluent band and not a finding specific to lactose. No page number is claimed: the section numbering was read from the publisher's preview, which carries no page markers.'",
-    null,
-    null
-   ],
-   [
-    "MCC PH102",
-    "Diluent / dry binder",
-    24.2,
-    60,
-    "The reference co-filler.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
-      "hi": 90,
-      "lo": 10
-     }
-    ]
-   ],
-   [
-    "Pregelatinised starch",
-    "Diluent / binder",
-    24.2,
-    60,
-    "The reference binder-diluent; gives the compact strength.",
-    null,
-    null,
-    0,
-    "remainder, not a band: this row's level sits above every published binder band for this excipient (5-20% in direct compression, 5-10% in wet granulation, 5-20% in the tablet text cited on the rows that carry it), so no binder band holds it. The level is the remainder of the tablet weight, and no band is claimed for it.",
-    null,
-    null,
-    [
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): pregelatinised starch as binder 5-20%. This row's level is outside it.",
-      "hi": 20,
-      "lo": 5
-     }
-    ]
-   ],
-   [
-    "Hydroxypropyl cellulose",
-    "Binder",
-    3.2,
-    8,
-    "The reference binder.",
-    2,
-    6,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.318: binder, wet granulation or direct compression 2-6% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null
-   ],
-   [
-    "Ascorbic acid",
-    "Antioxidant",
-    2,
-    5,
-    "Primary antioxidant in the reference product.",
-    null,
-    null,
-    0,
-    "no band for this row: the Handbook of Pharmaceutical Excipients, 6th ed. (2009) gives ascorbic acid a concentration only for an aqueous antioxidant use (0.01-0.1% w/v), not for a share of a tablet, so no band is cited here and the level stays as this tool's starting figure.",
-    null,
-    null
-   ],
-   [
-    "Citric acid",
-    "Antioxidant synergist / pH control",
-    0.8,
-    2,
-    "In the reference product; keeps the micro-environment from going alkaline.",
-    0.3,
-    2,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.181 Table I: sequestering agent 0.3-2.0% (column headed Concentration (%)). The row's role is an antioxidant synergist, which works by sequestering trace metals; that is the use the band is read from.",
-    null,
-    null
-   ],
-   [
-    "Butylated hydroxyanisole",
-    "Antioxidant",
-    0.1,
-    0.2,
-    "In the reference product; the fat-soluble antioxidant.",
-    null,
-    null,
-    0,
-    "no band for this row: the Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.73 Table I lists butylated hydroxyanisole's antioxidant uses by vehicle (0.01% in beta-carotene, 0.02-0.5% in essential oils and flavourings, 0.03% in IM injections and the like) and gives none for a tablet, so no band is cited and the level stays as this tool's starting figure.",
-    null,
-    null
-   ],
-   [
-    "Magnesium stearate",
-    "Lubricant",
-    1,
-    2.5,
-    "Ejection aid.",
-    0.25,
-    5,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
-    null,
-    null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%.",
-      "hi": 2,
-      "lo": 0.5
-     },
-     {
-      "lo": 0.2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5
-     }
-    ]
-   ]
-  ],
   "methods": {
    "tablet": {
     "usp": {
-     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
-     "match": "The database row names the product and the dosage form, Simvastatin Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one.",
      "rows": [
       {
-       "exc": "interference is degradated",
-       "app": "Apparatus 2",
-       "ph": "7",
        "n": "Simvastatin Tablets",
+       "app": "Apparatus 2",
        "speed": "50 rpm",
-       "t": "30 min",
        "med": "0.01 M phosphate buffer w/ 0.5% SLS ",
+       "ph": "7",
+       "vol": "900 mL",
+       "t": "30 min",
        "proc": "UV",
-       "vol": "900 mL"
-      }
-     ]
-    },
-    "fda": {
-     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
-     "rows": [
-      {
-       "speed": "75",
-       "vol": "900",
-       "n": "Simvastatin",
-       "med": "0.15% SDS Buffer, pH 6.8",
-       "upd": "09/03/2008",
-       "app": "II (Paddle)",
-       "form": "Tablet (Orally Disintegrating)",
-       "t": "5, 10, 15 and 30"
+       "exc": "interference is degradated"
       }
      ],
+     "src": "USP Dissolution Methods Database, usp.org/resources/dissolution-methods-database: 1,947 rows, conditions only and never an acceptance criterion; last updated August 2026",
+     "match": "The database row names the product and the dosage form, Simvastatin Tablets. It gives no strength, and there is no strength-specific row for this product, so this is the product’s method and not a strength-specific one."
+    },
+    "fda": {
+     "rows": [
+      {
+       "n": "Simvastatin",
+       "form": "Tablet (Orally Disintegrating)",
+       "app": "II (Paddle)",
+       "speed": "75",
+       "med": "0.15% SDS Buffer, pH 6.8",
+       "vol": "900",
+       "t": "5, 10, 15 and 30",
+       "upd": "09/03/2008"
+      }
+     ],
+     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
      "note": "The FDA database publishes recommended methods, not requirements, and carries no acceptance criteria for any drug. The row was updated 09/03/2008."
     }
    }
   },
-  "capsule": {
-   "reason": "Simvastatin is sold as film-coated tablets in Egypt; no capsule product was found in the market snapshot.",
-   "refs": [],
-   "state": "none"
-  },
-  "aliases": [
-   "simvastatin",
-   "zocor",
-   "alkor",
-   "سيمفاستاتين",
-   "زوكور"
-  ],
-  "refDose": 20,
-  "factor": 1,
-  "challenge": "Oxidation and hydrolysis of an 8% drug load: the formulation is an antioxidant package plus a moisture barrier, not a solubility exercise."
+  "_meta": {
+   "referencesKeyedBy": "id",
+   "source": "veraform index.html, build/data-blocks.html",
+   "revision": 2,
+   "schemaName": "veraform.formula-record",
+   "order": 37,
+   "schema": 2
+  }
  },
  {
   "name": "Cetirizine hydrochloride",
@@ -9807,7 +9894,7 @@
   "cls": "Second-generation antihistamine (piperazine)",
   "process": "Direct compression",
   "tw": 129.3,
-  "basis": "This card carries one excipient the label it cites does not list: MCC PH102. That row is this tool’s addition and its own note says so; every other row is the label’s list. Excipient list from the cetirizine hydrochloride tablet label (FDA, openFDA); percentages are a typical starting range for a 10 mg tablet, not a published quantitative formula.",
+  "basis": "Excipient list from the cetirizine hydrochloride tablet label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 10 mg cetirizine tablet was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "challenge": "A 7-8% drug load in a small tablet: content uniformity is the whole job, and the tablet is often scored or chewable, which adds mechanical requirements.",
   "brands": {
    "tablet": [
@@ -10070,7 +10157,7 @@
    "s-hudejup2ht"
   ],
   "challenge": "A 3% drug load, the lowest in this tool: everything is content uniformity, and the tablet is small enough that a heavy coat changes the unit.",
-  "basis": "Excipient list from the desloratadine 5 mg tablet label (FDA, openFDA), which names its excipients and states no quantities; the percentages are a typical starting range for a 5 mg tablet, not a published quantitative formula. The rows add colloidal silicon dioxide, which the label does not name, and the label's colourant is not carried as a row.",
+  "basis": "Excipient list from the desloratadine 5 mg tablet label (FDA, openFDA), which prints names and no amounts. No published quantitative composition for a 5 mg desloratadine tablet was opened in the sources searched, so the percentages here are still this tool's proposal.",
   "tw": 159,
   "id": "desloratadine",
   "cls": "Second-generation antihistamine (the active metabolite of loratadine)",
@@ -10166,7 +10253,7 @@
   },
   "doseUnit": "mg",
   "challenge": "A 10% drug load on a 200 mg tablet with an API that barely dissolves, needs an alkaline micro-environment, and tastes bitter enough to need masking in a tablet that dissolves in the mouth.",
-  "basis": "Composition stated by World Journal of Pharmaceutical Research 15(2) 2026, Table 5 (p.1272), column T1, printed as milligrams per tablet. T1 is used because it is the first formulation and carries the lowest superdisintegrant level (crospovidone 5 mg); the other eight columns raise the same disintegrant to 10 and 15 mg, or replace it with croscarmellose sodium or sodium starch glycolate, with microcrystalline cellulose taking the difference. Each row's band is the span the paper's own nine formulations use for that ingredient, not a guideline band, and the row names the table. Two defects in the source are noted rather than silently corrected: the table heads its amount column 'Ingredients(mg/ml)', which cannot be right for a tablet, and the paper does not name which batch it optimised on this page. The abstract reports 98.20% release within 15 minutes from 'the optimized formulation' without saying which column, and the rest of the paper could not be reached from the network this build was made on (Zenodo returns 403 to it), so this record does not claim to be the optimised batch.",
+  "basis": "Composition stated by World Journal of Pharmaceutical Research 15(2) 2026, Table 5 (p.1272), column T1, printed as milligrams per tablet. T1 is used because it is the first formulation and carries the lowest superdisintegrant level (crospovidone 5 mg); the other eight columns raise the same disintegrant to 10 and 15 mg, or replace it with croscarmellose sodium or sodium starch glycolate, with microcrystalline cellulose taking the difference. Each row's band is the span the paper's own nine formulations use for that ingredient, not a guideline band, and the row names the table. Two defects in the source are noted rather than silently corrected: the table heads its amount column 'Ingredients(mg/ml)', which cannot be right for a tablet, and the paper does not name which batch it optimised on this page. The abstract reports 98.20% release within 15 minutes from 'the optimized formulation' without saying which column, and the full text could not be reached from the network this build was made on (Zenodo returns 403 to it), so this record does not claim to be the optimised batch.",
   "_meta": {
    "order": 40,
    "source": "veraform index.html, build/data-blocks.html",

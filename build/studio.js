@@ -87,7 +87,7 @@ function citedRefs(a){
   var out=[];
   ((a&&a.refs)||[]).forEach(function(ref){
     var meta=(typeof PROV!=='undefined')?PROV.source(ref):null;
-    if(meta) out.push({id:ref,name:meta.name,url:meta.url,status:meta.status});
+    if(meta) out.push({id:ref,name:meta.name,url:meta.url,status:meta.status,patentNote:meta.patentNote||''});
   });
   return out;
 }
@@ -243,7 +243,11 @@ function basisBlock(a){
   if(!_ps.allowed){
     h+='<div class="bd" data-proposal="refused" style="margin-top:4px"><b>No proposal can be made from this record.</b> '+(_ps.rows.length===1?'1 of its rows carries':(_ps.rows.length+' of its rows carry'))+' a band with no published source behind it ('+esc(_ps.rows.slice(0,6).join(', '))+(_ps.rows.length>6?', and '+(_ps.rows.length-6)+' more':'')+'), so the record cannot carry a Proposed badge. The bands would have to name a guideline first.</div>';
   } else {
-    h+='<div class="bd" data-proposal="allowed" style="margin-top:4px"><span class="small">Every band on this record names a published source, so a proposal can be made from it.</span></div>';
+    /* a record with no band on any row has nothing for this sentence to say:
+       "every band names a published source" is true and empty on it, so the
+       line is not printed at all */
+    var _banded=((a&&a.formula)||[]).filter(function(r){ return r[5]!=null&&r[6]!=null; }).length;
+    if(_banded) h+='<div class="bd" data-proposal="allowed" style="margin-top:4px"><span class="small">Every band on this record names a published source, so a proposal can be made from it.</span></div>';
   }
   if(b.docs.length){
     h+='<div class="bd"><b>'+(b.cls==='starting'?'Excipient list from':'Document named')+':</b> ';
@@ -251,7 +255,7 @@ function basisBlock(a){
     h+='</div>';
   } else if(b.cited&&b.cited.length){
     h+='<div class="bd"><b>References this record cites:</b> ';
-    h+=b.cited.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
+    h+=b.cited.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+(d.patentNote?' - '+esc(d.patentNote):'')+')</span>':''); }).join('; ');
     h+='</div><div class="bd"><span class="small">The basis sentence names its document in words; the whole list of references is shown rather than one picked from it.</span></div>';
   } else if(!a.user){
     h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
@@ -3361,7 +3365,14 @@ function rowStateTag(r,a){
   }
   var tag=docLevel?'DOCUMENT':((kind==='remainder')?'REMAINDER':((kind==='noband')?'NO BAND':''));
   if(/this tool['\u2019]?s proposal/i.test(String(r[8]||''))) tag='PROPOSAL';
-  if(isActive&&tag!=='DOCUMENT'){ tag='DERIVED'; }
+  if(isActive&&tag!=='DOCUMENT'){
+    /* On a published record the active's mass is the strength the document
+       prints, so the row is the document's figure and says so. Only a record
+       that is not a document's keeps DERIVED: there the strength is a number
+       the reader sets and the percentage is this tool's arithmetic on it. */
+    var _bcls=''; try{ _bcls=(basisInfo(a||{})||{}).cls||''; }catch(e){ _bcls=''; }
+    tag=(_bcls==='published')?'DOCUMENT':'DERIVED';
+  }
   if(!tag) tag='PROPOSAL';
   return tag;
 }
