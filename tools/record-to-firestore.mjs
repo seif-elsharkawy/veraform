@@ -40,51 +40,24 @@ if (SELFTEST && !record) {
   process.exit(1);
 }
 
-/* What came back has to be what was sent. A write that reports success and
-   stores something else is the same loss with a green tick on it, so the read
-   back is compared with the record the page carries: every formula row, every
-   layer, and every layer's rows. */
-function listAt(back, field) {
-  const f = ((back.fields || {})[field] || {}).mapValue;
-  const v = f && f.fields && f.fields._vfa;
-  return v && v.arrayValue ? (v.arrayValue.values || []) : null;
-}
-function rowsOf(layerValue) {
-  /* a layer is a map whose "rows" field is the wrapped list, so the rows sit one
-     level below the layer, not on it */
-  const f = (layerValue || {}).mapValue;
-  const rowsField = f && f.fields && f.fields.rows;
-  const m = rowsField && rowsField.mapValue;
-  const v = m && m.fields && m.fields._vfa;
-  return v && v.arrayValue ? (v.arrayValue.values || []) : null;
-}
+/* What came back has to be what was sent, decoded by the shared module and
+   compared with the record the page carries, field by field. A write that reports
+   success and stores something else is the same loss with a green tick on it. */
 function compare(record, back) {
-  const problems = [];
-  const formula = listAt(back, 'formula');
-  const want = (record.formula || []).length;
-  const got = formula ? formula.length : 0;
-  if (got !== want) problems.push(`the record carries ${want} formula row(s) and the store returned ${got}`);
-  const layersWant = (record.layers || []).length;
-  const layers = listAt(back, 'layers');
-  const layersGot = layers ? layers.length : 0;
-  if (layersWant !== layersGot) problems.push(`the record carries ${layersWant} layer(s) and the store returned ${layersGot}`);
-  (record.layers || []).forEach((L, i) => {
-    const wantRows = ((L && L.rows) || []).length;
-    const backLayers = layers || [];
-    const gotRows = rowsOf(backLayers[i]) ? rowsOf(backLayers[i]).length : 0;
-    if (wantRows !== gotRows) problems.push(`layer ${i + 1} (${(L && L.name) || 'unnamed'}) carries ${wantRows} row(s) and the store returned ${gotRows}`);
-  });
-  const fieldsWant = Object.keys(record).length;
-  const fieldsGot = Object.keys(back.fields || {}).length;
-  if (fieldsWant !== fieldsGot) problems.push(`the record carries ${fieldsWant} field(s) and the store returned ${fieldsGot}`);
-  return { problems, rows: got, layers: layersGot, fields: fieldsGot };
+  const r = compareRecord(record, back);
+  const decoded = decodeDocument(back) || {};
+  return {
+    problems: r.state === 'same' ? [] : [r.state === 'missing' ? 'the store returned no document' : 'differs in ' + r.fields.join(', ')],
+    rows: (decoded.formula || []).length,
+    layers: (decoded.layers || []).length,
+    fields: Object.keys(back.fields || {}).length
+  };
 }
 
 if (SELFTEST) {
   /* the same functions the live path uses, run against a read-back built from the
      record by the same wrap/typed pair the write uses: no network, no key */
-  const back = { fields: {} };
-  for (const k of Object.keys(record)) back.fields[k] = typed(wrap(record[k]));
+  const back = { name: 'projects/x/databases/(default)/documents/formulas/' + record.id, fields: documentFields(record) };
   const r = compare(record, back);
   if (r.problems.length) {
     console.error('selftest FAILED: ' + r.problems.join('; '));
@@ -99,37 +72,14 @@ if (!record) {
   process.exit(1);
 }
 
-/* Firestore refuses an array whose elements are arrays, and a formula is a list
-   of rows that are themselves lists. The store's own convention, used by the
-   seed and read back by tools/export-formulas.mjs and build/firestore-loader.js,
-   is a one-key map {_vfa: [...]} at every level. */
-function wrap(v) {
-  if (Array.isArray(v)) return { _vfa: v.map(wrap) };
-  if (v && typeof v === 'object') {
-    const o = {};
-    for (const k of Object.keys(v)) o[k] = wrap(v[k]);
-    return o;
-  }
-  return v;
-}
-function typed(v) {
-  if (v === null || v === undefined) return { nullValue: null };
-  if (typeof v === 'boolean') return { booleanValue: v };
-  if (typeof v === 'number') {
-    return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-  }
-  if (typeof v === 'string') return { stringValue: v };
-  if (Array.isArray(v)) return { arrayValue: { values: v.map(typed) } };
-  if (typeof v === 'object') {
-    const fields = {};
-    for (const k of Object.keys(v)) fields[k] = typed(v[k]);
-    return { mapValue: { fields } };
-  }
-  throw new TypeError('cannot store ' + typeof v);
-}
+/* The values go to the store through the one module that encodes and decodes
+   Firestore values: tools/firestore-values.mjs, which the store heal reads with.
+   A second copy here is how the heal came to compare typed documents with plain
+   records and call every field different. */
+import { documentFields, compareRecord, decodeDocument } from './firestore-values.mjs';
 
-const fields = {};
-for (const k of Object.keys(record)) fields[k] = typed(wrap(record[k]));
+
+const fields = documentFields(record);
 
 const { GoogleAuth } = await import('google-auth-library');
 const auth = new GoogleAuth({ credentials: creds, scopes: ['https://www.googleapis.com/auth/datastore'] });

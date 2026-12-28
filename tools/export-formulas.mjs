@@ -22,36 +22,11 @@ if (!raw) {
 const creds = JSON.parse(raw);
 const projectId = creds.project_id;
 
-/* Firestore REST values to plain JSON. {_vfa: [...]} is the wrapper the seed uses
-   for rows of cells, because Firestore refuses an array whose elements are arrays. */
-function value(v) {
-  if (!v || typeof v !== 'object') return null;
-  if ('stringValue' in v) return v.stringValue;
-  if ('doubleValue' in v) return Number(v.doubleValue);
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('nullValue' in v) return null;
-  if ('timestampValue' in v) return v.timestampValue;
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(value);
-  if ('mapValue' in v) return fields(v.mapValue.fields || {});
-  return null;
-}
-function fields(f) {
-  const o = {};
-  for (const k of Object.keys(f)) o[k] = value(f[k]);
-  return o;
-}
-function unwrap(v) {
-  if (Array.isArray(v)) return v.map(unwrap);
-  if (v && typeof v === 'object') {
-    const k = Object.keys(v);
-    if (k.length === 1 && k[0] === '_vfa' && Array.isArray(v._vfa)) return v._vfa.map(unwrap);
-    const o = {};
-    for (const key of k) o[key] = unwrap(v[key]);
-    return o;
-  }
-  return v;
-}
+/* Firestore REST values to plain JSON, from the one module that decodes them:
+   tools/firestore-values.mjs, which the store heal reads with too. Two decoders
+   written side by side is how one of them came to compare typed documents with
+   plain records and find every field different. */
+import { decodeDocument } from './firestore-values.mjs';
 
 const auth = new GoogleAuth({
   credentials: creds,
@@ -72,7 +47,7 @@ do {
     process.exit(1);
   }
   const body = await res.json();
-  for (const doc of body.documents || []) records.push(unwrap(fields(doc.fields || {})));
+  for (const doc of body.documents || []) records.push(decodeDocument(doc));
   pageToken = body.nextPageToken || '';
 } while (pageToken);
 
