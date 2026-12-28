@@ -3209,7 +3209,7 @@
   "refDose": 25,
   "bcs": "III/IV"
  },
- {
+{
   "bcsNote": "Two positions are printed because they disagree. This card follows class IV, on the monograph this record holds. The NICHD/FDA Oral Formulations Platform Report 1, Table 1, row 69, prints class 3 for the same substance. Both are shown; the card follows the monograph because that is the document this record holds, and the table is named so the disagreement can be checked rather than hidden.",
   "brandNote": "",
   "doseUnit": "mg",
@@ -3247,15 +3247,9 @@
   ],
   "bcs": "IV - low solubility, low permeability",
   "challenge": "Low solubility at the pH where it must dissolve, plus chelation risk from excipients: a calcium phosphate filler or a talc with metal traces can quietly reduce bioavailability.",
-  "coatName": "HPMC film coat 2-3% weight gain",
-  "bandUnits": {
-   "Magnesium stearate": "%",
-   "MCC PH102": "%",
-   "Colloidal silicon dioxide": "%",
-   "Crospovidone": "%",
-   "Maize starch": "%"
-  },
-  "basis": "Reference product excipient list; percentages are a typical starting range for a 500 mg tablet",
+  "coatName": "As Table IX prints it: Opadry Y-1-7000 16.0 mg per tablet on a 750.0 mg core.",
+  "bandUnits": {},
+  "basis": "Composition from EP 1 207 857 B1 (granted 4 June 2003), Example 4, Table IX, the 500 mg column, printed in milligrams per tablet and used as printed: ciprofloxacin hydrochloride monohydrate 582.0, sodium carboxymethyl starch 82.0, maltodextrin 40.0, silicon dioxide 40.0 and magnesium stearate 6.0 in a 750.0 mg core, coated with 16.0 mg Opadry Y-1-7000 to a 766.0 mg film-coated tablet. The active is the hydrochloride monohydrate: 582.0 mg carries the 500 mg ciprofloxacin dose, which is the figure this record's own active row already carried. The patent prints no percentages; they are this tool's division by its own 766.0 mg coated weight.",
   "brands": {
    "tablet": [
     [
@@ -3301,125 +3295,88 @@
   },
   "formula": [
    [
-    "Ciprofloxacin HCl (582 mg delivers 500 mg ciprofloxacin base)",
+    "Ciprofloxacin hydrochloride monohydrate",
     "Active",
-    76.1,
-    582,
-    "582 mg of the hydrochloride monohydrate delivers 500 mg ciprofloxacin base.",
+    75.98,
+    582.0,
+    "Printed as 582.0 mg in the 500 mg column: the hydrochloride monohydrate carrying the 500 mg ciprofloxacin dose, the same figure this record's active row already carried.",
     null,
     null,
     0,
+    "no band for this row - EP 1 207 857 B1, Example 4, Table IX, prints one figure for it and states no range.",
     null,
     null,
     null
    ],
    [
-    "MCC PH102",
-    "Diluent",
-    10.5,
-    80,
-    "Compressibility at a very high drug load.",
-    20,
-    90,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131: tablet binder/diluent 20-90% (Table column headed Concentration (%), which does not restate the w/w basis).",
-    null,
-    null,
-    [
-     {
-      "hi": 90,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
-      "lo": 10
-     }
-    ]
-   ],
-   [
-    "Maize starch",
-    "Diluent / binder",
-    6.5,
-    50,
-    "Declared in the reference product; helps granulation.",
-    3,
-    20,
-    0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.686: binder for wet granulation 3-20% w/w, usually 5-10% (the monograph states it in prose as % w/w).",
-    null,
-    null
-   ],
-   [
-    "Crospovidone",
+    "Sodium carboxymethyl starch",
     "Disintegrant",
-    5.2,
-    40,
-    "Non-ionic and metal-free - the right choice for a chelating API.",
-    2,
-    5,
+    10.7,
+    82.0,
+    "Printed as 82.0 mg.",
+    null,
+    null,
     0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.208: tablet disintegrant 2-5% (the monograph states it in prose as % w/w).",
+    "no band for this row - EP 1 207 857 B1, Example 4, Table IX, prints one figure for it and states no range.",
     null,
     null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): crospovidone as tablet disintegrant 0.5-5%.",
-      "lo": 0.5,
-      "hi": 5
-     },
-     {
-      "lo": 2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): crospovidone as disintegrant 2-8%.",
-      "hi": 8
-     }
-    ]
+    null
    ],
    [
-    "Colloidal silicon dioxide",
-    "Glidant",
-    0.65,
-    5,
-    "Flow.",
-    0.1,
-    1,
+    "Maltodextrin",
+    "Binder",
+    5.22,
+    40.0,
+    "Printed as 40.0 mg; the patent uses maltodextrin as the binder.",
+    null,
+    null,
     0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.186: glidant 0.1-1.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
+    "no band for this row - EP 1 207 857 B1, Example 4, Table IX, prints one figure for it and states no range.",
     null,
     null,
-    [
-     {
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): colloidal silicon dioxide as glidant 0.1-0.5%.",
-      "lo": 0.1,
-      "hi": 0.5
-     },
-     {
-      "hi": 1,
-      "lo": 0.1,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%."
-     }
-    ]
+    null
+   ],
+   [
+    "Silicon dioxide",
+    "Glidant",
+    5.22,
+    40.0,
+    "Printed as 40.0 mg.",
+    null,
+    null,
+    0,
+    "no band for this row - EP 1 207 857 B1, Example 4, Table IX, prints one figure for it and states no range.",
+    null,
+    null,
+    null
    ],
    [
     "Magnesium stearate",
     "Lubricant",
-    1.05,
-    8,
-    "Ejection aid; the reference product uses it.",
-    0.25,
-    5,
+    0.78,
+    6.0,
+    "Printed as 6.0 mg.",
+    null,
+    null,
     0,
-    "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
+    "no band for this row - EP 1 207 857 B1, Example 4, Table IX, prints one figure for it and states no range.",
     null,
     null,
-    [
-     {
-      "lo": 0.5,
-      "hi": 2,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%."
-     },
-     {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "lo": 0.2,
-      "hi": 5
-     }
-    ]
+    null
+   ],
+   [
+    "Opadry Y-1-7000 (film coat)",
+    "Coating",
+    2.09,
+    16.0,
+    "Printed as 16.0 mg on the 750.0 mg core, giving the table's own 766.0 mg coated weight. This record previously carried a tool-written 765 mg tablet weight; the document's 766.0 mg replaces it.",
+    null,
+    null,
+    0,
+    "no band for this row - EP 1 207 857 B1, Example 4, Table IX, prints one figure for it and states no range.",
+    null,
+    null,
+    null
    ]
   ],
   "refDose": 500,
@@ -3431,7 +3388,7 @@
    "سيبرو"
   ],
   "id": "ciprofloxacin",
-  "tw": 765,
+  "tw": 766.0,
   "ph": "Stable as a solid but photolabile; also chelates di- and trivalent cations (calcium, magnesium, iron, aluminium), which cuts absorption.",
   "dose": "250-750 mg twice daily",
   "capsule": {
@@ -3444,7 +3401,8 @@
    "s-3ekoz547kj",
    "s-6x5sdhtqae",
    "s-32zlmy7dhr",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-cipro12078"
   ],
   "process": "Wet granulation or roller compaction",
   "name": "Ciprofloxacin hydrochloride",
