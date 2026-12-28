@@ -78,7 +78,26 @@ do {
 
 records.sort((a, b) => ((a._meta || {}).order ?? 1e9) - ((b._meta || {}).order ?? 1e9));
 
-const before = (() => { try { return readFileSync(OUT, 'utf8'); } catch { return ''; } })();
-const after = JSON.stringify(records, null, 1) + '\n';
-writeFileSync(OUT, after);
-console.log(`${records.length} records exported; ${before === after ? 'no change' : 'snapshot updated'}`);
+/* Write only when a record actually changed. The page's own writer
+   (build/export-snapshot.py) and this one lay a record out differently - Python
+   prints 500.0 where JSON.stringify prints 500, and Firestore returns a
+   document's fields in its own order - so rewriting an unchanged set of records
+   produced a formatting-only commit every night, which buries the commit that
+   matters. Comparing the parsed content ignores both: if the snapshot already
+   holds exactly these records, the file is left byte-for-byte alone. */
+function canonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  if (v && typeof v === 'object') {
+    return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  }
+  return JSON.stringify(v === undefined ? null : v);
+}
+
+let before = null;
+try { before = JSON.parse(readFileSync(OUT, 'utf8')); } catch { before = null; }
+if (before && canonical(before) === canonical(records)) {
+  console.log(`${records.length} records exported; no change - the snapshot already holds these records, file left as it is`);
+} else {
+  writeFileSync(OUT, JSON.stringify(records, null, 1) + '\n');
+  console.log(`${records.length} records exported; snapshot updated`);
+}
