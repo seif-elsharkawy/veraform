@@ -70,7 +70,11 @@ function evState(a, st){
     return n ? {k:'ref' + n, lead:false, html:' <span class="evref" data-ev="ls">(ref ' + n + ')</span>'}
              : {k:'ref', lead:false, html:''};
   }
-  if(cls === 'ec') return {k:'plain', lead:false, html:''};
+  /* 'plain' is a statement that makes no claim about the drug: the card
+     describing its own arithmetic or its own editorial choice. It is unmarked,
+     the same way established chemistry is unmarked, because a label on it would
+     read as a class of evidence and it is not one. */
+  if(cls === 'ec' || cls === 'plain') return {k:'plain', lead:false, html:''};
   var m = EV_CLASS[cls];
   if(!m) return {k:'plain', lead:false, html:''};
   return {k:'label:' + cls, lead:true, html:'<span class="evt" data-ev="' + cls + '">' + esc(m.n) + '</span>'};

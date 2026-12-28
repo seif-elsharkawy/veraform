@@ -21,10 +21,11 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CLASSES = {"ec", "ls", "mi", "fr", "er"}
+CLASSES = {"ec", "ls", "mi", "fr", "er", "plain"}
 NAMES = {"ec": "established chemistry", "ls": "literature-supported",
          "mi": "mechanistic inference", "fr": "formulation recommendation",
-         "er": "experimental requirement", None: "absence"}
+         "er": "experimental requirement", "plain": "unmarked (the card about itself)",
+         None: "absence"}
 
 
 def load():
@@ -86,7 +87,7 @@ def _check_list(rid, field, sts, src, rec, problems, counts):
 
 
 def report(counts):
-    parts = ["%d %s" % (counts[k], NAMES[k]) for k in ("ec", "ls", "mi", "fr", "er", None) if counts.get(k)]
+    parts = ["%d %s" % (counts[k], NAMES[k]) for k in ("ec", "ls", "mi", "fr", "er", "plain", None) if counts.get(k)]
     return ", ".join(parts) if parts else "nothing"
 
 

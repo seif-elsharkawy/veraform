@@ -43,5 +43,583 @@
     ["An 8% drug load: blend uniformity plus a validated dissolution method at pH 7 with surfactant.", "er"]
    ]
   ]
+ },
+ "atorvastatin-80": {
+  "fields": {
+   "cls": [["HMG-CoA reductase inhibitor (statin)", "ec"]],
+   "bcs": [["II", "ls", "s-32zlmy7dhr"]],
+   "dose": [["10-80 mg once daily; 80 mg is the top strength", "ls", "s-birbp7b2ph"]],
+   "sol": [
+    ["Practically insoluble in water;", "ls", "s-birbp7b2ph"],
+    ["the patent answers this with a Eudragit matrix rather than a surfactant.", "ls", "s-tho5fnqiie"]
+   ],
+   "ph": [
+    ["Degrades to lactone in acidic conditions;", "ec"],
+    ["the Eudragit E100 in this formula is there to keep the drug in solution and away from that route.", "mi"]
+   ],
+   "challenge": [
+    ["A poorly soluble, acid-labile drug at a high dose:", "ec"],
+    ["the patent's answer is a solid dispersion with Eudragit E100, roller compacted.", "ls", "s-tho5fnqiie"]
+   ],
+   "process": [["Dry blend the drug with Eudragit E100, roller compact, crush to granules, blend with glyceryl behenate and colloidal silicon dioxide, compress", "ls", "s-tho5fnqiie"]]
+  },
+  "cautions": [
+   [
+    ["The four formulations in the example differ mainly in Eudragit E100 and croscarmellose levels;", "ls", "s-tho5fnqiie"],
+    ["formulation I is the one built here, on the best dissolution at ten minutes (81%).", "plain"]
+   ],
+   [
+    ["Formulation IV contains no Eudragit and releases 17% at ten minutes against formulation I's 81%.", "ls", "s-tho5fnqiie"],
+    ["It is printed as the comparison, not as a formula to copy.", "plain"]
+   ],
+   [
+    ["Dissolution is the patent's own data at pH 2.2, 75 rpm.", "ls", "s-tho5fnqiie"],
+    ["It is not a specification.", null]
+   ]
+  ]
+ },
+ "paracetamol": {
+  "fields": {
+   "cls": [["Analgesic / antipyretic (para-aminophenol derivative)", "ec"]],
+   "bcs": [["I/III - high solubility, borderline permeability (WHO list, 1000 mg dose)", "ls", "s-zlk5zkzs4o"]],
+   "dose": [["500-1000 mg per dose every 4-6 h; max 4 g/day (OTC label: 2 x 500 mg every 6 h, max 3 g/day)", "ls", "s-2id6f2lov2"]],
+   "sol": [
+    ["Highly soluble by BCS criteria at the 1000 mg dose.", "ls", "s-zlk5zkzs4o"],
+    ["Solubility rises with temperature; crystallises readily from water.", "ec"]
+   ],
+   "ph": [
+    ["Stable pH 5-7.", "ec"],
+    ["Hydrolyses to p-aminophenol in strong acid or alkali, faster with heat and moisture.", "ec"],
+    ["Keep the tablet slightly acidic to neutral.", "fr"]
+   ],
+   "challenge": [
+    ["Crystalline paracetamol flows badly and compresses badly: low melting point, brittle, tends to cap and laminate at high speed.", "ec"],
+    ["Use a DC grade (coated or granulated) or wet granulation.", "fr"]
+   ],
+   "process": [["Direct compression with a DC-grade paracetamol; wet granulation if only crystalline grade is available", "ls", "s-spdjibuno7"]]
+  },
+  "cautions": [
+   [
+    ["The printed tablet weight is 699 mg and the printed rows add to 700 mg.", "ls", "s-spdjibuno7"],
+    ["The formula table below adds up to 700 mg because that is what the rows sum to; the 699 mg is the document's own figure for the tablet it made.", "plain"]
+   ],
+   [
+    ["No. 2 of the same document is the same drug load with the binder at 20 mg instead of 35 mg, the disintegrant at 15 mg instead of 21 mg, and 15 mg of PEG 6000 added.", "ls", "s-spdjibuno7"],
+    ["It releases 73% at ten minutes against No. 1's 84%.", "ls", "s-spdjibuno7"]
+   ],
+   [
+    ["Dissolution, hardness and friability are the document's own measured values for its trial batches, not specifications.", "ls", "s-spdjibuno7"]
+   ],
+   [
+    ["Do not over-lubricate: above 1% magnesium stearate, disintegration and dissolution slow down.", "fr"],
+    ["This formula sits at 0.43%.", "ec"]
+   ]
+  ]
+ },
+ "metformin": {
+  "fields": {
+   "cls": [["Biguanide antihyperglycaemic", "ec"]],
+   "bcs": [["III - high solubility, low permeability (absolute bioavailability about 50-60%)", "ls", "s-zc2vqibxeq"]],
+   "dose": [["500 mg twice daily with meals, titrated; usual maintenance 1000-2000 mg/day, max 2550 mg/day", "ls", "s-zc2vqibxeq"]],
+   "sol": [["Freely soluble in water; no solubility limitation at any strength.", "ec"]],
+   "ph": [
+    ["Stable across pH 3-9; no pH-dependent degradation route.", "ec"],
+    ["The risk is moisture pickup during granulation, not hydrolysis.", "mi"]
+   ],
+   "challenge": [
+    ["Very high dose (500 mg per tablet, a 76.9% drug load), poor flow (Carr index above 22%, Hausner above 1.25) and poor compressibility.", "ec"],
+    ["Almost always granulated; sticking on punches is common.", "fr"]
+   ],
+   "process": [["Wet granulation (aqueous) or roller compaction; direct compression only with a granulated DC grade", "fr"]]
+  },
+  "cautions": [
+   [
+    ["Granule hardness controls dissolution: wetter, denser granules dissolve slower.", "ec"],
+    ["Fix the end-point by torque or amperage, not by time.", "er"]
+   ],
+   [
+    ["Metformin is hygroscopic in the wet mass, so drying and room humidity both matter.", "ec"],
+    ["No general LOD target is claimed here: the drying end-point has to come from this process and this product's own stability data.", "er"]
+   ],
+   [
+    ["Sticking is common at this drug load - polish punches and keep magnesium stearate at 1%.", "fr"]
+   ],
+   [
+    ["A 1000 mg strength needs a bigger tablet or a modified-release matrix; do not simply double the core.", "fr"]
+   ]
+  ]
+ },
+ "ibuprofen": {
+  "fields": {
+   "cls": [["NSAID (propionic acid derivative)", "ec"]],
+   "bcs": [["II - low solubility in acid, high permeability; solubility rises sharply above the pKa (about 4.4)", "ls", "s-5jugy2vjw3"]],
+   "dose": [["200-400 mg every 4-6 h; OTC maximum 1200 mg/day, prescription up to 2400 mg/day", "ls", "s-5rwx27exur"]],
+   "sol": [
+    ["Very low in gastric and pH 4.5 media; dissolves above pH 5.5-6.8.", "ls", "s-5jugy2vjw3"],
+    ["Dissolution rate, not permeability, limits absorption.", "ls", "s-5jugy2vjw3"]
+   ],
+   "ph": [
+    ["Chemically stable; no pH-dependent degradation.", "ec"],
+    ["The problem is solubility, not stability.", "mi"]
+   ],
+   "challenge": [
+    ["Waxy solid with a low melting point (about 76 C): poor flow, poor compactibility, sticking and picking.", "ec"],
+    ["One of the hardest APIs to run on a press at high speed.", "plain"]
+   ],
+   "process": [["Direct compression with SMCC; wet granulation only for the 400-600 mg strengths", "fr"]]
+  },
+  "cautions": [
+   [
+    ["Low melting point: granulation and coating temperatures must stay well below 60 C, and milling generates heat.", "er"]
+   ],
+   [
+    ["Magnesium stearate is a poor choice here - it drops crushing strength and slows dissolution.", "fr"]
+   ],
+   [
+    ["400 mg and 600 mg strengths need granulation or roller compaction; direct compression stops working.", "fr"]
+   ],
+   [
+    ["Sticking/picking on punches is the usual scale-up failure; monitor punch temperature.", "fr"]
+   ]
+  ]
+ },
+ "diclofenac": {
+  "fields": {
+   "cls": [["NSAID (phenylacetic acid derivative)", "ec"]],
+   "bcs": [["II - low solubility, high permeability", "ls", "s-dxs3zfop6g"]],
+   "dose": [["25-50 mg two to three times daily; maximum 150 mg/day", "ls", "s-dxs3zfop6g"]],
+   "sol": [
+    ["Sparingly soluble in water;", "ls", "s-dxs3zfop6g"],
+    ["solubility increases with pH above the pKa (about 4.0).", "ec"]
+   ],
+   "ph": [
+    ["Chemically stable, but the tablet must stay intact in gastric acid:", "ec"],
+    ["the reason for an enteric coat is local gastric toxicity, not acid degradation of the molecule.", "ec"]
+   ],
+   "challenge": [
+    ["Needs a robust core plus a two-layer coating (subcoat + enteric).", "fr"],
+    ["Thin enteric coats fail the acid stage; the core must also resist swelling during coating.", "ec"]
+   ],
+   "process": [["Direct compression of the core, then subcoat and enteric coat in a pan", "fr"]]
+  },
+  "cautions": [
+   [
+    ["In the published study a 7% and a 10% enteric coat both failed the acid stage; only 15% weight gain passed.", "ls", "s-p5c3ky6rbd"],
+    ["Do not go below 12% without acid-stage data.", "er"]
+   ],
+   [
+    ["Subcoat first: direct contact between the acid core and the enteric polymer degrades the film.", "fr"]
+   ],
+   [
+    ["USP <711> acid stage for delayed-release: not more than 10% released in 2 h at pH 1.2, then not less than 80% at pH 6.8 in 45 min.", "er"]
+   ],
+   [
+    ["Check coating adhesion and core friability before coating; a dusty core gives a porous film.", "er"]
+   ]
+  ]
+ },
+ "metronidazole-200": {
+  "fields": {
+   "cls": [["Nitroimidazole antimicrobial / antiprotozoal", "ec"]],
+   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "dose": [["200-500 mg three times daily depending on indication", "ls", "s-zbs5tf2fgp"]],
+   "sol": [
+    ["Soluble in water;", "ec"],
+    ["the drug load here is only 40% of the tablet, so solubility is not the constraint.", "ec"]
+   ],
+   "ph": [
+    ["Stable at the usual tablet pH range.", "ec"],
+    ["Aromatic nitro group; discolours on prolonged light exposure.", "ec"]
+   ],
+   "challenge": [["A 40% drug load in a 500 mg tablet, with lactose as the bulk diluent and maize starch doing both binder and disintegrant duty.", "ls", "s-zbs5tf2fgp"]],
+   "process": [["Wet granulation with acacia as the binder; maize starch as the disintegrant; colloidal silicon dioxide and sodium stearyl fumarate in the dry blend", "ls", "s-zbs5tf2fgp"]]
+  },
+  "cautions": [
+   [
+    ["This is a reference batch from a published study, not a marketed product's formula.", null]
+   ],
+   [
+    ["Maize starch here is both binder and disintegrant at 10% - the paper's subject is what that does to disintegration and dissolution.", "ls", "s-zbs5tf2fgp"]
+   ],
+   [
+    ["No dissolution specification is claimed here; the paper reports its own measured results for its batches.", null]
+   ],
+   [
+    ["The document states a 500 mg tablet and the same paper reports the measured means of the tablets it made as 498 and 494 mg.", "ls", "s-zbs5tf2fgp"],
+    ["The 500 mg is the document’s target; the difference is a real measured shortfall, not rounding.", "plain"]
+   ]
+  ]
+ },
+ "losartan": {
+  "fields": {
+   "cls": [["Angiotensin II receptor blocker (ARB)", "ec"]],
+   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "dose": [["50 mg once daily (25-100 mg/day, once or twice daily)", "ls", "s-vt2fejh4ri"]],
+   "sol": [["3.3 mg/mL at pH 7.8 - well above what a 100 mg dose needs in 250 mL.", "ls", "s-vt2fejh4ri"]],
+   "ph": [
+    ["Stable across the physiological range; no pH-dependent degradation.", "ec"],
+    ["It is slightly hygroscopic.", "ec"]
+   ],
+   "challenge": [
+    ["Low bulk density and mediocre flow at 50-100 mg load, plus sticking.", "ec"],
+    ["Direct compression works at 50 mg; 100 mg usually needs granulation.", "fr"]
+   ],
+   "process": [["Not stated in the source: the 50 mg SmPC declares the composition and the coating solvents, not a manufacturing process.", null]]
+  },
+  "cautions": [
+   [
+    ["The declared formula is a reference point, not a validated process: the SmPC declares isopropyl alcohol (32.00 mg) and dichloromethane (48.00 mg) as coating solvents, so that product's coat is applied from an organic solvent system.", "ls", "s-vt2fejh4ri"],
+    ["A coat applied from water behaves differently, so do not carry this one over without checking it.", "fr"]
+   ],
+   [
+    ["At 100 mg the drug load doubles and flow collapses - granulate or roller compact.", "fr"]
+   ],
+   [
+    ["Magnesium stearate at 1.8-2% is high; confirm dissolution is still fast enough before copying it.", "er"]
+   ],
+   [
+    ["Losartan potassium carries a small potassium load (about 4.2 mg, roughly 0.11 mEq, per 50 mg tablet) - worth noting, though clinically minor.", "ec"]
+   ]
+  ]
+ },
+ "losartan-100": {
+  "fields": {
+   "cls": [["Angiotensin II receptor blocker (ARB)", "ec"]],
+   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "dose": [["25-100 mg once daily; 100 mg is the top strength", "ls", "s-zyxkzjwid4"]],
+   "sol": [
+    ["Freely soluble in water;", "ec"],
+    ["the constraint here is compaction, not solubility.", "mi"]
+   ],
+   "ph": [["Stable over the usual tablet pH range; no pH control is part of this formula.", "ec"]],
+   "challenge": [
+    ["A high drug load (100 mg in a 300 mg core) with a compaction step:", "ec"],
+    ["the patent splits the same formula between a compaction blend and a final blend, which is the point of the document.", "ls", "s-zyxkzjwid4"]
+   ],
+   "process": [["Compaction step: losartan potassium 100.00, microcrystalline cellulose 80.00, pregelatinised starch 31.50, magnesium stearate 0.20 mg - compacted, then milled. Blending step: microcrystalline cellulose 25.00, pregelatinised starch 10.40, magnesium stearate 1.90, lactose monohydrate 51.00 mg - blended with the granules. Compress to a 300.00 mg core, then coat with the hypromellose/HPC/titanium dioxide/carnauba system to 309.05 mg.", "ls", "s-zyxkzjwid4"]]
+  },
+  "cautions": [
+   [
+    ["The 111 mg of deionised water in Table 1 is process water, not tablet mass: it is why the printed coated weight is 309.05 mg and not 420.05 mg.", "plain"]
+   ],
+   [
+    ["The intra/extragranular split is the document's: about 76% of the microcrystalline cellulose, 75% of the pregelatinised starch and 10% of the magnesium stearate go into the compaction step.", "ls", "s-zyxkzjwid4"]
+   ],
+   [
+    ["No dissolution or stability data are claimed here beyond the document's own.", null]
+   ]
+  ]
+ },
+ "berberine": {
+  "fields": {
+   "cls": [["Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)", "ec"]],
+   "bcs": [["II - low solubility, high permeability (2024 experimental classification)", "ls", "s-arauks3xxe"]],
+   "dose": [["100-300 mg two to three times daily (marketed in China as 25 mg and 100 mg tablets; 4 to 12 of the 25 mg tablets three times a day is the same 100-300 mg per dose)", "ls", "s-2va5kyk77u"]],
+   "sol": [["Soluble in hot water, only slightly soluble in cold water - which is why aqueous granulation is difficult.", "ec"]],
+   "ph": [
+    ["Stable as the salt.", "ec"],
+    ["It is a quaternary ammonium cation, permanently charged: it ion-pairs with anionic excipients and with anionic surfactants.", "ec"]
+   ],
+   "challenge": [
+    ["Bitter, intensely yellow, poorly soluble, and chemically incompatible with the anionic excipients most formulas reach for first.", "ec"],
+    ["Ethanol granulation is the usual way round the solubility problem.", "fr"]
+   ],
+   "process": [["Wet granulation with 95% ethanol, dry at 65 C, then compress and film coat", "ls", "s-mbwdqc2ys2"]]
+  },
+  "cautions": [
+   [
+    ["Ion pairing: with a permanently charged cation, anionic excipients (SSG, croscarmellose, SLS, alginate, carbomer) can form insoluble complexes.", "ec"],
+    ["This formula uses the patent's own disintegrant, sodium carboxymethyl starch, so the ion-pairing concern is a reason a fresh development might start with crospovidone instead - see the next point.", "fr"]
+   ],
+   [
+    ["The patent example does use sodium carboxymethyl starch at 10% and reports it works, so the anionic route is not automatically fatal.", "ls", "s-mbwdqc2ys2"],
+    ["The ion-pairing risk is why a fresh development should start with crospovidone; if you copy the patent, compare dissolution and assay between the two disintegrants rather than assuming either is fine.", "fr"]
+   ],
+   [
+    ["Use ethanol, not water, as the granulating liquid: berberine is only slightly soluble in cold water and the wet mass becomes sticky.", "fr"]
+   ],
+   [
+    ["Yellow dye-like staining of equipment and clothing; clean-down is a real production issue.", "ec"]
+   ],
+   [
+    ["Bitterness needs a coat; keep the coat at 2.5-3.5% or disintegration suffers.", "fr"]
+   ]
+  ]
+ },
+ "vitamind3": {
+  "fields": {
+   "cls": [["Fat-soluble vitamin (secosteroid)", "ec"]],
+   "bcs": [["II - low solubility, high permeability (NICHD/FDA formulations platform classification)", "ls", "s-32zlmy7dhr"]],
+   "dose": [["400-1000 IU daily (10-25 micrograms); higher maintenance doses up to 4000 IU/day", "ls", "s-ogvatiwatz"]],
+   "sol": [
+    ["Practically insoluble in water; soluble in oils and organic solvents.", "ec"],
+    ["It is handled as a diluted powder, typically 100,000 IU/g.", "ls", "s-ogvatiwatz"]
+   ],
+   "ph": [
+    ["Degrades with light, oxygen and heat, and isomerises in acid.", "ec"],
+    ["There is no useful pH range to formulate around - protect it instead.", "fr"]
+   ],
+   "challenge": [
+    ["The dose is microscopic (25 micrograms for 1000 IU), so content uniformity and degradation are the whole problem.", "ec"],
+    ["You cannot weigh it per tablet: you dilute it into a carrier first.", "fr"]
+   ],
+   "process": [["Direct compression of a pre-diluted API with a co-processed excipient", "ls", "s-ogvatiwatz"]]
+  },
+  "cautions": [
+   [
+    ["Blend uniformity: use geometric dilution and validate it; a 5% component at 1000 IU is a low-dose blend by any standard.", "er"]
+   ],
+   [
+    ["Light and oxygen: amber or opaque packaging, and consider an antioxidant in the formulation.", "fr"]
+   ],
+   [
+    ["Assay by HPLC (USP monograph) is the only reliable control; UV methods are not specific enough at these levels.", "er"]
+   ],
+   [
+    ["Do not apply heat in processing; cholecalciferol isomerises.", "fr"]
+   ]
+  ]
+ },
+ "telmisartan": {
+  "fields": {
+   "cls": [["Angiotensin II receptor blocker (ARB)", "ec"]],
+   "bcs": [["II", "ls", "s-32zlmy7dhr"]],
+   "dose": [["20-80 mg once daily", "ls", "s-x5ag5mqzy5"]],
+   "sol": [["Practically insoluble in water; solubility rises with pH, which is why the formulation carries arginine.", "ls", "s-x5ag5mqzy5"]],
+   "ph": [
+    ["Stable as the free acid.", "ec"],
+    ["Dissolution, not stability, is the pH-sensitive step.", "mi"]
+   ],
+   "challenge": [["A 10% drug load on a 200 mg tablet with an API that barely dissolves, needs an alkaline micro-environment, and tastes bitter enough to need masking in a tablet that dissolves in the mouth.", "ls", "s-x5ag5mqzy5"]],
+   "process": [["Dry granulation (the paper's method A), or direct compression", "ls", "s-x5ag5mqzy5"]]
+  },
+  "cautions": [
+   [
+    ["The table heads its amount column 'Ingredients(mg/ml)', which cannot be right for a tablet.", "ls", "s-x5ag5mqzy5"],
+    ["Verify the units against the paper before you trust any amount here; read every figure as milligrams per tablet, which is what the arithmetic in this tool closes on.", "er"]
+   ],
+   [
+    ["Arginine, not the disintegrant, is what makes telmisartan dissolve: the API needs an alkaline micro-environment, so the arginine level matters more than the crospovidone level.", "mi"]
+   ],
+   [
+    ["This record is T1, the paper's first formulation, not the batch the paper calls optimised: the page it came from does not say which batch that is.", "ls", "s-x5ag5mqzy5"],
+    ["Use it as a stated composition to start from, not as the best of the nine, and read the full text before treating it as the optimised one.", "fr"]
+   ],
+   [
+    ["Menthol and saccharin are taste-masking, not functional to release.", "ec"]
+   ]
+  ]
+ },
+ "lacosamide-gr": {
+  "fields": {
+   "cls": [["Antiepileptic (functionalised amino acid)", "ec"]],
+   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "dose": [["50-200 mg twice daily; 100 mg twice daily is common", "ls", "s-wy4k7jvmgg"]],
+   "sol": [["Freely soluble in water.", "ec"]],
+   "ph": [
+    ["Stable in aqueous solution;", "ec"],
+    ["solubility is not the limiting step at these doses.", "ec"]
+   ],
+   "challenge": [["A floating tablet: it has to rise within seconds and stay up for hours, on a 350 mg tablet carrying a 28.6% drug load, with two polymers setting both the float and the release.", "ls", "s-wy4k7jvmgg"]],
+   "process": [["Direct compression; wet granulation with PVP K-30 in isopropyl alcohol where flow was poor", "ls", "s-wy4k7jvmgg"]]
+  },
+  "cautions": [
+   [
+    ["The source table prints the API as 'Locosamide'.", "ls", "s-wy4k7jvmgg"],
+    ["That is the paper's spelling, not the drug's name.", "plain"]
+   ],
+   [
+    ["Float depends on the carbon dioxide from sodium bicarbonate 45 mg with citric acid 5 mg; change either and the floating lag time changes with it.", "ls", "s-wy4k7jvmgg"]
+   ],
+   [
+    ["The paper's dissolution is in 0.1 N HCl only.", "ls", "s-wy4k7jvmgg"],
+    ["A gastro-retentive tablet spends hours at gastric pH, so that is the relevant medium, but nothing here says how it behaves if it passes the pylorus.", "mi"]
+   ],
+   [
+    ["HPMC K15M and Kollidon SR together set the release; the paper reports zero-order kinetics for most batches, not for all.", "ls", "s-wy4k7jvmgg"]
+   ]
+  ]
+ },
+ "lacosamide-sr": {
+  "fields": {
+   "cls": [["Antiepileptic (functionalised amino acid)", "ec"]],
+   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "dose": [["50-200 mg twice daily; the sustained-release aim is once daily", "ls", "s-lqrd46eoue"]],
+   "sol": [["Freely soluble in water.", "ec"]],
+   "ph": [
+    ["Stable in aqueous solution;", "ec"],
+    ["the formulation problem is release rate, not solubility.", "mi"]
+   ],
+   "challenge": [
+    ["Turning a twice-daily drug into a once-daily one on a 204 mg tablet:", "plain"],
+    ["the whole release profile rests on 35 mg of one ethylcellulose grade.", "ls", "s-lqrd46eoue"]
+   ],
+   "process": [["Wet granulation, then compression, then a film coat", "ls", "s-lqrd46eoue"]]
+  },
+  "cautions": [
+   [
+    ["Ethylcellulose std 7 is absent in this formulation.", "ls", "s-lqrd46eoue"],
+    ["The table shows a dash, not a zero, and the row says absent rather than printing 0 mg as though it were a weighed amount.", "plain"]
+   ],
+   [
+    ["Ethylcellulose std 7 FP is the only rate-control polymer here, so the release profile rests on 35 mg of it; the other strengths change both the grade and the amount.", "ls", "s-lqrd46eoue"]
+   ],
+   [
+    ["Opadry 03B52165 is quoted as the paper prints it.", "ls", "s-lqrd46eoue"],
+    ["The code is a colour code; what colour it is is not stated here.", null]
+   ],
+   [
+    ["The paper measured release in water and at pH 1.2, 4.0 and 6.8; the record does not claim which medium matters for a given patient.", "ls", "s-lqrd46eoue"]
+   ]
+  ]
+ },
+ "berberine-500": {
+  "fields": {
+   "cls": [["Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)", "ec"]],
+   "bcs": [["II - low solubility, high permeability (2024 experimental classification, measured on the hydrochloride)", "ls", "s-arauks3xxe"]],
+   "dose": [["100-300 mg two to three times daily", "ls", "s-arauks3xxe"]],
+   "sol": [
+    ["Slightly soluble in water; the salt is freely soluble.", "ec"],
+    ["The patent does not say which form this tablet carries, and the two behave differently in water.", null]
+   ],
+   "ph": [
+    ["Stable as the salt.", "ec"],
+    ["As a quaternary ammonium cation it ion-pairs with anionic excipients and surfactants.", "ec"]
+   ],
+   "challenge": [
+    ["A 500 mg dose is a large tablet, and berberine is poorly soluble and intensely bitter.", "ec"],
+    ["The patent answers this with dry granulation and a film coat rather than wet granulation.", "ls", "s-3exoj7dlkj"]
+   ],
+   "process": [["Dry granulation by roller compaction at 30 bar, roller gap 1.6 mm, sieved at 1.6 and 0.8 mm, compressed into 19 x 9 mm oblong tablets, film coated from a 15% suspension", "ls", "s-3exoj7dlkj"]]
+  },
+  "cautions": [
+   [
+    ["Salt form: the patent says 'berberine' and allows any pharmaceutically acceptable salt in its claims.", "ls", "s-3exoj7dlkj"],
+    ["Free base and hydrochloride differ in solubility and in mass per 500 mg of berberine, so do not carry this composition onto the hydrochloride without rechecking the dose.", "fr"]
+   ],
+   [
+    ["The disintegrant appears twice in the document: 18.00 mg in Table 1, which is what its own 900.0 mg core adds up to, and 9 mg in the description and in Example 5's comparative table, which the patent says is not part of the invention.", "ls", "s-3exoj7dlkj"],
+    ["Both are printed above; the row carries the table's figure.", "plain"]
+   ],
+   [
+    ["No dissolution specification and no stability data are given for this example.", null]
+   ]
+  ]
+ },
+ "berberine-100-marketed": {
+  "fields": {
+   "cls": [["Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)", "ec"]],
+   "bcs": [["II - low solubility, high permeability (2024 experimental classification)", "ls", "s-arauks3xxe"]],
+   "dose": [["100-300 mg two to three times daily", "ls", "s-fcgsqevebl"]],
+   "sol": [
+    ["Slightly soluble in cold water;", "ec"],
+    ["the tablet's starch filler does nothing for solubility.", "mi"]
+   ],
+   "ph": [["Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.", "ec"]],
+   "challenge": [["A small, cheap, uncoated tablet: three ingredients, no disintegrant, no coat, and the bitterness is left as it is.", "ls", "s-fcgsqevebl"]],
+   "process": [
+    ["Not stated on the label.", null],
+    ["A three-excipient uncoated tablet of this composition is made by wet granulation or direct compression; the label does not say which, and this record does not guess.", "fr"]
+   ]
+  },
+  "cautions": [
+   [
+    ["The tablet weight is arithmetic.", "plain"],
+    ["The label prints three amounts and no weight, so 148.9 mg is what those three rows add to.", "plain"]
+   ],
+   [
+    ["No disintegrant and no coating are listed.", "ls", "s-fcgsqevebl"],
+    ["The tablet relies on starch for disintegration and does nothing about the taste.", "plain"]
+   ],
+   [
+    ["This is a different product from the 100 mg dispersible tablet on this tool, which is a patent formula.", "ls", "s-fcgsqevebl"],
+    ["Two records at one strength is deliberate: they are two products from two documents, and neither is an average of the other.", "plain"]
+   ]
+  ]
+ },
+ "berberine-300": {
+  "fields": {
+   "cls": [["Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)", "ec"]],
+   "bcs": [["II", "ls", "s-32zlmy7dhr"]],
+   "dose": [["100-300 mg two to three times daily", "ls", "s-rgsrmmkxx6"]],
+   "sol": [["Slightly soluble in cold water, soluble in hot water; the hydrochloride is more soluble than the base.", "ec"]],
+   "ph": [["Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.", "ec"]],
+   "challenge": [["Same two problems as every berberine tablet: poor solubility and intense bitterness, plus a high drug load (about 78% of the tablet).", "ec"]],
+   "process": [["Wet granulation, dried at 50-90 C, granulated, blended with the extra-granular disintegrant and lubricant, compressed, then aqueous film coated", "ls", "s-rgsrmmkxx6"]]
+  },
+  "cautions": [
+   [
+    ["The binder is a 2% hypromellose solution 'in an appropriate amount'.", "ls", "s-rgsrmmkxx6"],
+    ["The patent never says how much, so the tablet weight is unknown and the percentages below are shares of the quantified rows only, not of the real tablet.", null]
+   ],
+   [
+    ["The patent says the core was designed at 315 to 380 mg.", "ls", "s-rgsrmmkxx6"],
+    ["The quantified rows add to 364.8 mg before binder solids, which sits inside that window but is not the tablet weight.", "plain"]
+   ],
+   [
+    ["No dissolution specification and no stability data beyond the patent's own tables.", null]
+   ]
+  ]
+ },
+ "berberine-combo": {
+  "fields": {
+   "cls": [["Combination: isoquinoline alkaloid with red yeast rice, Morus alba extract and policosanol", "ec"]],
+   "bcs": [["Not applicable: four actives, and the document classifies none of them", "ls", "s-mlrj2zrqvk"]],
+   "dose": [["One tablet daily. The document states no dose; the actives per tablet are 320 mg berberine chloride, 300 mg Morus alba, 30 mg red yeast rice and 5.5 mg policosanol.", "ls", "s-mlrj2zrqvk"]],
+   "sol": [
+    ["Berberine chloride is freely soluble; policosanol and the red yeast rice extract are not.", "ec"],
+    ["The tablet is a blend of opposites.", "ec"]
+   ],
+   "ph": [
+    ["No pH is stated.", null],
+    ["Berberine is a permanently charged cation and the extract carries its own acids and pigments.", "ec"]
+   ],
+   "challenge": [["Four actives at very different levels in one 900 mg tablet, with the smallest at 5.5 mg - content uniformity, not compression, is the problem.", "ec"]],
+   "process": [["The example gives the composition and the tablet weight; the document states no granulation or compression step, so none is claimed here.", null]]
+  },
+  "cautions": [
+   [
+    ["The example is a four-active tablet and the claim is a five-active one: claim 1 requires folic acid, which Example 1 does not contain.", "ls", "s-mlrj2zrqvk"]
+   ],
+   [
+    ["The application was withdrawn.", "ls", "s-mlrj2zrqvk"],
+    ["Nothing here was ever approved or marketed.", "plain"]
+   ],
+   [
+    ["No dissolution or stability data are given.", null]
+   ]
+  ]
+ },
+ "valsartan-hctz": {
+  "fields": {
+   "cls": [["Angiotensin II receptor blocker + thiazide diuretic", "ec"]],
+   "bcs": [["not stated in this document", null]],
+   "dose": [["One tablet of Example 1: valsartan 80.0 mg with hydrochlorothiazide 12.5 mg", "ls", "s-7orhao5hwv"]],
+   "sol": [["Not stated in this document.", null]],
+   "ph": [["Not stated in this document.", null]],
+   "challenge": [["Valsartan is of low density and bulky, so a tablet of a practical size needs roller compaction of the blend before compression (the patent's own method).", "ls", "s-7orhao5hwv"]],
+   "process": [["Roller compaction: blend, sieve, pre-blend, compact at 25-65 kN and 1.3-7.5 rpm, sieve again, add the remaining magnesium stearate, final blend, compress 150 mg with ovaloid punches 10 x 5.2 mm", "ls", "s-7orhao5hwv"]]
+  },
+  "cautions": [
+   [
+    ["This is Example 1 of the patent, one composition at one strength: 80.0 mg valsartan with 12.5 mg hydrochlorothiazide in a 150.0 mg tablet.", "ls", "s-7orhao5hwv"]
+   ],
+   [
+    ["The patent states “150 mg of the homogenous mixture is compressed into tablets”.", "ls", "s-7orhao5hwv"],
+    ["It never uses the words tablet weight, and this card says so wherever it reports the figure.", "plain"],
+    ["The rows sum to the same 150.0 mg.", "ec"]
+   ],
+   [
+    ["The patent prints each amount and each percentage; the amounts add to exactly 150.0 mg and the printed percentages add to 99.9%, because the document rounds each to one decimal.", "ls", "s-7orhao5hwv"],
+    ["Both are printed here and neither is corrected.", "plain"]
+   ],
+   [
+    ["Example 1’s tablets are not coated: the film coat is Example 1a’s and is not part of this composition.", "ls", "s-7orhao5hwv"],
+    ["The tablets Example 1 reports measure 10.0-10.2 mm by 5.2-5.4 mm by 3.3-3.9 mm.", "ls", "s-7orhao5hwv"]
+   ],
+   [
+    ["The bands on the rows are the patent’s own preferred ranges for this combination, quoted on each row; every row sits inside its own band.", "ls", "s-7orhao5hwv"]
+   ]
+  ]
  }
 }

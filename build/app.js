@@ -2403,7 +2403,7 @@ function renderCard(){
       /* the convention, said once, where the card starts. A convention a
          reader has to infer is one half of them will get wrong, and with the
          labels thinned out to four the two unlabelled states need naming. */
-      h+='<p class="evc" data-evlegend="1">How to read these lines: a reference number means a document on this card states it; a grey label means it is this tool\u2019s reasoning, a proposal, a test still to be run, or an absence the record is stating; with neither, it is established chemistry.</p>';
+      h+='<p class="evc" data-evlegend="1">How to read these lines: a reference number means a document on this card states it; a grey label means it is this tool\u2019s reasoning, a proposal, a test still to be run, or an absence the record is stating; with neither, it is established chemistry, or the card describing its own numbers.</p>';
     }
   }catch(e){}
 
