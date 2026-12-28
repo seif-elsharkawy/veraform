@@ -168,9 +168,18 @@ test('the head tiles agree with the composition table underneath them', async ({
     'celecoxib-200-tablet',
     'lacosamide-sr',
     'letrozole',
-    'omeprazole', // capsule
+    'omeprazole', // capsule, and a documented composition: skipped below by type, not by position
     'doxycycline',
   ];
+
+  // A documented composition has no head tiles and no composition table by
+  // design, so this test is not about it. It is selected out by the card type
+  // the page holds, not by dropping it from the list: a formula record that
+  // loses its head tiles still fails here.
+  await page.goto(APP);
+  const documented = await page.evaluate(() =>
+    (window.DATA || []).filter((a) => a.kind === 'docgap').map((a) => a.id),
+  );
 
   const columnSum = async (table, selector) =>
     table.locator(selector).evaluateAll((trs) =>
@@ -184,7 +193,7 @@ test('the head tiles agree with the composition table underneath them', async ({
         .reduce((a, b) => a + b, 0),
     );
 
-  for (const id of SAMPLE) {
+  for (const id of SAMPLE.filter((x) => !documented.includes(x))) {
     await openRecord(page, id);
     await expect(cells(page)).toHaveCount(4);
 
@@ -234,7 +243,7 @@ test('a sample of records across the forms opens without refusal at its own dose
   const SAMPLE = [
     { id: 'paracetamol', form: 'tablet' },
     { id: 'metformin', form: 'tablet' },
-    { id: 'omeprazole', form: 'capsule' },
+    { id: 'azithromycin-250', form: 'capsule' },
     { id: 'doxycycline', form: 'capsule' },
     { id: 'aescin-deas-gel', form: 'gel' },
   ];
@@ -254,9 +263,27 @@ test('a sample of records across the forms opens without refusal at its own dose
   // tile that carried this ("fill mass", not a tablet weight); the landing page
   // took the weight tile out of the head, so the form is asserted where it is
   // printed now: in the card's own heading, and nowhere as a tablet weight.
-  await openRecord(page, 'omeprazole');
+  await openRecord(page, 'azithromycin-250');
   await expect(card(page).locator('h2')).toContainText(/capsule/i);
   await expect(cells(page).nth(0)).toContainText(/batch basis/i);
+});
+
+test('a documented composition renders one card, no batch basis, and its gap', async ({
+  page,
+}) => {
+  // The other shape. A documented composition is not a formula with holes in
+  // it: it has one card, no head tiles, and an amounts table whose gap is
+  // printed as words. This is also the assertion that catches a card rendered
+  // inside a card, which is what the documented compositions did until today.
+  await openRecord(page, 'omeprazole');
+  await expect(page.locator('#card > .card')).toHaveCount(1);
+  await expect(page.locator('#card .card')).toHaveCount(1);
+  await expect(cells(page)).toHaveCount(0);
+  await expect(card(page).locator('h2')).toContainText(/omeprazole/i);
+  await expect(
+    card(page).locator('text=amount not published').first(),
+    'the documented composition prints no row whose amount is the gap',
+  ).toBeVisible();
 });
 
 test('nothing is thrown on load or when a record opens', async ({ page }) => {
