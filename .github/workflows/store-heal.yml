@@ -1,0 +1,61 @@
+name: Store heal
+
+# After a push to main, once the guards have passed, make the Firestore formulas
+# collection carry the same records as build/formulas-snapshot.json.
+#
+# It reads the collection once, compares every record in the snapshot with the
+# document that carries the same id - the whole record, not the id - and writes
+# only the ones that are missing or whose content differs. When they all match it
+# writes nothing at all.
+#
+# It never deletes. A document the snapshot does not hold is named in the log and
+# left alone: the snapshot is one view of the collection, and a job that removed
+# what it did not recognise would destroy a record the moment an export went
+# wrong.
+#
+# The nightly export stays exactly as it is, red when the two disagree. A witness
+# that repairs is no witness; this job exists so the export has nothing to report.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The guards that keep the snapshot readable, run before anything is written:
+      # the heal writes from this file, so a file the build cannot read is not one
+      # to copy into the store.
+      - name: Guard - the snapshot must keep source pointers as ids
+        run: |
+          python3 build/sources.py check --strict
+          python3 build/export-guard.py
+
+      - name: The comparison this job relies on
+        run: node tools/store-heal.mjs --selftest
+
+      - name: Heal the store
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npm install --no-save google-auth-library
+          node tools/store-heal.mjs
