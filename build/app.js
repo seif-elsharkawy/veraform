@@ -3812,14 +3812,77 @@ function uspBlock(a){
   var st=e.criterion_status||'q_from_monograph';
   var tests=e.tests||[];
   if(tests.length){
-    h+='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Q</th></tr></thead><tbody>';
+    /* A card prints the tests that apply to the form and the strength it
+       describes, and says plainly what it does not print. What a row applies to
+       is read from the row itself - the words in its own name and in its note,
+       "chewable 200 and 400 mg", "for products labelled 80 mg" - and never
+       inferred from the monograph: a row that names no form and no strength
+       applies to every product the monograph covers, which is why metformin's
+       and losartan's strength bands still print together with the strengths
+       named in the cell. Six rows in the whole compilation name a form or a
+       strength, so this decides three cards and leaves the other fifty-one
+       exactly as they were. */
+    var _rf=((window.S&&S&&S.id===a.id&&S.form)?S.form:recForm(a));
+    var _rfFam=(_rf==='softgel')?'capsule':((_rf==='tablet_er')?'tablet':_rf);
+    var _rfName=({tablet:'tablet',tablet_er:'extended-release tablet',capsule:'capsule',softgel:'softgel',gel:'gel',docgap:'documented composition'})[_rf]||_rf;
+    var _rstr=null;
+    try{ var _rd=Number(formDefaultDose(a,_rf)); if(isFinite(_rd)&&_rd>0) _rstr=_rd; }catch(_rde){}
+    var _rowForm=function(t){
+      var w=String((t.test||'')+' '+(t.note||'')).toLowerCase();
+      if(/chewable/.test(w)) return 'chewable';
+      if(/capsule/.test(w)) return 'capsule';
+      if(/tablet/.test(w)) return 'tablet';
+      return '';
+    };
+    var _rowStrength=function(t){
+      var w=String((t.test||'')+' '+(t.note||'')), out=[], mm, re=/(\d+(?:\.\d+)?)\s*mg/gi;
+      while((mm=re.exec(w))){ var v=Number(mm[1]); if(out.indexOf(v)<0) out.push(v); }
+      return out;
+    };
+    var _why=[], _rows='', _skipped=[];
     tests.forEach(function(t){
-      h+='<tr><td><b>'+esc(t.test||'')+'</b>'+(t.note?('<div class="uspnote">'+esc(t.note)+'</div>'):'')+'</td>'+
+      var rf2=_rowForm(t), rs2=_rowStrength(t);
+      var badForm=(rf2==='chewable'&&_rfFam!=='chewable')||(rf2==='capsule'&&_rfFam!=='capsule')||(rf2==='tablet'&&_rfFam!=='tablet');
+      var badStr=(rs2.length>0&&_rstr!=null&&rs2.indexOf(_rstr)<0);
+      if(badForm||badStr){
+        _skipped.push(t);
+        if(badForm){
+          var _w=(rf2==='chewable')?'a chewable tablet':((rf2==='capsule')?'a capsule':'a tablet');
+          if(_why.indexOf(_w)<0) _why.push(_w);
+        }
+        /* the strengths inside a row that is already set for another form are
+           part of that form's own test, not a second reason: the chewable rows
+           carry their strengths in their names */
+        if(badStr&&!badForm){
+          var _w2='products labelled '+rs2.join(' and ')+' mg';
+          if(_why.indexOf(_w2)<0) _why.push(_w2);
+        }
+        return;
+      }
+      _rows+='<tr><td><b>'+esc(t.test||'')+'</b>'+(t.note?('<div class="uspnote">'+esc(t.note)+'</div>'):'')+'</td>'+
          '<td>'+esc(t.medium||'\u2013')+'</td><td>'+esc(t.apparatus||'\u2013')+'</td>'+
          '<td>'+(t.time_min!=null?esc(String(t.time_min))+' min':'\u2013')+'</td>'+
          '<td class="uspq">'+esc(uspQ(t.q_percent))+'</td></tr>';
     });
-    h+='</tbody></table>';
+    if(_rows) h+='<table class="uspt"><thead><tr><th>Test</th><th>Medium</th><th>Apparatus</th><th>Time</th><th>Q</th></tr></thead><tbody>'+_rows+'</tbody></table>';
+    /* a test the monograph sets for another form or another strength is named
+       rather than dropped in silence: a reader can see the monograph holds more
+       than this card prints, and why it is not here. The Q travels with the
+       name, so a row is legible even where it is not printed. */
+    if(_skipped.length){
+      var _hasFormWhy=false, _hasStrWhy=false;
+      for(var _wi=0;_wi<_why.length;_wi++){
+        if(/^a /.test(_why[_wi])) _hasFormWhy=true;
+        if(/^products /.test(_why[_wi])) _hasStrWhy=true;
+      }
+      var _art=(/^[aeiou]/i.test(String(_rfName))?'an ':'a ');
+      var _what=(_hasFormWhy&&_hasStrWhy)?(_art+_rfName+' at '+_rstr+' mg'):(_hasFormWhy?(_art+_rfName):((_hasStrWhy)?(_rstr+' mg'):''));
+      h+='<div class="uspflag uspnotprinted" data-uspnotprinted="1">Not printed on this card: '+_skipped.map(function(t){
+        return '<b>'+esc(t.test||'')+'</b> (Q '+esc(uspQ(t.q_percent))+')';
+      }).join(', ')+'.'+
+      (_why.length?(' The monograph sets '+((_skipped.length>1)?'these':'it')+' for '+_why.join(' and ')+(_what?('; this record is '+_what):'')+'.'):'')+
+      '</div>';
+    }
   } else if(st==='profile_only'&&(e.profile||[]).length){
     h+=uspProfileTable(e.profile);
   }
