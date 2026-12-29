@@ -35,6 +35,8 @@ const TABS = [
   { label: 'Risk assessment', panel: 'Risk Assessment' },
   { label: 'Trials', panel: 'Development Trials' },
   { label: 'Finished-product tests', panel: 'Finished-product tests' },
+  // the product and market information left Composition for its own tab
+  { label: 'Properties', panel: 'Properties' },
   { label: 'Sources', panel: 'References & Source Records' },
 ];
 
@@ -237,11 +239,18 @@ test('all five section tabs open and show content', async ({ page }) => {
     await card(page).locator(`.secbar .secbtn:text-is("${label}")`).click();
     const panel = card(page).locator(`.mdpanel[data-tab="${panelName}"]`);
     await expect(panel, `the ${label} tab did not open`).toBeVisible();
+    /* a tab must be substantial or say why it is empty: more than 200
+       characters of textContent, or the absence line the card puts there when a
+       record holds nothing for that tab. innerText is the wrong measure now that
+       every tab is sections that open and close: a closed section's text is in
+       the panel but not on screen. */
     await expect
-      .poll(async () => (await panel.innerText()).trim().length, {
-        message: `the ${label} tab opened empty`,
-      })
-      .toBeGreaterThan(200);
+      .poll(async () => {
+        const len = (await panel.evaluate((el) => (el.textContent || ''))).trim().length;
+        const says = await panel.locator('.mdsaid').count();
+        return len > 200 || says > 0;
+      }, { message: `the ${label} tab opened empty` })
+      .toBe(true);
   }
 });
 

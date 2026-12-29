@@ -8167,7 +8167,7 @@ function leaveCardToList(){
 window.leaveCardToList=leaveCardToList;
 /* the tab bar's print names the tab it prints. A short word per tab, because the
    bar is one row: "Finished-product tests" would push the pills off it. */
-var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','References & Source Records':'sources'};
+var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','Properties':'properties','References & Source Records':'sources'};
 function mdPrintLabel(name){
   var b=document.getElementById('mdPrint'); if(!b) return;
   var w=MDPRINTNAME[name]||'';
@@ -8913,6 +8913,19 @@ function mergedUI(a){
       if(!d.open&&body.querySelector('.ceblock')) d.open=true;
       _drawn++;
     });
+    /* A block whose section name is not in the list above is appended to the
+       last section drawn rather than dropped. Dropping it is silent: the block
+       is in the DOM when the grouper starts and gone when it finishes, with
+       nothing on the page to say so. */
+    var _placed={};
+    order.forEach(function(pair){ _placed[pair[0]]=1; });
+    Object.keys(buckets).forEach(function(k){
+      if(_placed[k]) return;
+      var last=wrap.lastChild;
+      var body=last&&last.querySelector?last.querySelector('.csectbody'):null;
+      if(!body) return;
+      buckets[k].forEach(function(el){ body.appendChild(el); });
+    });
     /* a record with nothing at all to section says so once, not once per
        empty section */
     if(!_drawn){
@@ -8938,6 +8951,7 @@ function mergedUI(a){
      wraps what the classifier already put in the panel. */
   function tabSectionNames(tab){
     if(tab==='Calculation & Traceability') return [['Mass balance',true],['Calculation steps',false]];
+    if(tab==='Properties') return [['Product and market',true],['Properties',false],['Brands in Egypt',false]];
     if(tab==='Risk Assessment') return [['What the checks say',true],['Cautions',false],['What this tool does not know',false],['Your own composition',false]];
     /* the trial record is the one section on this tab that is a form to fill in:
        it stays open, because a control behind a closed section is a control a
@@ -8961,6 +8975,11 @@ function mergedUI(a){
          reach it, which the record carries as its own disclosure */
       if(t==='DETAILS') return 'Calculation steps';
       return 'Mass balance';
+    }
+    if(tab==='Properties'){
+      if(/^properties/i.test(sum||txt)) return 'Properties';
+      if(/^brands/i.test(sum||txt)) return 'Brands in Egypt';
+      return 'Product and market';
     }
     if(tab==='Risk Assessment'){
       if(/^your own composition/i.test(txt)) return 'Your own composition';
@@ -9032,6 +9051,33 @@ function mergedUI(a){
       if(before) wrap.insertBefore(d,before); else wrap.appendChild(d);
       return d;
     }
+    /* the same heading twice, one line above the other: the record carries a
+       heading for a block and the section carries the same words above it. The
+       duplicate is taken out of the reader's way where the two match exactly and
+       only there. The element itself is left whole and hidden, because the
+       renderer rebuilds it and anything that unwraps it is undone on the next
+       render. */
+    function dedupe(d){
+      try{
+        var body=d.querySelector('.csectbody');
+        if(!body||!body.firstElementChild) return;
+        var head=((d.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+        if(!head) return;
+        var f=body.firstElementChild;
+        if(f.tagName==='DETAILS'){
+          var fsm=f.querySelector('summary');
+          var fl=((fsm&&fsm.textContent)||'').replace(/\s+/g,' ').trim().toLowerCase();
+          if(fl&&fl===head&&fsm.style.display!=='none'){
+            f.open=true; fsm.style.display='none'; fsm.setAttribute('data-dupehead','1');
+          }
+          return;
+        }
+        var line=(f.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+        if(line===head&&!f.children.length){
+          f.style.display='none'; f.setAttribute('data-dupehead','1');
+        }
+      }catch(e){}
+    }
     function place(node, cur){
       var n=tabSectionStart(tab,node);
       if(!n) n=cur||order[0][0];
@@ -9042,7 +9088,30 @@ function mergedUI(a){
       if(!d) return false;
       var body=d.querySelector('.csectbody');
       if(!body) return false;
+      /* a record's own disclosure that carries the section's own words is the
+         section: wrapping it would put a closed drawer inside a closed section
+         and the reader would open the same heading twice to reach anything. Its
+         body moves up and its heading is the one already drawn. */
+      try{
+        if(node.tagName==='DETAILS'){
+          var _sm=node.querySelector('summary');
+          var _st=((_sm&&_sm.textContent)||'').replace(/\s+/g,' ').trim();
+          if(_st&&_st.toLowerCase()===String(name).toLowerCase()){
+            /* the same heading twice, one above the other: the section carries
+               the words and the record's own disclosure keeps its body, open,
+               with its duplicate heading taken out of the reader's way. The
+               element itself is kept whole, because the renderer rebuilds it
+               and anything that unwraps it cannot survive a re-render. */
+            /* the element is kept whole: the renderer rebuilds it and its
+               summary is what routes it to this tab on the next render, so
+               taking the summary out is what emptied the tab on a tab click */
+            node.open=true;
+            if(_sm) _sm.style.display='none';
+          }
+        }
+      }catch(e){}
       body.appendChild(node);
+      dedupe(d);
       return true;
     }
     var cur=order[0][0];
@@ -9052,6 +9121,13 @@ function mergedUI(a){
       var r=place(el,cur); cur=r.cur;
       home(el,r.name);
     });
+    /* A section whose first line is the section's own heading, word for word,
+       is the same heading printed twice: the record carries a heading for the
+       block and the section carries the same one above it. The duplicate line is
+       taken out of the reader's way where the two match exactly, and only there.
+       The record's element is left whole - it is rebuilt on every render, so
+       removing a part of it is undone or worse on the next one. */
+    Array.prototype.forEach.call(wrap.children,function(d){ dedupe(d); });
     if(!panel._csectObs&&window.MutationObserver){
       try{
         var obs=new MutationObserver(function(muts){
@@ -9153,7 +9229,13 @@ function mergedUI(a){
       if(/^Specification/i.test(sm)) return 'Composition';
       /* the record's own data stays with the record; the regulatory listing and
          the dissolution method are source material and go with the references */
-      if(/^Properties/i.test(sm)) return 'Composition';
+      /* the record's product and market information is its own tab: what the
+         product is, its properties, and the brands registered in Egypt. The
+         reference product is NOT moved here: it keeps the place it holds today
+         while a separate fault in its re-render is fixed. */
+      if(/^Properties/i.test(sm)) return 'Properties';
+      if(/^Brands/i.test(sm)) return 'Properties';
+      if(/^(Product & Market Information|What the search returned)/i.test(sm)) return 'Properties';
       if(/^(Regulatory listing|Dissolution)/i.test(sm)) return 'References & Source Records';
       if(/^(Saved versions|In-house batch records)/i.test(sm)) return 'Development Trials';
       if(/^Coating parameters/i.test(sm)) return 'Development Trials';
@@ -9188,8 +9270,8 @@ function mergedUI(a){
      check, and they were the last section of Composition, below the formula,
      the rationale and the trial pointer. Nothing moves between tabs that was
      not already routed to Calculation & Traceability. */
-  var order=['Composition','Calculation & Traceability','Risk Assessment','Development Trials','Finished-product tests','References & Source Records'];
-  var TABLABEL={'Calculation & Traceability':'Calculation','Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','References & Source Records':'Sources'};
+  var order=['Composition','Calculation & Traceability','Risk Assessment','Development Trials','Finished-product tests','Properties','References & Source Records'];
+  var TABLABEL={'Calculation & Traceability':'Calculation','Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','Properties':'Properties','References & Source Records':'Sources'};
   var skipList=[head,sumline,host.querySelector('.refnoline'),host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
@@ -9247,6 +9329,7 @@ function mergedUI(a){
      some records and not others reads as something missing, and this card says
      plainly when it holds nothing. */
   present['Calculation & Traceability']=1;
+  present['Properties']=1;
   /* 5. panels, built once per render, in tab order */
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){ host.removeChild(pn); });
   var active=host.getAttribute('data-mdtab')||(typeof S!=='undefined'&&S.mdtab)||'Composition';
