@@ -109,6 +109,11 @@ var REFLOC={
    "loc": "Table 1, the simvastatin (Zocor) row",
    "what": "Table 1, the BCS classification of the 382 products: the simvastatin row",
    "read": "2026-12-29"
+  },
+  "s-clu52mykaq": {
+   "loc": "Table 1 (formulations T-1 to T-6) and fig. 8",
+   "what": "Table 1 lists the six tablet formulations, T-2 the one with 0.02% BHA; fig. 8 plots the simvastatin acid content rising faster in T-2 than in T-1",
+   "read": "2026-12-29"
   }
  },
  "losartan": {
@@ -129,6 +134,13 @@ var REFLOC={
   "s-32zlmy7dhr": {
    "loc": "Table 1, the telmisartan (Micardis) row",
    "what": "Table 1, the BCS classification of the 382 products: the telmisartan row",
+   "read": "2026-12-29"
+  }
+ },
+ "lacosamide-sr": {
+  "s-lqrd46eoue": {
+   "loc": "Table 1 (Experimental)",
+   "what": "Table 1, lacosamide sustained release tablet formulations 1 to 4, in the Experimental section",
    "read": "2026-12-29"
   }
  },
@@ -271,6 +283,134 @@ var REFLOC={
  }
 };
 
+/* THE STARTING-RANGE RECORDS, placed in the same pass. A label prints its own
+   section headings, so the locator is the section as the label prints it: the
+   numbered "2 DOSAGE AND ADMINISTRATION" where the label numbers its sections,
+   the bare "Dosage and Administration" where it does not, and "Drug Facts:
+   Directions" for an OTC label, which has no numbered sections at all. */
+var REFLOC_MORE={
+ "metronidazole": {
+  "s-sld4omjxkb": {
+   "loc": "the Dosage and Administration section",
+   "what": "the trichomoniasis and anaerobic infection dosing, 375 mg twice daily among it",
+   "read": "2026-12-29"
+  }
+ },
+ "cefixime": {
+  "s-xdn2yqsopq": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "400 mg daily for adults",
+   "read": "2026-12-29"
+  }
+ },
+ "cefuroxime": {
+  "s-qgcrauwz67": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the 250 mg and 500 mg twice daily dosing",
+   "read": "2026-12-29"
+  }
+ },
+ "clarithromycin": {
+  "s-oviapzrmw2": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "clarithromycin 250 mg or 500 mg every 12 hours",
+   "read": "2026-12-29"
+  }
+ },
+ "doxycycline": {
+  "s-yxc7piyvpc": {
+   "loc": "the Dosage and Administration section",
+   "what": "the usual adult dose of 100 mg every 12 hours on day one, then 100 mg daily",
+   "read": "2026-12-29"
+  }
+ },
+ "bisoprolol": {
+  "s-vul6svlkqe": {
+   "loc": "the Dosage and Administration section",
+   "what": "the titration from 2.5 mg to 10 mg once daily",
+   "read": "2026-12-29"
+  }
+ },
+ "carvedilol": {
+  "s-mqhufsmqau": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the heart failure and hypertension titration schedules",
+   "read": "2026-12-29"
+  }
+ },
+ "enalapril": {
+  "s-ero2r7rrzs": {
+   "loc": "the Dosage and Administration section",
+   "what": "the hypertension and heart failure dosing, 5 to 40 mg a day in divided doses",
+   "read": "2026-12-29"
+  }
+ },
+ "sitagliptin": {
+  "s-cq23znjdtn": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "100 mg once daily",
+   "read": "2026-12-29"
+  }
+ },
+ "empagliflozin": {
+  "s-qdbugoqrhk": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the 10 mg once daily starting dose and the 25 mg maximum",
+   "read": "2026-12-29"
+  }
+ },
+ "ketoprofen": {
+  "s-ynj6jlxktm": {
+   "loc": "the Dosage and Administration section",
+   "what": "the 50 mg three times daily and 75 mg dosing",
+   "read": "2026-12-29"
+  }
+ },
+ "celecoxib": {
+  "s-wojgvfbb2o": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the dosing by indication, lowest effective dose for the shortest duration",
+   "read": "2026-12-29"
+  }
+ },
+ "celecoxib-200-tablet": {
+  "s-wojgvfbb2o": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the dosing by indication, lowest effective dose for the shortest duration",
+   "read": "2026-12-29"
+  }
+ },
+ "esomeprazole": {
+  "s-i6yqebijdh": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the 20 mg and 40 mg once daily dosing by indication",
+   "read": "2026-12-29"
+  }
+ },
+ "rosuvastatin": {
+  "s-54i5k46arn": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the 5 to 40 mg once daily dosing table",
+   "read": "2026-12-29"
+  }
+ },
+ "cetirizine": {
+  "s-qkpupiggv5": {
+   "loc": "Drug Facts: Directions",
+   "what": "one 10 mg tablet once daily, no more than one in 24 hours",
+   "read": "2026-12-29"
+  }
+ },
+ "desloratadine": {
+  "s-ns6t2arlmr": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the 5 mg once daily adult dose",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE){REFLOC[k]=REFLOC[k]||{};for(var s in REFLOC_MORE[k]){REFLOC[k][s]=REFLOC_MORE[k][s];}}})();
+
 var REFLOC_MISSING=[
  {"record": "paracetamol", "id": "s-4krrlmldwv",
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened, so no page is recorded"},
@@ -309,5 +449,21 @@ var REFLOC_MISSING=[
  {"record": "lacosamide-sr", "id": "s-32zlmy7dhr",
   "why": "Table 1 carries no lacosamide row"},
  {"record": "vitamind3", "id": "s-32zlmy7dhr",
-  "why": "Table 1's only vitamin D row is 'vitamin d, ergocalciferol (Drisdol)', the D2 form; no colecalciferol row was seen, so no row was recorded"}
+  "why": "Table 1's only vitamin D row is 'vitamin d, ergocalciferol (Drisdol)', the D2 form; no colecalciferol row was seen, so no row was recorded"},
+ {"record": "lacosamide-gr", "id": "s-wy4k7jvmgg",
+  "why": "the page that came back is the journal's landing page, not the article body, so the composition table was never seen"},
+ {"record": "letrozole", "id": "s-lntquxnpqb",
+  "why": "the emc page came back without the SmPC text (327 lines, no letrozole content), so no section was seen"},
+ {"record": "levofloxacin", "id": "s-3vxk4jownd",
+  "why": "the Egyptian database is a script-driven site whose page carries no product content when fetched; its locator would be the product record itself, which was not seen"},
+ {"record": "metronidazole-200", "id": "s-zbs5tf2fgp",
+  "why": "the download link returned an HTML wrapper of 8 lines, not the paper, so the starch table was never seen"},
+ {"record": "simvastatin", "id": "s-j7rov4k52a",
+  "why": "the journal page came back with the abstract only; the BHT and cysteine assay figures were not seen"},
+ {"record": "pantoprazole", "id": "s-aga6p3bhfo",
+  "why": "the review was opened (1898 lines of text) but the figure the record cites was not located at a named table or section in this pass"},
+ {"record": "valsartan", "id": "s-pr7sewujrt",
+  "why": "the paper was opened (530 lines of text) but the compatibility result the record cites was not located at a named table or figure in this pass"},
+ {"record": "levofloxacin", "id": "s-levopr2019",
+  "why": "the paper's Table 1 is the process-parameter table, and no composition table for the record's rows was found in it"}
 ];
