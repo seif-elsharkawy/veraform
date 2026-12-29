@@ -446,6 +446,81 @@ var REFLOC_MORE2={
 };
 (function(){for(var k in REFLOC_MORE2){REFLOC[k]=REFLOC[k]||{};for(var s2 in REFLOC_MORE2[k]){REFLOC[k][s2]=REFLOC_MORE2[k][s2];}}})();
 
+/* THE RECORDS WITH NO SOURCE RECORD OF THEIR OWN: placed from the documents
+   their reference lists name, where the document prints the figure. */
+var REFLOC_MORE4={
+ "metronidazole-50ec": {
+  "s-4mp5patpjf": {
+   "loc": "Tables 1 to 3",
+   "what": "Table 1 the pellet formulation, Table 2 the Eudragit coating suspension, Table 3 the cumulative composition of the finished capsule",
+   "read": "2026-12-29"
+  }
+ },
+ "amlodipine": {
+  "s-t3xmhxawku": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the adult starting dose of 5 mg once daily with a 10 mg maximum, and the 2.5 mg start for small, fragile or elderly patients",
+   "read": "2026-12-29"
+  }
+ },
+ "pregabalin": {
+  "s-c6mvt3n4ep": {
+   "loc": "Table 1",
+   "what": "Table 1, Composition of CR Tablets of Pregabalin",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE4){REFLOC[k]=REFLOC[k]||{};for(var s4 in REFLOC_MORE4[k]){REFLOC[k][s4]=REFLOC_MORE4[k][s4];}}})();
+
+/* THE FOUR BIOWAIVER MONOGRAPHS THAT REFUSED A PLAIN FETCH: placed from the
+   full text read in a browser session. The place is the printed section heading,
+   because the HTML prints no page numbers for these articles. */
+var REFLOC_MORE5={
+ "paracetamol": {
+  "s-4krrlmldwv": {
+   "loc": "CONCLUSION",
+   "what": "the sentence that acetaminophen is a BCS class III API although borderline to BCS class I, and the biowaiver conclusion drawn from it",
+   "read": "2026-12-29"
+  }
+ },
+ "ibuprofen": {
+  "s-5jugy2vjw3": {
+   "loc": "section BCS Classification (Discussion)",
+   "what": "the sentence that ibuprofen is a BCS class II drug with high permeability and pH-dependent solubility, and Table 1 with the solubility data at 20 and 37 C",
+   "read": "2026-12-29"
+  }
+ },
+ "ciprofloxacin": {
+  "s-3ekoz547kj": {
+   "loc": "Abstract",
+   "what": "the sentence that ciprofloxacin hydrochloride is a BCS Class IV drug, and the conclusion that a biowaiver cannot be recommended",
+   "read": "2026-12-29"
+  }
+ },
+ "amlodipine": {
+  "s-stcuoybvo3": {
+   "loc": "section Solubility (Physicochemical properties)",
+   "what": "the water solubility of amlodipine besylate at 37 C, 2.93 mg/ml, and the table of solubility values by salt form that follows it",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE5){REFLOC[k]=REFLOC[k]||{};for(var s5 in REFLOC_MORE5[k]){REFLOC[k][s5]=REFLOC_MORE5[k][s5];}}})();
+
+/* PLACED FROM A DOCUMENT THAT REFUSED THE PLAIN FETCH AND ANSWERED IN THE
+   BROWSER: the Rwanda FDA SmPC of LOSA-50. */
+var REFLOC_MORE6={
+ "losartan": {
+  "s-vt2fejh4ri": {
+   "loc": "section 1.4.1.2.2 Quantitative declaration",
+   "what": "the per-tablet composition table: losartan potassium USP-NF 50.00 mg, microcrystalline cellulose 58.00, lactose monohydrate 36.00, croscarmellose sodium 10.00, magnesium stearate 3.000, colloidal anhydrous silica 3.000, erythrosin pink 4.000, with isopropyl alcohol and dichloromethane as solvents",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE6){REFLOC[k]=REFLOC[k]||{};for(var s6 in REFLOC_MORE6[k]){REFLOC[k][s6]=REFLOC_MORE6[k][s6];}}})();
+
 var REFLOC_MISSING=[
  {"record": "paracetamol", "id": "s-4krrlmldwv",
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened, so no page is recorded"},
@@ -453,8 +528,6 @@ var REFLOC_MISSING=[
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened"},
  {"record": "ciprofloxacin", "id": "s-3ekoz547kj",
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened"},
- {"record": "losartan", "id": "s-vt2fejh4ri",
-  "why": "the Rwanda FDA file refused the fetch (HTTP 403); the SmPC was never opened"},
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "the DOI resolved to a publisher page that refused the fetch (HTTP 403); the paper was never opened"},
  {"record": "telmisartan", "id": "s-x5ag5mqzy5",
@@ -501,4 +574,11 @@ var REFLOC_MISSING=[
   "why": "the paper was opened (530 lines of text) but the compatibility result the record cites was not located at a named table or figure in this pass"},
  {"record": "levofloxacin", "id": "s-levopr2019",
   "why": "the paper's Table 1 is the process-parameter table, and no composition table for the record's rows was found in it"}
+,
+{"record": "omeprazole", "id": "s-omep051914",
+  "why": "the fetched page of EP 0 519 144 B1 carries the front matter only; the examples with the composition did not load, so no example was seen"},
+{"record": "atorvastatin", "id": "s-7ahvdnzfta",
+  "why": "the record cites this patent at record level and does not say which example or table it took; its own basis states that no document gives a 20 mg composition, so no place in the patent was established"},
+{"record": "omeprazole", "id": "s-47rb5ddrg5",
+  "why": "the record takes its composition from EP 0 519 144 B1 and nothing on the card says what it uses US 4,786,505 for; its Example 1 (Formulation No 4-IV) and Example 2 were seen, but neither is tied to a figure the record prints"}
 ];
