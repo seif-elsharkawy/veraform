@@ -596,6 +596,20 @@ var REFLOC_MORE11={
 };
 (function(){for(var k in REFLOC_MORE11){REFLOC[k]=REFLOC[k]||{};for(var s11 in REFLOC_MORE11[k]){REFLOC[k][s11]=REFLOC_MORE11[k][s11];}}})();
 
+/* THE PANTOPRAZOLE PATENT: the US publication's own PDF from the patent office
+   image store. The formulation examples begin on printed page 3, which the
+   sheet numbers itself. */
+var REFLOC_MORE12={
+ "pantoprazole": {
+  "s-pantoex001": {
+   "loc": "p.3",
+   "what": "the formulation examples under 1. Tablets on printed page 3: tablet core 155.0 mg (pantoprazole-Na sesquihydrate 45.1 mg, sodium carbonate 10.0 mg, mannitol 42.7 mg, crospovidone 50.0 mg, PVP90 4.0 mg, calcium stearate 3.2 mg), intermediate layer 20.00 mg (HPMC 2910 15.83 mg, PVP 25 0.32 mg, titanium dioxide 0.28 mg, iron oxide yellow 0.025 mg, propylene glycol 3.54 mg), enteric coat 15.00 mg (Eudragit L 30 D 13.64 mg, triethyl citrate 1.36 mg), total 190.00 mg",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE12){REFLOC[k]=REFLOC[k]||{};for(var s12 in REFLOC_MORE12[k]){REFLOC[k][s12]=REFLOC_MORE12[k][s12];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
@@ -607,8 +621,6 @@ var REFLOC_MISSING=[
   "why": "the openFDA query named \"Advil\" returns Advil Dual Action with Acetaminophen (ibuprofen 125 mg with acetaminophen 250 mg, two caplets every 8 hours); the 200-400 mg ibuprofen dosing the record cites is not in this label, so no section of it was recorded"},
  {"record": "atorvastatin-80", "id": "s-birbp7b2ph",
   "why": "the dose is placed (section 2), but the record's solubility sentence, \"practically insoluble in water\", is not in this label: section 11 says \"insoluble in aqueous solutions of pH 4 and below\" and \"very slightly soluble\". Recorded here, not corrected, because this pass does not change a figure"},
- {"record": "pantoprazole", "id": "s-pantoex001",
-  "why": "the fetched Google Patents page carries the front matter and the claims only; the description with Example 1 did not load, so the composition was not seen"},
  {"record": "berberine-300", "id": "s-rgsrmmkxx6",
   "why": "the fetched Google Patents page carries the front matter and the claims only; Example 1 did not load, so the composition was not seen"},
  {"record": "valsartan-hctz", "id": "s-7orhao5hwv",
