@@ -624,6 +624,20 @@ var REFLOC_MORE13={
 };
 (function(){for(var k in REFLOC_MORE13){REFLOC[k]=REFLOC[k]||{};for(var s13 in REFLOC_MORE13[k]){REFLOC[k][s13]=REFLOC_MORE13[k][s13];}}})();
 
+/* THE BERBERINE PATENT IS A SCAN: CN 103301084 B carries no text layer, so this
+   entry was read from the page images. Page 7 prints its own page number and
+   holds Example 1 in paragraphs [0044] and [0045]. */
+var REFLOC_MORE14={
+ "berberine-300": {
+  "s-rgsrmmkxx6": {
+   "loc": "p.7, Example 1",
+   "what": "Example 1 in paragraphs [0044] and [0045] on printed page 7, read from the page image because the patent is a scan: berberine hydrochloride 300 g, starch 20 g, microcrystalline cellulose 25 g, crospovidone 15 g, polysorbate 80 0.8 g, magnesium stearate 4 g, a 2% hypromellose solution in an amount the patent does not state, and the coating: Opadry 18 g, triethyl citrate 1.5 g, glyceryl monostearate 0.3 g, polysorbate 0.2 g, water as the solvent",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE14){REFLOC[k]=REFLOC[k]||{};for(var s14 in REFLOC_MORE14[k]){REFLOC[k][s14]=REFLOC_MORE14[k][s14];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
@@ -635,8 +649,6 @@ var REFLOC_MISSING=[
   "why": "the openFDA query named \"Advil\" returns Advil Dual Action with Acetaminophen (ibuprofen 125 mg with acetaminophen 250 mg, two caplets every 8 hours); the 200-400 mg ibuprofen dosing the record cites is not in this label, so no section of it was recorded"},
  {"record": "atorvastatin-80", "id": "s-birbp7b2ph",
   "why": "the dose is placed (section 2), but the record's solubility sentence, \"practically insoluble in water\", is not in this label: section 11 says \"insoluble in aqueous solutions of pH 4 and below\" and \"very slightly soluble\". Recorded here, not corrected, because this pass does not change a figure"},
- {"record": "berberine-300", "id": "s-rgsrmmkxx6",
-  "why": "the fetched Google Patents page carries the front matter and the claims only; Example 1 did not load, so the composition was not seen"},
  {"record": "atorvastatin-80", "id": "s-32zlmy7dhr",
   "why": "Table 1 has no plain atorvastatin row; its only atorvastatin entry is the amlodipine/atorvastatin combination (Caduet), so no row was recorded for a plain 80 mg record"},
  {"record": "berberine-300", "id": "s-32zlmy7dhr",
