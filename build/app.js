@@ -8167,7 +8167,7 @@ function leaveCardToList(){
 window.leaveCardToList=leaveCardToList;
 /* the tab bar's print names the tab it prints. A short word per tab, because the
    bar is one row: "Finished-product tests" would push the pills off it. */
-var MDPRINTNAME={'Composition':'Composition','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','References & Source Records':'sources'};
+var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','References & Source Records':'sources'};
 function mdPrintLabel(name){
   var b=document.getElementById('mdPrint'); if(!b) return;
   var w=MDPRINTNAME[name]||'';
@@ -8828,8 +8828,7 @@ function mergedUI(a){
        block and the reference list. The prose follows the table now. */
     var order=[['Formula Composition',true],['Formula Summary',true],['Scientific Rationale',false],
                ['First Development Trial',false],['Product & Market Information',false],
-               ['Performance Testing Considerations',false],['Export & Reports',false],
-               ['Calculation & Traceability',false]];
+               ['Performance Testing Considerations',false],['Export & Reports',false]];
     function sectOf(el){
       var c=(el.className||'').toString();
       /* the card carries one sentence about the first trial: it says the trial
@@ -8938,6 +8937,7 @@ function mergedUI(a){
      outside a section and no block is moved to another tab: the grouping only
      wraps what the classifier already put in the panel. */
   function tabSectionNames(tab){
+    if(tab==='Calculation & Traceability') return [['Mass balance',true],['Calculation steps',false]];
     if(tab==='Risk Assessment') return [['What the checks say',true],['Cautions',false],['What this tool does not know',false],['Your own composition',false]];
     /* the trial record is the one section on this tab that is a form to fill in:
        it stays open, because a control behind a closed section is a control a
@@ -8956,6 +8956,12 @@ function mergedUI(a){
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,120);
     var sum='';
     if(t==='DETAILS'){ var sm=el.querySelector('summary'); sum=((sm&&sm.textContent)||'').replace(/\s+/g,' ').trim(); }
+    if(tab==='Calculation & Traceability'){
+      /* the two halves of the arithmetic: the balance itself and the steps that
+         reach it, which the record carries as its own disclosure */
+      if(t==='DETAILS') return 'Calculation steps';
+      return 'Mass balance';
+    }
     if(tab==='Risk Assessment'){
       if(/^your own composition/i.test(txt)) return 'Your own composition';
       if(/^cautions/i.test(txt)) return 'Cautions';
@@ -9177,8 +9183,13 @@ function mergedUI(a){
   /* his four tabs. Calculation & Traceability is not a fifth tab any more: its
      blocks are the mass-balance strip and the calculation steps, and they open
      the Composition tab's own last section. Every one of them is kept. */
-  var order=['Composition','Risk Assessment','Development Trials','Finished-product tests','References & Source Records'];
-  var TABLABEL={'Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','References & Source Records':'Sources'};
+  /* the calculation blocks get their own tab: the mass balance, the strip that
+     carries it and the steps that reach it are what a reader opens the card to
+     check, and they were the last section of Composition, below the formula,
+     the rationale and the trial pointer. Nothing moves between tabs that was
+     not already routed to Calculation & Traceability. */
+  var order=['Composition','Calculation & Traceability','Risk Assessment','Development Trials','Finished-product tests','References & Source Records'];
+  var TABLABEL={'Calculation & Traceability':'Calculation','Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','References & Source Records':'Sources'};
   var skipList=[head,sumline,host.querySelector('.refnoline'),host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
@@ -9218,9 +9229,6 @@ function mergedUI(a){
   Array.prototype.forEach.call(host.children,function(el){
     if(skip(el)) { if(el!==head&&el!==sumline) prev=el; return; }
     var t=tabOf(el,prev); prev=el;
-    /* the calculation blocks land in the Composition tab, where the grouper
-       gives them their own section */
-    if(t==='Calculation & Traceability') t='Composition';
     items.push([el,t]);
   });
   var present={};
@@ -9234,6 +9242,11 @@ function mergedUI(a){
      below, so the six tests printed under every tab. The block itself is filled
      in after the panels exist, below. */
   present['Finished-product tests']=1;
+  /* every record offers every tab, and a tab with nothing behind it says so in
+     one line. He set one fixed rule across all records: a tab that appears on
+     some records and not others reads as something missing, and this card says
+     plainly when it holds nothing. */
+  present['Calculation & Traceability']=1;
   /* 5. panels, built once per render, in tab order */
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){ host.removeChild(pn); });
   var active=host.getAttribute('data-mdtab')||(typeof S!=='undefined'&&S.mdtab)||'Composition';
@@ -9476,6 +9489,18 @@ function mergedUI(a){
      needs them, and every block appears in exactly one of them. This runs
      last, after the table has been re-homed, so the table lands inside its
      section rather than beside it. */
+  /* a tab with nothing behind it carries one line saying so, in the same voice
+     as the other absence lines: no invented content, no silent empty panel */
+  try{
+    Array.prototype.forEach.call(document.querySelectorAll('#card .mdpanel'),function(pn){
+      if((pn.textContent||'').trim()) return;
+      var tb=pn.getAttribute('data-tab');
+      var d=document.createElement('p'); d.className='mdsaid small';
+      if(tb==='Calculation & Traceability') d.textContent='No calculation is held for this record: it states no formula, so there is no mass balance to show and nothing here to reach.';
+      else d.textContent='Nothing in this record belongs to this tab.';
+      pn.appendChild(d);
+    });
+  }catch(e){}
   try{ groupCompositionSections(document.querySelector('.mdpanel[data-tab="Composition"]')); }catch(e){}
   /* the other four tabs, the same component: the card is sections on every tab,
      not sections on one and a wall on the rest */

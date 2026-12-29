@@ -29,6 +29,9 @@ const APP = '/index.html';
 // the panels kept their own names.
 const TABS = [
   { label: 'Composition', panel: 'Composition' },
+  // the calculation blocks left Composition for their own tab: the mass balance
+  // and the steps that reach it are what a reader opens the card to check
+  { label: 'Calculation', panel: 'Calculation & Traceability' },
   { label: 'Risk assessment', panel: 'Risk Assessment' },
   { label: 'Trials', panel: 'Development Trials' },
   { label: 'Finished-product tests', panel: 'Finished-product tests' },
@@ -262,17 +265,24 @@ test('the sixth tab opens on a record drawn by its own renderer, and its panel s
 
   for (const { label, panel: panelName } of TABS) {
     await card(page).locator(`.secbar .secbtn:text-is("${label}")`).click();
+    /* a tab must be substantial or say why it is empty: more than 200
+       characters, or the absence line this card puts there when a record holds
+       nothing for that tab. Neither half alone is a test - "non-empty" passes a
+       panel holding only its title, and "carries the line" lets every panel be
+       empty - so the two together are the rule the card follows everywhere.
+       textContent, not innerText: a closed section's text is in the panel but
+       not in the rendered text. */
     await expect
       .poll(
-        async () =>
-          /* textContent, not innerText: every tab is now sections that open and
-             close, and a closed section's text is in the panel but not in the
-             rendered text. The assertion is that the tab's content reached its
-             panel, which is what textContent measures. */
-          (await card(page).locator(`.mdpanel[data-tab="${panelName}"]`).evaluate(el => (el.textContent || ''))).trim().length,
+        async () => {
+          const panel = card(page).locator(`.mdpanel[data-tab="${panelName}"]`);
+          const len = (await panel.evaluate((el) => (el.textContent || ''))).trim().length;
+          const says = await panel.locator('.mdsaid').count();
+          return len > 200 || says > 0;
+        },
         { message: `the ${label} tab did not open` },
       )
-      .toBeGreaterThan(200);
+      .toBe(true);
     if (panelName === 'Finished-product tests') await expect(tests).toBeVisible();
     else await expect(tests, `the six tests printed under the ${label} tab`).toBeHidden();
   }
