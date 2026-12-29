@@ -1051,6 +1051,19 @@ var REFLOC_MORE32={
 };
 (function(){for(var k in REFLOC_MORE32){REFLOC[k]=REFLOC[k]||{};for(var s32 in REFLOC_MORE32[k]){REFLOC[k][s32]=REFLOC_MORE32[k][s32];}}})();
 
+/* THE ROSUVASTATIN PAPER: the class sentence is in its introduction, and the
+   article prints no page number. */
+var REFLOC_MORE33={
+ "rosuvastatin": {
+  "s-d4kzkumrvx": {
+   "loc": "Introduction",
+   "what": "the sentence that rosuvastatin calcium is a BCS Class II drug, low solubility and high permeability",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE33){REFLOC[k]=REFLOC[k]||{};for(var s33 in REFLOC_MORE33[k]){REFLOC[k][s33]=REFLOC_MORE33[k][s33];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
