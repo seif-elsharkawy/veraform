@@ -1873,6 +1873,34 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 [hidden]{display:none!important}
 </style>
 
+<style id="shellfit">
+/* THE SHELL FITS THE VIEWPORT, so the document never scrolls and the record pane
+   is the only scroller. The pane was sized as 100vh minus a few pixels while it
+   sits under a header and a notice inside the flow, so the page was always taller
+   than the window by the height of everything above it - 150px at every size we
+   measured. Here the body is a column that is exactly the viewport, the wrapper
+   takes the space left under the header and can shrink (min-height 0), and the
+   pane fills that space and scrolls. Below 901px the single-column layout keeps
+   the page scrolling as before. */
+@media (min-width:901px){
+  html,body{height:100%!important;overflow:hidden!important}
+  body{display:flex!important;flex-direction:column!important}
+  .wrap{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;
+    grid-template-rows:auto minmax(0,1fr)!important}
+  /* at 1100 and up the wrapper is a two-column grid and the pane keeps its
+     column; its height is the row it sits in, which is now the space left under
+     the header, and it scrolls. */
+  .paneR{position:static!important;top:auto!important;height:100%!important;min-height:0!important;
+    overflow-y:auto!important;overflow-x:hidden!important}
+}
+/* below 1100 the pane is display:contents, so the card is a grid item of the
+   wrapper and the wrapper's clip would cut it off with nothing to scroll. It
+   becomes a real box there: full width, the wrapper's height, the scroller. */
+@media (min-width:901px) and (max-width:1099px){
+  .paneR{display:block!important;grid-column:1/-1!important;grid-row:auto!important;
+    max-width:none!important;margin:0!important}
+}
+</style>
 <style id="cardviewcss">
 /* the card as its own view on the phone: the list leaves the screen, and the
    card's own "Back to the list" is the way back. There is no second, floating
