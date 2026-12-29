@@ -2439,9 +2439,12 @@ function renderCard(){
   var _linked=list.slice();
   if(_linked.length) list=[];
   var h='';
-  h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
-  h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
-  h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+(a.strength?(' &middot; <b>'+esc(a.strength)+'</b>'):'')+'</p>';
+  h+=vfCardHead(a,{
+    extraClass:(verFor(a.id).length?'vercard':''),
+    own:!!a.user,
+    plus:(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':''),
+    subExtra:(list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+(a.strength?(' &middot; <b>'+esc(a.strength)+'</b>'):''))
+  });
   h+='<!--SUMSLOT-->';
   if(S.comboNotice&&S.comboNotice.length){
     var _cn=S.comboNotice.map(function(id){ return byId[id]?esc(byId[id].name):esc(id); }).join(' + ');
@@ -2546,11 +2549,7 @@ function renderCard(){
     /* cautionsHTML carries a <span class="cite"> pointer in its sentences, the
        same way possibleHTML does; escaping it printed the markup as visible
        text. The risk tab has always rendered this field unescaped. */
-    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+String(c)+'</li>'; }); }
-    else { a.cautions.forEach(function(c,i){
-      var _c=null; try{ _c=(typeof evCautionHtml==='function')?evCautionHtml(a,i,c):null; }catch(e){ _c=null; }
-      h+='<li>'+(_c||esc(c))+'</li>';
-    }); }
+    h+=vfCautionsItems(a,{cite:true});
     h+='</ul></div></details>';
     }
       if(S.form==='gel'){
@@ -3333,7 +3332,7 @@ function labelOnlyForm(a,k){
   try{ var d=(FORMS[a.id]||{})[k]; return !!(d&&d.ings&&d.ings.length); }catch(e){ return false; }
 }
 function cardSummaryEmpty(a,isCap,hasProp){
-  var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  var cell=vfSumCell;
   var h='<div class="sum sumnone" data-summary="1" data-sum="1">';
   h+=cell('&mdash;','BATCH BASIS &middot; no batch is computed on this form');
   h+=cell('&mdash;','TOTAL ACTIVES &middot; the label gives no quantities for it');
@@ -3415,7 +3414,7 @@ function cardSummary(a,res,isCap){
   else line='No row carries a published level: the figures are this tool\u2019s proposal.';
   line+=_faceTrial(a,isCap);
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
-  var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  var cell=vfSumCell;
   /* the drug load cell follows the column beside it: when the table is printing
      the server's figures, the header prints the same figure and its label says
      which basis it is on, so the two cannot disagree on one screen */

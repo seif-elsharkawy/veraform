@@ -17990,6 +17990,71 @@ function originBadge(o,extra){
   return '<span class="obadge '+ORIGIN_CLASS[o]+'">'+esc(lbl)+(extra?' \u00b7 '+esc(extra):'')+'</span>';
 }
 function f2(x){ return (x==null||!isFinite(x))?'-':(Math.round(x*100)/100).toFixed(2); }
+
+/* ---------- one copy of the markup every record shape shares ----------
+   The card is drawn by three renderers - the formula renderer in app.js, the
+   documented-composition renderer and the topical-gel renderer here - and each
+   of them used to write its own copy of the card's head, of a summary cell, of
+   the cautions list and of the trial form. The same fix then had to be found and
+   made in every copy. These four builders are the one copy: a shape supplies
+   only the part that actually differs, which is the list of chips it carries,
+   the words in a summary cell, or the readings it asks for. Everything below
+   returns exactly the bytes the three renderers used to write, so the page is
+   unchanged; what changes is that a change to any of them is made once. */
+function vfSumCell(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; }
+/* the head of a card: the wrapper, the name, and the line under it. A record
+   with a second API prints it beside the name, a reader's own entry says so, and
+   a documented composition carries neither. */
+function vfCardHead(a,o){
+  o=o||{};
+  var h='<div class="card'+(o.extraClass?(' '+o.extraClass):'')+'">';
+  h+='<h2>'+esc(a.name)+(o.own?' <span class="ownbadge">your entry</span>':'')+(o.plus||'')+'</h2>';
+  h+='<p class="sub">'+esc(a.cls)+(o.subExtra||'')+'</p>';
+  return h;
+}
+/* the cautions, as list items. The formula card names each caution's source in
+   the sentence (evCautionHtml), the gel card prints the record's own HTML where
+   it has one and the plain sentence where it has not. */
+function vfCautionsItems(a,o){
+  o=o||{};
+  var out='', html=a.cautionsHTML||null;
+  if(html&&html.length){ html.forEach(function(t){ out+='<li>'+String(t)+'</li>'; }); return out; }
+  (a.cautions||[]).forEach(function(c,i){
+    if(o.cite){
+      var _c=null; try{ _c=(typeof evCautionHtml==='function')?evCautionHtml(a,i,c):null; }catch(e){ _c=null; }
+      out+='<li>'+(_c||esc(c))+'</li>';
+    } else out+='<li>'+esc(c)+'</li>';
+  });
+  return out;
+}
+/* the trial form: the head and the foot are the same on every form. A gel asks
+   for its own readings in between, and states its own confirmation sentence;
+   that is all the two forms differ by. */
+function vfTrialFormHead(a,list){
+  var h='<div class="trialentry" data-trialentry="1">';
+  h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
+  h+='<h3>Record your trial</h3>';
+  h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
+  h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
+  h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
+  (a.formula||[]).forEach(function(r,i){
+    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
+       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'"></td></tr>';
+  });
+  h+='</tbody></table>';
+  return h;
+}
+function vfTrialFormFoot(list,confirmText,entriesHtml){
+  var h='';
+  h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
+  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> '+confirmText+'</label>';
+  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div class="small" data-twhy="1" style="margin:6px 0 0">Save this trial stays disabled until you tick the box above: a saved trial cannot be edited or deleted from this page.</div><div id="t_result"></div>';
+  if(list.length){
+    h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
+    if(entriesHtml) h+=entriesHtml+'</div>';
+  }
+  return h;
+}
 function originOfApi(a){ return a&&a.user?'user':'reference'; }
 
 /* ==========================================================================
@@ -19064,15 +19129,15 @@ function gelCard(a){
       try{ var _k=srcKind(r[8]); if(/proposal/i.test(kindLabel(_k,String(r[8]||''),a))) _propExc++; }catch(e){}
     });
     h+='<div class="sum" data-summary="1">'+
-      '<div class="sumcell"><b>'+fmt(batch)+' g</b><span>batch basis</span></div>'+
-      '<div class="sumcell"><b>'+f2(_actPct)+'%</b><span>'+(_nSub>1?(_nSub+' actives'):(_nAct>1?('one active, in '+_nAct+' rows'):'total actives'))+' (the record\u2019s own figure)</span></div>'+
-      '<div class="sumcell"><b>'+f2(_allPct)+'%</b><span>rows add up to</span></div>'+
-      '<div class="sumcell"><b>'+_nExc+(_nExc?(_propExc===_nExc?', all proposed':(_propExc?(', '+_propExc+' proposed'):', none proposed')):'')+'</b><span>excipient levels</span></div>'+
+      vfSumCell(fmt(batch)+' g','batch basis')+
+      vfSumCell(f2(_actPct)+'%',(_nSub>1?(_nSub+' actives'):(_nAct>1?('one active, in '+_nAct+' rows'):'total actives'))+' (the record\u2019s own figure)')+
+      vfSumCell(f2(_allPct)+'%','rows add up to')+
+      vfSumCell(_nExc+(_nExc?(_propExc===_nExc?', all proposed':(_propExc?(', '+_propExc+' proposed'):', none proposed')):''),'excipient levels')+
       /* on a 100 g batch the active mass is the percentage with the decimal
          point moved: the same fact twice. It prints only when the batch makes
          it a different number, and the composition table's total row always
          carries the grams. */
-      (Math.abs(batch-100)>1e-9?('<div class="sumcell"><b>'+f2(_actG)+' g</b><span>active mass'+(_nAct>1?(', '+_nAct+' actives'):'')+' in the batch</span></div>'):'')+
+      (Math.abs(batch-100)>1e-9?vfSumCell(f2(_actG)+' g','active mass'+(_nAct>1?(', '+_nAct+' actives'):'')+' in the batch'):'')+
       /* three figures, the same three a tablet card opens with: the total of the
          rows is not a decision, so it does not spend a headline slot. The gel
          renderer was the one card that gave it a fourth, and a reader comparing
@@ -19959,9 +20024,7 @@ function cautionsBlock(a){
   /* the heading says what the block holds and how many, so it reads as a list of
      cautions rather than as a label that might open */
   var h='<div class="wg" data-cautions="1"><div class="wgh">Cautions for this formula ('+(c?c.length:(a.cautions||[]).length)+')</div>';
-  h+='<div class="wgi"><div class="wgd"><ul class="blist">'+
-    (c?c.map(function(t){return '<li>'+t+'</li>';}).join(''):(a.cautions||[]).map(function(t){return '<li>'+esc(t)+'</li>';}).join(''))+
-    '</ul></div></div>';
+  h+='<div class="wgi"><div class="wgd"><ul class="blist">'+vfCautionsItems(a)+'</ul></div></div>';
   if(a.possibleHTML&&a.possibleHTML.length){
     h+='<div class="wgi" data-possible="1"><div class="wgt">Is this even possible? Yes: a marketed product carries the same levels</div><div class="wgd">'+
       /* rendered, not escaped: the Composition tab renders the same field, and
@@ -20960,17 +21023,7 @@ function trialForm(a){
 function trialFormGeneral(a){
   var list=trialsFor(a.id);
   var rd=trialReadingRows(a);
-  var h='<div class="trialentry" data-trialentry="1">';
-  h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
-  h+='<h3>Record your trial</h3>';
-  h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
-  h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
-  h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
-  (a.formula||[]).forEach(function(r,i){
-    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
-       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'"></td></tr>';
-  });
-  h+='</tbody></table>';
+  var h=vfTrialFormHead(a,list);
   h+='<h4>Readings</h4>';
   if(rd.length){
     h+='<p class="tintro">The tests this record already carries. Enter what you measured; the verdict is against the limit printed beside it, and nothing is judged where the record sets no limit.</p>';
@@ -20985,25 +21038,12 @@ function trialFormGeneral(a){
     h+='<p class="tintro">This record prints no test limits, so a reading here is recorded as measured and judged against nothing.</p>';
     h+='<div class="trow"><b>Measured result</b> <input class="tin rd" data-test="measured result" data-limit="" placeholder="what you measured"></div>';
   }
-  h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
-  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
-  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div class="small" data-twhy="1" style="margin:6px 0 0">Save this trial stays disabled until you tick the box above: a saved trial cannot be edited or deleted from this page.</div><div id="t_result"></div>';
-  if(list.length) h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b></div>';
+  h+=vfTrialFormFoot(list,'I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.');
   return h+'</div>';
 }
 function trialFormGel(a){
   var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
-  var h='<div class="trialentry" data-trialentry="1">';
-  h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
-  h+='<h3>Record your trial</h3>';
-  h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
-  h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
-  h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
-  (a.formula||[]).forEach(function(r,i){
-    h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
-       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'"></td></tr>';
-  });
-  h+='</tbody></table>';
+  var h=vfTrialFormHead(a,list);
   h+='<div class="tgrid">';
   h+='<label>Did the batch form a gel?<select id="t_gel"><option value="">-</option><option value="yes">yes, it held its shape</option><option value="no">no, it stayed liquid</option></select></label>';
   h+='<label>Measured pH<input id="t_ph" class="tin" placeholder="e.g. 5.20"></label>';
@@ -21016,26 +21056,21 @@ function trialFormGel(a){
   h+='<label>Appearance<select id="t_app"><option value="">-</option><option value="transparent">transparent</option><option value="hazy">hazy</option><option value="opaque">opaque</option><option value="grit">grit visible</option></select></label>';
   h+='<label>Phases separated?<select id="t_sep"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
   h+='</div>';
-  h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
-  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> I have checked these readings. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.</label>';
-  h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div class="small" data-twhy="1" style="margin:6px 0 0">Save this trial stays disabled until you tick the box above: a saved trial cannot be edited or deleted from this page.</div><div id="t_result"></div>';
-  if(list.length){
-    h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
-    list.forEach(function(e){
-      h+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
-      h+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
-      if(e.notes) h+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
+  var _entries='';
+  (list||[]).forEach(function(e){
+      _entries+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
+      _entries+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
+      if(e.notes) _entries+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
       var cs=e.cloud||'local';
       var ctxt=(cs==='sent')?'Upload: sent to the maintainer':
                (cs==='queued')?'Upload: queued, will retry':
                (cs==='failed')?'Upload refused - this trial is on this device only until it goes through. Reason: '+(e.cloudError?e.cloudError.slice(0,120):'no reason given'):
                (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
-      h+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
-      if(e.result) h+=trialVerdictHTML(e.result,e);
-      h+='</div>';
-    });
-    h+='</div>';
-  }
+      _entries+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
+      if(e.result) _entries+=trialVerdictHTML(e.result,e);
+      _entries+='</div>';
+  });
+  h+=vfTrialFormFoot(list,'I have checked these readings. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.',_entries);
   h+='</div>';
   return h;
 }
@@ -21353,9 +21388,7 @@ window.CLOUD=CLOUD;
    percentage would need a denominator the documents do not give. */
 function docGapCard(a){
   var d=a.docgap||{};
-  var h='<div class="card docgap">';
-  h+='<h2>'+esc(a.name)+'</h2>';
-  h+='<p class="sub">'+esc(a.cls)+'</p>';
+  var h=vfCardHead(a,{extraClass:'docgap'});
   /* The card is shaped like every other card, so before the reader looks for
      numbers that were never going to be here, it says in one sentence what this
      record is and what it holds. It is written into the card's own render, not
@@ -27246,9 +27279,12 @@ function renderCard(){
   var _linked=list.slice();
   if(_linked.length) list=[];
   var h='';
-  h+='<div class="card'+(verFor(a.id).length?' vercard':'')+'">';
-  h+='<h2>'+esc(a.name)+(a.user?' <span class="ownbadge">your entry</span>':'')+(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':'')+'</h2>';
-  h+='<p class="sub">'+esc(a.cls)+list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+(a.strength?(' &middot; <b>'+esc(a.strength)+'</b>'):'')+'</p>';
+  h+=vfCardHead(a,{
+    extraClass:(verFor(a.id).length?'vercard':''),
+    own:!!a.user,
+    plus:(list.length?' <span class="plus">+ '+list.map(function(o){return esc(o.label);}).join(' + ')+'</span>':''),
+    subExtra:(list.map(function(o){return ' + '+esc(o.api.cls);}).join('')+(a.strength?(' &middot; <b>'+esc(a.strength)+'</b>'):''))
+  });
   h+='<!--SUMSLOT-->';
   if(S.comboNotice&&S.comboNotice.length){
     var _cn=S.comboNotice.map(function(id){ return byId[id]?esc(byId[id].name):esc(id); }).join(' + ');
@@ -27353,11 +27389,7 @@ function renderCard(){
     /* cautionsHTML carries a <span class="cite"> pointer in its sentences, the
        same way possibleHTML does; escaping it printed the markup as visible
        text. The risk tab has always rendered this field unescaped. */
-    if(a.cautionsHTML&&a.cautionsHTML.length){ a.cautionsHTML.forEach(function(c){ h+='<li>'+String(c)+'</li>'; }); }
-    else { a.cautions.forEach(function(c,i){
-      var _c=null; try{ _c=(typeof evCautionHtml==='function')?evCautionHtml(a,i,c):null; }catch(e){ _c=null; }
-      h+='<li>'+(_c||esc(c))+'</li>';
-    }); }
+    h+=vfCautionsItems(a,{cite:true});
     h+='</ul></div></details>';
     }
       if(S.form==='gel'){
@@ -28140,7 +28172,7 @@ function labelOnlyForm(a,k){
   try{ var d=(FORMS[a.id]||{})[k]; return !!(d&&d.ings&&d.ings.length); }catch(e){ return false; }
 }
 function cardSummaryEmpty(a,isCap,hasProp){
-  var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  var cell=vfSumCell;
   var h='<div class="sum sumnone" data-summary="1" data-sum="1">';
   h+=cell('&mdash;','BATCH BASIS &middot; no batch is computed on this form');
   h+=cell('&mdash;','TOTAL ACTIVES &middot; the label gives no quantities for it');
@@ -28222,7 +28254,7 @@ function cardSummary(a,res,isCap){
   else line='No row carries a published level: the figures are this tool\u2019s proposal.';
   line+=_faceTrial(a,isCap);
   var w=isCap?((res.fill!=null)?res.fill:null):((a.tw!=null)?a.tw:res.tw);
-  var cell=function(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; };
+  var cell=vfSumCell;
   /* the drug load cell follows the column beside it: when the table is printing
      the server's figures, the header prints the same figure and its label says
      which basis it is on, so the two cannot disagree on one screen */
