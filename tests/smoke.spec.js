@@ -242,6 +242,38 @@ test('all five section tabs open and show content', async ({ page }) => {
   }
 });
 
+// The gel is drawn by its own renderer, not by the composition one, so its
+// finished-product tests block is placed by the tab builder rather than arriving
+// in the card with the rest of the record. That path is where the sixth tab was
+// dead: the click set the tab, the builder found nothing behind it and put the
+// reader back on Composition, and the panel it then made carried no hidden
+// attribute, so the six tests printed under every tab. A record drawn by its own
+// renderer is the case the five-tab test above never met, because it opens
+// paracetamol.
+test('the sixth tab opens on a record drawn by its own renderer, and its panel stays in it', async ({
+  page,
+}) => {
+  await openRecord(page, 'aescin-deas-gel');
+
+  await expect(card(page).locator('.secbar .secbtn')).toHaveCount(TABS.length);
+
+  const tests = card(page).locator('.mdpanel[data-tab="Finished-product tests"]');
+  await expect(tests, 'the finished-product tests print before their tab is chosen').toBeHidden();
+
+  for (const { label, panel: panelName } of TABS) {
+    await card(page).locator(`.secbar .secbtn:text-is("${label}")`).click();
+    await expect
+      .poll(
+        async () =>
+          (await card(page).locator(`.mdpanel[data-tab="${panelName}"]`).innerText()).trim().length,
+        { message: `the ${label} tab did not open` },
+      )
+      .toBeGreaterThan(200);
+    if (panelName === 'Finished-product tests') await expect(tests).toBeVisible();
+    else await expect(tests, `the six tests printed under the ${label} tab`).toBeHidden();
+  }
+});
+
 test('a sample of records across the forms opens without refusal at its own dose', async ({
   page,
 }) => {

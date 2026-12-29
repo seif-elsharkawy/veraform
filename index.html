@@ -33109,6 +33109,15 @@ function mergedUI(a){
   });
   var present={};
   items.forEach(function(p){ present[p[1]]=true; });
+  /* The sixth tab is offered on every record, so it counts as present before the
+     active tab is resolved, and not after the panels are built. Resolving first
+     is what made its button dead on a record whose own renderer never drew the
+     block: the click set the tab, the resolution found it absent and put the
+     reader back on Composition. The panel it then created had no hidden
+     attribute either, because the panels that get one are made in the loop
+     below, so the six tests printed under every tab. The block itself is filled
+     in after the panels exist, below. */
+  present['Finished-product tests']=1;
   /* 5. panels, built once per render, in tab order */
   Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(pn){ host.removeChild(pn); });
   var active=host.getAttribute('data-mdtab')||(typeof S!=='undefined'&&S.mdtab)||'Composition';
@@ -33225,18 +33234,15 @@ function mergedUI(a){
   /* the sixth tab is on every record, not only on the ones whose renderer
      emitted its block: a gel and a record drawn by its own renderer never reach
      the composition renderer, and a tab that exists on 52 records and not on two
-     is the same fault as a fact printed twice. The block is placed here, once,
-     where every record passes. */
+     is the same fault as a fact printed twice. The panel is made with the other
+     panels, above, so it carries the same hidden state they do; here it is only
+     filled, and only when the record's own renderer did not fill it. The block
+     goes in bare, the way it arrives on a tablet, so every record's sixth tab
+     is the same block in the same frame. */
   try{
-    if(!panels['Finished-product tests']){
-      var _ftp=document.createElement('div');
-      _ftp.className='mdpanel';
-      _ftp.setAttribute('data-tab','Finished-product tests');
-      _ftp.innerHTML='<div class="csects"><div class="csect">'+(typeof finishedTestsBlock==='function'?finishedTestsBlock(a):'')+'</div></div>';
-      var _srcp=panels['References & Source Records']||null;
-      if(_srcp&&_srcp.parentNode) _srcp.parentNode.insertBefore(_ftp,_srcp); else host.appendChild(_ftp);
-      panels['Finished-product tests']=_ftp;
-      present['Finished-product tests']=1;
+    var _ftp=panels['Finished-product tests'];
+    if(_ftp&&!_ftp.querySelector('[data-tests]')&&typeof finishedTestsBlock==='function'){
+      _ftp.innerHTML=finishedTestsBlock(a);
     }
   }catch(e){}
   /* 6. the tabs: pills, one selected */
