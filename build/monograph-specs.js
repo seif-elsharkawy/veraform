@@ -1265,5 +1265,143 @@ var MONOSPEC={
    "hardness": "The monograph was read and sets no breaking force or hardness limit.",
    "friability": "The monograph was read and sets no friability limit."
   }
+ },
+ "omeprazole": {
+  "doc": "USP-NF, Omeprazole Delayed-Release Capsules monograph. Official Prior to 2013, which is how USP-NF Online states the date. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of omeprazole",
+    "src": "USP-NF, Omeprazole Delayed-Release Capsules monograph. Official Prior to 2013. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "omeprazole related compounds F and G not more than 0.5% together; 5-methoxy-1H-benzimidazole-2-thiol not more than 0.5%; any other individual impurity not more than 0.5%; total impurities not more than 2.0%",
+    "src": "USP-NF, Omeprazole Delayed-Release Capsules monograph. Official Prior to 2013. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 3.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "letrozole": {
+  "doc": "USP-NF, Letrozole Tablets monograph. Currently official as of 1 May 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "95.0%–105.0% of the labelled amount of letrozole",
+    "src": "USP-NF, Letrozole Tablets monograph. Currently official as of 1 May 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "any unspecified impurity not more than 0.1%; total unspecified impurities not more than 0.3%; peaks below 0.05% are disregarded",
+    "src": "USP-NF, Letrozole Tablets monograph. Currently official as of 1 May 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "amlodipine": {
+  "doc": "USP-NF, Amlodipine Besylate Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of amlodipine",
+    "src": "USP-NF, Amlodipine Besylate Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "amlodipine related compound A not more than 1.0%; amlodipine lactose adduct not more than 0.5%; amlodipine glucose/galactose adduct not more than 0.5%; any unspecified degradation product not more than 0.2%; total impurities not more than 1.5%, the benzenesulfonic acid peak being the counterion and excluded",
+    "src": "USP-NF, Amlodipine Besylate Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "metronidazole-50ec": {
+  "doc": "USP-NF, Metronidazole Capsules monograph (immediate release), currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not describe an enteric-coated pellet capsule.",
+  "rows": [],
+  "absent": {
+   "assay": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
+   "uniformity": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
+   "hardness": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
+   "friability": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
+   "water": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
+   "disintegration": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
+   "dissolution": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record."
+  }
+ },
+ "semaglutide": {
+  "doc": "No USP monograph for semaglutide. Searched USP-NF Online on 24 Dec 2026: 0 results for Semaglutide Tablets and 0 for Semaglutide.",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no semaglutide monograph. Searched USP-NF Online on 24 Dec 2026; both Semaglutide Tablets and Semaglutide returned 0 results, so this is an absence and not a miss."
+  }
+ },
+ "aescin-deas-gel": {
+  "doc": "No USP monograph for aescin with diethylamine salicylate as a topical gel. Its performance test is in-vitro release under USP <1724> Semisolid Drug Products, Performance Tests, which carries no limit for this product.",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product.",
+   "uniformity": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product.",
+   "hardness": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product.",
+   "friability": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product.",
+   "water": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product.",
+   "disintegration": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product.",
+   "dissolution": "No monograph limit exists for this record: there is no USP monograph for this topical gel. Its performance test is in-vitro release under <1724>, which is a method chapter and sets no limit for a product."
+  }
  }
 };
