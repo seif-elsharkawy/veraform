@@ -5053,14 +5053,21 @@ function ftChapterEntry(test){
 }
 function ftChapterHtml(test,form,ownLimit){
   var c=ftChapterEntry(test); if(!c) return '';
+  /* The chapter is a document under the row, so it takes a number where it is
+     named and its full entry goes to the record's reference list. It printed the
+     whole citation inline, which is the one thing this rule does not allow: the
+     line keeps the chapter's number and title, the number resolves to the entry,
+     and the retrieval detail lives there. */
+  var _ftcite=c.num?('USP-NF '+String(c.num)+' '+String(c.title)+', '+String(c.kind)+', official as of '+String(c.official)+', in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026), '+String(c.section)):'';
+  var _ftdoc=c.num?('<span class="cite" data-cite="'+esc(_ftcite)+'">'+esc('USP-NF '+c.num+' '+c.title)+'</span>'):'';
   var h='<div class="ftchap" data-chapter="'+esc(c.num||'none')+'" style="margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line)">';
   if(!c.num){
     h+='<p class="small" style="margin:0 0 4px">'+esc(c.states)+'</p>';
   } else if((c.forms||[]).indexOf(form)<0){
-    h+='<p class="small" style="margin:0 0 4px"><b>USP-NF '+esc(c.num)+' '+esc(c.title)+'</b> <span class="muted">('+esc(c.kind)+', official as of '+esc(c.official)+')</span> '+esc(c.outside)+'</p>';
+    h+='<p class="small" style="margin:0 0 4px"><b>'+_ftdoc+'</b> <span class="muted">('+esc(c.kind)+')</span> '+esc(c.outside)+'</p>';
     return h+'</div>';
   } else {
-    h+='<p class="small" style="margin:0 0 4px"><b>USP-NF '+esc(c.num)+' '+esc(c.title)+'</b> <span class="muted">('+esc(c.kind)+', official as of '+esc(c.official)+'; USPNF 2026 Issue 6, published 29 May 2026; '+esc(c.section)+')</span></p>';
+    h+='<p class="small" style="margin:0 0 4px"><b>'+_ftdoc+'</b> <span class="muted">('+esc(c.kind)+'; '+esc(c.section)+')</span></p>';
     if(c.criterion){
       h+='<p class="small" style="margin:0 0 4px"><b>The chapter\u2019s own criterion (not a specification for this product):</b> '+esc(c.criterion)+'</p>';
     }

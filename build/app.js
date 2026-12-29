@@ -9466,6 +9466,17 @@ function mergedUI(a){
       var _ub=uspBlock(a);
       if(_ub) _ftp.insertAdjacentHTML('beforeend',_ub);
     }
+    /* This panel is written after the card's references were numbered, so a
+       document first named here carried no number and printed its whole
+       citation instead. Numbering runs again over the card: it clears the
+       markers it made and mints the same numbers in the same order, so the only
+       change is the pointers that arrived with this fill. */
+    try{
+      if(typeof numberReferences==='function'){
+        var _nrHost=document.querySelector('#card .card');
+        if(_nrHost) numberReferences(_nrHost);
+      }
+    }catch(e){}
   }catch(e){}
   /* 6. the tabs: pills, one selected */
   if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
