@@ -50,3 +50,84 @@ var FT_PATENT={
   "binding": false
  }
 };
+
+/* ---- what the general chapter itself says --------------------------------
+   Six tests, and for each one the general chapter that governs it, read in
+   USP-NF Online's currently official issue (USPNF 2026 Issue 6, published
+   29 May 2026) on 29 Dec 2026. Each entry carries the chapter's own official
+   date, the section the statement sits in, and the statement itself.
+
+   The rule these entries exist for: a limit is printed only where the chapter
+   states one, and then it is labelled as the chapter's criterion for the test
+   in general, never as this product's specification. Where the chapter gives
+   the method and no limit, the row prints the method and leaves the limit open,
+   naming where it would come from. No figure here was recalled or inferred: each
+   one is transcribed from the chapter text, and the wording of the chapter is
+   quoted where the exact phrasing decides the meaning.
+
+   forms: the forms the chapter is written for. On a form it is not written for
+   the row prints `outside` instead, rather than a criterion that does not apply.
+   -------------------------------------------------------------------------- */
+var FT_CHAPTER={
+ dissolution:{
+  num:'<711>',title:'Dissolution',kind:'general test',official:'1 May 2023',
+  section:'Interpretation, Acceptance Table 1',
+  criterion:'Acceptance Table 1 sets the stages in terms of Q: at S1 (6 units) each unit is not less than Q + 5%; at S2 (6 more units) the average of 12 is not less than Q and no unit is below Q - 15%; at S3 (12 more units) the average of 24 is not less than Q, not more than 2 units are below Q - 15%, and no unit is below Q - 25%.',
+  states:'The chapter states no Q of its own: \u201cThe quantity (Q) is the amount of dissolved active ingredient specified in the individual monograph, expressed as a percentage of the labeled content of the dosage unit\u201d. It also sends the apparatus, the medium, the volume, the rotation speed and the time to the individual monograph, and states no default medium, volume, speed or time for a product.',
+  limitFrom:'Q comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule'],
+  outside:'It is written for dosage forms administered orally, so it sets nothing for this form.'
+ },
+ assay:{
+  num:null,
+  states:'No general chapter sets an assay limit for a product: the Assay test, its method and its limit are the monograph\u2019s own.',
+  limitFrom:'The assay limit comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule','gel'],
+  outside:''
+ },
+ uniformity:{
+  num:'<905>',title:'Uniformity of Dosage Units',kind:'general test',official:'1 Aug 2023',
+  section:'Criteria, Solid, Semi-Solid, and Liquid Dosage Forms',
+  criterion:'The requirements are met if the acceptance value of the first 10 dosage units is less than or equal to L1%. If it is greater, the next 20 units are tested, and the requirements are met if the final acceptance value of the 30 units is at most L1% and no individual content is less than [1 - (0.01)(L2)]M nor more than [1 + (0.01)(L2)]M. Unless otherwise specified, L1 is 15.0 and L2 is 25.0; the acceptability constant k is 2.4 at n = 10 and 2.0 at n = 30, and T is 100.0% unless the monograph or the manufacturer states otherwise.',
+  states:'The chapter chooses the method: weight variation for uncoated tablets, film-coated tablets and hard capsules containing 25 mg or more of a drug substance that is 25% or more by weight of the dosage unit, and content uniformity for the forms that do not meet those conditions.',
+  limitFrom:'L1, L2 and T apply as the chapter states them unless the monograph for this product specifies otherwise; the record\u2019s own limit, where it holds one, is the monograph\u2019s.',
+  forms:['tablet','capsule'],
+  outside:'It states that its specification is not intended to apply to solutions, suspensions, emulsions or gels in unit-dose containers intended for local action following external, cutaneous administration, so it sets nothing for this form.'
+ },
+ disintegration:{
+  num:'<701>',title:'Disintegration',kind:'general test',official:'1 Oct 2026',
+  section:'Procedure and Criteria',
+  criterion:null,
+  states:'It sets no time for a product: \u201cCompliance with the limits on Disintegration stated in the individual monographs is required\u201d, and the test is read at \u201cthe time limit specified in the monograph\u201d. It gives the method and the apparatus: a basket-rack assembly in the immersion fluid at 37 \u00b1 2 \u00b0C, raised and lowered 29 to 32 times a minute through 53 to 57 mm, in usually 700 mL of fluid, with the disks used only where the monograph specifies them. All of the units should have disintegrated completely; if 1 or 2 fail, the test is repeated on 12 more.',
+  limitFrom:'The disintegration time comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule'],
+  outside:'It is written for tablets, capsules and granules, so it sets nothing for this form.'
+ },
+ hardness:{
+  num:'<1217>',title:'Tablet Breaking Force',kind:'general information',official:'1 May 2019',
+  section:'Introduction',
+  criterion:null,
+  states:'It says \u201cAn acceptable value for the strength of the compact must consider the intended use as well as the mechanism of release of the active ingredient(s) from the dosage form\u201d, and it gives the test and the instruments. It also says that \u201chardness\u201d, the name this row carries, is not the preferred term for the measurement: breaking force is.',
+  limitFrom:'A breaking force limit is set for the product, by its development work, its monograph or the company\u2019s SOP.',
+  forms:['tablet'],
+  outside:'It is written for tablets, so it sets nothing for this form.'
+ },
+ friability:{
+  num:'<1216>',title:'Tablet Friability',kind:'general information',official:'1 Aug 2023',
+  section:'Procedure',
+  criterion:'\u201cA weight loss from a single test or the mean of three tests of not more than 1.0% is considered acceptable for most products.\u201d The chapter adds: \u201cTypically, in the case of effervescent and chewable tablets, the friability specification may be different.\u201d',
+  states:'This is a general information chapter, not a requirement, and the 1.0% is the chapter\u2019s expectation for most products, not a specification for this one. The test itself is stated in full: a drum 283.0 to 291.0 mm in internal diameter rotating at 24 to 26 rpm, 100 rotations, a sample of whole tablets near 6.5 g or 10 tablets above 650 mg each.',
+  limitFrom:'The friability specification for this product is set by its own development work, its monograph or the company\u2019s SOP.',
+  forms:['tablet'],
+  outside:'It is written for compressed, uncoated tablets, so it sets nothing for this form.'
+ },
+ water:{
+  num:'<921>',title:'Water Determination',kind:'general test',official:'1 Dec 2025',
+  section:'Introduction, Method I to Method III',
+  criterion:null,
+  states:'It gives the methods only: it says the requirement is given in the individual monograph under the heading Water, and that unless the monograph specifies otherwise the water is determined by Method Ia, direct titration.',
+  limitFrom:'The water limit comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule','gel'],
+  outside:''
+ }
+};

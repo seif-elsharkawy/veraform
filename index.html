@@ -17668,6 +17668,87 @@ var FT_PATENT={
  }
 };
 
+/* ---- what the general chapter itself says --------------------------------
+   Six tests, and for each one the general chapter that governs it, read in
+   USP-NF Online's currently official issue (USPNF 2026 Issue 6, published
+   29 May 2026) on 29 Dec 2026. Each entry carries the chapter's own official
+   date, the section the statement sits in, and the statement itself.
+
+   The rule these entries exist for: a limit is printed only where the chapter
+   states one, and then it is labelled as the chapter's criterion for the test
+   in general, never as this product's specification. Where the chapter gives
+   the method and no limit, the row prints the method and leaves the limit open,
+   naming where it would come from. No figure here was recalled or inferred: each
+   one is transcribed from the chapter text, and the wording of the chapter is
+   quoted where the exact phrasing decides the meaning.
+
+   forms: the forms the chapter is written for. On a form it is not written for
+   the row prints `outside` instead, rather than a criterion that does not apply.
+   -------------------------------------------------------------------------- */
+var FT_CHAPTER={
+ dissolution:{
+  num:'<711>',title:'Dissolution',kind:'general test',official:'1 May 2023',
+  section:'Interpretation, Acceptance Table 1',
+  criterion:'Acceptance Table 1 sets the stages in terms of Q: at S1 (6 units) each unit is not less than Q + 5%; at S2 (6 more units) the average of 12 is not less than Q and no unit is below Q - 15%; at S3 (12 more units) the average of 24 is not less than Q, not more than 2 units are below Q - 15%, and no unit is below Q - 25%.',
+  states:'The chapter states no Q of its own: \u201cThe quantity (Q) is the amount of dissolved active ingredient specified in the individual monograph, expressed as a percentage of the labeled content of the dosage unit\u201d. It also sends the apparatus, the medium, the volume, the rotation speed and the time to the individual monograph, and states no default medium, volume, speed or time for a product.',
+  limitFrom:'Q comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule'],
+  outside:'It is written for dosage forms administered orally, so it sets nothing for this form.'
+ },
+ assay:{
+  num:null,
+  states:'No general chapter sets an assay limit for a product: the Assay test, its method and its limit are the monograph\u2019s own.',
+  limitFrom:'The assay limit comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule','gel'],
+  outside:''
+ },
+ uniformity:{
+  num:'<905>',title:'Uniformity of Dosage Units',kind:'general test',official:'1 Aug 2023',
+  section:'Criteria, Solid, Semi-Solid, and Liquid Dosage Forms',
+  criterion:'The requirements are met if the acceptance value of the first 10 dosage units is less than or equal to L1%. If it is greater, the next 20 units are tested, and the requirements are met if the final acceptance value of the 30 units is at most L1% and no individual content is less than [1 - (0.01)(L2)]M nor more than [1 + (0.01)(L2)]M. Unless otherwise specified, L1 is 15.0 and L2 is 25.0; the acceptability constant k is 2.4 at n = 10 and 2.0 at n = 30, and T is 100.0% unless the monograph or the manufacturer states otherwise.',
+  states:'The chapter chooses the method: weight variation for uncoated tablets, film-coated tablets and hard capsules containing 25 mg or more of a drug substance that is 25% or more by weight of the dosage unit, and content uniformity for the forms that do not meet those conditions.',
+  limitFrom:'L1, L2 and T apply as the chapter states them unless the monograph for this product specifies otherwise; the record\u2019s own limit, where it holds one, is the monograph\u2019s.',
+  forms:['tablet','capsule'],
+  outside:'It states that its specification is not intended to apply to solutions, suspensions, emulsions or gels in unit-dose containers intended for local action following external, cutaneous administration, so it sets nothing for this form.'
+ },
+ disintegration:{
+  num:'<701>',title:'Disintegration',kind:'general test',official:'1 Oct 2026',
+  section:'Procedure and Criteria',
+  criterion:null,
+  states:'It sets no time for a product: \u201cCompliance with the limits on Disintegration stated in the individual monographs is required\u201d, and the test is read at \u201cthe time limit specified in the monograph\u201d. It gives the method and the apparatus: a basket-rack assembly in the immersion fluid at 37 \u00b1 2 \u00b0C, raised and lowered 29 to 32 times a minute through 53 to 57 mm, in usually 700 mL of fluid, with the disks used only where the monograph specifies them. All of the units should have disintegrated completely; if 1 or 2 fail, the test is repeated on 12 more.',
+  limitFrom:'The disintegration time comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule'],
+  outside:'It is written for tablets, capsules and granules, so it sets nothing for this form.'
+ },
+ hardness:{
+  num:'<1217>',title:'Tablet Breaking Force',kind:'general information',official:'1 May 2019',
+  section:'Introduction',
+  criterion:null,
+  states:'It says \u201cAn acceptable value for the strength of the compact must consider the intended use as well as the mechanism of release of the active ingredient(s) from the dosage form\u201d, and it gives the test and the instruments. It also says that \u201chardness\u201d, the name this row carries, is not the preferred term for the measurement: breaking force is.',
+  limitFrom:'A breaking force limit is set for the product, by its development work, its monograph or the company\u2019s SOP.',
+  forms:['tablet'],
+  outside:'It is written for tablets, so it sets nothing for this form.'
+ },
+ friability:{
+  num:'<1216>',title:'Tablet Friability',kind:'general information',official:'1 Aug 2023',
+  section:'Procedure',
+  criterion:'\u201cA weight loss from a single test or the mean of three tests of not more than 1.0% is considered acceptable for most products.\u201d The chapter adds: \u201cTypically, in the case of effervescent and chewable tablets, the friability specification may be different.\u201d',
+  states:'This is a general information chapter, not a requirement, and the 1.0% is the chapter\u2019s expectation for most products, not a specification for this one. The test itself is stated in full: a drum 283.0 to 291.0 mm in internal diameter rotating at 24 to 26 rpm, 100 rotations, a sample of whole tablets near 6.5 g or 10 tablets above 650 mg each.',
+  limitFrom:'The friability specification for this product is set by its own development work, its monograph or the company\u2019s SOP.',
+  forms:['tablet'],
+  outside:'It is written for compressed, uncoated tablets, so it sets nothing for this form.'
+ },
+ water:{
+  num:'<921>',title:'Water Determination',kind:'general test',official:'1 Dec 2025',
+  section:'Introduction, Method I to Method III',
+  criterion:null,
+  states:'It gives the methods only: it says the requirement is given in the individual monograph under the heading Water, and that unless the monograph specifies otherwise the water is determined by Method Ia, direct titration.',
+  limitFrom:'The water limit comes from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule','gel'],
+  outside:''
+ }
+};
+
 </script>
 <script>
 /* The calculation server.
@@ -22646,7 +22727,11 @@ function dissolutionCite(a){
    always in this order, always present, each resolving to exactly one state: a
    limit on file, no limit on file, an SOP limit, or not applicable to the form.
    The empty state is designed rather than blank: 53 of 54 records hold no limit,
-   and a row that says nothing reads as missing data. */
+   and a row that says nothing reads as missing data. A row with no limit of its
+   own now carries the general chapter that governs its test and what that chapter
+   actually states (see ftChapterHtml below), so the row answers with the method
+   or the chapter's own criterion instead of a blank, and says where the product's
+   limit would come from. */
 var FT_ORDER=[['dissolution','Dissolution'],['assay','Assay'],['uniformity','Uniformity of content'],
               ['hardness','Hardness'],['friability','Friability'],['water','Water content']];
 function ftNotApplicable(test,form){
@@ -22655,22 +22740,83 @@ function ftNotApplicable(test,form){
   }
   return '';
 }
-function ftRowHtml(test,label,r,form,solid,a){
-  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
+/* A row whose record holds no limit says so, and does not stop there: the
+   general chapter that governs the test is printed under it with what the
+   chapter itself states. Where the chapter states a criterion it is labelled as
+   the chapter's criterion for the test in general, not as this product's
+   specification; where it states only the method, the row prints the method and
+   says where the limit would come from. FT_CHAPTER is in build/finished-tests.js,
+   each entry transcribed from the chapter with its official date and section. */
+var FT_NO_LIMIT='No limit is on this record for this test.';
+/* A record's dissolution limit is sometimes on file already: the USP dissolution
+   block (build/uspdiss.js) carries the monograph's Q with the test it belongs to.
+   Where it does, the row must not say the limit is missing - it says where the
+   limit is printed. The Q itself is not repeated here: that block owns it, with
+   its test name and its strength caveats. */
+var FT_Q_ELSEWHERE='No limit is on this record\u2019s own specification for this test. The monograph\u2019s Q is printed in the USP dissolution block at the foot of this tab, with the test it belongs to, and is not repeated here.';
+function ftUspLimitElsewhere(a){
+  try{
+    if(typeof uspEntry!=='function') return false;
+    var e=uspEntry(a); if(!e) return false;
+    return ((e.tests||[]).length>0)||((e.profile||[]).length>0);
+  }catch(e){}
+  return false;
+}
+function ftChapterEntry(test){
+  if(typeof FT_CHAPTER==='undefined'||!FT_CHAPTER) return null;
+  return FT_CHAPTER[test]||null;
+}
+function ftChapterHtml(test,form,ownLimit){
+  var c=ftChapterEntry(test); if(!c) return '';
+  var h='<div class="ftchap" data-chapter="'+esc(c.num||'none')+'" style="margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line)">';
+  if(!c.num){
+    h+='<p class="small" style="margin:0 0 4px">'+esc(c.states)+'</p>';
+  } else if((c.forms||[]).indexOf(form)<0){
+    h+='<p class="small" style="margin:0 0 4px"><b>USP-NF '+esc(c.num)+' '+esc(c.title)+'</b> <span class="muted">('+esc(c.kind)+', official as of '+esc(c.official)+')</span> '+esc(c.outside)+'</p>';
+    return h+'</div>';
+  } else {
+    h+='<p class="small" style="margin:0 0 4px"><b>USP-NF '+esc(c.num)+' '+esc(c.title)+'</b> <span class="muted">('+esc(c.kind)+', official as of '+esc(c.official)+'; USPNF 2026 Issue 6, published 29 May 2026; '+esc(c.section)+')</span></p>';
+    if(c.criterion){
+      h+='<p class="small" style="margin:0 0 4px"><b>The chapter\u2019s own criterion (not a specification for this product):</b> '+esc(c.criterion)+'</p>';
+    }
+    if(c.states){
+      h+='<p class="small" style="margin:0 0 4px">'+(c.criterion?'':'<b>The chapter sets no limit of its own.</b> ')+esc(c.states)+'</p>';
+    }
+  }
+  if(!ownLimit&&c.limitFrom) h+='<p class="small" style="margin:0 0 4px">'+esc(c.limitFrom)+'</p>';
+  return h+'</div>';
+}
+/* A record can carry a test the six rows do not name. Where this build holds the
+   general chapter for it, the row carries the chapter's own statement the same
+   way the six do: disintegration is the one such test a record holds today. */
+function ftExtraKey(r){
+  var t=String((r&&r.test)||'');
+  if(/^disintegration/i.test(t)) return 'disintegration';
+  return '';
+}
+function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
   h+='<div style="font-weight:600;margin-bottom:4px">'+esc(label)+'</div>';
   var na=solid?'':ftNotApplicable(test,form);
+  /* a chapter that is not written for this form explains itself, and the row
+     does not also claim a limit is missing: on a gel the two sentences would
+     contradict each other. */
+  var _ch=ftChapterEntry(test);
+  var _outOfForm=!!(_ch&&_ch.num&&(_ch.forms||[]).indexOf(form)<0);
   if(na){
     h+='<p class="small" style="margin:0">'+esc(na)+'</p>';
   } else if(!r){
-    h+='<div>No limit on file.</div>';
+    if(!_outOfForm) h+='<div>'+((test==='dissolution'&&ftUspLimitElsewhere(a))?FT_Q_ELSEWHERE:FT_NO_LIMIT)+'</div>';
+    h+=ftChapterHtml(test,form,false);
   } else if(r.sop){
-    h+='<div>'+esc(r.limit||'No limit on file.')+'</div>';
+    h+='<div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
     h+='<p class="small" style="margin:4px 0 0"><span class="cite">In-house SOP'+
        (r.sopVersion?esc(', version '+r.sopVersion):', version not stated')+
        (r.sopDate?esc(', '+r.sopDate):', date not stated')+'</span> \u00b7 a house limit, not a compendial one</p>';
+    h+=ftChapterHtml(test,form,!!r.limit);
   } else {
-    h+='<div>'+esc(r.limit||'No limit on file.')+'</div>';
+    h+='<div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
     if(r.src) h+='<p class="small" style="margin:4px 0 0"><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></p>';
+    h+=ftChapterHtml(test,form,!!r.limit);
   }
   if(test==='dissolution'){
     h+=methodsBlock(a);
@@ -22696,16 +22842,20 @@ function finishedTestsBlock(a){
   rows.forEach(function(r,i){ if(used.indexOf(i)<0) extras.push(r); });
   var any=FT_ORDER.some(function(p){ return by[p[0]]; });
   var h='<div class="ftblock" data-tests="1">';
-  h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit and its source, and a row with no limit on file says exactly that. A limit would have to come from the monograph for this product or from your SOP, and this build holds neither for the rows that say so. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
+  h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit, and where that limit comes from. A row whose record holds no limit says so, and under it the general chapter that governs the test is printed with what the chapter itself states: where the chapter states a criterion it is printed and labelled as the chapter\u2019s criterion for the test in general, not as this product\u2019s specification, and where the chapter gives only the method the row prints the method and leaves the limit to the monograph for this product or to your SOP. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
   if(!any){
-    h+='<div class="msg warn" style="margin:0 0 10px">No finished-product limit is on file for this record. The six tests this tab carries are listed below with the state of each; a limit has to come from the monograph for this product or from your SOP, and this build holds neither.</div>';
+    h+='<div class="msg warn" style="margin:0 0 10px">This record holds no finished-product limit of its own. Each of the six tests is listed below with the general chapter that governs it and what that chapter states. Nothing printed here is this product\u2019s specification: a limit labelled as the chapter\u2019s own criterion belongs to the chapter and to the test in general, and this product\u2019s limit comes from its monograph or from your SOP.</div>';
   }
   FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a); });
   if(extras.length){
     h+='<div class="ftrow" style="padding:10px 0;border-top:1px solid var(--line)"><div style="font-weight:600;margin-bottom:4px">Other tests this record carries</div>';
     extras.forEach(function(r){
-      h+='<div>'+esc(String(r.test||''))+'</div><div>'+esc(r.limit||'No limit on file.')+'</div>';
+      h+='<div>'+esc(String(r.test||''))+'</div><div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
       if(r.src) h+='<p class="small" style="margin:4px 0 0"><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></p>';
+      /* only where the row is blank: a row that already states its position on the
+         chapter would carry the same citation twice on one line */
+      var _ek=ftExtraKey(r);
+      if(_ek&&!r.limit) h+=ftChapterHtml(_ek,form,false);
       if(r.keep&&r.say) h+='<p class="small" style="margin:4px 0 0">'+esc(specSayForForm(r.say,a))+'</p>';
     });
     h+='</div>';

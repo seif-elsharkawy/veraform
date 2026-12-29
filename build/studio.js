@@ -4749,7 +4749,11 @@ function dissolutionCite(a){
    always in this order, always present, each resolving to exactly one state: a
    limit on file, no limit on file, an SOP limit, or not applicable to the form.
    The empty state is designed rather than blank: 53 of 54 records hold no limit,
-   and a row that says nothing reads as missing data. */
+   and a row that says nothing reads as missing data. A row with no limit of its
+   own now carries the general chapter that governs its test and what that chapter
+   actually states (see ftChapterHtml below), so the row answers with the method
+   or the chapter's own criterion instead of a blank, and says where the product's
+   limit would come from. */
 var FT_ORDER=[['dissolution','Dissolution'],['assay','Assay'],['uniformity','Uniformity of content'],
               ['hardness','Hardness'],['friability','Friability'],['water','Water content']];
 function ftNotApplicable(test,form){
@@ -4758,22 +4762,83 @@ function ftNotApplicable(test,form){
   }
   return '';
 }
-function ftRowHtml(test,label,r,form,solid,a){
-  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
+/* A row whose record holds no limit says so, and does not stop there: the
+   general chapter that governs the test is printed under it with what the
+   chapter itself states. Where the chapter states a criterion it is labelled as
+   the chapter's criterion for the test in general, not as this product's
+   specification; where it states only the method, the row prints the method and
+   says where the limit would come from. FT_CHAPTER is in build/finished-tests.js,
+   each entry transcribed from the chapter with its official date and section. */
+var FT_NO_LIMIT='No limit is on this record for this test.';
+/* A record's dissolution limit is sometimes on file already: the USP dissolution
+   block (build/uspdiss.js) carries the monograph's Q with the test it belongs to.
+   Where it does, the row must not say the limit is missing - it says where the
+   limit is printed. The Q itself is not repeated here: that block owns it, with
+   its test name and its strength caveats. */
+var FT_Q_ELSEWHERE='No limit is on this record\u2019s own specification for this test. The monograph\u2019s Q is printed in the USP dissolution block at the foot of this tab, with the test it belongs to, and is not repeated here.';
+function ftUspLimitElsewhere(a){
+  try{
+    if(typeof uspEntry!=='function') return false;
+    var e=uspEntry(a); if(!e) return false;
+    return ((e.tests||[]).length>0)||((e.profile||[]).length>0);
+  }catch(e){}
+  return false;
+}
+function ftChapterEntry(test){
+  if(typeof FT_CHAPTER==='undefined'||!FT_CHAPTER) return null;
+  return FT_CHAPTER[test]||null;
+}
+function ftChapterHtml(test,form,ownLimit){
+  var c=ftChapterEntry(test); if(!c) return '';
+  var h='<div class="ftchap" data-chapter="'+esc(c.num||'none')+'" style="margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line)">';
+  if(!c.num){
+    h+='<p class="small" style="margin:0 0 4px">'+esc(c.states)+'</p>';
+  } else if((c.forms||[]).indexOf(form)<0){
+    h+='<p class="small" style="margin:0 0 4px"><b>USP-NF '+esc(c.num)+' '+esc(c.title)+'</b> <span class="muted">('+esc(c.kind)+', official as of '+esc(c.official)+')</span> '+esc(c.outside)+'</p>';
+    return h+'</div>';
+  } else {
+    h+='<p class="small" style="margin:0 0 4px"><b>USP-NF '+esc(c.num)+' '+esc(c.title)+'</b> <span class="muted">('+esc(c.kind)+', official as of '+esc(c.official)+'; USPNF 2026 Issue 6, published 29 May 2026; '+esc(c.section)+')</span></p>';
+    if(c.criterion){
+      h+='<p class="small" style="margin:0 0 4px"><b>The chapter\u2019s own criterion (not a specification for this product):</b> '+esc(c.criterion)+'</p>';
+    }
+    if(c.states){
+      h+='<p class="small" style="margin:0 0 4px">'+(c.criterion?'':'<b>The chapter sets no limit of its own.</b> ')+esc(c.states)+'</p>';
+    }
+  }
+  if(!ownLimit&&c.limitFrom) h+='<p class="small" style="margin:0 0 4px">'+esc(c.limitFrom)+'</p>';
+  return h+'</div>';
+}
+/* A record can carry a test the six rows do not name. Where this build holds the
+   general chapter for it, the row carries the chapter's own statement the same
+   way the six do: disintegration is the one such test a record holds today. */
+function ftExtraKey(r){
+  var t=String((r&&r.test)||'');
+  if(/^disintegration/i.test(t)) return 'disintegration';
+  return '';
+}
+function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
   h+='<div style="font-weight:600;margin-bottom:4px">'+esc(label)+'</div>';
   var na=solid?'':ftNotApplicable(test,form);
+  /* a chapter that is not written for this form explains itself, and the row
+     does not also claim a limit is missing: on a gel the two sentences would
+     contradict each other. */
+  var _ch=ftChapterEntry(test);
+  var _outOfForm=!!(_ch&&_ch.num&&(_ch.forms||[]).indexOf(form)<0);
   if(na){
     h+='<p class="small" style="margin:0">'+esc(na)+'</p>';
   } else if(!r){
-    h+='<div>No limit on file.</div>';
+    if(!_outOfForm) h+='<div>'+((test==='dissolution'&&ftUspLimitElsewhere(a))?FT_Q_ELSEWHERE:FT_NO_LIMIT)+'</div>';
+    h+=ftChapterHtml(test,form,false);
   } else if(r.sop){
-    h+='<div>'+esc(r.limit||'No limit on file.')+'</div>';
+    h+='<div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
     h+='<p class="small" style="margin:4px 0 0"><span class="cite">In-house SOP'+
        (r.sopVersion?esc(', version '+r.sopVersion):', version not stated')+
        (r.sopDate?esc(', '+r.sopDate):', date not stated')+'</span> \u00b7 a house limit, not a compendial one</p>';
+    h+=ftChapterHtml(test,form,!!r.limit);
   } else {
-    h+='<div>'+esc(r.limit||'No limit on file.')+'</div>';
+    h+='<div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
     if(r.src) h+='<p class="small" style="margin:4px 0 0"><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></p>';
+    h+=ftChapterHtml(test,form,!!r.limit);
   }
   if(test==='dissolution'){
     h+=methodsBlock(a);
@@ -4799,16 +4864,20 @@ function finishedTestsBlock(a){
   rows.forEach(function(r,i){ if(used.indexOf(i)<0) extras.push(r); });
   var any=FT_ORDER.some(function(p){ return by[p[0]]; });
   var h='<div class="ftblock" data-tests="1">';
-  h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit and its source, and a row with no limit on file says exactly that. A limit would have to come from the monograph for this product or from your SOP, and this build holds neither for the rows that say so. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
+  h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit, and where that limit comes from. A row whose record holds no limit says so, and under it the general chapter that governs the test is printed with what the chapter itself states: where the chapter states a criterion it is printed and labelled as the chapter\u2019s criterion for the test in general, not as this product\u2019s specification, and where the chapter gives only the method the row prints the method and leaves the limit to the monograph for this product or to your SOP. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
   if(!any){
-    h+='<div class="msg warn" style="margin:0 0 10px">No finished-product limit is on file for this record. The six tests this tab carries are listed below with the state of each; a limit has to come from the monograph for this product or from your SOP, and this build holds neither.</div>';
+    h+='<div class="msg warn" style="margin:0 0 10px">This record holds no finished-product limit of its own. Each of the six tests is listed below with the general chapter that governs it and what that chapter states. Nothing printed here is this product\u2019s specification: a limit labelled as the chapter\u2019s own criterion belongs to the chapter and to the test in general, and this product\u2019s limit comes from its monograph or from your SOP.</div>';
   }
   FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a); });
   if(extras.length){
     h+='<div class="ftrow" style="padding:10px 0;border-top:1px solid var(--line)"><div style="font-weight:600;margin-bottom:4px">Other tests this record carries</div>';
     extras.forEach(function(r){
-      h+='<div>'+esc(String(r.test||''))+'</div><div>'+esc(r.limit||'No limit on file.')+'</div>';
+      h+='<div>'+esc(String(r.test||''))+'</div><div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
       if(r.src) h+='<p class="small" style="margin:4px 0 0"><span class="cite" data-cite="'+esc(r.src)+'">'+esc(specShort(r.src))+'</span></p>';
+      /* only where the row is blank: a row that already states its position on the
+         chapter would carry the same citation twice on one line */
+      var _ek=ftExtraKey(r);
+      if(_ek&&!r.limit) h+=ftChapterHtml(_ek,form,false);
       if(r.keep&&r.say) h+='<p class="small" style="margin:4px 0 0">'+esc(specSayForForm(r.say,a))+'</p>';
     });
     h+='</div>';
