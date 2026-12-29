@@ -1102,6 +1102,19 @@ var REFLOC_MORE36={
 };
 (function(){for(var k in REFLOC_MORE36){REFLOC[k]=REFLOC[k]||{};for(var s36 in REFLOC_MORE36[k]){REFLOC[k][s36]=REFLOC_MORE36[k][s36];}}})();
 
+/* THE FEMARA SMPC: the strengths and the excipient list the card reads are in
+   sections 2 and 6.1 of it. */
+var REFLOC_MORE37={
+ "letrozole": {
+  "s-lntquxnpqb": {
+   "loc": "sections 2 and 6.1",
+   "what": "section 2, qualitative and quantitative composition: each film-coated tablet contains 2.5 mg letrozole, with 61.5 mg lactose monohydrate as the excipient of known effect; section 6.1, list of excipients: lactose monohydrate, microcrystalline cellulose, maize starch, sodium starch glycolate, magnesium stearate and colloidal anhydrous silica, with a coating of hypromellose, talc, macrogol 8000, titanium dioxide and iron oxide yellow",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE37){REFLOC[k]=REFLOC[k]||{};for(var s37 in REFLOC_MORE37[k]){REFLOC[k][s37]=REFLOC_MORE37[k][s37];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
@@ -1123,8 +1136,6 @@ var REFLOC_MISSING=[
   "why": "Table 1 carries no lacosamide row"},
  {"record": "vitamind3", "id": "s-32zlmy7dhr",
   "why": "Table 1's only vitamin D row is 'vitamin d, ergocalciferol (Drisdol)', the D2 form; no colecalciferol row was seen, so no row was recorded"},
- {"record": "letrozole", "id": "s-lntquxnpqb",
-  "why": "the emc page came back without the SmPC text (327 lines, no letrozole content), so no section was seen"},
  {"record": "levofloxacin", "id": "s-3vxk4jownd",
   "why": "the Egyptian database is a script-driven site whose page carries no product content when fetched; its locator would be the product record itself, which was not seen"},
  {"record": "metronidazole-200", "id": "s-zbs5tf2fgp",
