@@ -8115,6 +8115,31 @@ function vfLongDate(iso){
   var mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
   return String(Number(m[3]))+' '+mo[Number(m[2])-1]+' '+m[1];
 }
+/* START A DEVELOPMENT TRIAL FROM THE TOP OF THE RECORD.
+   Presses the Development Trials tab the card already draws, then puts the
+   reader at the trial form that tab already contains and leaves the caret in
+   its first field. Nothing here builds a form, reads a record or writes a
+   value: the form, its fields and its data are the ones the tab has always
+   had, so the two ways in cannot drift apart. */
+function startTrialFromHead(){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return;
+    var btns=Array.prototype.slice.call(host.querySelectorAll('.secbtn'));
+    var tab=null;
+    for(var i=0;i<btns.length;i++){
+      if((btns[i].textContent||'').replace(/\s+/g,' ').trim()==='Trials'){ tab=btns[i]; break; }
+    }
+    if(!tab) return;
+    if(!tab.classList.contains('on')) tab.click();
+    var form=host.querySelector('[data-trialentry],[data-trialnone]');
+    if(!form) return;
+    var off=((typeof stackH==='function')?(stackH()||0):0)+10;
+    if(typeof _scrollToEl==='function') _scrollToEl(form,off); else form.scrollIntoView({block:'start'});
+    var f=form.querySelector('input.tin, select, input');
+    if(f&&f.focus){ try{ f.focus({preventScroll:true}); }catch(e){ try{ f.focus(); }catch(e2){} } }
+  }catch(e){}
+}
+window.startTrialFromHead=startTrialFromHead;
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
@@ -8163,6 +8188,31 @@ function mergedUI(a){
     if(sc.textContent!==_sct.text) sc.textContent=_sct.text;
     if(sub&&sub.parentNode===id) id.insertBefore(sc,sub.nextSibling);
     else if(sc.parentNode!==id) id.appendChild(sc);
+  }catch(e){}
+  /* START A DEVELOPMENT TRIAL FROM THE TOP OF THE RECORD.
+     The trial loop is the tool's own idea, and the trial data is what makes the
+     rest of the card worth comparing, but the only way in was the third tab.
+     This is a second way in, not a new flow: it presses the tab the card
+     already has, and puts the reader at the form that tab already draws, with
+     the same fields and the same record behind them. It is not offered on a
+     record with no formula, because there is no batch to record against and a
+     button there would promise a form the record cannot support. */
+  try{
+    var st=host.querySelector('.starttrial');
+    var _canTrial=!!((a&&a.formula&&a.formula.length)||(a&&a.capsule&&a.capsule.formula&&a.capsule.formula.length));
+    if(!st){ st=document.createElement('button'); st.type='button'; st.className='starttrial'; st.setAttribute('data-starttrial','1'); }
+    if(st.textContent!=='Start a development trial') st.textContent='Start a development trial';
+    st.hidden=!_canTrial;
+    st.onclick=function(ev){
+      if(ev&&ev.stopPropagation) ev.stopPropagation();
+      if(ev&&ev.preventDefault) ev.preventDefault();
+      startTrialFromHead(); return false;
+    };
+    if(_canTrial){
+      var _sa=host.querySelector('.srccheck')||sub;
+      if(_sa&&_sa.parentNode===id) id.insertBefore(st,_sa.nextSibling);
+      else if(st.parentNode!==id) id.appendChild(st);
+    }
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
