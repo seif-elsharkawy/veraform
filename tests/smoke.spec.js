@@ -274,6 +274,35 @@ test('the sixth tab opens on a record drawn by its own renderer, and its panel s
   }
 });
 
+// A record this tool does not build draws its own card, and the six tests were
+// drawn into that card as well as into their tab. The loose copy sat at card
+// level, where no panel claimed it: it printed under every tab, and on the
+// printed sheet beside the open tab's own copy. The tab is the one place they
+// belong, so the count is asserted exactly here, the way the tab count is
+// asserted above.
+test('the six tests print once, and only on their own tab, on a documented-composition record', async ({
+  page,
+}) => {
+  await openRecord(page, 'omeprazole');
+
+  // #card, not #card .card: the copy that leaked sat beside the card element,
+  // inside the container the page renders into, where the sweep never looked
+  const tests = page.locator('#card [data-tests]');
+  await expect(tests).toHaveCount(1);
+  await expect(tests, 'the six tests print before their tab is chosen').toBeHidden();
+
+  await card(page).locator('.secbar .secbtn:text-is("Finished-product tests")').click();
+  await expect(tests).toBeVisible();
+  await expect(tests).toContainText('Six tests, always in this order');
+
+  // the first tab on this record is labelled "What this record has", not
+  // "Composition": the label follows the record, the panel name does not
+  for (const label of ['Risk assessment', 'Trials', 'Sources']) {
+    await card(page).locator(`.secbar .secbtn:text-is("${label}")`).click();
+    await expect(tests, `the six tests printed under the ${label} tab`).toBeHidden();
+  }
+});
+
 test('a sample of records across the forms opens without refusal at its own dose', async ({
   page,
 }) => {
