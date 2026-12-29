@@ -987,6 +987,25 @@ var REFLOC_MORE28={
 };
 (function(){for(var k in REFLOC_MORE28){REFLOC[k]=REFLOC[k]||{};for(var s28 in REFLOC_MORE28[k]){REFLOC[k][s28]=REFLOC_MORE28[k][s28];}}})();
 
+/* TWO MORE ROWS OF THE NICHD TABLE: the row each card reads. */
+var REFLOC_MORE29={
+ "ciprofloxacin": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 69",
+   "what": "row 69 of Table 1, the table of 382 products: ciprofloxacin HCl, trade name Cipro, BCS class 3",
+   "read": "2026-12-29"
+  }
+ },
+ "celecoxib-200-tablet": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 61",
+   "what": "row 61 of Table 1, the table of 382 products: celecoxib, trade name Celebrex, BCS class 2",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE29){REFLOC[k]=REFLOC[k]||{};for(var s29 in REFLOC_MORE29[k]){REFLOC[k][s29]=REFLOC_MORE29[k][s29];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
