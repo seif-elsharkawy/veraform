@@ -6995,7 +6995,12 @@ function mdEnsurePrint(){
         if(!_bn){
           _bn=document.createElement('span');
           _bn.className='small mdbriefnote';
-          _bn.textContent=MDBRIEFNOTE;
+          /* TWO CONTROLS SIT IN THIS ROW AND THEY PRINT DIFFERENT THINGS: the brief
+             prints the whole record, the one beside it prints the tab the reader is
+             on. One sentence promising the formula under both was false under the
+             second, so the note says which is which and the long description of the
+             brief stays on the brief button's own title. */
+          _bn.textContent='The brief prints the whole record on one A4 sheet; the control beside it prints the tab you are reading.';
         }
         /* one fixed order in the row on every render: brief, tab print, note */
         _row.appendChild(_bbtn);

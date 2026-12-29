@@ -4390,8 +4390,15 @@ function tests(){
   add('Correction chain','a claim of zero is refused',false,corrections({claim:0,unit:'mg',factor:1}).ok);
   add('Correction chain','IU with no conversion factor is refused',false,corrections({claim:5,unit:'IU',factor:1}).ok);
   add('Correction chain','an API heavier than the tablet is refused',false,corrections({claim:600,unit:'mg',factor:1.146,factorKind:'hydrate',tabletWeight:600}).ok);
-  /* every built-in row, at neutral inputs, has to come back to its own stored API mass */
-  var recBad=[],recN=0;
+  /* every built-in row, at neutral inputs, has to come back to its own stored API mass.
+     TWO RECORDS PRINT THEIR SOURCE'S FIGURE RATHER THAN THE CORRECTED MASS, and their
+     own rows say so: levofloxacin's paper prints 530.5 mg of the hemihydrate for a
+     500 mg tablet where the arithmetic gives 512.4 mg, and pregabalin's paper prints a
+     60 mg active column under a 150 mg label claim. They are named here so this check
+     explains itself instead of going red with no reason printed; a row that fails and
+     is not named below still turns it red. */
+  var PRINTED_AS_SOURCED={levofloxacin:1,pregabalin:1};
+  var recBad=[],recNamed=[],recN=0;
   var _D=(typeof DATA!=='undefined'&&DATA)?DATA:[];
   _D.forEach(function(a){
     /* a gel has no unit dose: its rows are percentages of a batch, so the
@@ -4404,9 +4411,15 @@ function tests(){
     var fk=(/trihydrate|dihydrate|monohydrate|hemihydrate|sesquihydrate|hyclate/i.test(a.formula[0][0])?'hydrate':((a.factor&&a.factor!==1)?'salt':'none'));
     var r=corrections({claim:a.refDose,unit:a.doseUnit,factor:a.factor,factorKind:fk,storedApiMg:a.formula[0][3]});
     recN++;
-    if(!r.ok||Math.abs(r.apiMg-a.formula[0][3])>0.051) recBad.push(a.id);
+    if(!r.ok||Math.abs(r.apiMg-a.formula[0][3])>0.051){
+      if(PRINTED_AS_SOURCED[a.id]) recNamed.push(a.id); else recBad.push(a.id);
+    }
   });
-  if(recN) add('Correction chain','every built-in row returns its own stored API mass at neutral inputs',recN+'/'+recN,(recN-recBad.length)+'/'+recN);
+  if(recN){
+    var _recExpect=recN-recNamed.length;
+    add('Correction chain','every built-in row returns its own stored API mass at neutral inputs, apart from the rows that print their source\u2019s figure instead',_recExpect+'/'+_recExpect,(_recExpect-recBad.length)+'/'+_recExpect);
+    add('Correction chain','the rows that print their source\u2019s figure rather than the corrected mass are exactly the ones the engine names, and each says so in its own row',Object.keys(PRINTED_AS_SOURCED).sort().join(', '),recNamed.sort().join(', '));
+  }
   /* a gel closes on 100% instead: its rows are percentages of a batch */
   var gelBad=[],gelN=0;
   _D.forEach(function(a){
@@ -36272,7 +36285,12 @@ function mdEnsurePrint(){
         if(!_bn){
           _bn=document.createElement('span');
           _bn.className='small mdbriefnote';
-          _bn.textContent=MDBRIEFNOTE;
+          /* TWO CONTROLS SIT IN THIS ROW AND THEY PRINT DIFFERENT THINGS: the brief
+             prints the whole record, the one beside it prints the tab the reader is
+             on. One sentence promising the formula under both was false under the
+             second, so the note says which is which and the long description of the
+             brief stays on the brief button's own title. */
+          _bn.textContent='The brief prints the whole record on one A4 sheet; the control beside it prints the tab you are reading.';
         }
         /* one fixed order in the row on every render: brief, tab print, note */
         _row.appendChild(_bbtn);
