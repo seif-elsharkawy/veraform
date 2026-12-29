@@ -336,9 +336,22 @@ function _recTotal(){ try{ return (typeof DATA!=='undefined'&&DATA)?DATA.length:
    arrives in - the drafts view - both tabs were inert: pressing "Searches that
    found nothing" changed nothing at all. */
 function bindDraftTabs(){
-  var tb2=document.getElementById('draftTabs');
-  if(tb2) tb2.onclick=function(e){ var b=e.target.closest?e.target.closest('[data-dv]'):null; if(b) openDrafts(b.getAttribute('data-dv')); };
+  /* ONE DELEGATED LISTENER, REGISTERED ONCE. Binding the tab bar per branch
+     missed the branch that matters most: the signed-in owner with the drafts
+     read, which ends the function without a bind, so the searches tab was
+     inert for the owner while it worked for a signed-out reader. A single
+     listener on the document cannot be missed by a branch, present or future. */
+  if(bindDraftTabs.done) return;
+  bindDraftTabs.done=true;
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-dv]'):null;
+    if(b&&b.closest&&b.closest('#draftTabs')){ openDrafts(b.getAttribute('data-dv')); }
+  },true);
 }
+/* registered at load, not on first use: the signed-in owner's first open lands
+   in the branch that ends without a bind, so a listener registered lazily would
+   never be there for exactly the reader who needs it. */
+bindDraftTabs();
 function openDrafts(view){
   view=view||'drafts';
   var tabs='<div class="seg" id="draftTabs" style="margin:0 0 10px">'+
