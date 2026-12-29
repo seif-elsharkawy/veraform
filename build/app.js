@@ -2384,22 +2384,41 @@ function srcWatch(a){
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
-    /* The first thing on the face of a record this tool does not build is the
-       sentence that says so. It is written here, in the card's own render, as
-       the card's first child: a line added after the card is drawn is a line the
-       next render can move or drop, and the section classifier moves every
-       child of the card into a tab unless it is told otherwise.
+    /* A record this tool does not build gets the same shell as every other
+       card: one .card, its head, and the section classifier run over it. The
+       card's own renderer opens that .card, so this branch adds no second one;
+       what it adds is everything the composition path puts inside it, in the
+       same order, and the classifier call that turns those blocks into tabs.
+
+       The sentence that says there is no formula here is written as a direct
+       child of the card, right under the name, and it is held out of the panels
+       by the classifier's own skipList, which already names .stubline: it reads
+       on the face above the tabs, on every record, however many rows it has.
 
        The six finished-product tests are not drawn here. They are the sixth
        tab's content, and the tab builder fills that tab on every record,
        including this one, which never reaches the composition renderer. Drawn
        here as well, they printed twice: once in the tab, and once loose at card
-       level, where every render put them back and no panel claimed them, so a
-       reader met the same six tests under every tab and again on the printed
-       sheet beside the open tab's own copy. */
-    card.innerHTML='<p class="stubline" data-stubline="1">This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build a formula from them. What follows is what the record holds and where it came from. There is nothing here to measure until a formula is entered.</p>'+(typeof coverageBlock==='function'?coverageBlock(a):'')+((typeof docGapCard==='function')?docGapCard(a):'')+
-      (typeof dissolutionCite==='function'?dissolutionCite(a):'')+((window.trialForm)?window.trialForm(a):'');
+       level, where every render put them back and no panel claimed them. */
+    var _stub='This record has no formula on this tool. It is a documented composition: the amounts the document states are recorded, and the tool does not build a formula from them. What follows is what the record holds and where it came from. There is nothing here to measure until a formula is entered.';
+    /* everything the composition path puts inside its card, in the same order.
+       docGapCard closes the card div itself, so these are handed to it rather
+       than concatenated after it: a block outside the card is a block no tab
+       can claim, which is how this card lost its coverage panel, its trial form
+       and the two blocks that say what the record does not settle. */
+    var _extra=(typeof coverageBlock==='function'?coverageBlock(a):'')+
+      (typeof dissolutionCite==='function'?dissolutionCite(a):'')+
+      ((window.trialForm)?window.trialForm(a):'')+
+      ((window.unknownsBlock)?window.unknownsBlock(a):'')+
+      ((window.riskNotesBlock)?window.riskNotesBlock(a):'');
+    card.innerHTML=((typeof docGapCard==='function')?docGapCard(a,{stub:_stub,extra:_extra}):('<div class="card docgap"><h2>'+esc(a.name)+'</h2><p class="stubline" data-stubline="1">'+esc(_stub)+'</p>'+_extra+'</div>'));
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
+    try{ mergedUI(a); }catch(e){}
+    /* the section classifier runs inside mergedUI and again a beat later; a
+       group whose body ends up empty is dropped after both, so a heading never
+       outlives its content */
+    try{ dropEmptyGroups(card); }catch(e){}
+    try{ setTimeout(function(){ dropEmptyGroups(card); },0); setTimeout(function(){ dropEmptyGroups(card); },400); }catch(e){}
     try{ history.replaceState(null,'','#api='+a.id); }catch(e){}
     return;
   }

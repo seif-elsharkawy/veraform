@@ -3494,9 +3494,16 @@ window.CLOUD=CLOUD;
    amounts, name three excipients without amounts, and publish no tablet
    weight. Nothing here is calculated, and no percentage is printed, because a
    percentage would need a denominator the documents do not give. */
-function docGapCard(a){
+function docGapCard(a,o){
+  o=o||{};
   var d=a.docgap||{};
   var h=vfCardHead(a,{extraClass:'docgap'});
+  /* the sentence that says this record has no formula is the card's own, so it
+     is written here, inside the card and directly under its name. A line added
+     after the card is drawn is a line the next render can move or drop, and the
+     section classifier moves every child of the card into a tab unless it is
+     told otherwise: this one carries .stubline, which the skipList names. */
+  if(o.stub) h+='<p class="stubline" data-stubline="1">'+esc(o.stub)+'</p>';
   /* The card is shaped like every other card, so before the reader looks for
      numbers that were never going to be here, it says in one sentence what this
      record is and what it holds. It is written into the card's own render, not
@@ -3575,6 +3582,10 @@ function docGapCard(a){
   try{
     if(typeof window.chemBlock==='function'){ h+='<details open><summary>Chemical data</summary><div class="body">'+chemBlock(a)+'</div></details>'; }
   }catch(e){}
+  /* the blocks the composition path adds inside its own card, handed in
+     rather than appended: this function closes the card div itself, so anything
+     concatenated after it lands outside the card and no tab can claim it */
+  if(o.extra) h+=o.extra;
   h+='<p class="small" style="margin-top:10px">'+(d.percentColumn?("This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool and it carries no badge that claims a formula. The percentage column is this tool's arithmetic on the document's masses, and nothing else on it is calculated."):("This record is listed so that a search for it ends somewhere honest. It is not one of the records built on this tool, it carries no badge that claims a formula, and nothing on it is calculated."))+'</p>';
   h+='</div>';
   return h;
