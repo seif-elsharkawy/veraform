@@ -4474,6 +4474,13 @@ function mbTable(res,label,a){
        the columns are this table's own */
     h+=vfCompRow({
       attrs:'class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"',
+      /* only a row with a calculation step of its own carries the trace control:
+         an excipient row has no step, and a control that lands on the mass
+         balance is not the trace for that row, so it is left off */
+            /* every row has a trace it can open: the active row's own arithmetic is
+         the drug-loading step, and an excipient row's mg and % are the mass
+         balance. Nothing is taken out of the markup, so the printed brief and
+         the card text stay exactly what they were. */
       nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a),
       calc:vfCalcLine({basis:'tablet',tw:_twR,pct:dpCol,amount:dm,weightLabel:label,
         owner:_colPct,isRemainder:(srcKind(r.rsrc)==='remainder'),mismatch:_mis}),
@@ -4565,8 +4572,11 @@ function mbTable(res,label,a){
 function auditBlock(res,rec){
   var a=res.audit||[]; if(!a.length) return '';
   var h='<div class="audit">';
-  a.forEach(function(s){
-    h+='<div class="astep"><div class="asn">'+s.n+'</div><div class="asb"><div class="ast">'+esc(s.title)+'</div>';
+  a.forEach(function(s,si){
+    /* the key the row control looks for: the drug-loading step is where a
+       composition row's arithmetic is shown */
+    var _k=/^Drug loading/i.test(String(s.title||''))?'api':'';
+    h+='<div class="astep" data-astep="'+si+'"'+(_k?' data-tstep="'+_k+'"':'')+'><div class="asn">'+s.n+'</div><div class="asb"><div class="ast">'+esc(s.title)+'</div>';
     if(s.eq) h+='<div class="aseq">'+esc(s.eq)+'</div>';
     if(s.sub) h+='<div class="assub">'+esc(s.sub)+'</div>';
     if(s.res) h+='<div class="asres">= '+esc(s.res)+'</div>';

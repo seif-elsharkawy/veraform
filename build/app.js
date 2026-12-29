@@ -2181,6 +2181,73 @@ function openVerForm(apiId,recId){
     verSave(); closeSheet(); renderCard();
   };
 }
+/* ---- the two controls that now go somewhere -------------------------------
+   Both used to call a sheet that returned without drawing anything, so a reader
+   clicked a primary button and nothing happened. They are navigation now: the
+   tab, the step, and the scroll. Nothing new is drawn and no figure changes. */
+function mdGoTab(name){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return null;
+    var id=(window.S&&window.S.id)||null;
+    var a=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
+    if(!a) return null;
+    try{ S.mdtab=name; }catch(e){}
+    host.setAttribute('data-mdtab',name);
+    try{ mergedUI(a); }catch(e){}
+    try{ _mdShowPanel(name); }catch(e){}
+    try{ mdPrintLabel(name); }catch(e){}
+    try{
+      Array.prototype.forEach.call(host.querySelectorAll('.secbtn'),function(b){
+        var on=(b.textContent||'').trim()===(TABLABEL[name]||name);
+        b.className='secbtn'+(on?' on':'');
+      });
+    }catch(e){}
+    return host;
+  }catch(e){ return null; }
+}
+function mdGoTo(el){
+  if(!el) return;
+  try{
+    var y=el.getBoundingClientRect().top+(window.scrollY||0)-130;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    el.classList.add('flash');
+    setTimeout(function(){ el.classList.remove('flash'); },2600);
+  }catch(e){}
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest) return;
+  var rt=t.closest('.rowtrace');
+  if(rt){
+    e.preventDefault(); e.stopPropagation();
+    var key=rt.getAttribute('data-tstep')||'';
+    if(!mdGoTab('Calculation & Traceability')) return;
+    setTimeout(function(){
+      var p=document.querySelector('.mdpanel[data-tab="Calculation & Traceability"]');
+      if(!p) return;
+      var sec=p.querySelector('.csect[data-csect="Mass balance"]');
+      var step=key?p.querySelector('[data-tstep="'+key+'"]:not(.rowtrace)'):null;
+      if(step){ var sc=step.closest('.csect'); if(sc) sc.setAttribute('open',''); mdGoTo(step); return; }
+      if(sec){ sec.setAttribute('open',''); mdGoTo(sec); }
+    },170);
+    return;
+  }
+  var nb=t.closest('[data-new]');
+  if(nb){
+    e.preventDefault(); e.stopPropagation();
+    if(!mdGoTab('Development Trials')) return;
+    setTimeout(function(){
+      var p=document.querySelector('.mdpanel[data-tab="Development Trials"]');
+      if(!p) return;
+      var sec=p.querySelector('.csect[data-csect="Trial record"]');
+      if(sec) sec.setAttribute('open','');
+      var first=sec?sec.querySelector('input:not([type=checkbox]), select, textarea'):null;
+      if(first){ try{ first.focus({preventScroll:true}); }catch(e){} mdGoTo(first); }
+      else if(sec) mdGoTo(sec);
+    },170);
+    return;
+  }
+},true);
 document.addEventListener('click',function(e){
   var t=e.target;
   if(!t||!t.getAttribute) return;
@@ -9706,6 +9773,24 @@ function mergedUI(a){
       if(tb&&tb!=='Composition') groupTabSections(pn);
     });
   }catch(e){}
+  /* a row control whose step this record does not hold comes off the row rather
+     than sitting there doing nothing. Counted, so the number is reportable. */
+  try{
+    var _cp=document.querySelector('.mdpanel[data-tab="Calculation & Traceability"]');
+    var _has={};
+    if(_cp){
+      Array.prototype.forEach.call(_cp.querySelectorAll('[data-tstep]:not(.rowtrace)'),function(x){ _has[x.getAttribute('data-tstep')]=1; });
+      /* the control beside the mass balance lands on the Mass balance section */
+      if(_cp.querySelector('.csect[data-csect="Mass balance"]')) _has['balance']=1;
+    }
+    var _gone=0;
+    Array.prototype.forEach.call(document.querySelectorAll('#card .rowtrace'),function(b){
+      var off=b.classList.contains('rowtrace-off')||!_has[b.getAttribute('data-tstep')||''];
+      if(off&&b.style.display!=='none'){ b.style.display='none'; b.setAttribute('tabindex','-1'); b.setAttribute('aria-hidden','true'); _gone++; }
+    });
+    if(_gone){ try{ host.setAttribute('data-rowtrace-off',String(_gone)); }catch(e){} }
+  }catch(e){}
+
   try{
     buildNameStrip();
     /* the copy is rebuilt by this function and by the panels it opens, so the
