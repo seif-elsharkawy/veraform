@@ -39202,7 +39202,14 @@ function mergedUI(a){
        it goes at the top of the Composition tab instead of disappearing, because
        a control that exists on some records and not others reads as missing */
     if(!_cmpP) _cmpP=document.querySelector('.mdpanel[data-tab="Composition"]');
-    if(_cmpP&&!_cmpP.querySelector('[data-cmpopen]')){
+    /* the section grouping moves the bar into whichever section it lands in, so
+       the guard below never sees the copy an earlier render placed: every tab
+       switch added another one and they piled up in Formula Summary. Clear the
+       whole Composition panel first, then place exactly one. */
+    try{
+      Array.prototype.forEach.call(document.querySelectorAll('.mdpanel[data-tab="Composition"] .cmpbar'),function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
+    }catch(e){}
+    if(_cmpP){
       var _bar=document.createElement('div'); _bar.className='cmpbar';
       _bar.innerHTML='<button type="button" class="cmpbtn" data-cmpopen="1">Compare with another record</button>';
       _cmpP.insertBefore(_bar,_cmpP.firstChild);
