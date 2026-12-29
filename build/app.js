@@ -2774,7 +2774,8 @@ function renderCard(){
       if(_val==null||String(_val).trim()===''){
         _val='Not recorded in this build. The field exists so it can be filled; an empty field here means this tool has not recorded it, not that no such data exists.';
       }
-      h+='<div><b>'+esc(x[0])+'</b>'+esc(_val)+'</div>';
+      var _isPH=(x[0]==='pH target'||x[0]==='pH stability');
+      h+='<div><b>'+esc(x[0])+'</b>'+((_isPH&&window.phSentenceHtml)?window.phSentenceHtml(a,_val):esc(_val))+'</div>';
     });
     h+='</div></div></details>';
     /* the gel card prints these same cautions, open, a few blocks above in this
@@ -2887,6 +2888,7 @@ function renderCard(){
        that is not classified, or whose text moved since it was, prints exactly
        what it printed before */
     var _v=null; try{ _v=(typeof evHtml==='function')?evHtml(a,x[1],x[2]):null; }catch(e){ _v=null; }
+    if(x[1]==='ph'&&window.phSentenceHtml){ h+='<div><b>'+esc(x[0])+'</b>'+window.phSentenceHtml(a,_v||esc(x[2]))+'</div>'; return; }
     h+='<div><b>'+esc(x[0])+'</b>'+(_v||esc(x[2]))+'</div>';
   });
   h+='</div></div></details>';
@@ -2895,7 +2897,7 @@ function renderCard(){
   list.forEach(function(o){
     h+='<details><summary>'+esc(o.label)+' properties</summary><div class="body"><div class="kv">';
     [['BCS class',o.api.bcs],['Usual dose',o.api.dose],['Solubility',o.api.sol],['pH stability',o.api.ph],['Main challenge',o.api.challenge],['Process (tablet)',o.api.process]].forEach(function(x){
-      h+='<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>';
+      h+='<div><b>'+esc(x[0])+'</b>'+((x[0]==='pH stability'&&window.phSentenceHtml)?window.phSentenceHtml(o.api,x[1]):esc(x[1]))+'</div>';
     });
     h+='</div></div></details>';
   });

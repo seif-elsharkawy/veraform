@@ -1699,7 +1699,11 @@
    "source": "veraform index.html, build/data-blocks.html",
    "order": 6,
    "referencesKeyedBy": "id"
-  }
+  },
+  "ph": "The pellets are enteric coated with Eudragit L30 D55, and the pH at which that coat dissolves is not recorded in this build.",
+  "phHTML": "No pH is recorded for this record and no document held for it states one. The pellets are enteric coated with Eudragit L30 D55; the pH at which that coat dissolves is not recorded here.",
+  "coatType": "enteric",
+  "coatName": "Eudragit L30 D55 enteric polymer with talc and triethyl citrate (Example 1, Table 2)"
  },
  {
   "dose": "20 mg once daily before breakfast (10-40 mg/day)",
@@ -2101,7 +2105,7 @@
     "Alkaliser",
     4.07,
     8,
-    "Raises the micro-environmental pH so the lactone does not form; kept below 5% as the patent teaches.",
+    "Raises the micro-environmental pH so the lactone does not form. The level is this tool’s proposal: no named document states it.",
     3,
     5,
     0,
@@ -8302,7 +8306,7 @@
     "Alkaliniser",
     3.7,
     8,
-    "Keeps the drug layer alkaline so the benzimidazole does not degrade during layering.",
+    "Keeps the drug layer alkaline so the benzimidazole does not degrade during layering. The level is this tool’s proposal.",
     2,
     5,
     0,
@@ -11026,7 +11030,8 @@
    "source": "veraform index.html, build/data-blocks.html",
    "schemaName": "veraform.formula-record",
    "order": 43
-  }
+  },
+  "phHTML": "Target pH 7.0, this tool’s target inside the manufacturer’s 6.0-7.0 viscosity window <span class=\"cite\" data-cite=\"Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402, (c) 2020, p.5: maximum viscosity is typically achieved at pH 6.0-7.0\">Lubrizol 20-237402, p.5</span>; no document read for this record states the product’s pH. The formula carries a volatile base and a weakly acidic API, so pH is the variable to measure over time, not to predict."
  },
  {
   "bcs": "No BCS class is claimed here: the tablet is an absorption system, not a conventional blend",
@@ -12335,7 +12340,7 @@
   "name": "Pregabalin",
   "basis": "Composition printed by Development of a Novel Controlled-Release Tablet of Pregabalin: Formulation Variation and Pharmacokinetics in Dogs and Humans, Drug Design, Development and Therapy, page 3, table \"Table 1 Composition of CR Tablets of Pregabalin\", in milligrams per tablet and used as printed: 150 mg pregabalin at a 150 mg label claim, so this record is the document's own strength, not the tool's refit. The page prints the tablet weight as 530 mg.",
   "factor": 1,
-  "ph": "",
+  "ph": "The paper prints a pH modifier (L-tartaric acid, 30 mg in the middle layer) and no pH target.",
   "cls": "",
   "tw": 530,
   "aliases": [
@@ -12628,6 +12633,7 @@
   "sol": "",
   "challenge": "",
   "dose": "",
-  "cautions": []
+  "cautions": [],
+  "phHTML": "The paper prints a pH modifier (L-tartaric acid, 30 mg in the middle layer) and no pH target. This build states none, and holds no document that does."
  }
 ]

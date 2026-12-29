@@ -2060,6 +2060,39 @@ function citeLabel(text){
   return out.replace(/[\s.]+$/,'');
 }
 window.citeLabel=citeLabel;
+/* ---- the pH sentence carries its provenance -------------------------------
+   A stability window printed as a bare sentence reads as a fact, and this field
+   had no way to hold the document behind it: 51 of the 54 records print one and
+   none of them could cite anything. A record may now carry phRef, the id of a
+   document in its own references that states the pH. When it does, the sentence
+   prints with that citation beside it and the pointer is numbered the way every
+   other pointer on the card is. When it does not, the sentence opens with plain
+   words saying the references this record holds do not state it, which is what a
+   reader needs in place of a source. A record that must say its own provenance in
+   its own words keeps that wording in phHTML, printed as it stands. */
+function phSentenceHtml(a, inner){
+  if(!a) return '';
+  var raw=(a.phHTML&&String(a.phHTML).trim())?String(a.phHTML):'';
+  if(raw) return raw;
+  /* an empty field is not a statement this tool made: the caller has already
+     worded it as the kind of empty it is, and a summary label in front of that
+     sentence would claim authorship of a sentence about a missing field */
+  if(a.ph==null||!String(a.ph).trim()) return (inner!=null)?String(inner):'';
+  var sent=(inner!=null)?String(inner):String(a.ph);
+  if(!String(sent).trim()) return sent;
+  var id=String(a.phRef||''), src=null;
+  try{
+    if(id && typeof SRC!=='undefined' && SRC){
+      for(var i=0;i<SRC.length;i++){ if(SRC[i]&&SRC[i].id===id){ src=SRC[i]; break; } }
+    }
+  }catch(e){}
+  if(src && src.title){
+    var t=String(src.title);
+    return sent+' <span class="cite" data-cite="'+esc(t)+'">'+esc(citeLabel(t))+'</span>';
+  }
+  return '<span class="phnosrc">This tool\u2019s summary: none of the references this record holds states this range.</span> '+sent;
+}
+window.phSentenceHtml=phSentenceHtml;
 function riskSourceParts(s){
   return String(s||'').split(/\s*;\s*/).filter(function(x){ return String(x||'').trim(); });
 }
@@ -3732,6 +3765,14 @@ function docGapCard(a,o){
   });
   if(_pc&&_pc.total){ h+='</tbody><tfoot><tr><td class="nm">'+esc(_pc.total.label)+'</td><td>'+esc(_pc.total.amount)+'</td><td class="num">'+esc(_pc.total.pct)+'</td></tr></tfoot></table>'; } else { h+='</tbody></table>'; }
   if(_pc&&_pc.note) h+='<p class="small" data-pct-note="1">'+esc(_pc.note)+'</p>';
+  /* a documented composition still owes the two facts its form turns on: what
+     the coat is, and whether any pH is recorded. This card printed neither, so a
+     reader had an enteric-coated pellet capsule with no coat named and an empty
+     pH field with nothing said about it. Both print here, or the card says the
+     build holds neither. */
+  if(a.coatName||a.ph||a.phHTML){
+    h+='<p class="small" data-docgap-ph="1">'+(a.coatName?('<b>Coat</b> '+esc(a.coatName)+'. '):'')+'<b>pH</b> '+((typeof phSentenceHtml==='function')?phSentenceHtml(a):esc(a.ph||''))+'</p>';
+  }
 
   (d.blocks||[]).forEach(function(b){
     var k=b.kind||'none';
