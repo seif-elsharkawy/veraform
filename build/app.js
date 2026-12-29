@@ -4259,9 +4259,12 @@ function pinBarTop(){
   var strip=bar?bar.querySelector('.namestrip'):null;
   if(strip){
     if(strip.getAttribute('data-h')!==String(hh)){ strip.setAttribute('data-h',String(hh)); strip.style.height=hh+'px'; }
-    var barPinned=bar.getBoundingClientRect().top<=hh+1;
-    var titleOut=r.bottom<=1;
-    var on=!!(barPinned&&titleOut);
+    /* THE TITLE ROW ALONE DECIDES. Keying this on the bar's pin line as well
+       left a stretch of scroll - title gone, bar not yet pinned - where neither
+       was true and the reader had no name on screen at all. The strip shows
+       whenever the title row is out of view, whatever moved it out, and hides
+       the moment any part of it is back. */
+    var on=r.bottom<=0;
     if(strip.classList.contains('on')!==on) strip.classList.toggle('on',on);
   }
 }
