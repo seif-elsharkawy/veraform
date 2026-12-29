@@ -3884,12 +3884,43 @@ function rowStateTag(r,a){
   if(!tag) tag='PROPOSAL';
   return tag;
 }
-function rowStateChip(tag,a){
+function rowStateChip(tag,a,r){
   if(!tag) return '';
   var k=tag.toLowerCase().replace(/\s+/g,'');
-  /* the marker names the record's own source where its type is established;
-     the class stays as it was, so the chip keeps its size and colour */
-  var txt=(tag==='DOCUMENT'&&typeof srcChipWord==='function')?srcChipWord(a):tag;
+  /* THE MARKER NAMES THE SOURCE THE ROW ITSELF CITES.
+     The word used to come from the record (srcWord), which settles only when the
+     record's basis sentence names one kind of source. Where it names two, or
+     names none, the record word is the neutral "document", and the marker then
+     printed DOCUMENT on rows whose own badge, one line below, says "Published
+     paper": 51 rows on 8 records, and the same word on the printed sheet. A row
+     that cites its own source is classified from that source here, so the marker
+     and the badge cannot disagree; the record's word is the fallback for a row
+     that names nothing, and a row whose source neither the row nor the record
+     can classify keeps the neutral word rather than a guess. */
+  var txt=tag;
+  if(tag==='DOCUMENT'){
+    var _word='';
+    /* only the neutral word is replaced. Where the record's own basis sentence
+       settles on one kind, that word is the card's word and stays exactly as it
+       was on every row - the fix is the fallback, not a re-reading of the 46
+       cards that already agree with themselves. */
+    var _recWord='';
+    try{ _recWord=(typeof srcWord==='function')?srcWord(a):''; }catch(e){ _recWord=''; }
+    if(_recWord&&_recWord!=='document') return '<span class="pmk st '+k+'" data-rowstate="'+esc(k)+'">'+esc((typeof srcChipWord==='function')?srcChipWord(a):tag)+'</span>';
+    try{
+      var _src=r?String(r[8]||''):'';
+      /* the same function the row's own badge uses, on the same field, so the
+         two are the same classification and cannot drift apart */
+      var _kind=(_src&&typeof srcKind==='function')?srcKind(_src):((_src&&typeof srcKindOf==='function')?srcKindOf(_src):'');
+      if(_kind&&typeof srcNoun==='function'){
+        var _w=srcNoun(_kind);
+        if(_w&&_w!=='document') _word=String(_w).toUpperCase();
+      }
+    }catch(e){ _word=''; }
+    if(!_word&&typeof srcChipWord==='function') _word=srcChipWord(a);
+    txt=_word||'DOCUMENT';
+  }
+  /* the class stays as it was, so the chip keeps its size and colour */
   return '<span class="pmk st '+k+'" data-rowstate="'+esc(k)+'">'+esc(txt)+'</span>';
 }
 window.rowStateTag=rowStateTag;
@@ -4481,7 +4512,7 @@ function mbTable(res,label,a){
          the drug-loading step, and an excipient row's mg and % are the mass
          balance. Nothing is taken out of the markup, so the printed brief and
          the card text stay exactly what they were. */
-      nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a),
+      nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a,_stR2),
       calc:vfCalcLine({basis:'tablet',tw:_twR,pct:dpCol,amount:dm,weightLabel:label,
         owner:_colPct,isRemainder:(srcKind(r.rsrc)==='remainder'),mismatch:_mis}),
       cells:[{cls:'num '+_colPct,html:_pbMark+f2(dpCol)},{cls:'num '+_colMg,html:fmtMg(dm,res.mgDec)}],
