@@ -4884,7 +4884,7 @@ function ftExtraKey(r){
   if(/^disintegration/i.test(t)) return 'disintegration';
   return '';
 }
-function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
+function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
   h+='<div style="font-weight:600;margin-bottom:4px">'+esc(label)+'</div>';
   var na=solid?'':ftNotApplicable(test,form);
   /* a chapter that is not written for this form explains itself, and the row
@@ -4895,7 +4895,10 @@ function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-t
   if(na){
     h+='<p class="small" style="margin:0">'+esc(na)+'</p>';
   } else if(!r){
-    if(!_outOfForm) h+='<div>'+((test==='dissolution'&&ftUspLimitElsewhere(a))?FT_Q_ELSEWHERE:FT_NO_LIMIT)+'</div>';
+    /* an absence the monograph was read for says why it is blank; without one
+       the row falls back to the chapter, which is the honest answer for a test
+       nobody has read for this record yet */
+    if(!_outOfForm) h+='<div>'+esc(absence||((test==='dissolution'&&ftUspLimitElsewhere(a))?FT_Q_ELSEWHERE:FT_NO_LIMIT))+'</div>';
     h+=ftChapterHtml(test,form,false);
   } else if(r.sop){
     h+='<div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
@@ -4917,7 +4920,13 @@ function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-t
 function finishedTestsBlock(a){
   var form=String((window.S&&S.form)||'tablet');
   var solid=/^(tablet|capsule)$/.test(form);
-  var sp=(a&&a.spec)||{}, rows=sp.rows||[];
+  var sp=(a&&a.spec)||{}, rows=sp.rows||[], absent={};
+  /* the record's own specification wins where it holds one; otherwise the
+     monograph rows read for this record (build/monograph-specs.js), with the
+     absences that monograph was read for */
+  if(!rows.length&&typeof MONOSPEC!=='undefined'&&MONOSPEC&&a&&MONOSPEC[a.id]){
+    rows=MONOSPEC[a.id].rows||[]; absent=MONOSPEC[a.id].absent||{};
+  }
   var used=[];
   function take(re){ for(var i=0;i<rows.length;i++){ if(used.indexOf(i)<0&&re.test(String(rows[i].test||''))){ used.push(i); return rows[i]; } } return null; }
   var by={};
@@ -4930,13 +4939,18 @@ function finishedTestsBlock(a){
   by.friability=take(/^friability/i);
   var extras=[];
   rows.forEach(function(r,i){ if(used.indexOf(i)<0) extras.push(r); });
+  /* a test the monograph was read for and does not set still gets its line, so
+     the absence is printed where the test would have been */
+  if(absent.impurities&&!rows.some(function(r){ return /impurit|degradation/i.test(String(r.test||'')); })){
+    extras.push({test:'Organic impurities',limit:absent.impurities});
+  }
   var any=FT_ORDER.some(function(p){ return by[p[0]]; });
   var h='<div class="ftblock" data-tests="1">';
   h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit, and where that limit comes from. A row whose record holds no limit says so, and under it the general chapter that governs the test is printed with what the chapter itself states: where the chapter states a criterion it is printed and labelled as the chapter\u2019s criterion for the test in general, not as this product\u2019s specification, and where the chapter gives only the method the row prints the method and leaves the limit to the monograph for this product or to your SOP. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
   if(!any){
     h+='<div class="msg warn" style="margin:0 0 10px">This record holds no finished-product limit of its own. Each of the six tests is listed below with the general chapter that governs it and what that chapter states. Nothing printed here is this product\u2019s specification: a limit labelled as the chapter\u2019s own criterion belongs to the chapter and to the test in general, and this product\u2019s limit comes from its monograph or from your SOP.</div>';
   }
-  FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a); });
+  FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a,absent[p[0]]||''); });
   if(extras.length){
     h+='<div class="ftrow" style="padding:10px 0;border-top:1px solid var(--line)"><div style="font-weight:600;margin-bottom:4px">Other tests this record carries</div>';
     extras.forEach(function(r){

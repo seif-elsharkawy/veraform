@@ -17751,6 +17751,359 @@ var FT_CHAPTER={
 
 </script>
 <script>
+/* ---- the monograph limits, read one monograph at a time ----------------
+   Ten monographs, read in USP-NF Online's currently official issue (USPNF 2026
+   Issue 6, published 29 May 2026) on 29 Dec 2026, one page view each. For each
+   record the rows are the tests its own monograph states: Assay, Organic
+   Impurities, Uniformity of Dosage Units (the chapter's T, or the chapter's
+   default where the monograph states none), and Water where the monograph sets
+   it. Nothing here is carried across from another strength, another form or a
+   sister monograph: a row exists only where this monograph prints it.
+
+   absent: the tests this monograph was read for and does not set. The point of
+   the map is that a blank says why it is blank. "The monograph was read and sets
+   no disintegration test" is a different fact from "nobody has read it yet", and
+   a reader must be able to tell the two apart.
+
+   Dissolution is deliberately not here: its Q and conditions are in uspdiss.js,
+   already read for these substances, and the card points at them rather than
+   printing a second copy. */
+var MONOSPEC={
+ "paracetamol": {
+  "doc": "USP-NF, Acetaminophen Tablets monograph. Currently official as of 1 Oct 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of acetaminophen",
+    "src": "USP-NF, Acetaminophen Tablets monograph. Currently official as of 1 Oct 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "4-aminophenol not more than 0.15%; any unspecified impurity not more than 0.15%; total impurities not more than 0.60%",
+    "src": "USP-NF, Acetaminophen Tablets monograph. Currently official as of 1 Oct 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 3.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "ibuprofen": {
+  "doc": "USP-NF, Ibuprofen Tablets monograph. Currently official as of 1 Dec 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of ibuprofen",
+    "src": "USP-NF, Ibuprofen Tablets monograph. Currently official as of 1 Dec 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "ibuprofen related compound J not more than 0.2%; ibuprofen related compound C not more than 0.25%; any unspecified degradation product not more than 0.2%; total degradation products not more than 1.5%",
+    "src": "USP-NF, Ibuprofen Tablets monograph. Currently official as of 1 Dec 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "diclofenac": {
+  "doc": "USP-NF, Diclofenac Sodium Delayed-Release Tablets monograph. Currently official as of 1 May 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of diclofenac sodium",
+    "src": "USP-NF, Diclofenac Sodium Delayed-Release Tablets monograph. Currently official as of 1 May 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "diclofenac related compound A not more than 0.5%; any individual unspecified impurity not more than 0.5%; total impurities not more than 1.5%",
+    "src": "USP-NF, Diclofenac Sodium Delayed-Release Tablets monograph. Currently official as of 1 May 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "losartan": {
+  "doc": "USP-NF, Losartan Potassium Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "95.0%–105.0% of the labelled amount of losartan potassium",
+    "src": "USP-NF, Losartan Potassium Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "1H-dimer not more than 0.5%; 2H-dimer not more than 0.5%; total impurities not more than 1.0%, the total being the sum of the specified and the unspecified impurities",
+    "src": "USP-NF, Losartan Potassium Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 4.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "ciprofloxacin": {
+  "doc": "USP-NF, Ciprofloxacin Tablets monograph. Currently official as of 1 Aug 2017. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of ciprofloxacin",
+    "src": "USP-NF, Ciprofloxacin Tablets monograph. Currently official as of 1 Aug 2017. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "ciprofloxacin ethylenediamine analog not more than 0.5%; 7-chloro-6-piperazinyl analog not more than 0.3%; chlorociprofloxacin not more than 0.3%; any individual unspecified impurity not more than 0.2%; total impurities not more than 1.0%",
+    "src": "USP-NF, Ciprofloxacin Tablets monograph. Currently official as of 1 Aug 2017. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "azithromycin-250": {
+  "doc": "USP-NF, Azithromycin Capsules monograph. Official prior to 2013, which is the date USP-NF Online gives for it. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of azithromycin",
+    "src": "USP-NF, Azithromycin Capsules monograph. Official prior to 2013, which is the date USP-NF Online gives for it. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Water",
+    "limit": "Not more than 5.0%, by Water Determination Method I",
+    "src": "USP-NF, Azithromycin Capsules monograph. Official prior to 2013. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Specific Tests, Water Determination Method I <921>.",
+    "tool": "no",
+    "say": "Water is a measurement of the batch. This tool does not predict it, and no figure on the composition above says anything about it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit.",
+   "impurities": "The monograph was read and sets no organic impurities test: it has no Impurities section, so no impurity limit is on file and none is missing from the reading."
+  }
+ },
+ "metronidazole-200": {
+  "doc": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of metronidazole",
+    "src": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "tinidazole related compound A not more than 0.5%; any individual unspecified degradation product not more than 0.10%; total impurities not more than 2.0%",
+    "src": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "glimepiride": {
+  "doc": "USP-NF, Glimepiride Tablets monograph. Currently official as of 1 May 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of glimepiride",
+    "src": "USP-NF, Glimepiride Tablets monograph. Currently official as of 1 May 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "glimepiride related compound B not more than 2.5%; related compound C not more than 0.5%; any other individual impurity not more than 0.5%; total impurities excluding related compound B not more than 1.0%, including it not more than 3.5%; the reporting threshold is 0.1%",
+    "src": "USP-NF, Glimepiride Tablets monograph. Currently official as of 1 May 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "simvastatin": {
+  "doc": "USP-NF, Simvastatin Tablets monograph. Currently official as of 1 Dec 2019. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of simvastatin",
+    "src": "USP-NF, Simvastatin Tablets monograph. Currently official as of 1 Dec 2019. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "tenivastatin not more than 1.0%; individual unspecified impurity not more than 0.5%; total impurities not more than 2.0%",
+    "src": "USP-NF, Simvastatin Tablets monograph. Currently official as of 1 Dec 2019. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "telmisartan": {
+  "doc": "USP-NF, Telmisartan Tablets monograph. Currently official as of 1 Nov 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of telmisartan",
+    "src": "USP-NF, Telmisartan Tablets monograph. Currently official as of 1 Nov 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "not more than 0.2% of any individual impurity",
+    "src": "USP-NF, Telmisartan Tablets monograph. Currently official as of 1 Nov 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ }
+};
+
+</script>
+<script>
 /* The calculation server.
  *
  * The percentage allocation is not done in this page. The page sends the
@@ -22862,7 +23215,7 @@ function ftExtraKey(r){
   if(/^disintegration/i.test(t)) return 'disintegration';
   return '';
 }
-function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
+function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
   h+='<div style="font-weight:600;margin-bottom:4px">'+esc(label)+'</div>';
   var na=solid?'':ftNotApplicable(test,form);
   /* a chapter that is not written for this form explains itself, and the row
@@ -22873,7 +23226,10 @@ function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-t
   if(na){
     h+='<p class="small" style="margin:0">'+esc(na)+'</p>';
   } else if(!r){
-    if(!_outOfForm) h+='<div>'+((test==='dissolution'&&ftUspLimitElsewhere(a))?FT_Q_ELSEWHERE:FT_NO_LIMIT)+'</div>';
+    /* an absence the monograph was read for says why it is blank; without one
+       the row falls back to the chapter, which is the honest answer for a test
+       nobody has read for this record yet */
+    if(!_outOfForm) h+='<div>'+esc(absence||((test==='dissolution'&&ftUspLimitElsewhere(a))?FT_Q_ELSEWHERE:FT_NO_LIMIT))+'</div>';
     h+=ftChapterHtml(test,form,false);
   } else if(r.sop){
     h+='<div>'+esc(r.limit||FT_NO_LIMIT)+'</div>';
@@ -22895,7 +23251,13 @@ function ftRowHtml(test,label,r,form,solid,a){  var h='<div class="ftrow" data-t
 function finishedTestsBlock(a){
   var form=String((window.S&&S.form)||'tablet');
   var solid=/^(tablet|capsule)$/.test(form);
-  var sp=(a&&a.spec)||{}, rows=sp.rows||[];
+  var sp=(a&&a.spec)||{}, rows=sp.rows||[], absent={};
+  /* the record's own specification wins where it holds one; otherwise the
+     monograph rows read for this record (build/monograph-specs.js), with the
+     absences that monograph was read for */
+  if(!rows.length&&typeof MONOSPEC!=='undefined'&&MONOSPEC&&a&&MONOSPEC[a.id]){
+    rows=MONOSPEC[a.id].rows||[]; absent=MONOSPEC[a.id].absent||{};
+  }
   var used=[];
   function take(re){ for(var i=0;i<rows.length;i++){ if(used.indexOf(i)<0&&re.test(String(rows[i].test||''))){ used.push(i); return rows[i]; } } return null; }
   var by={};
@@ -22908,13 +23270,18 @@ function finishedTestsBlock(a){
   by.friability=take(/^friability/i);
   var extras=[];
   rows.forEach(function(r,i){ if(used.indexOf(i)<0) extras.push(r); });
+  /* a test the monograph was read for and does not set still gets its line, so
+     the absence is printed where the test would have been */
+  if(absent.impurities&&!rows.some(function(r){ return /impurit|degradation/i.test(String(r.test||'')); })){
+    extras.push({test:'Organic impurities',limit:absent.impurities});
+  }
   var any=FT_ORDER.some(function(p){ return by[p[0]]; });
   var h='<div class="ftblock" data-tests="1">';
   h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit, and where that limit comes from. A row whose record holds no limit says so, and under it the general chapter that governs the test is printed with what the chapter itself states: where the chapter states a criterion it is printed and labelled as the chapter\u2019s criterion for the test in general, not as this product\u2019s specification, and where the chapter gives only the method the row prints the method and leaves the limit to the monograph for this product or to your SOP. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
   if(!any){
     h+='<div class="msg warn" style="margin:0 0 10px">This record holds no finished-product limit of its own. Each of the six tests is listed below with the general chapter that governs it and what that chapter states. Nothing printed here is this product\u2019s specification: a limit labelled as the chapter\u2019s own criterion belongs to the chapter and to the test in general, and this product\u2019s limit comes from its monograph or from your SOP.</div>';
   }
-  FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a); });
+  FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a,absent[p[0]]||''); });
   if(extras.length){
     h+='<div class="ftrow" style="padding:10px 0;border-top:1px solid var(--line)"><div style="font-weight:600;margin-bottom:4px">Other tests this record carries</div>';
     extras.forEach(function(r){
