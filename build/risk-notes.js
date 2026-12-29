@@ -555,4 +555,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "esomeprazole": {
+ "lead": "This record's monograph sets three delayed-release tests whose Q differs between them, and the one published composition for it is the free acid rather than the magnesium salt on this card.",
+ "items": [
+  {
+   "t": "The monograph's three tests do not share one Q, and the card does not say which test is its own",
+   "d": "USP-NF's Esomeprazole Magnesium Delayed-Release Capsules sets three tests, all on the paddle at 100 rpm. The first is 0.1 N hydrochloric acid 300 mL for 2 hours and then pH 6.8 phosphate buffer for 30 minutes, Q 75%; the second is the acid stage then buffer for 30 minutes, Q 80%; the third is the same acid stage and buffer with no Q recorded, only the acid-stage limit of not more than 10% dissolved. So the number this capsule has to meet depends on which test is applied, and nothing in this record says which. <i>What this does not establish:</i> that the tests are interchangeable or that one is the product's; the record carries no assignment, and the tests tab prints each test with its own Q rather than picking one.",
+   "s": "USP-NF, Esomeprazole Magnesium Delayed-Release Capsules, currently official as of 1 Nov 2026 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "The published composition is the free acid with potassium hydroxide and meglumine, not this magnesium salt",
+   "d": "EP 2 345 408 A2, Examples 1-2, print a quantitative composition in milligrams per capsule, and they print the active as esomeprazole 20 mg dissolved with potassium hydroxide and meglumine, which is the free acid. This record is esomeprazole magnesium trihydrate at 22.4 mg for the same 20 mg of base, so the patent's masses are not this card's: the percentages here are this tool's proposal on the label's excipient names, and the patent's figures are not scaled across the salt. <i>What this does not establish:</i> that the patent's levels would not work on the magnesium salt; no source read for this record prints that composition.",
+   "s": "EP 2 345 408 A2, Examples 1-2 — the free-acid composition this record does not print."
+  }
+ ]
+},
+ "pantoprazole": {
+ "lead": "This record's monograph sets four delayed-release tests, two of them recorded identically, and every percentage on the card is this tool's division of a patent's masses.",
+ "items": [
+  {
+   "t": "Two of the monograph's four tests are recorded with the same apparatus, time and Q",
+   "d": "USP-NF's Pantoprazole Sodium Delayed-Release Tablets sets four tests. Test 1 is the acid stage then pH 6.8 buffer, paddle at 75 rpm, 120 then 30 minutes, Q 75%. Tests 2 and 3 are both the acid stage then buffer, paddle at 100 rpm, 120 then 45 minutes, Q 75%. Test 4 is the acid stage alone, paddle with sinkers at 100 rpm for 120 minutes, with no Q. As this record carries them, tests 2 and 3 are the same test written twice, and all three limits that exist are 75%. <i>What this does not establish:</i> that the monograph repeats itself; this record carries nothing that tells tests 2 and 3 apart, and nothing here guesses one.",
+   "s": "USP-NF, Pantoprazole Sodium Delayed-Release Tablets, currently official as of 1 Oct 2025 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "Every percentage on this card is the tool's division of a patent's masses, not a figure the patent states",
+   "d": "US 5,997,903, Example 1, prints masses in milligrams for a 40 mg tablet: a 155.0 mg core, a 20.00 mg intermediate layer and a 15.00 mg coat resistant to gastric juice, adding to the 190.00 mg it prints as the total weight. The patent states no percentages at all, so each percentage on this card is this tool's division of a printed mass by that printed total. The card is therefore the patent's example tablet, not the marketed product, and a reader comparing it to a marketed tablet is comparing to an example. <i>What this does not establish:</i> that the example is what is sold; no source read for this record prints a marketed composition.",
+   "s": "this card's own basis sentence, which prints the patent's masses"
+  }
+ ]
+}
 };
