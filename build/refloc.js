@@ -569,6 +569,19 @@ var REFLOC_MORE9={
 };
 (function(){for(var k in REFLOC_MORE9){REFLOC[k]=REFLOC[k]||{};for(var s9 in REFLOC_MORE9[k]){REFLOC[k][s9]=REFLOC_MORE9[k][s9];}}})();
 
+/* THE JOPCR LEVOFLOXACIN PAPER: the composition is stated in the Raw Materials
+   passage, not in a table, and the page footer prints the page number. */
+var REFLOC_MORE10={
+ "levofloxacin": {
+  "s-levopr2019": {
+   "loc": "Raw Materials, p.8",
+   "what": "the Raw Materials passage that gives the tablet row by row: 530.5 mg levofloxacin hemihydrate, 8 mg colloidal silicon dioxide, 8 mg magnesium stearate, 5 mg povidone K-30, 8 mg talc, 20 mg sodium starch glycolate, 40 mg pregelatinised starch, 60.5 mg microcrystalline cellulose plus a second 120 mg addition, 800 mg per tablet, with the batch quantities for 350,000 tablets",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE10){REFLOC[k]=REFLOC[k]||{};for(var s10 in REFLOC_MORE10[k]){REFLOC[k][s10]=REFLOC_MORE10[k][s10];}}})();
+
 var REFLOC_MISSING=[
  {"record": "paracetamol", "id": "s-4krrlmldwv",
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened, so no page is recorded"},
@@ -617,9 +630,7 @@ var REFLOC_MISSING=[
  {"record": "pantoprazole", "id": "s-aga6p3bhfo",
   "why": "the review was opened (1898 lines of text) but the figure the record cites was not located at a named table or section in this pass"},
  {"record": "valsartan", "id": "s-pr7sewujrt",
-  "why": "the paper was opened (530 lines of text) but the compatibility result the record cites was not located at a named table or figure in this pass"},
- {"record": "levofloxacin", "id": "s-levopr2019",
-  "why": "the paper's Table 1 is the process-parameter table, and no composition table for the record's rows was found in it"}
+  "why": "the paper was opened (530 lines of text) but the compatibility result the record cites was not located at a named table or figure in this pass"}
 ,
 {"record": "omeprazole", "id": "s-omep051914",
   "why": "the fetched page of EP 0 519 144 B1 carries the front matter only; the examples with the composition did not load, so no example was seen"},
