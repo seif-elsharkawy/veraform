@@ -43,7 +43,10 @@ function vfCalcLine(o){
   var line;
   if(o.basis==='batch'){
     if(o.isWater){
-      line='q.s.: '+fmt(o.batch)+' g minus the other rows ('+f2(o.others)+' g) = '+f2(o.amount)+' g \u00b7 basis: the remainder of the batch, computed from the rows above it, not typed';
+      /* the remainder row reads in the same order as every other row: the
+         input, the basis, the arithmetic, the result - and the result in both
+         columns the row prints, so the sentence and the cells beside it agree */
+      line='q.s.: '+fmt(o.batch)+' g minus the other rows ('+f2(o.others)+' g) = '+f2(o.amount)+' g, which is '+f2(o.pct)+'% of the batch \u00b7 basis: the remainder of the batch, computed from the rows above it, not typed';
     } else {
       line=f2(o.pct)+'% \u00d7 '+fmt(o.batch)+' g \u00f7 100 = '+f2(o.amount)+' g';
       if(o.isActive) line+=' = '+f2(o.pct*10)+' mg/g';
@@ -1275,8 +1278,8 @@ function gelCard(a){
   /* the legend is the table's own caption, so it cannot be separated from the
      rows it governs at any width */
   var _propCap=_propN?('<caption class="complegend" data-propcaption="1">'+_propN+' of these rows are the marketed product\u2019s own excipients, at levels this tool proposes: each of them carries the THIS TOOL\u2019S PROPOSAL badge, and the level is this tool\u2019s, not the leaflet\u2019s.</caption>'):'';
-  h+='<table class="mbt">'+_propCap+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th><th class="basis">Basis</th></tr></thead><tbody>';
-  rows.forEach(function(r){
+  h+='<table class="mbt" data-batch="'+fmt(batch)+'">'+_propCap+( _noAmtN?('<caption class="complegend" data-nolegend="1">'+_noAmtN+' of these rows carry no amount in the source: the EDA-approved Reparil-Gel N leaflet names them in section 6.1 and prints no level for any of them (read 25 December 2026). On those rows the level is this tool\u2019s proposal, no band is claimed, and the row says so in a word. Every other row prints the band and the citation that gives it.</caption>'):'' )+'<thead><tr><th>Component</th><th class="num">% w/w</th><th class="num lc">g / '+fmt(batch)+' g</th><th class="basis">Basis</th></tr></thead><tbody>';
+  rows.forEach(function(r,_rowI){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
     var k=srcKind(r[8]);
@@ -1334,10 +1337,24 @@ function gelCard(a){
     /* the row states its own provenance in its own column: the kind of source,
        the band when the record carries one, and the citation's own words */
     var _n4=String(r[4]==null?'':r[4]).replace(_propRe,'').replace(/\s+/g,' ').trim();
-  h+=vfCompRow({name:r[0],role:esc(r[1])+(_n4?' &middot; '+esc(_n4):''),calc:calcLine,
-      cells:[{cls:'num',html:f2(pct)},{cls:'num',html:f2(grams)}],tailCls:'basis',tail:stat});
+  /* EVERY STATED LEVEL CAN BE TRIED AT ANOTHER VALUE, AND THE REMAINDER FOLLOWS.
+     The percentage of a stated row is an input on the screen; changing it moves
+     the remainder row and the total row and nothing else. A document's own
+     figures are never recomputed: the rows the document states keep the figure
+     they print, and the two rows it does not state as figures - the remainder
+     and the total - are computed here and carry a marker saying whose
+     arithmetic they are. Nothing is written back to the record: the change
+     lives on this screen until the card is redrawn. */
+  var _cellPct=_isWater?{cls:'num',html:f2(pct)}:{cls:'num',html:'<input class="tin pct compedit" data-i="'+_rowI+'" data-name="'+esc(r[0])+'" value="'+f2(pct)+'" aria-label="'+esc(r[0])+' percentage">'};
+  /* the remainder row's name cell is built here, not passed through the
+     escaping name path, so its marker is markup and not printed as text */
+  var _nameCell=esc(r[0])+'<div class="refsub">'+esc(r[1])+(_n4?' &middot; '+esc(_n4):'')+'</div>'+
+    (_isWater?'<span class="computedmark" data-computed="water">this tool\u2019s arithmetic</span>':'');
+  h+=vfCompRow({nameHtml:_nameCell,calc:'<span class="calcline">'+calcLine+'</span>',
+      cells:[_cellPct,{cls:'num',html:'<span data-grams="'+_rowI+'">'+f2(grams)+'</span>'}],tailCls:'basis',tail:stat,
+      attrs:_isWater?'data-water="1"':''});
   });
-  h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td><td class="basis"></td></tr>';
+  h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div><span class="computedmark" data-computed="total">this tool\u2019s arithmetic</span></td><td class="num" data-totpct="1">'+f2(sum)+'</td><td class="num" data-totg="1">'+f2(sumg)+'</td><td class="basis"></td></tr>';
   h+='</tbody></table></div>';
   h+='<p class="small" data-compnote="1">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Every row is a weight percentage of the batch, so its grams are that percentage of the batch and nothing else: grams = % w/w &times; '+fmt(batch)+' g &divide; 100. The actives\u2019 rows also print the same level in mg/g, which is that one number converted, not a second figure. Water is the remainder: it is what the other rows leave of 100.00%, so it is computed and never typed.</p>';

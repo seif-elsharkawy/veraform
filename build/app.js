@@ -8532,6 +8532,75 @@ function startTrialFromHead(){
   }catch(e){}
 }
 window.startTrialFromHead=startTrialFromHead;
+/* THE REMAINDER AND THE TOTAL MOVE WHEN A LEVEL DOES.
+   A stated row's percentage is an input on the screen. When it changes, this
+   recomputes the two rows the record does not state as figures: the remainder
+   (100.00 minus the stated rows) and the total. Every other row keeps the figure
+   the document prints, untouched, and nothing is written back to the record -
+   the change lives on this screen until the card is redrawn.
+   Both computed rows carry a marker naming the arithmetic as this tool's, so a
+   reader can never mistake a computed remainder for a document figure. */
+function compRecalc(inp){
+  try{
+    var tbl=inp.closest('table.mbt'); if(!tbl) return;
+    var batch=Number(tbl.getAttribute('data-batch'))||0;
+    var sum=0, editables=tbl.querySelectorAll('input.compedit');
+    Array.prototype.forEach.call(editables,function(e){
+      var v=Number(String(e.value).replace(/[^0-9.\-]/g,''));
+      if(isFinite(v)) sum+=v;
+    });
+    /* THE ROW BEING EDITED MOVES FIRST.
+       Its own mass follows its percentage and the batch weight, and its own
+       sentence follows with it: a table where the percentage says 3.00 and the
+       mass beside it still says 1.00 is a table that no longer adds up, and the
+       one figure a reader just changed is the worst figure to leave behind. */
+    var _row=inp.closest('tr');
+    if(_row){
+      var _pv=Number(String(inp.value).replace(/[^0-9.\-]/g,''));
+      if(!isFinite(_pv)) _pv=0;
+      var _g=_pv*batch/100;
+      var _gs=_row.querySelector('[data-grams]');
+      if(_gs) _gs.textContent=f2(_g);
+      var _cl=_row.querySelector('.calcline');
+      if(_cl){
+        var _roleEl=_row.querySelector('.refsub');
+        var _isAct=/^\s*active\b/i.test(_roleEl?(_roleEl.textContent||''):'');
+        var _line=f2(_pv)+'% \u00d7 '+fmt(batch)+' g \u00f7 100 = '+f2(_g)+' g';
+        if(_isAct) _line+=' = '+f2(_pv*10)+' mg/g';
+        _line+=' \u00b7 basis: weight percentage of the batch'+(_isAct?' \u00b7 conversion: % w/w \u2192 mg/g (\u00d710), the same figure in another unit':' \u00b7 conversion: none');
+        _cl.textContent=_line;
+      }
+    }
+    var rest=Math.round((100-sum)*100)/100;
+    if(rest<-0.005) rest=0;
+    var wRow=tbl.querySelector('tr[data-water]');
+    if(wRow){
+      var cells=wRow.querySelectorAll('td');
+      if(cells[1]) cells[1].textContent=f2(rest);
+      if(cells[2]) cells[2].textContent=f2(rest*batch/100);
+      var cl=wRow.querySelector('.calcline');
+      /* the same sentence vfCalcLine writes for this row, so the line does not
+         change shape when a level is changed: the input, the basis, the
+         arithmetic, the result, in both columns the row prints */
+      if(cl) cl.textContent='q.s.: '+fmt(batch)+' g minus the other rows ('+f2(sum*batch/100)+' g) = '+f2(rest*batch/100)+' g, which is '+f2(rest)+'% of the batch \u00b7 basis: the remainder of the batch, computed from the rows above it, not typed';
+    }
+    var tp=tbl.querySelector('[data-totpct]'), tg=tbl.querySelector('[data-totg]');
+    if(tp) tp.textContent=f2(sum+rest);
+    if(tg) tg.textContent=f2((sum+rest)*batch/100);
+    tbl.setAttribute('data-live','1');
+  }catch(e){}
+}
+window.compRecalc=compRecalc;
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(!t||!t.classList||!t.classList.contains('compedit')) return;
+  compRecalc(t);
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(!t||!t.classList||!t.classList.contains('compedit')) return;
+  compRecalc(t);
+});
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
