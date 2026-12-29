@@ -166,5 +166,125 @@ var RISKNOTES={
     "s": "This record’s composition table, its tablet weight and its coating line; the study’s own coating levels."
    }
   ]
+ },
+ "amlodipine": {
+  "lead": "This card carries no composition at all: the label names four inactive ingredients and no amounts, and the only quantitative composition found is a different strength. The entries below are what that leaves open.",
+  "items": [
+   {
+    "t": "There are no amounts on this card, and the one published composition is a 10 mg tablet, not this 5 mg one",
+    "d": "The FDA label names the strength as amlodipine and four inactive ingredients, with no amount for any of them and no tablet weight. The only quantitative composition found is EP 1 458 384 B1, Example 1, a 10 mg tablet of 280 mg. So nothing on this card is a documented composition for the marketed 5 mg tablet, and this tool has not computed one. <i>What this does not establish:</i> that the marketed 5 mg tablet looks like the 10 mg example.",
+    "s": "This record’s basis, naming the FDA label and EP 1 458 384 B1 Example 1."
+   },
+   {
+    "t": "5 mg of amlodipine is 6.94 mg of besylate, and the monograph’s limit is written on amlodipine",
+    "d": "The monograph’s assay is 90.0-110.0% of the labelled amount of amlodipine, while the salt in the product is amlodipine besylate: the record’s caution gives the factor, 5 mg of base is 6.94 mg of besylate. A batch record that confuses the two is off by the salt factor on every weighing, and no arithmetic on this card catches it. <i>What this does not do:</i> check a batch record against the salt factor.",
+    "s": "USP-NF, Amlodipine Besylate Tablets, currently official as of 1 May 2021, Assay; this record’s caution."
+   },
+   {
+    "t": "The monograph limits an amlodipine lactose adduct, and this card cannot say whether lactose is even present",
+    "d": "The monograph sets amlodipine related compound A at not more than 1.0% and an amlodipine lactose adduct at not more than 0.5%. The adduct limit only matters for a formulation carrying lactose, and this card carries no composition, so it can neither confirm nor exclude it. <i>What this does not do:</i> say whether the marketed tablet contains lactose.",
+    "s": "USP-NF, Amlodipine Besylate Tablets, currently official as of 1 May 2021, Impurities."
+   }
+  ]
+ },
+ "atorvastatin": {
+  "lead": "No document states a 20 mg atorvastatin tablet composition, so every percentage here is this tool’s starting range, and one row is a deliberate substitution the card names.",
+  "items": [
+   {
+    "t": "One row is this tool’s substitution: the label’s disintegrant is croscarmellose, this row is sodium starch glycolate",
+    "d": "The Lipitor label names croscarmellose sodium as its disintegrant, and the row on this card is sodium starch glycolate at 4.07%. The record’s basis says so plainly. The patent examples the cautions cite compared exactly that choice against the lactone result, so the substitution is not neutral here: it is the variable the caution is about. <i>What this does not establish:</i> that sodium starch glycolate gives the same lactone level in your process.",
+    "s": "This record’s basis; the label’s inactive ingredients; the patent examples quoted in this record’s cautions."
+   },
+   {
+    "t": "The lactone is the impurity the process controls, and the alkaliser on this card is 4.07% calcium carbonate",
+    "d": "The record’s cautions say the lactone is the main degradation product and the main stability specification, and that an alkaline micro-environment suppresses it; they also report the patent’s examples, where croscarmellose at low alkaliser levels gave 5.5% lactone and pregelatinised starch gave 0.2%. This card holds calcium carbonate at 4.07% and sodium starch glycolate, so it is in the same region the patent tested and not a known result. <i>What this does not do:</i> predict a lactone level.",
+    "s": "This record’s cautions, quoting the patent’s examples; the composition rows on this card."
+   },
+   {
+    "t": "Amorphous API is hygroscopic, and no water limit on this card bounds the granulation",
+    "d": "The record’s caution says the amorphous API crystallises and that granulation water and drying temperature must be controlled. The monograph as read sets no water or loss on drying limit, so the moisture target is the process’s, not a compendial one, and this tool has no drying model. <i>What this does not do:</i> say what residual moisture a drying time leaves.",
+    "s": "USP-NF, Atorvastatin Calcium Tablets, currently official as of 1 Sep 2023 (no Water or Loss on Drying section); this record’s caution."
+   }
+  ]
+ },
+ "carvedilol": {
+  "lead": "The composition is the tool’s proposal on a published excipient list: the one quantitative composition found is a 50 mg controlled-release tablet, not this 25 mg immediate-release record.",
+  "items": [
+   {
+    "t": "The only published quantitative composition is a controlled-release 50 mg tablet, so it is not this record",
+    "d": "The excipient list comes from the carvedilol tablet label, which prints names and no amounts. WO 02/065834 A2, Table 1 prints a quantitative composition in milligrams per tablet, but it is a 50 mg controlled-release tablet: a different strength and a different release mechanism. Every level on this card is therefore this tool’s proposal. <i>What this does not establish:</i> that a marketed 25 mg immediate-release tablet uses these levels.",
+    "s": "This record’s basis, naming the FDA label and WO 02/065834 A2 Table 1."
+   },
+   {
+    "t": "A weak base at a 10% load: an alkaline excipient would raise the micro-environmental pH and the drug stops dissolving",
+    "d": "The record’s pH field says the base is soluble only in the acidic stomach, and its caution says any alkaline excipient raises the micro-environmental pH and cuts dissolution. The seven rows on this card carry no alkaline filler, so the composition is consistent with the caution; that consistency is arithmetic on the row list, not a dissolution result. <i>What this does not claim:</i> that this tablet dissolves well.",
+    "s": "This record’s pH field and caution; the composition rows."
+   },
+   {
+    "t": "All three monograph dissolution tests are in acid, where this base dissolves; the pH 6.8 question the caution raises has no test on this card",
+    "d": "Carvedilol Tablets sets three tests, in dilute hydrochloric acid at pH 1.45, simulated gastric fluid, and simulated gastric fluid with pepsin: all acidic. The record’s caution says dissolution across pH 1.2, 4.5 and 6.8 changes by orders of magnitude, and that if the pH 6.8 profile is flat the reference method adds a surfactant rather than changing the formula. The card prints the acid tests because they are the compendial ones; the near-neutral behaviour is not a requirement here. <i>What this does not do:</i> predict release at pH 6.8.",
+    "s": "USP-NF, Carvedilol Tablets, currently official as of 1 Feb 2024, Dissolution <711> (as printed in the dissolution block); this record’s caution."
+   }
+  ]
+ },
+ "enalapril": {
+  "lead": "The composition is the tool’s proposal on a published excipient list; the whole formula is built around keeping water out of a molecule that hydrolyses.",
+  "items": [
+   {
+    "t": "The impurity the formula is built around has a 5.0% sum limit that names enalaprilat and the diketopiperazine",
+    "d": "The monograph limits the sum of all impurities, including those from enalaprilat and enalapril diketopiperazine, to not more than 5.0%. The record’s caution says the diketopiperazine appears before the assay moves, and that the control is moisture: LOD below 1%, no water in the process, and a 40 C/75% RH check. The composition carries sodium bicarbonate at 5.3% for the micro-environment, which is a buffer and not a moisture control. <i>What this does not do:</i> predict an impurity result.",
+    "s": "USP-NF, Enalapril Maleate Tablets, currently official as of 1 Oct 2026, Impurities; this record’s caution."
+   },
+   {
+    "t": "Sodium bicarbonate at 5.3% is in the reference product for a reason, and the caution says not to replace it with an acid filler",
+    "d": "The record’s caution states that the bicarbonate buffers the micro-environment away from acid and must not be replaced with an acid filler. The row carries it at 5.3%, which is the reference product’s level as the label lists it; the label gives no amounts, so the level is this tool’s. <i>What this does not establish:</i> that 5.3% is the marketed level.",
+    "s": "This record’s caution and basis; the composition row."
+   },
+   {
+    "t": "No water in the process and LOD below 1% is a process target: the monograph sets no water limit",
+    "d": "The monograph as read sets no Water <921> and no Loss on Drying <731> limit, so the moisture target on this card is the record’s own caution and not a compendial requirement. The tool has no drying model, so it cannot say what a process leaves behind. <i>What this does not do:</i> turn the caution into a specification.",
+    "s": "USP-NF, Enalapril Maleate Tablets, currently official as of 1 Oct 2026 (no Water or Loss on Drying section); this record’s caution."
+   }
+  ]
+ },
+ "valsartan": {
+  "lead": "The composition is US 6,294,197 B1, Example 3, printed in milligrams per tablet with its own percentages and used as printed. It is a 200 mg tablet at a 40% drug load, which is not the high-load case the record’s cautions warn about.",
+  "items": [
+   {
+    "t": "The cautions warn about 160 and 320 mg tablets; this card is a 200 mg tablet at a 40% load",
+    "d": "The record’s caution says that at 160 mg and 320 mg the drug load passes 70%, so sticking and capping should be expected and a roller compaction step planned. The composition on this card is the patent’s 200 mg tablet with valsartan at 40%, so the load is well below that threshold and the warning describes other strengths, not this one. <i>What this does not establish:</i> that a 40% load presses without trouble.",
+    "s": "This record’s cautions and its basis (US 6,294,197 B1 Example 3, the 200.0 mg tablet); the composition rows."
+   },
+   {
+    "t": "Both monograph dissolution tests are at pH 6.8, which the caution calls the discriminating medium for this weak acid",
+    "d": "Valsartan Tablets sets two tests, in pH 6.8 phosphate buffer and in 0.067 M phosphate buffer, both near neutral. The record’s caution says a pH 1.2-only method passes almost anything, so the card happens to print the tests that discriminate. <i>What this does not do:</i> predict how this composition releases.",
+    "s": "USP-NF, Valsartan Tablets, currently official as of 1 May 2023, Dissolution <711> (as printed in the dissolution block); this record’s caution."
+   },
+   {
+    "t": "The monograph’s assay window is 95.0-105.0 and total degradation products 0.4%",
+    "d": "Valsartan Tablets sets assay at 95.0-105.0%, any unspecified degradation product at not more than 0.2%, and total degradation products at not more than 0.4%. The record’s pH field notes that the substance is not inert to hydrolysis under forced conditions. The composition carries no control aimed at those figures, and the arithmetic says nothing about them. <i>What this does not do:</i> predict an assay or an impurity result.",
+    "s": "USP-NF, Valsartan Tablets, currently official as of 1 May 2023, Assay and Impurities."
+   }
+  ]
+ },
+ "glimepiride": {
+  "lead": "The composition is CN 101433524 A, Example 2, printed as grams per 1000 tablets with the patent’s own percentages and used as printed. It is a 2 mg tablet at a 3.1% drug load.",
+  "items": [
+   {
+    "t": "A 3.1% drug load is a low-dose blend, and the caution says so in its own terms",
+    "d": "The record’s caution calls a 1.7% load a low-dose blend by any definition and asks for validated uniformity and a common blend across strengths; this card’s load is 3.1%, from the patent’s own percentages, so the uniformity question applies with the same force. Nothing on the card computes a blend uniformity, and the monograph’s uniformity test is a measurement on the batch. <i>What this does not do:</i> predict content uniformity.",
+    "s": "This record’s basis (CN 101433524 A Example 2) and cautions; USP-NF, Glimepiride Tablets, currently official as of 1 May 2018, Uniformity of Dosage Units."
+   },
+   {
+    "t": "The monograph’s related compound B limit is 2.5%, and nothing in this composition is aimed at it",
+    "d": "Glimepiride Tablets sets glimepiride related compound B at not more than 2.5%, related compound C at not more than 0.5%, and further individual limits. The six rows on this card are the API, lactose, MCC, pregelatinised starch, hypromellose and magnesium stearate; none is there to hold an impurity level, and the composition arithmetic says nothing about it. <i>What this does not do:</i> predict an impurity result.",
+    "s": "USP-NF, Glimepiride Tablets, currently official as of 1 May 2018, Impurities."
+   },
+   {
+    "t": "The lubricant is 0.9% on this card, and the caution warns that 1.3% already puts dissolution at risk",
+    "d": "The row carries magnesium stearate at 0.9%, the patent’s figure. The record’s caution says that at 1.3% magnesium stearate the dissolution of a 2 mg tablet is already at risk, which is the record’s statement and carries no reference on this card. The two numbers are different kinds: one is a composition level, the other a warning threshold. <i>What this does not do:</i> say that 0.9% is safe.",
+    "s": "CN 101433524 A Example 2 (the 0.9% row); this record’s caution."
+   }
+  ]
  }
 };
