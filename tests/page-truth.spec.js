@@ -1,0 +1,691 @@
+// Page truth: the page must not say something the code does not do.
+//
+// Three defects found by eye on 28-29 December all had one shape. The page
+// promised behaviour, and nothing checked the promise:
+//
+//   1. about-this-tool.html said a reader's saved versions stay in the browser,
+//      while a saved trial is uploaded to the database.
+//   2. The batch-basis strip printed 66.16 labelled "the record's own figure"
+//      when 66.16 was the tool's own division, while the readout beside it
+//      printed the record's 66.20 for the same quantity.
+//   3. The Coating control was set to In-house and the composition table kept
+//      printing the record's Opadry row.
+//
+// Every test here flips the thing, reads the page, and asserts the page did
+// what it said. They run the same way as smoke.spec.js: against index.html as
+// committed, with every outside origin blocked, so a figure on screen is the
+// one in the repository and not the one the database holds today.
+//
+// Two kinds of test, and they fail differently:
+//
+//   * A CONTROL test fails when a control changes nothing but its own caption.
+//   * A CLAIM test fails when a sentence on the About or help page describes
+//     behaviour the page does not have.
+//
+// Claims on those two pages that cannot be tested from here are listed at the
+// bottom of this file with the reason, rather than left untested and silent.
+
+const { test, expect } = require('@playwright/test');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
+const APP_ORIGIN = new URL(BASE_URL).origin;
+const APP = '/index.html';
+
+// ---------------------------------------------------------------------------
+// harness
+// ---------------------------------------------------------------------------
+
+// Every request that leaves the page's own origin is recorded here, whether it
+// was blocked or answered, so a test can assert what did and did not leave.
+function outsideRequests() {
+  const seen = [];
+  return seen;
+}
+
+async function routePage(context, opts = {}) {
+  const seen = outsideRequests();
+  await context.route('**/*', async (route) => {
+    const req = route.request();
+    const url = req.url();
+    if (url.startsWith(APP_ORIGIN)) return route.continue();
+    seen.push({ url, method: req.method(), body: req.postData() || '' });
+    if (opts.on) {
+      const handled = await opts.on(url, route);
+      if (handled) return handled;
+    }
+    return route.abort();
+  });
+  return seen;
+}
+
+// The two services a save can reach: the anonymous sign-in that gives the page
+// a token, and the Firestore write itself. Answering them lets a test watch
+// what the page would have sent without depending on the network. Each helper
+// returns true when it has answered the route, so the caller does not abort a
+// request it has already fulfilled.
+const ANSWER_SIGN_IN = async (url, route) => {
+  if (!url.includes('identitytoolkit.googleapis.com')) return false;
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      localId: 'test-uid',
+      idToken: 'test-token',
+      refreshToken: 'test-refresh',
+      expiresIn: '3600',
+      email: 'visitor@example.invalid',
+    }),
+  });
+  return true;
+};
+
+// the field names of a Firestore REST write: {"fields":{"record":{...},...}}
+function firestoreFields(body) {
+  try {
+    const j = JSON.parse(body || '{}');
+    return Object.keys(j.fields || {});
+  } catch (e) {
+    return [];
+  }
+}
+
+const card = (page) => page.locator('#card .card');
+const compositionTable = (page) =>
+  card(page).locator('.mdpanel[data-tab="Composition"] table.mbt').first();
+const tileText = async (page, i) =>
+  (await card(page).locator('.sumcell').nth(i).innerText()).replace(/\s+/g, ' ').trim();
+
+// "66.20%" -> 66.2, "1,000 g" -> 1000
+function numberOf(text) {
+  const m = String(text).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : NaN;
+}
+
+async function openRecord(page, id) {
+  await page.goto(`${BASE_URL}${APP}#api=${id}`);
+  await expect(card(page)).toBeVisible();
+}
+
+// The percentages the composition table prints for its active rows, summed.
+// A combination record has more than one; every other record has one.
+async function printedActivePercent(page) {
+  const rows = card(page).locator('.mdpanel[data-tab="Composition"] table.mbt tbody tr.main.act');
+  const n = await rows.count();
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const cell = rows.nth(i).locator('td').nth(1);
+    sum += numberOf(await cell.innerText());
+  }
+  return { sum, n };
+}
+
+// The same figure the server would send: each row's mass over the sum of the
+// masses. This is what the Worker's allocation returns before its largest-
+// remainder step, and it is enough to reproduce the 66.16-against-66.20 case
+// without the network.
+async function answerCalcWithMassShares(page) {
+  await page.evaluate(() => {
+    window.VF_CALC = {
+      percents: (weight, masses) => {
+        const total = masses.reduce((a, m) => a + (Number(m) || 0), 0);
+        return masses.map((m) => Math.round(((Number(m) || 0) / total) * 100 * 10000) / 10000);
+      },
+      total: () => 100,
+      state: () => 'ok',
+      note: () => null,
+      pending: () => false,
+    };
+    window.renderCard();
+  });
+  // renderCard is synchronous; one tick lets the summary and the table settle
+  await page.waitForTimeout(150);
+}
+
+// ---------------------------------------------------------------------------
+// 1. every control does what it names
+// ---------------------------------------------------------------------------
+
+test.describe('a control does what its own label says', () => {
+  test.beforeEach(async ({ context }) => {
+    await routePage(context);
+  });
+
+  test('Coating: In-house replaces the record coat row, Ready-mix puts it back', async ({
+    page,
+  }) => {
+    // The azithromycin tablet carries one coat row, "Opadry film coat", so it is
+    // the record where the control was caught doing nothing: the row stayed
+    // Opadry with In-house selected.
+    await openRecord(page, 'azithromycin');
+    const table = compositionTable(page);
+    const coatRow = () => table.locator('tbody tr.main').filter({ hasText: /coat|film/i }).first();
+
+    await expect(coatRow()).toContainText(/opadry/i);
+    await expect(page.locator('#segcoat button[data-v="ready"]')).toHaveClass(/\bon\b/);
+
+    await page.locator('#segcoat button[data-v="inhouse"]').click();
+    await expect(page.locator('#segcoat button[data-v="inhouse"]')).toHaveClass(/\bon\b/);
+    // the thing the control is named for: the row the table prints
+    await expect(coatRow()).not.toContainText(/opadry/i);
+    await expect(coatRow()).toContainText(/in-house/i);
+    // and the note beside the control agrees with the row it changed
+    await expect(page.locator('#segcoat').locator('..')).toContainText(/in-house coat/i);
+
+    await page.locator('#segcoat button[data-v="ready"]').click();
+    await expect(coatRow()).toContainText(/opadry/i);
+    await expect(coatRow()).not.toContainText(/in-house/i);
+  });
+
+  test('Tablet weight: another weight recomputes the load, and the reset returns it', async ({
+    page,
+  }) => {
+    await openRecord(page, 'paracetamol');
+    const read = page.locator('#dlRead');
+    const before = await read.innerText();
+    expect(numberOf(before), 'the record opens at its own drug load').toBeCloseTo(71.43, 1);
+
+    await page.locator('#tw').fill('800');
+    await expect(page.locator('#twReset')).toBeVisible();
+    // 500 mg of active over 800 mg is 62.50%, and the readout is named for the
+    // weight that produced it
+    await expect(read).toHaveText('62.50%');
+    await expect(page.locator('#dlNote')).toContainText('800 mg');
+
+    await page.locator('#twReset').click();
+    await expect(read).toHaveText(before);
+    await expect(page.locator('#twReset')).toBeHidden();
+    await expect(page.locator('#tw')).toHaveValue('700');
+  });
+
+  test('Dose: another dose changes the formula the card prints, or the card says it will not', async ({
+    page,
+  }) => {
+    // A proposal record (not a document's composition) is the one where another
+    // dose is meant to be recomputed: the card's own caption under the controls
+    // says "Change the dose or the tablet weight and this tool recomputes the
+    // formula". A published record refuses instead, and that is the next test.
+    //
+    // This test is deliberately written against the promise, not against the
+    // code: if it fails, the dose control is the thing to fix. It is not
+    // relaxed to "the Active dose caption changed", because that caption is the
+    // control's own text and proves nothing about the formula.
+    await openRecord(page, 'azithromycin');
+    const table = compositionTable(page);
+    const activeMg = () => table.locator('tbody tr.main.act').first().locator('td').nth(2);
+    expect(numberOf(await activeMg().innerText()), 'opens at the record dose').toBeCloseTo(524, 0);
+
+    await page.locator('#dose').fill('250');
+    await expect(page.locator('#activeDose')).toContainText('250 mg');
+    await page.waitForTimeout(400);
+
+    const refusal = card(page).locator('[data-doserefused]');
+    const refused = (await refusal.count()) > 0;
+    const printed = numberOf(await activeMg().innerText().catch(() => ''));
+    // 500 mg x 1.048 salt factor = 524 mg; half the dose is 262 mg
+    const follows = Math.abs(printed - 262) <= 1;
+    expect(
+      refused || follows,
+      `the dose field says 250 mg, and the composition still prints ${printed} mg of active ` +
+        `(the record's own 500 mg dose), with no refusal and no sentence saying the table is not recomputed at this dose`,
+    ).toBe(true);
+
+    await page.locator('#dose').fill('500');
+    await expect(page.locator('#activeDose')).toContainText('500 mg');
+    await page.waitForTimeout(300);
+    expect(numberOf(await activeMg().innerText())).toBeCloseTo(524, 0);
+  });
+
+  test('Dose: a published record refuses another dose and restores its table', async ({
+    page,
+  }) => {
+    await openRecord(page, 'paracetamol');
+    await expect(compositionTable(page)).toBeVisible();
+
+    await page.locator('#dose').fill('800');
+    await expect(card(page).locator('[data-doserefused]')).toBeVisible();
+    await expect(card(page).locator('[data-doserefused]')).toContainText('800 mg');
+
+    await page.locator('#dose').fill('500');
+    await expect(card(page).locator('[data-doserefused]')).toHaveCount(0);
+    await expect(compositionTable(page)).toBeVisible();
+  });
+
+  test('Form: the picker opens the form it names and the way back restores the record', async ({
+    page,
+  }) => {
+    await openRecord(page, 'paracetamol');
+    const formLine = () => page.locator('#formCtl');
+    await expect(formLine()).toContainText(/computes Tablet/i);
+    const tabletText = await compositionTable(page).innerText();
+
+    await page.locator('#formCtl summary').click();
+    await page.locator('#card .fbtn[data-v="capsule"]').click();
+    // the form the control names, on the card: the control's own line, the
+    // card's content, and the tablet's table gone
+    await expect(formLine()).toContainText(/computes Hard capsule/i);
+    await expect(compositionTable(page)).toHaveCount(0);
+    await expect(card(page)).toContainText(/Hard capsule/i);
+
+    await page.locator('#formCtl summary').click();
+    await page.locator('#card .fbtn[data-v="tablet"]').click();
+    await expect(formLine()).toContainText(/computes Tablet/i);
+    expect(await compositionTable(page).innerText()).toBe(tabletText);
+  });
+
+  test('Print: the button prints the tab that is open', async ({ page }) => {
+    await openRecord(page, 'paracetamol');
+    await page.locator('#card .secbar .secbtn:text-is("Risk assessment")').click();
+    await page.evaluate(() => {
+      window.__prints = 0;
+      window.print = () => {
+        window.__prints += 1;
+      };
+    });
+    await page.locator('#mdPrint').click();
+    expect(await page.evaluate(() => window.__prints)).toBe(1);
+    await expect(page.locator('#mdPrint')).toContainText(/Risk assessment/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 2. one quantity, one truth
+// ---------------------------------------------------------------------------
+
+test.describe('one quantity is printed once', () => {
+  test.beforeEach(async ({ context }) => {
+    await routePage(context);
+  });
+
+  // A spread of records: a document's composition, a tool proposal, a capsule,
+  // a salt that is not the claim, and one record per source type.
+  const SAMPLE = [
+    'paracetamol',
+    'metformin',
+    'ibuprofen',
+    'azithromycin',
+    'levofloxacin',
+    'atorvastatin',
+    'celecoxib-200-tablet',
+    'doxycycline',
+  ];
+
+  test('the total-actives tile prints the figure the composition row prints', async ({ page }) => {
+    for (const id of SAMPLE) {
+      await openRecord(page, id);
+      const tile = await tileText(page, 1);
+      const value = numberOf(tile);
+      const { sum, n } = await printedActivePercent(page);
+      expect(n, `${id}: no active row to compare the tile against`).toBeGreaterThan(0);
+      expect(Number.isFinite(value), `${id}: the total-actives tile reads "${tile}"`).toBe(true);
+
+      // The rule: either the two agree, or the tile says the figure is computed
+      // here. A tile that says "the record's own figure" and prints a number the
+      // record does not print is the 66.16-against-66.20 defect.
+      if (/record.s own figure/i.test(tile)) {
+        expect(
+          Math.abs(value - sum),
+          `${id}: the tile calls ${value}% the record's own figure, and the composition row prints ${sum.toFixed(2)}%`,
+        ).toBeLessThanOrEqual(0.011);
+      } else {
+        expect(tile, `${id}: a tile that is not the record's own must say what it is`).toMatch(
+          /computed here/i,
+        );
+      }
+    }
+  });
+
+  test('the tile and the readout beside the dose agree, or each says whose figure it is', async ({
+    page,
+  }) => {
+    for (const id of ['paracetamol', 'metformin', 'azithromycin', 'levofloxacin', 'atorvastatin']) {
+      await openRecord(page, id);
+      const tile = await tileText(page, 1);
+      const readout = (await page.locator('#dlRead').innerText()).trim();
+      const note = await page.locator('#dlNote').innerText();
+      const a = numberOf(tile);
+      const b = numberOf(readout);
+
+      const agree = Math.abs(a - b) <= 0.011;
+      const bothLabelled =
+        /(computed here|record.s own figure)/i.test(tile) &&
+        /(record.s own figure|this tool.s figure|computed)/i.test(note);
+      expect(
+        agree || bothLabelled,
+        `${id}: the strip prints ${a}% and the readout beside it prints ${b}%, and neither says which is the tool's`,
+      ).toBe(true);
+    }
+  });
+
+  test('a tile labelled "the record\'s own figure" never prints the tool\'s division', async ({
+    page,
+  }) => {
+    // The case that reached the reader: azithromycin prints 66.20% for its
+    // active row, and 524 mg over 792 mg is 66.16%. When the calculation server
+    // answers, the tile takes the server's figure; it must then stop calling it
+    // the record's own. This test answers the server the way the Worker does,
+    // so the guard path runs without the network.
+    await openRecord(page, 'azithromycin');
+    // The record's own printed figure, read from the record itself rather than
+    // from the table: the table can be showing the server's column, and that is
+    // exactly the confusion this test is about.
+    const recordPct = await page.evaluate(() => {
+      const a = window.byId['azithromycin'];
+      return (a.formula || [])
+        .filter((r) => /^active$/i.test(String(r[1] || '')))
+        .reduce((s, r) => s + (Number(r[2]) || 0), 0);
+    });
+    expect(recordPct).toBeCloseTo(66.2, 1);
+    expect(numberOf(await tileText(page, 1)), 'the tile opens on the record figure').toBeCloseTo(
+      recordPct,
+      1,
+    );
+
+    await answerCalcWithMassShares(page);
+
+    const tile = await tileText(page, 1);
+    const value = numberOf(tile);
+    const computed = 524 / 792 * 100; // 66.16..., the tool's own division
+
+    // the server's figure is on the tile
+    expect(value, `the tile reads "${tile}"`).toBeCloseTo(computed, 1);
+    // ...and it is not the record's own figure, so the tile may not say it is
+    if (Math.abs(value - recordPct) > 0.011) {
+      expect(
+        tile,
+        `the tile prints ${value}% (the tool's own division) and calls it "${tile}", while the record prints ${recordPct.toFixed(2)}%`,
+      ).toMatch(/computed here/i);
+    }
+  });
+
+  test('the tile and the readout print one figure for "drug load at this dose"', async ({
+    page,
+  }) => {
+    // The residual case, left open on 29 December: with the calculation server
+    // answering, the summary tile prints 66.16% and labels it "computed here",
+    // while the readout beside the dose field prints 66.20% and calls itself
+    // "the same as the record's own figure". Each number is labelled honestly
+    // and a reader still has two figures for one quantity, two inches apart.
+    //
+    // This test deliberately asserts the one rule the page has not chosen yet:
+    // one figure. It is written to fail until the engine decides whether that
+    // figure is the record's or the tool's. When the rule lands, keep this
+    // test and change only what it reads: if both figures become the tool's,
+    // the readout must say so; if both become the record's, the tile must stop
+    // saying "computed here". Do not delete it and do not relax it to "each is
+    // labelled" - that is the state this test exists to name.
+    await openRecord(page, 'azithromycin');
+    await answerCalcWithMassShares(page);
+
+    const tile = await tileText(page, 1);
+    const readout = (await page.locator('#dlRead').innerText()).trim();
+    const note = (await page.locator('#dlNote').innerText()).replace(/\s+/g, ' ').trim();
+    const a = numberOf(tile);
+    const b = numberOf(readout);
+
+    expect(
+      Math.abs(a - b) <= 0.011,
+      `one quantity, two figures: the summary tile prints ${a}% ("${tile}") and the readout beside the dose prints ${b}% ("${readout}"), with the note "${note}"`,
+    ).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 3. page claims
+// ---------------------------------------------------------------------------
+
+// Each of these reads a sentence off about-this-tool.html or
+// help-and-feedback.html and then checks the behaviour the sentence promises.
+
+test.describe('about page: what it promises, the page does', () => {
+  test('the storage sentence names the upload that really happens', async ({ page, context }) => {
+    // The defect that was live in public: the page said a reader's saved
+    // versions stay in the browser, while a saved trial is uploaded. The
+    // behaviour is asserted above (a trial is sent). This is the other half:
+    // the sentence has to name that exception, because it happens. If a future
+    // change removes the exception from the page and keeps the upload, this
+    // fails and points at the upload test rather than at the wording.
+    const about = await page.goto(`${BASE_URL}/about-this-tool.html`);
+    expect(about.ok()).toBe(true);
+    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+
+    const promisesLocalOnly = /stay in this browser/i.test(text);
+    const namesTheUpload = /trial you save is sent to this tool.s database/i.test(text);
+
+    expect(promisesLocalOnly, 'the About page no longer makes the storage promise at all').toBe(
+      true,
+    );
+    expect(
+      namesTheUpload,
+      'the About page says saved work stays in this browser and does not name the trial upload, which the trial form does send (see "a saved trial is sent to the database")',
+    ).toBe(true);
+    // and the exception is about trials, not a general escape hatch
+    expect(text).toMatch(/without your name, your email or your notes/i);
+  });
+
+  test('it works offline: a record opens and shows its steps with every outside request blocked', async ({
+    page,
+    context,
+  }) => {
+    await routePage(context);
+    await openRecord(page, 'paracetamol');
+    await expect(compositionTable(page)).toBeVisible();
+    // "it does arithmetic ... and it shows every step": the record carries a
+    // steps block, and the block prints the arithmetic in words
+    const stepsText = await card(page).evaluate((el) => {
+      const s = Array.from(el.querySelectorAll('summary')).find((x) =>
+        /calculation steps/i.test(x.textContent || ''),
+      );
+      if (!s) return '';
+      s.click();
+      return (s.closest('details').textContent || '').replace(/\s+/g, ' ').trim();
+    });
+    expect(stepsText, 'the record has no calculation steps block').not.toBe('');
+    expect(stepsText.length).toBeGreaterThan(120);
+    expect(stepsText).toMatch(/mg/);
+  });
+
+  test('what you type stays in this browser', async ({ page, context }) => {
+    const seen = await routePage(context);
+    await page.goto(`${BASE_URL}${APP}`);
+    await page.locator('#btnNewFormula').click();
+
+    await page.locator('#f_name').fill('Zztestine phosphate');
+    await page.locator('#f_cls').fill('test class');
+    await page.locator('#f_refdose').fill('50');
+    await page.locator('#f_sol').fill('soluble in water');
+    await page.locator('#f_ph').fill('stable pH 4-8');
+    await page.locator('#f_chal').fill('test entry');
+    await page.locator('#f_src').fill('a test, not a source');
+    await page.locator('#f_exc [data-k="n"]').first().fill('Microcrystalline cellulose');
+    await page.locator('#f_exc [data-k="p"]').first().fill('20');
+    await page.locator('#f_save').click();
+
+    // it is in this browser
+    const stored = await page.evaluate(() => localStorage.getItem('apiform.v5.userApis') || '');
+    expect(stored, 'the entry was not written to this browser').toContain('Zztestine phosphate');
+    // and it did not leave: no request to any outside origin carries it
+    const leaked = seen.filter((r) => r.body.includes('Zztestine') || r.url.includes('Zztestine'));
+    expect(leaked.map((r) => r.url), 'the entry was sent off the device').toEqual([]);
+  });
+
+  test('a saved in-house version stays in this browser', async ({ page, context }) => {
+    const seen = await routePage(context);
+    await openRecord(page, 'azithromycin');
+    await page.locator('#card .secbar .secbtn:text-is("Trials")').click();
+    // The record button sits inside a collapsed block on this card, so the test
+    // opens the same form the button opens (openVerForm is the page's own entry
+    // point for it) and drives the real form from there.
+    await page.evaluate(() => window.openVerForm(window.S.id, null));
+    await page.locator('#vf_product').fill('Zzversion tablet');
+    await page.locator('#verForm button[type="submit"]').click();
+
+    const stored = await page.evaluate(() => localStorage.getItem('apiform.v8.verified') || '');
+    expect(stored, 'the version was not written to this browser').toContain('Zzversion tablet');
+    const leaked = seen.filter((r) => r.body.includes('Zzversion') || r.url.includes('Zzversion'));
+    expect(leaked.map((r) => r.url), 'the saved version was sent off the device').toEqual([]);
+  });
+
+  test('a saved trial is sent to the database, without your name, your email or your notes', async ({
+    page,
+    context,
+  }) => {
+    const writes = [];
+    const seen = await routePage(context, {
+      on: async (url, route) => {
+        if (await ANSWER_SIGN_IN(url, route)) return true;
+        if (url.includes('firestore.googleapis.com') && route.request().method() === 'POST') {
+          writes.push({ url, body: route.request().postData() || '' });
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ name: 'projects/test/databases/(default)/documents/trials/t1' }),
+          });
+          return true;
+        }
+        return false;
+      },
+    });
+
+    await openRecord(page, 'azithromycin');
+    await page.locator('#card .secbar .secbtn:text-is("Trials")').click();
+    const entry = card(page).locator('[data-trialentry]').first();
+    await expect(entry).toBeVisible();
+    // the form says where the trial goes, where it is saved
+    await expect(entry.locator('[data-sharenotice]')).toContainText(/database/i);
+
+    await entry.locator('input.tin.rd').first().fill('12.5');
+    await entry.locator('#t_notes').fill('a note that must not be uploaded');
+    await entry.locator('#t_confirm').check();
+    const save = entry.locator('[data-trialsave]');
+    await expect(save).toBeEnabled();
+    await save.click();
+
+    await expect
+      .poll(() => writes.length, { message: 'the trial was not sent to the database' })
+      .toBeGreaterThan(0);
+
+    const fields = firestoreFields(writes[0].body);
+    expect(fields).toContain('record');
+    expect(fields).toContain('batch');
+    // the three things the sentence promises are not sent
+    for (const forbidden of ['notes', 'name', 'email', 'contact', 'company']) {
+      expect(fields, `the trial upload carries a "${forbidden}" field`).not.toContain(forbidden);
+    }
+    expect(writes[0].body).not.toContain('a note that must not be uploaded');
+    // nothing else left the page carrying the note either
+    const leaked = seen.filter((r) => r.body.includes('a note that must not be uploaded'));
+    expect(leaked.map((r) => r.url)).toEqual([]);
+  });
+
+  test('a search that found nothing stays on this device', async ({ page, context }) => {
+    const seen = await routePage(context);
+    await page.goto(`${BASE_URL}${APP}`);
+    const term = 'zzqqxnotanapi';
+    await page.locator('#q').fill(term);
+    await page.locator('#q').press('Enter');
+
+    const stored = await page.evaluate(() => localStorage.getItem('veraform.demand.v1') || '');
+    expect(stored, 'the miss was not written to this browser').toContain(term);
+    const leaked = seen.filter((r) => r.body.includes(term) || r.url.includes(term));
+    expect(leaked.map((r) => r.url), 'the search was sent off the device').toEqual([]);
+  });
+
+  test('the questions are readable only from the owner account', async ({ page, context }) => {
+    await routePage(context);
+
+    // The rule, as the project states it: a read of the questions needs a
+    // signed-in token whose email is the owner's.
+    //
+    // CAVEAT: this reads firestore.rules as committed. It proves what the
+    // repository would deploy, not what the project currently enforces; only a
+    // deploy check can prove the second, and that is not this suite's job.
+    const rules = readFileSync(join(__dirname, '..', 'firestore.rules'), 'utf8');
+    const asksBlocks = rules.split('match /asks/{doc}').slice(1);
+    expect(asksBlocks.length, 'no rule for the questions collection').toBeGreaterThan(0);
+    const readable = asksBlocks.filter((b) => /allow\s+read[^;]*eseif033@gmail\.com/.test(b.split('}')[0]));
+    expect(readable.length, 'no asks rule limits reads to the owner account').toBeGreaterThan(0);
+    const openReads = asksBlocks.filter((b) => {
+      const head = b.split('}')[0];
+      return /allow\s+read/.test(head) && !/eseif033@gmail\.com/.test(head);
+    });
+    expect(openReads.length, 'a rule lets anyone read the questions').toBe(0);
+
+    // And the page, signed out: the owner view is a sign-in, not a list.
+    await page.goto(`${BASE_URL}${APP}#owner=1`);
+    await expect(page.locator('#own_email')).toBeVisible();
+    await expect(page.locator('#own_pass')).toBeVisible();
+    const body = await page.locator('body').innerText();
+    expect(body).not.toMatch(/Questions sent to you/i);
+  });
+});
+
+test.describe('help page: what it promises, the page does', () => {
+  test('the message goes to the maintainer, with or without a contact', async ({ page, context }) => {
+    const writes = [];
+    await routePage(context, {
+      on: async (url, route) => {
+        if (await ANSWER_SIGN_IN(url, route)) return true;
+        if (url.includes('firestore.googleapis.com') && route.request().method() === 'POST') {
+          writes.push({ url, body: route.request().postData() || '' });
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ name: 'projects/test/databases/(default)/documents/asks/a1' }),
+          });
+          return true;
+        }
+        return false;
+      },
+    });
+
+    // The help page's own form, not a link written by the test.
+    await page.goto(`${BASE_URL}/help-and-feedback.html`);
+    await page.locator('#ask_text').fill('zzquestion about the metformin record');
+    // the contact box is left empty: "the message still goes without it"
+    await page.locator('#ask_send').click();
+
+    // it carries the words to the app, which opens the message form
+    await expect(page.locator('#ask_text')).toHaveValue(/zzquestion/);
+    await page.locator('#ask_send').click();
+
+    await expect
+      .poll(() => writes.length, { message: 'the message was not sent to the maintainer' })
+      .toBeGreaterThan(0);
+    const sent = writes[0];
+    expect(sent.url).toContain('/documents/asks');
+    const fields = firestoreFields(sent.body);
+    expect(fields).toContain('text');
+    expect(fields).toContain('contact');
+    expect(sent.body).toContain('zzquestion about the metformin record');
+    // an empty contact is still a message
+    expect(sent.body).not.toContain('zz@');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// claims this suite cannot test, and why
+// ---------------------------------------------------------------------------
+//
+// The About page, after the corrections, says:
+//
+//   * "There is no promised reply time, and nothing here is a support desk."
+//     A promise of absence. There is no behaviour to assert: nothing in the page
+//     could make a reply time appear. Left untested deliberately.
+//
+//   * "The owner view ... signing in there reads the questions people leave, and
+//     nothing else."
+//     The first half is tested above (the rules and the sign-in). "And nothing
+//     else" is a claim about what the owner's token is used for across the whole
+//     page; the only way to check it is to read every call that uses ownerToken()
+//     and every rule that accepts an owner read. A test that drove the owner
+//     sign-in would need the owner's password, which this suite must not hold.
+//
+//   * "It is not validated software, it carries no audit certification and no
+//     regulatory approval."
+//     A disclaimer, not a promise about behaviour.
+//
+// The help page also says "This message goes to the person who maintains this
+// tool, who answers when he can." The send is tested; "who answers when he can"
+// is about a person, not the page.
