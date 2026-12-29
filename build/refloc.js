@@ -1077,6 +1077,19 @@ var REFLOC_MORE34={
 };
 (function(){for(var k in REFLOC_MORE34){REFLOC[k]=REFLOC[k]||{};for(var s34 in REFLOC_MORE34[k]){REFLOC[k][s34]=REFLOC_MORE34[k][s34];}}})();
 
+/* THE CLARITHROMYCIN NANOSUSPENSION PAPER: the class and the water solubility
+   figure the card prints are both in its introduction. */
+var REFLOC_MORE35={
+ "clarithromycin": {
+  "s-clr2014a01": {
+   "loc": "Introduction",
+   "what": "the paragraph stating that under the BCS clarithromycin is a class II molecule, low solubility and high permeability in vivo, and that its water solubility is about 0.342 ug/mL, rising in acidic media",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE35){REFLOC[k]=REFLOC[k]||{};for(var s35 in REFLOC_MORE35[k]){REFLOC[k][s35]=REFLOC_MORE35[k][s35];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
