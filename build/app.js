@@ -1766,6 +1766,14 @@ function chemBlock(a){
       if(e&&!found.some(function(x){ return String(x.cid)===String(e.cid); })) found.push(e);
     });
   }
+  /* One substance named once. A three-layer tablet carries an active row per
+     layer - pregabalin has three - and this list is built per row, so the gap
+     sentence read "Pregabalin and Pregabalin and Pregabalin". The list says
+     which substances this build holds no record for, not which rows it could
+     not match, and the same substance in three layers is one substance. */
+  missing=missing.filter(function(n,i){
+    return missing.findIndex(function(m){ return String(m).toLowerCase()===String(n).toLowerCase(); })===i;
+  });
   if(!found.length&&CHEM.apis[a.id]){ found=[CHEM.apis[a.id]]; missing=[]; }
   if(!found.length){
     var who=missing.length?missing.join(' and '):String(a.name||a.id);
