@@ -8082,6 +8082,39 @@ function mdPrintLabel(name){
   b.setAttribute('aria-label',aria); b.title=aria;
 }
 window.mdPrintLabel=mdPrintLabel;
+/* WHEN THIS RECORD'S SOURCES WERE LAST RETRIEVED.
+   Every reference entry in a record's source record carries the date its
+   document was retrieved, as `accessed`. This reads the newest of them for one
+   record. It never invents one: a record with no source record, or with entries
+   that carry no retrieval date, gets null and a sentence that says so. The
+   record's own review date (lastReviewed) is deliberately NOT used here - it
+   says when a person reviewed the record, which is a different claim from when
+   the document behind it was read, and one label cannot carry both. */
+function srcCheckedText(id){
+  var none={date:null,text:'No retrieval date is recorded for this record\u2019s sources.'};
+  try{
+    /* the page keeps the source records behind a small wrapper, not in a plain
+       array: window.SRCREC.get(id) is the one record, or null when the tool
+       ships none for it */
+    var api=(typeof window!=='undefined'&&window.SRCREC)?window.SRCREC:null;
+    if(!api||typeof api.get!=='function'||!id) return none;
+    var rec=api.get(id);
+    if(!rec) return none;
+    var docs=(rec.document?[rec.document]:[]).concat(rec.documents||[]);
+    var best='';
+    docs.forEach(function(d){ var v=d&&d.accessed; if(v&&String(v)>best) best=String(v); });
+    if(!best) return none;
+    return {date:best, text:'Sources last retrieved '+vfLongDate(best)+'.'};
+  }catch(e){ return none; }
+}
+/* 2026-12-28 -> 28 December 2026. Anything that is not that shape is printed
+   as it stands rather than turned into a plausible-looking date. */
+function vfLongDate(iso){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));
+  if(!m) return String(iso||'');
+  var mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return String(Number(m[3]))+' '+mo[Number(m[2])-1]+' '+m[1];
+}
 function mergedUI(a){
   var host=document.querySelector('#card .card');
   if(!host) return;
@@ -8116,6 +8149,22 @@ function mergedUI(a){
   var id=host.querySelector('.mdid');
   if(!id){ id=document.createElement('div'); id.className='mdid'; head.insertBefore(id,head.firstChild); }
   [h2,sub,badges].forEach(function(n){ if(n&&n.parentNode!==id) id.appendChild(n); });
+  /* WHEN THIS RECORD'S SOURCES WERE LAST RETRIEVED, on the face of the card.
+     The date is the newest one the record's own reference entries carry, and
+     nothing else: a record whose entries carry none says so instead of showing
+     a blank, borrowing the record's review date, or falling back to a default.
+     It sits inside .mdid, beside the name, so the section classifier cannot
+     carry it into a tab. */
+  try{
+    var sc=host.querySelector('.srccheck');
+    if(!sc){ sc=document.createElement('p'); sc.className='srccheck'; }
+    var _sct=srcCheckedText(a&&a.id);
+    sc.setAttribute('data-srcdate',_sct.date||'');
+    if(sc.textContent!==_sct.text) sc.textContent=_sct.text;
+    if(sub&&sub.parentNode===id) id.insertBefore(sc,sub.nextSibling);
+    else if(sc.parentNode!==id) id.appendChild(sc);
+  }catch(e){}
+
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
   /* the reference product sits directly under the four numbers */
   try{
