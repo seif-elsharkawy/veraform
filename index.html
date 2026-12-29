@@ -26505,6 +26505,23 @@ function numberReferences(root){
   var badge=root.querySelector('.obadge');
   var adapted=!!(badge&&/adapted/i.test(badge.textContent||''));
   var entries=[], num=0;
+  /* ONE PASS, ONE NUMBERING.
+     This function is called more than once on a card: the render numbers the
+     card, and the finished-tests fill numbers it again because that panel is
+     written after the first pass. Each pass mints numbers from the pointers it
+     reads, so a pass that skipped the pointers an earlier pass had already
+     numbered minted only the new ones, replaced the card's list with those, and
+     left every earlier number on the card pointing at nothing: cefixime printed
+     [7] to [16] against a six-entry list, metformin [23] against eight. The
+     markers this function made are therefore cleared here, before anything is
+     read, so every pass numbers every pointer on the card and the list is the
+     card's list. A marker is this function's own: it carries sup.rn with a
+     data-ref, and nothing else on the card writes that pair. */
+  try{
+    Array.prototype.forEach.call(root.querySelectorAll('sup.rn[data-ref]'),function(sup){
+      if(sup.parentNode) sup.parentNode.removeChild(sup);
+    });
+  }catch(e){}
   /* two names for one page are one document: the register search is cited as a
      verification route in one place and as the public register in another, and a
      reference list carries the page once */
@@ -27133,7 +27150,71 @@ function numberReferences(root){
   } else {
     root.appendChild(head); root.appendChild(ol);
   }
+  /* AN ENTRY NOTHING POINTS AT IS NOT IN THE LIST.
+     A pass mints an entry from a citation it reads, and a later pass of the same
+     card can read a panel that has been rebuilt: the citation is gone from the
+     card, its entry is not. Three cards did this - metformin and losartan each
+     with one entry the text never points at, semaglutide with four - and the list
+     printed documents no sentence on the card cites. The entries the card still
+     points at are kept in their order, the numbers close up over the gap, and
+     every marker is reissued with its entry, so the list and the card agree by
+     construction rather than by luck. */
+  try{
+    var _printed={};
+    Array.prototype.forEach.call(root.querySelectorAll('sup.rn[data-ref]'),function(sup){
+      var k=String(sup.getAttribute('data-ref')||'').trim(); if(k) _printed[k]=1;
+    });
+    var _lis=Array.prototype.slice.call(root.querySelectorAll('.refnumlist li'));
+    var _map={}, _next=0, _dropped=0;
+    _lis.forEach(function(li,i){
+      var k=String(i+1);
+      if(_printed[k]){ _next++; _map[k]=String(_next); }
+      else { _dropped++; if(li.parentNode) li.parentNode.removeChild(li); }
+    });
+    if(_dropped){
+      Array.prototype.forEach.call(root.querySelectorAll('sup.rn[data-ref]'),function(sup){
+        var old=String(sup.getAttribute('data-ref')||'').trim(), to=_map[old];
+        if(to&&to!==old){ sup.setAttribute('data-ref',to); sup.textContent='['+to+']'; }
+      });
+    }
+  }catch(e){}
+  /* THE LIST AND THE CARD HAVE TO AGREE, AND THIS IS WHERE THEY ARE CHECKED.
+     A number printed on the card with no entry under it is a dead end, and an
+     entry nothing points at is a citation the reader cannot find in the text.
+     Both are silent failures: nothing throws, and the card looks finished. The
+     check runs at the end of every pass and writes its verdict on the card, so a
+     test can assert it for every record rather than a person reading 54 cards.
+     A pass over a card that is still being built may find a mismatch and say so;
+     the last pass is the one that counts, and it clears the mark when the two
+     sides agree. */
+  try{
+    var _au=refAudit(root);
+    window.__refAudit=_au;
+    var _host=(root.closest&&root.closest('.card'))||root;
+    if(_au.dangling.length||_au.orphans.length){
+      _host.setAttribute('data-refaudit','dangling:'+_au.dangling.join(',')+';orphans:'+_au.orphans.join(','));
+      if(window.console&&console.warn) console.warn('reference audit: dangling ['+_au.dangling.join(',')+'] orphans ['+_au.orphans.join(',')+']');
+    } else {
+      _host.removeAttribute('data-refaudit');
+    }
+  }catch(e){}
 }
+
+/* what the card prints against what its list holds, in one place so the pass
+   above and any test read the same rule */
+function refAudit(root){
+  var printed={}, listed={};
+  if(!root||!root.querySelectorAll) return {printed:0,listed:0,dangling:[],orphans:[]};
+  Array.prototype.forEach.call(root.querySelectorAll('sup.rn[data-ref]'),function(sup){
+    var k=String(sup.getAttribute('data-ref')||'').trim();
+    if(k) printed[k]=1;
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.refnumlist li'),function(li,i){ listed[String(i+1)]=1; });
+  var dangling=Object.keys(printed).filter(function(k){ return !listed[k]; }).sort(function(a,b){return Number(a)-Number(b);});
+  var orphans=Object.keys(listed).filter(function(k){ return !printed[k]; }).sort(function(a,b){return Number(a)-Number(b);});
+  return {printed:Object.keys(printed).length,listed:Object.keys(listed).length,dangling:dangling,orphans:orphans};
+}
+window.refAudit=refAudit;
 
 /* About: what the tool is, in the same voice as the block at the top of the page,
    then the owner view that used to be its own row in the Tools list, then the
