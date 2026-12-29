@@ -795,6 +795,40 @@ var REFLOC_MORE18={
 };
 (function(){for(var k in REFLOC_MORE18){REFLOC[k]=REFLOC[k]||{};for(var s18 in REFLOC_MORE18[k]){REFLOC[k][s18]=REFLOC_MORE18[k][s18];}}})();
 
+/* THE BERBERINE CLASSIFICATION PAPER: the landing page carries the structured
+   abstract, and the class is stated in its conclusion. */
+var REFLOC_MORE19={
+ "berberine": {
+  "s-arauks3xxe": {
+   "loc": "Abstract, conclusion",
+   "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
+   "read": "2026-12-29"
+  }
+ },
+ "berberine-500": {
+  "s-arauks3xxe": {
+   "loc": "Abstract, conclusion",
+   "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
+   "read": "2026-12-29"
+  }
+ },
+ "berberine-100-marketed": {
+  "s-arauks3xxe": {
+   "loc": "Abstract, conclusion",
+   "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
+   "read": "2026-12-29"
+  }
+ },
+ "berberine-300": {
+  "s-arauks3xxe": {
+   "loc": "Abstract, conclusion",
+   "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE19){REFLOC[k]=REFLOC[k]||{};for(var s19 in REFLOC_MORE19[k]){REFLOC[k][s19]=REFLOC_MORE19[k][s19];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
