@@ -18002,6 +18002,43 @@ function f2(x){ return (x==null||!isFinite(x))?'-':(Math.round(x*100)/100).toFix
    returns exactly the bytes the three renderers used to write, so the page is
    unchanged; what changes is that a change to any of them is made once. */
 function vfSumCell(v,lab){ return '<div class="sumcell"><b>'+v+'</b><span>'+lab+'</span></div>'; }
+/* ---------- one row of a composition table ----------
+   Both composition tables - the tablet's and the gel's - print a row the same
+   way: a name cell that carries the row's role and the arithmetic that reached
+   its figures, two figure cells, and a trailing cell that says where the figure
+   came from and whether it sits inside the band its source states. What differs
+   between a tablet and a gel is the basis the figures are taken over and what
+   the trailing cell has to prove, so that is all a caller supplies: the columns
+   are the shape's own and they stay the shape's own.
+
+   vfCalcLine is the one place that says, for one row, how its number was
+   reached: the input, the basis, the arithmetic, any conversion, and the
+   result. A gel states it over a batch; a tablet states it over the tablet
+   weight. The sentence for each basis is written once here, so a change to how
+   a figure is explained is made once and reaches every record of that form. */
+function vfCalcLine(o){
+  o=o||{};
+  var line;
+  if(o.basis==='batch'){
+    if(o.isWater){
+      line='q.s.: '+fmt(o.batch)+' g minus the other rows ('+f2(o.others)+' g) = '+f2(o.amount)+' g \u00b7 basis: the remainder of the batch, computed from the rows above it, not typed';
+    } else {
+      line=f2(o.pct)+'% \u00d7 '+fmt(o.batch)+' g \u00f7 100 = '+f2(o.amount)+' g';
+      if(o.isActive) line+=' = '+f2(o.pct*10)+' mg/g';
+      line+=' \u00b7 basis: weight percentage of the batch'+(o.isActive?' \u00b7 conversion: % w/w \u2192 mg/g (\u00d710), the same figure in another unit':' \u00b7 conversion: none');
+    }
+  } else return '';
+  return '<div class="refsub calc" data-calc="1">'+esc(line)+'</div>';
+}
+function vfCompRow(o){
+  o=o||{};
+  var name=(o.nameHtml!=null)?o.nameHtml:(esc(o.name)+(o.role?'<div class="refsub">'+o.role+'</div>':''));
+  if(o.calc) name+=o.calc;
+  var tds='';
+  (o.cells||[]).forEach(function(c){ tds+='<td class="'+c.cls+'">'+c.html+'</td>'; });
+  return '<tr'+(o.attrs?(' '+o.attrs):'')+'><td class="nm">'+name+'</td>'+tds+
+    '<td'+(o.tailCls?(' class="'+o.tailCls+'"'):'')+'>'+(o.tail||'')+'</td></tr>';
+}
 /* the head of a card: the wrapper, the name, and the line under it. A record
    with a second API prints it beside the name, a reader's own entry says so, and
    a documented composition carries neither. */
@@ -19240,21 +19277,12 @@ function gelCard(a){
        them rather than in a second table */
     var _isAct=/^active$/i.test(String(r[1]||''));
     var _isWater=/water/i.test(String(r[0]||''));
-    var calc;
-    if(_isWater){
-      calc='q.s.: '+fmt(batch)+' g minus the other rows ('+f2(totAll-pct)+' g) = '+f2(grams)+' g \u00b7 basis: the remainder of the batch, computed from the rows above it, not typed';
-    } else {
-      calc=f2(pct)+'% \u00d7 '+fmt(batch)+' g \u00f7 100 = '+f2(grams)+' g';
-      if(_isAct) calc+=' = '+f2(pct*10)+' mg/g';
-      calc+=' \u00b7 basis: weight percentage of the batch'+(_isAct?' \u00b7 conversion: % w/w \u2192 mg/g (\u00d710), the same figure in another unit':' \u00b7 conversion: none');
-    }
-    var calcLine='<div class="refsub calc" data-calc="1">'+esc(calc)+'</div>';
+    var calcLine=vfCalcLine({basis:'batch',batch:batch,pct:pct,amount:grams,others:totAll-pct,isActive:_isAct,isWater:_isWater});
     /* the row states its own provenance in its own column: the kind of source,
        the band when the record carries one, and the citation's own words */
     var _n4=String(r[4]==null?'':r[4]).replace(_propRe,'').replace(/\s+/g,' ').trim();
-  h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1])+(_n4?' &middot; '+esc(_n4):'')+'</div>'+calcLine+'</td>'+
-      '<td class="num">'+f2(pct)+'</td><td class="num">'+f2(grams)+'</td>'+
-      '<td class="basis">'+stat+'</td></tr>';
+  h+=vfCompRow({name:r[0],role:esc(r[1])+(_n4?' &middot; '+esc(_n4):''),calc:calcLine,
+      cells:[{cls:'num',html:f2(pct)},{cls:'num',html:f2(grams)}],tailCls:'basis',tail:stat});
   });
   h+='<tr class="totrow"><td class="nm">Total<div class="refsub">'+((Math.abs(sum-100)<1e-6)?'<span class="okmark">column adds up</span>':('<span class="'+(Math.abs(sum-100)<=0.11?'okmark':'badmark')+'">'+(Math.abs(sum-100)<=0.11?('column adds up &middot; the '+f2(Math.abs(sum-100))+' is rounding in the stored percentages'):('the column is '+f2(sum)+'%'))+'</span>'))+'</div></td><td class="num">'+f2(sum)+'</td><td class="num">'+f2(sumg)+'</td><td class="basis"></td></tr>';
   h+='</tbody></table></div>';
@@ -22227,7 +22255,14 @@ function mbTable(res,label,a){
        row, the record's badge (a patent, a leaflet) would be claiming that
        document for a film it never states */
     if(_coatOv) _stTag='PROPOSAL';
-    h+='<tr class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"><td class="nm">'+roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a)+'</td><td class="num '+_colPct+'">'+_pbMark+f2(dpCol)+'</td><td class="num '+_colMg+'">'+fmtMg(dm,res.mgDec)+'</td><td>'+chk+'</td></tr>';
+    /* the row is drawn by the one row renderer every composition table uses;
+       the columns are this table's own */
+    h+=vfCompRow({
+      attrs:'class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"',
+      nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a),
+      cells:[{cls:'num '+_colPct,html:_pbMark+f2(dpCol)},{cls:'num '+_colMg,html:fmtMg(dm,res.mgDec)}],
+      tail:chk
+    });
     var _det=_rnote+(sub?'<div class="refsub lvl">'+sub+'</div>':'')+bandNote+stat;
     h+='<tr class="det"><td colspan="4">'+_det+'</td></tr>';
   });
