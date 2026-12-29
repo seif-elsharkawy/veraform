@@ -17501,6 +17501,106 @@ var REFPROD_EDDB={
  }
 };
 
+/* The originator product outside Egypt, for the records where the Egyptian
+   register holds no originator brand.
+
+   He set the rule: if there is no originator in Egypt, look outside Egypt. So a
+   record whose EDA record is a local product, a bulk registration, a licensee's
+   product or absent altogether is not left with nothing: the card prints the
+   originator product approved by another regulator, with the authority, the
+   country and the regulator's own citation, and says in words that it is not an
+   Egyptian registration.
+
+   Every entry here was read from the regulator's own record, never from a brand
+   name. The FDA entries are the Orange Book products file this build already
+   carries (build/refprod.js meta.sources 'ob--<record>'), each with its
+   application number and the date it was read; the file is the regulator's own
+   published data file, at https://www.fda.gov/media/76860/download?attachment.
+
+   match says, in words, what was compared and what it came to. Two records are
+   deliberately absent:
+     celecoxib-200-tablet  the originator brand at 200 mg is a hard capsule in
+                           every register checked (Egypt, the US Orange Book, and
+                           the EMA's own list of nationally authorised celecoxib
+                           products), so no originator tablet exists to print.
+     vitamind3             colecalciferol has no originator listing: the 1,000 IU
+                           tablets authorised in the EU are generic or branded
+                           generics (HPRA PA1876/008/002; Stexerol-D3 on the UK
+                           register), not an originator product.
+   Both keep the "no reference product" line, with the reason stated. */
+var REFPROD_FOREIGN={
+ "meta": {
+  "title": "Originator product outside Egypt, per record",
+  "rule": "printed only where the EDA register record does not establish an originator brand in Egypt, and only where the regulator's own record shows the same strength and the same dosage form as this record",
+  "notEgyptian": "every entry is a product approved outside Egypt. It is not an Egyptian registration and says nothing about Egyptian availability."
+ },
+ "byId": {
+  "azithromycin-250": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "ZITHROMAX", "strength": "EQ 250MG BASE", "form": "capsule", "route": "oral",
+   "appl": "NDA 050670", "status": "discontinued in the Orange Book, and still the RLD for that form",
+   "match": "the same strength (250 mg) and the same form (hard capsule) as this record",
+   "src": "ob--azithromycin-250", "retrieved": "2026-12-24"
+  },
+  "semaglutide": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "RYBELSUS", "strength": "3MG", "form": "tablet", "route": "oral",
+   "appl": "NDA 213051", "status": "prescription; the 7 mg and 14 mg tablets are the same application",
+   "match": "the 3 mg tablet of the application that also covers the 7 mg and 14 mg tablets this record holds",
+   "src": "ob--semaglutide", "retrieved": "2026-12-26"
+  },
+  "metformin": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "GLUCOPHAGE", "strength": "500MG", "form": "tablet", "route": "oral",
+   "appl": "NDA 020357", "status": "discontinued in the Orange Book; still marked RLD, with the Federal Register note that it was not withdrawn for safety or effectiveness",
+   "match": "the same strength (500 mg) and the same form (immediate-release tablet) as this record",
+   "src": "ob--metformin", "retrieved": "2026-12-24"
+  },
+  "losartan-100": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "COZAAR", "strength": "100MG", "form": "tablet", "route": "oral",
+   "appl": "NDA 020386", "status": "prescription",
+   "match": "the same strength (100 mg) and the same form (film-coated tablet) as this record",
+   "src": "ob--losartan-100", "retrieved": "2026-12-24"
+  },
+  "cefixime": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "SUPRAX", "strength": "200MG", "form": "tablet", "route": "oral",
+   "appl": "NDA 050621", "status": "discontinued in the Orange Book",
+   "match": "the same strength (200 mg) and the same form (tablet) as this record",
+   "src": "ob--cefixime", "retrieved": "2026-12-24"
+  },
+  "clarithromycin": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "BIAXIN", "strength": "500MG", "form": "tablet", "route": "oral",
+   "appl": "NDA 050662", "status": "discontinued in the Orange Book",
+   "match": "the same strength (500 mg) and the same form (film-coated tablet) as this record",
+   "src": "ob--clarithromycin", "retrieved": "2026-12-24"
+  },
+  "esomeprazole": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "NEXIUM", "strength": "EQ 20MG BASE", "form": "capsule", "route": "oral",
+   "appl": "NDA 021153", "status": "prescription; a delayed-release capsule of enteric-coated pellets",
+   "match": "the same strength (20 mg) and the same form and release (delayed-release capsule) as this record",
+   "src": "ob--esomeprazole", "retrieved": "2026-12-24"
+  },
+  "rosuvastatin": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "CRESTOR", "strength": "EQ 10MG BASE", "form": "tablet", "route": "oral",
+   "appl": "NDA 021366", "status": "prescription",
+   "match": "the same strength (10 mg) and the same form (film-coated tablet) as this record",
+   "src": "ob--rosuvastatin", "retrieved": "2026-12-24"
+  },
+  "cetirizine": {
+   "authority": "FDA", "country": "United States", "register": "Orange Book (products.txt data file)",
+   "trade": "ZYRTEC ALLERGY", "strength": "10MG", "form": "tablet", "route": "oral",
+   "appl": "NDA 019835", "status": "over the counter",
+   "match": "the same strength (10 mg) and the same form (film-coated tablet) as this record",
+   "src": "ob--cetirizine", "retrieved": "2026-12-24"
+  }
+ }
+};
+
 </script>
 <script>
 /* USP dissolution acceptance criteria, compiled 2026-12-24 from USPNF 2026 Issue 6.
@@ -32010,6 +32110,28 @@ function edaProduct(ref,e){
     register:!!(e&&e.reg)
   };
 }
+/* The originator product outside Egypt, for a record the Egyptian register does
+   not establish one for. His rule: if there is no originator in Egypt, look
+   outside Egypt, and print which authority and which country it comes from so a
+   US listing is never read as an Egyptian one. */
+function foreignEntry(id){
+  if(typeof REFPROD_FOREIGN==='undefined'||!REFPROD_FOREIGN.byId) return null;
+  return REFPROD_FOREIGN.byId[id]||null;
+}
+function rbForeignRef(a,fe){
+  if(!fe) return '';
+  var h='<div class="rbsec rbeforeign"><div class="rbk2">Reference product outside Egypt \u2014 '+
+    esc(fe.authority)+(fe.country?(', '+esc(fe.country)):'')+'</div>';
+  h+='<div class="rbsrcnote">'+esc(fe.register||'')+(fe.retrieved?(', read '+esc(fe.retrieved)):'')+rbSrcLine(fe.src)+'</div>';
+  h+=rbRow('Product',esc(fe.trade||'')+(fe.appl?(' \u00b7 '+esc(fe.appl)):''));
+  h+=rbRow('Strength and form',esc(fe.strength||'')+(fe.form?(' \u00b7 '+esc(fe.form)):'')+(fe.route?(', '+esc(fe.route)):''));
+  if(fe.status) h+=rbRow('Status on that register',esc(fe.status));
+  if(fe.match) h+=rbRow('Compared with this record',esc(fe.match));
+  h+='<div class="rbnote">Approved by '+esc(fe.authority)+' for '+esc(fe.country||'that market')+
+     '. This is not an Egyptian registration and says nothing about availability in Egypt.</div>';
+  h+='</div>';
+  return h;
+}
 function rbRow(k,v){
   return '<div class="rbrow"><span class="rbk">'+esc(k)+'</span><span class="rbv">'+v+'</span></div>';
 }
@@ -32149,6 +32271,16 @@ function refFaceLine(a){
       +(when?(' EDA register searched '+esc(when)+'.'):'');
   }
   var o=e&&e.orig;
+  var fe=foreignEntry(a.id);
+  if(fe&&o&&o.verdict&&o.verdict!=='originator'){
+    return '<b>No originator reference product in Egypt</b> for this record: the EDA record is a '+
+      esc(String(e.regType||'').toLowerCase())+' registration, so it is not the originator brand. '+
+      'The originator product approved outside Egypt ('+esc(fe.authority)+', '+esc(fe.country||'')+') is printed in the reference block.';
+  }
+  if(fe&&(!o||!o.verdict||o.verdict!=='originator')){
+    return '<b>No EDA register record</b> for this product. The originator product approved outside Egypt ('+
+      esc(fe.authority)+', '+esc(fe.country||'')+') is printed in the reference block.';
+  }
   if(o&&o.verdict&&o.verdict!=='originator'){
     if(o.verdict==='not_originator'){
       return '<b>No originator reference product</b> is established for this record: the EDA record is a '+
@@ -32189,7 +32321,8 @@ function refBlock(a){
     if(state==='foreign_reference'){
       h+='<div class="rbmsg">No originator product is registered in Egypt at this strength. The reference below is approved by a regulator outside Egypt and is marked as such: it is not an Egyptian registration.</div>';
     } else if(state==='not_in_register'){
-      h+='<div class="rbmsg"><b>No EDA register record.</b> The register holds no record of this product, so this card prints no Egyptian registration for it. What the register was asked, and what it answered, is below.</div>';
+      h+='<div class="rbmsg"><b>No EDA register record.</b> The register holds no record of this product, so this card prints no Egyptian registration for it. '+
+        (foreignEntry(a.id)?'The originator product approved outside Egypt is printed below.':'What the register was asked, and what it answered, is below.')+'</div>';
     } else if(e&&e.state==='none'&&finding){
       /* a finding written for this record says what it found, and the card
          prints it rather than a blanket sentence about every market */
@@ -32208,6 +32341,8 @@ function refBlock(a){
     if(r&&state!=='not_in_register') h+='<div class="rbsec">'+rbTabs(eda)+'</div>';
     if(fr) h+=rbForeign(fr);
     if(sup) h+=rbSupplement(sup, ff);
+    /* no originator in Egypt: the one approved outside it, with its authority */
+    h+=rbForeignRef(a,foreignEntry(a.id));
     if(fr||sup){
       h+='<details class="rbdet"><summary class="rbsum">What the reference states</summary><div class="rbsec">';
       h+=rbField('Composition',ff.qualitativeComposition);
@@ -32248,8 +32383,11 @@ function refBlock(a){
   /* the originator claim, and where it comes from: two fields of the register
      record, never the trade name. A record that fails it says so before the
      product is named, so the name cannot be read as the claim. */
+  var fref=foreignEntry(a.id);
   if(orig&&!isOrig){
-    h+='<div class="rbwarn" data-orig="'+esc(orig.verdict)+'"><b>No originator brand is established for this record.</b> '+esc(orig.why)+' The register record is printed below, marked as not the originator; nothing else is put in its place.</div>';
+    h+='<div class="rbwarn" data-orig="'+esc(orig.verdict)+'"><b>No originator brand is established for this record in Egypt.</b> '+esc(orig.why)+' '+
+      (fref?'The originator product approved outside Egypt is printed below, with its authority and country. The register record above it is the Egyptian record, not the originator.'
+           :'The register record is printed below, marked as not the originator; nothing else is put in its place.')+'</div>';
   }
   if(fit.ok===false){
     h+='<div class="rbwarn" data-orig="mismatch"><b>This register product is not this record\u2019s reference.</b> '+esc(fit.why.join(' '))+'</div>';
@@ -32272,6 +32410,7 @@ function refBlock(a){
   h+=rbField('Composition',f.qualitativeComposition);
   h+='</div>';
   h+=rbEdaSection(a,p,isOrig);
+  if(!isOrig) h+=rbForeignRef(a,fref);
   /* what this record holds for the active, kept apart from the product's own
      record: the storage line here is the record's, the one above is the
      product's, and each is printed with its own source */

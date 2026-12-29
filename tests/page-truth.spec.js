@@ -852,6 +852,89 @@ test('celecoxib: the 200 mg capsule record carries Celebrex, the 200 mg tablet r
 });
 
 // ---------------------------------------------------------------------------
+// no originator in Egypt: the originator outside Egypt, with its authority
+// ---------------------------------------------------------------------------
+//
+// The rule he set: if there is no originator in Egypt, look outside Egypt, print
+// it with the authority and the country it comes from, and only where neither
+// exists say there is no reference product. Every entry has to be the same
+// strength and the same form as the record it is printed on, read from the
+// regulator's own record rather than from a brand name.
+
+test('every foreign reference is the same strength and form as its record', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const rows = await page.evaluate(() => {
+    const out = [];
+    (window.DATA || []).forEach((a) => {
+      const fe = (typeof foreignEntry === 'function') ? foreignEntry(a.id) : null;
+      if (!fe) return;
+      out.push({
+        id: a.id,
+        trade: fe.trade,
+        authority: fe.authority,
+        country: fe.country,
+        strengthOk: (function () {
+          const r = recordStrengthNumber(a), c = strengthNumber(fe.strength);
+          if (!r || !c) return null; // a record that states no single strength
+          return r === c;
+        })(),
+        // a documented composition states no form, so nothing is compared there
+        formOk: ownFormWord(a)
+          ? (formOfText(fe.form) === ownFormWord(a) || recHasForm(a, formOfText(fe.form)))
+          : null,
+      });
+    });
+    return out;
+  });
+  expect(rows.length, 'no foreign reference is carried at all').toBeGreaterThan(6);
+  for (const r of rows) {
+    expect(r.authority, `${r.id}: no authority is named`).toBeTruthy();
+    expect(r.country, `${r.id}: no country is named`).toBeTruthy();
+    if (r.strengthOk !== null) {
+      expect(r.strengthOk, `${r.id}: the foreign reference is a different strength`).toBe(true);
+    }
+    if (r.formOk !== null) {
+      expect(r.formOk, `${r.id}: the foreign reference is a different form`).toBe(true);
+    }
+  }
+});
+
+test('a record with no Egyptian originator prints the one approved outside Egypt, with its authority', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  const byId = Object.fromEntries(blocks.map((b) => [b.id, plain(b.html)]));
+  for (const id of ['azithromycin-250', 'semaglutide', 'metformin', 'rosuvastatin', 'esomeprazole', 'cefixime', 'clarithromycin', 'cetirizine', 'losartan-100']) {
+    expect(byId[id], `${id}: no block`).toBeTruthy();
+    expect(byId[id], `${id}: no foreign reference is printed`).toContain('Reference product outside Egypt');
+    expect(byId[id], `${id}: the authority is not named`).toContain('FDA');
+    expect(byId[id], `${id}: the country is not named`).toContain('United States');
+    expect(byId[id], `${id}: it does not say it is not an Egyptian registration`)
+      .toContain('This is not an Egyptian registration');
+  }
+  // the Egyptian record is still printed as the Egyptian record
+  expect(byId['metformin']).toContain('What the EDA register holds at this strength, which is not the originator');
+  // and the foreign product is the originator brand, not a generic
+  expect(byId['azithromycin-250']).toContain('ZITHROMAX');
+  expect(byId['semaglutide']).toContain('RYBELSUS');
+});
+
+test('no originator anywhere: the card says so, and names no product', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  const byId = Object.fromEntries(blocks.map((b) => [b.id, plain(b.html)]));
+  // the originator brand at 200 mg is a capsule in every register checked
+  expect(byId['celecoxib-200-tablet']).toContain('none found');
+  expect(byId['celecoxib-200-tablet']).not.toContain('Reference product outside Egypt');
+  // colecalciferol has no originator listing at 1,000 IU
+  expect(byId['vitamind3']).toContain('Reference product: not established');
+  expect(byId['vitamind3']).toContain('nothing else is put in its place');
+  expect(byId['vitamind3']).not.toContain('Reference product outside Egypt');
+});
+
+// ---------------------------------------------------------------------------
 // claims this suite cannot test, and why
 // ---------------------------------------------------------------------------
 //

@@ -7453,6 +7453,28 @@ function edaProduct(ref,e){
     register:!!(e&&e.reg)
   };
 }
+/* The originator product outside Egypt, for a record the Egyptian register does
+   not establish one for. His rule: if there is no originator in Egypt, look
+   outside Egypt, and print which authority and which country it comes from so a
+   US listing is never read as an Egyptian one. */
+function foreignEntry(id){
+  if(typeof REFPROD_FOREIGN==='undefined'||!REFPROD_FOREIGN.byId) return null;
+  return REFPROD_FOREIGN.byId[id]||null;
+}
+function rbForeignRef(a,fe){
+  if(!fe) return '';
+  var h='<div class="rbsec rbeforeign"><div class="rbk2">Reference product outside Egypt \u2014 '+
+    esc(fe.authority)+(fe.country?(', '+esc(fe.country)):'')+'</div>';
+  h+='<div class="rbsrcnote">'+esc(fe.register||'')+(fe.retrieved?(', read '+esc(fe.retrieved)):'')+rbSrcLine(fe.src)+'</div>';
+  h+=rbRow('Product',esc(fe.trade||'')+(fe.appl?(' \u00b7 '+esc(fe.appl)):''));
+  h+=rbRow('Strength and form',esc(fe.strength||'')+(fe.form?(' \u00b7 '+esc(fe.form)):'')+(fe.route?(', '+esc(fe.route)):''));
+  if(fe.status) h+=rbRow('Status on that register',esc(fe.status));
+  if(fe.match) h+=rbRow('Compared with this record',esc(fe.match));
+  h+='<div class="rbnote">Approved by '+esc(fe.authority)+' for '+esc(fe.country||'that market')+
+     '. This is not an Egyptian registration and says nothing about availability in Egypt.</div>';
+  h+='</div>';
+  return h;
+}
 function rbRow(k,v){
   return '<div class="rbrow"><span class="rbk">'+esc(k)+'</span><span class="rbv">'+v+'</span></div>';
 }
@@ -7592,6 +7614,16 @@ function refFaceLine(a){
       +(when?(' EDA register searched '+esc(when)+'.'):'');
   }
   var o=e&&e.orig;
+  var fe=foreignEntry(a.id);
+  if(fe&&o&&o.verdict&&o.verdict!=='originator'){
+    return '<b>No originator reference product in Egypt</b> for this record: the EDA record is a '+
+      esc(String(e.regType||'').toLowerCase())+' registration, so it is not the originator brand. '+
+      'The originator product approved outside Egypt ('+esc(fe.authority)+', '+esc(fe.country||'')+') is printed in the reference block.';
+  }
+  if(fe&&(!o||!o.verdict||o.verdict!=='originator')){
+    return '<b>No EDA register record</b> for this product. The originator product approved outside Egypt ('+
+      esc(fe.authority)+', '+esc(fe.country||'')+') is printed in the reference block.';
+  }
   if(o&&o.verdict&&o.verdict!=='originator'){
     if(o.verdict==='not_originator'){
       return '<b>No originator reference product</b> is established for this record: the EDA record is a '+
@@ -7632,7 +7664,8 @@ function refBlock(a){
     if(state==='foreign_reference'){
       h+='<div class="rbmsg">No originator product is registered in Egypt at this strength. The reference below is approved by a regulator outside Egypt and is marked as such: it is not an Egyptian registration.</div>';
     } else if(state==='not_in_register'){
-      h+='<div class="rbmsg"><b>No EDA register record.</b> The register holds no record of this product, so this card prints no Egyptian registration for it. What the register was asked, and what it answered, is below.</div>';
+      h+='<div class="rbmsg"><b>No EDA register record.</b> The register holds no record of this product, so this card prints no Egyptian registration for it. '+
+        (foreignEntry(a.id)?'The originator product approved outside Egypt is printed below.':'What the register was asked, and what it answered, is below.')+'</div>';
     } else if(e&&e.state==='none'&&finding){
       /* a finding written for this record says what it found, and the card
          prints it rather than a blanket sentence about every market */
@@ -7651,6 +7684,8 @@ function refBlock(a){
     if(r&&state!=='not_in_register') h+='<div class="rbsec">'+rbTabs(eda)+'</div>';
     if(fr) h+=rbForeign(fr);
     if(sup) h+=rbSupplement(sup, ff);
+    /* no originator in Egypt: the one approved outside it, with its authority */
+    h+=rbForeignRef(a,foreignEntry(a.id));
     if(fr||sup){
       h+='<details class="rbdet"><summary class="rbsum">What the reference states</summary><div class="rbsec">';
       h+=rbField('Composition',ff.qualitativeComposition);
@@ -7691,8 +7726,11 @@ function refBlock(a){
   /* the originator claim, and where it comes from: two fields of the register
      record, never the trade name. A record that fails it says so before the
      product is named, so the name cannot be read as the claim. */
+  var fref=foreignEntry(a.id);
   if(orig&&!isOrig){
-    h+='<div class="rbwarn" data-orig="'+esc(orig.verdict)+'"><b>No originator brand is established for this record.</b> '+esc(orig.why)+' The register record is printed below, marked as not the originator; nothing else is put in its place.</div>';
+    h+='<div class="rbwarn" data-orig="'+esc(orig.verdict)+'"><b>No originator brand is established for this record in Egypt.</b> '+esc(orig.why)+' '+
+      (fref?'The originator product approved outside Egypt is printed below, with its authority and country. The register record above it is the Egyptian record, not the originator.'
+           :'The register record is printed below, marked as not the originator; nothing else is put in its place.')+'</div>';
   }
   if(fit.ok===false){
     h+='<div class="rbwarn" data-orig="mismatch"><b>This register product is not this record\u2019s reference.</b> '+esc(fit.why.join(' '))+'</div>';
@@ -7715,6 +7753,7 @@ function refBlock(a){
   h+=rbField('Composition',f.qualitativeComposition);
   h+='</div>';
   h+=rbEdaSection(a,p,isOrig);
+  if(!isOrig) h+=rbForeignRef(a,fref);
   /* what this record holds for the active, kept apart from the product's own
      record: the storage line here is the record's, the one above is the
      product's, and each is printed with its own source */
