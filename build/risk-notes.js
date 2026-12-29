@@ -431,4 +431,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "cefuroxime": {
+ "lead": "This record is a 250 mg tablet whose monograph limits are written in strength bands, and the only quantitative composition in the sources is a 500 mg tablet.",
+ "items": [
+  {
+   "t": "The monograph's limits are banded by strength, and this card is written into the 'other strengths' band",
+   "d": "USP-NF sets no single Q for Cefuroxime Axetil Tablets: at 15 minutes it sets not less than 50% dissolved for the 500 mg strength and not less than 60% for other strengths, and at 45 minutes not less than 70% for the 500 mg strength. This card is 250 mg, so the 60% at 15 minutes is the band written for it; the 500 mg bands are printed beside it as the monograph states them, and nothing here picks one for the reader. <i>What this does not establish:</i> that this proposal meets 60% at fifteen minutes; the card holds no release result.",
+   "s": "USP-NF, Cefuroxime Axetil Tablets, currently official as of 1 Aug 2017 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "The one quantitative composition the sources hold is a 500 mg tablet, and halving it would be arithmetic on another strength",
+   "d": "EP 1 231 903 B1, Example 1 prints a 500 mg cefuroxime axetil tablet in milligrams per tablet. That document is not this record: the percentages on this card are this tool's proposal, built on the label's excipient names, and the 500 mg masses are not divided down to fit. <i>What this does not establish:</i> that any amount on this card is the document's; none of them is.",
+   "s": "EP 1 231 903 B1, Example 1 — the 500 mg composition this record does not print."
+  }
+ ]
+},
+ "doxycycline": {
+ "lead": "No quantitative composition for this strength and form was found, so every percentage on this card is the tool's proposal, and the monograph's one criterion is not banded.",
+ "items": [
+  {
+   "t": "The label prints excipient names and no amounts, and no quantitative composition for a 100 mg capsule was found",
+   "d": "The FDA label for doxycycline hyclate capsules lists the inactive ingredients without amounts, and the sources searched hold no quantitative composition for this strength and form. The rows here are this tool's proposal on that list. <i>What this does not establish:</i> that a marketed 100 mg capsule is made to these levels; no document read for this record states any.",
+   "s": "FDA label, doxycycline hyclate capsules (openFDA) — the excipient list this record's proposal rests on."
+  },
+  {
+   "t": "The monograph's criterion is one Q, 80% at 30 minutes, and the card holds no release result",
+   "d": "USP-NF's Doxycycline Hyclate Capsules test is water, 900 mL, paddle at 75 rpm, 30 minutes, Q 80%. It carries no strength band, so it is written for this capsule as much as for any other strength of it. <i>What this does not establish:</i> that this proposal meets Q 80%; the card holds no measurement.",
+   "s": "USP-NF, Doxycycline Hyclate Capsules, currently official as of 1 Jul 2022 — Performance Tests, Dissolution <711>."
+  }
+ ]
+}
 };
