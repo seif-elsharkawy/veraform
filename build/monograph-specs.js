@@ -696,5 +696,257 @@ var MONOSPEC={
    "disintegration": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
    "dissolution": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss."
   }
+ },
+ "hctz": {
+  "doc": "USP-NF, Hydrochlorothiazide Tablets monograph. Official Prior to 2013, which is how USP-NF Online states the date; the site gives no later official date for this monograph. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of hydrochlorothiazide",
+    "src": "USP-NF, Hydrochlorothiazide Tablets monograph. Official Prior to 2013, which is how USP-NF Online states the date; the site gives no later official date for this monograph. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "benzothiadiazine related compound A not more than 1.0%, the only impurity test in the monograph",
+    "src": "USP-NF, Hydrochlorothiazide Tablets monograph. Official Prior to 2013, which is how USP-NF Online states the date; the site gives no later official date for this monograph. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "amoxicillin": {
+  "doc": "USP-NF, Amoxicillin Capsules monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–120.0% of the labelled amount of amoxicillin",
+    "src": "USP-NF, Amoxicillin Capsules monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit.",
+   "impurities": "The monograph was read and sets no organic impurities test: it has no Impurities section, so no impurity limit is on file and none is missing from the reading."
+  }
+ },
+ "azithromycin": {
+  "doc": "USP-NF, Azithromycin Tablets monograph. Currently official as of 1 Apr 2025. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of azithromycin",
+    "src": "USP-NF, Azithromycin Tablets monograph. Currently official as of 1 Apr 2025. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "azithromycin N-oxide not more than 1.0%; 3-(N,N-didemethyl)-3-N-formylazithromycin not more than 1.0% for the sum of its two rotamers; aminoazithromycin not more than 0.5%; azithromycin related compound F not more than 1.0%; desosaminylazithromycin not more than 0.5%; N-demethylazithromycin not more than 0.7%; 3-de(dimethylamino)-3-oxoazithromycin not more than 1.0%; any individual unspecified impurity not more than 0.2%; total impurities not more than 5.0%; the reporting threshold is 0.1%",
+    "src": "USP-NF, Azithromycin Tablets monograph. Currently official as of 1 Apr 2025. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "bisoprolol": {
+  "doc": "USP-NF, Bisoprolol Fumarate Tablets monograph. Currently official as of 1 Apr 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–105.0% of the labelled amount of bisoprolol fumarate",
+    "src": "USP-NF, Bisoprolol Fumarate Tablets monograph. Currently official as of 1 Apr 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit.",
+   "impurities": "The monograph was read and sets no organic impurities test: it has no Impurities section, so no impurity limit is on file and none is missing from the reading."
+  }
+ },
+ "cefuroxime": {
+  "doc": "USP-NF, Cefuroxime Axetil Tablets monograph. Currently official as of 1 Aug 2017. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of cefuroxime (as cefuroxime axetil)",
+    "src": "USP-NF, Cefuroxime Axetil Tablets monograph. Currently official as of 1 Aug 2017. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "cefuroxime not more than 0.70%; cefuroxime lactone not more than 0.30%; cefuroxime axetil delta-3 isomers not more than 1.20% for the sum; cefuroxime axetil E-isomers not more than 1.0%; any other individual impurity not more than 0.30%; total impurities not more than 3.0%",
+    "src": "USP-NF, Cefuroxime Axetil Tablets monograph. Currently official as of 1 Aug 2017. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 4.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "clarithromycin": {
+  "doc": "USP-NF, Clarithromycin Tablets monograph. Currently official as of 1 Aug 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of clarithromycin",
+    "src": "USP-NF, Clarithromycin Tablets monograph. Currently official as of 1 Aug 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "any individual impurity not more than 1.0%, and not more than four impurities exceed 0.4%; total impurities not more than 3.5%; the reporting threshold is 0.1%",
+    "src": "USP-NF, Clarithromycin Tablets monograph. Currently official as of 1 Aug 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   },
+   {
+    "test": "Loss on drying",
+    "limit": "Not more than 6.0%",
+    "src": "USP-NF, Clarithromycin Tablets monograph. Currently official as of 1 Aug 2016. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Specific Tests, Loss on Drying <731>.",
+    "tool": "no",
+    "say": "Loss on drying is a measurement of the batch. This tool does not predict it."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets a loss on drying limit rather than a water limit: not more than 6.0% by Loss on Drying <731>, printed above.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "doxycycline": {
+  "doc": "USP-NF, Doxycycline Hyclate Capsules monograph. Currently official as of 1 Jul 2022. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–120.0% of the labelled amount of doxycycline",
+    "src": "USP-NF, Doxycycline Hyclate Capsules monograph. Currently official as of 1 Jul 2022. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "4-epidoxycycline not more than 1.0%; any individual unspecified impurity not more than 0.5%; total impurities not more than 2.0%",
+    "src": "USP-NF, Doxycycline Hyclate Capsules monograph. Currently official as of 1 Jul 2022. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "pregabalin": {
+  "doc": "No USP monograph for pregabalin tablets. Searched USP-NF Online on 29 Dec 2026: the returns were Pregabalin (drug substance) and Pregabalin Extended-Release Tablets.",
+  "rows": [],
+  "absent": {
+   "assay": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record.",
+   "uniformity": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record.",
+   "hardness": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record.",
+   "friability": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record.",
+   "water": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record.",
+   "disintegration": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record.",
+   "dissolution": "No Pregabalin Tablets monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns the Pregabalin drug-substance monograph and a Pregabalin Extended-Release Tablets monograph, and neither covers an immediate-release pregabalin tablet, so no monograph limit applies to this record."
+  }
+ },
+ "cefixime": {
+  "doc": "No USP monograph for cefixime capsules. Searched USP-NF Online on 29 Dec 2026; no Cefixime Capsules monograph was returned.",
+  "rows": [],
+  "absent": {
+   "assay": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
+   "uniformity": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
+   "hardness": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
+   "friability": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
+   "water": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
+   "disintegration": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
+   "dissolution": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record."
+  }
  }
 };

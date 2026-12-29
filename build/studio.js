@@ -4957,8 +4957,9 @@ function finishedTestsBlock(a){
   /* the record's own specification wins where it holds one; otherwise the
      monograph rows read for this record (build/monograph-specs.js), with the
      absences that monograph was read for */
+  var fromMono=false;
   if(!rows.length&&typeof MONOSPEC!=='undefined'&&MONOSPEC&&a&&MONOSPEC[a.id]){
-    rows=MONOSPEC[a.id].rows||[]; absent=MONOSPEC[a.id].absent||{};
+    rows=MONOSPEC[a.id].rows||[]; absent=MONOSPEC[a.id].absent||{}; fromMono=true;
   }
   var used=[];
   function take(re){ for(var i=0;i<rows.length;i++){ if(used.indexOf(i)<0&&re.test(String(rows[i].test||''))){ used.push(i); return rows[i]; } } return null; }
@@ -4980,6 +4981,16 @@ function finishedTestsBlock(a){
   var any=FT_ORDER.some(function(p){ return by[p[0]]; });
   var h='<div class="ftblock" data-tests="1">';
   h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit, and where that limit comes from. A row whose record holds no limit says so, and under it the general chapter that governs the test is printed with what the chapter itself states: where the chapter states a criterion it is printed and labelled as the chapter\u2019s criterion for the test in general, not as this product\u2019s specification, and where the chapter gives only the method the row prints the method and leaves the limit to the monograph for this product or to your SOP. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
+  /* A monograph belongs to a marketed article. On a record that is a proposal,
+     the article is one the formula might become and nobody has made, so the
+     limits are introduced as the target the formula would have to meet, never as
+     a result it has. A published record keeps its own sentence. */
+  if(fromMono){
+    var _cls=''; try{ _cls=(basisInfo(a)||{}).cls||''; }catch(e){ _cls=''; }
+    if(_cls!=='published'&&_cls!=='docgap'){
+      h+='<p class="small" data-monolabel="1">This record is a starting formula, not a marketed product. The limits below are the monograph\u2019s for the marketed article this formula would have to become, and nothing on this card says the formula meets them. They are printed so the target is visible, not as a result.</p>';
+    }
+  }
   if(!any){
     h+='<div class="msg warn" style="margin:0 0 10px">This record holds no finished-product limit of its own. Each of the six tests is listed below with the general chapter that governs it and what that chapter states. Nothing printed here is this product\u2019s specification: a limit labelled as the chapter\u2019s own criterion belongs to the chapter and to the test in general, and this product\u2019s limit comes from its monograph or from your SOP.</div>';
   }
