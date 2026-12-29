@@ -910,6 +910,25 @@ var REFLOC_MORE23={
 };
 (function(){for(var k in REFLOC_MORE23){REFLOC[k]=REFLOC[k]||{};for(var s23 in REFLOC_MORE23[k]){REFLOC[k][s23]=REFLOC_MORE23[k][s23];}}})();
 
+/* TWO SUMMARIES OF PRODUCT CHARACTERISTICS: the section each card reads. */
+var REFLOC_MORE24={
+ "cefixime": {
+  "s-x7jsdjiyar": {
+   "loc": "sections 2 and 3",
+   "what": "section 2, qualitative and quantitative composition: each tablet contains 200 mg cefixime (anhydrous); section 3, pharmaceutical form: film-coated tablet",
+   "read": "2026-12-29"
+  }
+ },
+ "aescin-deas-gel": {
+  "s-reparilfac": {
+   "loc": "section 2",
+   "what": "2. Qualitative und quantitative Zusammensetzung: 100 g Gel enthalten Aescin 1 g und Diethylaminsalicylat 5 g, which is the 10 mg/g and 50 mg/g the card prints",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE24){REFLOC[k]=REFLOC[k]||{};for(var s24 in REFLOC_MORE24[k]){REFLOC[k][s24]=REFLOC_MORE24[k][s24];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
