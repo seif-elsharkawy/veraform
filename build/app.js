@@ -2239,7 +2239,10 @@ function cmpEnsureStyle(){
     '#cmpWrap .miss{color:#8a6d3b;font-size:12px}'+
     '#cmpWrap .cmpnote{margin:12px 0 0;font-size:12px;color:#4a5a6a;line-height:1.5}'+
     '#cmpWrap th .unit{display:block;font-weight:400;text-transform:none;letter-spacing:0}'+
-    '@media (max-width:760px){#cmpWrap table{font-size:12px}#cmpWrap th,#cmpWrap td{padding:6px 5px}#cmpWrap th{text-transform:none}}';
+    '@media (max-width:760px){#cmpWrap table{font-size:12px}#cmpWrap th,#cmpWrap td{padding:6px 5px}#cmpWrap th{text-transform:none}}'+
+    /* the comparison is a screen view, not a report: printing it would lay a
+       fixed panel over the card it is comparing and hide the page underneath */
+    '@media print{#cmpWrap{display:none!important}}#card .csect[data-emptysect]{display:none!important}';
   document.head.appendChild(st);
 }
 function cmpOpen(otherId){
@@ -9202,8 +9205,11 @@ function mergedUI(a){
     if(t==='DETAILS'){ var sm=el.querySelector('summary'); sum=((sm&&sm.textContent)||'').replace(/\s+/g,' ').trim(); }
     if(tab==='Calculation & Traceability'){
       /* the two halves of the arithmetic: the balance itself and the steps that
-         reach it, which the record carries as its own disclosure */
+         reach it, which the record carries as its own disclosure. The step list
+         is a div, and it was falling to Mass balance, which left the Calculation
+         steps section with a header and nothing under it on screen and on paper */
       if(t==='DETAILS') return 'Calculation steps';
+      if(c.indexOf('audit')>=0||c.indexOf('astep')>=0) return 'Calculation steps';
       return 'Mass balance';
     }
     if(tab==='Properties'){
@@ -9910,6 +9916,21 @@ function mergedUI(a){
       _bar.innerHTML='<button type="button" class="cmpbtn" data-cmpopen="1">Compare with another record</button>';
       _cmpP.insertBefore(_bar,_cmpP.firstChild);
     }
+  }catch(e){}
+  /* a section a reader can open to find nothing under it is worse than no
+     section: the heading promises content and the body is empty, on screen and
+     on paper. A section left empty after grouping is marked and hidden in print
+     only: the tabs fill some sections after this runs, so taking them out of the
+     page here emptied the Properties tab. The count is kept so it is reportable. */
+  try{
+    var _empty=0;
+    Array.prototype.forEach.call(document.querySelectorAll('#card .mdpanel .csect'),function(d){
+      var b=d.querySelector('.csectbody');
+      var txt=b?((b.innerText||'').replace(/\s+/g,'').length):0;
+      var kids=b?b.children.length:0;
+      if(!kids||!txt){ d.setAttribute('data-emptysect','1'); _empty++; }
+    });
+    if(_empty) host.setAttribute('data-emptysect',String(_empty));
   }catch(e){}
   /* a row control whose step this record does not hold comes off the row rather
      than sitting there doing nothing. Counted, so the number is reportable. */

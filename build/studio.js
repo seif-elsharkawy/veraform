@@ -1951,6 +1951,12 @@ function briefHTML(){
   if(!chemHtml && card.querySelector('[data-chem-note]')) _np.push('the chemical data');
   if(!checks && card.querySelector('[data-analysis]')) _np.push('the analysis block');
   if(/source records/i.test(String(card.textContent||''))) _np.push('the source records');
+  /* the card grew four tabs and a comparison view after this sheet was written:
+     each area it carries and the sheet does not is named here, because a reader
+     who cannot see that the blocks exist cannot ask for them */
+  if(card.querySelector('.audit .astep')) _np.push('the calculation steps, which the Calculation tab prints in full');
+  if(card.querySelector('.mdpanel[data-tab="Properties"] .csect')) _np.push('Properties and the brands registered in Egypt');
+  if(card.querySelector('.provt')) _np.push('the sources and data status table, which names each value\u2019s origin and its status');
   /* a brief that prints no reference list has to say so: it is the thing a
      printed record is checked against, and losing it silently is worse than
      losing a note */
