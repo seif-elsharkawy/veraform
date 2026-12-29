@@ -1031,6 +1031,26 @@ var REFLOC_MORE31={
 };
 (function(){for(var k in REFLOC_MORE31){REFLOC[k]=REFLOC[k]||{};for(var s31 in REFLOC_MORE31[k]){REFLOC[k][s31]=REFLOC_MORE31[k][s31];}}})();
 
+/* THE FDA CHEMISTRY REVIEW FOR VIMPAT: the class sentence is on a page the
+   review numbers itself. */
+var REFLOC_MORE32={
+ "lacosamide-gr": {
+  "s-6m7kblso4k": {
+   "loc": "p.8",
+   "what": "the sentence on printed page 8, in the executive summary: lacosamide is a BCS Class I drug substance, in the paragraph on its physicochemical properties",
+   "read": "2026-12-29"
+  }
+ },
+ "lacosamide-sr": {
+  "s-6m7kblso4k": {
+   "loc": "p.8",
+   "what": "the sentence on printed page 8, in the executive summary: lacosamide is a BCS Class I drug substance, in the paragraph on its physicochemical properties",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE32){REFLOC[k]=REFLOC[k]||{};for(var s32 in REFLOC_MORE32[k]){REFLOC[k][s32]=REFLOC_MORE32[k][s32];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
