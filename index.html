@@ -16536,6 +16536,42 @@ function weightAdapted(a){
     return Math.abs(Number(S.tw)-Number(a.tw))>1e-6;
   }catch(e){ return false; }
 }
+/* Do the record's own stored figures stand for this request?
+
+   They do at the record's own dose: the card prints what the record holds, and a
+   record whose figures are a document's is refused at any other dose rather than
+   print a refit over the document's table. They do not when the record carries
+   no document's figures of its own - a starting range, a proposal - and the
+   reader has asked for another dose: there is no document figure to print, the
+   caption under the controls promises the formula is recomputed, and the rows
+   are the allocation the engine has just computed. Every surface that prints a
+   row's figure asks this one function, because a rule applied on the table and
+   not on the tile above it is a card carrying two numbers for one quantity. */
+function storedFiguresApply(a){
+  try{
+    if(!a) return true;
+    /* a capsule record whose figures are a document's keeps its own column at
+       every dose: allocating it would move the document's printed figures */
+    if(typeof compFiguresAreDocumented==='function'&&compFiguresAreDocumented(a)) return true;
+    var b=(typeof basisInfo==='function')?basisInfo(a):null;
+    var cls=(b&&(b.rawCls||b.cls))||'';
+    /* only a record whose figures are this tool's own starting figures moves.
+       A document's are refused (tablet) or adapted (capsule) under their own
+       rules, and a reader's own entry is theirs to keep. */
+    if(cls!=='starting') return true;
+    return !doseAdapted(a);
+  }catch(e){ return true; }
+}
+window.storedFiguresApply=storedFiguresApply;
+/* The record's own stored figure for row i of the rows this card prints, or null
+   where this request prints something else. Position is the pairing: calcTablet
+   puts the engine's rows back in the record's order before anything is drawn. */
+function storedPairAt(a,rows,i){
+  if(!storedFiguresApply(a)) return null;
+  var f=(rows||[])[i];
+  return (f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
+}
+window.storedPairAt=storedPairAt;
 var ADAPTED_META={key:'adapted',label:'Published formula, adapted by this tool',cls:'ada',
   what:'The dose on screen is not the dose this record was written for, so the excipient percentages below are this tool\'s proportional refit inside the bands the document states. They are not the document\'s own figures. The document still names the bands, and the tablet weight is the recorded one.'};
 function basisInfo(a){
@@ -17319,8 +17355,7 @@ function mbBlock(res,label,a){
      each of the three, and the tablet's 530 mg was reported as 561. */
   var _mbForm=(label==='fill weight')?(((a||{}).capsule||{}).formula||[]):((a||{}).formula||[]);
   (res.rows||[]).forEach(function(r,i){
-    var f=_mbForm[i];
-    var st=(f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
+    var st=storedPairAt(a,_mbForm,i);
     var _dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var _dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
     var _pc=rowPctCol(_dp,_dm,(r.tw!=null?Number(r.tw):(mb.tw!=null?Number(mb.tw):0)),r.note);
@@ -18904,7 +18939,7 @@ function proposalTabletBlock(a,res){
   /* the figures the table above prints, read the way the table reads them: a
      stored record figure wins over a recomputed one, and the mass column is the
      stored mass. Printing anything else here would put two numbers on one row. */
-  var stored=(function(){ var fr=(a.formula||[])[_actIdx]; return (fr&&(fr[2]!=null||fr[3]!=null))?[fr[2],fr[3]]:null; })();
+  var stored=storedPairAt(a,a.formula,_actIdx);
   var dp=(stored&&stored[0]!=null)?stored[0]:(row.dispPct!=null?row.dispPct:row.pct);
   var dm=(stored&&stored[1]!=null)?stored[1]:(row.dispMg!=null?row.dispMg:row.mg);
   var tw=(res.tw!=null?res.tw:Number(a.tw));
@@ -18942,13 +18977,18 @@ function proposalTabletBlock(a,res){
        does there; what changes is a readout at the reader's figures, said in
        its own line rather than by relabelling the row */
     var twE=(window.S&&S.tw!=null)?Number(S.tw):Number(a.tw);
-    var lvl=(isFinite(dose)&&twE>0)?(dose/twE*100):arith;
+    /* the load is the API substance's mass over the weight, the same figure the
+       readout beside the dose prints: dividing the bare claim gave 31.57% where
+       the table's own row prints 33.08%, because the claim is the base and the
+       row is the dihydrate */
+    var _mE=(typeof apiMassAtDose==='function')?apiMassAtDose(a):null;
+    var lvl=(_mE!=null&&isFinite(_mE)&&twE>0)?(_mE/twE*100):((isFinite(dose)&&twE>0)?(dose/twE*100):arith);
     h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
     h+='<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet, the figure the table above prints on this row.</div>';
     h+='<div class="ownline">'+(strDoc?('The strength is a document\u2019s: '+strDocSpan+'. '):'The strength is the record\u2019s own; no document is named for it on this record. ')+
        'The percentage is not a figure any document prints for this product: it is this tool\u2019s arithmetic on that strength and this tablet weight.</div>';
     h+='<div class="ownline"><b>At the figures you entered</b>, '+fmt(dose)+' '+esc(a.doseUnit||'mg')+' in a '+fmt(tw)+' mg tablet, the drug load would be '+ownNum(lvl,2)+'%. '+
-       'This record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+', and nothing on it describes '+fmt(dose)+' '+esc(a.doseUnit||'mg')+', so that figure is a readout at your numbers: the rows above stay the record\u2019s own figures and are not rescaled to it.</div></div></div>';
+       'This record is written at '+fmt(Number(a.refDose))+' '+esc(a.doseUnit||'mg')+', and nothing on it describes '+fmt(dose)+' '+esc(a.doseUnit||'mg')+': the rows above are this tool\u2019s recomputation at your dose, and the record\u2019s own figures stay as printed on the record.</div></div></div>';
   }
 
   /* 2. the excipients */
@@ -20057,10 +20097,17 @@ function recordCalcInputs(a,form,res,label,twOverride){
     var isCap=(form==='capsule')||(form==null&&a.capsule&&a.capsule.state==='full'&&!(Number(a.tw)>0));
     var rows=(label==='fill weight'&&a.capsule&&a.capsule.formula)?a.capsule.formula
             :((isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]));
+    var _moved=!storedFiguresApply(a);
     var tw=(twOverride!=null&&Number(twOverride)>0)?Number(twOverride)
-          :((res&&res.tw!=null&&Number(res.tw)>0)?Number(res.tw):recordPctWeight(a,form));
+          :((res&&res.tw!=null&&Number(res.tw)>0)?Number(res.tw)
+            :((_moved&&res&&res.fill!=null&&Number(res.fill)>0)?Number(res.fill):recordPctWeight(a,form)));
     if(!rows.length||!(tw>0)) return null;
-    var masses=rows.map(function(r){ return Number(r[3]); });
+    /* the masses the column is built from are the figures the table prints: at
+       another dose on a record of this tool's own starting figures those are the
+       engine's rows, so the column allocated from them is the column on screen */
+    var masses=(_moved&&res&&res.rows&&res.rows.length===rows.length)
+      ?res.rows.map(function(r){ return Number(r.mg); })
+      :rows.map(function(r){ return Number(r[3]); });
     if(!masses.every(function(m){ return isFinite(m)&&m>0; })) return null;
     return {tw:tw,masses:masses};
   }catch(e){ return null; }
@@ -20083,7 +20130,9 @@ function toolAllocTotal(a,form){
     var rows=(isCap&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:(a.formula||[]);
     var tw=recordPctWeight(a,form);
     if(!rows.length||!(tw>0)) return null;
-    var masses=rows.map(function(r){ return Number(r[3]); });
+    var masses=(!storedFiguresApply(a)&&res&&res.rows&&res.rows.length===rows.length)
+      ?res.rows.map(function(r){ return Number(r.mg); })
+      :rows.map(function(r){ return Number(r[3]); });
     if(!masses.every(function(m){ return isFinite(m)&&m>0; })) return null;
     /* The total is the masses over the tablet weight, not the sum of the
        percentages: each percentage is rounded before it is printed, and six
@@ -20243,6 +20292,10 @@ function mbTable(res,label,a){
      30 and made the layer total 137 mg instead of 106. */
   var _formRows=(label==='fill weight')?(((a||{}).capsule||{}).formula||[]):((a||{}).formula||[]);
   function _storedAt(i){
+    /* at another dose on a record that holds only this tool's own starting
+       figures, the row's figure is the allocation the engine has just computed,
+       not the record's: the same rule as every other surface on the card */
+    if(!storedFiguresApply(a)) return null;
     var fr=_formRows[i];
     if(!fr||(fr[2]==null&&fr[3]==null)) return null;
     return [fr[2],fr[3]];
@@ -20489,7 +20542,11 @@ function mbTable(res,label,a){
         var _fn=String(_f[0]||''), _base=_fn.replace(/\s*\(.*\)$/,'');
         if(_fn===String(r.name)||(r.kind==='api'&&/active/i.test(String(_f[1]||''))&&(_base===String(r.name)||_base===String(r.name).replace(/\s*\(.*\)$/,'')))){
           if(r.kind==='api') _disp=_fn;
-          if(!_rn) _rn=_f[4]||'';
+          /* the record's sentence is about the record's own figure ("524 mg of
+             dihydrate delivers 500 mg"), so it is printed only where that figure
+             is on the row: at another dose it would describe a number the table
+             no longer shows */
+          if(!_rn&&storedFiguresApply(a)) _rn=_f[4]||'';
           break;
         }
       }
@@ -20856,6 +20913,9 @@ function storedRowMap(a,capsule){
   var wantCap=capsule;
   if(wantCap==null) wantCap=!!(typeof window!=='undefined'&&window.S&&window.S.form==='capsule');
   var rows=((wantCap&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]));
+  /* the map is the record's own figures, so it is empty where this request does
+     not print them */
+  if(!storedFiguresApply(a)) return m;
   rows.forEach(function(r){ if(r&&r[0]!=null) m[String(r[0])]=[r[2],r[3]]; });
   return m;
 }
@@ -20863,6 +20923,11 @@ function normaliseRowFigures(res,a){
   if(!res||!res.rows||!a) return res;
   var cls=(basisInfo(a).cls||'');
   if(cls==='published'||cls==='adapted-mass'||a.printedRows) return res;
+  /* the stored figures are put over the engine's only where the record's own
+     figures are what this request prints. At another dose the table shows the
+     allocation, and overwriting it here is what left 524 mg on the card under
+     "Active dose: 250 mg". */
+  if(!storedFiguresApply(a)) return res;
   var tw=res.tw;
   /* what the record itself stores, by row name: the printed column is the
      record's figure, and the card names any difference from the total rather
@@ -23374,11 +23439,24 @@ function apiMassAtDose(a){
 function twReadout(a){
   var rec=Number(a&&a.tw);
   var typed=(window.S&&S.tw!=null)?Number(S.tw):null;
-  if(typed==null||!isFinite(typed)||!(typed>0)) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>. This card is the record\u2019s own figures; nothing has been recomputed.';
+  var _doseMoved=!storedFiguresApply(a);
+  /* the tablet weight is the record's, but the dose may not be: the sentence
+     that says nothing has been recomputed is false the moment the dose moves,
+     because the composition below is then the tool's */
+  var _doseLine=function(){
+    try{
+      var d=Number(window.S&&S.dose);
+      var own=Number((typeof formDefaultDose==='function')?formDefaultDose(a,(window.S&&S.form)||'tablet'):a.refDose);
+      if(!isFinite(d)||!isFinite(own)) return '';
+      return ' The dose on screen is <b>'+fmt(d)+' '+esc(a.doseUnit||'mg')+'</b>, not the record\u2019s '+fmt(own)+' '+esc(a.doseUnit||'mg')+', so the composition below is this tool\u2019s at your dose.';
+    }catch(e){ return ''; }
+  };
+  if(typed==null||!isFinite(typed)||!(typed>0)) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>. '+(_doseMoved?('The dose on screen is not the record\u2019s, so the composition below is this tool\u2019s at that dose; the record\u2019s own figures stay as printed on the record.'):'This card is the record\u2019s own figures; nothing has been recomputed.');
   var api=apiMassAtDose(a);
   var load=(api!=null&&typed>0)?(api/typed*100):null;
   var recLoad=(function(){ var sum=null; (a.formula||[]).forEach(function(r){ if(!/^active$/i.test(String(r[1]||''))) return; var v=Number(r[2]); if(isFinite(v)) sum=(sum==null?0:sum)+v; }); return sum; })();
   if(Math.abs(typed-rec)<=0.05){
+    if(_doseMoved) return 'The record\u2019s own tablet weight: <b>'+fmt(rec)+' mg</b>.'+_doseLine();
     return 'Same as the record: <b>'+fmt(rec)+' mg</b>, so every figure on this card is the record\u2019s own and nothing has been recomputed.';
   }
   return 'The record\u2019s own tablet is <b>'+fmt(rec)+' mg</b>'+(recLoad!=null?(', and the record prints its drug load as <b>'+f2(recLoad)+'%</b> at that weight'):'')+'. '+
@@ -23479,7 +23557,20 @@ function _updateDl(a){
       return;
     }
     el.textContent=f2(f.pct)+'%';
-    if(note) note.textContent=(f.n>1?('Drug load, '+f.n+' actives. '):'')+'Same as the record\u2019s own figure for this dose, at the record\u2019s own tablet weight.';
+    /* the record's own figure for the load, read from the record's rows: it is
+       what the sentences below name, and after the table follows another dose it
+       is no longer the figure this readout prints */
+    var _recPct=(function(){
+      var rows=((S.form==='capsule'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]));
+      var sum=null;
+      rows.forEach(function(r){ if(/^active$/i.test(String((r&&r[1])||''))&&r[2]!=null&&isFinite(Number(r[2]))){ sum=(sum==null?0:sum)+Number(r[2]); } });
+      return sum;
+    })();
+    var _ownDose=Number((typeof formDefaultDose==='function')?formDefaultDose(a,S.form):(a.refDose!=null?a.refDose:a.dose));
+    var _doseMoved=!storedFiguresApply(a);
+    if(note) note.textContent=(f.n>1?('Drug load, '+f.n+' actives. '):'')+(_doseMoved&&_recPct!=null
+      ?('This tool\u2019s figure at the '+fmt(S.dose)+' mg you typed. The record prints '+f2(_recPct)+'% at its own '+fmt(_ownDose)+' mg.')
+      :'Same as the record\u2019s own figure for this dose, at the record\u2019s own tablet weight.');
     /* the tile sits beside the weight field, so it cannot keep printing the
        record's own load once the weight has been changed: it would contradict
        the line and the table underneath it */
@@ -23490,11 +23581,12 @@ function _updateDl(a){
          where the readout two lines away gave 4.63% for the same weight */
       var _m=apiMassAtDose(a);
       var _load=(_m!=null&&isFinite(_m))?(_m/_twT*100):null;
+      var _recFig=((_recPct!=null)?_recPct:f.pct);
       if(_load!=null){
         el.textContent=f2(_load)+'%';
-        if(note) note.textContent='This tool\u2019s figure at the '+fmt(_twT)+' mg you typed. The record prints '+f2(f.pct)+'% at its own '+fmt(a.tw)+' mg.';
+        if(note) note.textContent='This tool\u2019s figure at the '+fmt(_twT)+' mg you typed. The record prints '+f2(_recFig)+'% at its own '+fmt(a.tw)+' mg.';
       } else if(note){
-        note.textContent='The record prints '+f2(f.pct)+'% at its own '+fmt(a.tw)+' mg; the weight you typed is not carried into this figure.';
+        note.textContent='The record prints '+f2(_recFig)+'% at its own '+fmt(a.tw)+' mg; the weight you typed is not carried into this figure.';
       }
       return;
     }
@@ -25610,7 +25702,11 @@ function renderCard(){
   var _propRows=0;
   var _propNote=/One of the marketed product[\u2019']s own excipients; the level is this tool[\u2019']s proposal\.?/;
   wl.forEach(function(f){
-    var note=String(f[4]||'');
+    /* these sentences describe the record's own figures ("524 mg of dihydrate
+       delivers 500 mg"), so at another dose, where the rows above are the
+       tool's recomputation, they are not printed beside a figure they no longer
+       describe */
+    var note=storedFiguresApply(a)?String(f[4]||''):'';
     if(_propNote.test(note)){ _propRows++; note=note.replace(_propNote,'').replace(/\s+/g,' ').trim(); }
     h+='<li><b>'+esc(f[0])+'</b>'+(note?' \u2014 '+esc(note):'')+'</li>';
   });
@@ -25705,6 +25801,13 @@ function renderCard(){
   try{ mdRefHome(card); }catch(e){}
   try{ mdComboState(a); }catch(e){}
   try{ if(typeof mdEnsurePrint==='function') mdEnsurePrint(); }catch(e){}
+  /* the readout beside the dose is drawn with the controls, and typing a dose
+     redraws the card and not the controls: without this the cell kept the figure
+     it was drawn with while the table under it moved */
+  try{ _updateDl(a); }catch(e){}
+  /* the same for the line under the weight field: it says whose figures the card
+     carries, which the dose changes as surely as the weight does */
+  try{ if(typeof window.refreshTwNote==='function') window.refreshTwNote(); }catch(e){}
 
   var _eb=document.getElementById('editMe'), _db=document.getElementById('delMe');
   if(_eb) _eb.onclick=function(){ openForm(byId[S.id]); };
@@ -26184,8 +26287,7 @@ function apiFigures(a,res){
   })();
   var apiPct=null, apiMg=null, nAct=0, usedStored=false;
   ((res&&res.rows)||[]).forEach(function(r,i){
-    var f=_fr[i];
-    var st=(f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
+    var st=storedPairAt(a,_fr,i);
     var dp=(st&&st[0]!=null)?st[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(st&&st[1]!=null)?st[1]:(r.dispMg!=null?r.dispMg:r.mg);
     if(r.kind==='api'){
@@ -26298,8 +26400,9 @@ function cardSummary(a,res,isCap){
   var _fr=(isCap&&a&&a.capsule&&a.capsule.formula)?a.capsule.formula:((a&&a.formula)||[]);
   var sp=0, apiMg=null, apiPct=null, m=0, nAct=0;
   (res.rows||[]).forEach(function(r,i){
-    var f=_fr[i];
-    var s=(f&&(f[2]!=null||f[3]!=null))?[f[2],f[3]]:null;
+    /* the record's own figure for this row, or nothing where this request prints
+       the allocation instead: one rule, asked of the one function that holds it */
+    var s=storedPairAt(a,_fr,i);
     var dp=(s&&s[0]!=null)?s[0]:(r.dispPct!=null?r.dispPct:r.pct);
     var dm=(s&&s[1]!=null)?s[1]:(r.dispMg!=null?r.dispMg:r.mg);
     m++;
@@ -26379,8 +26482,16 @@ function cardSummary(a,res,isCap){
        the stored one it was built from. The two were a hundredth apart on the
        doxycycline capsule, which is the kind of disagreement a reader finds
        before they trust anything else on the card. */
+    /* The tile's figure is the record's own at the record's own dose, whatever
+       the column beside it does. The column is this tool's arithmetic and closes
+       on 100.00 by allocation; the headline number is the record's, because the
+       record's figures stay as printed. On azithromycin the allocation of the
+       record's own masses gives 66.16 where the record prints 66.20, a 0.04-point
+       rounding gap that was shown as two numbers for one quantity. At another
+       dose the record's figure does not apply, so the tile takes the tool's. */
     if(window.VF_CALC && typeof recordCalcInputs==='function' && typeof basisInfo==='function' && basisInfo(a).cls==='starting'
-       && !(typeof compFiguresAreDocumented==='function' && compFiguresAreDocumented(a))){
+       && !(typeof compFiguresAreDocumented==='function' && compFiguresAreDocumented(a))
+       && !storedFiguresApply(a)){
       var _ci=recordCalcInputs(a,(window.S&&S.form)?S.form:null,res,null,null);
       if(_ci && calcIdx>=0){
         var _ps=window.VF_CALC.percents(_ci.tw,_ci.masses);
@@ -26404,7 +26515,14 @@ function cardSummary(a,res,isCap){
        engine's recomputation, which is what made this line claim 100.00% for a
        record whose six printed figures add to 99.04% */
     var _spP=0,_spPN=0;
-    ((a&&a.formula)||[]).forEach(function(r){ var v=r&&r[2]; if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; } });
+    var _spRows=((!storedFiguresApply(a)&&res&&res.rows&&res.rows.length)?res.rows:((a&&a.formula)||[]));
+    _spRows.forEach(function(r){
+      /* the record's rows hold their percentage in [2]; the engine's rows are
+         read through the same helper the table prints, so the cell adds the
+         column the reader sees */
+      var v=(_spRows===res.rows)?(r.dispPct!=null?r.dispPct:r.pct):(r&&r[2]);
+      if(v!=null&&isFinite(Number(v))){ _spP+=Number(v); _spPN++; }
+    });
     var _tileV=(typeof window.toolAllocTotal==='function')?window.toolAllocTotal(a,(window.S&&S.form)?S.form:null):null;
     /* A published record's column is the document's own and the tool does not
        allocate it, so toolAllocTotal declines it and the tile used to fall back
@@ -26415,7 +26533,10 @@ function cardSummary(a,res,isCap){
     if(_tileV==null){
       try{
         var _tR=(a&&a.capsule&&a.capsule.formula&&a.capsule.formula.length)?a.capsule.formula:((a&&a.formula)||[]);
-        var _tM=_tR.map(function(r){ return Number(r[3]); });
+        /* the masses the tile weighs are the ones the table prints */
+        var _tM=(!storedFiguresApply(a)&&res&&res.rows&&res.rows.length===_tR.length)
+          ?res.rows.map(function(r){ return Number(r.mg); })
+          :_tR.map(function(r){ return Number(r[3]); });
         var _tW=(typeof window.recordPctWeight==='function')?window.recordPctWeight(a,(window.S&&S.form)?S.form:null):null;
         if(_tM.length&&_tM.every(function(m){ return isFinite(m)&&m>0; })&&_tW>0){
           _tileV=Math.round((_tM.reduce(function(x,m){ return x+m; },0)/_tW*100)*100)/100;
