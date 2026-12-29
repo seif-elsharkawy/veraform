@@ -890,6 +890,26 @@ var REFLOC_MORE22={
 };
 (function(){for(var k in REFLOC_MORE22){REFLOC[k]=REFLOC[k]||{};for(var s22 in REFLOC_MORE22[k]){REFLOC[k][s22]=REFLOC_MORE22[k][s22];}}})();
 
+/* TWO ONE-OFF DOCUMENTS: the reference product's excipient list, and the polymer
+   maker's usage table. */
+var REFLOC_MORE23={
+ "azithromycin": {
+  "s-afdir3ihrc": {
+   "loc": "the Inactive excipients list under Composition, p.1",
+   "what": "the reference product's excipient list: pregelatinised starch, calcium phosphate dibasic anhydrous, croscarmellose sodium, magnesium stearate and sodium lauryl sulphate blend, and the white Opadry film coat with lactose, hydroxypropyl methylcellulose, triacetin and titanium dioxide",
+   "read": "2026-12-29"
+  }
+ },
+ "aescin-deas-gel": {
+  "s-ooupfuwerx": {
+   "loc": "Table 1, p.2",
+   "what": "Table 1, Typical Usage Levels for Carbopol Polymers: topical gels, lotions and creams at 0.5-3.0%, the band the card's carbomer level sits in",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE23){REFLOC[k]=REFLOC[k]||{};for(var s23 in REFLOC_MORE23[k]){REFLOC[k][s23]=REFLOC_MORE23[k][s23];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
