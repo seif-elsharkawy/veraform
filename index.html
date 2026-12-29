@@ -21155,11 +21155,21 @@ function gelCard(a){
                a document is shortened; a proposal note or a remainder note is
                not a citation and is printed whole. */
             var _full=String(r[8]||'');
-            var _isCite=/summary of product characteristics|handbook of pharmaceutical excipients|\bmonograph\b|retrieved \d{4}-\d{2}-\d{2}/i.test(_full);
+            /* A document is recognised by the marks a document carries: its
+               kind, its number, its retrieval date, the year it was published.
+               The list is read, not guessed: a row note that is a proposal or a
+               remainder names no document and stays printed whole. */
+            var _isCite=/summary of product characteristics|handbook of pharmaceutical excipients|\bmonograph\b|retrieved \d{4}-\d{2}-\d{2}|document \d{3,}|\bTDS-?\d+|\btechnical (guide|data sheet)\b|\bproduct page\b|\bCosIng\b/i.test(_full);
             if(_isCite&&_full.length>100){
               var _m=_full.match(/^([^:;.]{6,80})[,:;]/);
               var _name=_m?_m[1].replace(/\s+$/,''):_full.slice(0,60);
-              return '<span class="rstat src" title="'+esc(_full)+'">'+esc(_name)+' \u00b7 full citation in References</span>';
+              /* The row's source takes a number where it is cited and the full
+                 entry lives in the Sources tab, like every other reference on the
+                 card. The words "full citation in References" said where the
+                 entry was without saying which one it was; the number is the same
+                 pointer and it resolves to that entry. The row keeps the
+                 document's name, which is not the citation itself. */
+              return '<span class="rstat src"><span class="cite" data-cite="'+esc(_full)+'">'+esc(_name)+'</span></span>';
             }
             return '<span class="rstat none">'+esc(_full+neutraliserNoteExtra(a,r))+'</span>';
           })())+'</div>';
@@ -21177,7 +21187,7 @@ function gelCard(a){
       var inA=(pct>=al.lo-1e-9&&pct<=al.hi+1e-9); if(inA) _ins++;
       _nAll++;
       stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+ak+'" data-kind="'+ak+'">'+esc(kindLabel(ak,(al&&al.src)||'',a))+'</span>'+
-        '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc(al.src)+'</span>'+
+        '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+((String(al.src||'').length>90)?('<span class="cite" data-cite="'+esc(al.src)+'">'+esc(citeLabel(al.src))+'</span>'):esc(al.src))+'</span>'+
         '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
     });
     if((r[11]||[]).length && r[5]!=null){
@@ -21877,15 +21887,57 @@ window.unknownsBlock=unknownsBlock;
    does not establish. The entries live in build/risk-notes.js, keyed by record
    id, so a record with no entry prints exactly what it printed before and no
    card is given a manufactured one to fill the space. */
+/* A risk point's sources, the way every other citation on the card works: the
+   document is named by a number in the sentence it supports, and its full entry
+   is minted into the record's own reference list by numberReferences, which
+   reuses the number a document already has on this card rather than minting a
+   second one. Nothing is printed inline as a full citation.
+
+   A source field can name more than one thing: a document, and a part of the
+   record itself ("this record's basis", "the composition rows"). A document is
+   numbered; a part of the record is not a document and is named in one short
+   line under the entry, because pointing a reader at the card they are already
+   reading needs no entry in the Sources tab. */
+/* The name a document is shown by where it is cited: short enough to sit in a
+   cell or a sentence, with the number numberReferences mints beside it. The
+   full entry lives in the record's reference list, so a reader who wants the
+   whole citation follows the number rather than reading it twice. */
+function citeLabel(text){
+  var s=String(text==null?'':text).replace(/\s+/g,' ').trim();
+  if(!s) return '';
+  s=s.replace(/^(range|source|basis|from|as cited)\s*:\s*/i,'');
+  var m=s.match(/^([^,;:]{6,90})/);
+  var out=m?m[1]:s.slice(0,90);
+  return out.replace(/[\s.]+$/,'');
+}
+window.citeLabel=citeLabel;
+function riskSourceParts(s){
+  return String(s||'').split(/\s*;\s*/).filter(function(x){ return String(x||'').trim(); });
+}
+function riskPartIsRecordRef(p){
+  return /^\s*(this record|the record|this card|the composition rows|its\b|the study\u2019s own|the study's own|the label\u2019s|the label's|the patent examples quoted)/i.test(String(p||''));
+}
 function riskNotesBlock(a){
   var r=(typeof RISKNOTES!=='undefined'&&a&&a.id)?RISKNOTES[a.id]:null;
   if(!r||!r.items||!r.items.length) return '';
   var h='<div class="wg" data-risknotes="1"><div class="wgh">What this record\u2019s own data raises</div>';
   if(r.lead) h+='<div class="wgi" data-analysis="1"><div class="wgd">'+esc(r.lead)+'</div></div>';
   r.items.forEach(function(it){
+    var parts=riskSourceParts(it.s);
+    var marks='', fromRecord=[];
+    parts.forEach(function(p){
+      if(riskPartIsRecordRef(p)){
+        /* "Read from this record: this record's caution" says it twice */
+        fromRecord.push(String(p).replace(/\.$/,'').replace(/^\s*this record[\u2019']s\s+/i,'the '));
+        return;
+      }
+      /* an empty cite span: the marker lands in the sentence and the entry goes
+         to the reference list */
+      marks+=' <span class="cite" data-cite="'+esc(p)+'"></span>';
+    });
     h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(it.t)+'</div>'+
-       '<div class="wgd">'+it.d+'</div>'+
-       (it.s?('<div class="wgm"><b>Source:</b> '+esc(it.s)+'</div>'):'')+
+       '<div class="wgd">'+it.d+marks+'</div>'+
+       (fromRecord.length?('<div class="wgm">Read from this record: '+esc(fromRecord.join('; '))+'.</div>'):'')+
        '</div>';
   });
   h+='</div>';
@@ -22553,7 +22605,7 @@ function proposalCalc(a){
       var names=gp.items.map(function(x){return '<b>'+esc(x.name)+' at '+ownNum(x.entered,2)+'% w/w</b>';});
       var list=names.length>1?(names.slice(0,-1).join(', ')+' and '+names[names.length-1]):names[0];
       h+='<div class="ownline">'+list+(names.length>1?' are the levels':' is the level')+' this document states: '+
-        '<span class="cite" data-cite="'+esc(gp.text)+'">'+esc(gp.text)+'</span></div>';
+        '<span class="cite" data-cite="'+esc(gp.text)+'">'+esc(citeLabel(gp.text))+'</span></div>';
     });
     h+='<div class="ownline">Nothing is proposed for '+(docN>1?'those levels':'that level')+', because a document already states '+(docN>1?'them':'it')+'. The excipient levels are a different matter: no document states them for this product, and they stay this tool\u2019s proposal.</div>';
     h+='</div></div>';
@@ -22619,7 +22671,7 @@ function proposalTabletBlock(a,res){
     try{ if(a.refs&&a.refs.length){ var m=PROV.source(a.refs[0]); if(m&&m.name) return String(m.name); } }catch(e){}
     return '';
   })();
-  var strDocSpan=strDoc?('<span class="cite" data-cite="'+esc(strDoc)+'">'+esc(strDoc)+'</span>'):'';
+  var strDocSpan=strDoc?('<span class="cite" data-cite="'+esc(strDoc)+'">'+esc(citeLabel(strDoc))+'</span>'):'';
   var act=(a.formula||[]).filter(function(r){return /^active$/i.test(String(r[1]||''));})[0];
   if(!act) return '';
   /* the active row is the record's first row of the active, and the table's row
@@ -22654,7 +22706,7 @@ function proposalTabletBlock(a,res){
   /* 1. the active level */
   if(documented){
     h+='<div class="wgi" data-propstate="document"><div class="wgt"><span class="rkind guideline" data-kind="doc">document</span> The active level is a document\u2019s</div><div class="wgd">'+
-       '<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet: <span class="cite" data-cite="'+esc(docTxt)+'">'+esc(docTxt)+'</span></div>'+
+       '<div class="ownline"><b>'+esc(String(act[0]))+' at '+ownNum(dp,2)+'% w/w</b> of the tablet: <span class="cite" data-cite="'+esc(docTxt)+'">'+esc(citeLabel(docTxt))+'</span></div>'+
        '<div class="ownline">Nothing is proposed for that level.</div></div></div>';
   } else if(sameDose){
     h+='<div class="wgi" data-propstate="derived"><div class="wgt"><span class="rkind derived" data-kind="derived">derived</span> The active level is this tool\u2019s arithmetic on a documented strength</div><div class="wgd">';
@@ -22922,7 +22974,7 @@ var LUBRIZOL_CITE="Manufacturer technical guide: Lubrizol Life Science Health, E
    same way: a pointer that takes a number, with the full entry in one list. The
    numbering space is the card's, not the block's, so the numbers cannot collide. */
 function tCite(t){ var s=String(t==null?"":t);
-  if(/20-237402/.test(s)) return '<span class="cite" data-cite="'+LUBRIZOL_CITE+'">'+esc(s)+'</span>';
+  if(/20-237402/.test(s)) return '<span class="cite" data-cite="'+LUBRIZOL_CITE+'">'+esc(citeLabel(s))+'</span>';
   return esc(s); }
 function tChip(k){ return '<span class="rkind '+(k==='proposal'?'proposal':(k==='doc'?'guideline':'derived'))+'" data-tbasis="'+k+'">'+esc(TRIAL_BASIS[k]||k)+'</span>'; }
 
@@ -24160,7 +24212,7 @@ function mbTable(res,label,a){
         (inA?_ins:_outs).push(al);
         var _ak=srcKind(al.src);
         stat+='<div class="refsub srcgroup" style="margin-top:3px" data-alt="1"><span class="chkpair"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(kindLabel(_ak,(al&&al.src)||'',a))+'</span>'+
-          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+esc((_adp?'the document\'s band, ':'')+al.src)+'</span></span>'+
+          '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+((String(al.src||'').length>90)?('<span class="cite" data-cite="'+esc(al.src)+'">'+esc(citeLabel((_adp?'the document\'s band, ':'')+al.src))+'</span>'):esc((_adp?'the document\'s band, ':'')+al.src))+'</span></span>'+
           '<span class="chkpair"><span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></span></div>';
       });
       /* the references disagree about this row's figure: say so once, as a
@@ -26556,7 +26608,18 @@ function numberReferences(root){
         if(kk) _kinds[kk]=1;
         var o=null;
         texts.forEach(function(x){ if(!o&&x.el===el) o=x; });
-        if(!o||!o.ns||!o.ns.length) return;
+        if(!o||!o.ns||!o.ns.length){
+          /* A chip whose document was not numbered above may still not print the
+             citation itself: a long source sentence becomes a pointer, and the
+             [data-cite] pass below mints its number and its entry in the
+             reference list. A short chip - a document's name - is left alone. */
+          var _raw=String(el.textContent||'').replace(/\s+/g,' ').trim();
+          var _src=_raw.replace(/^range:\s*/,'');
+          if(_raw.length>90&&_src&&typeof citeLabel==='function'){
+            el.innerHTML='range: <span class="cite" data-cite="'+esc(_src)+'">'+esc(citeLabel(_src))+'</span>';
+          }
+          return;
+        }
         el.innerHTML='range: '+shortPhrase(kk)+' '+sups(o.ns);
         if(kk==='noband'){
           var _t=el.getAttribute('data-rangesrc')||'';
@@ -26678,6 +26741,16 @@ function numberReferences(root){
      full entry, and no title sits mid-sentence */
   Array.prototype.forEach.call(root.querySelectorAll('[data-cite]'),function(sp){
     if(sp.querySelector('sup.rn')) return;
+    /* THE NUMBER GOES IN THE SENTENCE AND THE CITATION GOES TO THE LIST.
+       A pointer whose own text is long enough to be the citation is showing the
+       citation inline, which prints one document twice on one card. Such a
+       pointer keeps the document's name and gains its number; the entry itself
+       is minted below and read in the record's reference list. A short pointer -
+       a document's name, a row's chip - is left exactly as it is. */
+    try{
+      var _own=String(sp.textContent||'').replace(/\s+/g,' ').trim();
+      if(_own.length>90&&typeof citeLabel==='function') sp.textContent=citeLabel(sp.getAttribute('data-cite'));
+    }catch(e){}
     var es=addRefs(sp.getAttribute('data-cite')); if(!es||!es.length) return;
     /* a database entry that stands for the rows under it carries their conditions:
        "1,947 rows, conditions only" is what the database is, not what the row says */
@@ -28331,7 +28404,7 @@ function proposalBlock(a,k,f){
     var _basis=(band&&/does not restate the w\/w basis/i.test(band.cite))?'% in the document\u2019s concentration column':'% w/w';
     var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+_basis+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
     var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
-    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'+((!/^Handbook of Pharmaceutical Excipients|monograph/i.test(band.cite))?' <span class="muted">That is one formulation\u2019s range from the study, not a monograph\u2019s use level: it is what that formulation used, and it is printed as such.</span>':'')):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
+    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(citeLabel(band.cite))+'</span>'+((!/^Handbook of Pharmaceutical Excipients|monograph/i.test(band.cite))?' <span class="muted">That is one formulation\u2019s range from the study, not a monograph\u2019s use level: it is what that formulation used, and it is printed as such.</span>':'')):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
     h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
   });
   h+='</div>';
@@ -34197,7 +34270,7 @@ function rbField(label, f){
         /* an excipient's function is sourced to a named document (CosIng, the
            maker's page, a technical data sheet): cited, so it is numbered and
            listed, not just printed as a sentence */
-        (x.fsrc?('<div class="rbfsrc"><span class="cite" data-cite="'+esc(x.fsrc)+'">'+esc(x.fsrc)+'</span></div>'):'')+
+        (x.fsrc?('<div class="rbfsrc"><span class="cite" data-cite="'+esc(x.fsrc)+'">'+esc(citeLabel(x.fsrc))+'</span></div>'):'')+
         /* what a named blend is made of, when a source states it: the source's
            own words, and a line saying where they come from */
         (x.what?('<div class="rbwhat">'+esc(x.what)+(x.wsrc?rbSrcLine(x.wsrc):'')+'</div>'):'')+'</li>';

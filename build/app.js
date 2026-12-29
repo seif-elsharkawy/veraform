@@ -1394,7 +1394,7 @@ function proposalBlock(a,k,f){
     var _basis=(band&&/does not restate the w\/w basis/i.test(band.cite))?'% in the document\u2019s concentration column':'% w/w';
     var range=band?(esc(band.lo)+'\u2013'+esc(band.hi)+_basis+(band.conv?('<br><span class="muted">'+esc(band.conv.lo)+'\u2013'+esc(band.conv.hi)+' mg per tablet on a '+esc(band.conv.tw)+' mg tablet</span>'):'')+(band.kind==='matrix'?'<br><span class="muted">'+esc(band.name)+'</span>':'')):(r.band&&r.band.have&&r.band.have.length?'<span class="muted">range held, wrong kind</span>':'<span class="muted">no range held</span>');
     var level=r.level!=null?(esc(r.level)+'% w/w'):'<span class="muted">must be measured</span>';
-    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(band.cite)+'</span>'+((!/^Handbook of Pharmaceutical Excipients|monograph/i.test(band.cite))?' <span class="muted">That is one formulation\u2019s range from the study, not a monograph\u2019s use level: it is what that formulation used, and it is printed as such.</span>':'')):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
+    var cite=band?('<span class="cite" data-cite="'+esc(band.cite)+'">'+esc(citeLabel(band.cite))+'</span>'+((!/^Handbook of Pharmaceutical Excipients|monograph/i.test(band.cite))?' <span class="muted">That is one formulation\u2019s range from the study, not a monograph\u2019s use level: it is what that formulation used, and it is printed as such.</span>':'')):('<span class="muted">'+esc(noBandWhy(r.band,r.name,r.fn))+'</span>');
     h+='<div class="fptrow" role="row"><span class="nm" role="cell">'+esc(r.name)+'</span><span role="cell">'+esc(r.fn)+'</span><span role="cell">'+range+'</span><span role="cell"><b>'+level+'</b></span><span class="fpsrc" role="cell">'+cite+'</span></div>';
   });
   h+='</div>';
@@ -7260,7 +7260,7 @@ function rbField(label, f){
         /* an excipient's function is sourced to a named document (CosIng, the
            maker's page, a technical data sheet): cited, so it is numbered and
            listed, not just printed as a sentence */
-        (x.fsrc?('<div class="rbfsrc"><span class="cite" data-cite="'+esc(x.fsrc)+'">'+esc(x.fsrc)+'</span></div>'):'')+
+        (x.fsrc?('<div class="rbfsrc"><span class="cite" data-cite="'+esc(x.fsrc)+'">'+esc(citeLabel(x.fsrc))+'</span></div>'):'')+
         /* what a named blend is made of, when a source states it: the source's
            own words, and a line saying where they come from */
         (x.what?('<div class="rbwhat">'+esc(x.what)+(x.wsrc?rbSrcLine(x.wsrc):'')+'</div>'):'')+'</li>';
