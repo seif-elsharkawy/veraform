@@ -186,6 +186,10 @@ def main():
     srcp = read("srcrec.js")
     drf = read("draft-store.js") + "\n;\n" + read("drafts.js")
     refp = read("refprod.js") + "\n" + read("refprod-eddb.js") + "\n" + read("refprod-foreign.js")
+    # the places inside documents that the records' figures were read from: the
+    # reference list prints them beside the link, and a locator that is not in
+    # this file is not printed at all
+    refl = read("refloc.js")
     ev = ("var EVIDENCE=" + json.dumps(
               json.load(open(os.path.join(HERE, "evidence.json"), encoding="utf-8")),
               ensure_ascii=False, separators=(",", ":")) + ";\n" + read("evidence.js"))
@@ -226,6 +230,7 @@ def main():
         + "<script>\n" + cover + "\n</script>\n"
         + "<script>\n" + eng + "\n</script>\n"
         + "<script>\n" + refp + "\n</script>\n"
+        + "<script>\n" + refl + "\n</script>\n"
         + "<script>\n" + uspd + "\n</script>\n"
         + "<script>\n" + ft + "\n</script>\n"
         + "<script>\n" + mons + "\n</script>\n"

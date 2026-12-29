@@ -914,7 +914,24 @@ function comboBlock(a,list,res){
   if(srcs.length) h+='<details class="srcfold"><summary>Sources for this combination<span></span></summary><div class="body">'+srcList(srcs)+'</div></details>';
   return h;
 }
-function srcList(ids){
+/* THE LOCATOR, WHERE THE READER CLICKS.
+   The list below is the one a reader follows: the document's name and its link.
+   A document is not a place, so the entry also prints where in it the record's
+   figure sits - the page, table or section - when that place was seen in the
+   document itself. build/refloc.js holds those places, keyed by record and by
+   source, and holds them only where they were read; a document it does not
+   name prints its title and its link exactly as before. Nothing here is
+   inferred: an absent locator is absent, and the file that would hold it says
+   in REFLOC_MISSING why it is not there. */
+function refLocatorFor(rec,ref){
+  try{
+    if(typeof REFLOC==='undefined'||!rec) return '';
+    var byRec=REFLOC[String(rec)]; if(!byRec) return '';
+    var e=byRec[String(ref)]; if(!e) return '';
+    return String(e.loc||'').trim();
+  }catch(e){ return ''; }
+}
+function srcList(ids,rec){
   var h='<ol class="refs">';
   ids.forEach(function(ref){
     var s=srcById(ref);
@@ -922,7 +939,8 @@ function srcList(ids){
        would read as a complete one, which is the failure this change exists
        to stop */
     if(!s){ refMissing(ref); h+='<li class="refmissing" style="color:#b00020">reference not in this build: '+esc(String(ref))+'</li>'; return; }
-    h+='<li>'+esc(s.title)+(s.url?'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a>':'')+'</li>';
+    var loc=refLocatorFor(rec,ref);
+    h+='<li>'+esc(s.title)+(loc?' <span class="refloc" title="where in this document the record\u2019s figures were read">'+esc(loc)+'</span>':'')+(s.url?'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a>':'')+'</li>';
   });
   return h+'</ol>';
 }
@@ -2792,7 +2810,7 @@ function renderCard(){
        calls used to do here, twice */
   h+=verSection(a);
     var rid=a.refs.slice();
-    h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid)+'</div></details>';
+    h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid,a.id)+'</div></details>';
     h+='</div>';
     card.innerHTML=h;
   sweepEmptyGroups(card);
@@ -2956,7 +2974,7 @@ function renderCard(){
 
   var refIds=a.refs.slice();
   list.forEach(function(o){ refIds=refIds.concat(o.api.refs); });
-  h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(refIds)+'</div></details>';
+  h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(refIds,a.id)+'</div></details>';
 
   if(a.user) h+='<div class="myrow" style="margin-top:10px"><div><div class="nm">Your entry</div><div class="meta">'+esc(a.source||'')+'</div></div><div style="display:flex;gap:6px"><button type="button" class="mini" id="editMe">Edit</button><button type="button" class="mini danger" id="delMe">Delete</button></div></div>';
   h+='<details><summary>How the numbers were calculated</summary><div class="body">';

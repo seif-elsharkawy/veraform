@@ -1,0 +1,240 @@
+/* ---------------------------------------------------------------------------
+   REFERENCE LOCATORS — where in a document the record's figure sits.
+
+   A record's reference list prints the document and a link. A reader who
+   follows that link lands at the front of a 300-page book or a 10-page paper
+   and cannot find the figure the record took from it. This file holds the
+   page, table or section that the record's own figures were read from, so the
+   list can print it beside the link.
+
+   THE RULES THIS FILE IS HELD TO
+
+   1. A locator here is a place that was seen in the document, opened at that
+      place. Nothing is inferred from a citation style, copied from a similar
+      document, or filled in because a page "must" be about there. Where the
+      document could not be opened, or the figure could not be found in it, the
+      entry is absent from this file and named in REFLOC_MISSING below with the
+      reason. An absent entry prints nothing: it never prints a guess.
+
+   2. A locator is a place, not a claim about the number. Nothing here changes
+      a figure, a percentage, a mass or a range, and nothing here says a figure
+      is right. It says where to look.
+
+   3. A locator is written the way the document prints it: "p.409" for a
+      printed page number, "Table A11.1" for a table, "section 2.9" for a
+      section number, "claim 1" for a patent claim. A page number that is the
+      PDF's own page index, and not a number printed on the page, is never
+      recorded: a reader cannot find it in the document.
+
+   4. A document shared by several records is keyed per record. Two records
+      that read one book for two different monographs take two different pages,
+      and one entry for the book would be wrong on one of them.
+
+   SHAPE
+     REFLOC["<record id>"]["<source id>"] = {
+       loc:  the place as the document prints it
+       what: the figure or passage found there, in a few words, so the entry
+             can be re-checked without opening the record again
+       read: the day the document was opened at that place
+     }
+
+   REFLOC_MISSING holds the documents this pass looked at and could not place,
+   with the reason. It prints nowhere; it is the record of the search, so a
+   later pass does not repeat it and a reader of this file can see the
+   difference between "not looked at" and "looked at, not found".
+   --------------------------------------------------------------------------- */
+var REFLOC={
+ "paracetamol": {
+  "s-spdjibuno7": {
+   "loc": "section 2.9",
+   "what": "2.9 Tablet formulations (Lab Scale), Paracetamol (= Acetaminophen) Tablets (500 mg), formulation No. 1: the composition rows, the 699 mg tablet weight, the dissolution figures",
+   "read": "2026-12-29"
+  },
+  "s-zlk5zkzs4o": {
+   "loc": "Table A11.1, p.409",
+   "what": "the paracetamol row at a 1000 mg dose, BCS class I/III, biowaiver No",
+   "read": "2026-12-29"
+  },
+  "s-2id6f2lov2": {
+   "loc": "Drug Facts: Directions",
+   "what": "two tablets every 6 hours, no more than 6 tablets in 24 hours",
+   "read": "2026-12-29"
+  }
+ },
+ "metformin": {
+  "s-ml3q7axxqm": {
+   "loc": "Table 1, p.19",
+   "what": "Table 1 - Composition (mg/tablet) of 500 mg metformin HCl, formulations F1-F4; croscarmellose sodium 12.5 mg and magnesium stearate 6.25 mg on the F1 column",
+   "read": "2026-12-29"
+  }
+ },
+ "ibuprofen": {
+  "s-nph3a7xgna": {
+   "loc": "p.1, Formulation table",
+   "what": "the formulation table on page 1 of sheet 4282-013: 200.0 / 148.0 / 6.0 / 4.0 / 2.0 mg and 55.5 / 41.2 / 1.6 / 1.1 / 0.6 %, 360.0 mg total",
+   "read": "2026-12-29"
+  }
+ },
+ "vitamind3": {
+  "s-ogvatiwatz": {
+   "loc": "p.1, Formulation table",
+   "what": "the formulation table on page 1 of sheet 4282-068 (PROSOLV EASYtab Nutra direct compression)",
+   "read": "2026-12-29"
+  }
+ },
+ "atorvastatin-80": {
+  "s-birbp7b2ph": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the dosing table: 10-80 mg once daily, 80 mg the top strength",
+   "read": "2026-12-29"
+  }
+ },
+ "simvastatin": {
+  "s-zy6dqkxmvh": {
+   "loc": "sections 2 and 11",
+   "what": "section 2 Dosage and Administration: 10-40 mg once daily in the evening, an 80 mg dose where indicated; section 11 Description: \"practically insoluble in water\"",
+   "read": "2026-12-29"
+  }
+ },
+ "ciprofloxacin": {
+  "s-6x5sdhtqae": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the adult dosage guidelines table: 500-750 mg every 12 hours by infection",
+   "read": "2026-12-29"
+  },
+  "s-cipro12078": {
+   "loc": "Table IX, the 500 mg column",
+   "what": "Table IX, the 500 mg column: ciprofloxacin hydrochloride monohydrate 582.0 mg with the sodium carboxymethyl starch, maltodextrin and silicon dioxide rows",
+   "read": "2026-12-29"
+  }
+ },
+ "levofloxacin": {
+  "s-dnqtlaj2hy": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the dosing table by infection: 750 mg and 500 mg once daily",
+   "read": "2026-12-29"
+  }
+ },
+ "valsartan": {
+  "s-cn7frchtzr": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the hypertension row: 80-160 mg starting dose, 80-320 mg once daily range",
+   "read": "2026-12-29"
+  }
+ },
+ "glimepiride": {
+  "s-rolzka475e": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "1 or 2 mg starting dose, 1-2 mg increments, maximum 8 mg once daily",
+   "read": "2026-12-29"
+  }
+ },
+ "pantoprazole": {
+  "s-ezfwhawo4u": {
+   "loc": "section 2 Dosage and Administration",
+   "what": "the indication table: 40 mg once daily for adults, 20 mg for children 15 to under 40 kg",
+   "read": "2026-12-29"
+  }
+ },
+ "atorvastatin-80": {
+  "s-tho5fnqiie": {
+   "loc": "Example 1, formulation I",
+   "what": "the Example 1 formulation table, column I: atorvastatin API 82.9 mg with the Eudragit E100 and croscarmellose rows",
+   "read": "2026-12-29"
+  }
+ },
+ "losartan-100": {
+  "s-zyxkzjwid4": {
+   "loc": "Table 1",
+   "what": "Table 1, the preferred tablet formulation containing losartan potassium",
+   "read": "2026-12-29"
+  }
+ },
+ "valsartan": {
+  "s-valsartn03": {
+   "loc": "Example 3",
+   "what": "Example 3, the coated tablet with its composition printed in milligrams per tablet and its own percentages in brackets",
+   "read": "2026-12-29"
+  }
+ },
+ "azithromycin-250": {
+  "s-2mrnmivs2i": {
+   "loc": "Table II",
+   "what": "Table II, the 250 mg capsule formula that the example prepares",
+   "read": "2026-12-29"
+  }
+ },
+ "berberine": {
+  "s-mbwdqc2ys2": {
+   "loc": "Table 1",
+   "what": "Table 1, the dispersible-tablet trials printed in grams per 100 g batch",
+   "read": "2026-12-29"
+  }
+ },
+ "glimepiride": {
+  "s-cn10143352": {
+   "loc": "Example 2",
+   "what": "Example 2, 1000 glimepiride tablets at the 2 mg specification, printed as grams per 1000 tablets with the patent's own percentages",
+   "read": "2026-12-29"
+  }
+ },
+ "letrozole": {
+  "s-leylddf357": {
+   "loc": "Example 1",
+   "what": "Example 1, the letrozole tablet prescription printed as percentages by weight",
+   "read": "2026-12-29"
+  }
+ },
+ "berberine-500": {
+  "s-3exoj7dlkj": {
+   "loc": "Example 1, Table 1",
+   "what": "Example 1, Table 1: the composition of the oral dosage form of berberine, printed in milligrams per tablet",
+   "read": "2026-12-29"
+  }
+ },
+ "berberine-combo": {
+  "s-mlrj2zrqvk": {
+   "loc": "Example 1",
+   "what": "Example 1: Tablets for oral use, printed in milligrams per tablet",
+   "read": "2026-12-29"
+  }
+ },
+ "amlodipine-10": {
+  "s-aml4583840": {
+   "loc": "Example 1",
+   "what": "Example 1, the batch of 100,000 tablets printed in kilograms, compressed to 280 mg tablets",
+   "read": "2026-12-29"
+  }
+ }
+};
+
+var REFLOC_MISSING=[
+ {"record": "paracetamol", "id": "s-4krrlmldwv",
+  "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened, so no page is recorded"},
+ {"record": "ibuprofen", "id": "s-5jugy2vjw3",
+  "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened"},
+ {"record": "ciprofloxacin", "id": "s-3ekoz547kj",
+  "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened"},
+ {"record": "losartan", "id": "s-vt2fejh4ri",
+  "why": "the Rwanda FDA file refused the fetch (HTTP 403); the SmPC was never opened"},
+ {"record": "losartan", "id": "s-5bjtwe76lg",
+  "why": "the DOI resolved to a publisher page that refused the fetch (HTTP 403); the paper was never opened"},
+ {"record": "telmisartan", "id": "s-x5ag5mqzy5",
+  "why": "the DOI resolved to a page that refused the fetch (HTTP 403); the paper was never opened"},
+ {"record": "berberine-100-marketed", "id": "s-fcgsqevebl",
+  "why": "the manufacturer's site did not answer (no response); the label page was never opened"},
+ {"record": "simvastatin", "id": "s-jku5ftxgtq",
+  "why": "the CNKI abstract page did not answer (no response); the paper was never opened"},
+ {"record": "ibuprofen", "id": "s-5rwx27exur",
+  "why": "the openFDA query named \"Advil\" returns Advil Dual Action with Acetaminophen (ibuprofen 125 mg with acetaminophen 250 mg, two caplets every 8 hours); the 200-400 mg ibuprofen dosing the record cites is not in this label, so no section of it was recorded"},
+ {"record": "atorvastatin-80", "id": "s-birbp7b2ph",
+  "why": "the dose is placed (section 2), but the record's solubility sentence, \"practically insoluble in water\", is not in this label: section 11 says \"insoluble in aqueous solutions of pH 4 and below\" and \"very slightly soluble\". Recorded here, not corrected, because this pass does not change a figure"},
+ {"record": "pantoprazole", "id": "s-pantoex001",
+  "why": "the fetched Google Patents page carries the front matter and the claims only; the description with Example 1 did not load, so the composition was not seen"},
+ {"record": "berberine-300", "id": "s-rgsrmmkxx6",
+  "why": "the fetched Google Patents page carries the front matter and the claims only; Example 1 did not load, so the composition was not seen"},
+ {"record": "valsartan-hctz", "id": "s-7orhao5hwv",
+  "why": "the record names Example 1 for a 150.0 mg tablet, and the fetched page's Example 1 formulation does not print that 150.0 mg composition; no example was recorded rather than a nearest one"},
+ {"record": "azithromycin-250", "id": "s-2mrnmivs2i",
+  "why": "the composition is placed (Table II), but the record names Example 2 for it and Example 2 in this document is the high-fat-breakfast bioavailability example, not the capsule formula. Recorded, not corrected"}
+];
