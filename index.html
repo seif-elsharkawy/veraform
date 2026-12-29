@@ -18730,6 +18730,37 @@ function vfCalcLine(o){
       if(o.isActive) line+=' = '+f2(o.pct*10)+' mg/g';
       line+=' \u00b7 basis: weight percentage of the batch'+(o.isActive?' \u00b7 conversion: % w/w \u2192 mg/g (\u00d710), the same figure in another unit':' \u00b7 conversion: none');
     }
+  } else if(o.basis==='tablet'){
+    /* A tablet's figures are taken over the tablet weight, and the two columns
+       do not always come from the same place: the mass may be the document's
+       while the percentage is this tool's division of it. The line says which,
+       because a reader who cannot tell a document's figure from the tool's is
+       the reader this card exists to protect. Where the document prints both
+       and they disagree, the line does not say it again in its own words: it
+       points at the Check column, which carries the two figures and the gap
+       between them. */
+    var _w=(o.weightLabel||'tablet weight');
+    var _tw=fmt(o.tw)+' mg';
+    if(o.isRemainder){
+      line='q.s.: the difference to the '+_tw+' '+_w+' = '+fmt(o.amount)+' mg \u00b7 basis: the remainder, computed from the rows above it, not typed';
+    } else if(o.mismatch){
+      line=f2(o.pct)+'% and '+fmt(o.amount)+' mg, as the document prints both \u00b7 basis: the document\u2019s two figures at its '+_tw+' '+_w+' \u00b7 the Check column says how far apart they are';
+    } else if(o.owner==='arith'){
+      line=fmt(o.amount)+' mg \u00f7 '+_tw+' \u00d7 100 = '+f2(o.pct)+'% \u00b7 basis: the record\u2019s mass over its '+_tw+' '+_w+', divided here \u00b7 conversion: none';
+    } else {
+      /* the product is shown at two decimals and the figure the row prints is
+         named beside it when the two differ: the columns are printed at the
+         precision the document states them, and an equation that rounded its
+         own answer would read as an arithmetic error on a card whose whole job
+         is that a reader can check it. Rounding is not an error here, and the
+         line says which number is the printed one. */
+      /* the product is printed at the precision the row prints its mass, so the
+         line reproduces the column beside it rather than a second figure a
+         reader would have to reconcile. A row whose two printed figures really
+         disagree is not this branch: it is the mismatch branch above, which
+         points at the Check column where the gap is stated. */
+      line=f2(o.pct)+'% \u00d7 '+_tw+' \u00f7 100 = '+fmt(o.amount)+' mg \u00b7 basis: the percentage '+(o.owner==='user'?'you entered':'the document prints')+', over its '+_tw+' '+_w+' \u00b7 conversion: none';
+    }
   } else return '';
   return '<div class="refsub calc" data-calc="1">'+esc(line)+'</div>';
 }
@@ -22963,6 +22994,8 @@ function mbTable(res,label,a){
     h+=vfCompRow({
       attrs:'class="main'+(i<(res.pcts?res.pcts.length:1)?' act':'')+((r.refOut&&!r.useNote)?' refout':'')+'" data-tw="'+esc(String(_twR))+'" data-der="'+(_derPct==null?'':esc(String(_derPct)))+'" data-printed="'+(dp==null?'':esc(String(dp)))+'"',
       nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a),
+      calc:vfCalcLine({basis:'tablet',tw:_twR,pct:dpCol,amount:dm,weightLabel:label,
+        owner:_colPct,isRemainder:(srcKind(r.rsrc)==='remainder'),mismatch:_mis}),
       cells:[{cls:'num '+_colPct,html:_pbMark+f2(dpCol)},{cls:'num '+_colMg,html:fmtMg(dm,res.mgDec)}],
       tail:chk
     });
