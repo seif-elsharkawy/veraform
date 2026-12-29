@@ -35936,6 +35936,16 @@ function mergedUI(a){
     if(_ftp&&!_ftp.querySelector('[data-tests]')&&typeof finishedTestsBlock==='function'){
       _ftp.innerHTML=finishedTestsBlock(a);
     }
+    /* The monograph's own dissolution criteria sit at the foot of this tab, and
+       the Dissolution row above says so in those words. A record whose renderer
+       never emitted the block - a documented composition, a gel - printed the
+       pointer and nothing to point at. Added here, after the panel is filled,
+       because filling the panel replaces its content: anything classified into
+       it before this line is gone by the time it runs. */
+    if(_ftp&&!_ftp.querySelector('.uspbox')&&typeof uspBlock==='function'){
+      var _ub=uspBlock(a);
+      if(_ub) _ftp.insertAdjacentHTML('beforeend',_ub);
+    }
   }catch(e){}
   /* 6. the tabs: pills, one selected */
   if(!bar){ bar=document.createElement('nav'); bar.className='secbar'; bar.setAttribute('aria-label','Sections of this card'); }
