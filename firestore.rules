@@ -6,7 +6,7 @@ service cloud.firestore {
     function owner() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email == 'eseif033@gmail.com';
+        && request.auth.uid == 'lk3FDH4cuWfVkdPDWSKG9TY9G4q2';
     }
 
     match /formulas/{recordId} {
@@ -112,12 +112,12 @@ service cloud.firestore {
     // the address is confirmed, so this rule does not ask for one.
     match /demand/{doc} {
       allow read: if request.auth != null
-        && request.auth.token.email == 'eseif033@gmail.com';
+        && request.auth.uid == 'lk3FDH4cuWfVkdPDWSKG9TY9G4q2';
     }
 
     match /asks/{doc} {
       allow read: if request.auth != null
-        && request.auth.token.email == 'eseif033@gmail.com';
+        && request.auth.uid == 'lk3FDH4cuWfVkdPDWSKG9TY9G4q2';
     }
 
 

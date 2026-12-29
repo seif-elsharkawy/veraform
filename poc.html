@@ -18404,10 +18404,10 @@ window.askSend=askSend;
    nothing at all. Signed in as anyone else, the control does nothing - no
    error, no message, no difference from not being signed in.
    ---------------------------------------------------------------------- */
-var OWNER_EMAIL='eseif033@gmail.com', OWNER_KEY='veraform.owner.v1';
+var OWNER_UID='lk3FDH4cuWfVkdPDWSKG9TY9G4q2', OWNER_KEY='veraform.owner.v1';
 function ownerRaw(){ try{ return JSON.parse(localStorage.getItem(OWNER_KEY)||'null'); }catch(e){ return null; } }
 function ownerSave(o){ try{ o?localStorage.setItem(OWNER_KEY,JSON.stringify(o)):localStorage.removeItem(OWNER_KEY); }catch(e){} }
-function ownerIs(){ var o=ownerRaw(); return !!(o&&o.token&&o.email===OWNER_EMAIL); }
+function ownerIs(){ var o=ownerRaw(); return !!(o&&o.token&&o.uid===OWNER_UID); }
 function ownerSignIn(email,password){
   return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(CLOUD.apiKey),
     {method:'POST',headers:{'Content-Type':'application/json'},
@@ -18418,7 +18418,7 @@ function ownerSignIn(email,password){
              email:String(j.email||email).toLowerCase(),uid:j.localId};
       /* a signed-in account that is not the owner is treated as not signed in:
          it is not remembered, so nothing about it can surface later */
-      if(o.email!==OWNER_EMAIL) return {ok:false,notOwner:true};
+      if(o.uid!==OWNER_UID) return {ok:false,notOwner:true};
       ownerSave(o); return {ok:true,o:o};
     });
 }

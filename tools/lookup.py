@@ -759,7 +759,7 @@ def process_candidate(c, api_name, out_root):
         # claim can be checked rather than remembered. The enforcement is
         # firestore.rules; this block says what that file says.
         "visibility": {
-            "read": "the owner only, eseif033@gmail.com, signed in and verified",
+            "read": "the owner only, by account id, signed in and verified",
             "write": "the draft-lookup workflow only, through the service account; no browser has a write path",
             "stored_in": "Firestore collections drafts and draft_pages",
             "in_public_page": False,

@@ -4,6 +4,8 @@ Veraform is a single-file, offline tool for tablet and capsule formulations: pic
 
 Live: https://seif-elsharkawy.github.io/veraform/
 
+This copy is for reading and personal use. The licence reserves the rest: it does not permit republishing, redistributing or commercial use without the author's written permission.
+
 ## What it is not
 
 It is not validated software. No one has reviewed, approved or certified it, and it is not a regulatory document. Most of the compositions inside it are starting ranges the tool wrote around an excipient list from a named document, not published formulas. Where a formula is published the record names the document; where it is a starting range, it says that in the same place.

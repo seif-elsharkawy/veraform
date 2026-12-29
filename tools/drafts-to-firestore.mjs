@@ -24,7 +24,7 @@ import { GoogleAuth } from 'google-auth-library';
 
 const DIR = process.argv[2] || 'drafts';
 const PROJECT = 'veraform-5dc23';
-const OWNER = 'eseif033@gmail.com';
+const OWNER_UID = 'lk3FDH4cuWfVkdPDWSKG9TY9G4q2';
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!raw) {
@@ -98,7 +98,7 @@ for (const slug of slugs) {
     record: { stringValue: JSON.stringify(record) },
     has_image: { booleanValue: !!image },
     updated_at: { timestampValue: new Date().toISOString() },
-    owner: { stringValue: OWNER },
+    owner: { stringValue: OWNER_UID },
     visibility: { stringValue: 'owner only: Firestore rules allow read for the owner\'s verified address and write from no client' }
   });
 
@@ -114,4 +114,4 @@ for (const slug of slugs) {
   stored++;
 }
 
-console.log(`${stored} draft(s) stored in Firestore for ${OWNER}; nothing was written to the repository`);
+console.log(`${stored} draft(s) stored in Firestore for ${OWNER_UID}; nothing was written to the repository`);

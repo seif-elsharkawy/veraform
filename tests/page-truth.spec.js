@@ -604,11 +604,11 @@ test.describe('about page: what it promises, the page does', () => {
     const rules = readFileSync(join(__dirname, '..', 'firestore.rules'), 'utf8');
     const asksBlocks = rules.split('match /asks/{doc}').slice(1);
     expect(asksBlocks.length, 'no rule for the questions collection').toBeGreaterThan(0);
-    const readable = asksBlocks.filter((b) => /allow\s+read[^;]*eseif033@gmail\.com/.test(b.split('}')[0]));
+    const readable = asksBlocks.filter((b) => /allow\s+read[^;]*request\.auth\.uid/.test(b.split('}')[0]));
     expect(readable.length, 'no asks rule limits reads to the owner account').toBeGreaterThan(0);
     const openReads = asksBlocks.filter((b) => {
       const head = b.split('}')[0];
-      return /allow\s+read/.test(head) && !/eseif033@gmail\.com/.test(head);
+      return /allow\s+read/.test(head) && !/request\.auth\.uid/.test(head);
     });
     expect(openReads.length, 'a rule lets anyone read the questions').toBe(0);
 

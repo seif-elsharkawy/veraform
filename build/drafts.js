@@ -20,7 +20,7 @@
 
 var DRAFTS=[];
 var DRAFTS_REFUSED=0;
-var DRAFTS_OWNER='eseif033@gmail.com';
+var DRAFTS_UID='lk3FDH4cuWfVkdPDWSKG9TY9G4q2';
 /* signed-out | signing-in | loading | ready | not-owner | error */
 var DRAFTS_STATE='signed-out';
 var DRAFTS_ERROR='';
@@ -80,7 +80,7 @@ function draftsFirebase(){
 }
 
 function draftsIsOwner(u){
-  return !!(u && String(u.email||'').toLowerCase()===DRAFTS_OWNER && u.emailVerified!==false);
+  return !!(u && String(u.uid||'')===DRAFTS_UID);
 }
 
 /* Read the store. Every document is {slug, record, has_image}. The record is
@@ -379,7 +379,7 @@ function openDrafts(view){
     return;
   }
   if(DRAFTS_STATE==='not-owner'){
-    h+='<div class="iidp">Signed in as <b>'+esc(DRAFTS_EMAIL||'another account')+'</b>. This account does not see drafts: they are kept for '+esc(DRAFTS_OWNER)+' only.</div>';
+    h+='<div class="iidp">Signed in as <b>'+esc(DRAFTS_EMAIL||'another account')+'</b>. This account does not see drafts: they are kept for the owner account only.</div>';
     openSheet('Drafts \u2014 the owner\u2019s', h);
     return;
   }
