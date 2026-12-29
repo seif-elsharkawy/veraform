@@ -5418,9 +5418,12 @@ q.addEventListener('keydown',function(e){
     if(/[#&]owner=1/.test(_h)){
       setTimeout(function(){
         try{
-          /* signed in, the door goes straight to the two lists; signed out it
-             goes to the About sheet that carries the sign-in */
-          if(typeof ownerIs==='function'&&ownerIs()&&typeof ownerSheet==='function') ownerSheet();
+          /* the door is the owner door at every state: signed in it goes to the
+             lists, signed out it goes to the Owner sheet that carries the
+             sign-in. It used to fall through to the About sheet, so a reader who
+             followed the owner link landed on a sheet headed About. About keeps
+             its own link. */
+          if(typeof ownerSheet==='function') ownerSheet();
           else if(typeof aboutSheet==='function') aboutSheet();
         }catch(e){}
       },700);

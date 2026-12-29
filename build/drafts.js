@@ -331,6 +331,14 @@ function draftHtml(d){
 /* the record count is one number in this tool: the pills, the note, the empty
    pane, the empty-search line and this copy all read the same list */
 function _recTotal(){ try{ return (typeof DATA!=='undefined'&&DATA)?DATA.length:0; }catch(e){ return 0; } }
+/* THE TAB BAR IS BOUND WHEREVER THE SHEET IS WRITTEN. It used to be bound only
+   after the searches view was written, so from the view a reader actually
+   arrives in - the drafts view - both tabs were inert: pressing "Searches that
+   found nothing" changed nothing at all. */
+function bindDraftTabs(){
+  var tb2=document.getElementById('draftTabs');
+  if(tb2) tb2.onclick=function(e){ var b=e.target.closest?e.target.closest('[data-dv]'):null; if(b) openDrafts(b.getAttribute('data-dv')); };
+}
 function openDrafts(view){
   view=view||'drafts';
   var tabs='<div class="seg" id="draftTabs" style="margin:0 0 10px">'+
@@ -355,8 +363,7 @@ function openDrafts(view){
         (a.sent?' &middot; sent':(' &middot; '+(a.queued?'queued, will retry':'kept on this device')))+'</div></div>';
     });
     openSheet('Drafts \u2014 not published', tabs+h2);
-    var tb2=document.getElementById('draftTabs');
-    if(tb2) tb2.onclick=function(e){ var b=e.target.closest?e.target.closest('[data-dv]'):null; if(b) openDrafts(b.getAttribute('data-dv')); };
+    bindDraftTabs();
     Array.prototype.forEach.call(document.querySelectorAll('[data-demdel]'),function(b){
       b.onclick=function(){ demandDelete(b.getAttribute('data-demdel')); openDrafts('searches'); };
     });
@@ -369,6 +376,7 @@ function openDrafts(view){
     h+='<div class="iidp">Drafts are the owner\u2019s working material: papers the lookup found and the numbers read off their pages, before any person has approved them. They are not in this page, not in the repository, and not in any build. Signing in as the owner is the only way to see them, and any other account is refused by the store itself rather than by this page.</div>';
     h+='<div class="verbar"><button type="button" class="btn" style="background:#12313f;color:#ffffff;border:1px solid #12313f;padding:9px 16px;border-radius:8px;font:600 13px/1.2 inherit" id="draftSignIn"'+(DRAFTS_STATE==='signing-in'?' disabled':'')+'>'+(DRAFTS_STATE==='signing-in'?'Signing in\u2026':'Sign in as the owner')+'</button></div>';
     openSheet('Drafts \u2014 the owner\u2019s', h);
+    bindDraftTabs();
     var sb=document.getElementById('draftSignIn');
     if(sb && DRAFTS_STATE!=='signing-in') sb.onclick=draftsSignIn;
     return;
@@ -376,17 +384,20 @@ function openDrafts(view){
   if(DRAFTS_STATE==='loading'){
     h+='<div class="iidp">Reading the drafts the workflow stored for this account\u2026</div>';
     openSheet('Drafts \u2014 the owner\u2019s', h);
+    bindDraftTabs();
     return;
   }
   if(DRAFTS_STATE==='not-owner'){
     h+='<div class="iidp">Signed in as <b>'+esc(DRAFTS_EMAIL||'another account')+'</b>. This account does not see drafts: they are kept for the owner account only.</div>';
     openSheet('Drafts \u2014 the owner\u2019s', h);
+    bindDraftTabs();
     return;
   }
   if(DRAFTS_STATE==='error'){
     h+='<div class="msg" style="border-color:#ed313e;color:#8a1017"><b>The drafts could not be read.</b> '+esc(DRAFTS_ERROR||'The store did not answer.')+'</div>';
     h+='<div class="verbar"><button type="button" class="btn ghost" style="color:#12313f;background:#ffffff;border:1px solid #c9d6e2;padding:9px 16px;border-radius:8px;font:600 13px/1.2 inherit" id="draftSignIn">Try again</button></div>';
     openSheet('Drafts \u2014 the owner\u2019s', h);
+    bindDraftTabs();
     var rb=document.getElementById('draftSignIn');
     if(rb) rb.onclick=draftsSignIn;
     return;

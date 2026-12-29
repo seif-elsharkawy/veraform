@@ -2659,8 +2659,68 @@ function ownerFormHTML(signedOut){
     '<label class="askf"><span>Email</span><input id="own_email" type="email" autocomplete="username" value=""></label>'+
     '<label class="askf"><span>Password</span><input id="own_pass" type="password" autocomplete="current-password" value=""></label>'+
     '<div class="askbtns"><button type="button" class="btn" id="own_go">Sign in</button></div>'+
+    /* THE OWNER ACCOUNT SIGNS IN WITH GOOGLE, and until now this sheet offered
+       only a password: the account has none, so the door could not open at all.
+       The Google button sits beside the password form, uses the same provider
+       flow the Drafts sheet already runs, and writes the same session record the
+       password path writes - including the uid the owner check compares - so
+       ownerIs, ownerToken and ownerRead read one shape and nothing downstream
+       changes. */
+    '<div class="askor">or</div>'+
+    '<div class="askbtns"><button type="button" class="btn" id="own_google">Sign in with Google</button></div>'+
     '<div id="own_out"></div></div>';
 }
+/* the words a reader gets when the Google window does not come back with the
+   owner account. Every branch says what happened; none of them is a silent
+   no-op. */
+function ownerGoogleWords(err){
+  var c=String((err&&(err.code||err.message))||err||'');
+  if(/popup-blocked/i.test(c)) return 'The browser blocked the Google window. Allow pop-ups for this page, then press the button again.';
+  if(/popup-closed-by-user|cancelled-popup-request/i.test(c)) return 'The Google window closed before it finished, so nothing was signed in. Press the button to try again.';
+  if(/network/i.test(c)) return 'The Google sign-in could not reach the network. Check the connection and try again.';
+  return 'The Google sign-in did not complete'+(c?(': '+c):'')+'.';
+}
+function ownerSignInGoogle(){
+  if(typeof draftsFirebase!=='function') return Promise.reject(new Error('the sign-in library is not on this page'));
+  return draftsFirebase().then(function(f){
+    var provider=new f.api.GoogleAuthProvider();
+    return f.api.signInWithPopup(f.auth,provider).then(function(res){
+      var u=res&&res.user;
+      if(!u) return {ok:false,why:'The Google window closed before an account came back.'};
+      /* THE TOKEN IS READ, NOT FORCED. Forcing a refresh inside the sign-in
+         callback asks the token endpoint again the moment the popup has just
+         returned a credential, and that is what answered
+         auth/permission-denied-on-the-service. ownerToken() refreshes on demand
+         later, which is where a refresh belongs. */
+      return u.getIdToken().then(function(tok){
+        var o={token:tok,
+               refresh:String(u.refreshToken||((res&&res._tokenResponse&&res._tokenResponse.refreshToken)||'')),
+               exp:(u.stsTokenManager&&u.stsTokenManager.expirationTime)||(Date.now()+3000000),
+               email:String(u.email||'').toLowerCase(), uid:String(u.uid||'')};
+        /* the owner is named by uid, exactly as the password path names him:
+           an account that is not the owner is signed back out and never saved */
+        if(o.uid!==OWNER_UID){
+          try{ f.api.signOut(f.auth); }catch(e){}
+          return {ok:false,why:'That Google account is not the owner account, so it cannot open the owner view.'};
+        }
+        ownerSave(o);
+        return {ok:true,o:o};
+      });
+    });
+  });
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#own_google'):null;
+  if(!t) return;
+  var out=document.getElementById('own_out');
+  if(out) out.innerHTML='<div class="tcite">Opening the Google sign-in window.</div>';
+  ownerSignInGoogle().then(function(r){
+    if(r&&r.ok){ ownerSheet(); return; }
+    if(out) out.innerHTML='<div class="tcite">'+esc(String((r&&r.why)||'That account cannot open the owner view.'))+'</div>';
+  }).catch(function(err){
+    if(out) out.innerHTML='<div class="tcite">'+esc(ownerGoogleWords(err))+'</div>';
+  });
+});
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest('#own_go'):null;
   if(!t) return;
