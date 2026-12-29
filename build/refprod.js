@@ -107,7 +107,7 @@ var REFPROD={
    "eda-leaflet-rybelsus": {
     "type": "regulator-approved leaflet (PDF)",
     "name": "Rybelsus package leaflet, Egyptian Drug Authority-approved (last revised November 2025)",
-    "url": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+    "url": "http://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
     "retrieved": "2026-12-26"
    },
    "ob": {
@@ -1103,7 +1103,7 @@ var REFPROD={
    "eda-leaflet-rybelsus--semaglutide": {
     "type": "regulator-approved leaflet (PDF)",
     "name": "Rybelsus package leaflet, Egyptian Drug Authority-approved (last revised November 2025), Rybelsus 3mg Tablets. As this record records it: form and route Tablet, oral; physical description 3 mg: white to light yellow, oval tablet, 7.5 mm x 13.5 mm, debossed 3 on one side and novo on the other. The 7 mg and 14 mg tablets are the same tablet with 7 or 14 on one side.; composition Salcaprozate sodium (SNAC), Povidone K90, Cellulose microcrystalline, Magnesium stearate",
-    "url": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+    "url": "http://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
     "retrieved": ""
    },
    "eda-register-bio--semaglutide": {
@@ -1212,7 +1212,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet (English only).",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/110087196_15101229482025221.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/110087196_15101229482025221.pdf",
    "retrieved": "2026-12-24",
    "caution": "Company table has no Licensor Holder row: Minapharm appears as Manufacturer and Storage Site only. Registration status is \"Applied for Re-Registration\". Generics table lists both METFORMIN HYDROCHLORIDE 500 mg and METFORMIN 390 mg.",
    "ref": {
@@ -1233,7 +1233,7 @@ var REFPROD={
       "Applied for Re-Registration",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/110087196_15101229482025221.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/110087196_15101229482025221.pdf",
      "note": "EDA lists this product as metformin hydrochloride 500 mg and metformin base 390 mg. The leaflet is an EDA translation of the ANSM (France) SmPC and PIL."
     },
     "usRld": {
@@ -1386,7 +1386,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Both language versions are printed in this leaflet: the English PIL lists inactive ingredients and the Arabic PIL lists المواد غير الفعالة. Both copied verbatim.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/76427624_612147332025369.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/76427624_612147332025369.pdf",
    "retrieved": "2026-12-24",
    "caution": "Storage Conditions field renders on the EDA page as \" °C\" (the value is missing from the page itself, not from this record). Registration status \"Applied for Re-Registration\". Licensor Holder is Pfizer PFE Switzerland GmbH.",
    "ref": {
@@ -1409,7 +1409,7 @@ var REFPROD={
       "Applied for Re-Registration",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/76427624_612147332025369.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/76427624_612147332025369.pdf",
      "note": "The EDA leaflet is the US Lipitor Patient Information (EDA states 'According to: FDA'), with an Arabic version alongside."
     },
     "usRld": {
@@ -1594,7 +1594,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Both language versions are printed in this leaflet: the English PIL lists inactive ingredients and the Arabic PIL lists المواد غير الفعالة. Both copied verbatim.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/147830304_612149272025425.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/147830304_612149272025425.pdf",
    "retrieved": "2026-12-24",
    "caution": "Licensor Holder is Viatris Pharma GmbH (Switzerland); all four other company roles are Viatris Egypt. Registration status \"Applied for Re-Registration\". Pack is 1 or 2 blisters of 7 in Al/(OPA-film/PVC).",
    "ref": {
@@ -1617,7 +1617,7 @@ var REFPROD={
       "Applied for Re-Registration",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/147830304_612149272025425.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/147830304_612149272025425.pdf",
      "note": "Separate EDA registration from the 20 mg product, with a different licensor entity. The leaflet is the US Lipitor Patient Information (EDA states 'According to: FDA')."
     },
     "usRld": {
@@ -1783,7 +1783,7 @@ var REFPROD={
    ],
    "excipients": [],
    "excipNote": "Not captured. The EDA leaflet PDF for this record is a scan whose Arabic pages render with broken glyphs and whose text layer is empty, so the excipient list could not be read mechanically in this run. The PDF URL is recorded so it can be read manually.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/2673-COZAAR%2050%20mg.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/2673-COZAAR%2050%20mg.pdf",
    "retrieved": "2026-12-24",
    "caution": "Two Egyptian Storage Sites: Sovico Pharm and El-Motaheda. Manufacturer Organon Pharma (UK) Ltd; Packager Merck Sharp and Dohme International Services B.V. (Netherlands).",
    "ref": {
@@ -1803,7 +1803,7 @@ var REFPROD={
      "mktStatus": [
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/2673-COZAAR%2050%20mg.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/2673-COZAAR%2050%20mg.pdf",
      "note": "Applicant is Organon pharmaceuticals Egypt LLC; two Egyptian storage sites (Sovico Pharm, El-Motaheda). The EDA leaflet PDF is a scan with an empty text layer, so nothing in this record comes from it."
     },
     "usRld": {
@@ -1960,7 +1960,7 @@ var REFPROD={
    ],
    "excipients": [],
    "excipNote": "Not captured. Same scanned-leaflet problem as Cozaar 50 mg; the PDF URL is recorded for manual reading.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/8077120256_101552719202390.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/8077120256_101552719202390.pdf",
    "retrieved": "2026-12-24",
    "caution": "CAUTION: this is not an Organon-applicant record. Applicant is Global NAPI Pharmaceuticals (GNP), Registration Type is \"Secondary Bulk\" (not Imported/Under License/Local/F-Toll), and GNP is the Storage Site. N.V. Organon is the Licensor Holder and Organon Pharma (UK) Ltd the Manufacturer, so the product is Organon's Cozaar 100 mg packed by GNP. Treat it as a reference candidate, not as the plain innovator record.",
    "ref": {
@@ -1982,7 +1982,7 @@ var REFPROD={
      "mktStatus": [
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/8077120256_101552719202390.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/8077120256_101552719202390.pdf",
      "note": "Applicant and storage site are Global NAPI Pharmaceuticals (GNP); the product is Organon's Cozaar 100 mg packed by GNP, not an Organon-applicant record. The EDA leaflet PDF is a scan with an empty text layer."
     },
     "usRld": {
@@ -2156,7 +2156,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet. This leaflet prints the list in English only; it carries no Arabic list, so no Arabic text is recorded.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/3135-Femara%202.5mgtablet-10042021095652.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/3135-Femara%202.5mgtablet-10042021095652.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -2178,7 +2178,7 @@ var REFPROD={
      "mktStatus": [
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/3135-Femara%202.5mgtablet-10042021095652.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/3135-Femara%202.5mgtablet-10042021095652.pdf",
      "note": "The EDA leaflet PDF is a scan with an empty text layer; its section 6.1 excipient list was already captured in this record's existing excipients field and is cross-checked below."
     },
     "usRld": {
@@ -2363,7 +2363,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet (English only on that page).",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/135407316_114106522026498.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/135407316_114106522026498.pdf",
    "retrieved": "2026-12-24",
    "caution": "Two Licensor Holder rows: Meda Pharma GmbH & Co. KG (Sweden) and Cooper Consumer Health Deutschland GmbH (Germany). CID is Manufacturer, Packager, Batch Releaser and Storage Site. The record is Under License, Marketed; pack is a 40 g tube, price 58.00 EGP at retrieval.",
    "ref": {
@@ -2386,7 +2386,7 @@ var REFPROD={
      "mktStatus": [
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/135407316_114106522026498.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/135407316_114106522026498.pdf",
      "note": "Pack 40 g tube, 58.00 EGP at retrieval. The leaflet is an EDA translation of the German SmPC/PIL."
     },
     "usRld": {
@@ -5370,7 +5370,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Not from the Egyptian leaflet: that PDF is a scan with an empty text layer. This list is the US Tylenol Extra Strength 500 mg label, recorded in ref.fields.qualitativeComposition with its source.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/178788224_231131653202388.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/178788224_231131653202388.pdf",
    "retrieved": "2026-12-24",
    "caution": "Prices at retrieval: 1 strip of 6 tablets 1.75 EGP, 2 strips of 12 13.50 EGP. The leaflet PDF is a scan with an empty text layer, so nothing here comes from it.",
    "ref": {
@@ -5394,7 +5394,7 @@ var REFPROD={
       "Valid",
       "Applied for Re-Registration"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/178788224_231131653202388.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/178788224_231131653202388.pdf",
      "note": "Prices at retrieval: 1 strip of 6 tablets 1.75 EGP, 2 strips of 12 13.50 EGP. The leaflet PDF is a scan with an empty text layer, so nothing here comes from it."
     },
     "usRld": {
@@ -5581,7 +5581,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/5449884_169124572026348.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/5449884_169124572026348.pdf",
    "retrieved": "2026-12-24",
    "caution": "Prices at retrieval: 1 strip of 10 tablets 16.00 EGP, 1 strip of 15 23.00 EGP.",
    "ref": {
@@ -5605,7 +5605,7 @@ var REFPROD={
       "Valid",
       "Applied for Re-Registration"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/5449884_169124572026348.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/5449884_169124572026348.pdf",
      "note": "Prices at retrieval: 1 strip of 10 tablets 16.00 EGP, 1 strip of 15 23.00 EGP."
     },
     "usRld": {
@@ -5789,7 +5789,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/24660750_101491392026735.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/24660750_101491392026735.pdf",
    "retrieved": "2026-12-24",
    "caution": "Two attachments: the professional leaflet and the patient leaflet (24660750_2612257212025951.pdf). Price at retrieval: 1 strip of 10 tablets 24.00 EGP. The leaflet states 4.16 mg sodium per 50 mg enteric-coated tablet.",
    "ref": {
@@ -5812,7 +5812,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/24660750_101491392026735.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/24660750_101491392026735.pdf",
      "note": "Two attachments: the professional leaflet and the patient leaflet (24660750_2612257212025951.pdf). Price at retrieval: 1 strip of 10 tablets 24.00 EGP. The leaflet states 4.16 mg sodium per 50 mg enteric-coated tablet."
     },
     "usRld": {
@@ -6196,7 +6196,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6.1 of the EDA-approved leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/35263181184_3141123162026329.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/35263181184_3141123162026329.pdf",
    "retrieved": "2026-12-24",
    "caution": "Applicant is Pfizer Biopharmaceuticals Egypt LLC. Storage site is an Egyptian logistics company. Price at retrieval: 1 blister of 3 tablets 160.00 EGP. The leaflet is an EDA translation of the Italian SmPC. EDA route field says I.V. infusion for a tablet record.",
    "ref": {
@@ -6219,7 +6219,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/35263181184_3141123162026329.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/35263181184_3141123162026329.pdf",
      "note": "Applicant is Pfizer Biopharmaceuticals Egypt LLC. Storage site is an Egyptian logistics company. Price at retrieval: 1 blister of 3 tablets 160.00 EGP. The leaflet is an EDA translation of the Italian SmPC."
     },
     "usRld": {
@@ -6387,7 +6387,7 @@ var REFPROD={
    ],
    "excipients": [],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/235484-Cholecalcital 1000 IU.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/235484-Cholecalcital%201000%20IU.pdf",
    "retrieved": "2026-12-24",
    "caution": "This is a local product, not an originator brand: no vitamin D3 1000 IU originator is registered in Egypt. Price at retrieval: 1 strip of 10 tablets 11.00 EGP. The leaflet PDF is a scan with an empty text layer.",
    "ref": {
@@ -6410,7 +6410,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/235484-Cholecalcital%201000%20IU.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/235484-Cholecalcital%201000%20IU.pdf",
      "note": "This is a local product, not an originator brand: no vitamin D3 1000 IU originator is registered in Egypt. Price at retrieval: 1 strip of 10 tablets 11.00 EGP. The leaflet PDF is a scan with an empty text layer."
     },
     "usRld": {
@@ -6518,7 +6518,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/9401016_410101519202364.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/9401016_410101519202364.pdf",
    "retrieved": "2026-12-24",
    "caution": "Prices at retrieval: 1 blister of 10 tablets 54.00 EGP. A second attachment is the patient leaflet.",
    "ref": {
@@ -6542,7 +6542,7 @@ var REFPROD={
       "Valid",
       "Applied for Re-Registration"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/9401016_410101519202364.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/9401016_410101519202364.pdf",
      "note": "Prices at retrieval: 1 blister of 10 tablets 54.00 EGP. A second attachment is the patient leaflet."
     },
     "usRld": {
@@ -6693,7 +6693,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/18508664_814254192026733.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/18508664_814254192026733.pdf",
    "retrieved": "2026-12-24",
    "caution": "Price at retrieval: 1 blister of 8 capsules 138.00 EGP. Two storage sites: HIKMA PHARMA and Pharma Overseas Trading.",
    "ref": {
@@ -6717,7 +6717,7 @@ var REFPROD={
       "Valid",
       "Applied for Re-Registration"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/18508664_814254192026733.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/18508664_814254192026733.pdf",
      "note": "Price at retrieval: 1 blister of 8 capsules 138.00 EGP. Two storage sites: HIKMA PHARMA and Pharma Overseas Trading."
     },
     "usRld": {
@@ -7088,7 +7088,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/49244754_1514913572026565.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/49244754_1514913572026565.pdf",
    "retrieved": "2026-12-24",
    "caution": "Price at retrieval: 1 blister of 5 tablets 192.00 EGP. Each tablet contains 512.46 mg levofloxacin hemihydrate, equivalent to 500 mg levofloxacin.",
    "ref": {
@@ -7111,7 +7111,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/49244754_1514913572026565.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/49244754_1514913572026565.pdf",
      "note": "Price at retrieval: 1 blister of 5 tablets 192.00 EGP. Each tablet contains 512.46 mg levofloxacin hemihydrate, equivalent to 500 mg levofloxacin."
     },
     "usRld": {
@@ -7282,7 +7282,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/124351436_141259252025123.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/124351436_141259252025123.pdf",
    "retrieved": "2026-12-24",
    "caution": "Abbott Scientific Office is the applicant, but the register has no Licensor Holder row for this product. Price at retrieval: 1 pack of 2 strips of 7 tablets 257.00 EGP.",
    "ref": {
@@ -7304,7 +7304,7 @@ var REFPROD={
       "Valid",
       "Applied for Re-Registration"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/124351436_141259252025123.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/124351436_141259252025123.pdf",
      "note": "Abbott Scientific Office is the applicant, but the register has no Licensor Holder row for this product. Price at retrieval: 1 pack of 2 strips of 7 tablets 257.00 EGP."
     },
     "usRld": {
@@ -7480,7 +7480,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15820464_109654162024488.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/15820464_109654162024488.pdf",
    "retrieved": "2026-12-24",
    "caution": "Applicant is Pfizer Biopharmaceuticals Egypt LLC; manufacturer and packager are Viatris Egypt. Price at retrieval: 1 pack of 2 blisters of 5 capsules 65.00 EGP.",
    "ref": {
@@ -7503,7 +7503,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15820464_109654162024488.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/15820464_109654162024488.pdf",
      "note": "Applicant is Pfizer Biopharmaceuticals Egypt LLC; manufacturer and packager are Viatris Egypt. Price at retrieval: 1 pack of 2 blisters of 5 capsules 65.00 EGP."
     },
     "usRld": {
@@ -7685,7 +7685,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet; the leaflet carries an approval date of 21/5/2026.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/20870516_1014649202026939.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/20870516_1014649202026939.pdf",
    "leafletApproved": "2026-05-21",
    "retrieved": "2026-12-24",
    "caution": "",
@@ -7709,7 +7709,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/20870516_1014649202026939.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/20870516_1014649202026939.pdf"
     },
     "usRld": {
      "state": "found",
@@ -8428,7 +8428,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/34454756_2110102122024929.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/34454756_2110102122024929.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -8451,7 +8451,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/34454756_2110102122024929.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/34454756_2110102122024929.pdf"
     },
     "usRld": {
      "state": "found",
@@ -8619,7 +8619,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/177410000_31131010192024957.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/177410000_31131010192024957.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -8642,7 +8642,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/177410000_31131010192024957.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/177410000_31131010192024957.pdf"
     },
     "usRld": {
      "state": "found",
@@ -8808,7 +8808,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15928858164_813819362023980.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/15928858164_813819362023980.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -8831,7 +8831,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15928858164_813819362023980.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/15928858164_813819362023980.pdf"
     },
     "usRld": {
      "state": "found",
@@ -9175,7 +9175,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55300700_710556232025361.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/55300700_710556232025361.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -9198,7 +9198,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55300700_710556232025361.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/55300700_710556232025361.pdf"
     },
     "usRld": {
      "state": "found",
@@ -9359,7 +9359,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/129228504_2515918582025824.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/129228504_2515918582025824.pdf",
    "retrieved": "2026-12-24",
    "caution": "The register's Physical Characters field says only 'gastro resistant tablets' and its Storage Conditions field only ' C'; no leaflet PDF is attached to this registration. The registration type is Bulk.",
    "ref": {
@@ -9567,7 +9567,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/35263514_13965312024514.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/35263514_13965312024514.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -9590,7 +9590,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/35263514_13965312024514.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/35263514_13965312024514.pdf"
     },
     "usRld": {
      "state": "found",
@@ -9790,7 +9790,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/141418716_69134322026758.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/141418716_69134322026758.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -9813,7 +9813,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/141418716_69134322026758.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/141418716_69134322026758.pdf"
     },
     "usRld": {
      "state": "found",
@@ -10181,7 +10181,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15635286_113141142025745.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/15635286_113141142025745.pdf",
    "retrieved": "2026-12-24",
    "caution": "The register has no Licensor Holder row for this product; GlaxoSmithKline appears as manufacturer and storage site.",
    "ref": {
@@ -10202,7 +10202,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/15635286_113141142025745.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/15635286_113141142025745.pdf",
      "note": "The register has no Licensor Holder row for this product; GlaxoSmithKline appears as manufacturer and storage site."
     },
     "usRld": {
@@ -10376,7 +10376,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/115833486_2812810162025347.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/115833486_2812810162025347.pdf",
    "retrieved": "2026-12-24",
    "caution": "",
    "ref": {
@@ -10399,7 +10399,7 @@ var REFPROD={
       "Marketed",
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/115833486_2812810162025347.pdf"
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/115833486_2812810162025347.pdf"
     },
     "usRld": {
      "state": "found",
@@ -11088,7 +11088,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from section 6 of the EDA-approved English package leaflet (last revised November 2025). Names only: the leaflet prints no quantity for any of them, and the register's own composition table prints the active alone.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
    "retrieved": "2026-12-26",
    "caution": "Three registrations, one per strength: EGY/BP/Apr.2022/0280/01 (3 mg), /02 (7 mg) and /03 (14 mg). Shelf life is 24 months for the 3 mg and 30 months for the 7 and 14 mg. Price at retrieval: 1,575.00 EGP for one strip of 10 tablets and 4,725.00 EGP for three strips. The register prints Marketing Type Local and Registration Data New and has no Licensor Holder row; Novo Nordisk A/S (Denmark) is Manufacturer of finished product and Batch Releaser.",
    "sources": [
@@ -11110,8 +11110,8 @@ var REFPROD={
      "mktStatus": [
       "Valid"
      ],
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
-     "note": "7 mg and 14 mg are separate registrations under the same applicant, EGY/BP/Apr.2022/0280/02 and /03. Ozempic (0.25, 0.5 and 1 mg) and Wegovy (0.25, 0.5, 1, 1.7 and 2.4 mg) are registered in Egypt too, in the same Biological category. The SmPC scan on the entry is https://196.46.22.218/dicomstorage/Attachments/55612071486_91279402026889.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/55612071486_91278232026983.pdf",
+     "note": "7 mg and 14 mg are separate registrations under the same applicant, EGY/BP/Apr.2022/0280/02 and /03. Ozempic (0.25, 0.5 and 1 mg) and Wegovy (0.25, 0.5, 1, 1.7 and 2.4 mg) are registered in Egypt too, in the same Biological category. The SmPC scan on the entry is http://196.46.22.218/dicomstorage/Attachments/55612071486_91279402026889.pdf",
      "tabs": [
       "Biological"
      ],
@@ -11448,7 +11448,7 @@ var REFPROD={
     }
    ],
    "excipNote": "Copied from the leaflet named in ref.eda.leaflet.",
-   "leaflet": "https://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
+   "leaflet": "http://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
    "retrieved": "2026-12-24",
    "caution": "Marketing type is Tender&Export, not retail. The capsule is size 0, the size this tool's own capsule proposal assumes; no patent source states a capsule size.",
    "ref": {
@@ -11472,7 +11472,7 @@ var REFPROD={
       "Valid"
      ],
      "mktType": "Tender&Export",
-     "leaflet": "https://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
+     "leaflet": "http://196.46.22.218/dicomstorage/Attachments/70923101766_2911432262024715.pdf",
      "note": "Chosen as the Egyptian 250 mg capsule reference because it is a size 0 capsule, the size this tool's own proposal assumes, and its leaflet is readable. Egyptian 250 mg capsules are also made by Memphis (Azithroheal) and jedco (Xithromin)."
     },
     "usRld": {

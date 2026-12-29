@@ -8249,7 +8249,14 @@ function refBlock(a){
   var _pe=r;
   if(_pe&&(_pe.leaflet||_pe.retrieved||_pe.excipNote)){
     h+='<div class="rbsec"><div class="rbk2">Where these figures come from</div>';
-    if(_pe.leaflet) h+='<div class="rbrow"><span class="rbk">Leaflet</span><span class="rbv"><a href="'+esc(_pe.leaflet)+'" target="_blank" rel="noopener">the EDA-approved leaflet</a>'+(_pe.retrieved?(' \u00b7 retrieved '+esc(_pe.retrieved)):'')+'</span></div>';
+    if(_pe.leaflet) h+='<div class="rbrow"><span class="rbk">Leaflet</span><span class="rbv"><a href="'+esc(_pe.leaflet)+'" target="_blank" rel="noopener">the EDA-approved leaflet</a>'+(_pe.retrieved?(' \u00b7 retrieved '+esc(_pe.retrieved)):'')+
+      /* THE LINK OPENS OVER HTTP, AND THE READER IS TOLD WHY.
+         The EDA serves its leaflets from a bare address whose certificate does
+         not name that address, so the https form stops at a browser warning and
+         the document never opens. Changing the scheme silently would leave a
+         reader who notices http wondering what else changed, so the reason sits
+         beside the link, in the same row. */
+      (/^http:\/\//i.test(String(_pe.leaflet||''))?' <span class="tcite" data-httpwhy="1">opens over http: the EDA server\u2019s certificate does not match its address</span>':'')+'</span></div>';
     if(_pe.excipNote) h+='<div class="rbrow"><span class="rbk">Excipients</span><span class="rbv">'+esc(_pe.excipNote)+'</span></div>';
     h+='</div>';
   }
