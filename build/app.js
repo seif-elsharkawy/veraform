@@ -8847,8 +8847,18 @@ document.addEventListener('click',function(e){
       var list=(ids.length?ids.slice():[]).concat([pick]);
       if(!list.length) list=[cur,pick];
       if(cur&&list.indexOf(cur)<0&&!ids.length) list=[cur,pick];
-      location.hash='compare='+list.slice(0,3).map(encodeURIComponent).join(',');
+      list=list.slice(0,3);
+      /* THE ADDRESS IS WRITTEN, NOT NAVIGATED TO. Assigning location.hash is a
+         same-document navigation: the app's own popstate handler sees a hash that
+         is not #api=, reads it as "the reader left the record", calls backToList
+         and clears the address before hashchange can draw anything. That is why
+         pressing a card in this picker closed it and showed nothing. replaceState
+         records the same shareable link without moving through history, and the
+         comparison is drawn here, the way the composition bar's pick draws it. */
+      var _ch='#compare='+list.map(encodeURIComponent).join(',');
       closeSheet();
+      try{ if(location.hash!==_ch) history.replaceState(null,'',_ch); }catch(e){}
+      try{ compareView(list); }catch(e){}
       return;
     }
     if(t.hasAttribute('data-cmpadd')){ cmpPicker(t.getAttribute('data-cmpadd')); return; }
