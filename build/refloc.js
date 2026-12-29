@@ -1166,5 +1166,11 @@ var REFLOC_MISSING=[
  {"record": "esomeprazole", "id": "s-aga6p3bhfo",
   "why": "the review was opened and read for the PPI formulation discussion, but the card's class comes from the NICHD table and its composition from its own source, so no section of the review is the place of a figure the card prints"},
  {"record": "cefixime", "id": "s-32zlmy7dhr",
-  "why": "Table 1 row 57 gives cefixime class 4, the position the card used to print; the card now prints the WHO position II/IV at 400 mg and says so in its note, so the row is not the figure the card carries"}
+  "why": "Table 1 row 57 gives cefixime class 4, the position the card used to print; the card now prints the WHO position II/IV at 400 mg and says so in its note, so the row is not the figure the card carries"},
+ {"record": "azithromycin", "id": "s-dvobpbhrzu",
+  "why": "opened in the browser: the abstract and body discuss conflicting BCS classification for azithromycin, citing the FDA review's class I or III, and model its absorption; neither prints the II/IV the card carries, so no locator was recorded"},
+ {"record": "clarithromycin", "id": "s-lgw7npliae",
+  "why": "the publisher returned no content to a fetch, so the paper was never opened"},
+ {"record": "amlodipine", "id": "s-aml4583840",
+  "why": "opened from the patent office's own PDF: Example 1, printed page 6, is the 10 mg tablet at a 280 mg tablet weight, and the card prints no mass for any tablet and says no document it read gives one, so the example is not a figure the card carries"}
 ];
