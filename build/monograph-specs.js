@@ -731,12 +731,12 @@ var MONOSPEC={
   }
  },
  "amoxicillin": {
-  "doc": "USP-NF, Amoxicillin Capsules monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "doc": "USP-NF, Amoxicillin Tablets monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
   "rows": [
    {
     "test": "Assay",
     "limit": "90.0%–120.0% of the labelled amount of amoxicillin",
-    "src": "USP-NF, Amoxicillin Capsules monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "src": "USP-NF, Amoxicillin Tablets monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
     "tool": "no",
     "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
    },

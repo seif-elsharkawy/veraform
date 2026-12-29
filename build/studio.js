@@ -1937,6 +1937,30 @@ function unknownsBlock(a){
 }
 window.unknownsBlock=unknownsBlock;
 
+/* ---- what this record's own data raises ----------------------------------
+   The block above is true of every record, which is why it reads the same on
+   every card. This one can only be written for a record whose own figures and
+   documents have been read: each entry names something the record itself
+   carries that is still open, prints the document behind it, and says what it
+   does not establish. The entries live in build/risk-notes.js, keyed by record
+   id, so a record with no entry prints exactly what it printed before and no
+   card is given a manufactured one to fill the space. */
+function riskNotesBlock(a){
+  var r=(typeof RISKNOTES!=='undefined'&&a&&a.id)?RISKNOTES[a.id]:null;
+  if(!r||!r.items||!r.items.length) return '';
+  var h='<div class="wg" data-risknotes="1"><div class="wgh">What this record\u2019s own data raises</div>';
+  if(r.lead) h+='<div class="wgi" data-analysis="1"><div class="wgd">'+esc(r.lead)+'</div></div>';
+  r.items.forEach(function(it){
+    h+='<div class="wgi" data-analysis="1"><div class="wgt">'+esc(it.t)+'</div>'+
+       '<div class="wgd">'+it.d+'</div>'+
+       (it.s?('<div class="wgm"><b>Source:</b> '+esc(it.s)+'</div>'):'')+
+       '</div>';
+  });
+  h+='</div>';
+  return h;
+}
+window.riskNotesBlock=riskNotesBlock;
+
 /* ---- the neutraliser, read against its own source ----------------------
    The ratio on the Trometamol row is a chart figure. This block sets it beside
    the stoichiometric figure from the same data sheet's constants, because a

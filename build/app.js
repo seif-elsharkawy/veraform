@@ -2629,6 +2629,9 @@ function renderCard(){
   }
 
   if(window.unknownsBlock) h+=window.unknownsBlock(a);
+  /* the record's own open questions sit with the generic ones: both are about
+     what this card does not settle, and the tab is where a reader looks for it */
+  if(window.riskNotesBlock) h+=window.riskNotesBlock(a);
   h+='<details><summary>Properties</summary><div class="body"><div class="kv">';
   [['BCS class','bcs',a.bcs],['Usual dose','dose',a.dose],['Solubility','sol',a.sol],['pH stability','ph',a.ph],['Main challenge','challenge',a.challenge],['Process'+(isCap&&cap.process?' (capsule)':' (tablet)'),'process',(isCap&&cap.process)?cap.process:a.process]].forEach(function(x){
     /* the field keeps its sentence and gains the kind of claim it is; a field

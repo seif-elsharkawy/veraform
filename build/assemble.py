@@ -192,6 +192,7 @@ def main():
     uspd = read("uspdiss.js")
     ft = read("finished-tests.js")
     mons = read("monograph-specs.js")
+    riskn = read("risk-notes.js")
 
     # Error reporting sits first, before any of the app's scripts, so that a
     # throw on the first render is still reported. The SDK is not inlined: the
@@ -228,6 +229,7 @@ def main():
         + "<script>\n" + uspd + "\n</script>\n"
         + "<script>\n" + ft + "\n</script>\n"
         + "<script>\n" + mons + "\n</script>\n"
+        + "<script>\n" + riskn + "\n</script>\n"
         + "<script>\n" + calc + "\n</script>\n"
         + "<script>\n" + ev + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
