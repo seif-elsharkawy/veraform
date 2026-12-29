@@ -654,7 +654,7 @@ var REFLOC_MISSING=[
  {"record": "metronidazole-200", "id": "s-zbs5tf2fgp",
   "why": "opened in the browser: the article page and its abstract load and the abstract gives the starch levels (diluent 40%, disintegrant 10%, binder 5%), but the PDF galley renders blank in the browser and the download URL answers a plain fetch with a bot check, so Table 1, which the record's basis names, was never seen"},
  {"record": "simvastatin", "id": "s-j7rov4k52a",
-  "why": "the journal page came back with the abstract only; the BHT and cysteine assay figures were not seen"},
+  "why": "opened in the browser: it is a study of antioxidant excipients in simvastatin and ketoconazole tablets whose formulations S1 and S2 are built on the Zocor formula, and it prints no composition table and no antioxidant level that the card takes a figure from, so no locator was recorded"},
  {"record": "pantoprazole", "id": "s-aga6p3bhfo",
   "why": "the review was opened (1898 lines of text) but the figure the record cites was not located at a named table or section in this pass"},
  {"record": "valsartan", "id": "s-pr7sewujrt",
