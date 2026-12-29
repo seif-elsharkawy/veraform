@@ -617,4 +617,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "cetirizine": {
+ "lead": "This record's monograph sets three dissolution tests in the same medium, two of them the same test, and no source read for it prints a composition.",
+ "items": [
+  {
+   "t": "Three monograph tests in water, two of them identical but for the word degassed",
+   "d": "USP-NF's Cetirizine Hydrochloride Tablets sets three tests, all in water 900 mL for 30 minutes at Q 80%: Test 1 on the paddle at 50 rpm with the medium recorded as degassed, Test 2 on the paddle at 75 rpm, and Test 3 on the paddle at 50 rpm with the medium not marked degassed. As this record carries them, tests 1 and 3 are the same test with one word of difference, and the tests tab prints all three. <i>What this does not establish:</i> that the compendium means them as one test; this record carries nothing that says whether deaeration is a condition of the method or a note about the water, and nothing here guesses.",
+   "s": "USP-NF, Cetirizine Hydrochloride Tablets, currently official as of 1 Oct 2024 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "No composition was found, so the 129.3 mg weight and every percentage are the tool's proposal",
+   "d": "The card's basis says the label prints excipient names and no amounts and that no published quantitative composition for a 10 mg cetirizine tablet was opened in the sources searched, so the 129.3 mg tablet weight and every level in the rows are this tool's proposal. At 7.7% the API is a small share of a small tablet, which is what the record's own challenge line calls the whole job. <i>What this does not establish:</i> that no such composition exists; it says that none was found and read for this record.",
+   "s": "FDA label, cetirizine hydrochloride tablets (openFDA) — the excipient list this record's proposal rests on."
+  }
+ ]
+},
+ "desloratadine": {
+ "lead": "This record's monograph and the FDA database disagree on the volume for the same drug, and the FDA row is filed for a different dosage form.",
+ "items": [
+  {
+   "t": "The two databases give one volume for the monograph and another for the FDA row, which is written for the orodispersible tablet",
+   "d": "USP-NF's Desloratadine Tablets sets one test: 0.1 N hydrochloric acid 500 mL, paddle at 50 rpm, 45 minutes, Q 80%, and the USP Dissolution Methods Database row names the same conditions. The FDA Dissolution Methods Database row, updated 18 June 2007, is filed for the tablet as an orally disintegrating form and gives 900 mL of 0.1 N hydrochloric acid at 50 rpm with readings at 3, 6, 10 and 15 minutes. This card is the conventional film-coated tablet, which the record's own caution line says is not the common form in Egypt. <i>What this does not establish:</i> that either row is wrong; they describe different products, and the card's tests tab follows the monograph rather than the FDA row.",
+   "s": "USP-NF, Desloratadine Tablets, currently official as of 1 May 2018 — Performance Tests, Dissolution <711>; FDA Dissolution Methods Database, row updated 18 Jun 2007."
+  },
+  {
+   "t": "At a 3.1% drug load and no published composition, every level on this card is the tool's proposal",
+   "d": "The card's basis says the label prints excipient names and no amounts and that no published quantitative composition for a 5 mg desloratadine tablet was opened in the sources searched, so the 159 mg tablet weight and every level in the rows are this tool's proposal. The record's own challenge line calls this the lowest drug load in the tool, and its caution says the reference lubricant is zinc stearate and that switching to magnesium stearate calls for the dissolution to be re-checked at this tablet size. <i>What this does not establish:</i> that the proposed levels are a marketed tablet's; no source read for this record states a composition.",
+   "s": "FDA label, desloratadine tablets (openFDA) — the excipient list this record's proposal rests on."
+  }
+ ]
+}
 };
