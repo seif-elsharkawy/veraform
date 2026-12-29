@@ -741,6 +741,13 @@ var MONOSPEC={
     "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
    },
    {
+    "test": "Microbial limits",
+    "limit": "Total aerobic microbial count not more than 10\u00b3 cfu/g; total combined molds and yeasts not more than 10\u00b2 cfu/g",
+    "src": "USP-NF, Amoxicillin Tablets monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Specific Tests, Microbial Enumeration Tests <61> and Tests for Specified Microorganisms <62>.",
+    "tool": "no",
+    "say": "A microbial count is a measurement on the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
     "test": "Uniformity of dosage units",
     "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
     "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",

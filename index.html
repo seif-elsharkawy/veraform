@@ -17808,6 +17808,15 @@ var FT_CHAPTER={
   forms:['tablet'],
   outside:'It is written for compressed, uncoated tablets, so it sets nothing for this form.'
  },
+ microbial:{
+  num:'<61>',title:'Microbial Enumeration Tests',kind:'general test',official:'1 May 2025',
+  section:'Interpretation of the Results',
+  criterion:'When an acceptance criterion for microbiological quality is prescribed, the chapter says it is interpreted as follows: 10\u00b9 cfu, maximum acceptable count = 20; 10\u00b2 cfu, maximum acceptable count = 200; 10\u00b3 cfu, maximum acceptable count = 2000; and so forth. On that reading a monograph limit of 10\u00b3 cfu/g allows a maximum acceptable count of 2000 cfu/g.',
+  states:'The chapter defines the two counts it enumerates: the total aerobic microbial count is the number of cfu found using Soybean\u2013Casein Digest Agar, with any fungal colonies found on that medium counted as part of it, and the total combined yeasts and molds count is the number of cfu found using Sabouraud Dextrose Agar, with any bacterial colonies found on that medium counted as part of it. It gives the enumeration methods (membrane filtration, plate count, most-probable-number) and leaves the numbers to the individual monograph.',
+  limitFrom:'The microbial limits come from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule'],
+  outside:'It is written for nonsterile products, so it sets nothing for this form.'
+ },
  water:{
   num:'<921>',title:'Water Determination',kind:'general test',official:'1 Dec 2025',
   section:'Introduction, Method I to Method III',
@@ -18562,6 +18571,13 @@ var MONOSPEC={
     "src": "USP-NF, Amoxicillin Tablets monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
     "tool": "no",
     "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Microbial limits",
+    "limit": "Total aerobic microbial count not more than 10\u00b3 cfu/g; total combined molds and yeasts not more than 10\u00b2 cfu/g",
+    "src": "USP-NF, Amoxicillin Tablets monograph. Currently official as of 1 Nov 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Specific Tests, Microbial Enumeration Tests <61> and Tests for Specified Microorganisms <62>.",
+    "tool": "no",
+    "say": "A microbial count is a measurement on the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
    },
    {
     "test": "Uniformity of dosage units",
@@ -24463,6 +24479,7 @@ function ftChapterHtml(test,form,ownLimit){
 function ftExtraKey(r){
   var t=String((r&&r.test)||'');
   if(/^disintegration/i.test(t)) return 'disintegration';
+  if(/^microbial/i.test(t)) return 'microbial';
   return '';
 }
 function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
@@ -24551,7 +24568,10 @@ function finishedTestsBlock(a){
       /* only where the row is blank: a row that already states its position on the
          chapter would carry the same citation twice on one line */
       var _ek=ftExtraKey(r);
-      if(_ek&&!r.limit) h+=ftChapterHtml(_ek,form,false);
+      /* a row that holds a limit still gets the chapter that governs it, the way
+         the six rows do; the microbial row is the first of these to carry one */
+      if(_ek==='microbial') h+=ftChapterHtml(_ek,form,!!r.limit);
+      else if(_ek&&!r.limit) h+=ftChapterHtml(_ek,form,false);
       if(r.keep&&r.say) h+='<p class="small" style="margin:4px 0 0">'+esc(specSayForForm(r.say,a))+'</p>';
     });
     h+='</div>';
@@ -35045,18 +35065,32 @@ function mergedUI(a){
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
-  /* OPEN ON THIS RECORD: the unknowns the Risk assessment already carries, put
-     on the face so a reader meets them before the formula rather than after it.
-     Every line here is the record's own sentence, in the record's own order; the
-     strip adds no unknown, supplies no reason the record does not give, and
-     ranks nothing. If a record carries no unknown at all it draws nothing - an
-     empty strip would be a promise, and a manufactured first step would be
-     advice this tool has no basis for. */
+  /* OPEN ON THIS RECORD: the Risk assessment's unresolved points, put on the
+     face so a reader meets them before the formula rather than after it. Three
+     sources, and the subtitle names the one that is actually printing: the
+     entries written for this record's Risk assessment tab, which are this tool's
+     reading of the record's own data; a list the record itself carries, which is
+     the record's own words; or the generic defaults every record falls back to.
+     The strip adds no unknown, supplies no reason the record does not give, and
+     ranks nothing. If a record carries nothing open it draws nothing - an empty
+     strip would be a promise, and a manufactured first step would be advice this
+     tool has no basis for. */
   try{
     var fs=host.querySelector('.firststrip');
     var _fu=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
-    var _fItems=_fu?_fu.slice():[];
-    if(!_fu){
+    var _fItems=[];
+    /* the subtitle travels with the list it belongs to: the record's own words
+       for the record's own list, this tool's reading for the entries this tool
+       wrote, and the sentence the strip has always carried for the defaults */
+    var _fSub='What the Risk assessment leaves unresolved, in the record\u2019s own words.';
+    var _rn=null;
+    try{ _rn=(typeof RISKNOTES!=='undefined'&&a&&a.id&&RISKNOTES[a.id]&&RISKNOTES[a.id].items)?RISKNOTES[a.id].items:null; }catch(e){ _rn=null; }
+    if(_rn&&_rn.length){
+      _fItems=_rn.map(function(it){ return String((it&&it.t)||''); }).filter(function(t){ return !!t; });
+      _fSub='What the Risk assessment leaves unresolved in this record\u2019s own data, as this tool reads it.';
+    } else if(_fu){
+      _fItems=_fu.slice();
+    } else {
       /* the same fallback the Risk assessment block uses, built the same way, so
          the strip and the tab cannot disagree about what is open */
       try{ _fItems=(typeof unknownsItemsFor==='function')?unknownsItemsFor(a):[]; }catch(e){ _fItems=[]; }
@@ -35064,7 +35098,7 @@ function mergedUI(a){
     if(!_fItems.length){ if(fs&&fs.parentNode) fs.parentNode.removeChild(fs); }
     else{
       if(!fs){ fs=document.createElement('div'); fs.className='firststrip'; fs.setAttribute('data-firststrip','1'); }
-      var _fh='<div class="fsh"><b>Open on this record</b><span>What the Risk assessment leaves unresolved, in the record\u2019s own words.</span></div><ul>';
+      var _fh='<div class="fsh"><b>Open on this record</b><span>'+esc(_fSub)+'</span></div><ul>';
       _fItems.forEach(function(t){ _fh+='<li>'+esc(t)+'</li>'; });
       _fh+='</ul>';
       if(fs.innerHTML!==_fh) fs.innerHTML=_fh;

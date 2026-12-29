@@ -8534,18 +8534,32 @@ function mergedUI(a){
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
-  /* OPEN ON THIS RECORD: the unknowns the Risk assessment already carries, put
-     on the face so a reader meets them before the formula rather than after it.
-     Every line here is the record's own sentence, in the record's own order; the
-     strip adds no unknown, supplies no reason the record does not give, and
-     ranks nothing. If a record carries no unknown at all it draws nothing - an
-     empty strip would be a promise, and a manufactured first step would be
-     advice this tool has no basis for. */
+  /* OPEN ON THIS RECORD: the Risk assessment's unresolved points, put on the
+     face so a reader meets them before the formula rather than after it. Three
+     sources, and the subtitle names the one that is actually printing: the
+     entries written for this record's Risk assessment tab, which are this tool's
+     reading of the record's own data; a list the record itself carries, which is
+     the record's own words; or the generic defaults every record falls back to.
+     The strip adds no unknown, supplies no reason the record does not give, and
+     ranks nothing. If a record carries nothing open it draws nothing - an empty
+     strip would be a promise, and a manufactured first step would be advice this
+     tool has no basis for. */
   try{
     var fs=host.querySelector('.firststrip');
     var _fu=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
-    var _fItems=_fu?_fu.slice():[];
-    if(!_fu){
+    var _fItems=[];
+    /* the subtitle travels with the list it belongs to: the record's own words
+       for the record's own list, this tool's reading for the entries this tool
+       wrote, and the sentence the strip has always carried for the defaults */
+    var _fSub='What the Risk assessment leaves unresolved, in the record\u2019s own words.';
+    var _rn=null;
+    try{ _rn=(typeof RISKNOTES!=='undefined'&&a&&a.id&&RISKNOTES[a.id]&&RISKNOTES[a.id].items)?RISKNOTES[a.id].items:null; }catch(e){ _rn=null; }
+    if(_rn&&_rn.length){
+      _fItems=_rn.map(function(it){ return String((it&&it.t)||''); }).filter(function(t){ return !!t; });
+      _fSub='What the Risk assessment leaves unresolved in this record\u2019s own data, as this tool reads it.';
+    } else if(_fu){
+      _fItems=_fu.slice();
+    } else {
       /* the same fallback the Risk assessment block uses, built the same way, so
          the strip and the tab cannot disagree about what is open */
       try{ _fItems=(typeof unknownsItemsFor==='function')?unknownsItemsFor(a):[]; }catch(e){ _fItems=[]; }
@@ -8553,7 +8567,7 @@ function mergedUI(a){
     if(!_fItems.length){ if(fs&&fs.parentNode) fs.parentNode.removeChild(fs); }
     else{
       if(!fs){ fs=document.createElement('div'); fs.className='firststrip'; fs.setAttribute('data-firststrip','1'); }
-      var _fh='<div class="fsh"><b>Open on this record</b><span>What the Risk assessment leaves unresolved, in the record\u2019s own words.</span></div><ul>';
+      var _fh='<div class="fsh"><b>Open on this record</b><span>'+esc(_fSub)+'</span></div><ul>';
       _fItems.forEach(function(t){ _fh+='<li>'+esc(t)+'</li>'; });
       _fh+='</ul>';
       if(fs.innerHTML!==_fh) fs.innerHTML=_fh;

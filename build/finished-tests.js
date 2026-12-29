@@ -121,6 +121,15 @@ var FT_CHAPTER={
   forms:['tablet'],
   outside:'It is written for compressed, uncoated tablets, so it sets nothing for this form.'
  },
+ microbial:{
+  num:'<61>',title:'Microbial Enumeration Tests',kind:'general test',official:'1 May 2025',
+  section:'Interpretation of the Results',
+  criterion:'When an acceptance criterion for microbiological quality is prescribed, the chapter says it is interpreted as follows: 10\u00b9 cfu, maximum acceptable count = 20; 10\u00b2 cfu, maximum acceptable count = 200; 10\u00b3 cfu, maximum acceptable count = 2000; and so forth. On that reading a monograph limit of 10\u00b3 cfu/g allows a maximum acceptable count of 2000 cfu/g.',
+  states:'The chapter defines the two counts it enumerates: the total aerobic microbial count is the number of cfu found using Soybean\u2013Casein Digest Agar, with any fungal colonies found on that medium counted as part of it, and the total combined yeasts and molds count is the number of cfu found using Sabouraud Dextrose Agar, with any bacterial colonies found on that medium counted as part of it. It gives the enumeration methods (membrane filtration, plate count, most-probable-number) and leaves the numbers to the individual monograph.',
+  limitFrom:'The microbial limits come from the monograph for this product, or from the company\u2019s SOP.',
+  forms:['tablet','capsule'],
+  outside:'It is written for nonsterile products, so it sets nothing for this form.'
+ },
  water:{
   num:'<921>',title:'Water Determination',kind:'general test',official:'1 Dec 2025',
   section:'Introduction, Method I to Method III',

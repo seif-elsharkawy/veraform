@@ -4942,6 +4942,7 @@ function ftChapterHtml(test,form,ownLimit){
 function ftExtraKey(r){
   var t=String((r&&r.test)||'');
   if(/^disintegration/i.test(t)) return 'disintegration';
+  if(/^microbial/i.test(t)) return 'microbial';
   return '';
 }
 function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
@@ -5030,7 +5031,10 @@ function finishedTestsBlock(a){
       /* only where the row is blank: a row that already states its position on the
          chapter would carry the same citation twice on one line */
       var _ek=ftExtraKey(r);
-      if(_ek&&!r.limit) h+=ftChapterHtml(_ek,form,false);
+      /* a row that holds a limit still gets the chapter that governs it, the way
+         the six rows do; the microbial row is the first of these to carry one */
+      if(_ek==='microbial') h+=ftChapterHtml(_ek,form,!!r.limit);
+      else if(_ek&&!r.limit) h+=ftChapterHtml(_ek,form,false);
       if(r.keep&&r.say) h+='<p class="small" style="margin:4px 0 0">'+esc(specSayForForm(r.say,a))+'</p>';
     });
     h+='</div>';
