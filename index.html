@@ -1201,6 +1201,16 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
   border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
   padding:7px 12px;font:650 13px/1.1 system-ui,sans-serif;cursor:pointer;font-family:inherit}
 .rhead .mdid .startcmp:hover{border-color:var(--acc);color:var(--acc)}
+/* OPEN ON THIS RECORD: the record's own unresolved points, on the face, quiet
+   enough that it reads as a note rather than an alert */
+.rhead .firststrip{margin:10px 0 4px;border:1px solid var(--line);border-left:3px solid var(--acc);
+  background:#f7fbfa;border-radius:8px;padding:8px 11px;max-width:760px}
+.rhead .firststrip .fsh{display:flex;flex-direction:column;gap:2px;margin:0 0 5px}
+.rhead .firststrip .fsh b{font-size:12px;color:var(--navy)}
+.rhead .firststrip .fsh span{font-size:10.5px;color:var(--muted)}
+.rhead .firststrip ul{margin:0;padding-left:16px}
+.rhead .firststrip li{font-size:11.5px;color:var(--ink);line-height:1.45;margin:0 0 3px}
+.rhead .firststrip li:last-child{margin-bottom:0}
 .cmpwrap{padding:10px 14px 18px}
 .cmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
 .cmphead b{font-size:15px;color:var(--navy)}
@@ -21355,11 +21365,7 @@ document.addEventListener('click',function(ev){
    gives an answer; almost none says where its answer stops, and this is the
    block that does. A record may carry its own list; where it does not, the
    generic points below are still true of it, so they are shown as such. */
-function unknownsBlock(a){
-  var own=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
-  /* the first point is counted from the rows, not asserted: it read "No document
-     found states them for this product" on paracetamol, whose six rows are all
-     stamped DOCUMENT. Same source as the chips, so the two cannot disagree. */
+function unknownsItemsFor(a){
   var _uDoc=0,_uProp=0;
   ((a&&a.formula)||[]).forEach(function(r){
     if(/^active$/i.test(String(r[1]||''))) return;
@@ -21371,11 +21377,18 @@ function unknownsBlock(a){
     : ((_uDoc&&_uProp)
       ? ('Of the '+(_uDoc+_uProp)+' excipient levels, '+_uDoc+' are a document\u2019s own figures and '+_uProp+' are this tool\u2019s starting proposal; each row says which it is.')
       : 'The excipient levels are this tool\u2019s starting proposal; no document found states them for this product.');
-  var items=own||[
+  return [
     _uFirst,
     'The checks say nothing about whether the formulation is sound, and nothing about stability, manufacture or scale.',
     'Only the documents cited on this card were searched. No systematic search of the literature or of any register has been made for this API unless the coverage line says one was.'
   ];
+}
+window.unknownsItemsFor=unknownsItemsFor;
+function unknownsBlock(a){
+  var own=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
+  /* the default points come from unknownsItemsFor, the same function the strip on
+     the face of the card reads, so the tab and the strip cannot disagree */
+  var items=own||unknownsItemsFor(a);
   var h='<div class="wg" data-unknowns="1"><div class="wgh">What this tool does not know about this API</div><div class="wgi"><div class="wgd"><ul class="blist">'+
     items.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div></div></div>';
   return h;
@@ -34942,6 +34955,33 @@ function mergedUI(a){
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
+  /* OPEN ON THIS RECORD: the unknowns the Risk assessment already carries, put
+     on the face so a reader meets them before the formula rather than after it.
+     Every line here is the record's own sentence, in the record's own order; the
+     strip adds no unknown, supplies no reason the record does not give, and
+     ranks nothing. If a record carries no unknown at all it draws nothing - an
+     empty strip would be a promise, and a manufactured first step would be
+     advice this tool has no basis for. */
+  try{
+    var fs=host.querySelector('.firststrip');
+    var _fu=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
+    var _fItems=_fu?_fu.slice():[];
+    if(!_fu){
+      /* the same fallback the Risk assessment block uses, built the same way, so
+         the strip and the tab cannot disagree about what is open */
+      try{ _fItems=(typeof unknownsItemsFor==='function')?unknownsItemsFor(a):[]; }catch(e){ _fItems=[]; }
+    }
+    if(!_fItems.length){ if(fs&&fs.parentNode) fs.parentNode.removeChild(fs); }
+    else{
+      if(!fs){ fs=document.createElement('div'); fs.className='firststrip'; fs.setAttribute('data-firststrip','1'); }
+      var _fh='<div class="fsh"><b>Open on this record</b><span>What the Risk assessment leaves unresolved, in the record\u2019s own words.</span></div><ul>';
+      _fItems.forEach(function(t){ _fh+='<li>'+esc(t)+'</li>'; });
+      _fh+='</ul>';
+      if(fs.innerHTML!==_fh) fs.innerHTML=_fh;
+      if(fs.parentNode!==head) head.appendChild(fs);
+    }
+  }catch(e){}
+
   /* the reference product sits directly under the four numbers */
   try{
     var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);

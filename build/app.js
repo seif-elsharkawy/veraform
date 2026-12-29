@@ -8531,6 +8531,33 @@ function mergedUI(a){
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
+  /* OPEN ON THIS RECORD: the unknowns the Risk assessment already carries, put
+     on the face so a reader meets them before the formula rather than after it.
+     Every line here is the record's own sentence, in the record's own order; the
+     strip adds no unknown, supplies no reason the record does not give, and
+     ranks nothing. If a record carries no unknown at all it draws nothing - an
+     empty strip would be a promise, and a manufactured first step would be
+     advice this tool has no basis for. */
+  try{
+    var fs=host.querySelector('.firststrip');
+    var _fu=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
+    var _fItems=_fu?_fu.slice():[];
+    if(!_fu){
+      /* the same fallback the Risk assessment block uses, built the same way, so
+         the strip and the tab cannot disagree about what is open */
+      try{ _fItems=(typeof unknownsItemsFor==='function')?unknownsItemsFor(a):[]; }catch(e){ _fItems=[]; }
+    }
+    if(!_fItems.length){ if(fs&&fs.parentNode) fs.parentNode.removeChild(fs); }
+    else{
+      if(!fs){ fs=document.createElement('div'); fs.className='firststrip'; fs.setAttribute('data-firststrip','1'); }
+      var _fh='<div class="fsh"><b>Open on this record</b><span>What the Risk assessment leaves unresolved, in the record\u2019s own words.</span></div><ul>';
+      _fItems.forEach(function(t){ _fh+='<li>'+esc(t)+'</li>'; });
+      _fh+='</ul>';
+      if(fs.innerHTML!==_fh) fs.innerHTML=_fh;
+      if(fs.parentNode!==head) head.appendChild(fs);
+    }
+  }catch(e){}
+
   /* the reference product sits directly under the four numbers */
   try{
     var _oldRb=host.querySelector('.refblock'); if(_oldRb&&_oldRb.parentNode) _oldRb.parentNode.removeChild(_oldRb);

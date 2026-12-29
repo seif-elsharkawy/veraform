@@ -1907,11 +1907,7 @@ document.addEventListener('click',function(ev){
    gives an answer; almost none says where its answer stops, and this is the
    block that does. A record may carry its own list; where it does not, the
    generic points below are still true of it, so they are shown as such. */
-function unknownsBlock(a){
-  var own=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
-  /* the first point is counted from the rows, not asserted: it read "No document
-     found states them for this product" on paracetamol, whose six rows are all
-     stamped DOCUMENT. Same source as the chips, so the two cannot disagree. */
+function unknownsItemsFor(a){
   var _uDoc=0,_uProp=0;
   ((a&&a.formula)||[]).forEach(function(r){
     if(/^active$/i.test(String(r[1]||''))) return;
@@ -1923,11 +1919,18 @@ function unknownsBlock(a){
     : ((_uDoc&&_uProp)
       ? ('Of the '+(_uDoc+_uProp)+' excipient levels, '+_uDoc+' are a document\u2019s own figures and '+_uProp+' are this tool\u2019s starting proposal; each row says which it is.')
       : 'The excipient levels are this tool\u2019s starting proposal; no document found states them for this product.');
-  var items=own||[
+  return [
     _uFirst,
     'The checks say nothing about whether the formulation is sound, and nothing about stability, manufacture or scale.',
     'Only the documents cited on this card were searched. No systematic search of the literature or of any register has been made for this API unless the coverage line says one was.'
   ];
+}
+window.unknownsItemsFor=unknownsItemsFor;
+function unknownsBlock(a){
+  var own=(a&&a.unknowns&&a.unknowns.length)?a.unknowns:null;
+  /* the default points come from unknownsItemsFor, the same function the strip on
+     the face of the card reads, so the tab and the strip cannot disagree */
+  var items=own||unknownsItemsFor(a);
   var h='<div class="wg" data-unknowns="1"><div class="wgh">What this tool does not know about this API</div><div class="wgi"><div class="wgd"><ul class="blist">'+
     items.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div></div></div>';
   return h;

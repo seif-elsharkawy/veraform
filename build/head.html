@@ -1201,6 +1201,16 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
   border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
   padding:7px 12px;font:650 13px/1.1 system-ui,sans-serif;cursor:pointer;font-family:inherit}
 .rhead .mdid .startcmp:hover{border-color:var(--acc);color:var(--acc)}
+/* OPEN ON THIS RECORD: the record's own unresolved points, on the face, quiet
+   enough that it reads as a note rather than an alert */
+.rhead .firststrip{margin:10px 0 4px;border:1px solid var(--line);border-left:3px solid var(--acc);
+  background:#f7fbfa;border-radius:8px;padding:8px 11px;max-width:760px}
+.rhead .firststrip .fsh{display:flex;flex-direction:column;gap:2px;margin:0 0 5px}
+.rhead .firststrip .fsh b{font-size:12px;color:var(--navy)}
+.rhead .firststrip .fsh span{font-size:10.5px;color:var(--muted)}
+.rhead .firststrip ul{margin:0;padding-left:16px}
+.rhead .firststrip li{font-size:11.5px;color:var(--ink);line-height:1.45;margin:0 0 3px}
+.rhead .firststrip li:last-child{margin-bottom:0}
 .cmpwrap{padding:10px 14px 18px}
 .cmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
 .cmphead b{font-size:15px;color:var(--navy)}
