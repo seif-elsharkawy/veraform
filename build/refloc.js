@@ -521,6 +521,20 @@ var REFLOC_MORE6={
 };
 (function(){for(var k in REFLOC_MORE6){REFLOC[k]=REFLOC[k]||{};for(var s6 in REFLOC_MORE6[k]){REFLOC[k][s6]=REFLOC_MORE6[k][s6];}}})();
 
+/* PLACED FROM A DOCUMENT THAT REFUSED THE PLAIN FETCH: the WJPR telmisartan
+   paper, read through the Zenodo viewer. Its printed page numbers are in the
+   page footers, so the locator is a printed page and not the PDF index. */
+var REFLOC_MORE7={
+ "telmisartan": {
+  "s-x5ag5mqzy5": {
+   "loc": "Table 5, p.1272",
+   "what": "Table 5, Composition of Formulation for Telmisartan Fast Dissolving Tablet, on printed page 1272: column T1 reads telmisartan 20 mg, microcrystalline cellulose 149, crospovidone 5, arginine 5, sodium lauryl sulphate 3, menthol 2, sodium saccharin 10, talc 2, magnesium stearate 4, tablet weight 200 mg; T2-T9 swap the superdisintegrant and its level",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE7){REFLOC[k]=REFLOC[k]||{};for(var s7 in REFLOC_MORE7[k]){REFLOC[k][s7]=REFLOC_MORE7[k][s7];}}})();
+
 var REFLOC_MISSING=[
  {"record": "paracetamol", "id": "s-4krrlmldwv",
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened, so no page is recorded"},
@@ -529,7 +543,7 @@ var REFLOC_MISSING=[
  {"record": "ciprofloxacin", "id": "s-3ekoz547kj",
   "why": "the publisher's page refused the fetch (HTTP 403); the monograph was never opened"},
  {"record": "losartan", "id": "s-5bjtwe76lg",
-  "why": "the DOI resolved to a publisher page that refused the fetch (HTTP 403); the paper was never opened"},
+  "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
  {"record": "telmisartan", "id": "s-x5ag5mqzy5",
   "why": "the DOI resolved to a page that refused the fetch (HTTP 403); the paper was never opened"},
  {"record": "berberine-100-marketed", "id": "s-fcgsqevebl",
