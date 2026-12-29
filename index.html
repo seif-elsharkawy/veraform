@@ -26141,8 +26141,8 @@ function numberReferences(root){
      words only the owning entry carries. Every pointer is reissued with the
      entry, so a row's number still lands on the row's own source. */
   var NOTE_OWNER=[
-    ['ars pharmaceutica','maize starch in metronidazole tablets'],
-    ['the smpc','suprax 200 mg tablets'],
+    ['ars pharmaceutica','maize starch in metronidazole tablets',null,'claims'],
+    ['the smpc','suprax 200 mg tablets',null,'claims'],
     ['section 2 of the smpc','suprax 200 mg tablets'],
     ['the paper this record cites','amoxicillin ir tablet formulation study'],
     ['the approved label','shenzhen gaozhuo'],
@@ -26186,9 +26186,17 @@ function numberReferences(root){
            for every pair, because carrying claims on the older pairs would add a
            claim to two other cards (cefixime, metronidazole-200) that this change
            was not asked to touch. */
+        /* the flag says which of the two things a folded pair may carry: its
+           claims, and its number. 'claims' carries the claims and leaves the
+           numbering alone; true carries both, which is what the telmisartan pair
+           needs because the paper its rows cite was [1] and must not become [2].
+           A pair whose folded entry is later in the list than its owner needs
+           only the claims: taking the number there would renumber the owner and
+           every entry after it, and reissue every pointer on the card, for a
+           sentence that changed none of them. */
         if(NOTE_OWNER[k][3]){
           (e.claims||[]).forEach(function(c){ addClaim(owner,c); });
-          owner.n=Math.min(owner.n,e.n);
+          if(NOTE_OWNER[k][3]===true) owner.n=Math.min(owner.n,e.n);
         }
         foldMap[e.n]=owner;
         entries.splice(i,1); folded++; break;
