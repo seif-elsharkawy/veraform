@@ -948,5 +948,322 @@ var MONOSPEC={
    "disintegration": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record.",
    "dissolution": "No Cefixime Capsules monograph is currently official. A search of USP-NF Online on 29 Dec 2026 returns no Cefixime Capsules monograph, so no monograph limit applies to this record."
   }
+ },
+ "sitagliptin": {
+  "doc": "USP-NF, Sitagliptin Tablets monograph. Currently official as of 1 Apr 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "95.0%–105.0% of the labelled amount of sitagliptin",
+    "src": "USP-NF, Sitagliptin Tablets monograph. Currently official as of 1 Apr 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "sitagliptin acid not more than 0.2%; N-succinyl sitagliptin, if present, not more than 0.2%; sitagliptin triazecine analog not more than 0.2%; any unspecified degradation product not more than 0.2%; total degradation products not more than 0.6%; the reporting threshold is 0.1%",
+    "src": "USP-NF, Sitagliptin Tablets monograph. Currently official as of 1 Apr 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "rosuvastatin": {
+  "doc": "USP-NF, Rosuvastatin Tablets monograph. Currently official as of 1 Aug 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of rosuvastatin",
+    "src": "USP-NF, Rosuvastatin Tablets monograph. Currently official as of 1 Aug 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "any unspecified degradation product not more than 0.2%; total degradation products not more than 3.6%, the table naming rosuvastatin related compound A and the other specified impurities with their own limits; the reporting threshold is 0.1%",
+    "src": "USP-NF, Rosuvastatin Tablets monograph. Currently official as of 1 Aug 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "cetirizine": {
+  "doc": "USP-NF, Cetirizine Hydrochloride Tablets monograph. Currently official as of 1 Oct 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of cetirizine dihydrochloride",
+    "src": "USP-NF, Cetirizine Hydrochloride Tablets monograph. Currently official as of 1 Oct 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "cetirizine lactose ester not more than 0.5%; any unspecified degradation product not more than 0.2%; total impurities not more than 1.0%",
+    "src": "USP-NF, Cetirizine Hydrochloride Tablets monograph. Currently official as of 1 Oct 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "desloratadine": {
+  "doc": "USP-NF, Desloratadine Tablets monograph. Currently official as of 1 May 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "93.0%–105.0% of the labelled amount of desloratadine",
+    "src": "USP-NF, Desloratadine Tablets monograph. Currently official as of 1 May 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "desloratadine related compound F not more than 0.30%; any unspecified degradation product not more than 0.2%; total impurities not more than 0.50%; peaks below 0.05% are disregarded",
+    "src": "USP-NF, Desloratadine Tablets monograph. Currently official as of 1 May 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "esomeprazole": {
+  "doc": "USP-NF, Esomeprazole Magnesium Delayed-Release Capsules monograph. Currently official as of 1 Nov 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of esomeprazole",
+    "src": "USP-NF, Esomeprazole Magnesium Delayed-Release Capsules monograph. Currently official as of 1 Nov 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit.",
+   "impurities": "The monograph was read and sets no organic impurities test: it has no Impurities section, so no impurity limit is on file and none is missing from the reading.",
+   "uniformity": "The monograph was read and sets no uniformity of dosage units test: it carries Identification, Assay and Dissolution only, so no uniformity limit is on file and none is missing from the reading."
+  }
+ },
+ "enalapril": {
+  "doc": "USP-NF, Enalapril Maleate Tablets monograph. Currently official as of 1 Oct 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of enalapril maleate",
+    "src": "USP-NF, Enalapril Maleate Tablets monograph. Currently official as of 1 Oct 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "not more than 5.0% for the sum of all impurities, including those from enalaprilat and enalapril diketopiperazine",
+    "src": "USP-NF, Enalapril Maleate Tablets monograph. Currently official as of 1 Oct 2026. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "carvedilol": {
+  "doc": "USP-NF, Carvedilol Tablets monograph. Currently official as of 1 Feb 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of carvedilol",
+    "src": "USP-NF, Carvedilol Tablets monograph. Currently official as of 1 Feb 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "individual impurities, specified or unspecified, not more than 0.2%; total impurities not more than 1.0%",
+    "src": "USP-NF, Carvedilol Tablets monograph. Currently official as of 1 Feb 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "atorvastatin": {
+  "doc": "USP-NF, Atorvastatin Calcium Tablets monograph, currently official as of 1 Sep 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not cover the capsule form this record carries.",
+  "rows": [],
+  "absent": {
+   "assay": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
+   "uniformity": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
+   "hardness": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
+   "friability": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
+   "water": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
+   "disintegration": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
+   "dissolution": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record."
+  }
+ },
+ "empagliflozin": {
+  "doc": "No USP monograph for empagliflozin. Searched USP-NF Online on 24 Dec 2026; the site returned a substitution notice pointing at dapagliflozin.",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no empagliflozin monograph, and a search of USP-NF Online on 24 Dec 2026 returned the site's substitution notice pointing at dapagliflozin, so this is an absence and not a miss."
+  }
+ },
+ "celecoxib": {
+  "doc": "Only the Celecoxib drug-substance monograph exists in USP. Searched USP-NF Online on 24 Dec 2026; no capsules or tablets monograph was returned.",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "uniformity": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "hardness": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "friability": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "water": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "disintegration": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "dissolution": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026."
+  }
+ },
+ "celecoxib-200-tablet": {
+  "doc": "Only the Celecoxib drug-substance monograph exists in USP. Searched USP-NF Online on 24 Dec 2026; no capsules or tablets monograph was returned.",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "uniformity": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "hardness": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "friability": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "water": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "disintegration": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026.",
+   "dissolution": "No monograph limit exists for this record: only the Celecoxib drug-substance monograph exists, and there is no Celecoxib Capsules or Celecoxib Tablets monograph. Read on 24 Dec 2026."
+  }
+ },
+ "ketoprofen": {
+  "doc": "No Ketoprofen Tablets monograph in USP. Searched USP-NF Online on 24 Dec 2026: Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules.",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026.",
+   "uniformity": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026.",
+   "hardness": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026.",
+   "friability": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026.",
+   "water": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026.",
+   "disintegration": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026.",
+   "dissolution": "No monograph limit exists for this record: USP has Ketoprofen (drug substance), Ketoprofen Capsules and Ketoprofen Extended-Release Capsules, and none of them covers a ketoprofen tablet. Read on 24 Dec 2026."
+  }
+ },
+ "metronidazole": {
+  "doc": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of metronidazole",
+    "src": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "tinidazole related compound A not more than 0.5%; any individual unspecified degradation product not more than 0.10%; total impurities not more than 2.0%",
+    "src": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it. The table in this monograph names a tinidazole related compound: the name sits in Table 1 of the Metronidazole Tablets monograph.",
+    "keep": true
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
  }
 };
