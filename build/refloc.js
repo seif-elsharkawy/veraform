@@ -657,6 +657,47 @@ var REFLOC_MORE15={
 };
 (function(){for(var k in REFLOC_MORE15){REFLOC[k]=REFLOC[k]||{};for(var s15 in REFLOC_MORE15[k]){REFLOC[k][s15]=REFLOC_MORE15[k][s15];}}})();
 
+/* THE NICHD/FDA ORAL FORMULATIONS PLATFORM REPORT, TABLE 1: the row each card
+   reads for its BCS class, by the table's own row number. */
+var REFLOC_MORE16={
+ "atorvastatin": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 26",
+   "what": "row 26 of Table 1, the table of 382 products: atorvastatin calcium, trade name Lipitor, BCS class 2",
+   "read": "2026-12-29"
+  }
+ },
+ "omeprazole": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 267",
+   "what": "row 267 of Table 1, the table of 382 products: omeprazole, trade name Prilosec, BCS class 2",
+   "read": "2026-12-29"
+  }
+ },
+ "hctz": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 164",
+   "what": "row 164 of Table 1, the table of 382 products: hydrochlorothiazide, trade name Hydrochlorothiazide, BCS classes 3 and 4",
+   "read": "2026-12-29"
+  }
+ },
+ "esomeprazole": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 119",
+   "what": "row 119 of Table 1, the table of 382 products: esomeprazole magnesium, trade name Nexium, BCS class 3",
+   "read": "2026-12-29"
+  }
+ },
+ "telmisartan": {
+  "s-32zlmy7dhr": {
+   "loc": "Table 1, row 343",
+   "what": "row 343 of Table 1, the table of 382 products: telmisartan, trade name Micardis, BCS class 2",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE16){REFLOC[k]=REFLOC[k]||{};for(var s16 in REFLOC_MORE16[k]){REFLOC[k][s16]=REFLOC_MORE16[k][s16];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
