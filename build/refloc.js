@@ -829,6 +829,19 @@ var REFLOC_MORE19={
 };
 (function(){for(var k in REFLOC_MORE19){REFLOC[k]=REFLOC[k]||{};for(var s19 in REFLOC_MORE19[k]){REFLOC[k][s19]=REFLOC_MORE19[k][s19];}}})();
 
+/* THE KETOPROFEN MONOGRAPH: the class is stated in the abstract, on a page that
+   prints its own number. */
+var REFLOC_MORE20={
+ "ketoprofen": {
+  "s-47zzgnri2o": {
+   "loc": "Abstract, p.3593",
+   "what": "the abstract on printed page 3593: ketoprofen is assigned to BCS Class II, with the biowaiver conclusion drawn from it",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE20){REFLOC[k]=REFLOC[k]||{};for(var s20 in REFLOC_MORE20[k]){REFLOC[k][s20]=REFLOC_MORE20[k][s20];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
