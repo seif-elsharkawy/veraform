@@ -265,7 +265,11 @@ test('the sixth tab opens on a record drawn by its own renderer, and its panel s
     await expect
       .poll(
         async () =>
-          (await card(page).locator(`.mdpanel[data-tab="${panelName}"]`).innerText()).trim().length,
+          /* textContent, not innerText: every tab is now sections that open and
+             close, and a closed section's text is in the panel but not in the
+             rendered text. The assertion is that the tab's content reached its
+             panel, which is what textContent measures. */
+          (await card(page).locator(`.mdpanel[data-tab="${panelName}"]`).evaluate(el => (el.textContent || ''))).trim().length,
         { message: `the ${label} tab did not open` },
       )
       .toBeGreaterThan(200);

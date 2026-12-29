@@ -1717,6 +1717,22 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .csectbody>.tblwrap,.csectbody>table{margin:0 0 10px!important}
 .csectbody>*:last-child{margin-bottom:0!important}
 @media(max-width:520px){.csects{margin:8px 10px 10px!important}.csectbody{padding:9px 11px 11px}}
+/* ---- the same sections on the other four tabs -------------------------------
+   One component for the whole card: the chevron the pilot never drew, and the
+   card's own block styling flattened inside a section so a section does not
+   read as a card inside a card. */
+.csect>summary::after{content:'\25B8'!important}
+.csect[open]>summary::after{content:'\25BE'!important}
+.csectbody>.ftblock,.csectbody>.uspbox,.csectbody>.srcsec,.csectbody>.regbox,
+.csectbody>.disagwrap,.csectbody>.reftabwrap,.csectbody>.trial,.csectbody>.trialentry,
+.csectbody>.bsbtnrow,.csectbody>.batchrow,.csectbody>.msg,.csectbody>.studiobar{
+  border:0!important;box-shadow:none!important;background:transparent!important;
+  margin:0 0 10px!important;padding:0!important;border-radius:0!important}
+.csectbody>h3,.csectbody>h4{margin:0 0 8px!important}
+.csectbody>p.small{margin:0 0 10px!important}
+.csectbody>ol.reflist{margin:0!important}
+.csectbody>table{margin:0 0 10px!important}
+@media(max-width:520px){.csect>summary{font-size:12px!important;padding:10px 30px 10px 11px!important}}
 </style>
 <style>
 /* ---- the pinned record head -------------------------------------------------

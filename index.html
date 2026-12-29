@@ -1717,6 +1717,22 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .csectbody>.tblwrap,.csectbody>table{margin:0 0 10px!important}
 .csectbody>*:last-child{margin-bottom:0!important}
 @media(max-width:520px){.csects{margin:8px 10px 10px!important}.csectbody{padding:9px 11px 11px}}
+/* ---- the same sections on the other four tabs -------------------------------
+   One component for the whole card: the chevron the pilot never drew, and the
+   card's own block styling flattened inside a section so a section does not
+   read as a card inside a card. */
+.csect>summary::after{content:'\25B8'!important}
+.csect[open]>summary::after{content:'\25BE'!important}
+.csectbody>.ftblock,.csectbody>.uspbox,.csectbody>.srcsec,.csectbody>.regbox,
+.csectbody>.disagwrap,.csectbody>.reftabwrap,.csectbody>.trial,.csectbody>.trialentry,
+.csectbody>.bsbtnrow,.csectbody>.batchrow,.csectbody>.msg,.csectbody>.studiobar{
+  border:0!important;box-shadow:none!important;background:transparent!important;
+  margin:0 0 10px!important;padding:0!important;border-radius:0!important}
+.csectbody>h3,.csectbody>h4{margin:0 0 8px!important}
+.csectbody>p.small{margin:0 0 10px!important}
+.csectbody>ol.reflist{margin:0!important}
+.csectbody>table{margin:0 0 10px!important}
+@media(max-width:520px){.csect>summary{font-size:12px!important;padding:10px 30px 10px 11px!important}}
 </style>
 <style>
 /* ---- the pinned record head -------------------------------------------------
@@ -35935,6 +35951,148 @@ function mergedUI(a){
     panel.appendChild(wrap);
   }
 
+  /* ---- the sections of the other four tabs --------------------------------
+     The Composition tab has had named collapsible sections since the pilot;
+     the other four were still one run of blocks, and on a built tablet that is
+     between five and nine thousand characters under a single tab. This is the
+     same component, not a second one: the same details.csect, the same CSS, the
+     same rule that an empty section is not drawn.
+
+     A section is started by the block that opens it and is named from a fixed
+     list, so the same tab reads the same way on every record. A block that
+     starts nothing joins the section above it, which is why nothing is left
+     outside a section and no block is moved to another tab: the grouping only
+     wraps what the classifier already put in the panel. */
+  function tabSectionNames(tab){
+    if(tab==='Risk Assessment') return [['What the checks say',true],['Cautions',false],['What this tool does not know',false],['Your own composition',false]];
+    /* the trial record is the one section on this tab that is a form to fill in:
+       it stays open, because a control behind a closed section is a control a
+       reader has to hunt for */
+    if(tab==='Development Trials') return [['The trial this tool proposes',true],['Batch and process',false],['Formula studio',false],['Trial record',true]];
+    if(tab==='Finished-product tests') return [['Tests and limits',true],['USP dissolution',false]];
+    if(tab==='References & Source Records') return [['How to read this section',false],['Regulatory listing',true],['Chemical data',false],['Source records',false],['The fields, source by source',false],['Coverage',false],['References',false],['Extracted and verified',false]];
+    return null;
+  }
+  /* Which section a block opens. The block's own words decide it, so the
+     sections follow the card rather than a guess about it; a block that names
+     nothing joins the section above it. Only the opening of the block is read,
+     so a sentence further down cannot move it to another section. */
+  function tabSectionStart(tab, el){
+    var c=(el.className||'').toString(), t=el.tagName;
+    var txt=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,120);
+    var sum='';
+    if(t==='DETAILS'){ var sm=el.querySelector('summary'); sum=((sm&&sm.textContent)||'').replace(/\s+/g,' ').trim(); }
+    if(tab==='Risk Assessment'){
+      if(/^your own composition/i.test(txt)) return 'Your own composition';
+      if(/^cautions/i.test(txt)) return 'Cautions';
+      if(/does not know|does not predict/i.test(txt)) return 'What this tool does not know';
+      return 'What the checks say';
+    }
+    if(tab==='Development Trials'){
+      if(c.indexOf('studiobar')>=0||c.indexOf('bsbtnrow')>=0) return 'Formula studio';
+      if(t==='H3'||t==='H4') return 'Batch and process';
+      if(c.indexOf('trialentry')>=0) return 'Trial record';
+      if(c.indexOf('wg')>=0||c.indexOf('trial')>=0) return 'The trial this tool proposes';
+      return null;
+    }
+    if(tab==='Finished-product tests'){
+      if(c.indexOf('uspbox')>=0) return 'USP dissolution';
+      return 'Tests and limits';
+    }
+    if(tab==='References & Source Records'){
+      if(c.indexOf('reftabwrap')>=0) return 'Extracted and verified';
+      if(c.indexOf('disagwrap')>=0) return 'The fields, source by source';
+      if(c.indexOf('regbox')>=0) return 'Regulatory listing';
+      if(c.indexOf('srcsec')>=0||t==='DETAILS'){
+        var key=sum||txt;
+        if(/^chemical/i.test(key)) return 'Chemical data';
+        if(/regulatory/i.test(key)) return 'Regulatory listing';
+        return 'Source records';
+      }
+      if(c.indexOf('refnumhead')>=0) return 'References';
+      if(t==='OL') return 'References';
+      if(c.indexOf('msg')>=0) return 'Coverage';
+      if(t==='P') return 'How to read this section';
+      return null;
+    }
+    return null;
+  }
+  /* A section is drawn when the first block that belongs to it arrives, and it
+     is drawn in the fixed order, so a tab reads the same way on every record and
+     an empty section is never offered. Blocks arrive after the first paint too -
+     the proposed trial, the numbered reference list - so the panel is watched
+     and a late block is homed where it belongs instead of landing outside every
+     section. */
+  function groupTabSections(panel){
+    if(!panel) return;
+    var tab=panel.getAttribute('data-tab');
+    var order=tabSectionNames(tab);
+    if(!order) return;
+    var idx={};
+    order.forEach(function(pair,i){ idx[pair[0]]=i; });
+    var wrap=null;
+    Array.prototype.forEach.call(panel.children,function(ch){ if(ch.classList&&ch.classList.contains('csects')) wrap=ch; });
+    if(!wrap){ wrap=document.createElement('div'); wrap.className='csects'; panel.appendChild(wrap); }
+    function sectionFor(name){
+      var have=null;
+      Array.prototype.forEach.call(wrap.children,function(d){ if(d.getAttribute('data-csect')===name) have=d; });
+      if(have) return have;
+      var i=idx[name];
+      if(i==null) return null;
+      var d=document.createElement('details'); d.className='csect'; d.setAttribute('data-csect',name);
+      if(order[i][1]) d.open=true;
+      var sm=document.createElement('summary'); sm.textContent=name;
+      var body=document.createElement('div'); body.className='csectbody';
+      d.appendChild(sm); d.appendChild(body);
+      var before=null;
+      Array.prototype.forEach.call(wrap.children,function(k){
+        var ki=idx[k.getAttribute('data-csect')];
+        if(before===null&&ki!=null&&ki>i) before=k;
+      });
+      if(before) wrap.insertBefore(d,before); else wrap.appendChild(d);
+      return d;
+    }
+    function place(node, cur){
+      var n=tabSectionStart(tab,node);
+      if(!n) n=cur||order[0][0];
+      return {name:n, cur:n};
+    }
+    function home(node, name){
+      var d=sectionFor(name);
+      if(!d) return false;
+      var body=d.querySelector('.csectbody');
+      if(!body) return false;
+      body.appendChild(node);
+      return true;
+    }
+    var cur=order[0][0];
+    Array.prototype.slice.call(panel.children).forEach(function(el){
+      if(el===wrap) return;
+      if(el.classList&&(el.classList.contains('csects')||el.classList.contains('mdsaid'))) return;
+      var r=place(el,cur); cur=r.cur;
+      home(el,r.name);
+    });
+    if(!panel._csectObs&&window.MutationObserver){
+      try{
+        var obs=new MutationObserver(function(muts){
+          for(var i=0;i<muts.length;i++){
+            var an=muts[i].addedNodes;
+            for(var j=0;j<an.length;j++){
+              var n=an[j];
+              if(!n||n.nodeType!==1) continue;
+              if(n.parentNode!==panel) continue;
+              if(n.classList&&(n.classList.contains('csects')||n.classList.contains('mdsaid'))) continue;
+              var r=place(n,order[0][0]);
+              home(n,r.name);
+            }
+          }
+        });
+        obs.observe(panel,{childList:true});
+        panel._csectObs=obs;
+      }catch(e){}
+    }
+  }
+
   function tabOf(el,prev){
     /* A documented composition is the record's own content, not its sources.
        Its card wraps the composition table and the reference list in one
@@ -36345,6 +36503,14 @@ function mergedUI(a){
      last, after the table has been re-homed, so the table lands inside its
      section rather than beside it. */
   try{ groupCompositionSections(document.querySelector('.mdpanel[data-tab="Composition"]')); }catch(e){}
+  /* the other four tabs, the same component: the card is sections on every tab,
+     not sections on one and a wall on the rest */
+  try{
+    Array.prototype.forEach.call(document.querySelectorAll('#card .mdpanel'),function(pn){
+      var tb=pn.getAttribute('data-tab');
+      if(tb&&tb!=='Composition') groupTabSections(pn);
+    });
+  }catch(e){}
   try{
     buildNameStrip();
     /* the copy is rebuilt by this function and by the panels it opens, so the
