@@ -1195,6 +1195,44 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
   padding:7px 12px;font:650 13px/1.1 system-ui,sans-serif;cursor:pointer;font-family:inherit}
 .rhead .mdid .starttrial:hover{background:#dff0ea}
 .rhead .mdid .starttrial:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the second head action, and the comparison view itself: same teal, same
+   weight as the trial control beside it */
+.rhead .mdid .startcmp{margin:7px 0 2px 8px;display:inline-flex;align-items:center;min-height:34px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
+  padding:7px 12px;font:650 13px/1.1 system-ui,sans-serif;cursor:pointer;font-family:inherit}
+.rhead .mdid .startcmp:hover{border-color:var(--acc);color:var(--acc)}
+.cmpwrap{padding:10px 14px 18px}
+.cmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
+.cmphead b{font-size:15px;color:var(--navy)}
+.cmphead.cmpgap{margin-top:22px}
+.cmpnote{font-size:11.5px;color:var(--muted);line-height:1.45;max-width:900px}
+.cmpscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.cmpt{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
+table.cmpt th,table.cmpt td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left;font-size:12.5px}
+table.cmpt thead th{background:#f6f9fb;position:sticky;top:0;z-index:1}
+table.cmpt tbody tr:last-child td{border-bottom:0}
+table.cmpt .cmprowh{width:26%;min-width:170px;background:#fbfcfd}
+table.cmpt .cmprowh b{font-size:12.5px;color:var(--ink)}
+.cmprole{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.cmpcol{width:auto}
+.cmpname{display:block;font-weight:700;font-size:12.5px;color:var(--navy)}
+.cmpstr,.cmpbadge,.cmpsrc{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.cmpval{display:block;font-weight:600}
+.cmpmg{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.cmpabsent{font-style:italic;color:#8a97a2;font-weight:400}
+table.cmpt tr.cmpnames td{background:#fdf9ee;border-bottom:1px solid var(--line);font-size:11.5px;color:#6b5b2e;font-style:normal;padding:6px 10px}
+.cmpadd{margin-top:6px;border:1px dashed var(--line);background:#fff;color:var(--muted);border-radius:7px;
+  padding:4px 8px;font:600 11px/1 system-ui,sans-serif;cursor:pointer;font-family:inherit}
+.cmpadd:hover{border-color:var(--acc);color:var(--acc)}
+.cmpfoot{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.cmplink{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:9px;
+  padding:7px 12px;font:650 12.5px/1 system-ui,sans-serif;cursor:pointer;font-family:inherit}
+.cmpicklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:2px}
+.cmpick{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;
+  border-radius:9px;padding:8px 10px;cursor:pointer;font-family:inherit}
+.cmpick b{font-size:12.5px;color:var(--ink)}
+.cmpick span{font-size:10.5px;color:var(--muted)}
+.cmpick:hover{border-color:var(--acc)}
 .rhead .badges{margin:0 0 8px!important;gap:5px!important;display:flex!important;flex-wrap:wrap!important}
 .rhead .sum{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;padding:0!important;margin:0!important}
 .rhead .sumcell{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:1px!important;padding:7px 14px 8px!important;border-left:1px solid var(--line2)!important}

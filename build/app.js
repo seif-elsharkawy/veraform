@@ -4979,6 +4979,8 @@ function search(){
   }
 }
 window.addEventListener('hashchange',function(){
+  var _cm=compareIdsInHash();
+  if(_cm.length){ try{ compareView(_cm); }catch(e){} return; }
   var m=/[#&]api=([^&]+)/.exec(location.hash);
   if(m&&byId[m[1]]&&m[1]!==S.id){ var _d0=null; try{ _d0=decodeURIComponent(m[1]); }catch(e){ _d0=null; } if(_d0) select(_d0); }
 });
@@ -8115,6 +8117,227 @@ function vfLongDate(iso){
   var mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
   return String(Number(m[3]))+' '+mo[Number(m[2])-1]+' '+m[1];
 }
+/* ---- COMPARING RECORDS ------------------------------------------------------
+   Two or three records side by side, composition rows and checks lined up so the
+   same row sits at the same height in every column.
+
+   The alignment is a UNION, never an intersection. A component one record
+   carries and another does not gets a cell on that side that says it is not
+   there - never a zero, never a blank, never silently dropped - because a zero
+   is a claim that the record states 0%, and an absent row is a claim that the
+   record says nothing about it.
+
+   Figures are printed exactly as each record prints them, with that record's own
+   unit and its own precision: nothing is converted, rounded together or
+   normalised. Checks print each record's own limit sentence beside the others,
+   so two limits worded differently stay two different claims rather than one
+   number with two spellings. Nothing here computes a comparison the data does
+   not support, and nothing here decides which record is better. */
+function cmpKey(name){
+  return String(name||'').toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+/g,' ').trim();
+}
+function cmpRecords(ids){
+  var out=[];
+  (ids||[]).forEach(function(i){ var a=null; try{ a=byId[i]; }catch(e){ a=null; } if(a&&out.indexOf(a)<0) out.push(a); });
+  return out;
+}
+function cmpStrength(a){
+  var t='';
+  try{ t=(typeof strengthLabel==='function')?strengthLabel(a):''; }catch(e){ t=''; }
+  if(!t){ try{ t=(a.form||'')+((a.dose!=null)?(' '+a.dose+' mg'):''); }catch(e){ t=''; } }
+  return String(t||'').trim();
+}
+function cmpBadge(a){
+  try{ var b=basisInfo(a); return (b&&b.meta&&b.meta.label)||''; }catch(e){ return ''; }
+}
+function compareView(ids){
+  /* a comparison opened from a link has no card on the page yet: the list view
+     draws none until a record is opened, so the comparison makes the surface it
+     needs rather than depending on a card being there first */
+  var host=document.querySelector('#card .card');
+  if(!host){
+    var holder=document.querySelector('#card')||document.querySelector('.paneR');
+    if(!holder) return;
+    holder.innerHTML='<div class="card"></div>';
+    host=holder.querySelector('.card');
+    if(!host) return;
+  }
+  var recs=cmpRecords(ids);
+  if(recs.length<2){
+    host.innerHTML='<div class="cmpwrap"><div class="cmphead"><b>Compare records</b></div>'+
+      '<p class="cmpnote">Pick at least two records to compare. Open a record and press <b>Compare</b>, then choose the second one.</p></div>';
+    return;
+  }
+  var n=recs.length;
+  /* ---- composition, as a union of components ---- */
+  var order=[], seen={}, byRec=[];
+  recs.forEach(function(a,ci){
+    var map={};
+    (a.formula||[]).forEach(function(r){
+      var k=cmpKey(r[0]);
+      if(!k) return;
+      if(!(k in seen)){ seen[k]={name:String(r[0]||''), rows:[]}; order.push(k); }
+      map[k]=r;
+    });
+    byRec.push(map);
+  });
+  /* TWO RECORDS CAN NAME ONE COMPONENT DIFFERENTLY - "Berberine" in one,
+     "Berberine hydrochloride" in another. That is a fact about the two names,
+     and it is the only fact this can state: no record here says the two are the
+     same substance, so nothing here says it either. The two rows are printed
+     next to each other, each still carrying its own record's figure, with one
+     line between them that names the difference and claims nothing more. */
+  var cmpGroups=[], cmpUsed={};
+  order.forEach(function(k){
+    if(cmpUsed[k]) return;
+    var rel=[k];
+    order.forEach(function(k2){
+      if(k2===k||cmpUsed[k2]) return;
+      var short=(k.length<=k2.length)?k:k2, long=(k.length<=k2.length)?k2:k;
+      if(long.indexOf(short)===0 && /^[\s\-]/.test(long.slice(short.length))) rel.push(k2);
+    });
+    rel.forEach(function(x){ cmpUsed[x]=1; });
+    if(rel.length>1) cmpGroups.push(rel);
+  });
+  if(cmpGroups.length){
+    var reordered=[], done={};
+    order.forEach(function(k){
+      if(done[k]) return;
+      var g=null;
+      cmpGroups.forEach(function(gr){ if(gr.indexOf(k)>=0) g=gr; });
+      if(g){ g.forEach(function(x){ if(!done[x]){ reordered.push(x); done[x]=1; } }); }
+      else { reordered.push(k); done[k]=1; }
+    });
+    order=reordered;
+  }
+  var h='<div class="cmpwrap">';
+  h+='<div class="cmphead"><b>Comparing '+n+' records</b><span class="cmpnote">Rows are aligned by component. A component a record does not carry says so; it is not shown as zero. Each figure is printed as its own record prints it.</span></div>';
+  h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Component</th>';
+  recs.forEach(function(a){
+    h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span>'+
+       '<span class="cmpstr">'+esc(cmpStrength(a))+'</span>'+
+       '<span class="cmpbadge">'+esc(cmpBadge(a))+'</span>'+
+       '<span class="cmpsrc">'+esc(srcCheckedText(a.id).text)+'</span>'+
+       '<button type="button" class="cmpadd" data-cmpadd="'+esc(a.id)+'">+ Add a record</button></th>';
+  });
+  h+='</tr></thead><tbody>';
+  order.forEach(function(k){
+    var any=false;
+    byRec.forEach(function(m){ if(m[k]) any=true; });
+    if(!any) return;
+    var label=seen[k].name;
+    byRec.forEach(function(m){ if(m[k]&&String(m[k][0]).length>label.length) label=String(m[k][0]); });
+    h+='<tr><td class="cmprowh"><b>'+esc(seen[k].name)+'</b><span class="cmprole">'+esc((byRec.find(function(m){ return m[k]; })||{})[k]?((byRec.find(function(m){return m[k];})[k][1])||''):'')+'</span></td>';
+    byRec.forEach(function(m){
+      var r=m[k];
+      if(!r){ h+='<td class="cmpcol"><span class="cmpabsent">not in this record</span></td>'; return; }
+      var pct=(r[2]==null||r[2]==='')?'':(f2(r[2])+'% w/w');
+      var mg=(r[3]==null||r[3]==='')?'':(fmt(r[3])+' mg');
+      h+='<td class="cmpcol"><span class="cmpval">'+(pct||'<span class="cmpabsent">no percentage printed</span>')+'</span>'+
+         '<span class="cmpmg">'+(mg||'<span class="cmpabsent">no mass printed</span>')+'</span></td>';
+    });
+    h+='</tr>';
+    var _g=null;
+    cmpGroups.forEach(function(gr){ if(gr[gr.length-1]===k) _g=gr; });
+    if(_g){
+      var _parts=[];
+      _g.forEach(function(key){
+        var idx=-1;
+        byRec.forEach(function(m,i){ if(m[key]&&idx<0) idx=i; });
+        _parts.push('\u201c'+esc(seen[key].name)+'\u201d in '+esc((recs[idx]||{}).name||''));
+      });
+      h+='<tr class="cmpnames"><td colspan="'+(n+1)+'">These records name the component differently: '+_parts.join(', and ')+'.</td></tr>';
+    }
+  });
+  h+='</tbody></table></div>';
+  /* ---- checks, as a union of the tests each record carries ---- */
+  var torder=[], tseen={}, tmaps=[];
+  recs.forEach(function(a){
+    var map={};
+    var rows=[]; try{ rows=trialReadingRows(a)||[]; }catch(e){ rows=[]; }
+    rows.forEach(function(r){
+      var k=String(r.test||'').toLowerCase().replace(/\s+/g,' ').trim();
+      if(!k) return;
+      if(!(k in tseen)){ tseen[k]={label:String(r.test||'')}; torder.push(k); }
+      map[k]=r;
+    });
+    tmaps.push(map);
+  });
+  if(torder.length){
+    h+='<div class="cmphead cmpgap"><b>Checks</b><span class="cmpnote">Each column prints that record\u2019s own limit, in its own words. Two limits worded differently are left as two claims; nothing is converted or averaged.</span></div>';
+    h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Check</th>';
+    recs.forEach(function(a){ h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span></th>'; });
+    h+='</tr></thead><tbody>';
+    torder.forEach(function(k){
+      h+='<tr><td class="cmprowh"><b>'+esc(tseen[k].label)+'</b></td>';
+      tmaps.forEach(function(m){
+        var r=m[k];
+        if(!r){ h+='<td class="cmpcol"><span class="cmpabsent">not in this record</span></td>'; return; }
+        h+='<td class="cmpcol"><span class="cmpval">'+(r.limit?esc(String(r.limit)):'<span class="cmpabsent">no limit on this record</span>')+'</span></td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>';
+  } else {
+    h+='<div class="cmphead cmpgap"><b>Checks</b><span class="cmpnote">None of these records prints a finished-product test limit, so there is nothing to line up here.</span></div>';
+  }
+  h+='<div class="cmpfoot"><button type="button" class="cmplink" data-cmpopen="'+esc(recs[0].id)+'">Open '+esc(recs[0].name||recs[0].id)+'</button>'+
+     '<span class="cmpnote">Comparing is reading, not judging: no column is marked better, and no figure is adjusted to make the two line up.</span></div>';
+  h+='</div>';
+  host.innerHTML=h;
+  try{ host.setAttribute('data-mdtab',''); }catch(e){}
+  try{ _scrollToEl(host,0); }catch(e){}
+}
+window.compareView=compareView;
+/* the picker: a sheet of records to add to the comparison */
+function cmpPicker(current){
+  var html='<div class="cmpicklist">';
+  DATA.forEach(function(a){
+    if(a.id===current) return;
+    html+='<button type="button" class="cmpick" data-cmpick="'+esc(a.id)+'"><b>'+esc(a.name||a.id)+'</b><span>'+esc(cmpStrength(a))+'</span></button>';
+  });
+  html+='</div>';
+  openSheet('Compare with this record', html, true);
+}
+window.cmpPicker=cmpPicker;
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-cmpick],[data-cmpadd],[data-cmpopen]'):null;
+  if(!t) return;
+  try{
+    if(t.hasAttribute('data-cmpick')){
+      var pick=t.getAttribute('data-cmpick');
+      var cur=(window.S&&S.id)||'';
+      var ids=compareIdsInHash();
+      var list=(ids.length?ids.slice():[]).concat([pick]);
+      if(!list.length) list=[cur,pick];
+      if(cur&&list.indexOf(cur)<0&&!ids.length) list=[cur,pick];
+      location.hash='compare='+list.slice(0,3).map(encodeURIComponent).join(',');
+      closeSheet();
+      return;
+    }
+    if(t.hasAttribute('data-cmpadd')){ cmpPicker(t.getAttribute('data-cmpadd')); return; }
+    if(t.hasAttribute('data-cmpopen')){
+      var id=t.getAttribute('data-cmpopen');
+      location.hash='api='+encodeURIComponent(id);
+      try{ select(id); }catch(e2){}
+      return;
+    }
+  }catch(err){}
+});
+function compareIdsInHash(){
+  var m=/[#&]compare=([^&]+)/.exec(location.hash||'');
+  if(!m) return [];
+  return m[1].split(',').map(function(x){ try{ return decodeURIComponent(x); }catch(e){ return x; } }).filter(Boolean);
+}
+window.compareIdsInHash=compareIdsInHash;
+/* a #compare= link opened directly, or reloaded, has to render the comparison:
+   the app's own start-up path opens a record, and would otherwise leave the
+   card empty under a comparison URL */
+try{
+  var _cmpBoot=function(){ var ids=compareIdsInHash(); if(ids.length){ try{ compareView(ids); }catch(e){} } };
+  window.addEventListener('load',function(){ setTimeout(_cmpBoot,200); });
+  setTimeout(_cmpBoot,400);
+}catch(e){}
 /* START A DEVELOPMENT TRIAL FROM THE TOP OF THE RECORD.
    Presses the Development Trials tab the card already draws, then puts the
    reader at the trial form that tab already contains and leaves the caret in
@@ -8213,6 +8436,22 @@ function mergedUI(a){
       if(_sa&&_sa.parentNode===id) id.insertBefore(st,_sa.nextSibling);
       else if(st.parentNode!==id) id.appendChild(st);
     }
+  }catch(e){}
+  /* COMPARE THIS RECORD WITH ANOTHER, from the same place: the head already
+     offers the trial loop, and comparing is the other thing a reader does with
+     two records open. The picker is a sheet; the view is #compare=, a link. */
+  try{
+    var cb=host.querySelector('.startcmp');
+    if(!cb){ cb=document.createElement('button'); cb.type='button'; cb.className='startcmp'; cb.setAttribute('data-startcmp','1'); cb.textContent='Compare'; }
+    cb.onclick=function(ev){
+      if(ev&&ev.stopPropagation) ev.stopPropagation();
+      if(ev&&ev.preventDefault) ev.preventDefault();
+      try{ cmpPicker((a&&a.id)||''); }catch(e){}
+      return false;
+    };
+    var _cba=host.querySelector('.starttrial');
+    if(_cba&&_cba.parentNode===id&&_cba.nextSibling!==cb) id.insertBefore(cb,_cba.nextSibling);
+    else if(cb.parentNode!==id) id.appendChild(cb);
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
