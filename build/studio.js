@@ -1180,16 +1180,10 @@ function maillardBlock(a){
 function gelCard(a){
   var g=a.gel||{}, rows=a.formula||[], batch=(g.batch||100);
   var h='';
-  h+=unknownsBlock(a);
-  /* THE GEL CARRIES THE SAME TWO BLOCKS AS A TABLET CARD.
-     The record's own open questions and the risk assessment are drawn by the
-     same two functions on every card, but this path called only the first, so a
-     risk entry written for the gel rendered nowhere: the block existed in
-     risk-notes.js and no element was ever built for it. The tablet path adds
-     both, and this one now does too, in the same order and in the same place -
-     with the open questions, above the basis, where the reader meets what the
-     card does not settle before reading what it proposes. */
-  h+=riskNotesBlock(a);
+  /* the two blocks that say what this record does not settle are drawn by
+     renderCard, which every form path now reaches, so the gel does not draw
+     them here: drawing them twice would put the same sentences in the tab
+     twice. */
   h+='<div class="basisbox" data-basis="gel">';
   h+='<span class="obadge start">Starting range</span>';
   /* the two active levels are a document's numbers; the excipient levels are

@@ -2811,6 +2811,17 @@ function renderCard(){
   h+=verSection(a);
     var rid=a.refs.slice();
     h+='<details><summary>References</summary><div class="body">'+(a.user&&a.source?'<p class="small"><b>Your source:</b> '+esc(a.source)+'</p>':'')+srcList(rid,a.id)+'</div></details>';
+    /* THE TWO BLOCKS EVERY CARD OWES. They were appended only on the tablet and
+       the capsule paths, which are the two branches that carry on past this one.
+       Every other form painted its own body here and returned, so a suspension, a
+       syrup, a sachet, an injection or a gel showed a Risk assessment tab holding
+       the generic material and none of the record's own entries - while the face
+       of the same card listed those entries under "Open on this record". The tab
+       and the face read the same data (RISKNOTES); only the face was reaching it.
+       Placed inside the card, before it closes, so the section classifier files
+       them into the tab exactly as it does on a tablet. */
+    if(window.unknownsBlock) h+=window.unknownsBlock(a);
+    if(window.riskNotesBlock) h+=window.riskNotesBlock(a);
     h+='</div>';
     card.innerHTML=h;
   sweepEmptyGroups(card);
