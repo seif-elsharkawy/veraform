@@ -4200,7 +4200,16 @@ function stackEl(){
   return document.querySelector('#card .card .stickstack');
 }
 function headEl(){ return document.querySelector('#card .card .rhead'); }
-function headH(){ var h=headEl(); return h?Math.ceil(h.getBoundingClientRect().height):0; }
+/* the pinned block is the title row (the name, its strength and the sources
+   line), not the whole head: the head pinned whole and ate most of a 720px
+   window, leaving a strip for the table. Falls back to the head if the row is
+   not there yet. */
+function headH(){
+  var host=document.querySelector('#card .card');
+  var id=host?host.querySelector('.rhead .mdid'):null;
+  if(id){ var h0=Math.ceil(id.getBoundingClientRect().height); if(h0>0) return h0; }
+  var h=headEl(); return h?Math.ceil(h.getBoundingClientRect().height):0;
+}
 function barEl(){ return document.querySelector('#card .card .secbar'); }
 function barH(){ var b=barEl(); return b?Math.ceil(b.getBoundingClientRect().height):0; }
 /* the pinned block is the record head; the section bar pins directly under it,
@@ -4231,15 +4240,60 @@ function placeCells(){
   return wrapped?'out':'in';
 }
 window.placeCells=placeCells;
+/* WHERE THE SECTION BAR PINS. It sits under the title row while the title is
+   pinned, and moves up to the top once the title has scrolled away with the rest
+   of the head - otherwise the bar would pin 55px down and leave a blank strip
+   over the content it is supposed to be pinned above. Read off the page on every
+   scroll, never assumed. */
+function pinBarTop(){
+  var host=document.querySelector('#card .card'); if(!host) return;
+  var id=host.querySelector('.rhead .mdid'), bar=host.querySelector('.secbar');
+  if(!id) return;
+  var r=id.getBoundingClientRect(), hh=Math.ceil(r.height);
+  /* the top hh pixels of the scrollport are always the same slot: the title row
+     while it is on screen, the name strip once it is gone. The bar therefore
+     never moves by a pixel when the two swap. */
+  host.style.setProperty('--head-h',hh+'px');
+  if(bar) bar.style.setProperty('top',hh+'px');
+  host.style.setProperty('--stack-h',(hh+(bar?Math.ceil(bar.getBoundingClientRect().height):0))+'px');
+  var strip=bar?bar.querySelector('.namestrip'):null;
+  if(strip){
+    if(strip.getAttribute('data-h')!==String(hh)){ strip.setAttribute('data-h',String(hh)); strip.style.height=hh+'px'; }
+    var barPinned=bar.getBoundingClientRect().top<=hh+1;
+    var titleOut=r.bottom<=1;
+    var on=!!(barPinned&&titleOut);
+    if(strip.classList.contains('on')!==on) strip.classList.toggle('on',on);
+  }
+}
+window.pinBarTop=pinBarTop;
+function pinScroller(){
+  var host=document.querySelector('#card .card'); if(!host) return null;
+  var e=host.parentElement;
+  while(e&&e!==document.body){
+    var cs=getComputedStyle(e);
+    if(e.scrollHeight>e.clientHeight+2&&/auto|scroll/.test(cs.overflowY)) return e;
+    e=e.parentElement;
+  }
+  return null;
+}
 function syncPin(){
   try{ placeCells(); }catch(e){}
   var host=document.querySelector('#card .card'); if(!host) return;
   var head=headEl(), bar=barEl();
   if(!head) return;
-  var hh=headH();
-  host.style.setProperty('--head-h',hh+'px');
-  if(bar) bar.style.setProperty('top',hh+'px');
-  host.style.setProperty('--stack-h',(hh+(bar?barH():0))+'px');
+  pinBarTop();
+  try{
+    var sc=pinScroller();
+    if(sc&&sc.getAttribute('data-pinned')!=='1'){
+      sc.setAttribute('data-pinned','1');
+      sc.addEventListener('scroll',function(){ try{ pinBarTop(); }catch(e){} },{passive:true});
+    }
+    if(window.__pinWin!==1){
+      window.__pinWin=1;
+      window.addEventListener('scroll',function(){ try{ pinBarTop(); }catch(e){} },{passive:true});
+      window.addEventListener('resize',function(){ try{ pinBarTop(); }catch(e){} },{passive:true});
+    }
+  }catch(e){}
 }
 /* one switch: whether the subtitle and the chips stay inside the pinned head
    (full) or drop out of it and scroll away with the rest of the card (lean) */
@@ -4281,6 +4335,22 @@ function buildNameStrip(){
   var old=host.querySelector('.namestrip'); if(old&&old.parentNode) old.parentNode.removeChild(old);
   var stack=host.querySelector('.stickstack');
   var bar=host.querySelector('.secbar');
+  /* THE PINNED NAME STRIP. It carries the record name exactly as the title row
+     prints it, at the same size, and it lives inside the section bar as an
+     absolutely placed row above it - so it takes no space in the flow and the bar
+     does not move when the strip appears. Shown only when the title row has left
+     the top of the scrollport and the bar is pinned; one copy visible at a time. */
+  try{
+    var h2=host.querySelector('.rhead h2');
+    var nm=h2?(h2.textContent||'').replace(/\s+/g,' ').trim():'';
+    if(bar&&nm){
+      var strip=document.createElement('div');
+      strip.className='namestrip';
+      strip.setAttribute('data-namestrip','1');
+      strip.textContent=nm;
+      bar.insertBefore(strip,bar.firstChild);
+    }
+  }catch(e){}
   if(stack){
     if(bar&&stack.contains(bar)) host.insertBefore(bar,stack);
     if(stack.parentNode) stack.parentNode.removeChild(stack);
@@ -8932,9 +9002,9 @@ function mergedUI(a){
       startTrialFromHead(); return false;
     };
     if(_canTrial){
-      var _sa=host.querySelector('.srccheck')||sub;
-      if(_sa&&_sa.parentNode===id) id.insertBefore(st,_sa.nextSibling);
-      else if(st.parentNode!==id) id.appendChild(st);
+      /* outside the pinned title row: an action scrolls with the card, the
+         pinned block is the name and the tab bar only */
+      if(st.parentNode!==head||st.previousElementSibling!==id) head.insertBefore(st,id.nextSibling);
     }
   }catch(e){}
   /* COMPARE THIS RECORD WITH ANOTHER, from the same place: the head already
@@ -8950,8 +9020,8 @@ function mergedUI(a){
       return false;
     };
     var _cba=host.querySelector('.starttrial');
-    if(_cba&&_cba.parentNode===id&&_cba.nextSibling!==cb) id.insertBefore(cb,_cba.nextSibling);
-    else if(cb.parentNode!==id) id.appendChild(cb);
+    if(_cba&&_cba.parentNode===head){ if(cb.previousElementSibling!==_cba) head.insertBefore(cb,_cba.nextSibling); }
+    else if(cb.parentNode!==head) head.insertBefore(cb,id.nextSibling);
   }catch(e){}
 
   if(sum&&sum.parentNode!==head) head.appendChild(sum);
