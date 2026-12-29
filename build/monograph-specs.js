@@ -182,12 +182,12 @@ var MONOSPEC={
   }
  },
  "azithromycin-250": {
-  "doc": "USP-NF, Azithromycin Capsules monograph. Official prior to 2013, which is the date USP-NF Online gives for it. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "doc": "USP-NF, Azithromycin Capsules monograph. Official Prior to 2013, which is how USP-NF Online states the date; the site gives no later official date for this monograph. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
   "rows": [
    {
     "test": "Assay",
     "limit": "90.0%–110.0% of the labelled amount of azithromycin",
-    "src": "USP-NF, Azithromycin Capsules monograph. Official prior to 2013, which is the date USP-NF Online gives for it. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "src": "USP-NF, Azithromycin Capsules monograph. Official Prior to 2013, which is how USP-NF Online states the date; the site gives no later official date for this monograph. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
     "tool": "no",
     "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
    },
@@ -230,7 +230,8 @@ var MONOSPEC={
     "limit": "tinidazole related compound A not more than 0.5%; any individual unspecified degradation product not more than 0.10%; total impurities not more than 2.0%",
     "src": "USP-NF, Metronidazole Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
     "tool": "no",
-    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it. The table in this monograph names a tinidazole related compound: the name sits in Table 1 of the Metronidazole Tablets monograph.",
+    "keep": true
    },
    {
     "test": "Uniformity of dosage units",
@@ -345,6 +346,355 @@ var MONOSPEC={
    "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
    "hardness": "The monograph was read and sets no breaking force or hardness limit.",
    "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "atorvastatin-80": {
+  "doc": "USP-NF, Atorvastatin Calcium Tablets monograph. Currently official as of 1 Sep 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "94.5%–105.0% of the labelled amount of atorvastatin",
+    "src": "USP-NF, Atorvastatin Calcium Tablets monograph. Currently official as of 1 Sep 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "atorvastatin pyrrolidone analog not more than 0.5%; atorvastatin related compound H not more than 1.0%; atorvastatin epoxy pyrrolooxazin 6-hydroxy analog not more than 0.5%; atorvastatin epoxy pyrrolooxazin 7-hydroxy analog, if present, not more than 1.0%; atorvastatin epoxy THF analog not more than 1.0%; atorvastatin related compound D not more than 0.5%; any other unspecified degradation product not more than 0.2%; total degradation products not more than 4.0%",
+    "src": "USP-NF, Atorvastatin Calcium Tablets monograph. Currently official as of 1 Sep 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 4.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "vitamind3": {
+  "doc": "USP-NF, Cholecalciferol Tablets monograph. Currently official as of 1 Aug 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–115.0% of the labelled amount of cholecalciferol",
+    "src": "USP-NF, Cholecalciferol Tablets monograph. Currently official as of 1 Aug 2018. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit.",
+   "impurities": "The monograph was read and sets no organic impurities test: it has no Impurities section, so no impurity limit is on file and none is missing from the reading."
+  }
+ },
+ "levofloxacin": {
+  "doc": "USP-NF, Levofloxacin Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of levofloxacin",
+    "src": "USP-NF, Levofloxacin Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "decarboxy levofloxacin not more than 0.3%; levofloxacin related compound A not more than 0.7%; diamine derivative not more than 0.3%; levofloxacin N-oxide not more than 0.7%; any unspecified impurity not more than 0.2%; total impurities not more than 1.0%",
+    "src": "USP-NF, Levofloxacin Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "valsartan": {
+  "doc": "USP-NF, Valsartan Tablets monograph. Currently official as of 1 May 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "95.0%–105.0% of the labelled amount of valsartan",
+    "src": "USP-NF, Valsartan Tablets monograph. Currently official as of 1 May 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "any unspecified degradation product not more than 0.2%; total degradation products not more than 0.4%, the total being the sum of all individual degradation products",
+    "src": "USP-NF, Valsartan Tablets monograph. Currently official as of 1 May 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "pantoprazole": {
+  "doc": "USP-NF, Pantoprazole Sodium Delayed-Release Tablets monograph. Currently official as of 1 Oct 2025. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of pantoprazole sodium",
+    "src": "USP-NF, Pantoprazole Sodium Delayed-Release Tablets monograph. Currently official as of 1 Oct 2025. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "pantoprazole related compounds D and F not more than 0.5%; related compound A not more than 0.5%; related compound B not more than 0.3%; any other individual impurity not more than 0.2%; total impurities not more than 1.0%; the reporting threshold is 0.1%",
+    "src": "USP-NF, Pantoprazole Sodium Delayed-Release Tablets monograph. Currently official as of 1 Oct 2025. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "valsartan-hctz": {
+  "doc": "USP-NF, Valsartan and Hydrochlorothiazide Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amounts of valsartan and hydrochlorothiazide",
+    "src": "USP-NF, Valsartan and Hydrochlorothiazide Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "benzothiadiazine related compound A not more than 1.0%; any other impurity not more than 0.2%, excluding valsartan related compound A; total impurities not more than 1.3%, excluding valsartan related compound A",
+    "src": "USP-NF, Valsartan and Hydrochlorothiazide Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "amlodipine-10": {
+  "doc": "USP-NF, Amlodipine Besylate Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "90.0%–110.0% of the labelled amount of amlodipine",
+    "src": "USP-NF, Amlodipine Besylate Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "amlodipine related compound A not more than 1.0%; amlodipine lactose adduct not more than 0.5%; amlodipine glucose/galactose adduct not more than 0.5%; any unspecified degradation product not more than 0.2%; total impurities not more than 1.5%, the benzenesulfonic acid peak being the counterion and excluded",
+    "src": "USP-NF, Amlodipine Besylate Tablets monograph. Currently official as of 1 May 2021. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "losartan-100": {
+  "doc": "USP-NF, Losartan Potassium Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+  "rows": [
+   {
+    "test": "Assay",
+    "limit": "95.0%–105.0% of the labelled amount of losartan potassium",
+    "src": "USP-NF, Losartan Potassium Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Assay, Acceptance criteria.",
+    "tool": "no",
+    "say": "Assay is a measurement. This tool computes the drug load and the mass balance and cannot predict an assay result."
+   },
+   {
+    "test": "Organic impurities",
+    "limit": "1H-dimer not more than 0.5%; 2H-dimer not more than 0.5%; total impurities not more than 1.0%, the total being the sum of the specified and the unspecified impurities",
+    "src": "USP-NF, Losartan Potassium Tablets monograph. Currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 4.",
+    "tool": "no",
+    "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
+   },
+   {
+    "test": "Uniformity of dosage units",
+    "limit": "Complies with USP-NF <905>. The monograph states no T, so T is 100.0% by the chapter’s default.",
+    "src": "USP-NF <905> Uniformity of Dosage Units, official as of 1 Aug 2023, in USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026).",
+    "tool": "partly",
+    "keep": true,
+    "say": "The tool computes the dose as a share of the unit weight, which is what decides whether weight variation is permitted. It cannot measure the uniformity of a batch."
+   }
+  ],
+  "absent": {
+   "disintegration": "The monograph was read and sets no disintegration test: it has no Disintegration <701> section, so no time is on file and none is missing from the reading.",
+   "water": "The monograph was read and sets no water or loss on drying limit: it has no Water <921> or Loss on Drying <731> section.",
+   "hardness": "The monograph was read and sets no breaking force or hardness limit.",
+   "friability": "The monograph was read and sets no friability limit."
+  }
+ },
+ "lacosamide-gr": {
+  "doc": "USP-NF, Lacosamide Tablets monograph (immediate release), currently official as of 1 Oct 2022. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not describe either Lacosamide record on this tool, which are a gastro-retentive tablet and a sustained-release tablet.",
+  "rows": [],
+  "absent": {
+   "assay": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "uniformity": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "hardness": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "friability": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "water": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "disintegration": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "dissolution": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record."
+  }
+ },
+ "lacosamide-sr": {
+  "doc": "USP-NF, Lacosamide Tablets monograph (immediate release), currently official as of 1 Oct 2022. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not describe either Lacosamide record on this tool, which are a gastro-retentive tablet and a sustained-release tablet.",
+  "rows": [],
+  "absent": {
+   "assay": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "uniformity": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "hardness": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "friability": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "water": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "disintegration": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record.",
+   "dissolution": "The USP monograph read is for immediate-release Lacosamide Tablets, and this record is not that form, so the monograph sets no limit for this record."
+  }
+ },
+ "berberine": {
+  "doc": "No USP monograph for berberine. Searched USP-NF Online on 24 Dec 2026; the returns were botanical extracts only (barberry, goldenseal, coptis).",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss."
+  }
+ },
+ "berberine-500": {
+  "doc": "No USP monograph for berberine. Searched USP-NF Online on 24 Dec 2026; the returns were botanical extracts only (barberry, goldenseal, coptis).",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss."
+  }
+ },
+ "berberine-100-marketed": {
+  "doc": "No USP monograph for berberine. Searched USP-NF Online on 24 Dec 2026; the returns were botanical extracts only (barberry, goldenseal, coptis).",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss."
+  }
+ },
+ "berberine-300": {
+  "doc": "No USP monograph for berberine. Searched USP-NF Online on 24 Dec 2026; the returns were botanical extracts only (barberry, goldenseal, coptis).",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss."
+  }
+ },
+ "berberine-combo": {
+  "doc": "No USP monograph for berberine. Searched USP-NF Online on 24 Dec 2026; the returns were botanical extracts only (barberry, goldenseal, coptis).",
+  "rows": [],
+  "absent": {
+   "assay": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "uniformity": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "hardness": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "friability": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "water": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "disintegration": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss.",
+   "dissolution": "No monograph limit exists for this record: USP has no berberine monograph, and a search of USP-NF Online returns only botanical extracts (barberry, goldenseal, coptis). Read on 24 Dec 2026, so this is an absence and not a miss."
   }
  }
 };
