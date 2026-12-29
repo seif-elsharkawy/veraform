@@ -1753,10 +1753,13 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 /* the pinned name strip: the same words as the title row, the same size, placed
    above the section bar without taking space in the flow */
 .secbar{position:relative!important}
-.namestrip{display:none!important;position:absolute;left:0;right:0;bottom:100%;z-index:42;
-  background:#fff!important;border-bottom:1px solid var(--line)!important;
-  align-items:center!important;padding:0 12px!important;box-sizing:border-box!important;
-  font-size:21px!important;font-weight:750!important;
+/* a zero-height sticky box that pins at the top of the scrollport and shifts
+   nothing below it; the inner box is the name the reader sees */
+.namestrip{display:none!important;position:sticky!important;top:0!important;height:0!important;
+  z-index:43!important;margin:0!important;padding:0!important}
+.namestrip .nsbox{height:56px;display:flex!important;align-items:center!important;
+  padding:0 12px!important;box-sizing:border-box!important;background:#fff!important;
+  border-bottom:1px solid var(--line)!important;font-size:21px!important;font-weight:750!important;
   letter-spacing:-.02em!important;line-height:1.15!important;color:var(--ink);
   white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .namestrip.on{display:flex!important}

@@ -4256,15 +4256,19 @@ function pinBarTop(){
   host.style.setProperty('--head-h',hh+'px');
   if(bar) bar.style.setProperty('top',hh+'px');
   host.style.setProperty('--stack-h',(hh+(bar?Math.ceil(bar.getBoundingClientRect().height):0))+'px');
-  var strip=bar?bar.querySelector('.namestrip'):null;
+  var strip=host.querySelector('.namestrip');
   if(strip){
-    if(strip.getAttribute('data-h')!==String(hh)){ strip.setAttribute('data-h',String(hh)); strip.style.height=hh+'px'; }
-    /* THE TITLE ROW ALONE DECIDES. Keying this on the bar's pin line as well
-       left a stretch of scroll - title gone, bar not yet pinned - where neither
-       was true and the reader had no name on screen at all. The strip shows
-       whenever the title row is out of view, whatever moved it out, and hides
-       the moment any part of it is back. */
-    var on=r.bottom<=0;
+    var box=strip.firstElementChild;
+    if(box&&box.getAttribute('data-h')!==String(hh)){ box.setAttribute('data-h',String(hh)); box.style.height=hh+'px'; }
+    /* THE TITLE ROW'S TOP DECIDES, not its bottom. Waiting for the bottom to
+       leave left a 55px window where the title was sliced in half at the top of
+       the pane and nothing covered it. The strip comes on the moment the title's
+       top reaches the top of the scrollport, and because it is the same height
+       and sits above the title in the stack it covers the title as it goes under,
+       so there is never a half name on screen and never two names at once. */
+    var pane=pinScroller();
+    var top0=pane?Math.round(pane.getBoundingClientRect().top):0;
+    var on=r.top<top0;
     if(strip.classList.contains('on')!==on) strip.classList.toggle('on',on);
   }
 }
@@ -4350,8 +4354,17 @@ function buildNameStrip(){
       var strip=document.createElement('div');
       strip.className='namestrip';
       strip.setAttribute('data-namestrip','1');
-      strip.textContent=nm;
-      bar.insertBefore(strip,bar.firstChild);
+      /* the outer element is the sticky box and takes no height; the inner box is
+         what the reader sees. A zero-height sticky element pins at the top of the
+         scrollport without shifting anything below it. */
+      strip.innerHTML='<div class="nsbox">'+esc(nm)+'</div>';
+      /* placed at the top of the card, above the head: its natural position is
+         already above the title row, so the sticky box pins at the top of the
+         scrollport as soon as the card starts scrolling and can cover the title
+         as it goes under. Anchored to the bar it only pinned near the bar, which
+         left the title sliced in half in between. */
+      var head0=host.querySelector('.rhead');
+      host.insertBefore(strip,head0||host.firstChild);
     }
   }catch(e){}
   if(stack){
