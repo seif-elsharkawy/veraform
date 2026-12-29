@@ -287,4 +287,55 @@ var RISKNOTES={
    }
   ]
  }
+,
+ "metformin": {
+ "lead": "The composition is one paper's Table 1, formulation F1, and that paper's own figures do not agree with each other: its masses add to 643.75 mg against the 650 mg its text states, and its text gives the disintegrant and the lubricant as shares its table does not. Both are printed as the paper gives them.",
+ "items": [
+  {
+   "t": "The rows add to 643.75 mg and the paper's text states a 650 mg tablet",
+   "d": "The six rows are the paper's masses and they total 643.75 mg. The same paper's text calls the tablet 650 mg, 6.25 mg more. Neither figure is moved to meet the other and neither is averaged: the percentages in the first column are this tool's arithmetic on the masses over the stated 650 mg, so the column sums to 99.04% rather than 100.00%. <i>What this does not establish:</i> which of the two is the tablet's real mass; the paper does not say where the 6.25 mg sits.",
+   "s": "Metformin 500 mg tablets by wet granulation, Rev Cienc Farm Basica Apl 30(2) 2009."
+  },
+  {
+   "t": "The paper states 1% croscarmellose and 2% magnesium stearate in its text, and 12.5 mg and 6.25 mg in its table",
+   "d": "Over the stated 650 mg those masses are 1.92% and 0.96%, which is what the rows print. The rows carry the table's masses, not the text's shares. <i>What this does not establish:</i> which pair the authors actually ran; the paper prints both and reconciles neither.",
+   "s": "Metformin 500 mg tablets by wet granulation, Rev Cienc Farm Basica Apl 30(2) 2009."
+  },
+  {
+   "t": "The lubricant on this card is 0.96%, just under the 1% its own caution names",
+   "d": "The caution beside this table says sticking is common at this drug load and to keep magnesium stearate at 1%. The row is 6.25 mg, 0.96% of the stated tablet mass, so the card prints the paper's figure rather than rounding it up to the caution's. <i>What this does not establish:</i> that 0.96% behaves like 1% on a given press; that is what a trial on this card records.",
+   "s": "Metformin 500 mg tablets by wet granulation, Rev Cienc Farm Basica Apl 30(2) 2009; this record's caution."
+  },
+  {
+   "t": "The monograph sets an assay and two impurity limits, and this card carries no result against any of them",
+   "d": "USP-NF sets the assay at 95.0 to 105.0%, any individual impurity at not more than 0.1% and total impurities at not more than 0.6% for this dosage form. The paper's composition says nothing about assay or impurities and no measurement of either is on this card. <i>What this does not establish:</i> that the paper's formulation fails any of them; nothing here was measured.",
+   "s": "USP-NF, Metformin Hydrochloride Tablets, currently official as of 1 May 2020 — Assay and Impurities."
+  }
+ ]
+},
+ "atorvastatin-80": {
+ "lead": "The composition is one formulation from a patent example, printed in milligrams, and the release figures beside it are the patent's own in a medium the monograph's dissolution test does not use.",
+ "items": [
+  {
+   "t": "The release figures are the patent's, at pH 2.2 and 75 rpm; the monograph's test is at pH 6.8",
+   "d": "The caution on this card says the dissolution data is the patent's own at pH 2.2 and 75 rpm and is not a specification. The USP monograph for Atorvastatin Calcium Tablets sets its tests in pH 6.8 phosphate buffer, 15 minutes, Q 80 (Test 1) and in Solution C and buffer (Test 3). A figure measured at pH 2.2 cannot be read as passing or failing either. <i>What this does not establish:</i> that this formulation meets the monograph's Q at fifteen minutes in pH 6.8; no measurement in that medium is on this card.",
+   "s": "US 2009/0226515 A1 - Statin compositions (atorvastatin, four 80 mg variants, Example 1); USP-NF, Atorvastatin Calcium Tablets, currently official as of 1 Sep 2023 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "The release test is run in acid, and this record's own pH field says the molecule degrades to the lactone in acid",
+   "d": "The record's pH-stability field states that atorvastatin degrades to lactone under acidic conditions and that the Eudragit E100 is in the formula to keep the drug in solution and away from that route. The patent's ten-minute figure is measured in pH 2.2 medium. <i>What this does not establish:</i> that lactone forms inside those ten minutes, or that the assay behind the patent's 81% separates lactone from the parent; the figure does not say which it measured.",
+   "s": "US 2009/0226515 A1 - Statin compositions (atorvastatin, four 80 mg variants, Example 1); this record's pH field."
+  },
+  {
+   "t": "Formulation IV releases 17% at ten minutes against this one's 81%, and the two rows differ in more than the Eudragit",
+   "d": "The patent's own ten-minute figures are 81% for formulation I and 17% for formulation IV, which carries no Eudragit E100. The card prints IV as the comparison the patent draws, not as a formula to copy. <i>What this does not establish:</i> that the Eudragit alone accounts for the difference; Eudragit E100 at 30.54% against none is the largest difference, but the croscarmellose levels differ too and the patent attributes nothing.",
+   "s": "US 2009/0226515 A1 - Statin compositions (atorvastatin, four 80 mg variants, Example 1)."
+  },
+  {
+   "t": "The active is a fifth of the tablet and the polymer is the largest single component",
+   "d": "82.9 mg of atorvastatin calcium in a 392.9 mg tablet is 21.1% of the mass, and Eudragit E100 at 120 mg is 30.54%: this is a matrix tablet in which the excipient outweighs the drug. <i>What this does not establish:</i> anything about scale-up or about compression behaviour; the patent prints a laboratory example and this card prints it as one.",
+   "s": "US 2009/0226515 A1 - Statin compositions (atorvastatin, four 80 mg variants, Example 1)."
+  }
+ ]
+}
 };
