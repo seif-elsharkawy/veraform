@@ -397,3 +397,63 @@ test('nothing is thrown on load or when a record opens', async ({ page }) => {
   expect(pageErrors, `uncaught errors:\n${pageErrors.join('\n')}`).toEqual([]);
   expect(consoleErrors, `console errors:\n${consoleErrors.join('\n')}`).toEqual([]);
 });
+
+test('every number a card prints has an entry, and every entry is pointed at', async ({
+  page,
+}) => {
+  // The reference list is rebuilt every time the card is numbered, and a card is
+  // numbered more than once: the render numbers it, and the finished-tests fill
+  // numbers it again because that panel is written after the first pass. A pass
+  // that skipped the pointers an earlier pass had already numbered minted only
+  // the new ones and replaced the card's list with those, so the earlier numbers
+  // stayed on the card pointing at nothing - cefixime printed [7] to [16]
+  // against a six-entry list, metformin [23] against eight. Nothing threw and
+  // the card looked finished. refAudit is the rule that catches it, and this is
+  // the record-by-record assertion that keeps it caught.
+  test.slow();
+
+  const audit = async () =>
+    page.evaluate(() => {
+      const host = document.querySelector('#card .card');
+      if (!host || !window.refAudit) return null;
+      const au = window.refAudit(host);
+      return { ...au, attr: host.getAttribute('data-refaudit') };
+    });
+
+  await page.goto(APP);
+  const ids = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('button.idxrow[data-id]')).map((b) =>
+      b.getAttribute('data-id'),
+    ),
+  );
+  expect(ids.length, 'no records on the landing page').toBeGreaterThan(40);
+
+  for (const id of ids) {
+    await openRecord(page, id);
+    // The last pass is the one that counts: the panel that fills after the
+    // first numbering replaces content, so the card is given a beat to settle
+    // before it is read, and the read waits for the two sides to agree.
+    let au = null;
+    try {
+      await page.waitForFunction(
+        () => {
+          const host = document.querySelector('#card .card');
+          if (!host || !window.refAudit) return false;
+          const a = window.refAudit(host);
+          return a.listed > 0 && a.dangling.length === 0 && a.orphans.length === 0;
+        },
+        null,
+        { timeout: 10000 },
+      );
+    } catch (e) {
+      /* the assertion below reports what the card holds, which is more use than
+         a bare timeout */
+    }
+    au = await audit();
+    expect(au, `${id}: the card could not be read`).not.toBeNull();
+    expect(au.listed, `${id}: the card prints no reference list`).toBeGreaterThan(0);
+    expect(au.dangling, `${id}: numbers printed with no entry under them`).toEqual([]);
+    expect(au.orphans, `${id}: entries nothing on the card points at`).toEqual([]);
+    expect(au.attr, `${id}: the card still carries a failed audit mark`).toBeNull();
+  }
+});
