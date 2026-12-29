@@ -1926,12 +1926,18 @@ body.used .searchbox{margin-bottom:0}
 #listctl.lstrip .lt.all{position:sticky;left:0;z-index:2;background:#fff;padding:0 9px;min-width:38px;font-weight:700}
 </style>
 <style id="lstripnavcss">
-#lstripwrap{position:relative}
-#lstripwrap .ltnav{display:none;position:absolute;top:8px;width:22px;height:27px;align-items:center;justify-content:center;
+/* The two arrows sit BESIDE the strip, not on top of it. Absolutely positioned
+   inside the wrapper they covered the first and last letter chip, and a chip
+   under an arrow takes neither its own click nor the arrow's: the reader could
+   not filter by that letter at all. In the flow, the strip gives up 26 px at
+   each end only while it is actually scrolling, and no chip is ever under one. */
+#lstripwrap{position:relative;display:flex;align-items:center;gap:4px}
+#lstripwrap #listctl{flex:1 1 auto;min-width:0}
+#lstripwrap .ltnav{display:none;position:static;flex:0 0 auto;width:22px;height:27px;align-items:center;justify-content:center;
   border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;font:700 15px/1 system-ui,sans-serif;
   cursor:pointer;padding:0;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-#lstripwrap .ltnav.prev{left:0}
-#lstripwrap .ltnav.next{right:0}
+#lstripwrap .ltnav.prev{order:-1}
+#lstripwrap .ltnav.next{order:1}
 #lstripwrap .ltnav:hover{border-color:var(--acc);color:var(--acc)}
 </style>
 <style id="hmarkcss">
@@ -34683,6 +34689,13 @@ function mergedUI(a){
        composition: without this it fell through to the p.small rule below and
        printed at the top of the Sources tab, above the references it counts */
     if(el.hasAttribute&&el.hasAttribute('data-rows-sum')) return 'Composition';
+    /* the in-house batch action belongs to the formula it records a trial of.
+       It had no rule of its own and fell through to Development Trials on a
+       card's first paint, so the button sat in a panel nobody had opened and a
+       reader could not reach it until some tab was clicked - the click
+       re-renders the card and the same button lands under Composition. Same
+       block, two tabs, depending on how the card was drawn. */
+    if(el.querySelector&&el.querySelector('[data-new]')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(el.hasAttribute&&el.hasAttribute('data-specform')) return 'Composition';

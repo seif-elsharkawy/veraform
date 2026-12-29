@@ -8340,6 +8340,13 @@ function mergedUI(a){
        composition: without this it fell through to the p.small rule below and
        printed at the top of the Sources tab, above the references it counts */
     if(el.hasAttribute&&el.hasAttribute('data-rows-sum')) return 'Composition';
+    /* the in-house batch action belongs to the formula it records a trial of.
+       It had no rule of its own and fell through to Development Trials on a
+       card's first paint, so the button sat in a panel nobody had opened and a
+       reader could not reach it until some tab was clicked - the click
+       re-renders the card and the same button lands under Composition. Same
+       block, two tabs, depending on how the card was drawn. */
+    if(el.querySelector&&el.querySelector('[data-new]')) return 'Composition';
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(el.hasAttribute&&el.hasAttribute('data-specform')) return 'Composition';
