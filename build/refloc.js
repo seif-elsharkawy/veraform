@@ -929,6 +929,19 @@ var REFLOC_MORE24={
 };
 (function(){for(var k in REFLOC_MORE24){REFLOC[k]=REFLOC[k]||{};for(var s24 in REFLOC_MORE24[k]){REFLOC[k][s24]=REFLOC_MORE24[k][s24];}}})();
 
+/* THE ZOCOR PATENT: the table the card's rows are printed from is paragraph
+   [0047], which the patent numbers itself; the sheet prints no page number. */
+var REFLOC_MORE25={
+ "simvastatin": {
+  "s-zocor20031": {
+   "loc": "paragraph [0047]",
+   "what": "the table introduced 'For comparison the composition of the commercially available ZOCOR tablets is set forth below', 20 mg column: simvastatin 20 mg, lactose anhydrate 141.50 mg, microcrystalline cellulose 10.0 mg, pregelatinised maize starch 20.0 mg, BHA 0.04 mg, magnesium stearate 1.00 mg, talc 2.00 mg, ascorbic acid 5.0 mg, citric acid 2.5 mg, and the coating hydroxypropyl cellulose 1.65 mg, methylhydroxypropyl cellulose 1.65 mg, talc 0.60 mg, titanium dioxide 1.50 mg, iron oxide yellow 0.092 mg, iron oxide red 0.023 mg",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE25){REFLOC[k]=REFLOC[k]||{};for(var s25 in REFLOC_MORE25[k]){REFLOC[k][s25]=REFLOC_MORE25[k][s25];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
