@@ -772,4 +772,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "berberine-combo": {
+ "lead": "This record is a withdrawn application's example that its own claim does not cover, and its printed rows do not add up to the tablet weight it prints.",
+ "items": [
+  {
+   "t": "The claim requires a fifth active that this example does not contain",
+   "d": "The composition is EP 3117825 A1, Example 1, with four actives: berberine chloride 320 mg, Morus alba extract 300 mg, red yeast rice 30 mg and policosanol 5.5 mg. Claim 1 of the same application requires folic acid as a fifth active principle, and Example 1 contains none, so the card is a composition the patent's own claim does not cover. The application was withdrawn and no product was marketed. <i>What this does not establish:</i> that the example is invalid or that the claim is wrong; it says the two parts of the document describe different tablets, and that neither was ever approved.",
+   "s": "this card's own basis sentence, which records the claim and the example's actives"
+  },
+  {
+   "t": "The printed rows add to 899.5 mg against a stated 900 mg, and the document gives no performance data",
+   "d": "The document prints a tablet weight of 900 mg and the rows as printed add to 899.5 mg; the card shows both figures and corrects neither. The document gives no dissolution and no stability data, so there is no result on this card to read, and no method for this product and form was found in either database in this build. <i>What this does not establish:</i> where the missing 0.5 mg belongs; the document does not say, and the card does not close the gap with an invented figure.",
+   "s": "this card's own basis sentence, which prints both the stated weight and the row sum"
+  }
+ ]
+},
+ "aescin-deas-gel": {
+ "lead": "Dissolution does not apply to this form, and the only level on the card that a document states is the carbomer's.",
+ "items": [
+  {
+   "t": "The performance test for a topical gel is in vitro release, not dissolution, and this record holds no result",
+   "d": "USP-NF has no monograph for this gel, and dissolution does not apply to a topical product: the relevant performance test is in vitro release by diffusion cell under general chapter <1724>, not <711>. The card's tests tab says dissolution does not apply rather than printing a Q for a form it cannot be measured on. Nothing read for this record carries an in vitro release result or a criterion, so the card holds no performance figure at all. <i>What this does not establish:</i> that the product releases as it should; it says that no source read for this record states a release profile, and the card does not borrow one from an oral product.",
+   "s": "USP-NF 2026 Issue 6, searched 24 Dec 2026 — no monograph for a topical gel, and the performance test for this form is in vitro release under <1724>"
+  },
+  {
+   "t": "Only the carbomer's level is a document's number; every other level is this tool's starting proposal",
+   "d": "The carbomer's 0.80% sits inside both bands published for that use, 0.5-2.0% as a gelling agent and 0.5-3.0% for topical gels, and that is the only row on this card whose level a document states. Every other level is this tool's starting proposal, and the leaflet prints no step order for the disodium edetate step in the process. The record says both things in its own words. <i>What this does not establish:</i> that the proposed levels will hold viscosity, clarity or shelf life; the tool states that it does not predict those, and the salt-versus-carbomer effect is a loss to measure rather than a bar.",
+   "s": "this card's own basis sentence, which says only the carbomer's level is a document's number"
+  }
+ ]
+}
 };
