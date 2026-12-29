@@ -1843,7 +1843,31 @@ function briefHTML(){
   var _massLab='mg';
   var _mth=card.querySelector('.mbt thead th:nth-child(3)');
   if(_mth){ var _lt=String(_mth.textContent||'').replace(/\s+/g,' ').trim(); if(_lt) _massLab=_lt; }
-  var body=sumHtml+'<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">'+esc2(_massLab)+'</th><th class="k">Source</th></tr></thead><tbody>'+rowsHtml+totHtml+'</tbody></table>';
+  /* A HEADING OVER AN EMPTY TABLE IS A RECORD THAT LOOKS BROKEN.
+     On a documented-composition record the tool holds no formula of its own, so
+     the sheet's own table had no rows: the brief printed "Composition", a header
+     row and nothing under it. Where the card holds its amounts in its own table,
+     the sheet prints that table; where it holds none at all, the sheet prints no
+     composition block rather than an empty one. */
+  var _cardCompTable=null;
+  try{
+    Array.prototype.forEach.call(card.querySelectorAll('table.mbt'),function(t){
+      if(_cardCompTable) return;
+      if(t.querySelectorAll('tbody tr').length) _cardCompTable=t;
+    });
+  }catch(e){}
+  var body;
+  if(rowsHtml){
+    body=sumHtml+'<h2>Composition</h2><table><thead><tr><th>Component</th><th class="n">% w/w</th><th class="n">'+esc2(_massLab)+'</th><th class="k">Source</th></tr></thead><tbody>'+rowsHtml+totHtml+'</tbody></table>';
+  } else if(_cardCompTable){
+    /* the record's own table, printed as the card draws it, expanders removed */
+    var _ct=_cardCompTable.cloneNode(true);
+    Array.prototype.forEach.call(_ct.querySelectorAll('button,select,input,.rowtrace'),function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
+    Array.prototype.forEach.call(_ct.querySelectorAll('tr.det'),function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
+    body=sumHtml+'<h2>Composition</h2>'+_ct.outerHTML;
+  } else {
+    body=sumHtml;
+  }
   if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
   if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
   /* no forced break: the sheet flows. A break before the cautions was right
@@ -1867,6 +1891,30 @@ function briefHTML(){
   }
   body+=chemHtml;
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
+  /* THE RECORD'S OWN DOCUMENT LISTS, WHICH ARE NOT THE NUMBERED ONES.
+     A documented-composition record keeps its sources in a closed section
+     ("Documents this card rests on", "What the reference states") rather than in
+     the numbered reference list, so the sheet printed none of them and read as a
+     complete record with no references at all - 0 of 3 on amlodipine, 0 of 29 on
+     omeprazole, 3 of 5 on metronidazole-50ec. They print here under the card's
+     own summary, verbatim and unnumbered: numbering them here would invent a
+     citation the card does not use. */
+  var _docSecs=[];
+  try{
+    Array.prototype.forEach.call(card.querySelectorAll('details'),function(d){
+      var sm=d.querySelector('summary'); var title=sm?(sm.textContent||'').replace(/\s+/g,' ').trim():'';
+      if(!/documents this card rests on|what the reference states/i.test(title)) return;
+      /* textContent, not innerText: a closed <details> has no rendered text, so
+         innerText came back empty and the whole section was skipped - which is
+         exactly how these references went missing from the sheet */
+      var lis=Array.prototype.map.call(d.querySelectorAll('li'),function(li){ return (li.textContent||'').replace(/\s+/g,' ').trim(); }).filter(Boolean);
+      if(lis.length) _docSecs.push({title:title, lis:lis});
+    });
+  }catch(e){}
+  _docSecs.forEach(function(sec){
+    body+='<h2>'+esc2(sec.title)+'</h2><ol class="refs" style="list-style:none;margin-left:0">'+
+      sec.lis.map(function(t){ return '<li>'+esc2(t)+'</li>'; }).join('')+'</ol>';
+  });
   /* what is on the card and not on this sheet, named rather than left silent:
      a reader who cannot see that the blocks exist cannot ask for them */
   var _np=[];
@@ -1876,6 +1924,13 @@ function briefHTML(){
   if(!chemHtml && card.querySelector('[data-chem-note]')) _np.push('the chemical data');
   if(!checks && card.querySelector('[data-analysis]')) _np.push('the analysis block');
   if(/source records/i.test(String(card.textContent||''))) _np.push('the source records');
+  /* a brief that prints no reference list has to say so: it is the thing a
+     printed record is checked against, and losing it silently is worse than
+     losing a note */
+  if(!refs && !_docSecs.length){
+    var _refish=card.querySelectorAll('.refnumlist li, .reflist li, [data-refs] li, details .why li').length;
+    if(_refish) _np.push('the reference list, which this record keeps in a closed section of the card');
+  }
   var npHtml=_np.length?('<div class="foot np"><b>Not printed on this sheet, and on the card:</b> '+esc2(_np.join('; '))+'. They take entries or open, so they are read on the card, not on paper.</div>'):'';
   body+=npHtml+'<div class="foot">The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
   var _mk=(typeof window.mdMarkSVG==='function')?window.mdMarkSVG():null;
