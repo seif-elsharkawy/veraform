@@ -834,4 +834,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "ketoprofen": {
+ "lead": "No monograph covers this tablet, and the quantitative ketoprofen compositions that were found are a different, sustained-release form.",
+ "items": [
+  {
+   "t": "No monograph for this form, and the only tablet method is the FDA's recommended one with no criteria",
+   "d": "USP-NF has no Ketoprofen Tablets monograph: only the drug substance, Ketoprofen Capsules and Ketoprofen Extended-Release Capsules exist, so the capsule's Q is not carried across and the card prints that no monograph exists for this dosage form. The only tablet method read for this record is the FDA Dissolution Methods Database row, updated 5 February 2004: simulated intestinal fluid buffer without enzyme at pH 7.4, 900 mL, paddle at 50 rpm, readings at 10, 20, 30, 45 and 60 minutes, published as a recommended method with no acceptance criteria for any drug. <i>What this does not establish:</i> that no limit applies to a marketed tablet; it says that nothing read for this record sets one, and the card holds no release result.",
+   "s": "USP-NF 2026 Issue 6, searched 24 Dec 2026 — no Ketoprofen Tablets monograph; FDA Dissolution Methods Database, row updated 5 Feb 2004."
+  },
+  {
+   "t": "The quantitative tables that were found are 200 mg sustained-release tablets, not this 100 mg immediate-release form",
+   "d": "The card's basis says the label prints names and no amounts, and that the quantitative ketoprofen tables found in the sources searched are sustained-release 200 mg tablets - Pak. J. Pharm. Sci. 2019;32(3 Suppl):1245-1251, Table 1 - so they are not this record and were not carried across. Every level on this card is therefore the tool's proposal for a 100 mg immediate-release tablet. <i>What this does not establish:</i> that a published immediate-release composition does not exist; it says none was opened for this record, and a sustained-release table would not have been the same tablet even if it had been used.",
+   "s": "this card's own basis sentence, which names the sustained-release table and says it is not this form"
+  }
+ ]
+},
+ "letrozole": {
+ "lead": "This record's monograph sets three tests that differ only in paddle speed or in how the same acid medium is described, and its tablet weight is the tool's arithmetic on a percentage-only patent.",
+ "items": [
+  {
+   "t": "Three monograph tests in the same acid medium, two of them the same but for paddle speed",
+   "d": "USP-NF's Letrozole Tablets sets three tests, all at Q 80% after 30 minutes: Test 1 in 0.1 N hydrochloric acid 500 mL on the paddle at 100 rpm; Test 2 in an acidic medium adjusted to pH 1.2, 500 mL, at 75 rpm; Test 3 in 0.1 N hydrochloric acid 500 mL at 75 rpm. Tests 1 and 3 differ only in paddle speed, and Test 2 differs from Test 3 in how the medium is named. Nothing on this card says which of the three applies to it, and the tests tab prints all three. <i>What this does not establish:</i> that the compendium means them as one test; this record carries nothing that tells them apart, and nothing here guesses.",
+   "s": "USP-NF, Letrozole Tablets, currently official as of 1 May 2016 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "The patent prints percentages only, so the 250 mg weight is the tool's, and the example sits at the edge of the patent's own disintegrant range",
+   "d": "The composition is CN 107737112 B, Example 1, printed as percentages by weight with no tablet weight. The 250 mg tablet on this card is this tool's arithmetic from the 2.5 mg dose at 1.0% w/w, and every mass on the record follows from it, so the tablet weight is the tool's figure rather than the document's. The same example carries 2.0% disintegrant while the patent's description gives 2 to 8% with 6% preferred, so the composition on this card sits at the bottom of its own document's range. <i>What this does not establish:</i> that the example is outside the patent's teaching; it is inside the range, at its floor, and the card says so rather than presenting it as the preferred case.",
+   "s": "this card's own basis sentence, which says the patent prints percentages and no tablet weight"
+  }
+ ]
+}
 };
