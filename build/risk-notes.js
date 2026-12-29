@@ -462,4 +462,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "bisoprolol": {
+ "lead": "This record is a 5 mg tablet with the API at 4.1% of its mass, and the monograph it is measured against sets three dissolution tests, none of which measures that.",
+ "items": [
+  {
+   "t": "The monograph has three dissolution tests and the database prints four rows for them",
+   "d": "USP-NF's Bisoprolol Fumarate Tablets monograph sets three tests, all Q 80%: water 900 mL and 0.5 M sodium chloride 900 mL, paddle at 75 rpm, 20 minutes; and 0.1 N hydrochloric acid 500 mL, basket at 100 rpm or paddle at 50 rpm, 20 or 30 minutes. The USP Dissolution Methods Database prints that third test as two rows, one pairing basket 100 rpm with 20 minutes and one pairing paddle 50 rpm with 30 minutes, and the monograph pairs neither: it allows either apparatus with either time. <i>What this does not establish:</i> that the two rows are two acceptance decisions; the criterion is Q 80% either way.",
+   "s": "USP-NF, Bisoprolol Fumarate Tablets, currently official as of 1 Apr 2026 — Performance Tests, Dissolution <711>; USP Dissolution Methods Database, last updated August 2026."
+  },
+  {
+   "t": "The API is 4.1% of the tablet, so uniformity carries this card and the dissolution tests do not",
+   "d": "The 5 mg claim is the fumarate salt in 123.2 mg of tablet, which is 4.1% of the mass. The card's basis says the label prints excipient names and no amounts and that no published quantitative composition for a 5 mg tablet was opened, so the percentages are this tool's proposal. At that level the geometric dilution and the blend decide whether a batch is good, and none of the three tests measures it: each asks for 80% at 20 minutes from a tablet that is almost all filler. <i>What this does not establish:</i> that the proposed levels are the ones a marketed tablet uses; no source read for this record states a composition.",
+   "s": "FDA label, bisoprolol fumarate tablets (openFDA) — the excipient list this record's proposal rests on."
+  }
+ ]
+},
+ "sitagliptin": {
+ "lead": "This record's monograph sets no dissolution test at all, and the one published composition for it is a different salt.",
+ "items": [
+  {
+   "t": "The monograph has no dissolution test, so nothing in this record's sources sets a Q",
+   "d": "USP-NF's Sitagliptin Tablets monograph, official since 1 April 2024, carries no dissolution test: its performance tests are uniformity of dosage units only, and that is what the tests tab prints. The USP Dissolution Methods Database row for the product gives a 5-minute time and nothing else, no medium, no apparatus and no criterion, so it is a method reference and not a limit. <i>What this does not establish:</i> that no dissolution limit applies to this product; a monograph with no test leaves the product's own specification as the place a limit would live, and this record holds none.",
+   "s": "USP-NF, Sitagliptin Tablets, currently official as of 1 Apr 2024 — Performance Tests; USP Dissolution Methods Database, last updated August 2026."
+  },
+  {
+   "t": "The published quantitative composition is the hydrochloride, not the phosphate this card is built on",
+   "d": "EP 3 102 187 B1, Examples 5-7, print a quantitative composition in milligrams per tablet for a 100 mg sitagliptin tablet, and it is built on sitagliptin hydrochloride monohydrate at 108.95 mg. This record is the phosphate monohydrate at 128.5 mg for the same 100 mg of base, so the patent's masses are not this card's: the percentages here are this tool's proposal on the label's excipient names, and the patent's figures are not scaled across the salt. <i>What this does not establish:</i> that the patent's excipient levels would not work on the phosphate; no source read for this record prints that composition.",
+   "s": "EP 3 102 187 B1, Examples 5-7 — the composition built on the hydrochloride, which this record does not print."
+  }
+ ]
+}
 };
