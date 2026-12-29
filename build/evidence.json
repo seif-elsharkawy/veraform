@@ -52,10 +52,10 @@
  "atorvastatin-80": {
   "fields": {
    "cls": [["HMG-CoA reductase inhibitor (statin)", "ec"]],
-   "bcs": [["II", "ls", "s-32zlmy7dhr"]],
+   "bcs": [["II", "ls", "s-ijyrbwja2t"]],
    "dose": [["10-80 mg once daily; 80 mg is the top strength", "ls", "s-birbp7b2ph"]],
    "sol": [
-    ["Practically insoluble in water;", "ls", "s-birbp7b2ph"],
+    ["Very slightly soluble in water, insoluble in aqueous solutions of pH 4 and below;", "ls", "s-birbp7b2ph"],
     ["the patent answers this with a Eudragit matrix rather than a surfactant.", "ls", "s-tho5fnqiie"]
    ],
    "ph": [
@@ -158,7 +158,7 @@
   "fields": {
    "cls": [["NSAID (propionic acid derivative)", "ec"]],
    "bcs": [["II - low solubility in acid, high permeability; solubility rises sharply above the pKa (about 4.4)", "ls", "s-5jugy2vjw3"]],
-   "dose": [["200-400 mg every 4-6 h; OTC maximum 1200 mg/day, prescription up to 2400 mg/day", "ls", "s-5rwx27exur"]],
+   "dose": [["200-400 mg (1 or 2 x 200 mg tablets) every 4 to 6 hours while symptoms persist; do not exceed 6 tablets (1200 mg) in 24 hours", "ls", "s-5rwx27exur"]],
    "sol": [
     ["Very low in gastric and pH 4.5 media; dissolves above pH 5.5-6.8.", "ls", "s-5jugy2vjw3"],
     ["Dissolution rate, not permeability, limits absorption.", "ls", "s-5jugy2vjw3"]
@@ -354,7 +354,7 @@
  "vitamind3": {
   "fields": {
    "cls": [["Fat-soluble vitamin (secosteroid)", "ec"]],
-   "bcs": [["II - low solubility, high permeability (NICHD/FDA formulations platform classification)", "ls", "s-32zlmy7dhr"]],
+   "bcs": [["not stated in the sources consulted", "plain"]],
    "dose": [["400-1000 IU daily (10-25 micrograms); higher maintenance doses up to 4000 IU/day", "ls", "s-ogvatiwatz"]],
    "sol": [
     ["Practically insoluble in water; soluble in oils and organic solvents.", "ec"],
@@ -418,7 +418,7 @@
  "lacosamide-gr": {
   "fields": {
    "cls": [["Antiepileptic (functionalised amino acid)", "ec"]],
-   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "bcs": [["I", "ls", "s-6m7kblso4k"]],
    "dose": [["50-200 mg twice daily; 100 mg twice daily is common", "ls", "s-wy4k7jvmgg"]],
    "sol": [["Freely soluble in water.", "ec"]],
    "ph": [
@@ -448,7 +448,7 @@
  "lacosamide-sr": {
   "fields": {
    "cls": [["Antiepileptic (functionalised amino acid)", "ec"]],
-   "bcs": [["I", "ls", "s-32zlmy7dhr"]],
+   "bcs": [["I", "ls", "s-6m7kblso4k"]],
    "dose": [["50-200 mg twice daily; the sustained-release aim is once daily", "ls", "s-lqrd46eoue"]],
    "sol": [["Freely soluble in water.", "ec"]],
    "ph": [
@@ -545,7 +545,7 @@
  "berberine-300": {
   "fields": {
    "cls": [["Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)", "ec"]],
-   "bcs": [["II", "ls", "s-32zlmy7dhr"]],
+   "bcs": [["II", "ls", "s-arauks3xxe"]],
    "dose": [["100-300 mg two to three times daily", "ls", "s-rgsrmmkxx6"]],
    "sol": [["Slightly soluble in cold water, soluble in hot water; the hydrochloride is more soluble than the base.", "ec"]],
    "ph": [["Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.", "ec"]],

@@ -705,7 +705,7 @@
    "source": "veraform index.html, build/data-blocks.html",
    "schema": 2
   },
-  "dose": "200-400 mg every 4-6 h; OTC maximum 1200 mg/day, prescription up to 2400 mg/day",
+  "dose": "200-400 mg (1 or 2 x 200 mg tablets) every 4 to 6 hours while symptoms persist; do not exceed 6 tablets (1200 mg) in 24 hours",
   "ph": "Chemically stable; no pH-dependent degradation. The problem is solubility, not stability.",
   "refs": [
    "s-5jugy2vjw3",
@@ -2383,7 +2383,8 @@
   "refs": [
    "s-tho5fnqiie",
    "s-birbp7b2ph",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-ijyrbwja2t"
   ],
   "process": "Dry blend the drug with Eudragit E100, roller compact, crush to granules, blend with glyceryl behenate and colloidal silicon dioxide, compress",
   "factor": 1.03627,
@@ -2505,7 +2506,7 @@
    "reason": "The document formulates tablets."
   },
   "challenge": "A poorly soluble, acid-labile drug at a high dose: the patent's answer is a solid dispersion with Eudragit E100, roller compacted.",
-  "sol": "Practically insoluble in water; the patent answers this with a Eudragit matrix rather than a surfactant.",
+  "sol": "Very slightly soluble in water, insoluble in aqueous solutions of pH 4 and below; the patent answers this with a Eudragit matrix rather than a surfactant.",
   "dose": "10-80 mg once daily; 80 mg is the top strength"
  },
  {
@@ -4076,7 +4077,7 @@
   "doseUnit": "mg",
   "process": "Dry granulation, filled into size 0 opaque locking capsules",
   "bcs": "II/IV - low solubility; absorption is permeability-limited (WHO list)",
-  "basis": "Composition from EP 0 679 400 A1 (Pfizer), published 2 November 1995, Example 2, Table II, printed in milligrams per capsule and used as printed: azithromycin dihydrate 262.05 mg, lactose anhydrous 151.55 mg, corn starch hydrous 47.00 mg and magnesium stearate/sodium lauryl sulfate (90/10) 9.40 mg, adding to the 470.00 mg the table prints as its total, filled into a size 0 opaque locking capsule. The 262.05 mg is the table's own figure for 250 mg of azithromycin at a bulk potency of 95.4%, as its footnote says, not this tool's adjustment. The percentages here are this tool's division of each printed mass by that 470.00 mg, because the table prints no percentages. This is an example capsule in a patent, not the marketed product. The 500 mg film-coated tablet is a separate record with its own sources."
+  "basis": "Composition from EP 0 679 400 A1 (Pfizer), published 2 November 1995, Table II, printed in milligrams per capsule and used as printed: azithromycin dihydrate 262.05 mg, lactose anhydrous 151.55 mg, corn starch hydrous 47.00 mg and magnesium stearate/sodium lauryl sulfate (90/10) 9.40 mg, adding to the 470.00 mg the table prints as its total, filled into a size 0 opaque locking capsule. The 262.05 mg is the table's own figure for 250 mg of azithromycin at a bulk potency of 95.4%, as its footnote says, not this tool's adjustment. The percentages here are this tool's division of each printed mass by that 470.00 mg, because the table prints no percentages. This is an example capsule in a patent, not the marketed product. The 500 mg film-coated tablet is a separate record with its own sources."
  },
  {
   "id": "berberine",
@@ -4292,14 +4293,13 @@
   "refDose": 1000,
   "refs": [
    "s-ogvatiwatz",
-   "s-32zlmy7dhr",
    "s-hudejup2ht"
   ],
   "factor": 0.01,
   "dose": "400-1000 IU daily (10-25 micrograms); higher maintenance doses up to 4000 IU/day",
   "coatType": "cosmetic",
   "cls": "Fat-soluble vitamin (secosteroid)",
-  "bcs": "II - low solubility, high permeability (NICHD/FDA formulations platform classification)",
+  "bcs": "not stated in the sources consulted",
   "name": "Cholecalciferol (vitamin D3)",
   "doseMode": "fixed",
   "doseUnit": "IU",
@@ -10194,7 +10194,8 @@
   "process": "Direct compression; wet granulation with PVP K-30 in isopropyl alcohol where flow was poor",
   "refs": [
    "s-wy4k7jvmgg",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-6m7kblso4k"
   ],
   "cautions": [
    "The source table prints the API as 'Locosamide'. That is the paper's spelling, not the drug's name.",
@@ -10348,7 +10349,8 @@
   "cls": "Antiepileptic (functionalised amino acid)",
   "refs": [
    "s-lqrd46eoue",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-6m7kblso4k"
   ],
   "methods": {
    "tablet": {
@@ -11604,7 +11606,8 @@
   "ph": "Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.",
   "refs": [
    "s-rgsrmmkxx6",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-arauks3xxe"
   ],
   "factor": 1,
   "process": "Wet granulation, dried at 50-90 C, granulated, blended with the extra-granular disintegrant and lubricant, compressed, then aqueous film coated",
