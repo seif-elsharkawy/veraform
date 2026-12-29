@@ -3784,7 +3784,7 @@ function uspBlock(a){
   var _monNone=(!mon||/^none/i.test(String(mon)));
   var _line=(e.display_line||'');
   if(!(_monNone&&/no usp monograph/i.test(String(_line)))){
-    h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(' \u00b7 official as of '+esc(off)):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
+    h+='<div class="uspmon">'+(mon&&!/^none/i.test(mon)?('Monograph: <b>'+esc(mon)+'</b>'+(off?(/^\d{4}-\d{2}-\d{2}$/.test(String(off))?(' \u00b7 official as of '+esc(off)):(' \u00b7 official '+esc(off))):'')):('USP monograph: <b>'+esc(mon||'none')+'</b>'))+'</div>';
   }
   if(e.__exact===false){
     h+='<div class="uspflag">This record\u2019s own dosage form is not named in the USP entry. The entry was read for '+
