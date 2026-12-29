@@ -6646,6 +6646,43 @@ function mdEnsurePrint(){
       else { var _rh=host.querySelector('.rhead'); if(_rh) _rh.appendChild(_pb); else host.appendChild(_pb); }
       try{ mdPrintLabel(host.getAttribute('data-mdtab')||''); }catch(e){}
     }
+    /* step 4: the print-brief control is a control in this bar now, not a
+       section of Composition. Same button, same handler, same output; only the
+       place changes. Re-applied on every render, because the card rebuilds it. */
+    /* step 4: the print-brief control is a control in this bar now, not a
+       section of Composition. It is built here, once per render, rather than
+       moved out of the card: a moved node is destroyed by the next re-render,
+       which is what emptied this control on the first tab click. Same label,
+       same delegated handler, same output. The two print controls share a row
+       of their own under the pills, because the pill row is already full at
+       1280 and a third control on it pushed the tab print onto a line by
+       itself. */
+    try{
+      var _bar2=host.querySelector('.secbar');
+      if(_bar2){
+        var _row=_bar2.querySelector('.mdprintrow');
+        if(!_row){ _row=document.createElement('div'); _row.className='mdprintrow'; _bar2.appendChild(_row); }
+        var _mp=_bar2.querySelector('#mdPrint');
+        var _bbtn=_row.querySelector('#mdBrief');
+        if(!_bbtn){
+          _bbtn=document.createElement('button');
+          _bbtn.type='button'; _bbtn.id='mdBrief'; _bbtn.className='mdprint mdbrief';
+          _bbtn.setAttribute('data-brief','1');
+          _bbtn.textContent='Print the record brief';
+          _bbtn.title=MDBRIEFNOTE;
+        }
+        var _bn=_row.querySelector('.mdbriefnote');
+        if(!_bn){
+          _bn=document.createElement('span');
+          _bn.className='small mdbriefnote';
+          _bn.textContent=MDBRIEFNOTE;
+        }
+        /* one fixed order in the row on every render: brief, tab print, note */
+        _row.appendChild(_bbtn);
+        if(_mp) _row.appendChild(_mp);
+        _row.appendChild(_bn);
+      }
+    }catch(e){}
     /* the dosage-form picker rides the title line, beside the print control */
     var _fc=document.getElementById('formCtl');
     var _rh2=host.querySelector('.rhead');
@@ -8167,6 +8204,9 @@ function leaveCardToList(){
 window.leaveCardToList=leaveCardToList;
 /* the tab bar's print names the tab it prints. A short word per tab, because the
    bar is one row: "Finished-product tests" would push the pills off it. */
+/* the sentence the print-brief control carries, the same words the card's own
+   bar used to show under it (build/studio.js, briefBar) */
+var MDBRIEFNOTE='The record on one A4 sheet, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.';
 var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','Properties':'properties','References & Source Records':'sources'};
 function mdPrintLabel(name){
   var b=document.getElementById('mdPrint'); if(!b) return;
@@ -8828,7 +8868,7 @@ function mergedUI(a){
        block and the reference list. The prose follows the table now. */
     var order=[['Formula Composition',true],['Formula Summary',true],['Scientific Rationale',false],
                ['Product & Market Information',false],
-               ['Performance Testing Considerations',false],['Export & Reports',false]];
+               ['Performance Testing Considerations',false]];
     function sectOf(el){
       var c=(el.className||'').toString();
       /* the card carries one sentence about the first trial: it says the trial
@@ -9246,6 +9286,9 @@ function mergedUI(a){
       if(/^Coating parameters/i.test(sm)) return 'Development Trials';
       if(/^(Calculation steps|How the numbers were calculated)/i.test(sm)) return 'Calculation & Traceability';
       if(/^(References|US regulatory|Chemical data)/i.test(sm)) return 'References & Source Records';
+      /* the record's own provenance table names the Sources tab it belongs to:
+         it was left in Composition because no rule read its heading */
+      if(/^Sources and data status/i.test(sm)) return 'References & Source Records';
       if(/^Cautions/i.test(sm)) return 'Risk Assessment';
       return 'Composition';
     }
@@ -9323,6 +9366,44 @@ function mergedUI(a){
     var top=el;
     while(top.parentNode&&top.parentNode!==host) top=top.parentNode;
     if(top.parentNode===host) host.insertBefore(el,top);
+  });
+  /* two blocks leave the tabs in step 4. The record's provenance table names
+     the Sources tab and goes there; it sat inside the calculation stack, which
+     is why it rendered inside the Calculation panel on some records and not at
+     all on others. The print-brief control stops being a section of Composition
+     and becomes a control in the tab bar, beside the per-tab print: same
+     button, same output. Both are moved before the walk, so neither is
+     classified into a tab at all. */
+  Array.prototype.forEach.call(Array.prototype.slice.call(host.querySelectorAll('[data-briefbar]')),function(el){
+    if(el.parentNode) el.parentNode.removeChild(el);
+  });
+  var _provSeen=false;
+  Array.prototype.forEach.call(host.querySelectorAll('details'),function(d){
+    var _s0=d.querySelector('summary'); if(!_s0) return;
+    if(/^Sources and data status/i.test((_s0.textContent||'').replace(/\s+/g,' ').trim())) _provSeen=true;
+  });
+  /* one fixed rule across records: every card carries the provenance table. A
+     card whose own renderer never drew it gets the same component, built from
+     the same function, so the block sits in the same tab on every record
+     instead of appearing on some and missing on others. */
+  if(!_provSeen){
+    try{
+      var _pid=(window.S&&window.S.id)||null;
+      var _prec=_pid?((window.byId&&window.byId[_pid])||((window.DATA||[]).filter(function(x){return x.id===_pid;})[0])):null;
+      if(_prec&&typeof provTable==='function'){
+        var _pd=document.createElement('details');
+        _pd.innerHTML='<summary>Sources and data status</summary><div class="body">'+provTable(_prec)+'</div>';
+        host.appendChild(_pd);
+      }
+    }catch(e){}
+  }
+  Array.prototype.forEach.call(Array.prototype.slice.call(host.querySelectorAll('details')),function(d){
+    var _sm0=d.querySelector('summary'); if(!_sm0) return;
+    if(!/^Sources and data status/i.test((_sm0.textContent||'').replace(/\s+/g,' ').trim())) return;
+    if(d.parentNode===host) return;
+    var _top=d;
+    while(_top.parentNode&&_top.parentNode!==host) _top=_top.parentNode;
+    if(_top.parentNode===host) host.insertBefore(d,_top);
   });
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
@@ -9542,6 +9623,10 @@ function mergedUI(a){
     else { var _rh=host.querySelector('.rhead'); if(_rh) _rh.appendChild(_pb); else host.appendChild(_pb); }
     mdPrintLabel(active);
   }
+  /* step 4: the print-brief control rides this bar too. This function rebuilds
+     the bar on every tab click, and the bar's own contents are wiped by the line
+     above, so the control is put back here as well as in mdEnsurePrint. */
+  try{ if(typeof mdEnsurePrint==='function') mdEnsurePrint(); }catch(e){}
   if(!host.querySelector('#mdPrintHead')){
     var _ph=document.createElement('div');
     _ph.id='mdPrintHead';
