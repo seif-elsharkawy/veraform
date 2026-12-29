@@ -610,6 +610,20 @@ var REFLOC_MORE12={
 };
 (function(){for(var k in REFLOC_MORE12){REFLOC[k]=REFLOC[k]||{};for(var s12 in REFLOC_MORE12[k]){REFLOC[k][s12]=REFLOC_MORE12[k][s12];}}})();
 
+/* THE VALSARTAN-HCTZ PATENT: the US publication's own PDF from the patent
+   office image store. Example 1 is on printed page 7 and prints the 150.0 mg
+   tablet the record carries. */
+var REFLOC_MORE13={
+ "valsartan-hctz": {
+  "s-7orhao5hwv": {
+   "loc": "p.7, Example 1",
+   "what": "Example 1 on printed page 7, the 150.0 mg tablet: valsartan 80.0 mg (53.3%), hydrochlorothiazide 12.5 mg (8.3%), colloidal anhydrous silica 1.5 mg (1.0%), microcrystalline cellulose 31.5 mg (21.0%), crospovidone 20.0 mg (13.3%), magnesium stearate 4.5 mg (3.0%), with the 300.0 mg tablet of Example 2 beside it",
+   "read": "2026-12-29"
+  }
+ }
+};
+(function(){for(var k in REFLOC_MORE13){REFLOC[k]=REFLOC[k]||{};for(var s13 in REFLOC_MORE13[k]){REFLOC[k][s13]=REFLOC_MORE13[k][s13];}}})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
@@ -623,8 +637,6 @@ var REFLOC_MISSING=[
   "why": "the dose is placed (section 2), but the record's solubility sentence, \"practically insoluble in water\", is not in this label: section 11 says \"insoluble in aqueous solutions of pH 4 and below\" and \"very slightly soluble\". Recorded here, not corrected, because this pass does not change a figure"},
  {"record": "berberine-300", "id": "s-rgsrmmkxx6",
   "why": "the fetched Google Patents page carries the front matter and the claims only; Example 1 did not load, so the composition was not seen"},
- {"record": "valsartan-hctz", "id": "s-7orhao5hwv",
-  "why": "the record names Example 1 for a 150.0 mg tablet, and the fetched page's Example 1 formulation does not print that 150.0 mg composition; no example was recorded rather than a nearest one"},
  {"record": "atorvastatin-80", "id": "s-32zlmy7dhr",
   "why": "Table 1 has no plain atorvastatin row; its only atorvastatin entry is the amlodipine/atorvastatin combination (Caduet), so no row was recorded for a plain 80 mg record"},
  {"record": "berberine-300", "id": "s-32zlmy7dhr",
