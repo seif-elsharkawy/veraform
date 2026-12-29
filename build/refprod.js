@@ -5399,7 +5399,7 @@ var REFPROD={
     },
     "usRld": {
      "state": "none",
-     "finding": "The Orange Book has no 500 mg immediate-release acetaminophen tablet. OTC monograph acetaminophen products are not listed as RLDs; the only oral-tablet RLD in the file is TYLENOL 650MG TABLET, EXTENDED RELEASE (KENVUE BRANDS, N019872, Jun 8, 1994), a different strength and release type. No RLD or TE code can be claimed for a 500 mg immediate-release tablet.",
+     "finding": "The Orange Book has no 500 mg immediate-release acetaminophen tablet. OTC monograph acetaminophen products are not listed as RLDs; the only oral-tablet entry in the file is a 650 mg extended-release product, a different strength and release type, so it is not this record\u2019s reference and is not named here. No RLD or TE code can be claimed for a 500 mg immediate-release tablet.",
      "src": "ob--paracetamol"
     },
     "label": {

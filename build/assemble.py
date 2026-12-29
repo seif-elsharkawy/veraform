@@ -185,7 +185,7 @@ def main():
     trace = read("trace.js")
     srcp = read("srcrec.js")
     drf = read("draft-store.js") + "\n;\n" + read("drafts.js")
-    refp = read("refprod.js")
+    refp = read("refprod.js") + "\n" + read("refprod-eddb.js")
     ev = ("var EVIDENCE=" + json.dumps(
               json.load(open(os.path.join(HERE, "evidence.json"), encoding="utf-8")),
               ensure_ascii=False, separators=(",", ":")) + ";\n" + read("evidence.js"))

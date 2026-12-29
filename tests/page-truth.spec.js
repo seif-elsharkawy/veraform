@@ -664,6 +664,193 @@ test.describe('help page: what it promises, the page does', () => {
   });
 });
 
+
+// ---------------------------------------------------------------------------
+// the reference product: the card must not point at a product that is not its own
+// ---------------------------------------------------------------------------
+//
+// Paracetamol 500 mg immediate-release printed TYLENOL 650 mg extended-release
+// as its reference product while Panadol 500 mg sat in the record's sources. A
+// record that points at the wrong product is worse than one that points at
+// nothing, so three things are asserted here, for every record:
+//
+//   * the product the block carries matches the record's strength, release type
+//     and dosage form, or the block says in words that it does not;
+//   * the originator claim comes from the EDA record's licensor holder and
+//     registration type, and a record whose two fields do not establish one says
+//     so instead of naming a brand;
+//   * the Egyptian register record is printed before the US listing, and the
+//     product's own storage and the record's storage are each labelled by source.
+
+const refBlock = (page) => card(page).locator('.refblock').first();
+
+// refBlock() is pure: it reads the record and the two reference files and
+// returns markup. Rendering every block in one page load is what makes a check
+// of all fifty-odd records cheap enough to keep in the suite.
+async function allRefBlocks(page) {
+  return page.evaluate(() =>
+    (window.DATA || []).map((a) => ({
+      id: a.id,
+      name: a.name,
+      html: typeof refBlock === 'function' ? refBlock(a) : '',
+      state: (function () {
+        const e = (typeof eddbEntry === 'function') ? eddbEntry(a.id) : null;
+        const r = (typeof refEntry === 'function') ? refEntry(a.id) : null;
+        return (e && e.state) || (r && r.state) || (r || e ? 'found' : 'unlooked');
+      })(),
+      orig: (function () {
+        const e = (typeof eddbEntry === 'function') ? eddbEntry(a.id) : null;
+        return e && e.orig ? e.orig.verdict : null;
+      })(),
+      edaFit: (function () {
+        const e = (typeof eddbEntry === 'function') ? eddbEntry(a.id) : null;
+        return e ? edaFit(a, e) : null;
+      })(),
+    }))
+  );
+}
+
+const plain = (html) => String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+
+test('every reference block matches its record, or says in words that it does not', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  let checked = 0;
+  let matched = 0;
+  for (const b of blocks) {
+    if (!b.html) continue;
+    checked++;
+    const text = plain(b.html);
+    if (b.state !== 'found') continue;
+    if (b.orig && b.orig !== 'originator') {
+      expect(text, `${b.id}: the EDA record does not establish an originator and the block does not say so`)
+        .toContain('No originator brand is established for this record');
+    }
+    if (!b.edaFit) continue;
+    if (b.edaFit.ok === false) {
+      expect(text, `${b.id}: the register product does not match the record and the block does not say so`)
+        .toContain('This register product is not this record');
+    } else if (b.edaFit.ok === true) {
+      matched++;
+    }
+  }
+  expect(checked, 'no reference blocks were rendered at all').toBeGreaterThan(20);
+  // every record the register reading covers carries a product that matches it;
+  // a record that stops matching has to go through the branch asserted above
+  expect(matched, 'the register products no longer match their records').toBeGreaterThan(20);
+});
+
+test('a block prints the Egyptian register record before the US listing', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  let both = 0;
+  for (const b of blocks) {
+    const text = plain(b.html);
+    const iEda = text.indexOf('The EDA register record');
+    const cands = [text.indexOf('US Orange Book entry'), text.indexOf('US reference listed drug')].filter((i) => i >= 0);
+    if (iEda < 0 || !cands.length) continue;
+    both++;
+    expect(iEda, `${b.id}: the US listing is printed before the Egyptian record`).toBeLessThan(Math.min(...cands));
+  }
+  expect(both, 'no record carries both an Egyptian record and a US listing').toBeGreaterThan(10);
+});
+
+test('the product\u2019s own storage and the record\u2019s storage are each labelled by source', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  let withBoth = 0;
+  for (const b of blocks) {
+    const text = plain(b.html);
+    if (text.indexOf('Storage, the product\u2019s own record') < 0) continue;
+    withBoth++;
+    expect(text, `${b.id}: the register storage is printed without the record's own storage beside it`)
+      .toContain('Storage, as this record holds it');
+    // a register record that states no storage says so rather than leaving it out
+    expect(text, `${b.id}: no source is printed for the register record`).toContain('EDA register (EDDB) product record');
+  }
+  expect(withBoth, 'no block printed the product\u2019s own storage').toBeGreaterThan(20);
+});
+
+test('no block implies an EDA dissolution method', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  let n = 0;
+  for (const b of blocks) {
+    const text = plain(b.html);
+    if (text.indexOf('EDA register (EDDB) product record') < 0) continue;
+    n++;
+    expect(text, `${b.id}: the register section carries no dissolution line`).toContain('No EDA database carries a dissolution method');
+  }
+  expect(n).toBeGreaterThan(20);
+});
+
+test('paracetamol 500 mg leads with Panadol, and the Tylenol listing is headed as not its reference', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const text = plain(await refBlock(page).innerHTML());
+  expect(text).toContain('Panadol 500 mg');
+  expect(text).toContain('originator brand');
+  expect(text).toContain('27330');
+  // the US listing still appears, and says what it is
+  const us = plain(
+    await page.locator('#card .mdpanel[data-tab="References & Source Records"] .kv').first().textContent()
+  );
+  expect(us).toMatch(/not this record.s reference product/i);
+  expect(us).toContain('650 mg');
+  // and the finding the block carries names no brand at all
+  const finding = await page.evaluate(() => REFPROD.byId.paracetamol.ref.usRld.finding);
+  expect(finding).not.toMatch(/TYLENOL/i);
+});
+
+test('an EDA record that does not establish the originator says so, and names no reference product', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  const byId = Object.fromEntries(blocks.map((b) => [b.id, plain(b.html)]));
+
+  // a Local registration under a local licensor: the trade name is not the claim
+  expect(byId['azithromycin-250']).toContain('No originator brand is established for this record');
+  expect(byId['azithromycin-250']).toContain('Not Marketed');
+  expect(byId['azithromycin-250']).toContain('which is not the originator');
+  // a Local registration on a vitamin product
+  expect(byId['vitamind3']).toContain('No originator brand is established for this record');
+  // Under License with no licensor holder named on the record
+  expect(byId['metformin']).toContain('No originator brand is established for this record');
+  expect(byId['metformin']).toContain('names no licensor holder');
+  // Bulk and Secondary Bulk are not finished-product registrations
+  expect(byId['rosuvastatin']).toContain('Bulk');
+  expect(byId['losartan-100']).toContain('Secondary Bulk');
+  // and an Under License record with the brand's own holder is still the originator
+  expect(byId['paracetamol']).toContain('originator brand');
+});
+
+test('semaglutide has no EDA register record and the card prints none', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'semaglutide');
+  const text = plain(await refBlock(page).innerHTML());
+  expect(text).toContain('No EDA register record');
+  expect(text).toContain('Every search returned No Data Found');
+  // the retracted registration is explained, not printed as current
+  expect(text).toContain('What this card said before');
+  expect(text, 'a registration row was printed for a product the register does not hold')
+    .not.toContain('Marketing status');
+});
+
+test('celecoxib: the 200 mg capsule record carries Celebrex, the 200 mg tablet record carries no reference', async ({ page, context }) => {
+  await routePage(context);
+  await openRecord(page, 'paracetamol');
+  const blocks = await allRefBlocks(page);
+  const byId = Object.fromEntries(blocks.map((b) => [b.id, plain(b.html)]));
+  expect(byId['celecoxib']).toContain('Celebrex');
+  expect(byId['celecoxib']).toContain('originator brand');
+  expect(byId['celecoxib-200-tablet']).toContain('none found');
+  expect(byId['celecoxib-200-tablet']).toContain('hard gelatin capsule');
+});
+
 // ---------------------------------------------------------------------------
 // claims this suite cannot test, and why
 // ---------------------------------------------------------------------------

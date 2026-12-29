@@ -1478,12 +1478,21 @@ function usRegBlock(a){
     h+='</div>';
     return h+regFoot();
   }
+  /* What the Orange Book holds is the ingredient's listing, not necessarily this
+     record's product: a 650 mg extended-release tablet stood at the top of a
+     500 mg immediate-release record as its "Reference listed drug". The listing
+     is compared with the record's own strength, release type and form first, and
+     where it does not match it is headed as what it is, in words. */
+  var fit=usFit(a,u);
   h+='<div class="kv">';
-  h+='<div><b>Reference listed drug</b>'+esc(u.brand)+' &middot; '+esc(u.appfull||u.app)+'</div>';
+  if(fit.ok!==true){
+    h+='<div class="rbwarn" data-usmismatch="1"><b>This is not this record\u2019s reference product.</b> The Orange Book holds '+esc(u.brand)+' as '+esc(prettyDF(u.df))+(fit.strengths.length?(' at '+esc(fit.strengths.join(', '))):'')+', which is '+esc(usMismatchWords(fit))+'. It is printed because it is what the file holds for the ingredient; nothing in this section is this record\u2019s reference product, its TE code or its patent position.</div>';
+  }
+  h+='<div><b>'+(fit.ok===true?'Reference listed drug':'Orange Book entry for this ingredient, not this record\u2019s reference')+'</b>'+esc(u.brand)+' &middot; '+esc(u.appfull||u.app)+'</div>';
   h+='<div><b>Dosage form and route</b>'+esc(prettyDF(u.df))+'</div>';
   h+='<div><b>Application</b>'+esc(u.appno)+(u.appdate?' &middot; '+esc(prettyDate(u.appdate)):'')+'</div>';
   h+='<div><b>Marketing status</b>'+esc(u.type==='DISCN'?'DISCN - discontinued in the Orange Book':(u.type==='RX'?'RX - prescription':(u.type==='OTC'?'OTC - over the counter':u.type)))+'</div>';
-  h+='<div><b>Reference standard</b>'+esc(u.rs==='Yes'?'Yes':'No')+'</div>';
+  h+='<div><b>Orange Book reference standard flag</b>'+esc(u.rs==='Yes'?'Yes':'No')+'</div>';
   h+='</div>';
   h+='<h3>Strength by strength</h3><div class="stack">';
   (u.str||[]).forEach(function(s){
@@ -3632,11 +3641,20 @@ function regRows(a){
     try{
       var _rr=(typeof refEntry==='function')?refEntry(a.id):null;
       var _us=_rr&&_rr.ref&&_rr.ref.usRld;
-      if(_us&&_us.finding){
-        rows.push({country:'United States', authority:'FDA', form:'\u2013',
+      if(_us&&(_us.finding||_us.state)){
+        var _fit=(typeof usFit==='function')?usFit(a,_us):{ok:null};
+        var _ok=_fit.ok===true;
+        rows.push({country:'United States', authority:'FDA',
+          form:(_ok?(formOfText(_us.dfRoute)||'\u2013'):'\u2013'),
           number:_us.applNo?String(_us.applNo):'not recorded',
-          status:(_us.state==='none'?'no product at this record\u2019s strength':'product on file'),
-          note:String(_us.finding), tone:(_us.state==='none'?'none':'part')});
+          status:(_ok?'product at this record\u2019s strength':(_fit.ok===false?'no product at this record\u2019s strength':'strength not compared')),
+          /* a listing that does not match this record is not named in this row:
+             naming it here is what let a 650 mg extended-release tablet read as
+             the reference for a 500 mg immediate-release record */
+          note:(_ok?String(_us.finding||''):(_fit.ok===false
+            ?'The Orange Book holds no product at this record\u2019s strength, release type and dosage form for this ingredient; its nearest entry is a different product and is not this record\u2019s reference.'
+            :'This record states no single strength, so the listing is not compared with it.')),
+          tone:(_ok?'part':'none')});
       }
     }catch(e){}
     if(/openFDA|FDA label|US label/i.test(all)){
@@ -7051,7 +7069,18 @@ function _mdShowPanel(name){
    push it off the first screen. */
 function rbSrc(k){
   var m=(typeof REFPROD!=='undefined'&&REFPROD.meta&&REFPROD.meta.sources)||{};
-  return m[k]||null;
+  if(m[k]) return m[k];
+  /* the register reading of 2026-12-28 carries its own source record: one page
+     of the register, cited the same way as every other, so its rows are numbered
+     in the reference list too */
+  if(k==='eddb-register'&&typeof REFPROD_EDDB!=='undefined'&&REFPROD_EDDB.meta){
+    var e=REFPROD_EDDB.meta;
+    return {type:'',
+            name:'EDA register (EDDB) product record',
+            url:e.url,retrieved:e.retrieved,
+            gated:'the register shows its results only after an image-code challenge, so a reader cannot open it again without repeating that check'};
+  }
+  return null;
 }
 function rbSrcLine(k, sec){
   var s=rbSrc(k);
@@ -7213,7 +7242,7 @@ function rbSupplement(sup, fields){
   if(sup.warning) h+='<div class="rbmsg">'+esc(sup.warning)+'</div>';
   h+='<div class="rbrow"><span class="rbk">Product</span><span class="rbv"><b>'+esc(p.tradeName||'')+'</b>'+
     (p.dosageForm?('<span class="rbsep">\u00b7</span>'+esc(p.dosageForm)):'')+
-    (p.route?('<span class="rbsep">\u00b7</span>'+esc(p.route)):'')+'</span></div>';
+    (p.route&&!/^not stated$/i.test(p.route)?('<span class="rbsep">\u00b7</span>'+esc(p.route)):'')+'</span></div>';
   h+='<div class="rbrow"><span class="rbk">Sponsor</span><span class="rbv">'+esc(p.sponsor||'not printed')+'</span></div>';
   h+='<div class="rbrow"><span class="rbk">Register</span><span class="rbv">'+esc(sup.register||'')+
     (p.registrationNumber?(' \u00b7 '+esc(p.registrationNumber)):'')+'</span></div>';
@@ -7235,6 +7264,234 @@ function refEntry(id){
   if(!e&&REFPROD_ALIAS[id]) e=REFPROD.byId[REFPROD_ALIAS[id]]||null;
   return e||null;
 }
+/* ---- the EDA register reading of 2026-12-28 --------------------------------
+   build/refprod-eddb.js carries one entry per record, read from the register's
+   own product page on 2026-12-28. It sits beside the earlier block rather than
+   replacing it, and the page prefers it where both speak: it is the newer
+   reading, and the only one that carries the two fields the originator check
+   needs - the licensor holder and the registration type.
+
+   A record can carry a state here with no entry in the earlier block (a record
+   whose register product is a different dosage form has a finding, not a
+   product), so both files are asked before a card says it was never looked up. */
+function eddbEntry(id){
+  if(typeof REFPROD_EDDB==='undefined'||!REFPROD_EDDB.byId) return null;
+  var e=REFPROD_EDDB.byId[id];
+  if(!e&&REFPROD_ALIAS[id]) e=REFPROD_EDDB.byId[REFPROD_ALIAS[id]]||null;
+  return e||null;
+}
+/* "500MG", "500.000 mg", "EQ 250MG BASE", "1000.000 I.U." -> "500 mg", "250 mg",
+   "1000 iu". Null where the text states no strength: the register prints
+   "0.000 comb" for a combination product, which is a type code, not a strength. */
+function strengthNumber(s){
+  var m=String(s==null?'':s).match(/([0-9]+(?:\.[0-9]+)?)\s*(I\.?\s?U\.?|mcg|\u00b5g|mg|g)\b/i);
+  if(!m) return null;
+  var u=m[2].toLowerCase().replace(/[.\s]/g,'');
+  if(u==='\u00b5g') u='mcg';
+  return Number(m[1])+' '+u;
+}
+/* the strength a record is, as a comparable value. A per-gram strength is not
+   compared with a milligram figure, and a combination has no single one. */
+function recordStrengthNumber(a){
+  if(!a) return null;
+  if(a.strength&&/\//.test(String(a.strength))) return null;
+  var l=strengthLabel(a);
+  if(!l||/actives|not stated/i.test(l)) return null;
+  return strengthNumber(l);
+}
+function releaseOfText(t){
+  t=String(t==null?'':t);
+  /* the Orange Book shortens it: "CAPSULE, DELAYED REL PELLETS" is a
+     delayed-release capsule, and reading only "delayed release" called it
+     immediate */
+  if(/extended[\s-]?rel|prolonged|sustained|modified[\s-]?rel|\bER\b|\bXR\b|\bSR\b/i.test(t)) return 'extended';
+  if(/delayed[\s-]?rel|enteric|gastro[\s-]?resistant/i.test(t)) return 'delayed';
+  if(/gastro-?retentive/i.test(t)) return 'gastro-retentive';
+  return 'immediate';
+}
+function formOfText(t){
+  t=String(t==null?'':t);
+  if(/capsule/i.test(t)) return 'capsule';
+  if(/tablet/i.test(t)) return 'tablet';
+  if(/gel\b|gel$/i.test(t)) return 'gel';
+  return '';
+}
+/* the form this record is, read from its own title first: the record's name says
+   "capsule" or "tablet" where its composition block cannot */
+function ownFormWord(a){
+  var n=String((a&&a.name)||'');
+  if(/capsule/i.test(n)) return 'capsule';
+  if(/tablet/i.test(n)) return 'tablet';
+  if(/gel/i.test(n)) return 'gel';
+  var f=recForm(a);
+  /* a documented composition states no formula, so it states no form either:
+     the reference's form is then not compared with a guess */
+  return f==='docgap'?'':f;
+}
+/* The release type this record is, from the markers its own title carries. Null
+   where the record carries none: "immediate" is the default bucket the strength
+   strip groups by, not a statement the record made, and a default is not used to
+   contradict a register product that says gastro-resistant. */
+function ownReleaseWord(a){
+  var t=String((a&&a.name)||'')+' '+(((a&&a.aliases)||[]).join(' '));
+  var m=t.match(/gastro-?\s?resistant|gastro-?\s?retentive|sustained[\s-]?release|extended[\s-]?release|modified[\s-]?release|delayed[\s-]?release|prolonged[\s-]?release|enteric/i);
+  if(m) return releaseOfText(m[0]);
+  var c=(a&&a.capsule)||{};
+  if(/sr_pellets|enteric/i.test(String(c.state||''))) return 'delayed';
+  return null;
+}
+/* whether this record holds a formula for that form at all: a reference in a
+   form the record also builds is not a different product */
+function recHasForm(a,form){
+  if(!a||!form) return false;
+  if(form==='gel') return !!a.gel;
+  if(form==='capsule'){
+    var c=a.capsule||{};
+    return !!(c.primary||c.state==='full'||c.state==='qualitative'||c.state==='sr_pellets'||c.state==='softgel'||c.state==='brands_only');
+  }
+  if(form==='tablet') return !!((a.formula&&a.formula.length)||a.tw);
+  return false;
+}
+/* Does the register product this card carries match the record's own strength,
+   release type and form? Returns ok:true, ok:false with the reasons in words, or
+   ok:null where the record states no single strength and no comparison is
+   possible. The card prints the reasons verbatim, so a mismatch can never be
+   read as the record's reference. */
+function edaFit(a,e){
+  if(!e||!e.reg) return {ok:null,why:[]};
+  var recS=recordStrengthNumber(a), candS=strengthNumber(e.strength);
+  var recR=ownReleaseWord(a), candR=releaseOfText(e.form);
+  var recF=ownFormWord(a), candF=formOfText(e.form);
+  var why=[];
+  if(recS&&candS&&recS!==candS) why.push('The register record at this strength is '+candS+', and this record is '+recS+'.');
+  if(recR&&recR!==candR) why.push('The register record is '+candR+'-release, and this record is '+recR+'-release.');
+  if(recF&&candF&&recF!==candF&&!recHasForm(a,candF)) why.push('The register record is a '+candF+', and this record holds no '+candF+' formula.');
+  if(!why.length) return {ok:true,why:[]};
+  return {ok:false,why:why};
+}
+/* The Orange Book entry, read the same way. The two shapes in this build differ:
+   the Orange Book block carries one row per strength (str[]), and the reference
+   block's own summary carries a single strength and dosage form. */
+function usCandidates(u){
+  var out=[];
+  if(u&&u.str&&u.str.length){
+    u.str.forEach(function(s){ out.push({s:s.s,df:s.df||u.df||''}); });
+  } else if(u&&(u.strength||u.dfRoute||u.df)){
+    out.push({s:u.strength||'',df:u.dfRoute||u.df||''});
+  }
+  return out;
+}
+function usFit(a,u){
+  var cands=usCandidates(u);
+  var recS=recordStrengthNumber(a);
+  var recR=ownReleaseWord(a);
+  var recF=ownFormWord(a);
+  var strengths=cands.map(function(c){ return strengthNumber(c.s); }).filter(Boolean);
+  var candForm=formOfText((u&&(u.dfRoute||u.df))||'');
+  var candRel=releaseOfText((u&&(u.dfRoute||u.df))||'');
+  /* nothing to compare against: an entry that names no strength and no form is
+     not evidence either way */
+  if(!cands.length){
+    return {ok:null,recStrength:recS,recRelease:recR,recForm:recF,strengths:strengths,candForm:candForm,candRelease:candRel};
+  }
+  if(!recS){
+    return {ok:null,recStrength:null,recRelease:recR,recForm:recF,strengths:strengths,candForm:candForm,candRelease:candRel};
+  }
+  var sOk=strengths.length?(strengths.indexOf(recS)>=0):null;
+  var relOk=recR?cands.some(function(c){ return releaseOfText(c.df)===recR; }):null;
+  var fOk=recF?cands.some(function(c){ return formOfText(c.df)===recF; }):null;
+  var ok=(sOk!==false)&&(relOk!==false)&&(fOk!==false||recHasForm(a,formOfText(cands[0]&&cands[0].df)));
+  return {ok:ok,strengthOk:sOk,releaseOk:relOk,formOk:fOk,recStrength:recS,recRelease:recR,recForm:recF,
+          strengths:strengths,candForm:candForm,candRelease:candRel};
+}
+/* why the listing is not this record's reference, in one clause */
+function usMismatchWords(fit){
+  var bits=[];
+  if(!fit.recStrength) bits.push('this record states no single strength, so the listing is not compared with it');
+  else if(fit.strengthOk===false) bits.push('a different strength ('+(fit.strengths.join(', ')||'none listed')+' against this record\u2019s '+fit.recStrength+')');
+  if(fit.releaseOk===false) bits.push('a different release type ('+fit.candRelease+' against '+fit.recRelease+')');
+  /* the record states no release type, so it is not contradicted; the listing's
+     own release is still printed, because it is part of why it is not this
+     record's product */
+  else if(fit.releaseOk===null&&fit.candRelease&&fit.candRelease!=='immediate') bits.push((/^[aeiou]/.test(fit.candRelease)?'an ':'a ')+fit.candRelease+'-release listing, where this record states no release type');
+  if(fit.formOk===false) bits.push('a different dosage form ('+(fit.candForm||'not stated')+' against '+fit.recForm+')');
+  return bits.join(', and ');
+}
+/* the product as the two readings together show it: the register record where it
+   speaks, the earlier reading where it is silent, each field keeping its source */
+function edaProduct(ref,e){
+  var eda=(ref&&ref.eda)||{};
+  var lic=[];
+  if(e&&e.chain){
+    e.chain.forEach(function(c){
+      if(/licensor/i.test(String(c.role||''))) lic.push(c.name+(c.country?(' ('+c.country+')'):''));
+    });
+  }
+  if(!lic.length&&eda.licensor) lic=eda.licensor.slice();
+  var mkt=[];
+  if(e&&e.mkt) mkt=[e.mkt,e.mktType,e.licence].filter(Boolean);
+  else if(eda.mktStatus) mkt=eda.mktStatus.slice();
+  var strength=(e&&e.strength)?String(e.strength):String(eda.strength||'');
+  if(/^0(\.0+)?\s*comb$/i.test(strength)) strength='';
+  return {
+    trade:(e&&e.trade)||eda.trade||'',
+    strength:strength,
+    form:(e&&e.form)||eda.dosageForm||'',
+    route:(e&&e.route)||eda.route||'',
+    reg:(e&&e.reg)||eda.reg||'',
+    regType:(e&&e.regType)||eda.regType||'',
+    applicant:(e&&e.applicant)||eda.manufacturer||eda.applicant||'',
+    licensor:lic,
+    chain:(e&&e.chain)||null,
+    mkt:mkt,
+    shelf:(e&&e.shelf)||'',
+    storage:(e&&e.storage)||null,
+    physical:(e&&e.physical)||'',
+    pack:(e&&e.pack)||'',
+    orig:(e&&e.orig)||null,
+    retrieved:(e&&e.retrieved)||(ref&&ref.retrieved)||'',
+    register:!!(e&&e.reg)
+  };
+}
+function rbRow(k,v){
+  return '<div class="rbrow"><span class="rbk">'+esc(k)+'</span><span class="rbv">'+v+'</span></div>';
+}
+/* the registration chain, one row per role, in the register's own order */
+function rbChainRows(chain){
+  var order=[],by={};
+  (chain||[]).forEach(function(c){
+    var r=String(c.role||'');
+    if(!by[r]){ by[r]=[]; order.push(r); }
+    by[r].push(c.name+(c.country?(' ('+c.country+')'):''));
+  });
+  return order.map(function(r){ return rbRow(r,esc(by[r].join('; '))); }).join('');
+}
+/* The register record of this product, printed first: it is the product's own
+   document, and the originator check is made on two of its fields. A field the
+   record leaves empty is printed as not stated; nothing is filled in from
+   another database. No EDA database carries a dissolution method, so the line
+   says that rather than printing one. */
+function rbEdaSection(a,p,isOrig){
+  if(!p||!p.register) return '';
+  var src=rbSrcLine('eddb-register');
+  var h='<div class="rbsec rbeda"><div class="rbk2">'+
+    (isOrig?'The EDA register record':'What the EDA register holds at this strength, which is not the originator')+'</div>';
+  /* one citation for the section: every row under it is that one record, and the
+     row that carries the storage line does not need to cite it a second time */
+  if(src) h+='<div class="rbsrcnote">'+src+'</div>';
+  h+=rbRow('Registration',esc(p.reg)+(p.regType?(' \u00b7 '+esc(p.regType)):'')+' \u00b7 Egypt');
+  if(p.applicant) h+=rbRow('Applicant',esc(p.applicant));
+  h+=rbChainRows(p.chain);
+  if(p.mkt&&p.mkt.length) h+=rbRow('Marketing status',esc(p.mkt.join(' \u00b7 ')));
+  if(p.shelf) h+=rbRow('Shelf life',esc(p.shelf));
+  h+=rbField('Storage, the product\u2019s own record',{v:p.storage?p.storage.v:null,
+    reason:p.storage?p.storage.reason:'the register record prints no storage field'});
+  if(p.physical) h+=rbRow('Physical',esc(p.physical));
+  if(p.pack) h+=rbRow('Packaging',esc(p.pack));
+  h+=rbRow('Dissolution','<span class="rbnull">Not stated. No EDA database carries a dissolution method, so none is printed for this product.</span>');
+  h+='</div>';
+  return h;
+}
 /* A record with no entry has to say why in words. Either the register lookup
    was made for a sibling form and not for this one, or none was made at all:
    a blank would read as "not registered", which is a different claim. */
@@ -7243,7 +7500,7 @@ function refNoEntryWhy(a){
   try{
     apiSiblingsAnyForm(a).forEach(function(x){
       if(sib) return;
-      var e=refEntry(x.id);
+      var e=refEntry(x.id)||eddbEntry(x.id);
       if(e&&(e.reg||e.trade)) sib=e;
     });
   }catch(e){}
@@ -7303,50 +7560,95 @@ function rbTabs(eda){
    finding and carries its date; a register nobody searched is not a finding,
    and prints no date. A record whose reference exists (found here, or approved
    outside Egypt) gets no line: its block states it. */
+/* where a record's reference stands, from the two files together */
+function refStateOf(id){
+  var r=refEntry(id), e=eddbEntry(id);
+  var st=(e&&e.state)||(r?String(r.state||(r.ref&&r.ref.eda&&r.ref.eda.state)||''):'');
+  return {base:r,eddb:e,state:st||((r||e)?'found':'')};
+}
+/* The reference product, in one line on the face of the card. The block that
+   carries the register reading sits inside the Composition panel's collapsed
+   Product & Market Information section, so a reader meeting the card would see
+   nothing about a reference product at all. Three claims, three lines: a
+   register that was searched and came back empty is a finding and carries its
+   date; a register nobody searched is not a finding, and prints no date; and a
+   register record whose two originator fields do not establish the originator is
+   said plainly, because the brand name alone must never carry that claim. */
 function refFaceLine(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
-  var r=refEntry(a.id);
-  var st=r?String(r.state||(r.ref&&r.ref.eda&&r.ref.eda.state)||''):'';
-  if(r&&st!=='none') return '';
-  if(!r){
+  var s=refStateOf(a.id), r=s.base, e=s.eddb;
+  var when=(e&&e.retrieved)||(r&&r.ref&&r.ref.retrieved)||(r&&r.retrieved)||'';
+  if(!r&&!e){
     return '<b>No reference product</b> on file for this active and strength. The EDA register has not been searched for this record, so this is not a finding that none exists.';
   }
-  var when=String((r.ref&&r.ref.retrieved)||r.retrieved||'');
-  return '<b>No reference product</b> was found in Egypt or outside it for this active and strength.'
-    +(when?(' EDA register searched '+esc(when)+'.'):'');
+  if(s.state==='not_in_register'){
+    return '<b>No EDA register record</b> for this product: the register was searched'+(when?(' on '+esc(when)):'')+
+      ' by trade name, by generic name and by the registration number this card used to carry, and holds no semaglutide product. This card prints no Egyptian registration for it.';
+  }
+  if(s.state==='none'){
+    var f=(e&&e.finding)||'';
+    if(f) return '<b>No reference product</b> for this record. '+esc(f);
+    return '<b>No reference product</b> was found in Egypt or outside it for this active and strength.'
+      +(when?(' EDA register searched '+esc(when)+'.'):'');
+  }
+  var o=e&&e.orig;
+  if(o&&o.verdict&&o.verdict!=='originator'){
+    if(o.verdict==='not_originator'){
+      return '<b>No originator reference product</b> is established for this record: the EDA record is a '+
+        esc(String(e.regType||'').toLowerCase())+' registration, licensed to '+esc((o.licensor||'a local company'))+
+        ', so it is not the originator brand whatever the trade name says.';
+    }
+    return '<b>No originator reference product</b> is established for this record: the licensor holder and the registration type on the EDA record do not establish one.';
+  }
+  return '';
 }
 function refBlock(a){
   if(!a||typeof REFPROD==='undefined'||!REFPROD.byId) return '';
-  var r=refEntry(a.id);
+  var s=refStateOf(a.id), r=s.base, e=s.eddb;
   var m=REFPROD.meta||{};
-  if(!r){
+  if(!r&&!e){
     return '<div class="refblock" data-ref="unlooked"><div class="rbhead"><span class="rblab">Reference product</span>'+
       /* this branch is a card that was never looked up: printing the file's own
          generation date as a retrieval claimed a reading this card never made */
       '<span class="rbsrc">EDA register. This card was not looked up individually, so no retrieval date is printed here'+(m.generated?(', and the file behind this page was generated on '+esc(m.generated)):'')+'. The register shows its results only after an image-code challenge, so a reading is taken by hand; re-checking means repeating the search.</span></div>'+
       '<div class="rbmsg">'+esc(refNoEntryWhy(a))+'</div></div>';
   }
-  var ref=r.ref||{};
+  var ref=(r&&r.ref)||{};
   var eda=ref.eda||{};
+  var state=s.state;
+  var when=(e&&e.retrieved)||ref.retrieved||(r&&r.retrieved)||'';
   /* a per-card retrieval, never the file's generation date: a card that holds no
      reading of its own prints no date rather than borrowing the file's */
-  var when=ref.retrieved||r.retrieved||'';
-  var h='<div class="refblock" data-ref="'+esc(r.state||eda.state||'found')+'">';
-  h+='<div class="rbhead"><span class="rblab">Reference product</span><span class="rbsrc">EDA register'+(when?(', retrieved '+esc(when)):'')+'. The register shows its results only after an image-code challenge, so this is a single reading taken by hand; re-checking means repeating the search.'+'</span></div>';
+  var headSrc='EDA register'+(when?(', retrieved '+esc(when)):'')+'. The register shows its results only after an image-code challenge, so this is a single reading taken by hand; re-checking means repeating the search.';
+  var h='<div class="refblock" data-ref="'+esc(state)+'">';
 
-  var state=r.state||eda.state||'found';
   if(state!=='found'){
-    var finding=r.finding||eda.finding||'';
-    var rr=r.ref||{};
-    var fr=rr.foreignRef, sup=rr.supplementRef, ff=rr.fields||{};
+    var finding=(e&&e.finding)||(r&&r.finding)||eda.finding||'';
+    var corr=(e&&e.correction)||(r&&r.correction)||ref.correction||'';
+    var fr=ref.foreignRef, sup=ref.supplementRef, ff=ref.fields||{};
+    var msgUsedFinding=false;
+    var lab={none:'Reference product: none found','not_in_register':'Reference product: no register record',foreign_reference:'Reference product'}[state]||'Reference product';
+    h+='<div class="rbhead"><span class="rblab">'+esc(lab)+'</span><span class="rbsrc">'+headSrc+'</span></div>';
     if(state==='foreign_reference'){
       h+='<div class="rbmsg">No originator product is registered in Egypt at this strength. The reference below is approved by a regulator outside Egypt and is marked as such: it is not an Egyptian registration.</div>';
+    } else if(state==='not_in_register'){
+      h+='<div class="rbmsg"><b>No EDA register record.</b> The register holds no record of this product, so this card prints no Egyptian registration for it. What the register was asked, and what it answered, is below.</div>';
+    } else if(e&&e.state==='none'&&finding){
+      /* a finding written for this record says what it found, and the card
+         prints it rather than a blanket sentence about every market */
+      h+='<div class="rbmsg">'+esc(finding)+'</div>';
+      msgUsedFinding=true;
     } else {
       h+='<div class="rbmsg">No reference product was found in Egypt or outside it at this record\u2019s strength, so this record has none to compare against.</div>';
     }
-    if(finding) h+='<details class="rbdet"><summary class="rbsum">What the search returned</summary>'+
-      '<div class="rbsec"><div class="rbtxt">'+esc(finding)+'</div>'+(eda.src?rbSrcLine(eda.src):'')+'</div></details>';
-    h+='<div class="rbsec">'+rbTabs(eda)+'</div>';
+    if(finding&&!msgUsedFinding) h+='<details class="rbdet"><summary class="rbsum">What the search returned</summary>'+
+      '<div class="rbsec"><div class="rbtxt">'+esc(finding)+'</div>'+
+      /* a search result can name the products the file does hold. Where the
+         record has none, that sentence says in words that they are not it, so a
+         named brand cannot be read as this record's reference */
+      (state==='none'&&!(e&&e.state==='none')?'<div class="rbnote">Any product named above is what the file holds for a different strength, dosage form or release type. None of them is this record\u2019s reference.</div>':'')+
+      (eda.src?rbSrcLine(eda.src):'')+'</div></details>';
+    if(r&&state!=='not_in_register') h+='<div class="rbsec">'+rbTabs(eda)+'</div>';
     if(fr) h+=rbForeign(fr);
     if(sup) h+=rbSupplement(sup, ff);
     if(fr||sup){
@@ -7362,27 +7664,44 @@ function refBlock(a){
       if(ff.labData&&ff.labData.v!=null) h+=rbField('Lab data',ff.labData);
       h+='</div></details>';
     }
-    /* the conflict heading the record carries, on this branch too: the state
-       and its sentences are the record's, not the Egyptian branch's */
-    var corr=ref.correction||r.correction;
-  /* a sentence the record used to carry, with why it changed: kept out of the
-     conflict list, which names two sources that disagree and what disagreed */
-  if(corr) h+='<div class="rbsec rbcorr"><div class="rbk2">What this card said before, and why it changed</div><div class="rbtxt">'+esc(corr)+'</div></div>';
-  h+=rbConflictBlock(ref);
-    if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
-    if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
+    /* a sentence the record used to carry, with why it changed: kept out of the
+       conflict list, which names two sources that disagree and what disagreed */
+    if(corr) h+='<div class="rbsec rbcorr"><div class="rbk2">What this card said before, and why it changed</div><div class="rbtxt">'+esc(corr)+'</div></div>';
+    /* what the older block carried for a registration the register does not
+       hold is not printed as current: the correction above says what changed */
+    if(state!=='not_in_register'){
+      h+=rbConflictBlock(ref);
+      if(r&&r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
+      if(r&&r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
+    }
     h+='</div>';
     return h;
   }
+
   var us=ref.usRld||{};
   var f=ref.fields||{};
+  var p=edaProduct(ref,e);
+  var orig=p.orig;
+  var isOrig=!orig||orig.verdict==='originator';
+  var fit=edaFit(a,e);
   var comp=(f.qualitativeComposition&&f.qualitativeComposition.v)||null;
   var nExc=Array.isArray(comp)?comp.length:0;
-  var st=(eda.mktStatus&&eda.mktStatus.length)?eda.mktStatus.join(' \u00b7 '):'';
-  var line=(eda.trade?'<b>'+esc(eda.trade)+'</b>':'<b>'+esc(a.name||a.id)+'</b>')+
-    (eda.strength?'<span class="rbsep">\u00b7</span>'+esc(eda.strength):'')+
-    (eda.dosageForm?'<span class="rbsep">\u00b7</span>'+esc(eda.dosageForm):'')+
-    (eda.route?'<span class="rbsep">\u00b7</span>'+esc(eda.route):'');
+
+  h+='<div class="rbhead"><span class="rblab">'+(isOrig?'Reference product':'Reference product: not established')+'</span><span class="rbsrc">'+headSrc+'</span></div>';
+  /* the originator claim, and where it comes from: two fields of the register
+     record, never the trade name. A record that fails it says so before the
+     product is named, so the name cannot be read as the claim. */
+  if(orig&&!isOrig){
+    h+='<div class="rbwarn" data-orig="'+esc(orig.verdict)+'"><b>No originator brand is established for this record.</b> '+esc(orig.why)+' The register record is printed below, marked as not the originator; nothing else is put in its place.</div>';
+  }
+  if(fit.ok===false){
+    h+='<div class="rbwarn" data-orig="mismatch"><b>This register product is not this record\u2019s reference.</b> '+esc(fit.why.join(' '))+'</div>';
+  }
+  var line=(p.trade?'<b>'+esc(p.trade)+'</b>':'<b>'+esc(a.name||a.id)+'</b>')+
+    (p.strength?('<span class="rbsep">\u00b7</span>'+esc(p.strength)):'')+
+    (p.form?('<span class="rbsep">\u00b7</span>'+esc(p.form)):'')+
+    (p.route?('<span class="rbsep">\u00b7</span>'+esc(p.route)):'')+
+    (isOrig&&orig?'<span class="rbstat">originator brand</span>':'');
   /* the product line and the count are information; the expander is the only
      control. They used to sit together inside the summary, so the count was
      part of the button: clicking it opened the list, and a screen reader read
@@ -7394,40 +7713,51 @@ function refBlock(a){
      '</span><button type="button" class="rbopen" aria-expanded="false" aria-controls="rbContains">What it contains</button></div>';
   h+='<div class="rbsec" id="rbContains" hidden>';
   h+=rbField('Composition',f.qualitativeComposition);
-  h+=rbField('Physical',f.physical);
-  h+=rbField('Form and route',f.dosageFormRoute);
+  h+='</div>';
+  h+=rbEdaSection(a,p,isOrig);
+  /* what this record holds for the active, kept apart from the product's own
+     record: the storage line here is the record's, the one above is the
+     product's, and each is printed with its own source */
+  h+='<div class="rbsec"><div class="rbk2">What this record holds for the active</div>';
   h+=rbField('Strengths',f.availableStrengths);
-  h+=rbField('Packaging',f.packaging);
-  h+=rbField('Shelf life',f.shelfLife);
-  h+=rbField('Storage',f.storage);
-  h+=rbField('Dissolution',f.dissolution);
+  if(!p.register){
+    h+=rbField('Physical',f.physical);
+    h+=rbField('Form and route',f.dosageFormRoute);
+    h+=rbField('Packaging',f.packaging);
+    h+=rbField('Shelf life',f.shelfLife);
+  }
+  h+=rbField('Storage, as this record holds it',f.storage);
+  h+=rbField('Dissolution, as this record holds it',f.dissolution);
   if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
-  var corr=ref.correction||r.correction;
+  /* the US listing, after the Egyptian one and never in its place: where it does
+     not match this record it is headed as what it is and says why */
+  if(us&&us.state==='found'){
+    var ufit=usFit(a,us);
+    h+='<div class="rbsec"><div class="rbk2">'+
+      (ufit.ok===true?'US reference listed drug':(ufit.ok===false?'US Orange Book entry, not this record\u2019s reference':'US Orange Book entry for this ingredient'))+'</div>';
+    h+=rbRow('Product',esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+
+      (us.strength?(' \u00b7 '+esc(us.strength)):'')+(us.dfRoute?(' \u00b7 '+esc(us.dfRoute)):''));
+    if(ufit.ok!==true) h+='<div class="rbnote"><b>Not this record\u2019s reference:</b> '+esc(usMismatchWords(ufit))+'.</div>';
+    if(us.note) h+='<div class="rbnote">'+esc(us.note)+'</div>';
+    h+='<div class="rbsrcnote">'+rbSrcLine(us.src||'ob')+'</div>';
+    h+='</div>';
+  }
+  var corr=ref.correction||(r&&r.correction);
   /* a sentence the record used to carry, with why it changed: kept out of the
      conflict list, which names two sources that disagree and what disagreed */
   if(corr) h+='<div class="rbsec rbcorr"><div class="rbk2">What this card said before, and why it changed</div><div class="rbtxt">'+esc(corr)+'</div></div>';
   h+=rbConflictBlock(ref);
-  var _pe=refEntry(a.id);
+  var _pe=r;
   if(_pe&&(_pe.leaflet||_pe.retrieved||_pe.excipNote)){
-    eda=_pe;
     h+='<div class="rbsec"><div class="rbk2">Where these figures come from</div>';
-    if(eda.leaflet) h+='<div class="rbrow"><span class="rbk">Leaflet</span><span class="rbv"><a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">the EDA-approved leaflet</a>'+(eda.retrieved?(' \u00b7 retrieved '+esc(eda.retrieved)):'')+'</span></div>';
-    if(eda.excipNote) h+='<div class="rbrow"><span class="rbk">Excipients</span><span class="rbv">'+esc(eda.excipNote)+'</span></div>';
+    if(_pe.leaflet) h+='<div class="rbrow"><span class="rbk">Leaflet</span><span class="rbv"><a href="'+esc(_pe.leaflet)+'" target="_blank" rel="noopener">the EDA-approved leaflet</a>'+(_pe.retrieved?(' \u00b7 retrieved '+esc(_pe.retrieved)):'')+'</span></div>';
+    if(_pe.excipNote) h+='<div class="rbrow"><span class="rbk">Excipients</span><span class="rbv">'+esc(_pe.excipNote)+'</span></div>';
     h+='</div>';
   }
-  h+='<div class="rbsec"><div class="rbk2">Product</div>'+
-     '<div class="rbrow"><span class="rbk">Applicant</span><span class="rbv">'+esc(eda.manufacturer||eda.applicant||'not printed')+'</span></div>'+
-     (eda.licensor&&eda.licensor.length?'<div class="rbrow"><span class="rbk">Licensor</span><span class="rbv">'+esc(eda.licensor.join('; '))+'</span></div>':'')+
-     '<div class="rbrow"><span class="rbk">Registration</span><span class="rbv">'+esc(eda.reg||'')+(eda.regType?' \u00b7 '+esc(eda.regType):'')+(eda.country?' \u00b7 '+esc(eda.country):'')+'</span></div>'+
-     (st?'<div class="rbrow"><span class="rbk">Status</span><span class="rbv">'+esc(st)+'</span></div>':'')+
-     (us&&us.state==='found'?('<div class="rbrow"><span class="rbk">US RLD</span><span class="rbv">'+esc(us.trade||'')+(us.applNo?(' \u00b7 '+esc(us.applType||'')+esc(us.applNo)):'')+(us.rld?(' \u00b7 RLD '+esc(us.rld)):'')+(us.obStatus?(' \u00b7 '+esc(us.obStatus)):'')+rbSrcLine((us&&us.src)||'ob')+'</span></div>'):'')+
-     (eda.note?'<div class="rbnote">'+esc(eda.note)+'</div>':'')+
-     '</div>';
-  h+='<div class="rbsec">'+rbTabs(ref.eda)+'</div>';
-  if(r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
-  if(r.excipNote) h+='<div class="rbnote">'+esc(r.excipNote)+'</div>';
-  h+='<div class="rbfoot">'+(eda.leaflet?'<a href="'+esc(eda.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> \u00b7 ':'')+'retrieved '+esc(when)+'</div>';
+  if(r&&!p.register) h+='<div class="rbsec">'+rbTabs(ref.eda)+'</div>';
+  if(r&&r.caution) h+='<div class="rbnote">'+esc(r.caution)+'</div>';
+  h+='<div class="rbfoot">'+(_pe&&_pe.leaflet?'<a href="'+esc(_pe.leaflet)+'" target="_blank" rel="noopener">Leaflet PDF</a> \u00b7 ':'')+'retrieved '+esc(when)+'</div>';
   h+='</div>';
   return h;
 }
@@ -7747,7 +8077,11 @@ function mergedUI(a){
     /* a refusal gets no reference product: the block names a brand and a
        regulator for a form the record does not hold, which is the same leak as
        the market section under a refusal */
-    var _rb=(typeof formAvailable==='function'&&!formAvailable(a,S.form))?'':refBlock(a);
+    /* a documented composition holds no formula for any form, so formAvailable
+       is false for it and the reference product used to vanish from the card
+       altogether: the reference is not a property of a formula, and a record
+       whose register lookup came back empty has to be able to say so */
+    var _rb=(typeof formAvailable==='function'&&!formAvailable(a,S.form)&&a.kind!=='docgap')?'':refBlock(a);
     if(_rb){
       /* the reference product is not part of the pinned block: it scrolls with
          the card, directly under the section bar */
