@@ -34484,6 +34484,13 @@ var _listReturnY=null;
 function select(id,opts){
   if(!(opts&&opts.auto)){ try{ vfMarkUsed(); }catch(e){} }
   var a=byId[id]; if(!a) return;
+  /* THE COMPARE VIEW BELONGS TO THE RECORD IT WAS OPENED FROM.
+     It is drawn once into #cmpWrap on the body, outside the card, so opening
+     another record left it standing over the new card and still naming the old
+     one - it offered to compare Paracetamol with Paracetamol. Closing it here
+     is the same rule the compare bar follows: clear before the card is rebuilt,
+     because a re-render cannot be trusted to sweep up what lives outside it. */
+  try{ if(typeof cmpClose==='function' && id!==window.__cmpRecord) cmpClose(); window.__cmpRecord=id; }catch(e){}
   /* where the list was when the record was opened, so Back can put the reader
      back on that row rather than at the top of the front page */
   try{ if(!document.body.classList.contains('cardview')) _listReturnY=window.scrollY; }catch(e){}
