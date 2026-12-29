@@ -2185,7 +2185,7 @@ function trial1Block(a){
      lives there now, once; this is the pointer, so the Composition tab still
      tells the reader the trial exists and where it is. */
   return '<div class="wg" data-trial1pointer="1"><div class="wgh">The first trial</div>'
-    +'<div class="wgi"><div class="wgd">Trial 1 is on the <b>Development Trials</b> tab, written out in full: the composition it holds, what to measure, and what each reading is for. It is not repeated here.</div></div></div>';
+    +'<div class="wgi"><div class="wgd">Trial 1 is written out in full in the section below, with the composition it holds, what to measure, and what each reading is for.</div></div></div>';
 }
 function trial1BlockOld(a){
   var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');

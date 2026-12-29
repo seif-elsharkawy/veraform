@@ -8827,7 +8827,7 @@ function mergedUI(a){
        formula, and it used to sit under five paragraphs of explanation, a quoted
        block and the reference list. The prose follows the table now. */
     var order=[['Formula Composition',true],['Formula Summary',true],['Scientific Rationale',false],
-               ['First Development Trial',false],['Product & Market Information',false],
+               ['Product & Market Information',false],
                ['Performance Testing Considerations',false],['Export & Reports',false]];
     function sectOf(el){
       var c=(el.className||'').toString();
@@ -8956,7 +8956,7 @@ function mergedUI(a){
     /* the trial record is the one section on this tab that is a form to fill in:
        it stays open, because a control behind a closed section is a control a
        reader has to hunt for */
-    if(tab==='Development Trials') return [['The trial this tool proposes',true],['Batch and process',false],['Formula studio',false],['Trial record',true]];
+    if(tab==='Development Trials') return [['The trial this tool proposes',true],['Batch and process',false],['Formula studio',false],['First Development Trial',false],['Trial record',true]];
     if(tab==='Finished-product tests') return [['Tests and limits',true],['USP dissolution',false]];
     if(tab==='References & Source Records') return [['How to read this section',false],['Regulatory listing',true],['Chemical data',false],['Source records',false],['The fields, source by source',false],['Coverage',false],['References',false],['Extracted and verified',false]];
     return null;
@@ -8988,6 +8988,7 @@ function mergedUI(a){
       return 'What the checks say';
     }
     if(tab==='Development Trials'){
+      if(el.hasAttribute&&el.hasAttribute('data-trial1pointer')) return 'First Development Trial';
       if(c.indexOf('studiobar')>=0||c.indexOf('bsbtnrow')>=0) return 'Formula studio';
       if(t==='H3'||t==='H4') return 'Batch and process';
       if(c.indexOf('trialentry')>=0) return 'Trial record';
@@ -9191,6 +9192,10 @@ function mergedUI(a){
     var t=el.tagName.toLowerCase(), cl=(el.className||'').toString();
     var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
     if(el.hasAttribute&&el.hasAttribute('data-specform')) return 'Composition';
+    /* the one sentence in Composition that points at the trial names the Trials
+       tab, so it travels to it; it is a wg box, and the wg rule below would send
+       it to Risk Assessment */
+    if(el.hasAttribute&&el.hasAttribute('data-trial1pointer')) return 'Development Trials';
     if(cl.indexOf('wg')>-1) return 'Risk Assessment';
     /* the register entry and the dissolution table are checks on the product, not
        part of its composition: they belong beside the specification */
@@ -9306,6 +9311,18 @@ function mergedUI(a){
       }
     });
     if(w.parentNode) w.parentNode.removeChild(w);
+  });
+  /* the sentence that points at the trial sits inside the basis box, so the
+     walk below never saw it as a block of its own: it was drawn as a section of
+     Composition only because the Composition grouper lifted it out later. Lift
+     it before the walk instead, so the classifier can send it to the tab it
+     names. Its outermost ancestor is the one to insert before, and it stays
+     where it was on the card. */
+  Array.prototype.forEach.call(Array.prototype.slice.call(host.querySelectorAll('[data-trial1pointer]')),function(el){
+    if(el.parentNode===host) return;
+    var top=el;
+    while(top.parentNode&&top.parentNode!==host) top=top.parentNode;
+    if(top.parentNode===host) host.insertBefore(el,top);
   });
   var items=[], prev=null;
   Array.prototype.forEach.call(host.children,function(el){
