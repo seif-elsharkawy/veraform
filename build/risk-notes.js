@@ -586,4 +586,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "rosuvastatin": {
+ "lead": "This record's monograph sets four tests with two different Q values and no statement of which applies, and the published composition for the family is percentages with no tablet weight.",
+ "items": [
+  {
+   "t": "Four monograph tests, two Q values, and nothing on the card that assigns one to it",
+   "d": "USP-NF's Rosuvastatin Tablets sets four tests. Test 1 is citrate buffer at pH 6.6, 900 mL, paddle at 50 rpm, 30 minutes, Q 75%; Test 2 is 0.05 M citrate buffer at pH 6.6, same volume and paddle, 30 minutes, Q 80%; Test 3 is the same but 45 minutes at Q 80%; Test 4 is 0.05 M sodium citrate at pH 6.6 with the basket at 100 rpm for 30 minutes, Q 80%. So the figure this tablet has to meet is 75% or 80% depending on the test, and the record carries nothing that says which one is its own. <i>What this does not establish:</i> that the tests are interchangeable; they differ in buffer strength, time and apparatus, and the card prints each with its own Q rather than choosing.",
+   "s": "USP-NF, Rosuvastatin Tablets, currently official as of 1 Aug 2024 — Performance Tests, Dissolution <711>."
+  },
+  {
+   "t": "The published composition is a family of weight percentages with no tablet weight, and it is not this card's",
+   "d": "EP 2 063 868 B1, Examples 9-11, give a quantitative composition as weight percentages for a 5, 10, 20 and 40 mg family and print no tablet weight at all. The card's basis records that this is not the composition on this card, so the percentages and the 171.8 mg tablet weight here are this tool's proposal on the label's excipient names. <i>What this does not establish:</i> that the patent's percentages would not work here; the record does not say why they were set aside, only that they were, and no source read for this record prints a composition at a stated weight.",
+   "s": "EP 2 063 868 B1, Examples 9-11 — the percentage composition this record does not print."
+  }
+ ]
+},
+ "simvastatin": {
+ "lead": "This record's single dissolution test is measured at a pH where the record says the molecule hydrolyses, and its composition is a table of masses with no percentages and no stated tablet weight.",
+ "items": [
+  {
+   "t": "The one limit is measured at pH 7 with a surfactant, where the record says the lactone opens",
+   "d": "USP-NF's Simvastatin Tablets sets one test: pH 7.0 buffer with 0.5% sodium dodecyl sulfate, 900 mL, paddle at 50 rpm, 30 minutes, Q 75%, and the USP Dissolution Methods Database row names the same conditions with a 0.01 M phosphate buffer. The record's own line says simvastatin hydrolyses to the hydroxy acid in alkaline media, and its solubility line says the molecule is a lactone that does not ionise, so the surfactant is what puts it into solution. <i>What this does not establish:</i> that the medium was chosen to keep the lactone intact, or that the assay measures the intact molecule; no source read for this record says either, and the card holds no release result.",
+   "s": "USP-NF, Simvastatin Tablets, currently official as of 1 Dec 2019 — Performance Tests, Dissolution <711>; USP Dissolution Methods Database, last updated August 2026."
+  },
+  {
+   "t": "The tablet weight is the sum of the document's own rows, and every percentage is this tool's division of them",
+   "d": "The composition is the table US 2003/0153617 A1 prints for the commercially available ZOCOR 20 mg tablet, in masses: 20 mg of simvastatin, 141.50 mg of lactose anhydrate, 10.0 mg of microcrystalline cellulose and the rest, adding to 207.555 mg. The document prints no percentages and no tablet weight, so the 207.555 mg on this card is the sum of the printed rows rather than a figure the document states, and each percentage is this tool's division of a printed mass by that sum. <i>What this does not establish:</i> that the marketed tablet weighs 207.555 mg; the document never says so, and the card's rounded percentages add to 99.98 for that reason.",
+   "s": "this card's own basis sentence, which prints the document's masses"
+  }
+ ]
+}
 };
