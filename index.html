@@ -34547,6 +34547,46 @@ function vfLongDate(iso){
 function cmpKey(name){
   return String(name||'').toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+/g,' ').trim();
 }
+/* A CHECK IS NOT A COMPONENT, SO ITS RULE IS NARROWER.
+   Two records can word one test differently - "Dissolution, tablets (30 min)"
+   beside "Dissolution, Test 1 (30 min)" - and that reads as an absence when it
+   is a wording difference. This pairs two names only when ALL of these hold:
+     - the same test family (the text before the first comma),
+     - the same time or condition in the trailing parenthesis, and that
+       parenthesis is present on both,
+     - different descriptors, and
+     - they are not both numbered tests ("Test 1" against "Test 2" is two tests,
+       not one test worded twice).
+   What it then says is that the records WORD the test differently. It never
+   says the two tests are the same test: that is a claim about methods and
+   conditions, and no record here makes it. */
+function chkParts(name){
+  var s=String(name||'').trim();
+  var m=/^(.*?)\s*\(([^)]*)\)\s*$/.exec(s);
+  return m?{head:m[1].trim(),paren:m[2].trim()}:{head:s,paren:''};
+}
+function chkSameTestWordedDifferently(a,b){
+  if(!a||!b||a===b) return false;
+  var A=chkParts(a), B=chkParts(b);
+  if(!A.paren||!B.paren||A.paren!==B.paren) return false;
+  var fa=(A.head.split(',')[0]||'').toLowerCase().trim();
+  var fb=(B.head.split(',')[0]||'').toLowerCase().trim();
+  if(!fa||fa!==fb) return false;
+  var da=(A.head.split(',').slice(1).join(',')||'').trim().toLowerCase();
+  var db=(B.head.split(',').slice(1).join(',')||'').trim().toLowerCase();
+  if(!da||!db||da===db) return false;
+  /* ONLY THE GENERIC WAYS OF NAMING ONE TEST COUNT AS WORDING.
+     "tablets", "single" and "Test 2" are three ways of saying which test in a
+     record this is; "chewable tablets", "buffer stage" and "acid stage" say what
+     the test IS, and two of those are two different tests however alike their
+     times look. So a pairing needs both sides to be a generic name, and two
+     numbered tests never pair with each other. */
+  var generic=function(d){ return /^(single|tablet|tablets|capsule|capsules|the tablet|test\s*\d+)$/.test(d); };
+  if(!generic(da)||!generic(db)) return false;
+  var na=/^test\s*\d+$/.test(da), nb=/^test\s*\d+$/.test(db);
+  if(na&&nb) return false;
+  return true;
+}
 function cmpRecords(ids){
   var out=[];
   (ids||[]).forEach(function(i){ var a=null; try{ a=byId[i]; }catch(e){ a=null; } if(a&&out.indexOf(a)<0) out.push(a); });
@@ -34679,6 +34719,31 @@ function compareView(ids){
     h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Check</th>';
     recs.forEach(function(a){ h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span></th>'; });
     h+='</tr></thead><tbody>';
+    /* the same adjacency treatment the component names get, on the narrower
+       rule above: two wordings of one test print next to each other with one
+       line that names the wording difference and claims nothing about method */
+    var chkGroups=[], chkUsed={};
+    torder.forEach(function(k){
+      if(chkUsed[k]) return;
+      var rel=[k];
+      torder.forEach(function(k2){
+        if(k2===k||chkUsed[k2]) return;
+        if(chkSameTestWordedDifferently(tseen[k].label,tseen[k2].label)) rel.push(k2);
+      });
+      rel.forEach(function(x){ chkUsed[x]=1; });
+      if(rel.length>1) chkGroups.push(rel);
+    });
+    if(chkGroups.length){
+      var tre=[], tdone={};
+      torder.forEach(function(k){
+        if(tdone[k]) return;
+        var g=null;
+        chkGroups.forEach(function(gr){ if(gr.indexOf(k)>=0) g=gr; });
+        if(g){ g.forEach(function(x){ if(!tdone[x]){ tre.push(x); tdone[x]=1; } }); }
+        else { tre.push(k); tdone[k]=1; }
+      });
+      torder=tre;
+    }
     torder.forEach(function(k){
       h+='<tr><td class="cmprowh"><b>'+esc(tseen[k].label)+'</b></td>';
       tmaps.forEach(function(m){
@@ -34687,6 +34752,17 @@ function compareView(ids){
         h+='<td class="cmpcol"><span class="cmpval">'+(r.limit?esc(String(r.limit)):'<span class="cmpabsent">no limit on this record</span>')+'</span></td>';
       });
       h+='</tr>';
+      var _tg=null;
+      chkGroups.forEach(function(gr){ if(gr[gr.length-1]===k) _tg=gr; });
+      if(_tg){
+        var _tp=[];
+        _tg.forEach(function(key){
+          var idx=-1;
+          tmaps.forEach(function(m,i){ if(m[key]&&idx<0) idx=i; });
+          _tp.push('\u201c'+esc(tseen[key].label)+'\u201d in '+esc((recs[idx]||{}).name||''));
+        });
+        h+='<tr class="cmpnames"><td colspan="'+(n+1)+'">These records word the test differently: '+_tp.join(', and ')+'. The two rows are left as they are written; nothing here says they are the same test.</td></tr>';
+      }
     });
     h+='</tbody></table></div>';
   } else {
