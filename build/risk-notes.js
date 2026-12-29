@@ -803,4 +803,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "cefixime": {
+ "lead": "This record is a film-coated tablet whose card carries no dissolution criterion, and the reason recorded for that does not match the form the record describes.",
+ "items": [
+  {
+   "t": "The card says no monograph exists for this dosage form, on the grounds that the record is a capsule",
+   "d": "The monograph block on this card records that no Cefixime Capsules monograph exists, that the Cefixime Tablets monograph is a different form, and that its Q is not carried across because the record is a capsule. This record's own basis describes a film-coated tablet from the Suprax 200 mg Tablets summary of product characteristics, section 3, and the card is built as a tablet with a 322 mg weight. So the card prints that no monograph exists for its dosage form while a Cefixime Tablets monograph does exist, and the two statements cannot both be about the same record. <i>What this does not establish:</i> which of the two is right; this record carries the disagreement, and the card holds no Q for the tablet either way.",
+   "s": "this card's own basis sentence, which names the Suprax 200 mg Tablets summary of product characteristics and its section 3"
+  },
+  {
+   "t": "Section 6.1 prints the excipient names and no amounts, and they are one UK product's list",
+   "d": "The excipients are the ones section 6.1 lists for Suprax 200 mg Tablets: microcrystalline cellulose, pregelatinised starch, calcium hydrogen phosphate dihydrate and magnesium stearate in the core, hypromellose, Macrogol 6000 and titanium dioxide in the coat. Section 6.1 states no amount for any of them, so every level on this card is this tool's proposal for a 200 mg tablet, and the product is a UK one, which makes even the ingredient list that product's rather than a generic tablet's. <i>What this does not establish:</i> that a marketed 200 mg cefixime tablet elsewhere is made to these levels; no source read for this record prints a composition with amounts.",
+   "s": "this card's own basis sentence, which says section 6.1 states no amounts"
+  }
+ ]
+},
+ "empagliflozin": {
+ "lead": "Nothing on this card sets a release limit for a 10 mg tablet, and the record's own line says a dissolution limit would not stand in for absorption.",
+ "items": [
+  {
+   "t": "No monograph exists for this molecule, and the FDA database sets no separate method",
+   "d": "USP-NF has no empagliflozin monograph: a search returns the site's substitution notice pointing at dapagliflozin, which makes this an absence rather than a miss, and the card says so instead of carrying another product's Q. The FDA Dissolution Methods Database row for the product gives no conditions of its own and says to refer to the FDA's dissolution guidance, so it adds nothing but the fact that FDA sets no separate method for it. <i>What this does not establish:</i> that no limit applies to a marketed tablet; it says that nothing read for this record sets one, and the card holds no release result.",
+   "s": "USP-NF 2026 Issue 6, searched 24 Dec 2026 — no empagliflozin monograph; FDA Dissolution Methods Database, row updated 2 Jul 2020."
+  },
+  {
+   "t": "The record says a dissolution limit is not a surrogate for absorption here, so the one number it could carry would not answer the question",
+   "d": "Empagliflozin is classified BCS III in this record, high solubility and low permeability, and the record's own caution says that low permeability means the dissolution specification is not a surrogate for absorption and that the profile should not be optimised at the expense of the coat. At a 6.9% drug load in a 144 mg tablet the card's rows are the tool's proposal on the label's excipient names, with no published quantitative composition found. <i>What this does not establish:</i> that release does not matter; it says that on this record a release figure would not tell a reader whether the drug is absorbed, and the card holds neither.",
+   "s": "this card's own cautions, which say the dissolution specification is not a surrogate for absorption"
+  }
+ ]
+}
 };
