@@ -1127,5 +1127,11 @@ var REFLOC_MISSING=[
 {"record": "atorvastatin", "id": "s-7ahvdnzfta",
   "why": "the record cites this patent at record level and does not say which example or table it took; its own basis states that no document gives a 20 mg composition, so no place in the patent was established"},
 {"record": "omeprazole", "id": "s-47rb5ddrg5",
-  "why": "the record takes its composition from EP 0 519 144 B1 and nothing on the card says what it uses US 4,786,505 for; its Example 1 (Formulation No 4-IV) and Example 2 were seen, but neither is tied to a figure the record prints"}
+  "why": "the record takes its composition from EP 0 519 144 B1 and nothing on the card says what it uses US 4,786,505 for; its Example 1 (Formulation No 4-IV) and Example 2 were seen, but neither is tied to a figure the record prints"},
+ {"record": "metronidazole", "id": "s-zbs5tf2fgp",
+  "why": "the same Ars Pharm paper as on the metronidazole-200 card: the article page and abstract open in the browser but the PDF galley renders blank and the download answers a plain fetch with a bot check, so Table 1 was never seen"},
+ {"record": "omeprazole", "id": "s-dzxpxy4em5",
+  "why": "the report's P1 Composition section, printed page 5, describes a different capsule (sugar spheres, sodium starch glycolate, methacrylic acid copolymer) rather than the composition this card carries from the EP patent, so no locator was recorded"},
+ {"record": "clarithromycin", "id": "s-clr1992cpb",
+  "why": "the J-STAGE PDF refused with a server error and the landing page carries navigation only, so no section of the article was seen"}
 ];
