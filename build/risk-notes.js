@@ -679,4 +679,35 @@ var RISKNOTES={
   }
  ]
 }
+,
+ "lacosamide-sr": {
+ "lead": "No compendial criterion covers this release profile, and the whole profile rests on one ethylcellulose grade at one strength.",
+ "items": [
+  {
+   "t": "No official criterion covers a sustained-release tablet, and the only database method is a 30-minute acid test",
+   "d": "USP-NF's Lacosamide Tablets monograph is for the immediate-release tablet, and this record is a sustained-release one, so the tool records no criterion for this form and the tests tab says so rather than attaching the immediate-release Q. The USP Dissolution Methods Database row names Lacosamide Tablets in 0.1 N HCl 900 mL, paddle at 50 rpm with sinkers for 30 minutes, which is a single time point for the immediate-release product. This tablet is built to release over hours, and the paper measured release in water and at pH 1.2, 4.0 and 6.8. <i>What this does not establish:</i> that the 30-minute method is wrong for this form; it says that nothing read for this record sets a limit for it, and that a one-point test does not describe a release profile.",
+   "s": "USP-NF, Lacosamide Tablets, currently official as of 1 Oct 2022 — the immediate-release monograph, which does not cover this form; USP Dissolution Methods Database, last updated August 2026."
+  },
+  {
+   "t": "The release rests on 35 mg of one ethylcellulose grade, and this column is the only formulation in the paper that uses it alone",
+   "d": "The composition is Bull. Korean Chem. Soc. 2014, 35(2) 557, Table 1, column 1: the lowest strength, 100 mg of lacosamide in a 204 mg tablet, and the only column in which the standard grade of ethylcellulose is absent. The record's caution says the one grade present, ethylcellulose std 7 FP, is the only rate-control polymer here, so the profile rests on its 35 mg, and the paper's other strengths change both the grade and the amount. <i>What this does not establish:</i> that this composition can be scaled to the 200 mg strength the dose line covers; the record carries one column, and the paper's own columns differ in the rate-control system.",
+   "s": "this card's own basis sentence, which names the table and its column"
+  }
+ ]
+},
+ "valsartan-hctz": {
+ "lead": "This record's composition is a patent example whose tablet weight the patent never states, and whose printed percentages do not add to 100.",
+ "items": [
+  {
+   "t": "The patent never says the words tablet weight, and the 150.0 mg is the sum of its printed rows",
+   "d": "The composition is Example 1 of US 6,485,745 B1, and the patent says 150 mg of the homogeneous mixture is compressed into tablets without ever calling that a tablet weight. The card's 150.0 mg is the sum of the printed rows, which the record's own caution states, and the row figures are the patent's own. <i>What this does not establish:</i> that the patent states a tablet weight; it does not, and the card says so wherever it reports the figure rather than presenting the sum as the document's word.",
+   "s": "this card's own cautions, which say the patent never uses the words tablet weight"
+  },
+  {
+   "t": "The printed percentages add to 99.9%, not 100, and the card corrects neither column",
+   "d": "The patent prints each amount and each percentage for Example 1. The amounts add to exactly 150.0 mg, and the printed percentages add to 99.9% because the document rounds each to one decimal place. The card prints both columns as the patent states them and does not correct either, so a reader adding the percentage column will find a tenth of a percent missing and a reader adding the amounts will not. <i>What this does not establish:</i> that anything is missing from the tablet; the gap is rounding in the document, and the record says so in those terms.",
+   "s": "this card's own cautions, which record the printed percentages adding to 99.9%"
+  }
+ ]
+}
 };
