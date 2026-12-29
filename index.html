@@ -29480,6 +29480,129 @@ function openVerForm(apiId,recId){
     verSave(); closeSheet(); renderCard();
   };
 }
+/* ---- formula comparison ---------------------------------------------------
+   Two records side by side, because that is what a formulator does by hand: a
+   published formula against a proposed one. Nothing here averages, converts or
+   reconciles the two. Every figure keeps the label it carries on its own card,
+   a row that appears in one record and not the other is shown as that, and the
+   difference is left as a difference. There is no score, no similarity figure
+   and no recommendation, on purpose. */
+function cmpRowsOf(a){
+  var rows=(a&&a.formula&&a.formula.length)?a.formula:((a&&a.capsule&&a.capsule.formula)||[]);
+  /* the label is the word the badge on the card shows, read from the same
+     function that draws it: DOCUMENT is only the marker's fallback, and a record
+     whose source is a paper, a label, a patent or a leaflet shows that word.
+     Where the word cannot be read, the panel says so instead of defaulting. */
+  var word='';
+  try{ word=(typeof srcChipWord==='function')?String(srcChipWord(a)||''):''; }catch(e){ word=''; }
+  /* some cards draw no per-row badge at all (the gel card's table is its own
+     renderer). There the panel must not invent a label the card never shows, so
+     it says that instead. */
+  var noBadges=!!(a&&a.gel);
+  return rows.map(function(r){
+    var t=''; try{ t=rowStateTag(r,a)||''; }catch(e){ t=''; }
+    var lab=t;
+    if(t==='DOCUMENT') lab=word||'source word not recorded';
+    if(!lab) lab='source word not recorded';
+    if(noBadges) lab='no row label on that card';
+    return {name:String(r[0]||''), role:String(r[1]||''), pct:(r[2]==null||r[2]==='')?null:Number(r[2]), mg:(r[3]==null||r[3]==='')?null:Number(r[3]), tag:lab};
+  });
+}
+function cmpFmt(x,d){
+  if(x==null||!isFinite(x)) return '\u2014';
+  var p=Math.pow(10,d);
+  return (Math.round(x*p)/p).toFixed(d);
+}
+function cmpKey(n){ return String(n||'').replace(/\s+/g,' ').trim().toLowerCase(); }
+function cmpEnsureStyle(){
+  if(document.getElementById('cmpStyle')) return;
+  var st=document.createElement('style'); st.id='cmpStyle';
+  st.textContent=
+    '.cmpbar{margin:0 0 10px}'+
+    '.cmpbtn{font:inherit;font-size:13px;font-weight:600;color:#0d2b45;background:#fff;border:1.5px solid #0d2b45;border-radius:999px;padding:7px 14px;cursor:pointer}'+
+    '.cmpbtn:hover{background:#eef4f9}'+
+    '#cmpWrap{position:fixed;inset:0;background:rgba(8,24,40,.45);z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}'+
+    '#cmpWrap .cmpbox{background:#fff;border-radius:14px;max-width:1100px;width:100%;box-shadow:0 18px 50px rgba(8,24,40,.28);overflow:hidden}'+
+    '#cmpWrap .cmphd{background:#0d2b45;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}'+
+    '#cmpWrap .cmphd b{font-size:15px}'+
+    '#cmpWrap .cmphd .sp{flex:1}'+
+    '#cmpWrap .cmpclose{font:inherit;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:5px 12px;cursor:pointer}'+
+    '#cmpWrap .cmpbody{padding:14px 18px 18px}'+
+    '#cmpWrap .cmppick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}'+
+    '#cmpWrap select{font:inherit;padding:7px 10px;border:1px solid #cfd8e3;border-radius:8px;max-width:100%}'+
+    '#cmpWrap table{width:100%;border-collapse:collapse;font-size:13px}'+
+    '#cmpWrap th,#cmpWrap td{border-bottom:1px solid #e6ecf2;padding:7px 8px;text-align:left;vertical-align:top}'+
+    '#cmpWrap th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b7c;background:#f5f8fb}'+
+    '#cmpWrap td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}'+
+    '#cmpWrap tr.only td{background:#fff8e8}'+
+    '#cmpWrap .miss{color:#8a6d3b;font-size:12px}'+
+    '#cmpWrap .cmpnote{margin:12px 0 0;font-size:12px;color:#4a5a6a;line-height:1.5}'+
+    '#cmpWrap th .unit{display:block;font-weight:400;text-transform:none;letter-spacing:0}'+
+    '@media (max-width:760px){#cmpWrap table{font-size:12px}#cmpWrap th,#cmpWrap td{padding:6px 5px}#cmpWrap th{text-transform:none}}';
+  document.head.appendChild(st);
+}
+function cmpOpen(otherId){
+  cmpEnsureStyle();
+  var id=(window.S&&window.S.id)||null;
+  var A=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
+  if(!A) return;
+  var B=(window.byId&&window.byId[otherId])||((window.DATA||[]).filter(function(x){return x.id===otherId;})[0])||null;
+  if(!B){ B=(window.DATA||[]).filter(function(x){return x.id!==A.id;})[0]||null; }
+  var ra=cmpRowsOf(A), rb=cmpRowsOf(B||{});
+  var mapB={}; rb.forEach(function(r){ mapB[cmpKey(r.name)]=r; });
+  var used={};
+  var lines=ra.map(function(r){
+    var m=mapB[cmpKey(r.name)]||null;
+    if(m) used[cmpKey(r.name)]=1;
+    return {a:r,b:m};
+  });
+  rb.forEach(function(r){ if(!used[cmpKey(r.name)]) lines.push({a:null,b:r}); });
+  var h='';
+  h+='<div class="cmphd"><b>Two compositions, side by side</b><span class="sp"></span><button type="button" class="cmpclose" data-cmpclose="1">Close</button></div>';
+  h+='<div class="cmpbody">';
+  h+='<div class="cmppick"><label for="cmpPick">Compare this record with</label><select id="cmpPick">'+
+     (window.DATA||[]).filter(function(x){return x.id!==A.id;}).map(function(x){
+       return '<option value="'+esc(x.id)+'"'+(B&&x.id===B.id?' selected':'')+'>'+esc(x.name||x.id)+'</option>';
+     }).join('')+'</select></div>';
+  h+='<table><thead><tr><th>Component</th>'+
+     '<th class="num">'+esc(A.name||A.id)+'<span class="unit">% w/w</span></th><th class="num">mg</th><th>Label on that card</th>'+
+     '<th class="num">'+esc((B&&(B.name||B.id))||'\u2014')+'<span class="unit">% w/w</span></th><th class="num">mg</th><th>Label on that card</th></tr></thead><tbody>';
+  lines.forEach(function(L){
+    var only=!L.a||!L.b;
+    var an=L.a?esc(L.a.name):'<span class="miss">not in this record</span>';
+    var bn=L.b?esc(L.b.name):'<span class="miss">not in this record</span>';
+    h+='<tr'+(only?' class="only"':'')+'>';
+    h+='<td>'+(L.a?an:bn)+((L.a&&L.b&&cmpKey(L.a.role)!==cmpKey(L.b.role))?'<div class="miss">role: '+esc(L.a.role)+' here, '+esc(L.b.role)+' there</div>':'')+'</td>';
+    h+='<td class="num">'+(L.a?cmpFmt(L.a.pct,2):'\u2014')+'</td>';
+    h+='<td class="num">'+(L.a?cmpFmt(L.a.mg,2):'\u2014')+'</td>';
+    h+='<td>'+(L.a&&L.a.tag?esc(L.a.tag):'\u2014')+'</td>';
+    h+='<td class="num">'+(L.b?cmpFmt(L.b.pct,2):'\u2014')+'</td>';
+    h+='<td class="num">'+(L.b?cmpFmt(L.b.mg,2):'\u2014')+'</td>';
+    h+='<td>'+(L.b&&L.b.tag?esc(L.b.tag):'\u2014')+'</td>';
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  var onlyA=lines.filter(function(L){return L.a&&!L.b;}).length, onlyB=lines.filter(function(L){return !L.a&&L.b;}).length;
+  h+='<p class="cmpnote">Every figure keeps the label it carries on its own card, and the two are not averaged, converted or reconciled: a row in one record and not the other is marked in place, not filled in. '+
+     onlyA+' row'+(onlyA===1?'':'s')+' appear only in the first record and '+onlyB+' only in the second. '+
+     'This view does not score the two against each other or say which is better; that judgement is the reader\u2019s, and the sources behind each row are on the two cards.</p>';
+  h+='</div>';
+  var wrap=document.getElementById('cmpWrap');
+  if(!wrap){ wrap=document.createElement('div'); wrap.id='cmpWrap'; document.body.appendChild(wrap); }
+  wrap.innerHTML='<div class="cmpbox">'+h+'</div>';
+  var sel=document.getElementById('cmpPick');
+  if(sel) sel.onchange=function(){ cmpOpen(sel.value); };
+  return true;
+}
+function cmpClose(){ var w=document.getElementById('cmpWrap'); if(w&&w.parentNode) w.parentNode.removeChild(w); }
+document.addEventListener('click',function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  if(t.closest('[data-cmpclose]')){ cmpClose(); return; }
+  var cb=t.closest('[data-cmpopen]');
+  if(cb){ e.preventDefault(); e.stopPropagation(); cmpOpen(null); }
+},true);
+window.cmpOpen=cmpOpen;
+
 /* ---- the two controls that now go somewhere -------------------------------
    Both used to call a sheet that returned without drawing anything, so a reader
    clicked a primary button and nothing happened. They are navigation now: the
@@ -37071,6 +37194,21 @@ function mergedUI(a){
       var tb=pn.getAttribute('data-tab');
       if(tb&&tb!=='Composition') groupTabSections(pn);
     });
+  }catch(e){}
+  /* the comparison control sits at the top of the composition, where a reader
+     starts comparing, and is put back on every render because the section is
+     rebuilt with the card */
+  try{
+    var _cmpP=document.querySelector('.mdpanel[data-tab="Composition"] .csect[data-csect="Formula Composition"] .csectbody');
+    /* a record whose card draws no composition section still gets the control:
+       it goes at the top of the Composition tab instead of disappearing, because
+       a control that exists on some records and not others reads as missing */
+    if(!_cmpP) _cmpP=document.querySelector('.mdpanel[data-tab="Composition"]');
+    if(_cmpP&&!_cmpP.querySelector('[data-cmpopen]')){
+      var _bar=document.createElement('div'); _bar.className='cmpbar';
+      _bar.innerHTML='<button type="button" class="cmpbtn" data-cmpopen="1">Compare with another record</button>';
+      _cmpP.insertBefore(_bar,_cmpP.firstChild);
+    }
   }catch(e){}
   /* a row control whose step this record does not hold comes off the row rather
      than sitting there doing nothing. Counted, so the number is reportable. */
