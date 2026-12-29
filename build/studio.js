@@ -6141,13 +6141,19 @@ function numberReferences(root){
          because the entry has to carry the page the row's own sentence names. A
          citation that names no page still joins the document's entry, so a
          document cited with and without a page is not printed twice. */
-      if(p.tok&&e.tok&&p.tok===e.tok&&(!p.locator||!e.locator||p.locator===e.locator)&&(!p.band||!e.band||p.band===e.band)) return e;
-      /* the same page is not the same row: a page of a book holds one row per
-         excipient, and two rows that share a page share nothing else. The band
-         the sentence names is what tells them apart. */
-      if(p.tok&&e.tok===p.tok&&e.locator===p.locator&&(!p.band||!e.band||p.band===e.band)) return e;
-      if(e.docKey===p.docKey&&e.locator===p.locator&&e.band===p.band) return e;
-      if(e.docKey===p.docKey&&e.band===p.band&&e.pages.length&&p.pages.length&&
+      if(p.tok&&e.tok&&p.tok===e.tok&&(!p.locator||!e.locator||p.locator===e.locator)) return e;
+      /* THE SAME PAGE IS THE SAME SECTION, WHATEVER ROW WAS READ FROM IT. One
+         table carries one row per excipient and every one of those rows cites
+         the table, not a document of its own: seven rows of the lacosamide
+         table made seven entries until this line stopped reading the band as
+         part of the document's identity. The band a row names is a claim the
+         entry carries, so the row's sentence joins the entry and its figure
+         travels as a claim under it. Two citations that name different pages or
+         tables are still two entries - that is the section - and a document
+         cited with and without a page is still one entry. */
+      if(p.tok&&e.tok===p.tok&&e.locator===p.locator) return e;
+      if(e.docKey===p.docKey&&e.locator===p.locator) return e;
+      if(e.docKey===p.docKey&&e.pages.length&&p.pages.length&&
          p.pages.some(function(x){return e.pages.indexOf(x)>=0;})) return e;
     }
     return null;
@@ -6162,18 +6168,45 @@ function numberReferences(root){
   /* what a citation asserts about the document: where in it to look, and what
      it says there. A claim is only made when the record's own text carries a
      locator - no locator, no claim, and the entry stays as it was. */
+  /* A LOCATOR IS A TOKEN, NOT A SUBSTRING. "Table 1" sits inside "Table 10" and
+     "p.55" inside "p.558", so slicing from the first indexOf match began the
+     claim inside whatever word the locator was a fragment of, and the claim
+     printed as the tail of that word. The locator is taken where it stands
+     alone, and the claim after it starts on a word boundary. */
+  function locatorAt(t,loc){
+    var from=0, i;
+    while((i=t.indexOf(loc,from))>=0){
+      var before=i>0?t.charAt(i-1):'', after=t.charAt(i+loc.length);
+      if(!/[A-Za-z0-9]/.test(before)&&!/[A-Za-z0-9]/.test(after)) return i;
+      from=i+1;
+    }
+    return -1;
+  }
   function refClaim(txt,locator){
     if(!locator) return null;
     var t=String(txt||'').replace(/\s+/g,' ');
-    var i=t.indexOf(locator);
+    var loc=String(locator);
+    var i=locatorAt(t,loc);
+    if(i<0) i=t.indexOf(loc);
     if(i<0) return null;
-    var after=t.slice(i+locator.length).replace(/^[\s:;\u00b7\-\u2013),.]+/,'').split(/[;(]/)[0].trim();
+    var start=i+loc.length;
+    /* the fallback can still land inside a longer token; if it does, the claim
+       starts at the next word, never in the middle of one */
+    if(start>0&&/[A-Za-z0-9]/.test(t.charAt(start-1))&&/[A-Za-z0-9]/.test(t.charAt(start))){
+      var sp=t.indexOf(' ',start);
+      if(sp<0) return null;
+      start=sp;
+    }
+    var after=t.slice(start).replace(/^[\s:;\u00b7\-\u2013),.]+/,'').split(/[;(]/)[0].trim();
     if(!after) return null;
     after=after.replace(/[.;,]+$/,'').trim();
     /* the row's own chip already carries the role, so "sodium starch glycolate as
        disintegrant 2-8%" says it twice: drop the role, keep the name and the band */
     after=after.replace(/\s+as\s+(?:a\s+|an\s+|the\s+)?(?:disintegrant|lubricant|glidant|diluent|binder|filler|coating agent|coating|solvent|thickener|preservative|sweetener|colourant|colorant)\b/i,'').trim();
-    if(after.length>90) after=after.slice(0,90).replace(/\s+\S*$/,'')+'\u2026';
+    /* A CLAIM IS PRINTED WHOLE. A phrase that stops in an ellipsis leaves the
+       reader unable to tell whether the entry is quoting the document or hiding
+       part of it, so the 90-character cap that cut it is gone: the claim runs to
+       the end of its own sentence, which is where the row's figure is stated. */
     return {locator:String(locator), phrase:after};
   }
   function claimKey(c){ return (c.locator+'|'+c.phrase).toLowerCase(); }
@@ -6187,7 +6220,9 @@ function numberReferences(root){
   /* the claims an entry has to print under itself: every one the record makes
      that the entry's own sentence does not already carry */
   function entryExtraClaims(e){
-    var out=[], t=String(e.text||'').replace(/\s+/g,' ').toLowerCase();
+    /* the entry's own sentence and the note a fold wrote on it are both printed,
+       so a claim either of them already carries is not printed again below */
+    var out=[], t=(String(e.text||'')+' '+String(e.note||'')).replace(/\s+/g,' ').toLowerCase();
     (e.claims||[]).forEach(function(c){
       var head=c.phrase.toLowerCase().slice(0,24);
       if(t.indexOf(c.locator.toLowerCase())>=0 && head && t.indexOf(head)>=0) return;
@@ -6229,8 +6264,16 @@ function numberReferences(root){
         if(kindHint&&!e.kind) e.kind=kindHint;
         /* the entry carries the fullest citation of the document: a later
            citation that also records what the document says adds it, rather than
-           being dropped because the first one was shorter */
-        if(p.text.length>e.text.length){ e.text=p.text; e.locator=p.locator||e.locator; }
+           being dropped because the first one was shorter. It takes the entry's
+           own sentence only when it says the same thing at greater length - the
+           same claim, or no claim yet - because two rows of one table are two
+           claims, and the entry keeps the row it opened with instead of trading
+           one row's sentence for another's. */
+        var _sameClaim=(e.claims||[]).every(function(c){
+          var head=String(c.phrase||'').toLowerCase().slice(0,24);
+          return !head||p.text.toLowerCase().indexOf(head)>=0;
+        });
+        if(p.text.length>e.text.length&&_sameClaim){ e.text=p.text; e.locator=p.locator||e.locator; }
         /* one document, one entry, and every claim the record makes about it:
            the page and the band a row is judged against live in the row's own
            citation, so they are carried here rather than replaced by whichever
@@ -6513,7 +6556,12 @@ function numberReferences(root){
     /* the same Polish summary of product characteristics cited twice on the
        aescin card: once with the sections the composition is read from, once
        with section 2 alone and a reading date. One document, one entry. */
-    ['reparil-gel n, summary of product characteristics, polish register of medicinal products (r/1166), section 2','sections 2, 4.4','Also cited as: ']
+    ['reparil-gel n, summary of product characteristics, polish register of medicinal products (r/1166), section 2','sections 2, 4.4','Also cited as: '],
+    /* one paper, two citations: the rows cite the journal issue and Table 5, and
+       the record's own basis sentence names the paper by its authors and title.
+       The rows' citation is the same document as the titled one, so it is
+       carried on it rather than printed beside it. */
+    ['world journal of pharmaceutical research 15(2) 2026','sen, maurya et al','Also cited as: ',true]
   ];
   (function(){
     var foldMap={}, folded=0;
@@ -6532,11 +6580,28 @@ function numberReferences(root){
            registry record for the same label are different things and must not
            print under one heading */
         owner.note=(owner.note?owner.note+' ':'')+(NOTE_OWNER[k][2]||'The note on this row: ')+String(e.text).trim();
+        /* A PAIR MAY CARRY THE FOLDED ENTRY'S CLAIMS AND ITS NUMBER. Folding is
+           about which entry a document is printed in, not about what it
+           supports, so a pair that carries claims takes the folded entry's with
+           it and keeps the earlier of the two numbers: the paper the telmisartan
+           rows cite was [1] and must not become [2] because the entry it was
+           folded into was minted later. It is a flag on the pair, not the rule
+           for every pair, because carrying claims on the older pairs would add a
+           claim to two other cards (cefixime, metronidazole-200) that this change
+           was not asked to touch. */
+        if(NOTE_OWNER[k][3]){
+          (e.claims||[]).forEach(function(c){ addClaim(owner,c); });
+          owner.n=Math.min(owner.n,e.n);
+        }
         foldMap[e.n]=owner;
         entries.splice(i,1); folded++; break;
       }
     }
     if(!folded) return;
+    /* the list is numbered in the order the documents were first cited, and a
+       fold gives its owner the earlier of the two numbers, so the order is the
+       entry's own number, not the order the fold happened to leave behind */
+    entries.sort(function(a,b){ return a.n-b.n; });
     var renum={};
     entries.forEach(function(en,idx){ renum[en.n]=idx+1; en.n=idx+1; });
     Array.prototype.forEach.call(root.querySelectorAll('sup.rn[data-ref]'),function(sup){
@@ -6563,8 +6628,29 @@ function numberReferences(root){
         if(!_byLoc[key]){ _byLoc[key]={loc:key, items:[]}; _groups.push(_byLoc[key]); }
         _byLoc[key].items.push(String(c.phrase||''));
       });
-      _more=' <span class="refmore">Also cited on this card: '+_groups.map(function(g){
-        return (g.loc?esc(g.loc)+': ':'')+g.items.map(esc).join('; ');
+      /* the claim list is a sentence of its own, so it opens one: a citation
+         that ends without punctuation ("... World Journal of Pharmaceutical
+         Research 15(2) 2026") ran straight into "Also cited on this card" */
+      var _sep=/[.!?;:\u2026]$/.test(String(e.text||'').trim())?' ':'. ';
+      _more='<span class="refmore">'+_sep+'Also cited on this card: '+_groups.map(function(g){
+        /* one table read for eight rows is one table named once. Every claim
+           below came off the same table, so the table is printed before the
+           list instead of in front of each item: the eight rows of the
+           lacosamide table printed "Table 1:" eight times in a row. */
+        var pre='';
+        if(g.items.length>1){
+          var m0=String(g.items[0]).match(/^((?:Table|Section|Claim|Figure|Fig)\.?\s?\d+[A-Za-z]?)\s*:\s*/i);
+          if(m0&&g.items.every(function(t){ return String(t).toLowerCase().indexOf((m0[1]+':').toLowerCase())===0; })) pre=m0[1]+': ';
+        }
+        var items=g.items.map(function(t){
+          /* the prefix is cut at the length it actually had in this item, not at
+             the length the first item's had: a sliced string that does not start
+             where the prefix ended is a claim that starts mid-word */
+          var v=String(t);
+          if(pre){ var mm=/^((?:Table|Section|Claim|Figure|Fig)\.?\s?\d+[A-Za-z]?)\s*:\s*/i.exec(v); if(mm) v=v.slice(mm[0].length); }
+          return esc(v);
+        });
+        return (g.loc?esc(g.loc)+': ':'')+(pre?esc(pre):'')+items.join('; ');
       }).join('; ')+'.</span>';
     }
     /* RULE 15, IN THE LIST A READER LANDS ON.

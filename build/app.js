@@ -7473,27 +7473,48 @@ function trimRefLines(panel){
     if(li.getAttribute('data-short')==='1') return;
     var full=String(li.textContent||'').replace(/\s+/g,' ').trim();
     if(full.length<70) return;
-    var loc=full.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
+    /* THE ENTRY'S OWN SENTENCE IS ITS FIRST TEXT NODE, AND ONLY THAT IS CUT.
+       What follows it - the claims the record's other rows add, the kind word,
+       the reading date, the note - is markup, and it is the part of the entry a
+       citation points at. Rebuilding the line from its whole text threw those
+       claims away, so a table cited by seven rows printed one row's figure and
+       put the other six in a title attribute no printed sheet carries. */
+    var node=li.firstChild;
+    if(!node||node.nodeType!==3) return;
+    var lead=String(node.nodeValue).replace(/\s+/g,' ').trim();
+    if(lead.length<70) return;
+    var loc=lead.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
     var cutAt=-1;
-    if(loc){ var from=loc.index+loc[0].length; var m=full.slice(from).match(/\.\s/); if(m) cutAt=from+m.index+1; }
-    if(cutAt<0){ var c=full.indexOf(': '); if(c>0) cutAt=c; }
-    if(cutAt<0){
+    if(loc){
+      /* A CITATION IS CUT AFTER ITS LOCATOR, NEVER BEFORE IT AND NEVER AT A
+         COLON THAT PRECEDES IT. The colon fallback cut the manufacturer's guide
+         entry at "Manufacturer technical guide:", leaving an entry with no
+         document, no table and no page on it, and the same fallback cut a table
+         entry at "Table 5:", leaving an entry with no claim. Where no sentence
+         end follows the locator the entry stays whole: an entry longer than a
+         line is not a defect, an entry a reader cannot check is. */
+      var from=loc.index+loc[0].length;
+      if(lead.charAt(from)===')') from++;
+      var m=lead.slice(from).match(/\.\s/);
+      if(m) cutAt=from+m.index+1;
+    }
+    if(!loc){ var c=lead.indexOf(': '); if(c>0) cutAt=c; }
+    if(!loc&&cutAt<0){
       /* a period inside an abbreviation is not the end of the citation: "2nd
          ed. 1998" was cut to "2nd ed." and lost the year */
       var re=/\.\s/g, m2;
-      while((m2=re.exec(full))){
-        var before=full.slice(0,m2.index);
+      while((m2=re.exec(lead))){
+        var before=lead.slice(0,m2.index);
         if(/(?:\b(?:ed|al|no|vol|pp|p|dr|inc|ltd|co))$/i.test(before)) continue;
-        if(m2.index>20&&m2.index<full.length-20){ cutAt=m2.index+1; }
+        if(m2.index>20&&m2.index<lead.length-20){ cutAt=m2.index+1; }
         break;
       }
     }
-    if(cutAt>20&&cutAt<full.length-10){
-      var short=full.slice(0,cutAt).trim();
+    if(cutAt>20&&cutAt<lead.length-10){
+      var short=lead.slice(0,cutAt).trim();
       li.setAttribute('title',full);
       li.setAttribute('data-short','1');
-      while(li.firstChild) li.removeChild(li.firstChild);
-      li.appendChild(document.createTextNode(short));
+      node.nodeValue=short+' ';
     }
   });
 }
@@ -7633,28 +7654,9 @@ function tidySourcesPanel(panel){
      locator stays, and the whole original text is kept on the element as its
      title, so nothing is lost and no number moves: the numbering is not touched
      here, only the words inside each entry. */
+  /* one rule, one place: the list can be re-homed after the first pass, so the
+     same function runs again rather than a second copy of it */
   try{ trimRefLines(panel); }catch(e){}
-  try{
-    var _ol=panel.querySelector('ol.reflist');
-    if(_ol){
-      Array.prototype.forEach.call(_ol.querySelectorAll('li'),function(li){
-        if(li.getAttribute('data-short')==='1') return;
-        var full=String(li.textContent||'').replace(/\s+/g,' ').trim();
-        if(full.length<70) return;
-        var loc=full.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
-        var cutAt=-1;
-        if(loc){ var from=loc.index+loc[0].length; var m=full.slice(from).match(/\.\s/); if(m) cutAt=from+m.index+1; }
-        if(cutAt<0){ var c=full.indexOf(': '); if(c>0) cutAt=c; }
-        if(cutAt>20&&cutAt<full.length-10){
-          var short=full.slice(0,cutAt).trim();
-          li.setAttribute('title',full);
-          li.setAttribute('data-short','1');
-          while(li.firstChild) li.removeChild(li.firstChild);
-          li.appendChild(document.createTextNode(short));
-        }
-      });
-    }
-  }catch(e){}
   /* References first: the tab exists to resolve the number a figure cites, so
      that list opens it. Moving the rest around the numbered list was fragile -
      the list is re-homed later in the render than this pass - so the list is
