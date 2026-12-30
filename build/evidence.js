@@ -95,7 +95,11 @@ function evBlocks(a, sts){
 function evBlocksHtml(a, sts){
   return evBlocks(a, sts).map(function(b){
     var txt = esc(b.texts.join(' '));
-    return '<span class="evs">' + (b.lead ? b.tag + txt : txt + b.tag) + '</span>';
+    /* the label is its own element and the sentence is the text beside it: with
+       nothing between them the two print as one run of words ("Formulation
+       recommendationSticking is common..."), on the card and on any sheet built
+       from it. The separator is a space, so no wording changes. */
+    return '<span class="evs">' + (b.lead ? b.tag + ' ' + txt : txt + b.tag) + '</span>';
   }).join('');
 }
 /* the whole field as HTML: the record's sentence, with the mark each part of it

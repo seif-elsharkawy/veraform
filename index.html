@@ -2340,6 +2340,22 @@ table.mbt caption.complegend{caption-side:top;text-align:left;padding:7px 10px 9
    sits beside it, so the words come off there and the glyph stays. */
 .secbar #mdPrint{margin:0 0 0 auto;height:30px;padding:4px 9px;font-size:11.5px;border-radius:999px;align-self:center}
 @media(max-width:600px){.secbar #mdPrint{margin:0 0 0 auto;padding:4px 8px}.secbar #mdPrint .mdprint-lbl{display:none}}
+/* the four named sheets sit behind one control in the print row: five print
+   controls in a row is a row nobody reads. The menu is a <details>, so it opens
+   without script and closes when a sheet is chosen. */
+.mdprintrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.mdprintrow .mdbriefnote{flex:1 1 220px;min-width:0}
+.mdexports{position:relative;display:inline-block}
+.mdexports>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:650;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;height:32px;white-space:nowrap}
+.mdexports>summary::-webkit-details-marker{display:none}
+.mdexports>summary::after{content:"\25BE";font-size:10px;line-height:1;opacity:.7}
+.mdexports[open]>summary{border-color:var(--acc);color:var(--acc)}
+.mdxmenu{position:absolute;z-index:40;left:0;top:calc(100% + 4px);width:min(340px,86vw);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,30,45,.16);padding:6px;display:grid;gap:2px}
+.mdxmenu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;font:inherit}
+.mdxmenu button:hover,.mdxmenu button:focus-visible{background:#f1f5f7}
+.mdxmenu button b{display:block;font-size:12.5px;color:var(--ink)}
+.mdxmenu button span{display:block;font-size:11.5px;line-height:1.35;color:#4a5a64;margin-top:2px}
+@media print{.mdprintrow,.mdexports,.mdxmenu{display:none!important}}
 /* an excipient row's control says what it does: the x belongs to the sheet */
 .xrow.xrowtext{width:auto;height:28px;padding:0 10px;font-size:11.5px;font-weight:650;line-height:1;white-space:nowrap}
 @media(max-width:600px){.xrow.xrowtext{height:34px;padding:0 12px}}
@@ -21976,7 +21992,11 @@ function evBlocks(a, sts){
 function evBlocksHtml(a, sts){
   return evBlocks(a, sts).map(function(b){
     var txt = esc(b.texts.join(' '));
-    return '<span class="evs">' + (b.lead ? b.tag + txt : txt + b.tag) + '</span>';
+    /* the label is its own element and the sentence is the text beside it: with
+       nothing between them the two print as one run of words ("Formulation
+       recommendationSticking is common..."), on the card and on any sheet built
+       from it. The separator is a space, so no wording changes. */
+    return '<span class="evs">' + (b.lead ? b.tag + ' ' + txt : txt + b.tag) + '</span>';
   }).join('');
 }
 /* the whole field as HTML: the record's sentence, with the mark each part of it
@@ -23535,7 +23555,119 @@ function briefBar(a){
   return '<div class="studiobar" data-briefbar="1"><button type="button" class="btn" data-brief="1">Print the record brief</button>'+
     '<span class="small">The record on one A4 sheet, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.</span></div>';
 }
-function briefHTML(){
+function sheetCSS(foot){
+  var _q=function(t){ return '"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; };
+  return ''+
+   /* 16 mm at the foot is the footer's band: the record's name and the print
+      date on the left, the page number of the total on the right, in margin
+      boxes because a page counter is not readable from an element */
+   '@page{size:A4;margin:9mm 10mm 16mm;@bottom-left{content:'+_q(foot)+';font:7.5pt/1.2 Georgia,serif;color:#000;vertical-align:top;padding-top:2mm;border-top:0.4pt solid #999;width:100%}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:7.5pt/1.2 Georgia,serif;color:#000;vertical-align:top;padding-top:2mm;border-top:0.4pt solid #999;width:100%;text-align:right}}'+
+   'body{font:8.1pt/1.2 Georgia,serif;color:#000;margin:0}'+
+   'h1{font-size:13pt;margin:0 0 0.8mm}'+
+   '.dose{font-size:8.4pt;font-weight:400;line-height:1.3;margin:0 0 2.2mm}'+
+   '.scope{border:1.5pt solid #000;padding:1.8mm 2.2mm;margin:0 0 2.4mm;font-size:8.2pt}'+
+   /* a heading that ends a page alone is a heading the reader meets with
+      nothing under it: the chemical data title sat at the foot of page one while
+      its block began page two. Keep the heading with what follows it. */
+   'h2{font-size:9pt;margin:1.9mm 0 0.7mm;border-bottom:0.8pt solid #000;padding-bottom:0.4mm;break-after:avoid;page-break-after:avoid}'+
+   'h2.brk{break-before:page;page-break-before:always;margin-top:0}'+
+   'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
+   'th,td{border-bottom:0.4pt solid #999;padding:0.5mm 0.9mm;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}'+
+   'th{border-bottom:1pt solid #000;font-size:8pt;white-space:nowrap}'+
+   /* a header sits over the digits it labels: a right-aligned column gets a
+      right-aligned header of the same width, or the eye has to travel to pair
+      them across the column */
+   'td.n{text-align:right;width:14mm}th.n{text-align:right;width:14mm}'+
+   'td,th{padding-top:0.7mm;padding-bottom:0.7mm}'+
+   /* the source column starts clear of the numbers: 3.5 mm of air between the
+      last figure and the tag, so the two do not read as one block */
+   'td.k{width:33mm;font-size:7.2pt;padding-left:3.5mm}th.k{width:33mm;padding-left:3.5mm}'+
+   '.mk{display:inline-block;border:0.7pt solid #000;padding:0.5mm 0.9mm;font-size:6.6pt;line-height:1.3;letter-spacing:.02em;vertical-align:middle}'+
+   '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
+   /* the per-row proposal tag is the record's provenance and it stays on every
+      row; it was shouting, so on the rows alone it prints lighter: a 0.4 pt
+      rule, smaller type and a tighter box. The top-of-page key keeps the full
+      weight, and the border still differs in style and weight from every other
+      marker, so the sheet survives a black-and-white printer. */
+   'td.k .mk.proposal{border-width:0.4pt;font-size:5.9pt;padding:0.42mm 0.9mm;letter-spacing:0}'+
+   /* the badges are short words except one: "DERIVED FROM THE MANUFACTURER'S
+      GUIDE" is a sentence in a box, and with nowrap it ran out of its 33 mm
+      column and printed across the row underneath. In the source column a badge
+      wraps inside itself; the key at the top keeps its single line. */
+   'td.k .mk{white-space:normal;max-width:100%;box-decoration-break:clone;-webkit-box-decoration-break:clone}'+
+   '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
+   '.mk.derived{border-style:double;border-width:1.6pt}'+
+   '.covwrap{font-size:7.6pt;margin:0 0 2mm}'+
+   'table.cov td,table.cov th{padding:0.35mm 0.9mm;font-size:7.4pt}'+
+   /* four figures across one line ran their labels into each other: the card
+      puts a qualifier inside the bold figure ("5, all from the paper", "8, 6
+      proposed"), so the last cell read as one run-on line and the qualifier
+      printed over the next cell's label. Each figure is its own block now, with
+      the qualifier and then the label on their own lines, two to a row. */
+   '.sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2mm 6mm;margin:0 0 1.8mm;font-size:7.4pt}'+
+   '.sumrow .sumc{display:block;min-width:0;break-inside:avoid}'+
+   '.sumrow .sumc b{display:block;font-size:8.4pt}'+
+   '.sumrow .sumq{display:block;font-style:italic;font-size:7.2pt}'+
+   '.sumrow .suml{display:block}'+
+   'table tr.tot td{border-top:0.8pt solid #000;font-weight:600}'+
+   '.foot.np{margin-top:1.6mm}'+
+   'ul li b{font-weight:700}'+
+   'table.cov .cvs{width:26mm}table.cov .cvt{width:28mm}'+
+   'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
+   '.refs li{font-size:7.2pt}'+
+   '.key{font-size:7.4pt;margin:0 0 2mm;overflow-wrap:anywhere}'+
+   '.chemblk{display:flex;gap:3.5mm;margin:0 0 2mm;break-inside:avoid}'+
+   '.chemblk img{width:33mm;height:auto;flex:0 0 33mm}'+
+   '.chemblk .structmeta{flex:1 1 auto;min-width:0}'+
+   '.chemblk .small{font-size:7.4pt;margin:0.6mm 0 0}'+
+   '.chemblk .code{font-family:"Courier New",monospace;font-size:6.6pt;line-height:1.25;overflow-wrap:anywhere;margin:0.4mm 0 1.6mm}'+
+   'table.keytab{width:100%;table-layout:auto;margin:0 0 0.6mm}table.keytab td{border:0;padding:0.7mm 0.6mm 0.7mm 0;font-size:7.4pt;vertical-align:middle}table.keytab td.kc{width:32mm;white-space:nowrap}'+
+   '.mk{white-space:nowrap}'+
+   '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}'+
+   /* nothing may print outside the page box: a long token in a caution list was
+      escaping the left margin, so every text container breaks inside itself */
+   'body{max-width:100%;overflow-wrap:anywhere}'+
+   'ul,ol,li,div,p,h1,h2{overflow-wrap:anywhere;word-break:break-word;max-width:100%}'+
+   'ul,ol{margin-left:4mm}'+
+   /* the mark: one instance, centred, behind the content, monochrome. Its tone
+      is set for paper, not for a screen: light enough not to fight the text,
+      dark enough that a bad printer still shows it. */
+   /* the mark is the same drawing the card prints, as an image: a fixed box so
+      it sits on every page, sized to the sheet with even margins, never wider
+      than the paper. It used to be a 186 pt word turned 33 degrees, which is
+      about 280 mm across - the last letter ran past the page edge and printed
+      cut. */
+   '.wm{position:fixed;top:44mm;left:0;right:0;margin:0 auto;width:150mm;height:auto;opacity:.055;z-index:-1;pointer-events:none}'+
+   'body{position:relative}'
+}
+function sheetScopeHTML(){
+  return '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
+   '<b>The checks say nothing about whether the formulation is sound.</b></div>';
+}
+function sheetKeyHTML(){
+  return '<table class="keytab"><tbody>'+
+     '<tr><td class="kc"><span class="mk">DOCUMENT</span></td><td>a published document\u2019s figure, numbered</td></tr>'+
+     '<tr><td class="kc"><span class="mk derived">DERIVED</span></td><td>this tool\u2019s arithmetic on a documented figure, such as a percentage from a stated strength</td></tr>'+
+     '<tr><td class="kc"><span class="mk proposal">PROPOSAL</span></td><td>this tool\u2019s own suggestion, with no document behind it</td></tr>'+
+     '<tr><td class="kc"><span class="mk report">REPORT</span></td><td>what a person did and saw, with the date</td></tr>'+
+   '</tbody></table>'+
+   '<div class="key" style="margin-top:0.6mm">Borders differ as well as labels, so this survives a black-and-white printer.</div>';
+}
+function sheetHead(a,cov,kicker){
+  var esc2=esc;
+  return (kicker?('<div class="kicker">'+esc(kicker)+'</div>'):'')+
+  /* the title is the record's name; the dose is a line under it. The dose used
+     to ride on the h1, which was fine while it read "usually two to three times
+     daily" and became the largest thing on the page once the record carried the
+     full section 4.2 wording */
+  '<h1>'+esc2(a.name||'')+'</h1>'+
+    (a.dose?('<div class="dose">'+esc2(String(a.dose))+'</div>'):'')+
+   sheetScopeHTML()+
+   sheetKeyHTML()+
+   (cov?('<h2>Coverage</h2><div class="covwrap">'+cov+'</div>'):'');
+}
+function recordSheetHTML(cfg){
+  cfg=cfg||{};
   var card=document.getElementById('card');
   if(!card) return '';
   var id=(window.S&&window.S.id)||null;
@@ -23782,108 +23914,9 @@ function briefHTML(){
     }
   }
   var _nm=String((a&&a.name)||'Veraform').trim()||'Veraform';
-  var _d=new Date();
-  var _mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var _pd=_d.getDate()+' '+_mo[_d.getMonth()]+' '+_d.getFullYear();
-  var _q=function(t){ return '"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; };
-  var css=''+
-   /* 16 mm at the foot is the footer's band: the record's name and the print
-      date on the left, the page number of the total on the right, in margin
-      boxes because a page counter is not readable from an element */
-   '@page{size:A4;margin:9mm 10mm 16mm;@bottom-left{content:'+_q(_nm+' \u00b7 printed '+_pd)+';font:7.5pt/1.2 Georgia,serif;color:#000;vertical-align:top;padding-top:2mm;border-top:0.4pt solid #999;width:100%}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:7.5pt/1.2 Georgia,serif;color:#000;vertical-align:top;padding-top:2mm;border-top:0.4pt solid #999;width:100%;text-align:right}}'+
-   'body{font:8.1pt/1.2 Georgia,serif;color:#000;margin:0}'+
-   'h1{font-size:13pt;margin:0 0 0.8mm}'+
-   '.dose{font-size:8.4pt;font-weight:400;line-height:1.3;margin:0 0 2.2mm}'+
-   '.scope{border:1.5pt solid #000;padding:1.8mm 2.2mm;margin:0 0 2.4mm;font-size:8.2pt}'+
-   /* a heading that ends a page alone is a heading the reader meets with
-      nothing under it: the chemical data title sat at the foot of page one while
-      its block began page two. Keep the heading with what follows it. */
-   'h2{font-size:9pt;margin:1.9mm 0 0.7mm;border-bottom:0.8pt solid #000;padding-bottom:0.4mm;break-after:avoid;page-break-after:avoid}'+
-   'h2.brk{break-before:page;page-break-before:always;margin-top:0}'+
-   'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
-   'th,td{border-bottom:0.4pt solid #999;padding:0.5mm 0.9mm;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}'+
-   'th{border-bottom:1pt solid #000;font-size:8pt;white-space:nowrap}'+
-   /* a header sits over the digits it labels: a right-aligned column gets a
-      right-aligned header of the same width, or the eye has to travel to pair
-      them across the column */
-   'td.n{text-align:right;width:14mm}th.n{text-align:right;width:14mm}'+
-   'td,th{padding-top:0.7mm;padding-bottom:0.7mm}'+
-   /* the source column starts clear of the numbers: 3.5 mm of air between the
-      last figure and the tag, so the two do not read as one block */
-   'td.k{width:33mm;font-size:7.2pt;padding-left:3.5mm}th.k{width:33mm;padding-left:3.5mm}'+
-   '.mk{display:inline-block;border:0.7pt solid #000;padding:0.5mm 0.9mm;font-size:6.6pt;line-height:1.3;letter-spacing:.02em;vertical-align:middle}'+
-   '.mk.proposal{border-style:dashed}.mk.report{border-style:dotted;border-width:1.2pt}'+
-   /* the per-row proposal tag is the record's provenance and it stays on every
-      row; it was shouting, so on the rows alone it prints lighter: a 0.4 pt
-      rule, smaller type and a tighter box. The top-of-page key keeps the full
-      weight, and the border still differs in style and weight from every other
-      marker, so the sheet survives a black-and-white printer. */
-   'td.k .mk.proposal{border-width:0.4pt;font-size:5.9pt;padding:0.42mm 0.9mm;letter-spacing:0}'+
-   /* the badges are short words except one: "DERIVED FROM THE MANUFACTURER'S
-      GUIDE" is a sentence in a box, and with nowrap it ran out of its 33 mm
-      column and printed across the row underneath. In the source column a badge
-      wraps inside itself; the key at the top keeps its single line. */
-   'td.k .mk{white-space:normal;max-width:100%;box-decoration-break:clone;-webkit-box-decoration-break:clone}'+
-   '.mk.remainder,.mk.noband{border-style:dashed;border-width:0.4pt}'+
-   '.mk.derived{border-style:double;border-width:1.6pt}'+
-   '.covwrap{font-size:7.6pt;margin:0 0 2mm}'+
-   'table.cov td,table.cov th{padding:0.35mm 0.9mm;font-size:7.4pt}'+
-   /* four figures across one line ran their labels into each other: the card
-      puts a qualifier inside the bold figure ("5, all from the paper", "8, 6
-      proposed"), so the last cell read as one run-on line and the qualifier
-      printed over the next cell's label. Each figure is its own block now, with
-      the qualifier and then the label on their own lines, two to a row. */
-   '.sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2mm 6mm;margin:0 0 1.8mm;font-size:7.4pt}'+
-   '.sumrow .sumc{display:block;min-width:0;break-inside:avoid}'+
-   '.sumrow .sumc b{display:block;font-size:8.4pt}'+
-   '.sumrow .sumq{display:block;font-style:italic;font-size:7.2pt}'+
-   '.sumrow .suml{display:block}'+
-   'table tr.tot td{border-top:0.8pt solid #000;font-weight:600}'+
-   '.foot.np{margin-top:1.6mm}'+
-   'ul li b{font-weight:700}'+
-   'table.cov .cvs{width:26mm}table.cov .cvt{width:28mm}'+
-   'ul,ol{margin:0.5mm 0 0 4mm;padding:0}li{margin:0 0 0.35mm}'+
-   '.refs li{font-size:7.2pt}'+
-   '.key{font-size:7.4pt;margin:0 0 2mm;overflow-wrap:anywhere}'+
-   '.chemblk{display:flex;gap:3.5mm;margin:0 0 2mm;break-inside:avoid}'+
-   '.chemblk img{width:33mm;height:auto;flex:0 0 33mm}'+
-   '.chemblk .structmeta{flex:1 1 auto;min-width:0}'+
-   '.chemblk .small{font-size:7.4pt;margin:0.6mm 0 0}'+
-   '.chemblk .code{font-family:"Courier New",monospace;font-size:6.6pt;line-height:1.25;overflow-wrap:anywhere;margin:0.4mm 0 1.6mm}'+
-   'table.keytab{width:100%;table-layout:auto;margin:0 0 0.6mm}table.keytab td{border:0;padding:0.7mm 0.6mm 0.7mm 0;font-size:7.4pt;vertical-align:middle}table.keytab td.kc{width:32mm;white-space:nowrap}'+
-   '.mk{white-space:nowrap}'+
-   '.foot{margin-top:2mm;border-top:0.8pt solid #000;padding-top:1mm;font-size:7.4pt}'+
-   /* nothing may print outside the page box: a long token in a caution list was
-      escaping the left margin, so every text container breaks inside itself */
-   'body{max-width:100%;overflow-wrap:anywhere}'+
-   'ul,ol,li,div,p,h1,h2{overflow-wrap:anywhere;word-break:break-word;max-width:100%}'+
-   'ul,ol{margin-left:4mm}'+
-   /* the mark: one instance, centred, behind the content, monochrome. Its tone
-      is set for paper, not for a screen: light enough not to fight the text,
-      dark enough that a bad printer still shows it. */
-   /* the mark is the same drawing the card prints, as an image: a fixed box so
-      it sits on every page, sized to the sheet with even margins, never wider
-      than the paper. It used to be a 186 pt word turned 33 degrees, which is
-      about 280 mm across - the last letter ran past the page edge and printed
-      cut. */
-   '.wm{position:fixed;top:44mm;left:0;right:0;margin:0 auto;width:150mm;height:auto;opacity:.055;z-index:-1;pointer-events:none}'+
-   'body{position:relative}';
-  /* the title is the record's name; the dose is a line under it. The dose used
-     to ride on the h1, which was fine while it read "usually two to three times
-     daily" and became the largest thing on the page once the record carried the
-     full section 4.2 wording */
-  var head='<h1>'+esc2(a.name||'')+'</h1>'+
-    (a.dose?('<div class="dose">'+esc2(String(a.dose))+'</div>'):'')+
-   '<div class="scope"><b>What this page is, and what it is not.</b> A personal decision-support tool: not validated software, not a regulatory document, every formula a starting point. '+
-   '<b>The checks say nothing about whether the formulation is sound.</b></div>'+
-   '<table class="keytab"><tbody>'+
-     '<tr><td class="kc"><span class="mk">DOCUMENT</span></td><td>a published document\u2019s figure, numbered</td></tr>'+
-     '<tr><td class="kc"><span class="mk derived">DERIVED</span></td><td>this tool\u2019s arithmetic on a documented figure, such as a percentage from a stated strength</td></tr>'+
-     '<tr><td class="kc"><span class="mk proposal">PROPOSAL</span></td><td>this tool\u2019s own suggestion, with no document behind it</td></tr>'+
-     '<tr><td class="kc"><span class="mk report">REPORT</span></td><td>what a person did and saw, with the date</td></tr>'+
-   '</tbody></table>'+
-   '<div class="key" style="margin-top:0.6mm">Borders differ as well as labels, so this survives a black-and-white printer.</div>'+
-   (cov?('<h2>Coverage</h2><div class="covwrap">'+cov+'</div>'):'');
+  var _foot=_nm+(cfg.kicker?(' \u00b7 '+cfg.kicker):'')+' \u00b7 printed '+sheetPrintDate();
+  var css=sheetCSS(_foot)+(cfg.extraCSS||'');
+  var head=sheetHead(a,cov,cfg.kicker||'');
   /* the four figures the card opens with, and the total row the table closes
      with: the sheet showed the rows and never showed that they add to 100 */
   var sumEl=card.querySelector('.sum[data-summary], .sum');
@@ -23944,15 +23977,19 @@ function briefHTML(){
     body=sumHtml+'<h2>Composition</h2>'+_ct.outerHTML;
   } else {
     body=sumHtml;
+    /* a named sheet is asked for on purpose, so a sheet with no table on it
+       says why instead of printing a heading over nothing */
+    if(cfg.kicker) body+='<p class="key">This record prints no composition table of its own, so this sheet prints none. The card says why on its Composition tab.</p>';
   }
-  if(mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
-  if(checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
+  if(cfg.balance!==false&&mbTxt) body+='<div class="key" style="margin-top:1.4mm">'+mbTxt+'</div>';
+  if(cfg.riskSections) body+=sheetRiskSections(card);
+  if(cfg.checks!==false&&checks) body+='<h2>What the checks say</h2><ul>'+checks+'</ul>';
   /* no forced break: the sheet flows. A break before the cautions was right
      while the record fitted two pages; on a record this size the checks overrun
      page one by a few lines and the break then left a page holding two lines and
      white space, which reads as a mistake. Flowing, the sheet ends where the
      content ends and the last page is short rather than the middle one empty. */
-  if(caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
+  if(cfg.cautions!==false&&caut) body+='<h2>Cautions</h2><ul>'+caut+'</ul>';
   /* the chemical data block sits behind a closed <details> on the card. A reader
      holding paper cannot open it, so the sheet prints it as it stands: the
      structure, the SMILES, the InChIKey and the note on what the entry is. */
@@ -23966,7 +24003,7 @@ function briefHTML(){
     chemHtml='<h2>Chemical data</h2>';
     [].forEach.call(_boxes,function(bx){ chemHtml+='<div class="chemblk">'+bx.innerHTML+'</div>'; });
   }
-  body+=chemHtml;
+  if(cfg.chem!==false) body+=chemHtml;
   /* THE SHEET NEVER CITES A NUMBER IT DOES NOT PRINT AN ENTRY FOR, AND NEVER
      LEAVES THAT UNSAID. The list above is copied from the card, so on every
      record in the tool today this check prints nothing and the sheet is
@@ -23974,6 +24011,7 @@ function briefHTML(){
      sit in a block the selectors above do not reach, or one that cites a number
      and holds no list at all, would otherwise hand the reader a dead number in
      silence - the one thing a sheet taken to the bench may not do. */
+  if(cfg.refs!==false){
   var _refEntries=(refs.match(/<li>/g)||[]).length;
   var _bodyBeforeRefs=body.length;
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
@@ -24014,6 +24052,8 @@ function briefHTML(){
   /* what is on the card and not on this sheet, named rather than left silent:
      a reader who cannot see that the blocks exist cannot ask for them */
   var _np=[];
+  }
+  var _np=[];
   if(card.querySelector('[data-trial1],[data-trialentry]')) _np.push('Development Trials: the first-trial sheet and the trial form');
   if(card.querySelector('[data-own]')) _np.push('your own composition, where you enter your own figures');
   if(card.querySelector('[data-reported]')) _np.push('reported experience');
@@ -24034,23 +24074,430 @@ function briefHTML(){
     if(_refish) _np.push('the reference list, which this record keeps in a closed section of the card');
   }
   var npHtml=_np.length?('<div class="foot np"><b>Not printed on this sheet, and on the card:</b> '+esc2(_np.join('; '))+'. They take entries or open, so they are read on the card, not on paper.</div>'):'';
-  body+=npHtml+'<div class="foot">The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
-  var _mk=(typeof window.mdMarkSVG==='function')?window.mdMarkSVG():null;
-  var _wm=_mk?('<img class="wm" alt="" aria-hidden="true" src="'+_mk.url+'">'):'';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc2(a.name||'')+'</title><style>'+css+'</style></head><body>'+_wm+head+body+'</body></html>';
+  if(cfg.notprinted!==false) body+=npHtml;
+  body+='<div class="foot">'+(cfg.foot||'The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.')+'</div>';
+  return sheetDoc({title:cfg.kicker?((a.name||'')+' \u2014 '+cfg.kicker):(a.name||''), css:css, body:head+body});
+}
+function briefHTML(){ return recordSheetHTML({}); }
+/* the formula sheet: the composition, each level with the document behind it,
+   and the references those numbers point at. No checks and no cautions - those
+   are the evidence report's work, and a bench sheet that carries them buries
+   the table it was printed for. */
+function formulaSheetHTML(){
+  return recordSheetHTML({kicker:'Formula Sheet',checks:false,cautions:false,chem:false,notprinted:false,extraCSS:sheetExtraCSS()});
+}
+/* the evidence report: the same figures, then the card's own checks, its
+   cautions and what it says it does not know, each in the card's words, with
+   the coverage table, the chemical data and the full reference list. */
+function evidenceReportHTML(){
+  return recordSheetHTML({kicker:'Scientific Evidence Report',checks:false,cautions:false,riskSections:true,notprinted:false,extraCSS:sheetExtraCSS()});
 }
 window.briefHTML=briefHTML;
-function printBrief(){
-  var html=briefHTML(); if(!html) return;
+/* ---- the four named sheets ----------------------------------------------
+   The record leaves the building on paper for four different reasons: the
+   formula to take to the bench, the trial to run and record, the evidence
+   behind every number, and two formulas set side by side. Each is its own A4
+   sheet with its own control, and each is built from the card in front of the
+   reader, so a sheet cannot say something the card does not say.
+
+   Nothing here recomputes a figure. A row's level, its kind word and its
+   reference number are read off the card; a section's words are the card's
+   words; a trial's readings are the readings it stored. The brief already
+   worked this way, and the four sheets are the same rule applied to the four
+   questions a reader takes to the bench. */
+function sheetPrintDate(){
+  var d=new Date();
+  var mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return d.getDate()+' '+mo[d.getMonth()]+' '+d.getFullYear();
+}
+/* the sheet itself: one document, one stylesheet, the mark behind the words */
+function sheetDoc(o){
+  var mk=(typeof window.mdMarkSVG==='function')?window.mdMarkSVG():null;
+  var wm=mk?('<img class="wm" alt="" aria-hidden="true" src="'+mk.url+'">'):'';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(o.title||'')+'</title><style>'+o.css+'</style></head><body>'+wm+o.body+'</body></html>';
+}
+/* the rules the named sheets add to the brief's own: the brief's sheet has to
+   stay byte for byte what it was, so its stylesheet is left alone and these
+   are appended only where a named sheet is printed */
+function sheetExtraCSS(){
+  return 'h3{font-size:8.8pt;margin:1.8mm 0 0.7mm;break-after:avoid;page-break-after:avoid}'+
+   'h4{font-size:8.2pt;margin:1.5mm 0 0.5mm;break-after:avoid;page-break-after:avoid}'+
+   '.kicker{font-size:7.4pt;letter-spacing:.09em;text-transform:uppercase;margin:0 0 1.4mm}'+
+   '.prov{font-size:7.8pt;margin:0 0 1.8mm}'+
+   '.kv{font-size:7.8pt;margin:0 0 0.8mm}'+
+   '.claim{margin:0 0 0.5mm}'+
+   '.sub{font-size:7.2pt;margin:0.3mm 0 1mm}'+
+   'p{margin:0 0 1.2mm}'+
+   'table.blank{width:100%;margin:0 0 1.6mm}'+
+   'table.blank td{padding:1.2mm 0.9mm}'+
+   'table.blank td.wl,td.wl{border-bottom:0.4pt solid #666}'+
+   '.trial{margin:0 0 2.6mm;padding:0 0 1.6mm;border-bottom:0.4pt solid #999;break-inside:avoid}'+
+   'table.kvtab{width:100%;margin:0 0 1.2mm}table.kvtab td{padding:0.4mm 0.9mm;font-size:7.6pt}'+
+   'table.kvtab td.nm{width:38mm;font-weight:700}';
+}
+/* the card's own words, turned into a sheet block. An element's text prints as
+   it stands, a table keeps its header row, a list keeps its items, and the
+   marker the card draws as a chip keeps its border style - which is how a
+   proposal stays visibly a proposal on a black-and-white printer. */
+function sheetText(el){ return el?String(el.textContent||'').replace(/\s+/g,' ').trim():''; }
+function sheetOwnText(el){
+  var out='';
+  Array.prototype.forEach.call(el.childNodes,function(n){
+    if(n.nodeType===3){ out+=n.textContent; return; }
+    if(n.nodeType!==1) return;
+    /* the same rule the walker applies: an element a sheet does not print
+       contributes no words here either, or a help disclosure's summary would
+       still arrive as a bare line */
+    if(sheetSkip(n)) return;
+    out+=sheetOwnText(n);
+  });
+  return out.replace(/\s+/g,' ').trim();
+}
+function sheetSkip(el){
+  var tag=(el.tagName||'');
+  if(/^(BUTTON|INPUT|SELECT|TEXTAREA|OPTION|SCRIPT|STYLE)$/.test(tag)) return true;
+  var cls=' '+String(el.className||'')+' ';
+  /* prophelp is the card's "what this does" help disclosure: it is a stub with
+     no content until it is opened, and the page's print stylesheet hides it for
+     that reason. A sheet is paper, so it never carries one. */
+  return / (rowtrace|hint|mini|studiobar|bsbtnrow|chipselwrap|tkeep|tconfirm|tmpick|tnotes|tbtns|tshare|thist|searchbox|prophelp) /.test(cls);
+}
+/* the card's two markers, kept apart by border style as well as by word */
+function sheetKindChip(el){
+  var attr=String(el.getAttribute('data-kind')||el.getAttribute('data-rowstate')||'').toLowerCase();
+  var t=sheetText(el).toUpperCase();
+  if(!t) return '';
+  var cls=/proposal/.test(attr)?'proposal':(/derived/.test(attr)?'derived':(/report/.test(attr)?'report':'document'));
+  return '<span class="mk '+cls+'">'+esc(t)+'</span>';
+}
+function sheetInline(el){
+  var out='';
+  Array.prototype.forEach.call(el.childNodes,function(n){
+    if(n.nodeType===3){ out+=esc(n.textContent.replace(/\s+/g,' ')); return; }
+    if(n.nodeType!==1) return;
+    if(sheetSkip(n)) return;
+    var tag=n.tagName;
+    if(n.hasAttribute&&(n.hasAttribute('data-kind')||n.hasAttribute('data-rowstate'))){ out+=sheetKindChip(n); return; }
+    if(tag==='BR'){ out+=' '; return; }
+    if(/^(B|STRONG)$/.test(tag)){ out+='<b>'+sheetInline(n)+'</b>'; return; }
+    if(/^(I|EM)$/.test(tag)){ out+='<i>'+sheetInline(n)+'</i>'; return; }
+    out+=sheetInline(n);
+  });
+  return out.replace(/\s+/g,' ').replace(/^ | $/g,'');
+}
+function sheetIsLeaf(el){
+  var block=/^(DIV|P|UL|OL|TABLE|DETAILS|SECTION|H1|H2|H3|H4|H5|H6|DL|BLOCKQUOTE|FIGURE)$/;
+  for(var i=0;i<el.children.length;i++){
+    var c=el.children[i];
+    if(block.test(c.tagName)&&!sheetSkip(c)) return false;
+  }
+  return true;
+}
+function sheetTable(t){
+  var head='';
+  var ths=t.querySelectorAll('thead th');
+  if(ths.length){
+    head='<thead><tr>';
+    Array.prototype.forEach.call(ths,function(th){
+      var n=/ (n|num) /.test(' '+String(th.className||'')+' ');
+      head+='<th'+(n?' class="n"':'')+'>'+esc(sheetText(th))+'</th>';
+    });
+    head+='</tr></thead>';
+  }
+  var rows='';
+  var trs=t.querySelectorAll('tbody tr');
+  if(!trs.length) trs=t.querySelectorAll('tr');
+  Array.prototype.forEach.call(trs,function(tr){
+    if(tr.parentNode&&tr.parentNode.tagName==='THEAD') return;
+    if(/ (det) /.test(' '+String(tr.className||'')+' ')) return;
+    var cells='', empty=true;
+    Array.prototype.forEach.call(tr.children,function(td){
+      var span=Number(td.getAttribute('colspan')||1);
+      var txt=sheetInline(td);
+      if(txt) empty=false;
+      var n=/ (n|num) /.test(' '+String(td.className||'')+' ');
+      cells+='<td'+(n?' class="n"':'')+(span>1?(' colspan="'+span+'"'):'')+'>'+(txt||'')+'</td>';
+    });
+    if(empty) return;
+    rows+='<tr>'+cells+'</tr>';
+  });
+  if(!rows) return '';
+  return '<table>'+head+'<tbody>'+rows+'</tbody></table>';
+}
+function sheetList(l){
+  var items='';
+  Array.prototype.forEach.call(l.children,function(li){
+    if(li.tagName!=='LI') return;
+    var t=sheetInline(li);
+    if(!t) return;
+    items+='<li>'+t+'</li>';
+  });
+  return items?('<ul>'+items+'</ul>'):'';
+}
+function sheetBlocks(el,skipTitle){
+  var out='';
+  /* one line is one line: the card nests a heading in a box whose own text is
+     the same words, and the sheet printed the phrase twice */
+  var seen={};
+  var put=function(html,txt){
+    var k=String(txt||'').replace(/\s+/g,' ').trim().toLowerCase();
+    if(k&&seen[k]) return '';
+    if(k) seen[k]=1;
+    return html;
+  };
+  if(!el) return out;
+  Array.prototype.forEach.call(el.children,function(c){
+    if(sheetSkip(c)) return;
+    var tag=c.tagName, cls=' '+String(c.className||'')+' ';
+    if(tag==='TABLE'){ out+=sheetTable(c); return; }
+    if(tag==='UL'||tag==='OL'){ out+=sheetList(c); return; }
+    if(/^H[1-6]$/.test(tag)){ var ht=sheetText(c); if(ht) out+='<h3>'+esc(ht)+'</h3>'; return; }
+    if(tag==='DETAILS'){
+      var st=sheetText(c.querySelector('summary')||c);
+      var bd=c.querySelector('.csectbody, .body')||c;
+      var inner=sheetBlocks(bd,st);
+      if(!inner) return;
+      if(st&&st!==skipTitle) out+='<h4>'+esc(st)+'</h4>';
+      out+=inner; return;
+    }
+    if(/ (wgh|tsub|tmgrt) /.test(cls)){ var wt=sheetText(c); if(wt) out+=put('<h3>'+esc(wt)+'</h3>',wt); return; }
+    if(/ wgt /.test(cls)){ var ct=sheetInline(c); if(ct) out+=put('<p class="claim"><b>'+ct+'</b></p>',sheetText(c)); return; }
+    if(sheetIsLeaf(c)){ var lt=sheetInline(c); if(lt) out+=put('<p>'+lt+'</p>',sheetText(c)); return; }
+    out+=sheetBlocks(c,skipTitle);
+  });
+  return out;
+}
+function sheetSection(card,panel,re){
+  var p=null;
+  Array.prototype.forEach.call(card.querySelectorAll('.mdpanel'),function(x){
+    if(p) return;
+    if(x.getAttribute('data-tab')===panel) p=x;
+  });
+  if(!p) return null;
+  var found=null;
+  Array.prototype.forEach.call(p.querySelectorAll('details.csect'),function(d){
+    if(found) return;
+    var sm=d.querySelector('summary');
+    var t=sm?String(sm.textContent||'').replace(/\s+/g,' ').trim():'';
+    if(re.test(t)) found=d;
+  });
+  return found;
+}
+function sheetSectionHTML(sec,heading){
+  if(!sec) return '';
+  var t=heading||sheetText(sec.querySelector('summary'));
+  var bodyEl=sec.querySelector('.csectbody')||sec;
+  var h=sheetBlocks(bodyEl,t);
+  if(!h) return '';
+  return '<h2>'+esc(t)+'</h2>'+h;
+}
+/* the three blocks the card's Risk assessment tab carries, in its own words:
+   what the checks say, the cautions, and what this tool does not know */
+function sheetRiskSections(card){
+  return sheetSectionHTML(sheetSection(card,'Risk Assessment',/^What the checks say/i))+
+         sheetSectionHTML(sheetSection(card,'Risk Assessment',/^Cautions/i))+
+         sheetSectionHTML(sheetSection(card,'Risk Assessment',/^What this tool does not know/i));
+}
+/* the labels a trial form asks for, as the card writes them: a bench sheet
+   needs the field names, not the inputs */
+function sheetFieldLabels(root){
+  var out=[];
+  if(!root) return out;
+  Array.prototype.forEach.call(root.querySelectorAll('label'),function(l){
+    if(!l.querySelector('input,select,textarea')) return;
+    if(/ (tkeep|tconfirm|tmpick|tnotes) /.test(' '+String(l.className||'')+' ')) return;
+    var t=sheetOwnText(l);
+    if(t&&out.indexOf(t)<0) out.push(t);
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.trow'),function(x){
+    var b=x.querySelector('b');
+    if(!b) return;
+    var t=sheetText(b);
+    if(t&&out.indexOf(t)<0) out.push(t);
+  });
+  return out;
+}
+/* ---- the development trial sheet ---------------------------------------
+   What the tool proposes to make and measure, the readings the record's own
+   tests ask for, the fields the card's form asks for, and every trial this
+   browser has saved on the record - each read from the card, each printed as
+   it stands. Nothing is judged here and nothing is filled in for a trial that
+   never recorded it. */
+function trialSheetHTML(){
+  var card=document.getElementById('card');
+  if(!card) return '';
+  var id=(window.S&&window.S.id)||null;
+  var a=id?((window.byId&&window.byId[id])||((window.DATA||[]).filter(function(x){return x.id===id;})[0])):null;
+  if(!a) return '';
+  var kicker='Development Trial Sheet';
+  var _nm=String(a.name||'Veraform').trim()||'Veraform';
+  var foot=_nm+' \u00b7 '+kicker+' \u00b7 printed '+sheetPrintDate();
+  var cov='';
+  var body=sheetSectionHTML(sheetSection(card,'Development Trials',/^The trial this tool proposes/i))+
+           sheetSectionHTML(sheetSection(card,'Development Trials',/^Batch and process/i));
+  /* what a trial records, as the card's own form asks for it */
+  var entry=card.querySelector('[data-trialentry]');
+  var rec='';
+  var rdTab=null;
+  if(entry){
+    Array.prototype.forEach.call(entry.querySelectorAll('table.tbt'),function(t){
+      if(rdTab) return;
+      var hd=t.querySelector('thead');
+      if(hd&&/Limit on this record/i.test(hd.textContent||'')) rdTab=t;
+    });
+  }
+  if(rdTab){
+    rec+='<table><thead><tr><th>Test</th><th>Limit on this record</th><th class="n">Measured</th><th>Verdict</th></tr></thead><tbody>';
+    Array.prototype.forEach.call(rdTab.querySelectorAll('tbody tr'),function(tr){
+      var tds=tr.querySelectorAll('td');
+      rec+='<tr><td>'+esc(sheetText(tds[0]))+'</td><td>'+esc(sheetText(tds[1]))+'</td><td class="wl"></td><td class="wl"></td></tr>';
+    });
+    rec+='</tbody></table>';
+  }
+  var fields=sheetFieldLabels(entry||card);
+  if(fields.length){
+    rec+='<table class="blank"><tbody>'+fields.map(function(f){
+      return '<tr><td>'+esc(f)+'</td><td class="wl"></td></tr>';
+    }).join('')+'</tbody></table>';
+  }
+  if(rec){
+    body+='<h2>What this trial records</h2><p class="prov">The readings the record\u2019s own tests ask for, against the limit it prints for each, and the batch facts the record keeps with a trial. Written here at the bench, recorded on the card.</p>'+rec;
+  }
+  /* the trials this browser has saved on this record */
+  var rows=card.querySelectorAll('[data-trialrow]');
+  var saved='';
+  Array.prototype.forEach.call(rows,function(row){
+    var sum=row.querySelector('.tmgrline');
+    var meta=row.querySelector('.tmgrline.tmeta2');
+    saved+='<div class="trial"><h3>'+esc(sheetText(sum)||'Trial')+'</h3>';
+    if(meta) saved+='<p class="kv">'+esc(sheetText(meta))+'</p>';
+    var ft=null;
+    Array.prototype.forEach.call(row.querySelectorAll('table.tbt'),function(t){
+      if(ft) return;
+      if(t.querySelector('td.nm')) ft=t;
+    });
+    if(ft){
+      saved+='<table class="kvtab"><tbody>';
+      Array.prototype.forEach.call(ft.querySelectorAll('tbody tr'),function(tr){
+        var tds=tr.querySelectorAll('td');
+        saved+='<tr><td class="nm">'+esc(sheetText(tds[0]))+'</td><td>'+esc(sheetText(tds[1]))+'</td></tr>';
+      });
+      saved+='</tbody></table>';
+    }
+    Array.prototype.forEach.call(row.querySelectorAll('.trow'),function(x){
+      var t=sheetText(x); if(t) saved+='<p>'+esc(t)+'</p>';
+    });
+    Array.prototype.forEach.call(row.querySelectorAll('.tcite'),function(x){
+      var t=sheetText(x); if(t) saved+='<p class="sub">'+esc(t)+'</p>';
+    });
+    Array.prototype.forEach.call(row.querySelectorAll('table.tbt'),function(t){
+      if(t===ft) return;
+      var hd=t.querySelector('thead');
+      if(!hd||!/Component/i.test(hd.textContent||'')) return;
+      var lab=t.previousElementSibling;
+      saved+='<h4>'+esc(lab?sheetText(lab):'The composition')+'</h4>';
+      saved+='<table><thead><tr><th>Component</th><th class="n">% w/w</th></tr></thead><tbody>';
+      Array.prototype.forEach.call(t.querySelectorAll('tbody tr'),function(tr){
+        var tds=tr.querySelectorAll('td');
+        saved+='<tr><td>'+esc(sheetText(tds[0]))+'</td><td class="n">'+esc(sheetText(tds[1]))+'</td></tr>';
+      });
+      saved+='</tbody></table>';
+    });
+    saved+='</div>';
+  });
+  body+='<h2>Trials saved on this device</h2>'+(saved||('<p class="prov">No trial is saved on this device for this record yet. A trial is recorded on the card\u2019s Development Trials tab, and every trial saved there prints here.</p>'));
+  body+='<div class="foot">The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
+  return sheetDoc({title:(a.name||'')+' \u2014 '+kicker, css:sheetCSS(foot)+sheetExtraCSS(), body:sheetHead(a,cov,kicker)+body});
+}
+/* ---- the formula comparison report -------------------------------------
+   The comparison the reader has on screen, printed as it stands. The columns
+   are the records it compares, each row is a component or a check, and a
+   component a record does not carry says so rather than printing a zero. */
+function comparisonReportHTML(){
+  var _cmpCSS='th{white-space:normal}table{table-layout:fixed}td,th{font-size:7.6pt}';
+  var w=document.querySelector('#card .cmpwrap');
+  if(!w) return '';
+  var kicker='Formula Comparison Report';
+  var names=[];
+  Array.prototype.forEach.call(w.querySelectorAll('table.cmpt thead .cmpname'),function(x){
+    var t=sheetText(x); if(t&&names.indexOf(t)<0) names.push(t);
+  });
+  var foot=(names.length?names.join(' / '):'Veraform')+' \u00b7 '+kicker+' \u00b7 printed '+sheetPrintDate();
+  var body='<div class="kicker">'+esc(kicker)+'</div><h1>'+esc(names.join(' / ')||'Formula comparison')+'</h1>'+sheetScopeHTML();
+  var head=w.querySelector('.cmphead');
+  if(head) body+='<p class="prov">'+esc(sheetText(head))+'</p>';
+  Array.prototype.forEach.call(w.querySelectorAll('table.cmpt'),function(t,ti){
+    var cols=[];
+    Array.prototype.forEach.call(t.querySelectorAll('thead .cmpcol'),function(th){
+      var nm=sheetText(th.querySelector('.cmpname'));
+      var st=sheetText(th.querySelector('.cmpstr'));
+      var bd=sheetText(th.querySelector('.cmpbadge'));
+      cols.push(esc(nm)+(st?('<br>'+esc(st)):'')+(bd?('<br><span class="sub">'+esc(bd)+'</span>'):''));
+    });
+    var first=sheetText(t.querySelector('thead th'));
+    body+='<h2>'+(ti===0?'Composition':(first||'Comparison'))+'</h2>';
+    body+='<table><thead><tr><th>'+(first||'Component')+'</th>';
+    cols.forEach(function(c){ body+='<th>'+c+'</th>'; });
+    body+='</tr></thead><tbody>';
+    Array.prototype.forEach.call(t.querySelectorAll('tbody tr'),function(tr){
+      if(/ (cmpnames) /.test(' '+String(tr.className||'')+' ')){
+        body+='<tr><td colspan="'+(cols.length+1)+'" class="sub">'+esc(sheetText(tr))+'</td></tr>';
+        return;
+      }
+      var hd=tr.querySelector('.cmprowh');
+      var role=sheetText(hd?hd.querySelector('.cmprole'):null);
+      var cells='';
+      Array.prototype.forEach.call(tr.querySelectorAll('.cmpcol'),function(td){
+        var v=sheetText(td.querySelector('.cmpval'));
+        var m=sheetText(td.querySelector('.cmpmg'));
+        cells+='<td>'+(v?esc(v):'<span class="sub">no percentage printed</span>')+(m?('<br><span class="sub">'+esc(m)+'</span>'):'')+'</td>';
+      });
+      body+='<tr><td><b>'+esc(hd?sheetText(hd).replace(role,'').trim():'')+'</b>'+(role?('<br><span class="sub">'+esc(role)+'</span>'):'')+'</td>'+cells+'</tr>';
+    });
+    body+='</tbody></table>';
+  });
+  var cf=w.querySelector('.cmpfoot .cmpnote');
+  body+='<div class="foot">'+esc(cf?sheetText(cf):'Comparing is reading, not judging: no column is marked better, and no figure is adjusted to make the two line up.')+'</div>';
+  return sheetDoc({title:'Formula Comparison Report', css:sheetCSS(foot)+sheetExtraCSS()+_cmpCSS, body:body});
+}
+/* ---- the four controls -------------------------------------------------- */
+function printSheetHTML(html){
+  if(!html) return;
   var w=window.open('','_blank');
   if(!w){ alert('The browser blocked the print window. Allow pop-ups for this page and try again.'); return; }
   w.document.open(); w.document.write(html); w.document.close();
   w.focus(); setTimeout(function(){ try{ w.print(); }catch(e){} },350);
 }
+function printBrief(){ printSheetHTML(briefHTML()); }
 window.printBrief=printBrief;
+function printExport(kind){
+  try{
+    if(kind==='formula'){ printSheetHTML(formulaSheetHTML()); return; }
+    if(kind==='trial'){ printSheetHTML(trialSheetHTML()); return; }
+    if(kind==='evidence'){ printSheetHTML(evidenceReportHTML()); return; }
+    if(kind==='compare'){
+      /* a comparison report needs two records. With none on screen, the reader
+         is asked for the second one: the comparison opens with its own report
+         control on it, and nothing is compared on a guess. */
+      if(!document.querySelector('#card .cmpwrap')){
+        if(window.cmpPicker) window.cmpPicker((window.S&&window.S.id)||'');
+        return;
+      }
+      printSheetHTML(comparisonReportHTML()); return;
+    }
+  }catch(e){}
+}
+window.printExport=printExport;
 document.addEventListener('click',function(ev){
-  var t=ev.target; if(!t||!t.getAttribute) return;
-  if(t.getAttribute('data-brief')){ printBrief(); }
+  var t=ev.target; if(!t) return;
+  var brief=(t.closest?t.closest('[data-brief]'):null);
+  if(brief){ printBrief(); return; }
+  var btn=(t.closest?t.closest('[data-sheet]'):null);
+  if(!btn) return;
+  try{ if(ev.preventDefault) ev.preventDefault(); }catch(e){}
+  var d=btn.closest?btn.closest('details'):null;
+  if(d) d.removeAttribute('open');
+  printExport(btn.getAttribute('data-sheet'));
 });
 
 /* ---- trial 1 -------------------------------------------------------------
@@ -37275,9 +37722,27 @@ function mdEnsurePrint(){
              brief stays on the brief button's own title. */
           _bn.textContent='The brief prints the whole record on one A4 sheet; the control beside it prints the tab you are reading.';
         }
-        /* one fixed order in the row on every render: brief, tab print, note */
+        /* THE FOUR NAMED SHEETS. His spec asks for the formula sheet, the
+           development trial sheet, the scientific evidence report and the
+           formula comparison report as separate exports, each reachable on its
+           own. They sit behind one control rather than four more buttons in a
+           row that is already full: the menu names each sheet and says what it
+           prints, and each entry calls its own builder. */
+        var _ex=_row.querySelector('#mdExports');
+        if(!_ex){
+          _ex=document.createElement('details');
+          _ex.id='mdExports'; _ex.className='mdexports';
+          _ex.innerHTML='<summary>Export a sheet</summary><div class="mdxmenu">'+
+            '<button type="button" data-sheet="formula"><b>Formula Sheet</b><span>The composition on one A4 sheet: each level with the document behind it, and the references those numbers point at.</span></button>'+
+            '<button type="button" data-sheet="trial"><b>Development Trial Sheet</b><span>The trial to run, the readings the record asks for, the fields the card\u2019s form asks for, and every trial saved on this device.</span></button>'+
+            '<button type="button" data-sheet="evidence"><b>Scientific Evidence Report</b><span>The figures, what the checks say, the cautions, the coverage, the chemical data and the full reference list.</span></button>'+
+            '<button type="button" data-sheet="compare"><b>Formula Comparison Report</b><span>Two records side by side, printed as they are compared. It asks for the second record first.</span></button>'+
+          '</div>';
+        }
+        /* one fixed order in the row on every render: brief, tab print, exports, note */
         _row.appendChild(_bbtn);
         if(_mp) _row.appendChild(_mp);
+        _row.appendChild(_ex);
         _row.appendChild(_bn);
       }
     }catch(e){}
@@ -39017,7 +39482,7 @@ function compareView(ids){
     order=reordered;
   }
   var h='<div class="cmpwrap">';
-  h+='<div class="cmphead"><b>Comparing '+n+' records</b><span class="cmpnote">Rows are aligned by component. A component a record does not carry says so; it is not shown as zero. Each figure is printed as its own record prints it.</span></div>';
+  h+='<div class="cmphead"><b>Comparing '+n+' records</b> <span class="cmpnote">Rows are aligned by component. A component a record does not carry says so; it is not shown as zero. Each figure is printed as its own record prints it.</span></div>';
   h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Component</th>';
   recs.forEach(function(a){
     h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span>'+
@@ -39070,7 +39535,7 @@ function compareView(ids){
     tmaps.push(map);
   });
   if(torder.length){
-    h+='<div class="cmphead cmpgap"><b>Checks</b><span class="cmpnote">Each column prints that record\u2019s own limit, in its own words. Two limits worded differently are left as two claims; nothing is converted or averaged.</span></div>';
+    h+='<div class="cmphead cmpgap"><b>Checks</b> <span class="cmpnote">Each column prints that record\u2019s own limit, in its own words. Two limits worded differently are left as two claims; nothing is converted or averaged.</span></div>';
     h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Check</th>';
     recs.forEach(function(a){ h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span></th>'; });
     h+='</tr></thead><tbody>';
@@ -39121,9 +39586,13 @@ function compareView(ids){
     });
     h+='</tbody></table></div>';
   } else {
-    h+='<div class="cmphead cmpgap"><b>Checks</b><span class="cmpnote">None of these records prints a finished-product test limit, so there is nothing to line up here.</span></div>';
+    h+='<div class="cmphead cmpgap"><b>Checks</b> <span class="cmpnote">None of these records prints a finished-product test limit, so there is nothing to line up here.</span></div>';
   }
   h+='<div class="cmpfoot"><button type="button" class="cmplink" data-cmpopen="'+esc(recs[0].id)+'">Open '+esc(recs[0].name||recs[0].id)+'</button>'+
+     /* the comparison prints as its own A4 report from here: the record\u2019s
+        print row is not on this screen, so without this the report would have
+        no control of its own where it is actually made */
+     '<button type="button" class="cmplink" data-sheet="compare">Print the comparison report</button>'+
      '<span class="cmpnote">Comparing is reading, not judging: no column is marked better, and no figure is adjusted to make the two line up.</span></div>';
   h+='</div>';
   host.innerHTML=h;

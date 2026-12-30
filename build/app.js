@@ -7017,9 +7017,27 @@ function mdEnsurePrint(){
              brief stays on the brief button's own title. */
           _bn.textContent='The brief prints the whole record on one A4 sheet; the control beside it prints the tab you are reading.';
         }
-        /* one fixed order in the row on every render: brief, tab print, note */
+        /* THE FOUR NAMED SHEETS. His spec asks for the formula sheet, the
+           development trial sheet, the scientific evidence report and the
+           formula comparison report as separate exports, each reachable on its
+           own. They sit behind one control rather than four more buttons in a
+           row that is already full: the menu names each sheet and says what it
+           prints, and each entry calls its own builder. */
+        var _ex=_row.querySelector('#mdExports');
+        if(!_ex){
+          _ex=document.createElement('details');
+          _ex.id='mdExports'; _ex.className='mdexports';
+          _ex.innerHTML='<summary>Export a sheet</summary><div class="mdxmenu">'+
+            '<button type="button" data-sheet="formula"><b>Formula Sheet</b><span>The composition on one A4 sheet: each level with the document behind it, and the references those numbers point at.</span></button>'+
+            '<button type="button" data-sheet="trial"><b>Development Trial Sheet</b><span>The trial to run, the readings the record asks for, the fields the card\u2019s form asks for, and every trial saved on this device.</span></button>'+
+            '<button type="button" data-sheet="evidence"><b>Scientific Evidence Report</b><span>The figures, what the checks say, the cautions, the coverage, the chemical data and the full reference list.</span></button>'+
+            '<button type="button" data-sheet="compare"><b>Formula Comparison Report</b><span>Two records side by side, printed as they are compared. It asks for the second record first.</span></button>'+
+          '</div>';
+        }
+        /* one fixed order in the row on every render: brief, tab print, exports, note */
         _row.appendChild(_bbtn);
         if(_mp) _row.appendChild(_mp);
+        _row.appendChild(_ex);
         _row.appendChild(_bn);
       }
     }catch(e){}
@@ -8759,7 +8777,7 @@ function compareView(ids){
     order=reordered;
   }
   var h='<div class="cmpwrap">';
-  h+='<div class="cmphead"><b>Comparing '+n+' records</b><span class="cmpnote">Rows are aligned by component. A component a record does not carry says so; it is not shown as zero. Each figure is printed as its own record prints it.</span></div>';
+  h+='<div class="cmphead"><b>Comparing '+n+' records</b> <span class="cmpnote">Rows are aligned by component. A component a record does not carry says so; it is not shown as zero. Each figure is printed as its own record prints it.</span></div>';
   h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Component</th>';
   recs.forEach(function(a){
     h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span>'+
@@ -8812,7 +8830,7 @@ function compareView(ids){
     tmaps.push(map);
   });
   if(torder.length){
-    h+='<div class="cmphead cmpgap"><b>Checks</b><span class="cmpnote">Each column prints that record\u2019s own limit, in its own words. Two limits worded differently are left as two claims; nothing is converted or averaged.</span></div>';
+    h+='<div class="cmphead cmpgap"><b>Checks</b> <span class="cmpnote">Each column prints that record\u2019s own limit, in its own words. Two limits worded differently are left as two claims; nothing is converted or averaged.</span></div>';
     h+='<div class="cmpscroll"><table class="cmpt"><thead><tr><th class="cmprowh">Check</th>';
     recs.forEach(function(a){ h+='<th class="cmpcol"><span class="cmpname">'+esc(a.name||a.id)+'</span></th>'; });
     h+='</tr></thead><tbody>';
@@ -8863,9 +8881,13 @@ function compareView(ids){
     });
     h+='</tbody></table></div>';
   } else {
-    h+='<div class="cmphead cmpgap"><b>Checks</b><span class="cmpnote">None of these records prints a finished-product test limit, so there is nothing to line up here.</span></div>';
+    h+='<div class="cmphead cmpgap"><b>Checks</b> <span class="cmpnote">None of these records prints a finished-product test limit, so there is nothing to line up here.</span></div>';
   }
   h+='<div class="cmpfoot"><button type="button" class="cmplink" data-cmpopen="'+esc(recs[0].id)+'">Open '+esc(recs[0].name||recs[0].id)+'</button>'+
+     /* the comparison prints as its own A4 report from here: the record\u2019s
+        print row is not on this screen, so without this the report would have
+        no control of its own where it is actually made */
+     '<button type="button" class="cmplink" data-sheet="compare">Print the comparison report</button>'+
      '<span class="cmpnote">Comparing is reading, not judging: no column is marked better, and no figure is adjusted to make the two line up.</span></div>';
   h+='</div>';
   host.innerHTML=h;
