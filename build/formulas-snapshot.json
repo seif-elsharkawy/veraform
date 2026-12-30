@@ -3038,7 +3038,7 @@
   },
   "coatName": "Hypromellose 3.60 + hydroxypropylcellulose 3.60 + titanium dioxide 1.80 + micronised carnauba wax 0.05 mg = 9.05 mg, as printed",
   "cls": "Angiotensin II receptor blocker (ARB)",
-  "ph": "Stable over the usual tablet pH range; no pH control is part of this formula."
+  "ph": "Stable across the physiological range, with no pH-dependent degradation, and no pH control is part of this formula. It is light-sensitive: Seburg et al. (2006) found unknown degradates in an extemporaneous suspension growing rapidly in ambient light, so light is a route this record has to name even though the coat this formula declares is a colour coat."
  },
  {
   "cls": "Thiazide diuretic",
@@ -3791,7 +3791,7 @@
   "cautions": [
    "Do not over-dry, and do not read the number as protecting the form. The dihydrate loses water below 80 C to an isomorphic dehydrate, and the sesquihydrate is what appears at 80 C and above (Sundaramurthi et al. 2014). Capping the drying temperature at 50-60 C keeps the product out of the sesquihydrate window; it does not stop the dihydrate losing water.",
    "Bitterness is extreme; the film coat is not cosmetic on this product.",
-   "Absorption is permeability-limited, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
+   "Whether absorption is permeability- or solubility-limited is not settled in the literature read here, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
    "The reference coat contains lactose: declare it for lactose-intolerant patients."
   ],
   "id": "azithromycin",
@@ -3998,9 +3998,9 @@
   "cls": "Macrolide antibiotic (azalide)",
   "cautions": [
    "Do not over-dry, and do not read the number as protecting the form. The dihydrate loses water below 80 C to an isomorphic dehydrate, and the sesquihydrate is what appears at 80 C and above (Sundaramurthi et al. 2014). Capping the drying temperature at 50-60 C keeps the product out of the sesquihydrate window; it does not stop the dihydrate losing water.",
-   "Bitterness is extreme; an uncoated tablet is not acceptable to patients.",
-   "Absorption is permeability-limited, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
-   "The reference coat contains lactose: declare it for lactose-intolerant patients."
+   "Bitterness is extreme. This record's form is a plain powder-fill capsule with no coat on it, so the taste is not masked anywhere in this formula - masking it would mean coated pellets or a liquid form.",
+   "Whether absorption is permeability- or solubility-limited is not settled in the literature read here, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
+   "This record prints no composition for the capsule, so whether the reference capsule carries lactose is not recorded here. If it does, declare it for lactose-intolerant patients."
   ],
   "refs": [
    "s-2mrnmivs2i",

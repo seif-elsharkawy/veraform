@@ -299,7 +299,10 @@
     ["3.3 mg/mL at pH 7.8, well above what a 100 mg dose needs in 250 mL - but that is one point on a pH-dependent curve: Souza et al. (2019) measured low solubility at pH 1.2 and high at pH 6.8.", "ls", "s-souza2019x"],
     ["The constraint here is compaction, not solubility.", "mi"]
    ],
-   "ph": [["Stable over the usual tablet pH range; no pH control is part of this formula.", "ec"]],
+   "ph": [
+    ["Stable across the physiological range, with no pH-dependent degradation, and no pH control is part of this formula.", "ec"],
+    ["It is light-sensitive: Seburg et al. (2006) found unknown degradates in an extemporaneous suspension growing rapidly in ambient light, so light is a route this record has to name even though the coat this formula declares is a colour coat.", "ls", "s-seburg2006"]
+   ],
    "challenge": [
     ["A high drug load (100 mg in a 300 mg core) with a compaction step:", "ec"],
     ["the patent splits the same formula between a compaction blend and a final blend, which is the point of the document.", "ls", "s-zyxkzjwid4"]
