@@ -2122,7 +2122,12 @@ function sheetSkip(el){
   /* prophelp is the card's "what this does" help disclosure: it is a stub with
      no content until it is opened, and the page's print stylesheet hides it for
      that reason. A sheet is paper, so it never carries one. */
-  return / (rowtrace|hint|mini|studiobar|bsbtnrow|chipselwrap|tkeep|tconfirm|tmpick|tnotes|tbtns|tshare|thist|searchbox|prophelp|refst|refsum|refconf) /.test(cls);
+  /* refread is the control that records a read date beside one entry, and
+     refreadmsg is the sentence it answers with. Both live inside the refst line
+     the walker already skips; naming them here too is what makes the promise
+     hold if the line is ever drawn somewhere else - a sheet never carries a
+     button, and never carries a date recorded on one device. */
+  return / (rowtrace|hint|mini|studiobar|bsbtnrow|chipselwrap|tkeep|tconfirm|tmpick|tnotes|tbtns|tshare|thist|searchbox|prophelp|refst|refread|refreadmsg|refsum|refconf) /.test(cls);
 }
 /* the card's two markers, kept apart by border style as well as by word */
 function sheetKindChip(el){

@@ -1071,6 +1071,21 @@ ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
    Small and quiet: the citation stays the line a reader reads. */
 .refst{margin:-3px 0 6px;font-size:11px;color:var(--muted);line-height:1.5}
 .refst .refstt{margin-left:6px}
+/* THE CONTROL THAT RECORDS A READ DATE. It sits on the entry's own state line,
+   small and quiet, and it is the only thing on the card that writes a date.
+   Two states, because there are only two: an entry with no date, which can be
+   given one, and an entry he dated here, which can be taken back. An entry the
+   record already dates carries no control. */
+.refst .refread{margin-left:8px;font-family:inherit;font-size:10.5px;line-height:1.5;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--acc);font-weight:700;cursor:pointer;white-space:nowrap;vertical-align:1px}
+.refst .refread:hover,.refst .refread:focus-visible{border-color:var(--acc);outline:none}
+.refst .refread.set{border-color:#bfe0d5;background:#f2faf7;color:#0f6b5c}
+.refst .refread.undo{border-color:#efd8ae;background:#fffaf2;color:#8a5a12}
+.refst .refreadmsg{display:block;margin:3px 0 0;font-size:11px;line-height:1.45;color:var(--ink);background:#fffaf2;border:1px solid #efd8ae;border-radius:6px;padding:4px 7px}
+/* on a phone the control drops to its own line rather than squeezing the date
+   into a column too narrow to read, and it keeps a thumb-sized target */
+@media (max-width:520px){
+  .refst .refread{display:block;width:max-content;margin:5px 0 0;font-size:11px;padding:4px 10px}
+}
 .vw{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid transparent;white-space:nowrap;vertical-align:1px}
 .vw.ver{background:#e7ecf7;color:#1f3a6e;border-color:#c3cee8}
 .vw.ext{background:#e8f2ef;color:#0f6b5c;border-color:#bfe0d5}
@@ -1796,6 +1811,10 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      is not there. An open section prints expanded, its content inside its box. */
   #card details:not([open]){display:none!important}
   #card details.prophelp{display:none!important}
+  /* the control that records a read date is a screen thing: paper cannot be
+     pressed, and a date recorded in one browser is not the record's own date.
+     The line it sits on still prints; the button and its answer do not. */
+  #card .refread,#card .refreadmsg{display:none!important}
   /* the test list is a sibling of the specification box, not inside it: it
      prints only when that box is open, and then under its own heading */
   #card details.spec:not([open]) + .specform{display:none!important}

@@ -8660,23 +8660,173 @@ function vfRefWordChip(word){
   var cls=(word==='verified')?'ver':(word==='extracted'?'ext':(word==='conflicting'?'conf':'non'));
   return '<span class="vw '+cls+'" title="'+esc((window.SRCREC_STATE&&window.SRCREC_STATE.VMEAN&&window.SRCREC_STATE.VMEAN[word])||'')+'">'+esc(V[word]||word)+'</span>';
 }
-/* one entry's state, from the record and the entry itself and nothing else */
+/* ---- A DATE HE RECORDS HIMSELF ---------------------------------------------
+   A source is Extracted when the record holds the day it was read at a place in
+   it, and 781 of the 973 entries hold no such day. The only honest way that
+   number comes down is for him to read a source and for the day to be written
+   down, so every entry carries one small control: press it and today's date is
+   recorded for that entry, and the entry turns from Not yet verified into
+   Extracted.
+
+   WHERE IT LIVES. In this browser, under veraform.refreads.v1, beside the
+   trials (veraform.trials.v1). It is not written into the record, the data file
+   or the database, and no sheet carries it. Another device - or this one after
+   its storage is cleared - shows the entries exactly as the record has them.
+   The record's own data is never rewritten.
+
+   NOTHING SETS IT BUT HIS PRESS. No default, no backfill, no date inferred on
+   load, nothing written while a card renders.
+
+   AN ENTRY THE RECORD ALREADY DATES KEEPS ITS OWN DATE. Pressing there says so
+   and writes nothing: the record's date is the record's claim, and a date
+   recorded here cannot stand in for it.
+
+   AND IT COMES OFF. A date set by mistake is a false claim about a source, so
+   the same control takes it back and the entry returns to the state it had.
+
+   THE LINE IS A SIBLING OF THE ENTRY and the control sits inside it, and
+   build/studio.js's sheet walker skips it exactly as it skips prophelp, so no
+   brief and no export sheet ever carries a button or a date recorded here. */
+var REFREAD_KEY='veraform.refreads.v1';
+function refReadAll(){
+  try{ var v=JSON.parse(localStorage.getItem(REFREAD_KEY)||'{}'); return (v&&typeof v==='object'&&!Array.isArray(v))?v:{}; }
+  catch(e){ return {}; }
+}
+function refReadSave(a){ try{ localStorage.setItem(REFREAD_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+/* today in the reader's own timezone: a date taken from UTC would put an
+   evening press in Cairo on tomorrow's date */
+function vfRefToday(){
+  var d=new Date(); function p(n){ return (n<10?'0':'')+n; }
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+/* THE KEY IS THE ENTRY, NOT ITS POSITION. The list is renumbered whenever a
+   record changes, and a date must not follow a number onto a different source.
+   So the key is a hash of the entry's own words, and the first 40 characters
+   are stored beside it: a date only ever applies to the words it was recorded
+   against, and an entry whose wording changed comes back unread rather than
+   dated by something that was never about it. */
+function vfRefKeyOf(text){
+  var t=String(text||''), h=5381;
+  for(var i=0;i<t.length;i++){ h=((h<<5)+h+t.charCodeAt(i))|0; }
+  return 'r'+(h>>>0).toString(36)+'-'+t.length;
+}
+function refReadOf(recId,key,text){
+  try{
+    var a=refReadAll(), m=a[recId], r=m&&m[key];
+    if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(String(r.d||''))) return null;
+    if(r.t&&String(text||'').indexOf(String(r.t))!==0) return null;
+    return r;
+  }catch(e){ return null; }
+}
+function refReadPut(recId,key,text,date){
+  var a=refReadAll();
+  if(!a[recId]||typeof a[recId]!=='object') a[recId]={};
+  a[recId][key]={d:String(date),t:String(text||'').slice(0,40)};
+  return refReadSave(a);
+}
+function refReadDrop(recId,key){
+  var a=refReadAll();
+  if(!a[recId]||!a[recId][key]) return false;
+  delete a[recId][key];
+  if(!Object.keys(a[recId]).length) delete a[recId];
+  return refReadSave(a);
+}
+/* a message that belongs to one entry, and survives the line being redrawn */
+var __vfRefMsg={};
+function vfRefNote(key,msg){
+  key=String(key);
+  if(!msg){ delete __vfRefMsg[key]; return; }
+  __vfRefMsg[key]={m:String(msg),t:Date.now()};
+}
+function vfRefNoteOf(key){
+  var n=__vfRefMsg[String(key)];
+  if(!n) return '';
+  if(Date.now()-n.t>12000){ delete __vfRefMsg[String(key)]; return ''; }
+  return n.m;
+}
+/* one entry's state: the record's own, with a date recorded here laid over it
+   only where the record holds none */
 function vfRefStateOf(recId, e){
   try{
     var ST=window.SRCREC_STATE;
     if(!ST||!e) return null;
-    return ST.refState(recId, ST.srcIdForUrl(e.url), e.text);
+    var st=ST.refState(recId, ST.srcIdForUrl(e.url), e.text);
+    if(!st) return null;
+    st.key=vfRefKeyOf(e.text);
+    st.text0=String(e.text||'');
+    st.local=false; st.strayLocal=false;
+    var r=refReadOf(recId,st.key,st.text0);
+    if(r&&st.word==='unverified'){ st.word='extracted'; st.read=r.d; st.loc=''; st.local=true; }
+    else if(r){ st.strayLocal=true; }
+    return st;
   }catch(x){ return null; }
 }
-function vfRefStateLine(st){
+function vfRefSig(st){
+  return [st.word,st.read||'',st.loc||'',st.local?1:0,vfRefNoteOf(st.key)?1:0].join('|');
+}
+/* one entry's line: the word, what it means here, and the control. The words
+   are the record's own; only the local date says where it came from.
+   AN ENTRY THE RECORD ALREADY DATES CARRIES NO CONTROL AT ALL. A button there
+   could only explain why it does nothing, and a row that needs a sentence to
+   say it is not for pressing is furniture. The line reads exactly what it read
+   before this feature existed. */
+function vfRefLine(st){
   if(!st) return '';
   var LD=(window.SRCREC_STATE&&window.SRCREC_STATE.longDate)||function(x){return String(x||'');};
-  var t='';
-  if(st.word==='extracted') t='last verified '+esc(LD(st.read))+(st.loc?(' at '+esc(st.loc)):'');
-  else if(st.word==='verified') t='checked against the document'+(st.read?(' on '+esc(LD(st.read))):'');
-  else t='no verification date on record';
-  return '<div class="refst">'+vfRefWordChip(st.word)+'<span class="refstt">'+t+'</span></div>';
+  var t='', btn='', cls='';
+  if(st.local){
+    cls=' local';
+    t='read '+esc(LD(st.read))+', recorded on this device';
+    btn='<button type="button" class="refread undo" data-refread="undo" aria-label="Remove the date recorded here for this source">Undo</button>';
+  } else if(st.word==='extracted'){
+    t='last verified '+esc(LD(st.read))+(st.loc?(' at '+esc(st.loc)):'');
+  } else if(st.word==='verified'){
+    t='checked against the document'+(st.read?(' on '+esc(LD(st.read))):'');
+  } else {
+    t='no verification date on record';
+    btn='<button type="button" class="refread set" data-refread="set" aria-label="Record today\u2019s date for this source">Record today\u2019s date</button>';
+  }
+  var note=vfRefNoteOf(st.key);
+  return '<div class="refst'+cls+'" data-vfkey="'+esc(st.key)+'" data-vfsig="'+esc(vfRefSig(st))+'">'
+    +vfRefWordChip(st.word)+'<span class="refstt">'+t+'</span>'+btn
+    +(note?'<span class="refreadmsg" role="status">'+esc(note)+'</span>':'')+'</div>';
 }
+/* THE PRESS. The only thing in this file that writes a read date, and it writes
+   only what the press asked for. */
+function vfRefPress(btn){
+  try{
+    var line=btn.closest?btn.closest('.refst'):null;
+    if(!line) return;
+    var ol=line.parentNode;
+    while(ol&&ol!==document.body&&!(ol.getAttribute&&ol.getAttribute('data-vfrec'))) ol=ol.parentNode;
+    var recId=(ol&&ol.getAttribute)?String(ol.getAttribute('data-vfrec')||''):'';
+    if(!recId) recId=String((typeof S!=='undefined'&&S&&S.id)||'');
+    var key=String(line.getAttribute('data-vfkey')||'');
+    if(!recId||!key) return;
+    var li=line.previousElementSibling;
+    var txt=li?String(li.textContent||'').replace(/\s+/g,' ').trim():'';
+    var mode=String(btn.getAttribute('data-refread')||'');
+    if(mode==='set'){
+      var d=vfRefToday();
+      if(refReadPut(recId,key,txt,d)) vfRefNote(key,'');
+      else vfRefNote(key,'This browser would not store the date, so nothing was recorded.');
+    } else if(mode==='undo'){
+      refReadDrop(recId,key); vfRefNote(key,'');
+    } else return;
+    decorateRefSources();
+    setTimeout(function(){
+      try{ if(__vfRefMsg[key]){ vfRefNote(key,''); decorateRefSources(); } }catch(e){}
+    },12500);
+  }catch(e){}
+}
+window.vfRefPress=vfRefPress;
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  var b=(t&&t.closest)?t.closest('[data-refread]'):null;
+  if(!b) return;
+  try{ ev.preventDefault(); }catch(e){}
+  vfRefPress(b);
+});
 /* the pair a conflict is about: both values, as the record holds them, without
    the resolution sentence the row already carries */
 function vfConflictRow(c){
@@ -8704,16 +8854,15 @@ function decorateRefSources(){
        pair. If either moves later, the block is rebuilt in its new home. */
     var head=panel.querySelector('.refnumhead');
     var anchor=(head&&head.nextElementSibling===ol)?head:ol;
-    var mark=window.__vfRefDecor||{};
-    if(mark.ol===ol&&mark.parent===anchor.parentNode&&mark.rec===recId&&ol.getAttribute('data-vfstate')==='1') return true;
     var entries=(window.__vfRefEntries||[]), byN={};
     entries.forEach(function(e){ byN[String(e.n)]=e; });
     /* a snapshot, not the live collection: a line inserted beside an entry is a
        new child of the same list, and a live collection would skip every entry
-       after the one just decorated */
+       after the one just decorated. Every pass reconciles the lines it finds
+       instead of only filling the empty ones, because a press has to redraw
+       one entry's line and the count above the list without a reload. */
     Array.prototype.forEach.call(Array.prototype.slice.call(ol.children),function(li,idx){
       if(!li||li.tagName!=='LI') return;
-      if(li.nextElementSibling&&li.nextElementSibling.className&&/\brefst\b/.test(li.nextElementSibling.className)) return;
       var n=li.getAttribute('data-ref');
       var e=n?byN[String(n)]:entries[idx];
       var st=vfRefStateOf(recId,e);
@@ -8723,7 +8872,13 @@ function decorateRefSources(){
          entry would print on the sheet and change it. A sibling line is the
          entry's own row to the reader and is not part of the entry to the
          sheet, which is what keeps the brief byte for byte what it was. */
-      li.insertAdjacentHTML('afterend',vfRefStateLine(st));
+      var html=vfRefLine(st);
+      var next=li.nextElementSibling;
+      if(next&&next.className&&/\brefst\b/.test(next.className)){
+        if(next.getAttribute('data-vfsig')!==vfRefSig(st)) next.outerHTML=html;
+      } else {
+        li.insertAdjacentHTML('afterend',html);
+      }
     });
     /* counted off the list, not off this pass: a second pass must not report a
        count of zero for entries an earlier pass already labelled */
@@ -8732,6 +8887,7 @@ function decorateRefSources(){
       var k=/ ext$/.test(c.className)?'extracted':(/ ver$/.test(c.className)?'verified':'unverified');
       counts[k]++;
     });
+    var localCount=ol.querySelectorAll('.refst.local').length;
     var rec=null;
     try{ rec=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(recId):null; }catch(e){ rec=null; }
     Array.prototype.forEach.call(host.querySelectorAll('[data-refsum]'),function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
@@ -8750,7 +8906,9 @@ function decorateRefSources(){
       +vfRefWordChip('extracted')+counts.extracted+' '
       +vfRefWordChip('verified')+counts.verified+' '
       +vfRefWordChip('unverified')+counts.unverified+'</div>'
-      +'<div class="small">A source is <b>Extracted</b> when the record holds the day it was read at a place in it, <b>Not yet verified</b> when the document is cited but no place in it was read on record, and <b>Verified</b> only after a second person has checked it \u2014 nothing in this tool has reached that level. Where a record\u2019s sources disagree it shows <b>Conflicting sources</b>, and both values print.</div></div>';
+      +'<div class="small">A source is <b>Extracted</b> when the record holds the day it was read at a place in it, <b>Not yet verified</b> when the document is cited but no place in it was read on record, and <b>Verified</b> only after a second person has checked it \u2014 nothing in this tool has reached that level. Where a record\u2019s sources disagree it shows <b>Conflicting sources</b>, and both values print.</div>'
+      +(localCount?('<div class="small refsumlocal">'+localCount+(localCount===1?' entry was':' entries were')+' dated here, on this device: the date is kept in this browser, is not written into the record, and is not printed on any sheet.</div>'):'')
+      +'</div>';
     anchor.insertAdjacentHTML('beforebegin',html);
     ol.setAttribute('data-vfstate','1'); ol.setAttribute('data-vfrec',recId);
     window.__vfRefDecor={ol:ol,parent:anchor.parentNode,rec:recId};
