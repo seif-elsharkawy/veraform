@@ -323,7 +323,8 @@
    "sol": [["Soluble in hot water, only slightly soluble in cold water - which is why aqueous granulation is difficult.", "ec"]],
    "ph": [
     ["Stable as the salt.", "ec"],
-    ["It is a quaternary ammonium cation, permanently charged: it ion-pairs with anionic excipients and with anionic surfactants.", "ec"]
+    ["It is a quaternary ammonium cation, permanently charged, so anionic excipients are a reason to test rather than a proven incompatibility:", "ec"],
+    ["an anionic surfactant lowers its solubility (Battu et al. 2010), while citric acid forms a cocrystal with it rather than destroying it (Lu et al. 2019).", "ls", "s-battu2010x"]
    ],
    "challenge": [
     ["Bitter, intensely yellow, poorly soluble, and chemically incompatible with the anionic excipients most formulas reach for first.", "ec"],
@@ -333,8 +334,9 @@
   },
   "cautions": [
    [
-    ["Ion pairing: with a permanently charged cation, anionic excipients (SSG, croscarmellose, SLS, alginate, carbomer) can form insoluble complexes.", "ec"],
-    ["This formula uses the patent's own disintegrant, sodium carboxymethyl starch, so the ion-pairing concern is a reason a fresh development might start with crospovidone instead - see the next point.", "fr"]
+    ["Ion pairing is a reason to test, not a proof of incompatibility.", "ec"],
+    ["With a permanently charged cation, anionic excipients (SSG, croscarmellose, SLS, alginate, carbomer) can form complexes; the literature here shows a solubility loss with an anionic surfactant (Battu et al. 2010) and a cocrystal, not destruction, with citric acid (Lu et al. 2019).", "ls", "s-battu2010x"],
+    ["This formula uses the patent's own disintegrant, sodium carboxymethyl starch, so the concern is a reason a fresh development might start with crospovidone instead - see the next point.", "fr"]
    ],
    [
     ["The patent example does use sodium carboxymethyl starch at 10% and reports it works, so the anionic route is not automatically fatal.", "ls", "s-mbwdqc2ys2"],
@@ -521,7 +523,9 @@
     ["Slightly soluble in cold water;", "ec"],
     ["the tablet's starch filler does nothing for solubility.", "mi"]
    ],
-   "ph": [["Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.", "ec"]],
+   "ph": [
+    ["Stable as the salt; a permanently charged cation, so anionic excipients are a reason to test rather than a proven incompatibility (Battu et al. 2010; Lu et al. 2019).", "ls", "s-battu2010x"]
+   ],
    "challenge": [["A small, cheap, uncoated tablet: three ingredients, no disintegrant, no coat, and the bitterness is left as it is.", "ls", "s-fcgsqevebl"]],
    "process": [
     ["Not stated on the label.", null],

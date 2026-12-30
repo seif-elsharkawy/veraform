@@ -833,7 +833,11 @@ var REFLOC_MORE19={
    "loc": "Abstract, conclusion",
    "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
    "read": "2026-12-29"
-  }
+  },
+  "s-battu2010x": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the solubility line, the pH line"},
+  "s-lu2019xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line, solid form"},
+  "s-hu2013xxxx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for cautions[4]"},
+  "s-muraka2023": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line, the solubility line"}
  },
  "berberine-500": {
   "s-arauks3xxe": {
@@ -852,14 +856,22 @@ var REFLOC_MORE19={
    "loc": "Abstract, conclusion",
    "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
    "read": "2026-12-29"
-  }
+  },
+  "s-battu2010x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"},
+  "s-funk2018xx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for assay caution"},
+  "s-lu2019xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for solid form"},
+  "s-hu2013xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"}
  },
  "berberine-300": {
   "s-arauks3xxe": {
    "loc": "Abstract, conclusion",
    "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
    "read": "2026-12-29"
-  }
+  },
+  "s-battu2010x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, formula:Polysorbate 80"},
+  "s-lu2019xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line"},
+  "s-hu2013xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, coat"},
+  "s-muraka2023": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  }
 };
 (function(){for(var k in REFLOC_MORE19){REFLOC[k]=REFLOC[k]||{};for(var s19 in REFLOC_MORE19[k]){REFLOC[k][s19]=REFLOC_MORE19[k][s19];}}})();
@@ -1196,14 +1208,22 @@ var REFLOC_MORE38={
    "loc": "the bisoprolol fumarate product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's bisoprolol fumarate records, among them CONCOR, BISTOL, BISOCARD, BISOLOCK, CAPROL and BISOBETA, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-li2012xxxx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the BCS class"},
+  "s-alyami2017": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the first caution"},
+  "s-hassan2020": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-ibrahi2026": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the process line"}
  },
  "carvedilol": {
   "s-3vxk4jownd": {
    "loc": "the carvedilol product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's carvedilol records, among them DILATREND, CARLOL-V, CARVIPRESS, CARDILOL, CARVEDILOL and CARVILOC, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-larsen2009": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-galano2008": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-prado2018x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-murthy2011": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for cautions[3], methods"}
  },
  "enalapril": {
   "s-3vxk4jownd": {

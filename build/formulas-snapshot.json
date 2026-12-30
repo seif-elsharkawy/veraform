@@ -4116,7 +4116,11 @@
   "refs": [
    "s-arauks3xxe",
    "s-mbwdqc2ys2",
-   "s-2va5kyk77u"
+   "s-2va5kyk77u",
+   "s-battu2010x",
+   "s-lu2019xxxx",
+   "s-hu2013xxxx",
+   "s-muraka2023"
   ],
   "coatType": "cosmetic",
   "coatName": "Opadry film coat 2.5-3.5% weight gain (bitter, intensely yellow)",
@@ -4243,16 +4247,17 @@
   "bcs": "II - low solubility, high permeability (2024 experimental classification)",
   "brands": {},
   "cautions": [
-   "Ion pairing: with a permanently charged cation, anionic excipients (SSG, croscarmellose, SLS, alginate, carbomer) can form insoluble complexes. This formula uses the patent's own disintegrant, sodium carboxymethyl starch, so the ion-pairing concern is a reason a fresh development might start with crospovidone instead - see the next point.",
+   "Ion pairing is a reason to test, not a proof of incompatibility. With a permanently charged cation, anionic excipients (SSG, croscarmellose, SLS, alginate, carbomer) can form complexes; the literature here shows a solubility loss with an anionic surfactant (Battu et al. 2010) and a cocrystal, not destruction, with citric acid (Lu et al. 2019). This formula uses the patent's own disintegrant, sodium carboxymethyl starch, so the concern is a reason a fresh development might start with crospovidone instead - see the next point.",
    "The patent example does use sodium carboxymethyl starch at 10% and reports it works, so the anionic route is not automatically fatal. The ion-pairing risk is why a fresh development should start with crospovidone; if you copy the patent, compare dissolution and assay between the two disintegrants rather than assuming either is fine.",
    "Use ethanol, not water, as the granulating liquid: berberine is only slightly soluble in cold water and the wet mass becomes sticky.",
    "Yellow dye-like staining of equipment and clothing; clean-down is a real production issue.",
-   "Bitterness needs a coat; keep the coat at 2.5-3.5% or disintegration suffers."
+   "Bitterness needs a coat; keep the coat at 2.5-3.5% or disintegration suffers.",
+   "The solid form is not stated. Berberine chloride has four hydrate forms and changes phase with humidity (Lu et al. 2019), and this record wet-granulates and dries at 65 C without saying which form the granules hold or that the form was checked after drying."
   ],
   "sol": "Soluble in hot water, only slightly soluble in cold water - which is why aqueous granulation is difficult.",
   "doseMode": "scale",
   "doseUnit": "mg",
-  "ph": "Stable as the salt. It is a quaternary ammonium cation, permanently charged: it ion-pairs with anionic excipients and with anionic surfactants.",
+  "ph": "Stable as the salt. It is a quaternary ammonium cation, permanently charged, so anionic excipients are a reason to test rather than a proven incompatibility: an anionic surfactant lowers its solubility (Battu et al. 2010), while citric acid forms a cocrystal with it rather than destroying it (Lu et al. 2019).",
   "bandUnits": {
    "MCC PH101": "%",
    "Colloidal silicon dioxide": "%",
@@ -5864,7 +5869,7 @@
    "Content uniformity: sieve the API through a 250 micron screen, use a validated geometric dilution, and check blend uniformity at 10 positions.",
    "The 2.5 mg strength doubles the dilution problem; a common blend across strengths is usually the answer.",
    "Avoid wet granulation unless there is no alternative: it adds a drying step that redistributes a 4% component.",
-   "Film coat for light protection; the molecule is not photostable enough to sell bare."
+   "The film coat is cosmetic here. No photostability study for bisoprolol is cited in this record, so the light-protection claim is not made; if a light-sensitivity study turns up, it belongs on this line."
   ],
   "challenge": "Very low dose: 5 mg in about 120 mg of tablet, so content uniformity is the whole problem and the blend has to be validated as a low-dose blend.",
   "brandNote": "",
@@ -6101,7 +6106,11 @@
    "s-wa5pdpuo42",
    "s-vul6svlkqe",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-li2012xxxx",
+   "s-alyami2017",
+   "s-hassan2020",
+   "s-ibrahi2026"
   ],
   "coatType": "cosmetic",
   "bandUnits": {
@@ -6117,7 +6126,7 @@
    "state": "none",
    "refs": []
   },
-  "ph": "Stable across pH 2-9 as a solid; no pH-dependent degradation route. The film coat protects it from light and moisture rather than from acid.",
+  "ph": "No pH-dependent degradation route is recorded, and no pH stability study on the solid is cited for this record either: the pH 2-9 range was this card's own summary, not a finding. The film coat is cosmetic.",
   "cls": "Cardioselective beta-1 blocker",
   "dose": "2.5-10 mg once daily (5 mg is the usual maintenance dose)",
   "factor": 1
@@ -6128,12 +6137,16 @@
    "s-mqhufsmqau",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-larsen2009",
+   "s-galano2008",
+   "s-prado2018x",
+   "s-murthy2011"
   ],
   "brandNote": "",
   "cls": "Non-selective beta blocker with alpha-1 blockade",
   "challenge": "A weak base with pH-dependent solubility at a 10% drug load: dissolution across pH 1.2, 4.5 and 6.8 changes by orders of magnitude, so the dissolution method decides whether the batch passes.",
-  "ph": "Chemically stable; the risk is physical. The base is only soluble in the acidic stomach, so any excipient that raises the micro-environmental pH cuts dissolution.",
+  "ph": "The risk runs in two directions, not one. The base is only soluble in the acidic stomach, so any excipient that raises the micro-environmental pH cuts dissolution; and acidic excipients are not the safe alternative, because they react with the drug in the solid state (Larsen et al. 2009: with citric acid, about 3% of the symmetrical ester after 96 h at 50 C and 6 to 8% of the isomeric esters at 70 C, with formation at room temperature too). Galanopoulou et al. (2008) found an unidentified degradant crossing the ICH identification threshold in carvedilol tablets on stability.",
   "brands": {
    "tablet": [
     [
@@ -6177,7 +6190,7 @@
   "doseUnit": "mg",
   "basis": "Excipient list from the carvedilol tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a carvedilol tablet is published - WO 02/065834 A2, Table 1, printed in milligrams per tablet - and it is a 50 mg controlled-release tablet, not this 25 mg immediate-release record, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "cautions": [
-   "Do not add alkaline excipients: they raise the micro-environmental pH and the drug stops dissolving.",
+   "Neither direction is free. Alkaline excipients raise the micro-environmental pH and the drug stops dissolving; acidic ones form esters with it in the solid state (Larsen et al. 2009). Choose excipients that are neither, and check both dissolution and degradants.",
    "Lactose is in the reference product; keep it if you can, but check for Maillard browning at 40 C/75% RH.",
    "The 25 mg tablet is a 10% load: blending matters less than at 5 mg, but sticking is the defect to watch.",
    "Dissolution: if the pH 6.8 profile is flat, the reference method adds a surfactant rather than changing the formula."
@@ -11375,7 +11388,11 @@
   "doseMode": "scale",
   "refs": [
    "s-fcgsqevebl",
-   "s-arauks3xxe"
+   "s-arauks3xxe",
+   "s-battu2010x",
+   "s-funk2018xx",
+   "s-lu2019xxxx",
+   "s-hu2013xxxx"
   ],
   "bcs": "II - low solubility, high permeability (2024 experimental classification)",
   "cautions": [
@@ -11441,7 +11458,7 @@
     "none": "No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists."
    }
   },
-  "ph": "Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.",
+  "ph": "Stable as the salt; a permanently charged cation, so anionic excipients are a reason to test rather than a proven incompatibility (Battu et al. 2010; Lu et al. 2019).",
   "name": "Berberine hydrochloride 100 mg (marketed tablet, China)",
   "challenge": "A small, cheap, uncoated tablet: three ingredients, no disintegrant, no coat, and the bitterness is left as it is.",
   "cls": "Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)",
@@ -11624,7 +11641,8 @@
   "cautions": [
    "The binder is a 2% hypromellose solution 'in an appropriate amount'. The patent never says how much, so the tablet weight is unknown and the percentages below are shares of the quantified rows only, not of the real tablet.",
    "The patent says the core was designed at 315 to 380 mg. The quantified rows add to 364.8 mg before binder solids, which sits inside that window but is not the tablet weight.",
-   "No dissolution specification and no stability data beyond the patent's own tables."
+   "No dissolution specification and no stability data beyond the patent's own tables.",
+   "The solid form is not stated. Berberine chloride has four hydrate forms and changes phase with humidity (Lu et al. 2019), and this record dries at 50 to 90 C without saying which form the granules hold or that the form was checked after drying."
   ],
   "capsule": {
    "reason": "The document describes a film-coated tablet only; no capsule form is described.",
@@ -11636,7 +11654,11 @@
   "refs": [
    "s-rgsrmmkxx6",
    "s-32zlmy7dhr",
-   "s-arauks3xxe"
+   "s-arauks3xxe",
+   "s-battu2010x",
+   "s-lu2019xxxx",
+   "s-hu2013xxxx",
+   "s-muraka2023"
   ],
   "factor": 1,
   "process": "Wet granulation, dried at 50-90 C, granulated, blended with the extra-granular disintegrant and lubricant, compressed, then aqueous film coated",
