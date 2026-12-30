@@ -198,8 +198,8 @@
     ["solubility increases with pH above the pKa (about 4.0).", "ec"]
    ],
    "ph": [
-    ["Chemically stable, but the tablet must stay intact in gastric acid:", "ec"],
-    ["the reason for an enteric coat is local gastric toxicity, not acid degradation of the molecule.", "ec"]
+    ["Storage-stable rather than chemically inert: thermal stress at 80 C gives five identified decomposition products (Cwiertnia et al. 1999).", "ls", "s-cwiert1999"],
+    ["The tablet must still stay intact in gastric acid, and the reason for the enteric coat is local gastric toxicity rather than acid degradation of the molecule.", "ec"]
    ],
    "challenge": [
     ["Needs a robust core plus a two-layer coating (subcoat + enteric).", "fr"],
@@ -363,7 +363,8 @@
     ["It is handled as a diluted powder, typically 100,000 IU/g.", "ls", "s-ogvatiwatz"]
    ],
    "ph": [
-    ["Degrades with light, oxygen and heat, and isomerises in acid.", "ec"],
+    ["Heat and acid drive isomerisation, which is sourced (Grady et al. 1980; Mahmoodani et al. 2017).", "ls", "s-mahmoo2017"],
+    ["Light and oxygen are the other routes this record names, but no dosage-form photodegradation study behind them is cited here.", null],
     ["There is no useful pH range to formulate around - protect it instead.", "fr"]
    ],
    "challenge": [
@@ -377,7 +378,8 @@
     ["Blend uniformity: use geometric dilution and validate it; a 5% component at 1000 IU is a low-dose blend by any standard.", "er"]
    ],
    [
-    ["Light and oxygen: amber or opaque packaging, and consider an antioxidant in the formulation.", "fr"]
+    ["Light and oxygen: amber or opaque packaging is standard practice for this vitamin.", "fr"],
+    ["No antioxidant study is cited in this record, so adding one is practice, not a sourced recommendation.", null]
    ],
    [
     ["Assay by HPLC (USP monograph) is the only reliable control; UV methods are not specific enough at these levels.", "er"]

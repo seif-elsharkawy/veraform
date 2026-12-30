@@ -93,7 +93,10 @@ var REFLOC={
    "loc": "p.1, Formulation table",
    "what": "the formulation table on page 1 of sheet 4282-068 (PROSOLV EASYtab Nutra direct compression)",
    "read": "2026-12-29"
-  }
+  },
+  "s-grady1980x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-mahmoo2017": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-temova2016": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the third caution"}
  },
  "atorvastatin-80": {
   "s-birbp7b2ph": {
@@ -162,7 +165,10 @@ var REFLOC={
    "loc": "p.7, the coating weight-gain results",
    "what": "p.7: the coating weight gains tested against the acid stage, the 15% coat among them",
    "read": "2026-12-29"
-  }
+  },
+  "s-kambay2013": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, the first caution"},
+  "s-cwiert1999": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-llinas2007": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  },
  "ciprofloxacin": {
   "s-6x5sdhtqae": {
@@ -1052,7 +1058,11 @@ var REFLOC_MORE29={
    "loc": "Table 1, row 69",
    "what": "row 69 of Table 1, the table of 382 products: ciprofloxacin HCl, trade name Cipro, BCS class 3",
    "read": "2026-12-29"
-  }
+  },
+  "s-nix1989xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-polk1989xx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the first caution"},
+  "s-breda2009x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the BCS class"},
+  "s-hubick2013": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the second caution"}
  },
  "celecoxib-200-tablet": {
   "s-32zlmy7dhr": {
@@ -1210,7 +1220,10 @@ var REFLOC_MORE38={
    "loc": "the clarithromycin product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's clarithromycin records, among them KLACID, CLARIMYCIN, ALPHACLARIN, INFECTOCURE, CLARITHRO and KAPIFECTIN, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-pereir2013": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the pH line, the second caution"},
+  "s-erah1997xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-yajima1999": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, the second caution"}
  },
  "bisoprolol": {
   "s-3vxk4jownd": {
@@ -1334,7 +1347,10 @@ var REFLOC_MORE38={
    "loc": "the desloratadine product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's desloratadine records, among them AERIUS, BREVY, DELAREX, D-CLAR and ALERGAWAY, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-rao2010xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-porat2022x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the BCS class, the solubility line"},
+  "s-kolasi2013": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  }
 };
 (function(){for(var k in REFLOC_MORE38){REFLOC[k]=REFLOC[k]||{};for(var s38 in REFLOC_MORE38[k]){REFLOC[k][s38]=REFLOC_MORE38[k][s38];}}})();

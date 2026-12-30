@@ -869,11 +869,14 @@
   "refs": [
    "s-dxs3zfop6g",
    "s-p5c3ky6rbd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-kambay2013",
+   "s-cwiert1999",
+   "s-llinas2007"
   ],
   "bcs": "II - low solubility, high permeability",
   "challenge": "Needs a robust core plus a two-layer coating (subcoat + enteric). Thin enteric coats fail the acid stage; the core must also resist swelling during coating.",
-  "ph": "Chemically stable, but the tablet must stay intact in gastric acid: the reason for an enteric coat is local gastric toxicity, not acid degradation of the molecule.",
+  "ph": "Storage-stable rather than chemically inert: thermal stress at 80 C gives five identified decomposition products (Cwiertnia et al. 1999). The tablet must still stay intact in gastric acid, and the reason for the enteric coat is local gastric toxicity rather than acid degradation of the molecule.",
   "doseMode": "scale",
   "capsule": {
    "state": "sr_pellets",
@@ -3264,7 +3267,7 @@
   "name": "Ciprofloxacin hydrochloride",
   "process": "Wet granulation or roller compaction",
   "cautions": [
-   "Do not use dibasic calcium phosphate or other polyvalent-metal fillers: ciprofloxacin chelates calcium and the absorbed fraction falls. Magnesium stearate at 1% is a lubricant, not a filler, and the reference product contains it - the concern is gram-level fillers, not lubricant levels.",
+   "Do not use dibasic calcium phosphate or other polyvalent-metal fillers: ciprofloxacin chelates calcium and the absorbed fraction falls. Magnesium stearate at 1% is a lubricant, not a filler, and the reference product contains it - the concern is gram-level fillers, not lubricant levels. The evidence is co-administered antacids, iron and zinc (Nix et al. 1989; Polk et al. 1989), not an excipient filler in a tablet: extending it to a gram-level calcium phosphate filler is this record's extrapolation, not a measured finding.",
    "Protect from light during manufacture and storage; the API yellows on exposure.",
    "No BCS biowaiver is allowed for class IV: an in vivo bioequivalence study is required.",
    "Dissolution medium matters - the USP method uses 0.1 N HCl, where solubility is high; a pH 6.8 method tells you much more about the risk."
@@ -3313,7 +3316,11 @@
    "s-6x5sdhtqae",
    "s-32zlmy7dhr",
    "s-hudejup2ht",
-   "s-cipro12078"
+   "s-cipro12078",
+   "s-nix1989xxx",
+   "s-polk1989xx",
+   "s-breda2009x",
+   "s-hubick2013"
   ],
   "factor": 1.164,
   "challenge": "Low solubility at the pH where it must dissolve, plus chelation risk from excipients: a calcium phosphate filler or a talc with metal traces can quietly reduce bioavailability.",
@@ -4279,7 +4286,7 @@
  },
  {
   "twNote": "The record holds no sentence in which the document states a tablet weight; the 200 mg is this tool’s target.",
-  "ph": "Degrades with light, oxygen and heat, and isomerises in acid. There is no useful pH range to formulate around - protect it instead.",
+  "ph": "Heat and acid drive isomerisation, which is sourced (Grady et al. 1980; Mahmoodani et al. 2017). Light and oxygen are the other routes this record names, but no dosage-form photodegradation study behind them is cited here. There is no useful pH range to formulate around - protect it instead.",
   "coatName": "None, or an opaque HPMC coat for light protection",
   "bandUnits": {
    "Co-processed MCC excipient (MCC + silica + disintegrant + lubricant)": "%"
@@ -4323,7 +4330,10 @@
   "refDose": 1000,
   "refs": [
    "s-ogvatiwatz",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-grady1980x",
+   "s-mahmoo2017",
+   "s-temova2016"
   ],
   "factor": 0.01,
   "dose": "400-1000 IU daily (10-25 micrograms); higher maintenance doses up to 4000 IU/day",
@@ -4391,7 +4401,7 @@
   },
   "cautions": [
    "Blend uniformity: use geometric dilution and validate it; a 5% component at 1000 IU is a low-dose blend by any standard.",
-   "Light and oxygen: amber or opaque packaging, and consider an antioxidant in the formulation.",
+   "Light and oxygen: amber or opaque packaging is standard practice for this vitamin. No antioxidant study is cited in this record, so adding one is practice, not a sourced recommendation.",
    "Assay by HPLC (USP monograph) is the only reliable control; UV methods are not specific enough at these levels.",
    "Do not apply heat in processing; cholecalciferol isomerises."
   ],
@@ -5454,7 +5464,10 @@
    "s-32zlmy7dhr",
    "s-clr2014a01",
    "s-clr1992cpb",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-pereir2013",
+   "s-erah1997xx",
+   "s-yajima1999"
   ],
   "ph": "Degrades in gastric acid by acid-catalysed hydrolysis and cyclisation; stable between pH 4 and 7. That is why the modified-release 500 mg strengths are coated.",
   "methods": {
@@ -5512,7 +5525,7 @@
   "cautions": [
    "The 500 mg tablet carries about 72% API: granulate for flow, and expect sticking unless the punches are polished and the granule is not over-lubricated.",
    "Coat it: the taste is not acceptable uncoated, and the coat also slows acid attack at the surface.",
-   "Do not add acidic excipients: acid-catalysed degradation to the descladinose derivative.",
+   "Acid in solution accelerates hydrolysis to the descladinose derivative, but an acidic matrix is not automatically the same thing: Pereira et al. (2013) use carboxyl-containing cellulose derivatives as an amorphous dispersion carrier that holds clarithromycin out of solution in the stomach. Both can be true, so this is a design question to test, not a blanket ban on acidic excipients.",
    "Clarithromycin is a CYP3A4 inhibitor; that is a clinical interaction rather than a formulation one, but it is why fixed-dose H. pylori packs are common."
   ],
   "cls": "Macrolide antibiotic (14-membered ring)",
@@ -9750,7 +9763,10 @@
    "s-ns6t2arlmr",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-rao2010xxx",
+   "s-porat2022x",
+   "s-kolasi2013"
   ],
   "cautions": [
    "A 3% drug load: sieve the API through a fine screen, geometrically dilute, and validate blend uniformity at 10 positions.",
@@ -9759,7 +9775,7 @@
    "Orodispersible tablets are the common form in Egypt (Aerius, Alergaway); this row is the conventional film-coated tablet."
   ],
   "process": "Direct compression",
-  "bcs": "I - high solubility, high permeability (the classification is debated; some sources put it in III)",
+  "bcs": "I - high solubility, high permeability, but the class rests on the 5 mg dose rather than on absolute solubility, which is sparingly soluble to soluble (Porat et al. 2022). The classification is debated; some sources put it in III.",
   "brands": {
    "tablet": [
     [
@@ -9953,7 +9969,7 @@
    "referencesKeyedBy": "id"
   },
   "coatType": "cosmetic",
-  "ph": "Stable across the physiological range with no pH-dependent degradation route.",
+  "ph": "pH is not the problem: no pH-dependent degradation route is recorded. The stability-indicating work does show significant oxidative and thermal degradation (Rao et al. 2010), so this is pH-stability, not inertness.",
   "factor": 1,
   "name": "Desloratadine"
  },
