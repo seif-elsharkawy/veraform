@@ -27886,6 +27886,15 @@ function docGapCard(a,o){
      the coat and the pH sentence that used to sit here, at the foot of the
      references, now print with the dose and the process they belong beside */
   h+=docGapProps(a);
+  /* the brands the record holds, in the same block the formula cards print and
+     under the same heading. A documented composition used to print none of
+     them: omeprazole holds six Egyptian products and its card showed none. The
+     block says its own honest line where the record holds no brand for this
+     form, so nothing here has to guess whether an absence means "none
+     marketed" or "not recorded". */
+  if(typeof brandsBlock==='function'){
+    h+='<details><summary>Brands in Egypt</summary><div class="body">'+brandsBlock(a,_cap?'capsule':'tablet',{noStateNote:true})+'</div></details>';
+  }
 
   (d.blocks||[]).forEach(function(b){
     var k=b.kind||'none';
@@ -32578,10 +32587,17 @@ function coatBlock(a,core){
   h+='</tbody></table><p class="small">Starting ranges from the film-coating study (ref 37) and the Colorcon sheet (ref 36). Set them on your own pan.</p></div></details>';
   return h;
 }
-function brandsBlock(a,form){
+function brandsBlock(a,form,opts){
+  opts=opts||{};
   var list=(a.brands&&a.brands[form])||[];
   var h='';
-  if(form==='capsule'&&a.capsule&&a.capsule.state!=='full'&&a.capsule.state!=='qualitative'&&a.capsule.state!=='brands_only'){
+  /* The capsule-state warning says why this record's capsule form is not a
+     full formula. That belongs on a card that builds one; in a brands block it
+     answers a question nobody asked there, and on a documented composition it
+     pushed out the sentence that says whether any brand is recorded at all. A
+     caller that only wants the list passes noStateNote and gets the list or the
+     honest line. */
+  if(!opts.noStateNote&&form==='capsule'&&a.capsule&&a.capsule.state!=='full'&&a.capsule.state!=='qualitative'&&a.capsule.state!=='brands_only'){
     h+='<div class="msg warn">'+esc(a.capsule.reason||'')+'</div>';
     var alt=((a.brands&&a.brands.capsule&&a.brands.capsule.length)?a.brands.capsule:((a.brands&&a.brands.softgel)||[]));
     if(alt.length){ h+='<p class="small">Capsules that do exist in Egypt for this API:</p>'; list=alt; }

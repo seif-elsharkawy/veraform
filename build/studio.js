@@ -5212,6 +5212,15 @@ function docGapCard(a,o){
      the coat and the pH sentence that used to sit here, at the foot of the
      references, now print with the dose and the process they belong beside */
   h+=docGapProps(a);
+  /* the brands the record holds, in the same block the formula cards print and
+     under the same heading. A documented composition used to print none of
+     them: omeprazole holds six Egyptian products and its card showed none. The
+     block says its own honest line where the record holds no brand for this
+     form, so nothing here has to guess whether an absence means "none
+     marketed" or "not recorded". */
+  if(typeof brandsBlock==='function'){
+    h+='<details><summary>Brands in Egypt</summary><div class="body">'+brandsBlock(a,_cap?'capsule':'tablet',{noStateNote:true})+'</div></details>';
+  }
 
   (d.blocks||[]).forEach(function(b){
     var k=b.kind||'none';
