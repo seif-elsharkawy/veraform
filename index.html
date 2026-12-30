@@ -32471,8 +32471,8 @@ function brandsBlock(a,form){
   var _regs=list.filter(function(b){ return b&&b[4]; }).length;
   h+='<div class="brandmeta">';
   h+='<div class="sline"><span class="slab">Registration status</span><span class="sval">'+
-     (_regs?(esc(String(_regs))+' of '+esc(String(list.length))+' products in this list carry it; the rest are recorded by name, strength and applicant only'):'not recorded for any product in this list')+'</span></div>';
-  h+='<div class="sline"><span class="slab">Pack size</span><span class="sval">not recorded for any product in this list</span></div>';
+     (_regs?(esc(String(_regs))+' of '+esc(String(list.length))+' products in this list carry it; the rest are recorded by name, strength and applicant only'):'searched and absent: the register lists name, strength and applicant only, and no product in this list carries it')+'</span></div>';
+  h+='<div class="sline"><span class="slab">Pack size</span><span class="sval">searched and absent: the register this list was read from carries no pack size for any product</span></div>';
   h+='<div class="sline"><span class="slab">Last verification</span><span class="sval">'+
      (_dated?('the record\u2019s own reading of the register, '+esc(_dated[0])):'the snapshot\u2019s own date, June 2026; no per-product reading is recorded for this list')+'</span></div>';
   h+='</div>';
@@ -34216,7 +34216,10 @@ function renderCard(){
          an allowed state. */
       var _val=x[1];
       if(_val==null||String(_val).trim()===''){
-        _val='Not recorded in this build. The field exists so it can be filled; an empty field here means this tool has not recorded it, not that no such data exists.';
+        /* the state is the record's own where it says one, and "not searched
+           yet" otherwise: a field nobody has looked for is not the same thing
+           as a field the sources were searched for and do not carry */
+        _val=emptyWhy((a.fieldStates||{})[x[0]]);
       }
       var _isPH=(x[0]==='pH target'||x[0]==='pH stability');
       h+='<div><b>'+esc(x[0])+'</b>'+((_isPH&&window.phSentenceHtml)?window.phSentenceHtml(a,_val):esc(_val))+'</div>';
@@ -35338,7 +35341,7 @@ function regRows(a){
       var n=0; forms.forEach(function(k){ n+=(brands[k]||[]).length; });
       rows.push({country:'Egypt', authority:'EDA (Egyptian Drug Authority)',
         form:forms.map(function(k){ return formLabel(k); }).join(', '),
-        number:'not recorded',
+        number:'not searched yet: no EDA register entry has been read for it',
         status:'marketed in Egypt, brand list on file',
         note:n+' marketed product'+(n===1?'':'s')+' on this record\u2019s Egyptian brand list; no EDA register entry has been read for it',
         tone:'part'});
@@ -35360,7 +35363,7 @@ function regRows(a){
         var pr=sup.product;
         rows.push({country:'Australia', authority:'TGA (ARTG)',
           form:pr.dosageForm||'\u2013',
-          number:pr.registrationNumber||'not recorded',
+          number:pr.registrationNumber||'searched and absent: the ARTG record read carries no number',
           status:'listed medicine (registered supplement)',
           note:(pr.tradeName?pr.tradeName+', ':'')+(pr.sponsor||'')+'. Not an approved medicine.',
           tone:'part'});
@@ -35377,7 +35380,7 @@ function regRows(a){
         var _ok=_fit.ok===true;
         rows.push({country:'United States', authority:'FDA',
           form:(_ok?(formOfText(_us.dfRoute)||'\u2013'):'\u2013'),
-          number:_us.applNo?String(_us.applNo):'not recorded',
+          number:_us.applNo?String(_us.applNo):'searched and absent: the Orange Book entry read carries no application number',
           status:(_ok?'product at this record\u2019s strength':(_fit.ok===false?'no product at this record\u2019s strength':'strength not compared')),
           /* a listing that does not match this record is not named in this row:
              naming it here is what let a 650 mg extended-release tablet read as
@@ -35390,7 +35393,7 @@ function regRows(a){
     }catch(e){}
     if(/openFDA|FDA label|US label/i.test(all)){
       rows.push({country:'United States', authority:'FDA', form:(window.S&&S.form)?formLabel(S.form):'\u2013',
-        number:'not recorded', status:'label on file',
+        number:'searched and absent: a label carries no registration number', status:'label on file',
         note:'this record cites the FDA label; a label is not a registration number', tone:'part'});
     }
     rows.push({country:'Every other country', authority:'\u2013', form:'\u2013', number:'\u2013',
@@ -38594,6 +38597,21 @@ function mdPrintHead(){
 /* a cell whose whole content is the expander glyph or the info glyph is a
    control, and a control does not belong on paper: it is hidden for the print
    and put back afterwards */
+
+/* ITEM B: AN EMPTY FIELD SAYS WHY IT IS EMPTY.
+   One rule for the whole tool, three states, and no fourth: a field is empty
+   because it was searched for and the sources do not carry it, because it has
+   not been searched for yet, or because the document that would carry it sits
+   behind a subscription. "Not recorded" on its own is not an allowed state -
+   it tells a reader nothing about whether the gap is ours or the record's. */
+var EMPTY_STATES={
+  absent:'searched and absent: the sources this record holds do not state it',
+  unsearched:'not searched yet: no source for this field has been read for this record',
+  gated:'behind a subscription: the document that would carry it is not open to a reader'
+};
+function emptyWhy(state){
+  return 'Not recorded - '+(EMPTY_STATES[state]||EMPTY_STATES.unsearched);
+}
 function mdPrintClean(on){
   try{
     var sel='#card table.mbt td, #card table.mbt th, #card table.mbt td *, #card table.mbt th *';
