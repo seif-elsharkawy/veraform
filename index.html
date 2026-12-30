@@ -39372,9 +39372,49 @@ function refNoInnovatorTail(r){
    content was a row of drawers with the same content open underneath them. The
    empty drawers and the Sources arrangement are fixed here, once, rather than in
    each of the three renderers that emit them. */
-/* one line per reference: the citation and the locator stay, the explanation
-   after them goes, and the whole original text is kept on the element so nothing
-   is lost. The numbering is not touched. */
+/* WHAT COMES OFF A REFERENCE LINE, AND WHAT DOES NOT.
+   Two things on a reference line are not the citation: the day the document was
+   retrieved, and the word for how it can be reached ("Subscription"). Both stay
+   in the record and in the entry's tooltip; neither prints. They come off the
+   line after it has been cut, so a date that sat at the cut leaves with it
+   instead of hanging at the end of the line.
+   A date is only ever taken off when it is the word "retrieved" followed by a
+   date: "read on 2026-12-24" is the record saying when a figure was read, which
+   is a claim about the record, not a note about access, and it stays. */
+function refLineNoise(s){
+  var t=String(s||'');
+  /* ", retrieved 2026-12-24" at the end of the line, with its punctuation */
+  t=t.replace(/[,\s]*\bretrieved\s+\d{4}-\d{2}-\d{2}\b\.?\s*$/i,'');
+  /* the same phrase inside a long entry */
+  t=t.replace(/[,\s]*\bretrieved\s+\d{4}-\d{2}-\d{2}\b/gi,'');
+  /* an access word that leads a gate sentence: "Subscription: one reading, not
+     independently re-checkable" keeps the sentence and loses the word */
+  t=t.replace(/(^|[.!?]\s+)(?:subscription(?:\s+required)?|subscriber\s+access|paywalled|paywall|login\s+required|registration\s+required)\s*:\s*([a-z])/gi,
+              function(m,lead,ch){ return lead+ch.toUpperCase(); });
+  /* an access word that ends the line */
+  t=t.replace(/[,\s]*\b(?:subscription(?:\s+required)?|subscriber\s+access|paywalled|paywall|login\s+required|registration\s+required)\b\.?\s*$/i,'');
+  t=t.replace(/\s+([.,;:])/g,'$1').replace(/\s{2,}/g,' ').trim();
+  /* a line that ended in a full stop still ends in one */
+  if(/[.!?]$/.test(String(s||'').trim())&&t&&!/[.!?]$/.test(t)) t+='.';
+  return t;
+}
+/* one line per reference: the citation, its locator and the figure the line
+   exists for stay; what is not the citation comes off (refLineNoise); the whole
+   entry, exactly as the record holds it, is kept on the element as its tooltip.
+   The numbering is not touched.
+
+   IT IS NOT CUT AT A COLON. The colon fallback cut the entry at the first colon
+   it met, which is where the figure lives: "PubChem CID 338, salicylic acid:
+   pKa 2.97" printed as "PubChem CID 338, salicylic acid", the CosIng entry lost
+   the function it was cited for, and the USP chapter lost the sentence saying
+   it is one reading nobody can re-check. A line a reader cannot check is worse
+   than a line that runs to two.
+
+   IT IS NOT CUT AT A SENTENCE END EITHER, unless a locator came first. That
+   fallback stopped the same entries one sentence later: an entry is cut after
+   its locator, because that is the citation plus the figure it points at, and
+   an entry with no locator is not cut at all. An entry longer than a line is
+   not a defect; an entry a reader cannot check is. */
 function trimRefLines(panel){
   var host=document.querySelector('#card .card');
   var pan=panel||(host?host.querySelector('.mdpanel[data-tab="References & Source Records"]'):null);
@@ -39383,9 +39423,7 @@ function trimRefLines(panel){
   if(!ol) return;
   Array.prototype.forEach.call(ol.querySelectorAll('li'),function(li){
     if(li.getAttribute('data-short')==='1') return;
-    var full=String(li.textContent||'').replace(/\s+/g,' ').trim();
-    if(full.length<70) return;
-    /* THE ENTRY'S OWN SENTENCE IS ITS FIRST TEXT NODE, AND ONLY THAT IS CUT.
+    /* THE ENTRY'S OWN SENTENCE IS ITS FIRST TEXT NODE, AND ONLY THAT IS TOUCHED.
        What follows it - the claims the record's other rows add, the kind word,
        the reading date, the note - is markup, and it is the part of the entry a
        citation points at. Rebuilding the line from its whole text threw those
@@ -39393,41 +39431,27 @@ function trimRefLines(panel){
        put the other six in a title attribute no printed sheet carries. */
     var node=li.firstChild;
     if(!node||node.nodeType!==3) return;
+    var full=String(li.textContent||'').replace(/\s+/g,' ').trim();
     var lead=String(node.nodeValue).replace(/\s+/g,' ').trim();
-    if(lead.length<70) return;
-    var loc=lead.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
-    var cutAt=-1;
-    if(loc){
-      /* A CITATION IS CUT AFTER ITS LOCATOR, NEVER BEFORE IT AND NEVER AT A
-         COLON THAT PRECEDES IT. The colon fallback cut the manufacturer's guide
-         entry at "Manufacturer technical guide:", leaving an entry with no
-         document, no table and no page on it, and the same fallback cut a table
-         entry at "Table 5:", leaving an entry with no claim. Where no sentence
-         end follows the locator the entry stays whole: an entry longer than a
-         line is not a defect, an entry a reader cannot check is. */
-      var from=loc.index+loc[0].length;
-      if(lead.charAt(from)===')') from++;
-      var m=lead.slice(from).match(/\.\s/);
-      if(m) cutAt=from+m.index+1;
-    }
-    if(!loc){ var c=lead.indexOf(': '); if(c>0) cutAt=c; }
-    if(!loc&&cutAt<0){
-      /* a period inside an abbreviation is not the end of the citation: "2nd
-         ed. 1998" was cut to "2nd ed." and lost the year */
-      var re=/\.\s/g, m2;
-      while((m2=re.exec(lead))){
-        var before=lead.slice(0,m2.index);
-        if(/(?:\b(?:ed|al|no|vol|pp|p|dr|inc|ltd|co))$/i.test(before)) continue;
-        if(m2.index>20&&m2.index<lead.length-20){ cutAt=m2.index+1; }
-        break;
+    var out=lead;
+    if(lead.length>=70){
+      var loc=lead.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
+      var cutAt=-1;
+      if(loc){
+        /* a citation is cut after its locator, never before it: the locator is
+           what makes the entry checkable, and it is the last thing that stays */
+        var from=loc.index+loc[0].length;
+        if(lead.charAt(from)===')') from++;
+        var m=lead.slice(from).match(/\.\s/);
+        if(m) cutAt=from+m.index+1;
       }
+      if(cutAt>20&&cutAt<lead.length-10) out=lead.slice(0,cutAt).trim();
     }
-    if(cutAt>20&&cutAt<lead.length-10){
-      var short=lead.slice(0,cutAt).trim();
-      li.setAttribute('title',full);
-      li.setAttribute('data-short','1');
-      node.nodeValue=short+' ';
-    }
+    out=refLineNoise(out);
+    if(!out||out===lead) return;
+    li.setAttribute('title',full);
+    li.setAttribute('data-short','1');
+    node.nodeValue=out+' ';
   });
 }
 /* A block left at card level prints above the panels, on every tab. This is the
