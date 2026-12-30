@@ -484,7 +484,10 @@
   "refs": [
    "s-ml3q7axxqm",
    "s-zc2vqibxeq",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-desai2014x",
+   "s-batra2021x",
+   "s-kang2020xx"
   ],
   "sol": "Freely soluble in water; no solubility limitation at any strength.",
   "brands": {
@@ -2672,11 +2675,14 @@
    "s-5bjtwe76lg",
    "s-32zlmy7dhr",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-souza2019x",
+   "s-seburg2006",
+   "s-lura2023xx"
   ],
-  "ph": "Stable across the physiological range; no pH-dependent degradation. It is slightly hygroscopic.",
+  "ph": "Stable across the physiological range; no pH-dependent degradation. It is slightly hygroscopic, and it is light-sensitive: Seburg et al. (2006) found unknown degradates in an extemporaneous suspension growing rapidly in ambient light, with the structures assigned by NMR, so light is a route this record has to name even though the reference coat is declared as colour.",
   "dose": "50 mg once daily (25-100 mg/day, once or twice daily)",
-  "sol": "3.3 mg/mL at pH 7.8 - well above what a 100 mg dose needs in 250 mL.",
+  "sol": "3.3 mg/mL at pH 7.8, well above what a 100 mg dose needs in 250 mL - but that is one point on a pH-dependent curve: Souza et al. (2019) measured low solubility at pH 1.2 and high at pH 6.8. The BCS I class here comes from the NICHD table; the measured profile is pH dependent.",
   "brands": {
    "tablet": [
     [
@@ -2812,7 +2818,10 @@
   "bcs": "I",
   "refs": [
    "s-zyxkzjwid4",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-souza2019x",
+   "s-seburg2006",
+   "s-lura2023xx"
   ],
   "id": "losartan-100",
   "cautions": [
@@ -5445,7 +5454,7 @@
   "bcs": "I - high solubility, high permeability (biowaiver monograph)",
   "process": "Direct compression or wet granulation; film coat for light protection",
   "cautions": [
-   "Avoid fillers that carry polyvalent metals at gram level (dibasic calcium phosphate): levofloxacin chelates calcium and the absorbed fraction falls.",
+   "Avoid fillers that carry polyvalent metals at gram level (dibasic calcium phosphate): levofloxacin chelates calcium and the absorbed fraction falls. The evidence is co-administered calcium, not an excipient filler - Wallace et al. (2003) lost bioequivalence with calcium-fortified orange juice and Pai et al. (2006) showed altered steady-state kinetics - so extending it to a gram-level filler is this record's extrapolation, not a measured finding.",
    "Light: the molecule degrades on exposure, so use an amber or opaque pack and consider a pigmented film.",
    "The 750 mg strength needs about 768 mg of API substance; at a 78% load the tablet passes 950 mg, which is where compression defects start.",
    "Do not design a split tablet: the label requires the tablet whole."
@@ -5455,7 +5464,10 @@
    "s-dnqtlaj2hy",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-levopr2019"
+   "s-levopr2019",
+   "s-shinoz2019",
+   "s-wallac2003",
+   "s-pai2006xxx"
   ],
   "sol": "Freely soluble in water across the physiological range; solubility is not the limitation at any strength."
  },
@@ -12083,7 +12095,9 @@
   "coatName": "Film coat 2 to 6% weight gain, as the patent states; no coated weight is printed",
   "refs": [
    "s-leylddf357",
-   "s-lntquxnpqb"
+   "s-lntquxnpqb",
+   "s-annapu2012",
+   "s-kukoba2024"
   ],
   "bcs": "Not classified in the document this record uses; no BCS class is claimed here",
   "ph": "Stable over the usual tablet pH range; no pH adjustment is part of this formula."

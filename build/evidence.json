@@ -184,7 +184,7 @@
     ["400 mg and 600 mg strengths need granulation or roller compaction; direct compression stops working.", "fr"]
    ],
    [
-    ["Sticking/picking on punches is the usual scale-up failure; monitor punch temperature.", "fr"]
+    ["Sticking/picking on punches is the usual scale-up failure; monitor punch temperature. Sticking is as much crystal habit as punch condition: habit varies with the supplier's crystallisation route, and punch roughness and plating matter too (Hooper et al. 2017; Roberts et al. 2003).", "fr"]
    ]
   ]
  },
@@ -260,10 +260,13 @@
    "cls": [["Angiotensin II receptor blocker (ARB)", "ec"]],
    "bcs": [["I", "ls", "s-32zlmy7dhr"]],
    "dose": [["50 mg once daily (25-100 mg/day, once or twice daily)", "ls", "s-vt2fejh4ri"]],
-   "sol": [["3.3 mg/mL at pH 7.8 - well above what a 100 mg dose needs in 250 mL.", "ls", "s-vt2fejh4ri"]],
+   "sol": [
+    ["3.3 mg/mL at pH 7.8, well above what a 100 mg dose needs in 250 mL - but that is one point on a pH-dependent curve: Souza et al. (2019) measured low solubility at pH 1.2 and high at pH 6.8.", "ls", "s-souza2019x"],
+    ["The BCS I class here comes from the NICHD table; the measured profile is pH dependent.", "ls", "s-souza2019x"]
+   ],
    "ph": [
     ["Stable across the physiological range; no pH-dependent degradation.", "ec"],
-    ["It is slightly hygroscopic.", "ec"]
+    ["It is slightly hygroscopic, and it is light-sensitive: Seburg et al. (2006) found unknown degradates in an extemporaneous suspension growing rapidly in ambient light, with the structures assigned by NMR, so light is a route this record has to name even though the reference coat is declared as colour.", "ls", "s-seburg2006"]
    ],
    "challenge": [
     ["Low bulk density and mediocre flow at 50-100 mg load, plus sticking.", "ec"],
@@ -471,7 +474,7 @@
     ["The table shows a dash, not a zero, and the row says absent rather than printing 0 mg as though it were a weighed amount.", "plain"]
    ],
    [
-    ["Ethylcellulose std 7 FP is the only rate-control polymer here, so the release profile rests on 35 mg of it; the other strengths change both the grade and the amount.", "ls", "s-lqrd46eoue"]
+    ["Ethylcellulose std 7 FP is the only rate-control polymer here, so the release profile rests on 35 mg of it; the other strengths change both the grade and the amount. Fine-particle ethylcellulose is a rate controller at 35 mg and a binder at 5 to 25% in an immediate-release tablet, so the grade and the process are what to hold.", "ls", "s-lqrd46eoue"]
    ],
    [
     ["Opadry 03B52165 is quoted as the paper prints it.", "ls", "s-lqrd46eoue"],

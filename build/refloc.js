@@ -79,7 +79,10 @@ var REFLOC={
    "loc": "sections 4.2 and 5.2",
    "what": "4.2 Posology: the 500 mg starting dose and the titration to 1000-2000 mg a day; 5.2: absolute bioavailability of a 500 mg or 850 mg tablet approximately 50-60%",
    "read": "2026-12-29"
-  }
+  },
+  "s-desai2014x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the first caution"},
+  "s-batra2021x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line, the first caution"},
+  "s-kang2020xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"}
  },
  "ibuprofen": {
   "s-nph3a7xgna": {
@@ -232,7 +235,10 @@ var REFLOC={
    "loc": "Table 1, the losartan potassium (Cozaar) row",
    "what": "Table 1, the BCS classification of the 382 products: the losartan potassium row",
    "read": "2026-12-29"
-  }
+  },
+  "s-souza2019x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the BCS class"},
+  "s-seburg2006": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-lura2023xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line, the challenge line"}
  },
  "valsartan": {
   "s-valsartn03": {
@@ -546,7 +552,10 @@ var REFLOC_MORE6={
    "loc": "section 1.4.1.2.2 Quantitative declaration",
    "what": "the per-tablet composition table: losartan potassium USP-NF 50.00 mg, microcrystalline cellulose 58.00, lactose monohydrate 36.00, croscarmellose sodium 10.00, magnesium stearate 3.000, colloidal anhydrous silica 3.000, erythrosin pink 4.000, with isopropyl alcohol and dichloromethane as solvents",
    "read": "2026-12-29"
-  }
+  },
+  "s-souza2019x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the BCS class"},
+  "s-seburg2006": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-lura2023xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"}
  }
 };
 (function(){for(var k in REFLOC_MORE6){REFLOC[k]=REFLOC[k]||{};for(var s6 in REFLOC_MORE6[k]){REFLOC[k][s6]=REFLOC_MORE6[k][s6];}}})();
@@ -1196,7 +1205,9 @@ var REFLOC_MORE37={
    "loc": "sections 2 and 6.1",
    "what": "section 2, qualitative and quantitative composition: each film-coated tablet contains 2.5 mg letrozole, with 61.5 mg lactose monohydrate as the excipient of known effect; section 6.1, list of excipients: lactose monohydrate, microcrystalline cellulose, maize starch, sodium starch glycolate, magnesium stearate and colloidal anhydrous silica, with a coating of hypromellose, talc, macrogol 8000, titanium dioxide and iron oxide yellow",
    "read": "2026-12-29"
-  }
+  },
+  "s-annapu2012": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-kukoba2024": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  }
 };
 (function(){for(var k in REFLOC_MORE37){REFLOC[k]=REFLOC[k]||{};for(var s37 in REFLOC_MORE37[k]){REFLOC[k][s37]=REFLOC_MORE37[k][s37];}}})();
@@ -1231,7 +1242,10 @@ var REFLOC_MORE38={
    "loc": "the levofloxacin product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's levofloxacin records, among them TAVANIC, ALFASPECT, BIOTICAFLOX, DEBACOLEV, EXACINOP and FLOXABACT, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-shinoz2019": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"},
+  "s-wallac2003": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-pai2006xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"}
  },
  "clarithromycin": {
   "s-3vxk4jownd": {
