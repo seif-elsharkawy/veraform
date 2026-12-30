@@ -2964,7 +2964,7 @@
   ],
   "basis": "Composition stated by US 2009/0215756 A1, Table 1, printed in milligrams per tablet: a core that sums exactly to 300.00 mg and a coating that adds exactly 9.05 mg to the printed 309.05 mg. The document also prints 111 mg of deionised water, which is process water and is excluded from the tablet mass. Table 2 of the same document splits the identical formula between a compaction step and a blending step, and that split is printed on this card as the process note.",
   "factor": 1,
-  "sol": "Freely soluble in water; the constraint here is compaction, not solubility.",
+  "sol": "3.3 mg/mL at pH 7.8, well above what a 100 mg dose needs in 250 mL - but that is one point on a pH-dependent curve: Souza et al. (2019) measured low solubility at pH 1.2 and high at pH 6.8. The constraint here is compaction, not solubility.",
   "bandUnits": {},
   "doseUnit": "mg",
   "doseMode": "scale",
@@ -3981,7 +3981,7 @@
   },
   "process": "Wet granulation",
   "coatType": "cosmetic",
-  "sol": "Low in water; solubility rises in acid. The dihydrate is the commercial form.",
+  "sol": "Low in water; solubility rises in acid, which is chemistry rather than a measurement in the papers read here. The dihydrate is the commercial form.",
   "challenge": "High dose, low solubility, very bitter, and a hydrate that must not be over-dried. Needs granulation and a film coat.",
   "brandNote": "Tablets are the form this record covers; the capsule is its own record.",
   "ph": "Unusually acid-stable for a macrolide (that is its advantage over erythromycin); the practical risks are heat and moisture, not gastric acid.",
@@ -4132,7 +4132,7 @@
    "referencesKeyedBy": "id",
    "revision": 2
   },
-  "sol": "Low in water; solubility rises in acid. The dihydrate is the commercial form.",
+  "sol": "Low in water; solubility rises in acid, which is chemistry rather than a measurement in the papers read here. The dihydrate is the commercial form.",
   "doseMode": "scale",
   "id": "azithromycin-250",
   "doseUnit": "mg",
@@ -4290,7 +4290,7 @@
    "Bitterness needs a coat; keep the coat at 2.5-3.5% or disintegration suffers.",
    "The solid form is not stated. Berberine chloride has four hydrate forms and changes phase with humidity (Lu et al. 2019), and this record wet-granulates and dries at 65 C without saying which form the granules hold or that the form was checked after drying."
   ],
-  "sol": "Soluble in hot water, only slightly soluble in cold water - which is why aqueous granulation is difficult.",
+  "sol": "Slightly soluble in cold water, which is why aqueous granulation is difficult. The hot-water solubility this record used to state has no source in the papers read here, so it is not repeated as a fact.",
   "doseMode": "scale",
   "doseUnit": "mg",
   "ph": "Stable as the salt. It is a quaternary ammonium cation, permanently charged, so anionic excipients are a reason to test rather than a proven incompatibility: an anionic surfactant lowers its solubility (Battu et al. 2010), while citric acid forms a cocrystal with it rather than destroying it (Lu et al. 2019).",
@@ -5824,7 +5824,7 @@
   "refDose": 100,
   "cautions": [
    "Control epimerisation: keep the wet mass below pH 4 if you granulate at all, and dry at 50 C or below.",
-   "Avoid alkaline excipients and alkaline water; doxycycline degrades quickly above pH 7.",
+   "Avoid alkaline excipients and alkaline water. The papers read here measure the epimer route, not a degradation rate above pH 7, so this is prudence rather than a measured limit.",
    "The capsule irritates the oesophagus if it lodges: the label requires a full glass of water and no lying down for 30 minutes.",
    "Light-sensitive: amber blister or opaque HDPE."
   ],
@@ -11373,7 +11373,7 @@
   ],
   "coatName": "Opadry II 57220037 yellow, 36 mg per tablet as printed",
   "bandUnits": {},
-  "ph": "Stable as the salt. As a quaternary ammonium cation it ion-pairs with anionic excipients and surfactants.",
+  "ph": "Stable as the salt. It is a quaternary ammonium cation, permanently charged, so anionic excipients are a reason to test rather than a proven incompatibility: an anionic surfactant lowers its solubility (Battu et al. 2010). What that evidence covers is surfactants and bile salts in solution, not an anionic excipient in a tablet, so it is a test to run rather than a rule.",
   "dose": "100-300 mg two to three times daily",
   "refDose": 500,
   "aliases": [

@@ -296,8 +296,8 @@
    "bcs": [["I", "ls", "s-32zlmy7dhr"]],
    "dose": [["25-100 mg once daily; 100 mg is the top strength", "ls", "s-zyxkzjwid4"]],
    "sol": [
-    ["Freely soluble in water;", "ec"],
-    ["the constraint here is compaction, not solubility.", "mi"]
+    ["3.3 mg/mL at pH 7.8, well above what a 100 mg dose needs in 250 mL - but that is one point on a pH-dependent curve: Souza et al. (2019) measured low solubility at pH 1.2 and high at pH 6.8.", "ls", "s-souza2019x"],
+    ["The constraint here is compaction, not solubility.", "mi"]
    ],
    "ph": [["Stable over the usual tablet pH range; no pH control is part of this formula.", "ec"]],
    "challenge": [
@@ -323,7 +323,7 @@
    "cls": [["Isoquinoline alkaloid (antimicrobial / antidiarrhoeal; also used in metabolic products)", "ec"]],
    "bcs": [["II - low solubility, high permeability (2024 experimental classification)", "ls", "s-arauks3xxe"]],
    "dose": [["100-300 mg two to three times daily (marketed in China as 25 mg and 100 mg tablets; 4 to 12 of the 25 mg tablets three times a day is the same 100-300 mg per dose)", "ls", "s-2va5kyk77u"]],
-   "sol": [["Soluble in hot water, only slightly soluble in cold water - which is why aqueous granulation is difficult.", "ec"]],
+   "sol": [["Slightly soluble in cold water, which is why aqueous granulation is difficult.", "ec"], ["The hot-water solubility this record used to state has no source in the papers read here, so it is not repeated as a fact.", null]],
    "ph": [
     ["Stable as the salt.", "ec"],
     ["It is a quaternary ammonium cation, permanently charged, so anionic excipients are a reason to test rather than a proven incompatibility:", "ec"],
@@ -498,7 +498,8 @@
    ],
    "ph": [
     ["Stable as the salt.", "ec"],
-    ["As a quaternary ammonium cation it ion-pairs with anionic excipients and surfactants.", "ec"]
+    ["It is a quaternary ammonium cation, permanently charged, so anionic excipients are a reason to test rather than a proven incompatibility: an anionic surfactant lowers its solubility (Battu et al. 2010).", "ls", "s-battu2010x"],
+    ["What that evidence covers is surfactants and bile salts in solution, not an anionic excipient in a tablet, so it is a test to run rather than a rule.", "mi"]
    ],
    "challenge": [
     ["A 500 mg dose is a large tablet, and berberine is poorly soluble and intensely bitter.", "ec"],

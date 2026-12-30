@@ -5021,15 +5021,16 @@ window.CLOUD=CLOUD;
    forgot to print. It is built here rather than reused because the formula
    renderer writes its own card body; the rows are the record's own words and
    nothing on them is calculated. */
-/* Two records keep the narrow shape they have until the user says otherwise, and
-   neither is a decision this tool takes: amlodipine is the record he
-   photographed, so a card that gains five lines is his card changing, not a
-   defect being fixed. The user is being asked; the entry comes out when he
-   answers. (Celecoxib's missing field is a coat name on a capsule that is not
-   coated, and that record is a formula card, so this block never reaches it.) */
-var DOCGAP_PROPS_HELD={amlodipine:1};
+/* Two records were held back from this block while the user was asked whether
+   the narrow shape was his own choice. He has answered: one rule runs across
+   every record, and a record that holds a value and does not print it reads as
+   incomplete, so amlodipine prints the block like every other documented
+   composition. Celecoxib is the other, and it stays as it is for a reason that
+   is about the product rather than about the shape: the capsule is not coated,
+   so there is no coat name to print, and that absence is the honest answer.
+   Nothing is held any more, and this block has no per-record exception. */
 function docGapProps(a){
-  if(!a||DOCGAP_PROPS_HELD[a.id]) return '';
+  if(!a) return '';
   var _cap=!!(a.capsule&&a.capsule.primary);
   var rows=[['Usual dose','dose',a.dose],
             ['Solubility','sol',a.sol],
