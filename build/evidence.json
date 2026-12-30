@@ -484,7 +484,8 @@
    "bcs": [["II - low solubility, high permeability (2024 experimental classification, measured on the hydrochloride)", "ls", "s-arauks3xxe"]],
    "dose": [["100-300 mg two to three times daily", "ls", "s-arauks3xxe"]],
    "sol": [
-    ["Slightly soluble in water; the salt is freely soluble.", "ec"],
+    ["Slightly soluble in water.", "ec"],
+    ["The measured value for the chloride is 4.05 mM in pH 7 buffer at 25 C, about 1.5 mg/mL, which is sparingly soluble and not freely soluble (Battu et al. 2010).", "ls", "s-battu2010x"],
     ["The patent does not say which form this tablet carries, and the two behave differently in water.", null]
    ],
    "ph": [

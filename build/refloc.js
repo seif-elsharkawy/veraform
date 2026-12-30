@@ -240,7 +240,12 @@ var REFLOC={
    "loc": "Table II",
    "what": "Table II, the 250 mg capsule formula that the example prepares",
    "read": "2026-12-29"
-  }
+  },
+  "s-gandhi2002": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"},
+  "s-sundar2014": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-fiese1990x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-aucamp2015": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the third caution"},
+  "s-tung2018xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"}
  },
  "berberine": {
   "s-mbwdqc2ys2": {
@@ -280,7 +285,11 @@ var REFLOC={
    "loc": "Example 1",
    "what": "Example 1: Tablets for oral use, printed in milligrams per tablet",
    "read": "2026-12-29"
-  }
+  },
+  "s-battu2010x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"},
+  "s-muraka2023": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-sen2017xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-gordon2010": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, the third caution"}
  },
  "amlodipine-10": {
   "s-aml4583840": {
@@ -831,7 +840,12 @@ var REFLOC_MORE19={
    "loc": "Abstract, conclusion",
    "what": "the conclusion of the structured abstract: berberine hydrochloride is a low solubility and high permeability drug, BCS class II",
    "read": "2026-12-29"
-  }
+  },
+  "s-battu2010x": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the solubility line, the pH line"},
+  "s-muraka2023": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line, the solubility line"},
+  "s-cui2018xxx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the first caution"},
+  "s-hu2013xxxx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the challenge line"},
+  "s-sen2017xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "berberine-100-marketed": {
   "s-arauks3xxe": {
@@ -919,7 +933,13 @@ var REFLOC_MORE23={
    "loc": "the Inactive excipients list under Composition, p.1",
    "what": "the reference product's excipient list: pregelatinised starch, calcium phosphate dibasic anhydrous, croscarmellose sodium, magnesium stearate and sodium lauryl sulphate blend, and the white Opadry film coat with lactose, hydroxypropyl methylcellulose, triacetin and titanium dioxide",
    "read": "2026-12-29"
-  }
+  },
+  "s-gandhi2002": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"},
+  "s-sundar2014": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution, the process line"},
+  "s-fiese1990x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-aucamp2015": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the third caution"},
+  "s-tung2018xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"},
+  "s-mora2018xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the BCS class, the third caution"}
  },
  "aescin-deas-gel": {
   "s-ooupfuwerx": {
@@ -990,7 +1010,11 @@ var REFLOC_MORE27={
    "loc": "section 2.1 Solubility",
    "what": "section 2.1, Solubility, under 2. Physicochemical Properties: the sentences that place atorvastatin in BCS class II and give its solubility in deionized water as 0.0206 mg/mL at 37 C",
    "read": "2026-12-29"
-  }
+  },
+  "s-atvgovind1": {"loc": "full text read", "what": "the paper this record cites for the pH line"},
+  "s-atvkim2008": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"},
+  "s-telang2023": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the solubility line, formula:Eudragit E100"},
+  "s-sauer2021x": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the process line"}
  }
 };
 (function(){for(var k in REFLOC_MORE27){REFLOC[k]=REFLOC[k]||{};for(var s27 in REFLOC_MORE27[k]){REFLOC[k][s27]=REFLOC_MORE27[k][s27];}}})();

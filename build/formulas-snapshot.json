@@ -2395,7 +2395,11 @@
    "s-tho5fnqiie",
    "s-birbp7b2ph",
    "s-32zlmy7dhr",
-   "s-ijyrbwja2t"
+   "s-ijyrbwja2t",
+   "s-atvgovind1",
+   "s-atvkim2008",
+   "s-telang2023",
+   "s-sauer2021x"
   ],
   "process": "Dry blend the drug with Eudragit E100, roller compact, crush to granules, blend with glyceryl behenate and colloidal silicon dioxide, compress",
   "factor": 1.03627,
@@ -3749,7 +3753,7 @@
   "tw": 792,
   "factor": 1.048,
   "cautions": [
-   "Do not over-dry: the dihydrate can lose water and the crystal form changes. Cap the drying temperature around 50-60 C.",
+   "Do not over-dry, and do not read the number as protecting the form. The dihydrate loses water below 80 C to an isomorphic dehydrate, and the sesquihydrate is what appears at 80 C and above (Sundaramurthi et al. 2014). Capping the drying temperature at 50-60 C keeps the product out of the sesquihydrate window; it does not stop the dihydrate losing water.",
    "Bitterness is extreme; the film coat is not cosmetic on this product.",
    "Absorption is permeability-limited, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
    "The reference coat contains lactose: declare it for lactose-intolerant patients."
@@ -3897,7 +3901,13 @@
    "s-dvobpbhrzu",
    "s-zlk5zkzs4o",
    "s-hudejup2ht",
-   "s-qeco64mbe7"
+   "s-qeco64mbe7",
+   "s-gandhi2002",
+   "s-sundar2014",
+   "s-fiese1990x",
+   "s-aucamp2015",
+   "s-tung2018xx",
+   "s-mora2018xx"
   ],
   "brands": {
    "tablet": [
@@ -3951,13 +3961,18 @@
   "brandNote": "Capsules are the form this record covers; the 500 mg film-coated tablet is its own record.",
   "cls": "Macrolide antibiotic (azalide)",
   "cautions": [
-   "Do not over-dry: the dihydrate can lose water and the crystal form changes. Cap the drying temperature around 50-60 C.",
+   "Do not over-dry, and do not read the number as protecting the form. The dihydrate loses water below 80 C to an isomorphic dehydrate, and the sesquihydrate is what appears at 80 C and above (Sundaramurthi et al. 2014). Capping the drying temperature at 50-60 C keeps the product out of the sesquihydrate window; it does not stop the dihydrate losing water.",
    "Bitterness is extreme; an uncoated tablet is not acceptable to patients.",
    "Absorption is permeability-limited, so dissolution differences may not translate into exposure differences - do not over-interpret in vitro gains.",
    "The reference coat contains lactose: declare it for lactose-intolerant patients."
   ],
   "refs": [
-   "s-2mrnmivs2i"
+   "s-2mrnmivs2i",
+   "s-gandhi2002",
+   "s-sundar2014",
+   "s-fiese1990x",
+   "s-aucamp2015",
+   "s-tung2018xx"
   ],
   "brands": {
    "capsule": [
@@ -11221,7 +11236,12 @@
   },
   "refs": [
    "s-3exoj7dlkj",
-   "s-arauks3xxe"
+   "s-arauks3xxe",
+   "s-battu2010x",
+   "s-muraka2023",
+   "s-cui2018xxx",
+   "s-hu2013xxxx",
+   "s-sen2017xxx"
   ],
   "coatName": "Opadry II 57220037 yellow, 36 mg per tablet as printed",
   "bandUnits": {},
@@ -11235,7 +11255,7 @@
    "berberine 500"
   ],
   "transcribed": "These figures come from the patent’s text: its Table 1 is an image in the copy available here, so they are transcribed rather than read from the table.",
-  "sol": "Slightly soluble in water; the salt is freely soluble. The patent does not say which form this tablet carries, and the two behave differently in water.",
+  "sol": "Slightly soluble in water. The measured value for the chloride is 4.05 mM in pH 7 buffer at 25 C, about 1.5 mg/mL, which is sparingly soluble and not freely soluble (Battu et al. 2010). The patent does not say which form this tablet carries, and the two behave differently in water.",
   "formula": [
    [
     "Berberine",
@@ -11665,7 +11685,11 @@
   "challenge": "Four actives at very different levels in one 900 mg tablet, with the smallest at 5.5 mg - content uniformity, not compression, is the problem.",
   "bcs": "Not applicable: four actives, and the document classifies none of them",
   "refs": [
-   "s-mlrj2zrqvk"
+   "s-mlrj2zrqvk",
+   "s-battu2010x",
+   "s-muraka2023",
+   "s-sen2017xxx",
+   "s-gordon2010"
   ],
   "totalNote": "The rows add up to 899.5 mg and the document states a 900 mg tablet. The 0.5 mg is the patent’s own arithmetic: its example prints those row figures and that tablet weight, and neither has been moved to meet the other. Read the total as the sum of the rows, not as the document’s weight.",
   "refDose": 320,
