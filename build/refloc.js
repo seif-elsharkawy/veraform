@@ -660,7 +660,20 @@ var REFLOC_MORE15={
    "loc": "section 11 Description",
    "what": "the inactive ingredients paragraph, which names croscarmellose sodium among them, the ingredient this card's basis points at",
    "read": "2026-12-29"
-  }
+  },
+  /* THE SIX PAPERS ADDED 30 DECEMBER 2026. The locator says how much of each was
+     read, because two were read in full and four only from the publisher's
+     abstract - a reader is owed that difference, and it is the difference between
+     a claim this record can rest on and one it cannot. No read date is recorded
+     for them: the reading was done by the paper pass, and this card does not
+     carry its date, so these entries stay "not yet verified" rather than claiming
+     a day nobody wrote down. */
+  "s-atvgovind1": {"loc": "full text read", "what": "surface acidity and solid-state compatibility: the powder study in which sodium starch glycolate formed lactone through acidic surface impurities, with no alkaliser present"},
+  "s-atvsalaza2": {"loc": "full text read", "what": "wet granulation and tablet evaluation of the trihydrate Form I, the process this record proposes"},
+  "s-atvsonje11": {"loc": "abstract read; the publisher's version is paywalled", "what": "counterions and the amorphous salt: the crystallisation behaviour of the calcium salt"},
+  "s-atvpusap14": {"loc": "abstract read; the publisher's version is paywalled", "what": "calcium carbonate as the alkaliser in a directly compressed atorvastatin tablet"},
+  "s-atvlyyt23x": {"loc": "abstract read; the publisher's version is paywalled", "what": "transfer of atorvastatin tablet manufacture from batch to small-scale continuous operation"},
+  "s-atvkim2008": {"loc": "abstract read; the publisher's version is paywalled", "what": "spray-dried and SAS amorphous hemi-calcium: physicochemical properties and oral bioavailability"}
  }
 };
 (function(){for(var k in REFLOC_MORE15){REFLOC[k]=REFLOC[k]||{};for(var s15 in REFLOC_MORE15[k]){REFLOC[k][s15]=REFLOC_MORE15[k][s15];}}})();

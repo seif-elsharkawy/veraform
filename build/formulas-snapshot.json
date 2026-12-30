@@ -1941,7 +1941,13 @@
    "s-birbp7b2ph",
    "s-32zlmy7dhr",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-atvgovind1",
+   "s-atvsalaza2",
+   "s-atvsonje11",
+   "s-atvpusap14",
+   "s-atvlyyt23x",
+   "s-atvkim2008"
   ],
   "bcs": "II",
   "methods": {
@@ -2070,6 +2076,7 @@
   "tw": 196.7,
   "saltBasis": "The label claim is atorvastatin, the acid. The active on this card is atorvastatin calcium at 20.7 mg, the amount of salt that carries a 20 mg atorvastatin claim (the anhydrous calcium salt is 96.5% atorvastatin by mass). The 20.7 is this tool's division of the record's own 80 mg figure: the 80 mg record prints 82.9 mg of atorvastatin calcium for 80.0 mg of atorvastatin, and 82.9 mg / 4 = 20.7 mg.",
   "ph": "In acid it cyclises to the lactone, which is the main degradation product and the main stability specification. An alkaline microenvironment (calcium carbonate) suppresses it.",
+  "phRef": "s-atvgovind1",
   "name": "Atorvastatin calcium",
   "cls": "HMG-CoA reductase inhibitor (statin)",
   "aliases": [
@@ -2083,7 +2090,7 @@
   "cautions": [
    "Lactone is the impurity to watch: hold pH up with calcium carbonate and avoid acidic excipients and acidic granulating water.",
    "Polysorbate 80 above 0.1% was found detrimental to atorvastatin stability in the patent - do not add it 'for wetting' without data.",
-   "Croscarmellose at low alkaliser levels gave 5.5% lactone in the patent examples; pregelatinised starch gave 0.2%.",
+   "Croscarmellose at low alkaliser levels gave 5.5% lactone in the patent examples; pregelatinised starch gave 0.2%. A separate 1:1 powder study (Govindarajan et al. 2015) found sodium starch glycolate formed lactone with atorvastatin calcium, unlike pregelatinised starch, and put it down to acidic impurities on the excipient surface; that study had no alkaliser present, which is where this row differs.",
    "Amorphous API is hygroscopic and crystallises: control granulation water and drying temperature."
   ],
   "formula": [
@@ -2104,8 +2111,8 @@
     "Calcium carbonate",
     "Alkaliser",
     4.07,
-    8,
-    "Raises the micro-environmental pH so the lactone does not form. The level is this tool’s proposal: no named document states it.",
+    8.0,
+    "Raises the micro-environmental pH so the lactone does not form. The role is published: Pusapati et al. (2014) use it as the alkaliser for a pH-dependent soluble API, and the surface-acidity study (Govindarajan et al. 2015) is why the role matters for this one. The level is this tool’s proposal: no named document states it.",
     3,
     5,
     0,
@@ -2117,7 +2124,7 @@
     "MCC PH102",
     "Diluent",
     48.3,
-    95,
+    95.0,
     "Main diluent and dry binder; the reference product uses MCC.",
     20,
     90,
@@ -2127,9 +2134,9 @@
     null,
     [
      {
+      "lo": 10,
       "hi": 90,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
-      "lo": 10
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration."
      }
     ]
    ],
@@ -2137,7 +2144,7 @@
     "Lactose monohydrate",
     "Diluent",
     27.96,
-    55,
+    55.0,
     "Soluble filler that helps wetting of a poorly soluble API.",
     10,
     90,
@@ -2150,7 +2157,7 @@
     "Sodium starch glycolate",
     "Disintegrant",
     4.07,
-    8,
+    8.0,
     "This tool’s choice: the Lipitor label’s disintegrant is croscarmellose sodium, and this row uses sodium starch glycolate instead. The basis above already says no document states a 20 mg composition, so this level is a proposal; the substitution is named here so a reader comparing the two is not left to spot it. The patent found croscarmellose raised lactone levels at low alkaliser content; starch-based disintegrants did not.",
     2,
     8,
@@ -2160,9 +2167,9 @@
     null,
     [
      {
-      "hi": 8,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): sodium starch glycolate as disintegrant 2-8%.",
-      "lo": 2
+      "lo": 2.0,
+      "hi": 8.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): sodium starch glycolate as disintegrant 2-8%."
      }
     ]
    ],
@@ -2170,7 +2177,7 @@
     "Hydroxypropyl cellulose",
     "Binder",
     2.03,
-    4,
+    4.0,
     "Granule strength without an alkaline contribution.",
     2,
     6,
@@ -2183,23 +2190,23 @@
     "Magnesium stearate",
     "Lubricant",
     1.02,
-    2,
+    2.0,
     "Ejection aid.",
     0.25,
-    5,
+    5.0,
     0,
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
     null,
     null,
     [
      {
-      "hi": 2,
       "lo": 0.5,
+      "hi": 2.0,
       "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%."
      },
      {
-      "hi": 5,
       "lo": 0.2,
+      "hi": 5.0,
       "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level."
      }
     ]
@@ -2208,7 +2215,7 @@
     "Opadry (HPMC)",
     "Film coat",
     2.03,
-    4,
+    4.0,
     "Colour and a moisture barrier.",
     2,
     3,
