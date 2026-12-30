@@ -1815,6 +1815,14 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      pressed, and a date recorded in one browser is not the record's own date.
      The line it sits on still prints; the button and its answer do not. */
   #card .refread,#card .refreadmsg{display:none!important}
+  /* PAPER CANNOT CLICK. The brand's card is the reference product's four facts
+     behind a control, so on paper it prints expanded under the block, exactly as
+     an opened drawer would; the two controls that open it print not at all, and
+     the brand keeps the plain ink it had before the control existed. */
+  #card .rbbcard{display:block!important}
+  #card .rbbrand{border-bottom:0!important;cursor:auto!important}
+  #card .rbbrand::after{content:none!important}
+  #card .rbbjump{display:none!important}
   /* the test list is a sibling of the specification box, not inside it: it
      prints only when that box is open, and then under its own heading */
   #card details.spec:not([open]) + .specform{display:none!important}
@@ -1977,6 +1985,40 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .refblock details.rbdet>summary::after{content:none!important}
 .refblock .rbopen[aria-expanded="true"]::after{content:" \2212"}
 .refblock .rbopen[aria-expanded="false"]::after{content:" +"}
+/* ---- the brand's card -------------------------------------------------------
+   The brand is the control that opens it. It keeps the product line's own ink and
+   size and gains only a dotted underline and the same +/− cue the "What it
+   contains" expander uses, so it reads as something that expands, never as a
+   link: the EDA serves no shareable record address, and a link there would be a
+   dead end. One rule for every record that has an EDA register product. */
+.refblock .rbbrand{cursor:pointer!important;border-bottom:1px dotted var(--mut)!important}
+.refblock .rbbrand::after{content:" +";color:var(--acc)!important;font-weight:800!important;font-size:11px!important}
+.refblock .rbbrand[aria-expanded="true"]::after{content:" \2212"}
+.refblock .rbbrand:hover{color:var(--acc)!important;border-bottom-color:var(--acc)!important}
+.refblock .rbbrand:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px!important;border-radius:2px!important}
+.refblock .rbbcard{margin:6px 0 4px!important;padding:7px 10px 8px!important;border:1px solid var(--line)!important;border-left:3px solid var(--acc)!important;border-radius:5px!important;background:#fff!important}
+.refblock .rbbrow{display:flex!important;gap:8px!important;margin:0 0 4px!important}
+.refblock .rbbrow:last-of-type{margin:0!important}
+.refblock .rbbk{flex:0 0 92px!important;color:var(--mut)!important;font-size:9px!important;text-transform:uppercase!important;letter-spacing:.05em!important;font-weight:800!important;padding-top:2px!important}
+.refblock .rbbv{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}
+.refblock .rbbnote{color:var(--mut)!important;font-size:10px!important}
+.refblock .rbbnote::before{content:"\00b7";margin:0 5px 0 2px!important;color:var(--mut)!important}
+.refblock .rbbkv{display:block!important}
+.refblock .rbbkv i{font-style:normal!important;color:var(--mut)!important;text-transform:uppercase!important;font-size:9px!important;letter-spacing:.05em!important;margin-right:5px!important}
+.refblock .rbbfoot{margin:6px 0 0!important;padding-top:5px!important;border-top:1px solid var(--line)!important;font-size:10px!important;color:var(--mut)!important;line-height:1.4!important}
+.refblock .rbbfoot b{color:var(--ink)!important}
+.refblock .rbbfoot .rbsrcnote{display:inline!important;margin:0!important;font-size:10px!important}
+.refblock .rbbjump{font:inherit!important;font-size:10px!important;letter-spacing:.04em!important;font-weight:800!important;color:var(--acc)!important;background:none!important;border:0!important;padding:0!important;margin:6px 0 0!important;cursor:pointer!important;text-align:left!important}
+.refblock .rbbjump::after{content:" \2192"}
+@media(max-width:520px){
+  .refblock .rbbrow{display:block!important}
+  .refblock .rbbk{display:block!important;flex:none!important;padding:3px 0 0!important}
+  /* the brand is a control on a phone too, and a line of 13px text is not a
+     target: the padding gives it a thumb-sized box without moving the line it
+     sits on, because the margin takes back what the padding adds */
+  .refblock .rbbrand{padding:5px 3px!important;margin:-5px -3px!important}
+  .refblock .rbbjump{padding:6px 0!important;margin-top:4px!important}
+}
 .refblock .rbsec{margin:7px 0 0!important;padding-top:6px!important;border-top:1px solid var(--line)!important}
 .refblock .rbk2{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--mut)!important;margin:0 0 3px!important}
 .refblock .rbnote{color:var(--mut)!important;font-size:10.5px!important;margin-top:2px!important}

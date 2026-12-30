@@ -1815,6 +1815,14 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      pressed, and a date recorded in one browser is not the record's own date.
      The line it sits on still prints; the button and its answer do not. */
   #card .refread,#card .refreadmsg{display:none!important}
+  /* PAPER CANNOT CLICK. The brand's card is the reference product's four facts
+     behind a control, so on paper it prints expanded under the block, exactly as
+     an opened drawer would; the two controls that open it print not at all, and
+     the brand keeps the plain ink it had before the control existed. */
+  #card .rbbcard{display:block!important}
+  #card .rbbrand{border-bottom:0!important;cursor:auto!important}
+  #card .rbbrand::after{content:none!important}
+  #card .rbbjump{display:none!important}
   /* the test list is a sibling of the specification box, not inside it: it
      prints only when that box is open, and then under its own heading */
   #card details.spec:not([open]) + .specform{display:none!important}
@@ -1977,6 +1985,40 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .refblock details.rbdet>summary::after{content:none!important}
 .refblock .rbopen[aria-expanded="true"]::after{content:" \2212"}
 .refblock .rbopen[aria-expanded="false"]::after{content:" +"}
+/* ---- the brand's card -------------------------------------------------------
+   The brand is the control that opens it. It keeps the product line's own ink and
+   size and gains only a dotted underline and the same +/− cue the "What it
+   contains" expander uses, so it reads as something that expands, never as a
+   link: the EDA serves no shareable record address, and a link there would be a
+   dead end. One rule for every record that has an EDA register product. */
+.refblock .rbbrand{cursor:pointer!important;border-bottom:1px dotted var(--mut)!important}
+.refblock .rbbrand::after{content:" +";color:var(--acc)!important;font-weight:800!important;font-size:11px!important}
+.refblock .rbbrand[aria-expanded="true"]::after{content:" \2212"}
+.refblock .rbbrand:hover{color:var(--acc)!important;border-bottom-color:var(--acc)!important}
+.refblock .rbbrand:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px!important;border-radius:2px!important}
+.refblock .rbbcard{margin:6px 0 4px!important;padding:7px 10px 8px!important;border:1px solid var(--line)!important;border-left:3px solid var(--acc)!important;border-radius:5px!important;background:#fff!important}
+.refblock .rbbrow{display:flex!important;gap:8px!important;margin:0 0 4px!important}
+.refblock .rbbrow:last-of-type{margin:0!important}
+.refblock .rbbk{flex:0 0 92px!important;color:var(--mut)!important;font-size:9px!important;text-transform:uppercase!important;letter-spacing:.05em!important;font-weight:800!important;padding-top:2px!important}
+.refblock .rbbv{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}
+.refblock .rbbnote{color:var(--mut)!important;font-size:10px!important}
+.refblock .rbbnote::before{content:"\00b7";margin:0 5px 0 2px!important;color:var(--mut)!important}
+.refblock .rbbkv{display:block!important}
+.refblock .rbbkv i{font-style:normal!important;color:var(--mut)!important;text-transform:uppercase!important;font-size:9px!important;letter-spacing:.05em!important;margin-right:5px!important}
+.refblock .rbbfoot{margin:6px 0 0!important;padding-top:5px!important;border-top:1px solid var(--line)!important;font-size:10px!important;color:var(--mut)!important;line-height:1.4!important}
+.refblock .rbbfoot b{color:var(--ink)!important}
+.refblock .rbbfoot .rbsrcnote{display:inline!important;margin:0!important;font-size:10px!important}
+.refblock .rbbjump{font:inherit!important;font-size:10px!important;letter-spacing:.04em!important;font-weight:800!important;color:var(--acc)!important;background:none!important;border:0!important;padding:0!important;margin:6px 0 0!important;cursor:pointer!important;text-align:left!important}
+.refblock .rbbjump::after{content:" \2192"}
+@media(max-width:520px){
+  .refblock .rbbrow{display:block!important}
+  .refblock .rbbk{display:block!important;flex:none!important;padding:3px 0 0!important}
+  /* the brand is a control on a phone too, and a line of 13px text is not a
+     target: the padding gives it a thumb-sized box without moving the line it
+     sits on, because the margin takes back what the padding adds */
+  .refblock .rbbrand{padding:5px 3px!important;margin:-5px -3px!important}
+  .refblock .rbbjump{padding:6px 0!important;margin-top:4px!important}
+}
 .refblock .rbsec{margin:7px 0 0!important;padding-top:6px!important;border-top:1px solid var(--line)!important}
 .refblock .rbk2{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--mut)!important;margin:0 0 3px!important}
 .refblock .rbnote{color:var(--mut)!important;font-size:10.5px!important;margin-top:2px!important}
@@ -30465,6 +30507,27 @@ function numberReferences(root){
     var s=document.createElement('sup'); s.className='rn'; s.setAttribute('data-ref',String(es[0].n)); s.textContent='['+es[0].n+']';
     sp.appendChild(document.createTextNode(' ')); sp.appendChild(s);
   });
+  /* A POINTER THAT CARRIES ANOTHER POINTER'S NUMBER, NOT A NEW ONE.
+     The reference product's brand card cites the register record the block
+     already cites, and the card sits above that citation. Minting here would put
+     the register first in the numbered list and renumber every entry after it on
+     the 29 cards that have one - a change to sheets nobody asked to change. A
+     pointer marked data-cite-after="<the document's own citation>" waits for the
+     block's pointer to be numbered and then takes that number, so the list keeps
+     the order and the numbers it had. */
+  Array.prototype.forEach.call(root.querySelectorAll('[data-cite-after]'),function(sp){
+    if(sp.querySelector('sup.rn')) return;
+    var key=sp.getAttribute('data-cite-after'), src=null;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-cite]'),function(x){
+      if(src) return;
+      if(x.getAttribute('data-cite')===key && x.querySelector('sup.rn')) src=x;
+    });
+    if(!src) return;
+    var n=src.querySelector('sup.rn').getAttribute('data-ref');
+    if(!n) return;
+    var s2=document.createElement('sup'); s2.className='rn'; s2.setAttribute('data-ref',String(n)); s2.textContent='['+n+']';
+    sp.appendChild(document.createTextNode(' ')); sp.appendChild(s2);
+  });
   var old=root.querySelector('.refnumlist'); if(old) old.parentNode.removeChild(old);
   var oldT=root.querySelector('.refnumhead'); if(oldT) oldT.parentNode.removeChild(oldT);
   if(adapted){
@@ -38096,15 +38159,32 @@ window.mdPrintRefNote=mdPrintRefNote;
 /* the browser's own print, Ctrl+P, never runs the control's code: this is the
    only hook it gives us, and it fires before the paper is drawn */
 if(window.addEventListener) window.addEventListener('beforeprint',function(){ try{ mdPrintRefNote(); }catch(e){} });
-/* the reference product's only control: the button toggles the panel it names */
+/* the reference product's controls: the two expanders toggle the panel each one
+   names, and the brand's card can send the reader to the register's entry in the
+   numbered list */
 document.addEventListener('click',function(e){
   var t=e.target; if(!t||!t.closest) return;
-  var b=t.closest('.rbopen[aria-controls]'); if(!b) return;
+  var j=t.closest('[data-rbjump]');
+  if(j){ if(e.preventDefault) e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); rbJumpToSource(); return; }
+  var b=t.closest('.rbopen[aria-controls], .rbbrand[aria-controls]'); if(!b) return;
   var p=document.getElementById(b.getAttribute('aria-controls')); if(!p) return;
   if(e.preventDefault) e.preventDefault();
   if(e.stopPropagation) e.stopPropagation();
   var open=b.getAttribute('aria-expanded')==='true';
   b.setAttribute('aria-expanded',open?'false':'true');
+  if(open) p.setAttribute('hidden',''); else p.removeAttribute('hidden');
+});
+/* the brand is a span with role=button, so Enter and Space are its own to honour:
+   a control a keyboard cannot reach is not finished */
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  if(!t||!t.classList||!t.classList.contains('rbbrand')) return;
+  if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar') return;
+  if(e.preventDefault) e.preventDefault();
+  if(e.stopPropagation) e.stopPropagation();
+  var p=document.getElementById(t.getAttribute('aria-controls')); if(!p) return;
+  var open=t.getAttribute('aria-expanded')==='true';
+  t.setAttribute('aria-expanded',open?'false':'true');
   if(open) p.setAttribute('hidden',''); else p.removeAttribute('hidden');
 });
 function mdPrintMark(){
@@ -38815,6 +38895,144 @@ function rbEdaSection(a,p,isOrig){
   h+='</div>';
   return h;
 }
+/* ---- THE BRAND'S CARD -------------------------------------------------------
+   What the reference product is, in one small card under the product line: the
+excipients by name, the product's own description, its storage and its
+dissolution method, with the EDA record number as the source line.
+   Nothing here is fetched and nothing new is claimed. Every line is a field the
+block already prints further down, read from the same object, so the card and
+the block cannot disagree. A field the record does not establish says so in the
+block's own words, with its reason, rather than going blank.
+   The source line names the EDA record number and carries the register document's
+number rather than minting one: the card sits above the block's own citation of
+that document, so a pointer here would put the register first in the numbered
+list and renumber every entry after it on 29 cards. The number is copied from the
+block's pointer (data-cite-after), so the list keeps the order it had. */
+function rbbVal(v){
+  if(v==null) return '';
+  if(typeof v==='string'||typeof v==='number') return esc(String(v));
+  if(Array.isArray(v)) return esc(v.map(function(x){ return (x&&x.n)?x.n:String(x); }).join(' \u00b7 '));
+  if(typeof v==='object'){
+    if(v.text) return esc(String(v.text));
+    var out=[];
+    Object.keys(v).forEach(function(k){
+      if(v[k]==null||v[k]==='') return;
+      out.push('<span class="rbbkv"><i>'+esc(String(k).toUpperCase())+'</i> '+esc(String(v[k]))+'</span>');
+    });
+    return out.join('<br>');
+  }
+  return esc(String(v));
+}
+/* the register document's full citation, exactly as rbSrcLine mints it: one
+   string, so the card's pointer and the block's pointer are one entry */
+function rbRegFullCite(){
+  var s=rbSrc('eddb-register');
+  if(!s) return '';
+  return (s.cite||s.name||'EDA register')+((s.gated)?(', retrieved '+(s.retrieved||'date not recorded')+'. '+s.gated):'');
+}
+function rbBrandCard(a,p,f){
+  if(!p||!p.register) return '';
+  f=f||{};
+  var rows=[];
+  /* excipients, by name: the leaflet prints no amounts, so neither does this */
+  var comp=f.qualitativeComposition||{};
+  var names=(comp.v&&comp.v.length)?comp.v.map(function(x){ return (x&&x.n)?String(x.n):(x?String(x):''); }).filter(Boolean):[];
+  if(names.length) rows.push({k:'Excipients',v:esc(names.join(' \u00b7 ')),n:'names only; the leaflet prints no quantities'});
+  else rows.push({k:'Excipients',v:'<span class="rbnull">Not established. '+esc(comp.reason||'no source states the composition')+'</span>'});
+  /* the product's own description, from the register first: it is the product's
+     record, and the record's own line is printed when the register has none */
+  var desc='',dn='';
+  if(p.physical){ desc=esc(String(p.physical)); dn='as the register record prints it'; }
+  else if(f.physical&&f.physical.v){ desc=rbbVal(f.physical.v); dn='as this record holds it'; }
+  else desc='<span class="rbnull">Not established. '+esc((f.physical&&f.physical.reason)||'no source states it')+'</span>';
+  rows.push({k:'Description',v:desc,n:dn});
+  /* storage: the product's own record first, then the record's line, each
+     saying which of the two it is */
+  var st='',sn='';
+  if(p.storage&&p.storage.v){ st=esc(String(p.storage.v)); sn='the register record\u2019s own line'; }
+  else if(f.storage&&f.storage.v){ st=esc(String(f.storage.v)); sn='as this record holds it'; }
+  else st='<span class="rbnull">Not established. '+esc((p.storage&&p.storage.reason)||(f.storage&&f.storage.reason)||'no source states it')+'</span>';
+  rows.push({k:'Storage',v:st,n:sn});
+  /* the dissolution method: the record's, and where it holds none the block's
+     own sentence about the register, not a blank */
+  var dis='',din='';
+  if(f.dissolution&&f.dissolution.v){ dis=rbbVal(f.dissolution.v); din='as this record holds it'; }
+  else dis='<span class="rbnull">Not stated. No EDA database carries a dissolution method, so none is printed for this product.</span>';
+  rows.push({k:'Dissolution method',v:dis,n:din});
+  var h='<div class="rbbcard" id="rbBrandCard" data-rbbcard="1" hidden>';
+  rows.forEach(function(r){
+    h+='<div class="rbbrow"><span class="rbbk">'+esc(r.k)+'</span><span class="rbbv">'+r.v+
+       (r.n?(' <span class="rbbnote">'+esc(r.n)+'</span>'):'')+'</span></div>';
+  });
+  var cite=rbRegFullCite();
+  h+='<div class="rbbfoot"><b>EDA record '+esc(p.reg)+'</b>'+
+     (cite?('<span class="rbsep">\u00b7</span><span class="cite" data-cite-after="'+esc(cite)+'">the register reading</span>'):'')+
+     (p.retrieved?(' <span class="rbbwhen">retrieved '+esc(p.retrieved)+'</span>'):'')+'</div>';
+  h+='<button type="button" class="rbbjump" data-rbjump="1">Open in References &amp; Source Records</button>';
+  h+='</div>';
+  return h;
+}
+/* the card's second control: the tab that holds the numbered list, scrolled to
+   the register's own entry. The list is rebuilt on every render and its numbers
+   move from card to card, so the entry is found by the words it prints. */
+function rbJumpToSource(){
+  if(typeof mdGoTab!=='function') return;
+  var host=mdGoTab('References & Source Records');
+  if(!host) return;
+  /* THE SCROLL MOVES WHATEVER IS SCROLLING, AND THE ENTRY HAS TO BE LAID OUT
+     BEFORE IT CAN BE SCROLLED TO. On a wide screen the card scrolls inside the
+     right pane and the window does not move at all, so a jump written for the
+     window leaves the reader at the top of a list they cannot see the entry in;
+     _scrollToEl is the page's own pane-aware scroller. The numbered list also
+     sits inside a section that is closed on arrival, and a closed section has no
+     height to scroll to, so the section is opened first and the scroll follows
+     the layout it makes. */
+  var findEntry=function(){
+    var pan=host.querySelector('.mdpanel[data-tab="References & Source Records"]');
+    if(!pan) return null;
+    var hit=null;
+    Array.prototype.forEach.call(pan.querySelectorAll('ol.reflist > li'),function(li){
+      if(hit) return;
+      if(/EDDB|EDA register/i.test(String(li.textContent||''))) hit=li;
+    });
+    return hit||pan.querySelector('.refnumhead')||pan;
+  };
+  var openSection=function(t){
+    var d=t&&t.closest?t.closest('details'):null;
+    while(d){
+      d.setAttribute('open','');
+      var up=d.parentElement;
+      d=up&&up.closest?up.closest('details'):null;
+    }
+  };
+  var land=function(){
+    try{
+      var t=findEntry(); if(!t) return;
+      openSection(t);
+      setTimeout(function(){
+        try{
+          if(typeof _scrollToEl==='function') _scrollToEl(t,130);
+          else if(typeof mdGoTo==='function') mdGoTo(t);
+          t.classList.add('flash');
+          setTimeout(function(){ try{ t.classList.remove('flash'); }catch(e){} },2600);
+        }catch(e){}
+      },70);
+    }catch(e){}
+  };
+  setTimeout(land,220);
+  /* the panel is still laying itself out when the tab opens, so one correction
+     after it settles, and only when the entry is not in view */
+  setTimeout(function(){
+    try{
+      var t=findEntry(); if(!t) return;
+      var r=t.getBoundingClientRect();
+      var pane=document.querySelector('.paneR');
+      var box=pane?pane.getBoundingClientRect():{top:0,bottom:window.innerHeight};
+      if(r.top<box.top+8||r.top>box.bottom-140) land();
+    }catch(e){}
+  },900);
+}
+window.rbJumpToSource=rbJumpToSource;
 /* A record with no entry has to say why in words. Either the register lookup
    was made for a sibling form and not for this one, or none was made at all:
    a blank would read as "not registered", which is a different claim. */
@@ -39036,7 +39254,23 @@ function refBlock(a){
   if(fit.ok===false){
     h+='<div class="rbwarn" data-orig="mismatch"><b>This register product is not this record\u2019s reference.</b> '+esc(fit.why.join(' '))+'</div>';
   }
-  var line=(p.trade?'<b>'+esc(p.trade)+'</b>':'<b>'+esc(a.name||a.id)+'</b>')+
+  /* THE BRAND IS THE CONTROL, AND IT OPENS A CARD, NOT A LINK.
+     The register record holds four facts a formulator compares against - the
+excipients by name, the product's own description, its storage and its
+dissolution - and they sat three scrolls down inside the block. The brand now
+opens them in one small card under the product line. It is a span with
+role=button rather than a <button> for one reason: the printed sheets skip every
+BUTTON element (build/studio.js sheetSkip), so a real button here would take the
+brand's own words off the brief. The cue is a ::after +/\u2212, the same one the
+"What it contains" expander uses, so it reads as expand and never as navigate:
+the EDA serves no shareable record address, and a link would be a dead end.
+     A record with no register record keeps the block exactly as it was: there
+is no EDA record number to name as the card's source. */
+  var _brand=p.trade||a.name||a.id;
+  var _brandHtml=p.register
+    ?('<b><span class="rbbrand" role="button" tabindex="0" data-rbbrand="1" aria-expanded="false" aria-controls="rbBrandCard" title="What this reference product is">'+esc(_brand)+'</span></b>')
+    :('<b>'+esc(_brand)+'</b>');
+  var line=_brandHtml+
     (p.strength?('<span class="rbsep">\u00b7</span>'+esc(p.strength)):'')+
     (p.form?('<span class="rbsep">\u00b7</span>'+esc(p.form)):'')+
     (p.route?('<span class="rbsep">\u00b7</span>'+esc(p.route)):'')+
@@ -39050,6 +39284,7 @@ function refBlock(a){
   h+='<div class="rbtopline"><span class="rbtop">'+line+
      (nExc?('<span class="rbsep">\u00b7</span><span class="rbmore">'+nExc+' excipients named</span>'):'')+
      '</span><button type="button" class="rbopen" aria-expanded="false" aria-controls="rbContains">What it contains</button></div>';
+  h+=rbBrandCard(a,p,f);
   h+='<div class="rbsec" id="rbContains" hidden>';
   h+=rbField('Composition',f.qualitativeComposition);
   h+='</div>';

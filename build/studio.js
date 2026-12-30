@@ -8364,6 +8364,27 @@ function numberReferences(root){
     var s=document.createElement('sup'); s.className='rn'; s.setAttribute('data-ref',String(es[0].n)); s.textContent='['+es[0].n+']';
     sp.appendChild(document.createTextNode(' ')); sp.appendChild(s);
   });
+  /* A POINTER THAT CARRIES ANOTHER POINTER'S NUMBER, NOT A NEW ONE.
+     The reference product's brand card cites the register record the block
+     already cites, and the card sits above that citation. Minting here would put
+     the register first in the numbered list and renumber every entry after it on
+     the 29 cards that have one - a change to sheets nobody asked to change. A
+     pointer marked data-cite-after="<the document's own citation>" waits for the
+     block's pointer to be numbered and then takes that number, so the list keeps
+     the order and the numbers it had. */
+  Array.prototype.forEach.call(root.querySelectorAll('[data-cite-after]'),function(sp){
+    if(sp.querySelector('sup.rn')) return;
+    var key=sp.getAttribute('data-cite-after'), src=null;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-cite]'),function(x){
+      if(src) return;
+      if(x.getAttribute('data-cite')===key && x.querySelector('sup.rn')) src=x;
+    });
+    if(!src) return;
+    var n=src.querySelector('sup.rn').getAttribute('data-ref');
+    if(!n) return;
+    var s2=document.createElement('sup'); s2.className='rn'; s2.setAttribute('data-ref',String(n)); s2.textContent='['+n+']';
+    sp.appendChild(document.createTextNode(' ')); sp.appendChild(s2);
+  });
   var old=root.querySelector('.refnumlist'); if(old) old.parentNode.removeChild(old);
   var oldT=root.querySelector('.refnumhead'); if(oldT) oldT.parentNode.removeChild(oldT);
   if(adapted){
