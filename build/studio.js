@@ -2122,7 +2122,7 @@ function sheetSkip(el){
   /* prophelp is the card's "what this does" help disclosure: it is a stub with
      no content until it is opened, and the page's print stylesheet hides it for
      that reason. A sheet is paper, so it never carries one. */
-  return / (rowtrace|hint|mini|studiobar|bsbtnrow|chipselwrap|tkeep|tconfirm|tmpick|tnotes|tbtns|tshare|thist|searchbox|prophelp) /.test(cls);
+  return / (rowtrace|hint|mini|studiobar|bsbtnrow|chipselwrap|tkeep|tconfirm|tmpick|tnotes|tbtns|tshare|thist|searchbox|prophelp|refst|refsum|refconf) /.test(cls);
 }
 /* the card's two markers, kept apart by border style as well as by word */
 function sheetKindChip(el){
@@ -7897,12 +7897,12 @@ function vfRefTable(a){
     }).join('');
     var wrap=document.createElement('div');
     wrap.className='reftabwrap';
-    wrap.innerHTML='<div class="evidrow">'+
-        '<span class="evidchip evidon">Extracted</span>'+
-        '<span class="evidchip">Verified: none yet</span>'+
-        '<span class="evidtext">Every entry here was taken from a cited source. Verified is set only after someone opens the original and compares it, and none has been yet. Needs review is not assigned here: records whose own text states something open are reported to the owner, not marked by this tool.</span>'+
-      '</div>'+
-      '<div class="sec">References, as a table</div>'+
+    /* the four words are printed once, above the numbered list, by
+       build/app.js: a chip row here said "Extracted" for every entry on this
+       one record while the entries themselves now carry their own state, and
+       two answers to one question on one tab is the fault this pass exists to
+       remove */
+    wrap.innerHTML='<div class="sec">References, as a table</div>'+
       '<div class="reftabnote">Each row is one entry from the reference list: the source, the section or page read, the date it was read, and the value it states there. A cell the record does not carry says so rather than being left blank.</div>'+
       '<table class="reftab"><thead><tr><th>Document</th><th>Section or page</th><th>Date read</th><th>Source value</th></tr></thead><tbody>'+
       rows+'</tbody></table>';
@@ -8550,6 +8550,9 @@ function numberReferences(root){
       }catch(_x){}
     }
     li.innerHTML=esc(_et)+_more+(e.note?' <span class="refnote">'+esc(String(e.note))+'</span>':'')+(((KIND_WORD[e.kind]||'')&&!statesKind(_et,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    /* the entry's own number, so the source's state and last-verification date
+       can be printed beside it once the list is final (build/app.js) */
+    li.setAttribute('data-ref',String(e.n));
     ol.appendChild(li);
   });
   var table=root.querySelector('.mbt');

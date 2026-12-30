@@ -1064,6 +1064,31 @@ ol.reflist{margin:8px 0 0;padding-left:22px;font-size:12.5px;line-height:1.55}
 ol.reflist li{margin:0 0 5px}
 ol.reflist li .rk{color:#5b6b76;font-weight:600}
 ol.reflist .unv{color:#a1235a;font-weight:700;margin-left:6px}
+/* THE FOUR WORDS, BESIDE EVERY SOURCE.
+   One line per entry: the state, then the day it was last checked. Navy for a
+   check that happened, teal for an extraction the record can place, grey for a
+   citation with nothing on record, amber for a record whose sources disagree.
+   Small and quiet: the citation stays the line a reader reads. */
+.refst{margin:-3px 0 6px;font-size:11px;color:var(--muted);line-height:1.5}
+.refst .refstt{margin-left:6px}
+.vw{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid transparent;white-space:nowrap;vertical-align:1px}
+.vw.ver{background:#e7ecf7;color:#1f3a6e;border-color:#c3cee8}
+.vw.ext{background:#e8f2ef;color:#0f6b5c;border-color:#bfe0d5}
+.vw.non{background:#f4f6f7;color:#55666f;border-color:var(--line)}
+.vw.conf{background:#fdf3e0;color:#8a5a12;border-color:#efd8ae}
+.refsum{margin:6px 0 10px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid #0f6b5c;border-radius:8px;background:#fbfdfc}
+.refsumline{font-size:12px;color:var(--ink);margin:0 0 4px}
+.refsumline .vw{margin:0 3px 0 8px}
+.refsum .small{font-size:11.5px;line-height:1.5;margin:0}
+.refconf{margin:6px 0 10px;padding:8px 10px;border:1px solid #efd8ae;border-left:3px solid #8a5a12;border-radius:8px;background:#fffaf2;font-size:12px;color:var(--ink);line-height:1.5}
+.refconf .vw{margin-right:6px}
+.refconftab{width:100%;margin:6px 0 0;font-size:11.5px;border-collapse:collapse}
+.refconftab th{text-align:left;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:2px 8px 3px 0;border-bottom:1px solid #efd8ae}
+.refconftab td{vertical-align:top;padding:4px 8px 4px 0;border-bottom:1px solid #f4e7d0;line-height:1.45}
+.refconftab td.refcf{font-weight:700;white-space:nowrap;width:1%}
+.refcl{display:block;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:#8a5a12;font-weight:700}
+
+}
 .chipadapt{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:#eef0f7;color:#3b3f63;border:1px solid #c9cde4;border-radius:8px;padding:1px 6px;margin-left:6px}
   .coltag{font-size:10px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:8px;margin-left:5px;display:inline-block;white-space:nowrap;vertical-align:1px;text-transform:none}
   .coltag.arith{background:#e6f0f7;color:#0b5c8a;border:1px solid #c3daea}
@@ -1839,6 +1864,17 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .csectbody>ol.reflist{margin:0!important}
 .csectbody>table{margin:0 0 10px!important}
 @media(max-width:520px){.csect>summary{font-size:12px!important;padding:10px 30px 10px 11px!important}}
+/* the conflict table on a phone: a three-column table of long values has no
+   room there, so each figure becomes a block with its two values under it and
+   the label stays with the value it names */
+@media (max-width:520px){
+  #card .refconftab thead{display:none!important}
+  #card .refconftab,#card .refconftab tbody,#card .refconftab tr,#card .refconftab td{display:block!important;width:auto!important;grid-template-columns:none!important;border:0!important;padding:0!important}
+  #card .refconftab tr{padding:8px 0!important;border-bottom:1px solid #f4e7d0!important}
+  #card .refconftab td{padding:0 0 4px!important}
+  #card .refconftab td.refcf{font-weight:700;white-space:normal!important;margin-bottom:2px}
+  #card .refconftab .refcl{display:inline-block!important;margin-right:8px}
+}
 </style>
 <style>
 /* ---- the pinned record head -------------------------------------------------

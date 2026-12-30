@@ -38,6 +38,14 @@
        read: the day the document was opened at that place
      }
 
+   `read` is the per-source last verification date the record prints: the day
+   this record's figure was read at a place in this document, as opposed to the
+   day the file was downloaded (the source record's `accessed`, a different
+   fact) or the day a person reviewed the record (srcrec's lastReviewed, a
+   third). A source with no entry here has no verification date on record, and
+   the record says so rather than borrowing one of the other two. Nothing in
+   this file is written to fill that gap.
+
    REFLOC_MISSING holds the documents this pass looked at and could not place,
    with the reason. It prints nowhere; it is the record of the search, so a
    later pass does not repeat it and a reader of this file can see the

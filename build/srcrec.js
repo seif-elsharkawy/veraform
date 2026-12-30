@@ -11,6 +11,76 @@ var SRCREC=[{"id": "metformin", "docConflicts": [{"what": "Croscarmellose sodium
 
 var VTEXT={'not-reviewed':'Not reviewed','self-checked':'Self-checked','independently-verified':'Independently verified'};
 var STEXT={'published':'published formula','proposed':'proposed formula','starting-range':'starting range','in-house':'in-house'};
+/* HIS FOUR WORDS, AND THE STATE EACH ONE IS ALLOWED TO COVER.
+   He asked for every source to say whether it is Extracted, Verified, Not yet
+   verified or in conflict with another source. The record holds three
+   verification levels and a list of conflicts; these are the words for them,
+   and the mapping runs one way only. A source is shown at a level the record
+   can evidence, and never above it:
+
+     independently-verified  -> Verified            a second person checked it
+     a place in the document -> Extracted           it was read there for this
+        read for this record                          record, on a recorded day
+     anything else           -> Not yet verified    cited, nothing read on record
+     docConflicts present    -> Conflicting sources both values print, neither wins
+
+   Self-checked is NOT Verified. It is the builder confirming their own reading
+   of the record's own document, which is extraction, not a second check. */
+var VWORD={'extracted':'Extracted','verified':'Verified','unverified':'Not yet verified','conflicting':'Conflicting sources'};
+var VMEAN={
+  extracted:'the figure was taken from this document at a place in it, on a day the record holds',
+  verified:'a second person has checked the figure against the document; nothing in this tool has reached this level',
+  unverified:'the document is cited, but nothing on record says where in it the figure was read',
+  conflicting:'the record\u2019s figures rest on sources that disagree; both values print and neither is chosen'
+};
+function longDate(iso){
+  if(typeof vfLongDate==='function') return vfLongDate(iso);
+  return String(iso||'');
+}
+/* the source registry, keyed by link, so a citation's own URL resolves to the
+   id the locator file and this file both key on. Built once, read only. */
+function srcUrlIndex(){
+  if(window.__vfSrcUrlIdx) return window.__vfSrcUrlIdx;
+  var ix={};
+  try{ if(typeof SRC!=='undefined'&&SRC) SRC.forEach(function(s){ if(s&&s.url&&!ix[s.url]) ix[s.url]=s.id; }); }catch(e){}
+  window.__vfSrcUrlIdx=ix; return ix;
+}
+function srcIdForUrl(u){ var ix=srcUrlIndex(); return (u&&ix[String(u)])||''; }
+/* one source's state on one record. The date and the word are the same fact:
+   a source is Extracted when the record holds the day it was read at a place in
+   it, and Not yet verified when the record holds no such day. Nothing here is
+   filled in because a source "should" have been read. */
+function refState(recId, srcId, entryText){
+  var rec=get(recId), loc='', read='';
+  try{
+    var byRec=(typeof REFLOC!=='undefined'&&REFLOC)?REFLOC[String(recId)]:null;
+    var e=byRec?byRec[String(srcId)]:null;
+    if(e){ loc=String(e.loc||'').trim(); read=String(e.read||'').trim(); }
+  }catch(x){}
+  if(!read&&entryText){
+    /* the entry's own sentence can carry the day it was read ("read on
+       2026-12-24: application N020357"): that is the record stating it read the
+       document, at the place the sentence goes on to describe */
+    var m=String(entryText).match(/\bread on (\d{4}-\d{2}-\d{2})\b/i);
+    if(m) read=m[1];
+  }
+  var word;
+  if(rec&&rec.verification==='independently-verified') word='verified';
+  else if(read) word='extracted';
+  else word='unverified';
+  return {word:word, text:VWORD[word], read:read, loc:loc, audited:!!rec};
+}
+/* the state of the record's sources taken together: a conflict is a property of
+   the set, not of one entry, so it is the record's word and it outranks the
+   level, because a record whose sources disagree is not simply "extracted" */
+function recordWord(rec){
+  if(!rec) return 'unverified';
+  if((rec.docConflicts||[]).length) return 'conflicting';
+  if(rec.verification==='independently-verified') return 'verified';
+  if(rec.verification==='self-checked') return 'extracted';
+  return 'unverified';
+}
+window.SRCREC_STATE={VWORD:VWORD,VMEAN:VMEAN,refState:refState,recordWord:recordWord,srcIdForUrl:srcIdForUrl,longDate:longDate};
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -54,7 +124,7 @@ function reviewState(rec){
   return {cls:'ok', text:'Last reviewed '+rec.lastReviewed+' — inside the '+rec.reviewPolicyDays+'-day review policy'};
 }
 
-function docBlock(d){
+function docBlock(d, recId){
   var rows=[];
   rows.push(['Document', d.title?esc(d.title):'']);
   if(d.publisher) rows.push(['Publisher', esc(d.publisher)]);
@@ -64,8 +134,20 @@ function docBlock(d){
   rows.push(['DOI', d.doi?esc(d.doi):(d.url?'— (not used: a URL is on record)':'—')]);
   rows.push(['URL', d.url?('<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.url)+'</a>'):'—']);
   if(d.accessed) rows.push(['Accessed', esc(d.accessed)]);
+  /* WHEN THIS SOURCE WAS LAST CHECKED, PER SOURCE.
+     The record's own lastReviewed says when a person reviewed the record; that
+     is a different fact and it is printed on its own line below. This row is
+     the source's own day: the day the record's figures were read at a place in
+     this document (build/refloc.js, keyed by record and source). A source the
+     locator file does not hold prints that nothing is on record, rather than
+     borrowing the record's review date. */
+  var st=null;
+  try{ var sid=(recId&&d.url)?srcIdForUrl(d.url):''; if(sid) st=refState(recId,sid,''); }catch(e){}
+  rows.push(['Last verification',
+    (st&&st.read)?(esc(longDate(st.read))+(st.loc?(' — read at '+esc(st.loc)):' — the place in it was not recorded')):'no verification date on record',
+    !(st&&st.read)]);
   return '<table class="sdtab">'+rows.map(function(r){
-    var bad = (r[1]===''||r[1]==='—');
+    var bad = (r[1]===''||r[1]==='—'||r[2]===true);
     return '<tr><th>'+r[0]+'</th><td'+(bad?' class="miss"':'')+'>'+r[1]+'</td></tr>';
   }).join('')+'</table>';
 }
@@ -80,7 +162,7 @@ function recCard(rec, idx){
   h+='<div class="srecHead"><div class="srhL"><b>'+esc(rr.label)+'</b><div class="small">'+esc(rr.form)+'</div></div>'
     +'<div class="srhR"><span class="sbadge '+d.cls+'">'+esc(d.badge)+'</span>'
     +'<span class="schip">Source type: '+esc(STEXT[rr.sourceType]||rr.sourceType)+'</span>'
-    +'<span class="schip v-'+(rr.verification==='not-reviewed'?'no':'yes')+'">Verification: '+esc(VTEXT[rr.verification]||rr.verification)+'</span></div></div>';
+    +'<span class="schip v-'+(rr.verification==='not-reviewed'?'no':'yes')+'" title="'+esc(VMEAN[recordWord(rr)]||'')+'">'+esc(VWORD[recordWord(rr)]||'')+' ('+esc(VTEXT[rr.verification]||rr.verification)+')</span></div></div>';
   h+='<div class="swhy"><div class="swhyT">Why this badge — computed from the record, not typed</div><ul>';
   d.checks.forEach(function(c){
     h+='<li class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'&#10003;':'&#10007;')+' '+esc(c.label)+(c.ok&&c.got?': <span class="got">'+esc(String(c.got).slice(0,150))+'</span>':'')+'</li>';
@@ -91,10 +173,10 @@ function recCard(rec, idx){
   if(rr.sourceType==='starting-range'){
     var docs=rr.documents||[];
     h+='<div class="ssub">'+(docs.length>1?'Documents it was written around':'Document it was written around')+'</div>';
-    docs.forEach(function(dd,i){ h+='<div class="sdocwrap">'+(docs.length>1?'<div class="sdocn">Document '+(i+1)+'</div>':'')+docBlock(dd)+'</div>'; });
+    docs.forEach(function(dd,i){ h+='<div class="sdocwrap">'+(docs.length>1?'<div class="sdocn">Document '+(i+1)+'</div>':'')+docBlock(dd, rr.id)+'</div>'; });
     h+='<div class="snote">'+esc(rr.basisNote||'')+'</div>';
   } else {
-    h+='<div class="ssub">Source document</div>'+docBlock(rr.document||{});
+    h+='<div class="ssub">Source document</div>'+docBlock(rr.document||{}, rr.id);
   }
   h+='<div class="ssub">Applicability — the conditions this value is stated for</div><table class="sdtab">';
   Object.keys(rr.applicability).forEach(function(k){ h+='<tr><th>'+esc(k)+'</th><td>'+esc(rr.applicability[k])+'</td></tr>'; });
@@ -151,7 +233,8 @@ function render(focus){
      })()+'</div>';
   h+='<h2 id="sr-legend" class="srh2">What the badges mean</h2>';
   h+='<div class="srlegend"><div><b>Two separate axes.</b> Source type says where the numbers come from (published formula, starting range, in-house). Verification says what has been done about them (not reviewed, self-checked, independently verified). One does not imply the other.</div>'
-    +'<div class="small">Published means a named document with an edition, a page, a table and a link, and the values below were matched to it. Starting range means the tool wrote the numbers around documents that do not state them as a formula, and the note says which document says what. <b>Self-checked</b> means the person who built the record opened the document and confirmed the page and the table. <b>Independently verified</b> is a status the field accepts and that nothing in this tool currently earns.</div></div>';
+    +'<div class="small">Published means a named document with an edition, a page, a table and a link, and the values below were matched to it. Starting range means the tool wrote the numbers around documents that do not state them as a formula, and the note says which document says what. <b>Self-checked</b> means the person who built the record opened the document and confirmed the page and the table. <b>Independently verified</b> is a status the field accepts and that nothing in this tool currently earns.</div>'
+    +'<div class="small" data-vwords="1" style="margin-top:6px"><b>The four words, on every record\u2019s References tab.</b> Each source there prints one of: <b>Extracted</b> — the figure was taken from that document at a place in it, on a day the record holds; <b>Verified</b> — a second person checked it against the document, and nothing in this tool has reached that level yet; <b>Not yet verified</b> — the document is cited but nothing on record says where in it the figure was read; <b>Conflicting sources</b> — the record\u2019s figures rest on sources that disagree, and both values print. Self-checked prints as Extracted, because confirming your own reading is extraction, not a second check.</div></div>';
   h+='<h2 id="sr-find" class="srh2">Find a record</h2>';
   h+='<div class="srfind"><input id="srFind" type="search" placeholder="Filter by API, document or badge" autocomplete="off" value="'+esc(find)+'">'
     +'<button type="button" class="lf'+(filt==='all'?' on':'')+'" data-sf="all">All '+SRCREC.length+'</button>'

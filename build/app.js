@@ -8558,6 +8558,9 @@ function tidySourcesPanel(panel){
   /* one rule, one place: the list can be re-homed after the first pass, so the
      same function runs again rather than a second copy of it */
   try{ trimRefLines(panel); }catch(e){}
+  /* the state of every source, printed beside it: the same function the
+     renumbering calls, so the two paths cannot produce two answers */
+  try{ vfRefDecorateWhenReady(); }catch(e){}
   /* References first: the tab exists to resolve the number a figure cites, so
      that list opens it. Moving the rest around the numbered list was fragile -
      the list is re-homed later in the render than this pass - so the list is
@@ -8635,6 +8638,154 @@ function srcCheckedText(id){
     return {date:best, text:'Sources last retrieved '+vfLongDate(best)+'.'};
   }catch(e){ return none; }
 }
+/* ---- HIS FOUR WORDS, BESIDE EVERY SOURCE ------------------------------------
+   The numbered list is the one a reader follows: a document's name, the place in
+   it, and the day it was read. It printed none of the verification state, so a
+   source read at a named place on a named day and a bare citation of a
+   monograph looked the same. Every entry now carries its state and the day it
+   was last checked, and the record says how its sources stand as a set.
+
+   NOTHING IS PROMOTED. The word and the date are one fact: an entry is
+   Extracted only when the record holds the day it was read at a place in that
+   document (build/refloc.js), or the day the entry's own sentence records it was
+   read. No date, no Extracted: the entry says Not yet verified, which is what
+   the record shows. Verified is a second person's check and nothing here is at
+   that level. A record whose sources disagree shows Conflicting sources, and
+   both values keep printing where they already print.
+
+   The printed sheets skip this block (build/studio.js sheetSkip), so the brief
+   and the four exports are byte for byte what they were. */
+function vfRefWordChip(word){
+  var V=(window.SRCREC_STATE&&window.SRCREC_STATE.VWORD)||{};
+  var cls=(word==='verified')?'ver':(word==='extracted'?'ext':(word==='conflicting'?'conf':'non'));
+  return '<span class="vw '+cls+'" title="'+esc((window.SRCREC_STATE&&window.SRCREC_STATE.VMEAN&&window.SRCREC_STATE.VMEAN[word])||'')+'">'+esc(V[word]||word)+'</span>';
+}
+/* one entry's state, from the record and the entry itself and nothing else */
+function vfRefStateOf(recId, e){
+  try{
+    var ST=window.SRCREC_STATE;
+    if(!ST||!e) return null;
+    return ST.refState(recId, ST.srcIdForUrl(e.url), e.text);
+  }catch(x){ return null; }
+}
+function vfRefStateLine(st){
+  if(!st) return '';
+  var LD=(window.SRCREC_STATE&&window.SRCREC_STATE.longDate)||function(x){return String(x||'');};
+  var t='';
+  if(st.word==='extracted') t='last verified '+esc(LD(st.read))+(st.loc?(' at '+esc(st.loc)):'');
+  else if(st.word==='verified') t='checked against the document'+(st.read?(' on '+esc(LD(st.read))):'');
+  else t='no verification date on record';
+  return '<div class="refst">'+vfRefWordChip(st.word)+'<span class="refstt">'+t+'</span></div>';
+}
+/* the pair a conflict is about: both values, as the record holds them, without
+   the resolution sentence the row already carries */
+function vfConflictRow(c){
+  var aL='',bL='',a='',b='';
+  if(c&&(c.a_label||c.b_label)){ aL=String(c.a_label||'one source'); a=String(c.a||''); bL=String(c.b_label||'the other source'); b=String(c.b||''); }
+  else { aL='Table'; a=String((c&&c.table)||''); bL='Text'; b=String((c&&c.text)||''); }
+  return '<tr><td class="refcf">'+esc(String((c&&c.what)||''))+'</td>'
+    +'<td><span class="refcl">'+esc(aL)+'</span>'+esc(a)+'</td>'
+    +'<td><span class="refcl">'+esc(bL)+'</span>'+esc(b)+'</td></tr>';
+}
+/* one place, one rule: run after the list is final, and again only when the
+   list or the record changes */
+function decorateRefSources(){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return false;
+    var panel=host.querySelector('.mdpanel[data-tab="References & Source Records"]'); if(!panel) return false;
+    var ol=panel.querySelector('ol.reflist'); if(!ol) return false;
+    var recId=(typeof S!=='undefined'&&S&&S.id)?String(S.id):'';
+    if(!recId) return false;
+    /* WHERE THE BLOCK GOES. The list is re-homed during the render: the
+       "References" heading and the list are moved into this tab as a pair, and a
+       block wedged between them stops the list being moved with its heading.
+       So the block goes above the heading when the heading is the list's own
+       previous element, and above the list otherwise, and the pair stays a
+       pair. If either moves later, the block is rebuilt in its new home. */
+    var head=panel.querySelector('.refnumhead');
+    var anchor=(head&&head.nextElementSibling===ol)?head:ol;
+    var mark=window.__vfRefDecor||{};
+    if(mark.ol===ol&&mark.parent===anchor.parentNode&&mark.rec===recId&&ol.getAttribute('data-vfstate')==='1') return true;
+    var entries=(window.__vfRefEntries||[]), byN={};
+    entries.forEach(function(e){ byN[String(e.n)]=e; });
+    /* a snapshot, not the live collection: a line inserted beside an entry is a
+       new child of the same list, and a live collection would skip every entry
+       after the one just decorated */
+    Array.prototype.forEach.call(Array.prototype.slice.call(ol.children),function(li,idx){
+      if(!li||li.tagName!=='LI') return;
+      if(li.nextElementSibling&&li.nextElementSibling.className&&/\brefst\b/.test(li.nextElementSibling.className)) return;
+      var n=li.getAttribute('data-ref');
+      var e=n?byN[String(n)]:entries[idx];
+      var st=vfRefStateOf(recId,e);
+      if(!st) return;
+      /* THE LINE SITS BESIDE THE ENTRY, NOT INSIDE IT. The printed brief reads
+         each entry's own text (build/studio.js), so a word added inside the
+         entry would print on the sheet and change it. A sibling line is the
+         entry's own row to the reader and is not part of the entry to the
+         sheet, which is what keeps the brief byte for byte what it was. */
+      li.insertAdjacentHTML('afterend',vfRefStateLine(st));
+    });
+    /* counted off the list, not off this pass: a second pass must not report a
+       count of zero for entries an earlier pass already labelled */
+    var counts={extracted:0,verified:0,unverified:0};
+    Array.prototype.forEach.call(ol.querySelectorAll('.refst .vw'),function(c){
+      var k=/ ext$/.test(c.className)?'extracted':(/ ver$/.test(c.className)?'verified':'unverified');
+      counts[k]++;
+    });
+    var rec=null;
+    try{ rec=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(recId):null; }catch(e){ rec=null; }
+    Array.prototype.forEach.call(host.querySelectorAll('[data-refsum]'),function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
+    var total=counts.extracted+counts.verified+counts.unverified;
+    var html='';
+    var dc=(rec&&rec.docConflicts)||[];
+    if(dc.length){
+      html+='<div class="refconf" data-refsum="1">'+vfRefWordChip('conflicting')
+        +'<b>'+dc.length+(dc.length===1?' figure':' figures')+' on this record '+(dc.length===1?'rests':'rest')+' on sources that disagree.</b> '
+        +'Both values are printed here and on the rows that carry them; nothing is averaged and neither is chosen.'
+        +'<table class="refconftab"><thead><tr><th>Figure</th><th>One value</th><th>The other value</th></tr></thead><tbody>'
+        +dc.map(vfConflictRow).join('')+'</tbody></table></div>';
+    }
+    html+='<div class="refsum" data-refsum="1">'
+      +'<div class="refsumline"><b>'+total+(total===1?' source':' sources')+', and where each one stands</b> '
+      +vfRefWordChip('extracted')+counts.extracted+' '
+      +vfRefWordChip('verified')+counts.verified+' '
+      +vfRefWordChip('unverified')+counts.unverified+'</div>'
+      +'<div class="small">A source is <b>Extracted</b> when the record holds the day it was read at a place in it, <b>Not yet verified</b> when the document is cited but no place in it was read on record, and <b>Verified</b> only after a second person has checked it \u2014 nothing in this tool has reached that level. Where a record\u2019s sources disagree it shows <b>Conflicting sources</b>, and both values print.</div></div>';
+    anchor.insertAdjacentHTML('beforebegin',html);
+    ol.setAttribute('data-vfstate','1'); ol.setAttribute('data-vfrec',recId);
+    window.__vfRefDecor={ol:ol,parent:anchor.parentNode,rec:recId};
+    return true;
+  }catch(e){ return false; }
+}
+/* the list lands in the panel at the end of the render, after both the
+   renumbering and the tidy pass have run, so the decoration waits for the node
+   it decorates instead of being lost. It stops by itself: a record with no list
+   leaves no watcher behind. */
+function vfRefDecorateWhenReady(){
+  try{
+    if(decorateRefSources()) return;
+    if(window.__vfRefWatch) return;
+    window.__vfRefWatch=1;
+    var host=document.getElementById('card')||document.body;
+    var mo=new MutationObserver(function(){
+      try{ if(decorateRefSources()){ window.__vfRefWatch=0; mo.disconnect(); } }catch(e){}
+    });
+    mo.observe(host,{childList:true,subtree:true});
+    setTimeout(function(){ if(window.__vfRefWatch){ window.__vfRefWatch=0; try{ mo.disconnect(); }catch(e){} } },5000);
+  }catch(e){}
+}
+/* the list is rebuilt late in the render (the finished-tests fill numbers the
+   card again), so the state goes on where the list is final, not where it is
+   first made */
+(function(){
+  var _nr=window.numberReferences;
+  if(typeof _nr!=='function') return;
+  window.numberReferences=function(root){
+    var r=_nr.apply(this,arguments);
+    try{ vfRefDecorateWhenReady(); }catch(e){}
+    return r;
+  };
+})();
 /* 2026-12-28 -> 28 December 2026. Anything that is not that shape is printed
    as it stands rather than turned into a plausible-looking date. */
 function vfLongDate(iso){
