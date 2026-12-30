@@ -2020,6 +2020,15 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .excint p:last-child{margin:0!important}
 .excint .excinrule{color:var(--mut)!important;font-size:11px!important}
 .excint .excinrule b{color:var(--ink)!important}
+/* ---- brands in Egypt: what the list records, and what it does not ----------
+   Three labelled lines under the product list, set apart from it by a rule so
+   they read as the record's own note on the list rather than as a fourth brand. */
+.brandmeta{margin:9px 0 2px!important;padding-top:7px!important;border-top:1px solid var(--line)!important}
+.brandmeta .sline{display:flex!important;gap:10px!important;align-items:baseline!important;font-size:12.5px!important;margin:0 0 3px!important}
+.brandmeta .sline:last-child{margin:0!important}
+.brandmeta .slab{color:var(--muted)!important;flex:0 0 132px!important;min-width:0!important}
+.brandmeta .sval{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}
+@media(max-width:520px){.brandmeta .sline{display:block!important}.brandmeta .slab{display:block!important;flex:none!important}}
 @media(max-width:520px){.excint{padding:8px 9px 9px!important;font-size:11.5px!important}}
 @media(max-width:520px){
   .refblock .rbbrow{display:block!important}
@@ -31868,9 +31877,21 @@ function brandsBlock(a,form){
     else return h;
   }
   if(!list.length) return h+(a.user?'<p class="small">Your own entry: no brand table was recorded. Add the products you know if you have them.</p>':'<p class="small">No brand for this form appears in this tool\u2019s Egyptian market snapshot.</p>');
+  /* THE FORM EACH PRODUCT IS, FROM THE LIST IT SITS IN.
+     His 27 Dec spec, §10, asks each brand row to name its dosage form. The record
+     does not carry a form field per product: the form is the key the list is
+     filed under (tablet, capsule, softgel, gel), which is the record's own
+     statement about every product in that list. A form the record does not name
+     prints nothing rather than a guess, and the record's own note still carries
+     the cases where a list mixes release types (metformin's does, and says so). */
+  var FORMWORD={tablet:'Tablet',tablet_er:'Tablet, extended release',capsule:'Capsule',softgel:'Softgel',
+    sachet:'Sachet / granules',suspension:'Oral suspension',syrup:'Syrup / oral solution',gel:'Gel',
+    cream:'Cream',ointment:'Ointment',suppository:'Suppository',injection:'Injection'};
+  var formWord=FORMWORD[form]||'';
   h+='<div class="stack">';
   list.forEach(function(b){ h+='<div class="sitem"><div class="sname">'+esc(b[0])+'</div>'
     +'<div class="sline"><span class="slab">Strength</span><span class="sval">'+esc(b[1]||'-')+'</span></div>'
+    +(formWord?('<div class="sline"><span class="slab">Form</span><span class="sval">'+esc(formWord)+'</span></div>'):'')
     +'<div class="sline"><span class="slab">Manufacturer</span><span class="sval">'+esc(b[2])+'</span></div>'
     +(b[3]?('<div class="sline"><span class="slab">Registration</span><span class="sval">EDA '+esc(b[3])+'</span></div>'):'')
     +(b[4]?('<div class="sline"><span class="slab">Status</span><span class="sval">'+esc(b[4])+'</span></div>'):'')
@@ -31885,6 +31906,23 @@ function brandsBlock(a,form){
      sentence carries that case rather than claiming a register entry for every
      record. The caution stays: the snapshot is not a regulatory reference. */
   h+='<p class="small">Market snapshot: the Egyptian products the Egyptian Drug Database (CC0, adwya.iegy.net, June 2026) lists for this active; where this record\u2019s own note says its list was read from the EDA register, it came from there instead. Availability and strengths change, and this is not a regulatory reference: check the product on the EDA database before you quote it.</p>';
+  /* WHAT THIS LIST RECORDS, AND WHAT IT DOES NOT.
+     The rest of his §10 list - pack size, registration status, last verification
+     date - is not held for most products here, and a blank beside a brand reads
+     as "checked and absent" rather than "not recorded". So the fields that exist
+     are counted, the field that does not exist says so once for the whole list,
+     and the last verification date is the one the record itself states: the day
+     its list was read off the EDA register, or the snapshot's own date. */
+  var _dated=String(a.brandNote||'').match(/\b\d{1,2}\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b/);
+  var _regs=list.filter(function(b){ return b&&b[4]; }).length;
+  h+='<div class="brandmeta">';
+  h+='<div class="sline"><span class="slab">Registration status</span><span class="sval">'+
+     (_regs?(esc(String(_regs))+' of '+esc(String(list.length))+' products in this list carry it; the rest are recorded by name, strength and applicant only'):'not recorded for any product in this list')+'</span></div>';
+  h+='<div class="sline"><span class="slab">Pack size</span><span class="sval">not recorded for any product in this list</span></div>';
+  h+='<div class="sline"><span class="slab">Last verification</span><span class="sval">'+
+     (_dated?('the record\u2019s own reading of the register, '+esc(_dated[0])):'the snapshot\u2019s own date, June 2026; no per-product reading is recorded for this list')+'</span></div>';
+  h+='</div>';
+  h+='<p class="small">This list is names, strengths and applicants. No quantitative formulation is published for these products, and this tool holds none for them: a registered product\u2019s complete composition is not public, so nothing here is offered as one.</p>';
   return h;
 }
 
