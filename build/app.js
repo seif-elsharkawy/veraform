@@ -8555,6 +8555,18 @@ function refLineNoise(s){
   /* an access word that ends the line */
   t=t.replace(/[,\s]*\b(?:subscription(?:\s+required)?|subscriber\s+access|paywalled|paywall|login\s+required|registration\s+required)\b\.?\s*$/i,'');
   t=t.replace(/\s+([.,;:])/g,'$1').replace(/\s{2,}/g,' ').trim();
+  /* A SENTENCE STARTS WITH A CAPITAL. Taking the retrieval date off the end of
+     a citation left the record's own next sentence starting lower case ("... EDA
+     register (EDDB) product record. the register shows ..."), which reads as a
+     typo on 29 entries. This is typography, not wording: every letter the record
+     wrote stays the letter it wrote, except the first one of a sentence. An
+     abbreviation is not the end of a sentence, so "e.g. the" and "et al. the"
+     are left alone. */
+  t=t.replace(/([.!?])\s+([a-z])/g,function(m,p1,ch,off,whole){
+    var before=String(whole).slice(0,off);
+    if(/(?:\b(?:e\.g|i\.e|etc|vs|cf|no|vol|ed|al|approx|ca|resp|dr|mr|ms|st))$/i.test(before)) return m;
+    return p1+' '+ch.toUpperCase();
+  });
   /* a line that ended in a full stop still ends in one */
   if(/[.!?]$/.test(String(s||'').trim())&&t&&!/[.!?]$/.test(t)) t+='.';
   return t;
@@ -8596,7 +8608,13 @@ function trimRefLines(panel){
     var lead=String(node.nodeValue).replace(/\s+/g,' ').trim();
     var out=lead;
     if(lead.length>=70){
-      var loc=lead.match(/(?:^|[\s,(])(p\.|pp\.|section|Table|claim)\s?[\w.\-\u2013]+/i);
+      /* A LOCATOR IS A KEYWORD AND A NUMBER. The old match took any occurrence
+         of the words p., pp., section, Table or claim, so "Tablets" inside a
+         book's title matched as "Table" and the entry was cut at the next
+         sentence end: "Pharmaceutical Dosage Forms: Tablets, 2nd ed." printed
+         with its pp.174-178 and its 0.5-2% band gone. A keyword now has to stand
+         as a word and be followed by a number, which is what a locator is. */
+      var loc=lead.match(/(?:^|[\s,(])(?:(?:p\.|pp\.)\s?\d[\w.\-\u2013]*|(?:section|sections|Table|Tables|claim|claims)\s?\d[\w.\-\u2013]*)/i);
       var cutAt=-1;
       if(loc){
         /* a citation is cut after its locator, never before it: the locator is
