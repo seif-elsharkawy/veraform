@@ -503,7 +503,10 @@ var REFLOC_MORE4={
    "loc": "Table 1",
    "what": "Table 1, Composition of CR Tablets of Pregabalin",
    "read": "2026-12-29"
-  }
+  },
+  "s-kim2018xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"},
+  "s-lamich2019": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the challenge line"},
+  "s-chew2014xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"}
  }
 };
 (function(){for(var k in REFLOC_MORE4){REFLOC[k]=REFLOC[k]||{};for(var s4 in REFLOC_MORE4[k]){REFLOC[k][s4]=REFLOC_MORE4[k][s4];}}})();
@@ -517,7 +520,10 @@ var REFLOC_MORE5={
    "loc": "CONCLUSION",
    "what": "the sentence that acetaminophen is a BCS class III API although borderline to BCS class I, and the biowaiver conclusion drawn from it",
    "read": "2026-12-29"
-  }
+  },
+  "s-joiris1998": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"},
+  "s-duncan1994": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"},
+  "s-alataw2022": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "ibuprofen": {
   "s-5jugy2vjw3": {
@@ -1379,14 +1385,20 @@ var REFLOC_MORE38={
    "loc": "the rosuvastatin calcium product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's rosuvastatin calcium records, among them CRESTOR, ADVOCHOL, BEMASTRIM, BIOROSUVIN, FROSITOR and JUSTECHOL, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-butt2019xx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the process line, the solubility line"},
+  "s-inam2022xx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the solubility line"},
+  "s-macwan2012": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "simvastatin": {
   "s-3vxk4jownd": {
    "loc": "the simvastatin product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's simvastatin records, among them ZOCOR, ALKOR, AMRISTATIN, SIMVACOR, SIMVASTAT and MINALIP, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-alvare2005": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-zhang2009x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-kaufma1990": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "cetirizine": {
   "s-3vxk4jownd": {

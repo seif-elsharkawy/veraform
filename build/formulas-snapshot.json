@@ -49,7 +49,10 @@
    "s-zlk5zkzs4o",
    "s-4krrlmldwv",
    "s-2id6f2lov2",
-   "s-spdjibuno7"
+   "s-spdjibuno7",
+   "s-joiris1998",
+   "s-duncan1994",
+   "s-alataw2022"
   ],
   "brands": {
    "tablet": [
@@ -108,7 +111,8 @@
    "The printed tablet weight is 699 mg and the printed rows add to 700 mg. The formula table below adds up to 700 mg because that is what the rows sum to; the 699 mg is the document's own figure for the tablet it made.",
    "No. 2 of the same document is the same drug load with the binder at 20 mg instead of 35 mg, the disintegrant at 15 mg instead of 21 mg, and 15 mg of PEG 6000 added. It releases 73% at ten minutes against No. 1's 84%.",
    "Dissolution, hardness and friability are the document's own measured values for its trial batches, not specifications.",
-   "Do not over-lubricate: above 1% magnesium stearate, disintegration and dissolution slow down. This formula sits at 0.43%."
+   "Do not over-lubricate: above 1% magnesium stearate, disintegration and dissolution slow down. This formula sits at 0.43%.",
+   "Crystal form is the variable a supplier change hands you: orthorhombic paracetamol compresses more plastically than the monoclinic form (Joiris et al. 1998), and the crystal's hardness is anisotropic (Duncan-Hewitt et al. 1994)."
   ],
   "challenge": "Crystalline paracetamol flows badly and compresses badly: low melting point, brittle, tends to cap and laminate at high speed. Use a DC grade (coated or granulated) or wet granulation.",
   "basis": "Composition stated by Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg, formula No. 1, printed in milligrams per tablet and used as printed: 500 mg paracetamol at a 500 mg label claim, so this record is the document's own strength, not the tool's refit. The document prints the tablet weight as 699 mg; its own rows add to 700 mg. Both figures are shown, and neither is corrected to the other.",
@@ -8981,7 +8985,10 @@
    "s-54i5k46arn",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-butt2019xx",
+   "s-inam2022xx",
+   "s-macwan2012"
   ],
   "tw": 171.8,
   "cls": "HMG-CoA reductase inhibitor (statin)",
@@ -9049,7 +9056,7 @@
    "revision": 2
   },
   "bcs": "II - low solubility, high permeability",
-  "ph": "Chemically stable at physiological pH; it forms the lactone under acid conditions.",
+  "ph": "Chemically stable at physiological pH; it forms the lactone under acid conditions. The lactone is also a circulating metabolite in humans (Macwan et al. 2012), so its formation is not only an assay problem.",
   "refDose": 10,
   "aliases": [
    "rosuvastatin",
@@ -9265,7 +9272,10 @@
    "s-clu52mykaq",
    "s-j7rov4k52a",
    "s-jku5ftxgtq",
-   "s-dktnkdmjux"
+   "s-dktnkdmjux",
+   "s-alvare2005",
+   "s-zhang2009x",
+   "s-kaufma1990"
   ],
   "id": "simvastatin",
   "coatType": "cosmetic",
@@ -11168,7 +11178,11 @@
    "schemaName": "veraform.formula-record",
    "schema": 2
   },
-  "refs": [],
+  "refs": [
+   "s-buckle2018",
+   "s-twarog2019",
+   "s-drucke2020"
+  ],
   "name": "Semaglutide (Rybelsus)",
   "formula": [],
   "kind": "docgap",
@@ -12465,7 +12479,10 @@
   },
   "doseMode": "scale",
   "refs": [
-   "s-c6mvt3n4ep"
+   "s-c6mvt3n4ep",
+   "s-kim2018xxx",
+   "s-lamich2019",
+   "s-chew2014xx"
   ],
   "srcRec": {
    "sourceType": "published",
@@ -12777,7 +12794,9 @@
   "sol": "",
   "challenge": "",
   "dose": "",
-  "cautions": [],
+  "cautions": [
+   "The paper prints L-tartaric acid at 30 mg in the middle layer and states no reason for it. Pregabalin is highly soluble and stable, so a pH modifier in this matrix has no stated purpose: it is recorded here as an open question, not as a sourced finding, and the ingredient stays in the composition."
+  ],
   "phHTML": "The paper prints a pH modifier (L-tartaric acid, 30 mg in the middle layer) and no pH target. This build states none, and holds no document that does."
  }
 ]
