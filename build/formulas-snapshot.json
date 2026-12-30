@@ -1155,7 +1155,7 @@
  {
   "basis": "No quantitative composition is published for a 400 mg metronidazole tablet. The two documents on this record are a 500 mg label, which lists inactive ingredients and states no amounts, and a granulation study whose tablets are 200 mg in a 500 mg tablet. Every amount here is this tool's starting figure, not either document's. Where a guideline gives a band for the use, the row names it with its page; the lactose row has no band from any source and says so. The marketed 400 mg tablet is film-coated (UK SmPC, section 3: \"Each film-coated tablet contains 400 mg metronidazole\"). The composition above is the core, and the coat is not in the mass balance because no coat level is stated for it; the HPMC film at 2-3% weight gain is this tool’s proposal, which is what keeps a bitter API out of the mouth.",
   "cautions": [
-   "Light protection from granulation onwards: yellow-brown discolouration is the first stability failure.",
+   "Light protection from granulation onwards: yellow-brown discolouration is the first stability failure. That is practice in this record, not a sourced finding: no photostability study is cited for it.",
    "Avoid alkaline excipients and alkaline granulating water.",
    "The published study needed colloidal silicon dioxide at 4% to get flow - a high level, but this API is cohesive.",
    "Bitterness is strong: film coat if the tablet is not swallowed whole."
@@ -1318,7 +1318,9 @@
    "s-zbs5tf2fgp",
    "s-sld4omjxkb",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-wu2005xxxx",
+   "s-erah1997xx"
   ],
   "id": "metronidazole",
   "coatType": "cosmetic",
@@ -1396,7 +1398,9 @@
   ],
   "refs": [
    "s-zbs5tf2fgp",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-wu2005xxxx",
+   "s-erah1997xx"
   ],
   "twSource": "document",
   "methods": {
@@ -1698,7 +1702,9 @@
   },
   "refs": [
    "s-4mp5patpjf",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-wu2005xxxx",
+   "s-erah1997xx"
   ],
   "bcs": "I",
   "_meta": {
@@ -1709,10 +1715,11 @@
    "order": 6,
    "referencesKeyedBy": "id"
   },
-  "ph": "The pellets are enteric coated with Eudragit L30 D55, and the pH at which that coat dissolves is not recorded in this build.",
-  "phHTML": "No pH is recorded for this record and no document held for it states one. The pellets are enteric coated with Eudragit L30 D55; the pH at which that coat dissolves is not recorded here.",
+  "ph": "The pellets are enteric coated; the coat dissolves at pH about 5.5 and above, so release begins in the small intestine.",
+  "phHTML": "The pellets are enteric coated with Eudragit L 30 D-55, an anionic methacrylic acid / ethyl acrylate copolymer that dissolves at pH greater than or equal to about 5.5, which puts release in the small intestine and beyond. The patent's wording is the source, and the polymer's own specification agrees with it.",
   "coatType": "enteric",
-  "coatName": "Eudragit L30 D55 enteric polymer with talc and triethyl citrate (Example 1, Table 2)"
+  "coatName": "Eudragit L30 D55 enteric polymer with talc and triethyl citrate (Example 1, Table 2)",
+  "cautions": null
  },
  {
   "dose": "20 mg once daily before breakfast (10-40 mg/day)",
@@ -1740,7 +1747,10 @@
    "s-dzxpxy4em5",
    "s-32zlmy7dhr",
    "s-hudejup2ht",
-   "s-omep051914"
+   "s-omep051914",
+   "s-pilbra1985",
+   "s-riedel2005",
+   "s-ekpe1999xx"
   ],
   "brands": {
    "capsule": [
@@ -8628,7 +8638,10 @@
    "s-aga6p3bhfo",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-ekpe1999xx",
+   "s-wilson2013",
+   "s-riedel2005"
   ],
   "_meta": {
    "order": 35,

@@ -142,7 +142,9 @@ var REFLOC={
    "loc": "Table 1, the metronidazole (Flagyl) row",
    "what": "Table 1, the BCS classification of the 382 products: the metronidazole row",
    "read": "2026-12-29"
-  }
+  },
+  "s-wu2005xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the pH line"},
+  "s-erah1997xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "telmisartan": {
   "s-32zlmy7dhr": {
@@ -724,7 +726,10 @@ var REFLOC_MORE16={
    "loc": "Table 1, row 267",
    "what": "row 267 of Table 1, the table of 382 products: omeprazole, trade name Prilosec, BCS class 2",
    "read": "2026-12-29"
-  }
+  },
+  "s-pilbra1985": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the pH line"},
+  "s-riedel2005": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-ekpe1999xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "hctz": {
   "s-32zlmy7dhr": {
@@ -766,7 +771,9 @@ var REFLOC_MORE17={
    "loc": "Table 1, row 233",
    "what": "row 233 of Table 1, the table of 382 products: metronidazole, trade name Flagyl, BCS classes 1 and 3",
    "read": "2026-12-29"
-  }
+  },
+  "s-wu2005xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-erah1997xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "cefuroxime": {
   "s-32zlmy7dhr": {
@@ -954,7 +961,9 @@ var REFLOC_MORE22={
    "loc": "section BCS Classification",
    "what": "the section's first sentence: metronidazole is BCS Class I, highly soluble and highly permeable",
    "read": "2026-12-29"
-  }
+  },
+  "s-wu2005xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the pH line"},
+  "s-erah1997xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  }
 };
 (function(){for(var k in REFLOC_MORE22){REFLOC[k]=REFLOC[k]||{};for(var s22 in REFLOC_MORE22[k]){REFLOC[k][s22]=REFLOC_MORE22[k][s22];}}})();
@@ -1360,7 +1369,10 @@ var REFLOC_MORE38={
    "loc": "the pantoprazole sodium product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's pantoprazole sodium records, among them CONTROLOC, ANTOPRAL, ZURCAL, PANTOLOC, DELPANTO and PANTONAP, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-ekpe1999xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-wilson2013": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line"},
+  "s-riedel2005": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"}
  },
  "rosuvastatin": {
   "s-3vxk4jownd": {
