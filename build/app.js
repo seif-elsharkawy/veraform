@@ -1027,12 +1027,14 @@ function brandsBlock(a,form){
     +'</div>'; });
   h+='</div>';
   if(a.brandNote) h+='<p class="small" style="margin-top:8px">'+esc(a.brandNote)+'</p>';
-  /* the line under the list says where the products come from, not which dump
-     they were read out of: this record's list was read off the EDA register on
-     26 December 2026 and other records' lists came from an earlier export of the
-     same register, so the date belongs in the record's own note. "Single-ingredient
-     products only" was not true of a record whose own product is a two-active gel. */
-  h+='<p class="small">Market snapshot: the Egyptian products the EDA register records for this active. Availability and strengths change, and this is not a regulatory reference: check the product on the EDA database before you quote it.</p>';
+  /* the line under the list names the source the list actually has.
+     It said the EDA register records these products, which no record supports:
+     the lists come from the Egyptian Drug Database (CC0, adwya.iegy.net, market
+     snapshot June 2026), the source build/risk-notes.js attributes, and a record
+     whose list was read off the EDA register says so in its own note - so the
+     sentence carries that case rather than claiming a register entry for every
+     record. The caution stays: the snapshot is not a regulatory reference. */
+  h+='<p class="small">Market snapshot: the Egyptian products the Egyptian Drug Database (CC0, adwya.iegy.net, June 2026) lists for this active; where this record\u2019s own note says its list was read from the EDA register, it came from there instead. Availability and strengths change, and this is not a regulatory reference: check the product on the EDA database before you quote it.</p>';
   return h;
 }
 

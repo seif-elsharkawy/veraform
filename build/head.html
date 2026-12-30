@@ -928,6 +928,9 @@ table th.num,table th.n{text-align:right}
 .tshare{margin:0 0 10px;padding:9px 11px;border:1px solid #d9c9a8;border-radius:10px;background:#fdf8ee;font-size:12.8px;color:#5b4a2a}
 .tconfirm{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:#5b4a2a;margin:8px 0 2px}
 .tconfirm input{margin-top:2px}
+/* the choice that decides whether a copy is sent, sitting under the sentence it changes */
+.tkeep{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:var(--mute);margin:0 0 10px}
+.tkeep input{margin-top:2px}
 .rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
 .rely[hidden]{display:none!important}
 /* ON A PHONE THE SECTION BAR WRAPS. It used to be one scrolling row 719px wide
@@ -1986,6 +1989,12 @@ header.hero .relylink{color:#cfe0ea;font-size:12.5px}
 .rarow:hover{border-color:var(--acc);color:var(--acc)}
 
 .wslib{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:4px 0 6px}
+/* the one sentence that says what the tool is, above the list. Above 1100 px the
+   card pane sits beside the list and already prints this sentence at the top of
+   the first screen, so the rail does not say it twice: the place it was missing
+   is every width where the card pane is drawn below the whole list. */
+.liblede{margin:2px 0 10px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+@media (min-width:1100px){.liblede{display:none}}
 @media screen and (max-width:680px){ .htitle{font-size:26px} }
 /* on a wide screen the workspace is the page's own band, above the two panes:
    three tiles across, the four ways in in one row, and the library below */
@@ -2447,7 +2456,7 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
       <li data-rely-item="2">Every number carries its basis: a document with its page, a row in the composition, or a plain statement that no document gives it and this is the tool's proposal to test.</li>
       <li data-rely-item="3">It does not predict stability, shelf life, viscosity, clarity or degradation. Where those matter it tells you what to measure and leaves the measurement to you.</li>
       <li data-rely-item="4">It does not tell you the best formula. It proposes what to try next and what result would prove that proposal wrong.</li>
-      <li data-rely-item="5">Your trial is saved in this browser, and a copy is sent to this tool’s database in Google Cloud: the record and its name, the trial number and time, the batch rows and their percentages, your readings, the verdict and the next trial, and the tool version. It carries no name, no email, no company and none of your notes, only a random install id kept in this browser and an anonymous sign-in id. Only the person who maintains the tool can read it. Signed out, that copy is anonymous; when company sign-in exists, a trial saved while signed in will be tied to that company account.</li>
+      <li data-rely-item="5">Your trial is saved in this browser, and a copy is sent to this tool’s database in Google Cloud unless you tick keep this trial on this device only on the trial form: the record and its name, the trial number and time, the batch rows and their percentages, your readings, the verdict and the next trial, and the tool version. It carries no name, no email, no company and none of your notes, only a random install id kept in this browser and an anonymous sign-in id. Only the person who maintains the tool can read it. Signed out, that copy is anonymous; when company sign-in exists, a trial saved while signed in will be tied to that company account.</li>
       <li data-rely-item="6">A saved trial is final. It cannot be edited or deleted, so check the batch and the readings before you save.</li>
     </ol>
   </div>
@@ -2458,6 +2467,14 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
        weight on the page. My trials, the one thing in it that had a job, is the
        header button and it now does that job itself. -->
   <div class="paneL">
+  <!-- THE FIRST SCREEN SAYS WHAT THE TOOL IS.
+       On a 390 px phone the sentence that explains the tool used to sit in the
+       right-hand pane, which is drawn after the whole record list, so a reader
+       met it at about 3,500 px down and had to scroll past 54 rows to learn what
+       the page does. This is the page's own sentence, word for word from the
+       empty pane, in one line above the list: nothing else on the first screen
+       moved, and it is one sentence rather than a block. -->
+  <p class="liblede" id="lede">Pick an active, a dose and a form, and the tool works out what that tablet or capsule would weigh and what each excipient does in it.</p>
   <div class="toolbar">
     <div class="toolpanel" id="toolsPanel" hidden>
       <div class="tgroup">

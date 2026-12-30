@@ -123,9 +123,18 @@ function vfCautionsItems(a,o){
 /* the trial form: the head and the foot are the same on every form. A gel asks
    for its own readings in between, and states its own confirmation sentence;
    that is all the two forms differ by. */
+/* THE SENTENCE AND THE CONTROL THAT DECIDES IT.
+   The trial goes to the tool's database by default, and the person saving it
+   can keep it on their device instead. The sentence above the form says which
+   of the two is about to happen, and it follows the control: a notice that says
+   a copy is sent while the box says nothing is sent is the page contradicting
+   itself on the one question the reader has to get right. */
+var TRIAL_SHARE_SENT='This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.';
+var TRIAL_SHARE_LOCAL='This trial is saved in this browser only, and nothing is sent to this tool\u2019s database: no copy leaves this device.';
 function vfTrialFormHead(a,list){
   var h='<div class="trialentry" data-trialentry="1">';
-  h+='<p class="tshare" data-sharenotice="1">This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.</p>';
+  h+='<p class="tshare" data-sharenotice="1">'+TRIAL_SHARE_SENT+'</p>';
+  h+='<label class="tkeep"><input type="checkbox" id="t_localonly" data-tlocalonly="1"> Keep this trial on this device only: nothing is sent to the tool\u2019s database.</label>';
   h+='<h3>Record your trial</h3>';
   h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
   h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
@@ -140,7 +149,12 @@ function vfTrialFormHead(a,list){
 function vfTrialFormFoot(list,confirmText,entriesHtml){
   var h='';
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
-  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> '+confirmText+'</label>';
+  /* the confirmation carries the cloud clause in its own span: with the box
+     ticked nothing is sent, so the clause is not true of that trial and goes */
+  /* the sentence is one span: the label is a flex row for the box, and a bare
+     span beside the text became a second column and split the sentence in two */
+  h+='<label class="tconfirm"><input type="checkbox" id="t_confirm" data-tconfirm="1"> <span class="tclabel">'+confirmText+
+     ' A saved trial cannot be edited or deleted from this page<span data-tcloudclause="1">, and the copy sent to the maintainer cannot be recalled</span>.</span></label>';
   h+='<div class="tbtns"><button type="button" class="btn" data-trialsave="1" disabled>Save this trial</button><button type="button" class="btn ghost" data-trialexport="1">Export trial history</button></div><div class="small" data-twhy="1" style="margin:6px 0 0">Save this trial stays disabled until you tick the box above: a saved trial cannot be edited or deleted from this page.</div><div id="t_result"></div>';
   if(list.length){
     h+='<div class="thist"><b>'+list.length+' trial'+(list.length>1?'s':'')+' recorded on this record</b>';
@@ -3372,7 +3386,7 @@ function trialFormGeneral(a){
     h+='<p class="tintro">This record prints no test limits, so a reading here is recorded as measured and judged against nothing.</p>';
     h+='<div class="trow"><b>Measured result</b> <input class="tin rd" data-test="measured result" data-limit="" placeholder="what you measured"></div>';
   }
-  h+=vfTrialFormFoot(list,'I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.');
+  h+=vfTrialFormFoot(list,'I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'.');
   return h+'</div>';
 }
 function trialFormGel(a){
@@ -3396,7 +3410,8 @@ function trialFormGel(a){
       _entries+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
       if(e.notes) _entries+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
       var cs=e.cloud||'local';
-      var ctxt=(cs==='sent')?'Upload: sent to the maintainer':
+      var ctxt=(cs==='localonly')?'Kept on this device only: you chose not to send a copy to the tool\u2019s database':
+               (cs==='sent')?'Upload: sent to the maintainer':
                (cs==='queued')?'Upload: queued, will retry':
                (cs==='failed')?'Upload refused - this trial is on this device only until it goes through. Reason: '+(e.cloudError?e.cloudError.slice(0,120):'no reason given'):
                (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
@@ -3404,7 +3419,7 @@ function trialFormGel(a){
       if(e.result) _entries+=trialVerdictHTML(e.result,e);
       _entries+='</div>';
   });
-  h+=vfTrialFormFoot(list,'I have checked these readings. A saved trial cannot be edited or deleted from this page, and the copy sent to the maintainer cannot be recalled.',_entries);
+  h+=vfTrialFormFoot(list,'I have checked these readings.',_entries);
   h+='</div>';
   return h;
 }
@@ -3458,10 +3473,17 @@ function trialSaveClick(a){
   if(!e.n) e.n=list.length+1;
   e.id='e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   e.savedAtISO=new Date().toISOString();
-  e.cloud=cfConfigured()?'queued':'local';
+  /* the control is read here, at the moment of saving, not at the moment the
+     form was drawn: a box ticked after the form rendered is still the answer */
+  var keepLocal=false;
+  try{ var _kl=document.getElementById('t_localonly'); keepLocal=!!(_kl&&_kl.checked); }catch(err){ keepLocal=false; }
+  e.cloud=keepLocal?'localonly':(cfConfigured()?'queued':'local');
   list.push(e);
   var ok=trialsSave(a.id,list);
-  if(cfConfigured()&&window.cfQueue){ try{ cfQueue(e.id,cfPayload(a,e,null),e.id,a.id); cfFlush(); }catch(err){} }
+  /* a trial kept on the device is never queued and never flushed: cfFlush would
+     also send anything else waiting in the outbox, which is not what ticking
+     this box asks for. The payload is untouched either way. */
+  if(!keepLocal&&cfConfigured()&&window.cfQueue){ try{ cfQueue(e.id,cfPayload(a,e,null),e.id,a.id); cfFlush(); }catch(err){} }
   return {stored:true,ok:ok,e:e};
 }
 function trialExport(a){
@@ -3480,6 +3502,15 @@ document.addEventListener('change',function(ev){
   if(t&&t.getAttribute&&t.getAttribute('data-tconfirm')){
     var b=document.querySelector('[data-trialsave]');
     if(b) b.disabled=!t.checked;
+  }
+  /* the keep-on-device box: the sentence above the form and the cloud clause in
+     the confirmation both describe what is about to happen, so both follow it */
+  if(t&&t.getAttribute&&t.getAttribute('data-tlocalonly')){
+    var keep=!!t.checked;
+    var sn=document.querySelector('[data-sharenotice]');
+    if(sn) sn.textContent=keep?TRIAL_SHARE_LOCAL:TRIAL_SHARE_SENT;
+    var cc=document.querySelector('[data-tcloudclause]');
+    if(cc) cc.hidden=keep;
   }
 });
 document.addEventListener('click',function(ev){
@@ -7352,7 +7383,7 @@ window.refAudit=refAudit;
    build notes folded away so nothing is lost. */
 function aboutSheet(){
   var st='<div class="iidp">A personal decision-support tool for formulation work: it does arithmetic you would otherwise do on paper, and it shows every step. It is <b>not</b> validated software, it carries no audit certification and no regulatory approval, and a formula in it is a starting point for a trial. The trial decides.</div>'+
-         '<div class="iidp">One HTML file, and it works offline. What you type and your saved versions stay in this browser on this device, and the JSON export is the copy that leaves it. One exception, and the trial form says it where you save: a trial you save is sent to this tool&rsquo;s database, without your name, your email or your notes.</div>';
+         '<div class="iidp">One HTML file, and it works offline. What you type and your saved versions stay in this browser on this device, and the JSON export is the copy that leaves it. One exception, and the trial form says it where you save: a trial you save is sent to this tool&rsquo;s database, without your name, your email or your notes, unless you tick the box on that form to keep it on this device.</div>';
   var h=st+'<div class="sec">The owner view</div>';
   if(!ownerIs()){
     h+='<div class="iidp">The questions people leave for the person who maintains this tool are readable only from the owner account.</div>'+ownerFormHTML();

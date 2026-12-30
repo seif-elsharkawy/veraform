@@ -579,6 +579,81 @@ test.describe('about page: what it promises, the page does', () => {
     expect(leaked.map((r) => r.url)).toEqual([]);
   });
 
+  test('a trial kept on this device is not sent, and the page says so', async ({
+    page,
+    context,
+  }) => {
+    // The other half of the trial upload: the form offers to keep the trial on
+    // this device, and with that box ticked nothing may leave it. The sentence
+    // above the form, the cloud clause in the confirmation and the entry's own
+    // upload line all have to follow the control, because each of them describes
+    // what is about to happen.
+    const writes = [];
+    const seen = await routePage(context, {
+      on: async (url, route) => {
+        if (await ANSWER_SIGN_IN(url, route)) return true;
+        if (url.includes('firestore.googleapis.com') && route.request().method() === 'POST') {
+          writes.push({ url, body: route.request().postData() || '' });
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ name: 'projects/test/databases/(default)/documents/trials/t1' }),
+          });
+          return true;
+        }
+        return false;
+      },
+    });
+
+    await openRecord(page, 'azithromycin');
+    await page.locator('#card .secbar .secbtn:text-is("Trials")').click();
+    const entry = card(page).locator('[data-trialentry]').first();
+    await expect(entry).toBeVisible();
+
+    // unchecked: the page says a copy goes, and the box is not ticked
+    await expect(entry.locator('[data-sharenotice]')).toContainText(/copy goes to this tool/i);
+    const keep = entry.locator('#t_localonly');
+    await expect(keep).not.toBeChecked();
+
+    // ticked: the sentence changes to say nothing is sent, and the cloud clause
+    // in the confirmation goes with it
+    await keep.check();
+    await expect(entry.locator('[data-sharenotice]')).toContainText(/nothing is sent to this tool/i);
+    await expect(entry.locator('[data-tcloudclause]')).toBeHidden();
+    await expect(entry.locator('[data-sharenotice]')).not.toContainText(/copy goes to this tool/i);
+
+    await entry.locator('input.tin.rd').first().fill('12.5');
+    await entry.locator('#t_confirm').check();
+    await entry.locator('[data-trialsave]').click();
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('veraform.trials.v1') || '{}').azithromycin.length), {
+        message: 'the trial was not written to this browser',
+      })
+      .toBeGreaterThan(0);
+
+    // nothing was posted to the database, and nothing is waiting in the outbox
+    expect(writes.map((w) => w.url), 'a trial kept on the device was sent anyway').toEqual([]);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('veraform.outbox.v1') || '[]').length)).toBe(0);
+    const cloud = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('veraform.trials.v1')).azithromycin.slice(-1)[0].cloud,
+    );
+    expect(cloud).toBe('localonly');
+    const leaked = seen.filter((r) => r.url.includes('firestore') && r.body.includes('12.5'));
+    expect(leaked.map((r) => r.url), 'the kept trial left the device').toEqual([]);
+
+    // and it behaves like a saved trial: it is still there after a reload, and
+    // the list counts the record as one of the reader's trials
+    await page.reload();
+    await expect(card(page)).toBeVisible();
+    await page.waitForTimeout(500);
+    const after = await page.evaluate(() => ({
+      trials: JSON.parse(localStorage.getItem('veraform.trials.v1') || '{}').azithromycin.length,
+      pill: (document.getElementById('lfTrialsN') || {}).textContent,
+    }));
+    expect(after.trials).toBeGreaterThan(0);
+    expect(after.pill).toBe('1');
+  });
+
   test('a search that found nothing stays on this device', async ({ page, context }) => {
     const seen = await routePage(context);
     await page.goto(`${BASE_URL}${APP}`);
