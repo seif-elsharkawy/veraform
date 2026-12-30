@@ -2028,6 +2028,11 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .brandmeta .sline:last-child{margin:0!important}
 .brandmeta .slab{color:var(--muted)!important;flex:0 0 132px!important;min-width:0!important}
 .brandmeta .sval{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}
+/* ---- properties: the fields his list asks for, each said where it is -------- */
+.propmeta{margin:8px 0 0!important;padding-top:7px!important;border-top:1px solid var(--line)!important;font-size:12px!important;line-height:1.45!important;color:var(--mut)!important}
+.propmeta>div{margin:0 0 4px!important}
+.propmeta>div:last-child{margin:0!important}
+.propmeta b{color:var(--ink)!important;display:block!important;font-size:11px!important;letter-spacing:.03em!important}
 @media(max-width:520px){.brandmeta .sline{display:block!important}.brandmeta .slab{display:block!important;flex:none!important}}
 @media(max-width:520px){.excint{padding:8px 9px 9px!important;font-size:11.5px!important}}
 @media(max-width:520px){
@@ -33781,6 +33786,32 @@ function renderCard(){
     if(x[1]==='ph'&&window.phSentenceHtml){ h+='<div><b>'+esc(x[0])+'</b>'+window.phSentenceHtml(a,_v||esc(x[2]))+'</div>'; return; }
     h+='<div><b>'+esc(x[0])+'</b>'+(_v||esc(x[2]))+'</div>';
   });
+  /* THE FIELDS HIS §9 LIST ASKS FOR, EACH SAID WHERE IT IS OR SAID TO BE A GAP.
+     His list is solubility, pKa, molecular weight, log P, stability, salt form and
+     relevant incompatibilities, each with its own attribution. Four of the seven
+     already print above with their sources. The other three are not held as
+     properties in this record, and this tool does not infer a property: a value no
+     source states is left as a gap, so the block names the gap rather than filling
+     it. Nothing is duplicated - the salt form and the identifiers are pointed at
+     where they already print, and incompatibilities at the block that now carries
+     them. API properties stay in this section; the finished-product tests are in
+     their own tab, and this block does not mix the two. */
+  var _salt=(a.saltBasis&&String(a.saltBasis).trim())||'';
+  var _converts=(a.factor&&Math.abs(Number(a.factor)-1)>0.0005);
+  h+='<div class="propmeta">';
+  /* A SALT IS ONLY CALLED A SALT WHERE THE RECORD SAYS SO.
+     A conversion factor is not evidence of a salt: amoxicillin trihydrate is a
+     hydrate and cefuroxime axetil an ester, and calling either of them a salt
+     would be this card making a chemical claim no source made. Where the record
+     states a salt basis the row says salt; where the mass only converts, it says
+     that and leaves the chemical form to the row that states it. */
+  h+='<div><b>Salt form</b>'+(_salt?'the active on this card is the salt. The composition row\u2019s own basis sentence says which salt it is and how the claim converts to it, and that sentence carries its source.'
+    :(_converts?'the active on this card is not the same mass as the claim. The composition row\u2019s own basis sentence says what the form is and how the claim converts to it; this record does not state a salt form as such, and none is assumed here.'
+    :'the record states no salt form for this active, and this tool does not assume one.'))+'</div>';
+  h+='<div><b>Molecular weight, formula and structure</b>print in Chemical data on the Sources tab where the record holds them. Nothing is copied here, so the two cannot disagree.</div>';
+  h+='<div><b>pKa and log P</b>not recorded as a property of this API in this record. This tool does not infer either, so both are left as gaps rather than filled from a nearby value.</div>';
+  h+='<div><b>Relevant incompatibilities</b>Compatibility, per excipient, on the Risk assessment tab: which excipients this record\u2019s own cautions name, and which ones nothing is recorded for.</div>';
+  h+='</div>';
   h+='</div></div></details>';
   h+=solConflictBlock(a);
 
