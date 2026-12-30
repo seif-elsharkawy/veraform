@@ -1934,6 +1934,15 @@ function briefHTML(){
     [].forEach.call(_boxes,function(bx){ chemHtml+='<div class="chemblk">'+bx.innerHTML+'</div>'; });
   }
   body+=chemHtml;
+  /* THE SHEET NEVER CITES A NUMBER IT DOES NOT PRINT AN ENTRY FOR, AND NEVER
+     LEAVES THAT UNSAID. The list above is copied from the card, so on every
+     record in the tool today this check prints nothing and the sheet is
+     unchanged. It is here because the copy is a copy: a record whose references
+     sit in a block the selectors above do not reach, or one that cites a number
+     and holds no list at all, would otherwise hand the reader a dead number in
+     silence - the one thing a sheet taken to the bench may not do. */
+  var _refEntries=(refs.match(/<li>/g)||[]).length;
+  var _bodyBeforeRefs=body.length;
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
   /* THE RECORD'S OWN DOCUMENT LISTS, WHICH ARE NOT THE NUMBERED ONES.
      A documented-composition record keeps its sources in a closed section
@@ -1959,6 +1968,16 @@ function briefHTML(){
     body+='<h2>'+esc2(sec.title)+'</h2><ol class="refs" style="list-style:none;margin-left:0">'+
       sec.lis.map(function(t){ return '<li>'+esc2(t)+'</li>'; }).join('')+'</ol>';
   });
+  /* the check the comment above the reference list promised: every number the
+     sheet prints, against the entries it printed. A number with no entry is
+     named as being on the card's Sources tab rather than left standing alone. */
+  (function(){
+    var cited=[], m, re=/\[(\d+)\]/g, txt=body.slice(0,_bodyBeforeRefs);
+    while((m=re.exec(txt))){ var n=Number(m[1]); if(cited.indexOf(n)<0) cited.push(n); }
+    if(!cited.length) return;
+    if(_refEntries>=Math.max.apply(null,cited)) return;
+    body+='<p class="key" style="margin-top:1.4mm"><b>The references this sheet cites are not printed on it.</b> '+esc2('They are on the record\u2019s References & Source Records tab, numbered as they are numbered here.')+'</p>';
+  })();
   /* what is on the card and not on this sheet, named rather than left silent:
      a reader who cannot see that the blocks exist cannot ask for them */
   var _np=[];

@@ -1601,6 +1601,12 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
    its own width with an automatic left margin: that is what right-aligns it */
 @media(max-width:600px){.paneR .rhead #mdPrint{display:inline-flex;width:auto;margin:0 0 0 auto;align-self:auto}}
 #mdPrintMark{display:none}
+/* the one sentence that says where the reference list is when the sheet does
+   not carry it: never on screen, printed only when the list is not on the
+   paper. Filled at print time by mdPrintRefNote(), which judges every record
+   the same way. */
+#mdPrintRefNote{display:none}
+@media print{#card .card #mdPrintRefNote[data-on]{display:block;border:0.8pt solid #000;padding:2mm 2.5mm;margin:0 0 3mm;font-size:8.6pt;line-height:1.35;break-inside:avoid}}
 @media print{
   /* the running masthead sits in the top margin, so it repeats on every page
      without covering the sheet and without anything being cloned per page */

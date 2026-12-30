@@ -6958,6 +6958,19 @@ function mdEnsurePrint(){
       _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span></div>';
       host.insertBefore(_ph,host.firstChild);
     }
+    /* THE SHEET CITES ITS SOURCES BY NUMBER, AND SAYS SO WHEN THE LIST IS NOT ON
+       IT. The two print controls put the list on the paper; the browser's own
+       print of the page does not, and it prints the open tab alone - so a reader
+       who pressed Ctrl+P took away a composition citing [1] to [7] with no list
+       under it and no word saying where the list was. The note sits under the
+       masthead, prints only on paper and only when the list is not on the sheet,
+       and is filled at print time by mdPrintRefNote(). */
+    if(!host.querySelector('#mdPrintRefNote')){
+      var _rn=document.createElement('div');
+      _rn.id='mdPrintRefNote';
+      var _after=host.querySelector('#mdPrintHead');
+      if(_after&&_after.nextSibling) host.insertBefore(_rn,_after.nextSibling); else host.appendChild(_rn);
+    }
     if(!host.querySelector('#mdPrint')){
       var bar=host.querySelector('.secbar');
       var _pb=document.createElement('button');
@@ -7172,6 +7185,7 @@ function mdPrintWrap(on){
       if(_printCau&&_printCau.length){ _printCau.forEach(function(o){ if(o.el&&o.el.parentNode) o.el.parentNode.removeChild(o.el); tdb.appendChild(o.el); }); }
       if(_printRefs){ if(_printRefs.hd) tdb.appendChild(_printRefs.hd); tdb.appendChild(_printRefs.ol); }
       host.appendChild(tbl);
+      try{ mdPrintRefNote(); }catch(_e){}
     } else if(tbl){
       var back=tbl.querySelector('tbody td'), hd=tbl.querySelector('thead td');
       /* the reference list goes back into its own tab before anything else is
@@ -7199,6 +7213,7 @@ function mdPrintWrap(on){
       if(hd&&hd.firstChild) host.insertBefore(hd.firstChild,tbl);
       while(back&&back.firstChild) host.insertBefore(back.firstChild,tbl);
       if(tbl.parentNode) tbl.parentNode.removeChild(tbl);
+      try{ mdPrintRefNote(); }catch(_e){}
     }
   }catch(e){}
 }
@@ -7261,6 +7276,32 @@ function mdMarkSVG(){
   }catch(e){ return null; }
 }
 window.mdMarkSVG=mdMarkSVG;
+/* the reference list is on the card's Sources tab, which the page's own print
+   does not carry: this fills the one sentence that says so, and leaves it empty
+   when the list is on the sheet - the brief prints it, and the tab-print control
+   moves it onto the paper. Every record is judged the same way: a card that
+   holds a numbered list and does not print it says where it is. */
+function mdPrintRefNote(){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return;
+    var n=document.getElementById('mdPrintRefNote'); if(!n) return;
+    var hasList=!!host.querySelector('.refnumlist li');
+    var wrap=document.getElementById('mdprintwrap');
+    var onSheet=!!(wrap&&wrap.querySelector('.refnumlist li'));
+    var refPanel=null;
+    Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(p){
+      if(p.getAttribute('data-tab')==='References & Source Records') refPanel=p;
+    });
+    var panelOnPaper=!!(refPanel&&getComputedStyle(refPanel).display!=='none'&&!refPanel.hasAttribute('hidden'));
+    if(!hasList||onSheet||panelOnPaper){ n.removeAttribute('data-on'); n.textContent=''; return; }
+    n.textContent='This sheet prints the tab that was open. The numbers on it point to the record\u2019s reference list, which is on the References & Source Records tab of the card and is not printed here.';
+    n.setAttribute('data-on','1');
+  }catch(e){}
+}
+window.mdPrintRefNote=mdPrintRefNote;
+/* the browser's own print, Ctrl+P, never runs the control's code: this is the
+   only hook it gives us, and it fires before the paper is drawn */
+if(window.addEventListener) window.addEventListener('beforeprint',function(){ try{ mdPrintRefNote(); }catch(e){} });
 /* the reference product's only control: the button toggles the panel it names */
 document.addEventListener('click',function(e){
   var t=e.target; if(!t||!t.closest) return;

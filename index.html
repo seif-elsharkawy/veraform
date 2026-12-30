@@ -1601,6 +1601,12 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
    its own width with an automatic left margin: that is what right-aligns it */
 @media(max-width:600px){.paneR .rhead #mdPrint{display:inline-flex;width:auto;margin:0 0 0 auto;align-self:auto}}
 #mdPrintMark{display:none}
+/* the one sentence that says where the reference list is when the sheet does
+   not carry it: never on screen, printed only when the list is not on the
+   paper. Filled at print time by mdPrintRefNote(), which judges every record
+   the same way. */
+#mdPrintRefNote{display:none}
+@media print{#card .card #mdPrintRefNote[data-on]{display:block;border:0.8pt solid #000;padding:2mm 2.5mm;margin:0 0 3mm;font-size:8.6pt;line-height:1.35;break-inside:avoid}}
 @media print{
   /* the running masthead sits in the top margin, so it repeats on every page
      without covering the sheet and without anything being cloned per page */
@@ -23852,6 +23858,15 @@ function briefHTML(){
     [].forEach.call(_boxes,function(bx){ chemHtml+='<div class="chemblk">'+bx.innerHTML+'</div>'; });
   }
   body+=chemHtml;
+  /* THE SHEET NEVER CITES A NUMBER IT DOES NOT PRINT AN ENTRY FOR, AND NEVER
+     LEAVES THAT UNSAID. The list above is copied from the card, so on every
+     record in the tool today this check prints nothing and the sheet is
+     unchanged. It is here because the copy is a copy: a record whose references
+     sit in a block the selectors above do not reach, or one that cites a number
+     and holds no list at all, would otherwise hand the reader a dead number in
+     silence - the one thing a sheet taken to the bench may not do. */
+  var _refEntries=(refs.match(/<li>/g)||[]).length;
+  var _bodyBeforeRefs=body.length;
   if(refs) body+='<h2>References</h2><ol class="refs" style="list-style:none;margin-left:0">'+refs+'</ol>';
   /* THE RECORD'S OWN DOCUMENT LISTS, WHICH ARE NOT THE NUMBERED ONES.
      A documented-composition record keeps its sources in a closed section
@@ -23877,6 +23892,16 @@ function briefHTML(){
     body+='<h2>'+esc2(sec.title)+'</h2><ol class="refs" style="list-style:none;margin-left:0">'+
       sec.lis.map(function(t){ return '<li>'+esc2(t)+'</li>'; }).join('')+'</ol>';
   });
+  /* the check the comment above the reference list promised: every number the
+     sheet prints, against the entries it printed. A number with no entry is
+     named as being on the card's Sources tab rather than left standing alone. */
+  (function(){
+    var cited=[], m, re=/\[(\d+)\]/g, txt=body.slice(0,_bodyBeforeRefs);
+    while((m=re.exec(txt))){ var n=Number(m[1]); if(cited.indexOf(n)<0) cited.push(n); }
+    if(!cited.length) return;
+    if(_refEntries>=Math.max.apply(null,cited)) return;
+    body+='<p class="key" style="margin-top:1.4mm"><b>The references this sheet cites are not printed on it.</b> '+esc2('They are on the record\u2019s References & Source Records tab, numbered as they are numbered here.')+'</p>';
+  })();
   /* what is on the card and not on this sheet, named rather than left silent:
      a reader who cannot see that the blocks exist cannot ask for them */
   var _np=[];
@@ -36296,6 +36321,19 @@ function mdEnsurePrint(){
       _ph.innerHTML='<div class="pm-row"><span class="pm-mark">'+((document.querySelector('header .brandmark')||{}).outerHTML||'')+'</span><span class="pm-brand">Veraform</span></div><div class="pm-line"><b class="pm-api"></b> &middot; <span class="pm-tab"></span></div>';
       host.insertBefore(_ph,host.firstChild);
     }
+    /* THE SHEET CITES ITS SOURCES BY NUMBER, AND SAYS SO WHEN THE LIST IS NOT ON
+       IT. The two print controls put the list on the paper; the browser's own
+       print of the page does not, and it prints the open tab alone - so a reader
+       who pressed Ctrl+P took away a composition citing [1] to [7] with no list
+       under it and no word saying where the list was. The note sits under the
+       masthead, prints only on paper and only when the list is not on the sheet,
+       and is filled at print time by mdPrintRefNote(). */
+    if(!host.querySelector('#mdPrintRefNote')){
+      var _rn=document.createElement('div');
+      _rn.id='mdPrintRefNote';
+      var _after=host.querySelector('#mdPrintHead');
+      if(_after&&_after.nextSibling) host.insertBefore(_rn,_after.nextSibling); else host.appendChild(_rn);
+    }
     if(!host.querySelector('#mdPrint')){
       var bar=host.querySelector('.secbar');
       var _pb=document.createElement('button');
@@ -36510,6 +36548,7 @@ function mdPrintWrap(on){
       if(_printCau&&_printCau.length){ _printCau.forEach(function(o){ if(o.el&&o.el.parentNode) o.el.parentNode.removeChild(o.el); tdb.appendChild(o.el); }); }
       if(_printRefs){ if(_printRefs.hd) tdb.appendChild(_printRefs.hd); tdb.appendChild(_printRefs.ol); }
       host.appendChild(tbl);
+      try{ mdPrintRefNote(); }catch(_e){}
     } else if(tbl){
       var back=tbl.querySelector('tbody td'), hd=tbl.querySelector('thead td');
       /* the reference list goes back into its own tab before anything else is
@@ -36537,6 +36576,7 @@ function mdPrintWrap(on){
       if(hd&&hd.firstChild) host.insertBefore(hd.firstChild,tbl);
       while(back&&back.firstChild) host.insertBefore(back.firstChild,tbl);
       if(tbl.parentNode) tbl.parentNode.removeChild(tbl);
+      try{ mdPrintRefNote(); }catch(_e){}
     }
   }catch(e){}
 }
@@ -36599,6 +36639,32 @@ function mdMarkSVG(){
   }catch(e){ return null; }
 }
 window.mdMarkSVG=mdMarkSVG;
+/* the reference list is on the card's Sources tab, which the page's own print
+   does not carry: this fills the one sentence that says so, and leaves it empty
+   when the list is on the sheet - the brief prints it, and the tab-print control
+   moves it onto the paper. Every record is judged the same way: a card that
+   holds a numbered list and does not print it says where it is. */
+function mdPrintRefNote(){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return;
+    var n=document.getElementById('mdPrintRefNote'); if(!n) return;
+    var hasList=!!host.querySelector('.refnumlist li');
+    var wrap=document.getElementById('mdprintwrap');
+    var onSheet=!!(wrap&&wrap.querySelector('.refnumlist li'));
+    var refPanel=null;
+    Array.prototype.forEach.call(host.querySelectorAll('.mdpanel'),function(p){
+      if(p.getAttribute('data-tab')==='References & Source Records') refPanel=p;
+    });
+    var panelOnPaper=!!(refPanel&&getComputedStyle(refPanel).display!=='none'&&!refPanel.hasAttribute('hidden'));
+    if(!hasList||onSheet||panelOnPaper){ n.removeAttribute('data-on'); n.textContent=''; return; }
+    n.textContent='This sheet prints the tab that was open. The numbers on it point to the record\u2019s reference list, which is on the References & Source Records tab of the card and is not printed here.';
+    n.setAttribute('data-on','1');
+  }catch(e){}
+}
+window.mdPrintRefNote=mdPrintRefNote;
+/* the browser's own print, Ctrl+P, never runs the control's code: this is the
+   only hook it gives us, and it fires before the paper is drawn */
+if(window.addEventListener) window.addEventListener('beforeprint',function(){ try{ mdPrintRefNote(); }catch(e){} });
 /* the reference product's only control: the button toggles the panel it names */
 document.addEventListener('click',function(e){
   var t=e.target; if(!t||!t.closest) return;
