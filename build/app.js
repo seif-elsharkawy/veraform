@@ -8636,6 +8636,99 @@ function trimRefLines(panel){
 /* A block left at card level prints above the panels, on every tab. This is the
    one place that puts such a block into the tab it belongs to, and it is called
    both from the render and from an observer on the card. */
+/* ---- EXCIPIENT INTELLIGENCE: COMPATIBILITY, PER EXCIPIENT -------------------
+   His 27 Dec spec, §5, asks for excipient intelligence per excipient and, in
+   particular, that three different things are never printed as one: a documented
+   incompatibility, a potential compatibility risk, and no evidence found - with
+   his own rule attached, that the absence of a reported incompatibility is not
+   proof of compatibility.
+
+   Most of what §5 lists is already printed on the row itself: the function, the
+   reason the row exists, the published band with the document that gives it and
+   the number that points at its entry, and whether the level is the document's
+   figure or this tool's proposal. None of that is repeated here. What is printed
+   here is the one thing no row can say: which excipients the record's own
+   cautions name, which ones nothing is recorded for, and what this tool does not
+   hold. The cautions are not quoted again - they print in full above, in the same
+   tab, and this block points at them.
+   The tool does not classify a caution by reading its wording. A regex over a
+   scientist's sentence would be this card making a claim about a source, and a
+   wrong label there is exactly what it may not do. So the caution is named as the
+   record's own, the three-way rule is stated in words, and each excipient lands
+   in one of the two states the record can actually support: named in its
+   cautions, or nothing recorded. */
+function excipientCompatBlock(a){
+  if(!a) return '';
+  var rows=((typeof S!=='undefined'&&S.form==='capsule'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]))||[];
+  var exc=[], seen={};
+  rows.forEach(function(r){
+    if(!r||!r[0]) return;
+    if(/^active$/i.test(String(r[1]||''))) return;
+    var nm=String(r[0]).replace(/\s*\([^)]*\)\s*$/,'').trim();
+    var k=nm.toLowerCase();
+    if(!nm||seen[k]) return;
+    seen[k]=1; exc.push(nm);
+  });
+  if(!exc.length) return '';
+  var caut=(a.cautions||[]).map(function(c){ return String(c||''); }).join(' \u2022 ');
+  function esc1(t){ return String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  /* A NAME IS MATCHED WHOLE, OR BY ITS HEAD ONLY WHEN THE REST IS A GRADE.
+     "Carbomer (Carbopol 980 NF)" is named in a caution as "Carbomer", so the head
+     has to count. "Sodium starch glycolate" is not named by a caution that says
+     "sodium" about something else, so a bare first word cannot count on its own:
+     the head is used only where what follows it is a grade - a token carrying a
+     digit or set in capitals - which is what makes "MCC PH102" a name and
+     "sodium starch glycolate" three words. A false positive here would be this
+     block telling a reader the record names an excipient it does not. */
+  var named=[], rest=[];
+  exc.forEach(function(nm){
+    var parts=String(nm).split(/[\s\/]+/).filter(Boolean);
+    var head=parts[0]||'';
+    var tail=parts.slice(1).join(' ');
+    var grade=tail&&(/\d/.test(tail)||/[A-Z]{2,}/.test(tail));
+    var hit=false;
+    try{
+      if(nm.length>3&&new RegExp('\\b'+esc1(nm)+'\\b','i').test(caut)) hit=true;
+      else if(grade&&head.length>2&&new RegExp('\\b'+esc1(head)+'\\b','i').test(caut)) hit=true;
+    }catch(e){ hit=false; }
+    (hit?named:rest).push(nm);
+  });
+  var h='<div class="excint" data-excint="1">';
+  h+='<div class="excinth">Compatibility, per excipient</div>';
+  if(named.length){
+    h+='<p><b>Named in this record\u2019s own cautions:</b> '+named.map(function(x){ return esc(x); }).join(', ')+
+       '. The cautions themselves are printed above, in full, and this block does not restate them.</p>';
+  }
+  if(rest.length){
+    h+='<p><b>Nothing recorded:</b> no incompatibility is recorded in this record\u2019s sources for '+
+       rest.map(function(x){ return esc(x); }).join(', ')+
+       '. That is not a finding that none exists.</p>';
+  }
+  h+='<p class="excinrule">This tool keeps three things apart and does not merge them: a <b>documented incompatibility</b>, where a source states one; a <b>potential compatibility risk</b>, where a source states an effect to measure rather than an incompatibility; and <b>no evidence found</b>, which is what the second line above reports. An excipient no source names is not cleared here, and nothing in this block is a compatibility study: this tool holds no measured interaction data for this record, and no alternative-excipient list. Where a row\u2019s own note names a substitution, that note says so on the row.</p>';
+  h+='</div>';
+  return h;
+}
+/* the block lives under the Cautions it points at, and is rebuilt on every
+   render: a stale copy would describe a composition the reader has changed */
+function placeExcipCompat(){
+  try{
+    var host=document.querySelector('#card .card'); if(!host) return;
+    var pan=host.querySelector('.mdpanel[data-tab="Risk Assessment"]'); if(!pan) return;
+    var a=(window.S&&S.id)?((window.byId&&byId[S.id])||((window.DATA||[]).filter(function(x){return x.id===S.id;})[0]||null)):null;
+    if(!a) return;
+    var old=pan.querySelector('[data-excint]'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    var html=excipientCompatBlock(a); if(!html) return;
+    var sec=null;
+    Array.prototype.forEach.call(pan.querySelectorAll('details.csect'),function(d){
+      if(sec) return;
+      if(/^Cautions/i.test(String((d.querySelector('summary')||{}).textContent||''))) sec=d;
+    });
+    var box=sec?(sec.querySelector('.csectbody')||sec):null;
+    if(!box) return;
+    box.insertAdjacentHTML('beforeend',html);
+  }catch(e){}
+}
+window.excipientCompatBlock=excipientCompatBlock;
 function sweepLoose(host){
   if(!host) return;
   /* Anything left loose at card level prints above the panels, on every tab: a
@@ -8714,6 +8807,7 @@ function tidyTabs(){
   }catch(e){}
   var src=host.querySelector('.mdpanel[data-tab="References & Source Records"]');
   if(src) tidySourcesPanel(src);
+  try{ placeExcipCompat(); }catch(e){}
   try{ trimRefLines(); }catch(e){}
 }
 /* The Sources tab was a row of collapsible drawers with the same material open

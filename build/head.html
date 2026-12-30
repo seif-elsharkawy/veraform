@@ -2010,6 +2010,17 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .refblock .rbbfoot .rbsrcnote{display:inline!important;margin:0!important;font-size:10px!important}
 .refblock .rbbjump{font:inherit!important;font-size:10px!important;letter-spacing:.04em!important;font-weight:800!important;color:var(--acc)!important;background:none!important;border:0!important;padding:0!important;margin:6px 0 0!important;cursor:pointer!important;text-align:left!important}
 .refblock .rbbjump::after{content:" \2192"}
+/* ---- excipient intelligence: compatibility, per excipient ------------------
+   A block under the Cautions it points at. Quiet by design: it carries one
+   label, at most two lists and one rule, and no colour of its own, because it
+   sits inside a section a reader opens to think, not to be warned. */
+.excint{margin:10px 0 0!important;padding:9px 11px 10px!important;border:1px solid var(--line)!important;border-left:3px solid var(--line)!important;border-radius:5px!important;background:#fbfcfd!important;font-size:12px!important;line-height:1.45!important}
+.excint .excinth{font-size:9px!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-weight:800!important;color:var(--mut)!important;margin:0 0 4px!important}
+.excint p{margin:0 0 5px!important}
+.excint p:last-child{margin:0!important}
+.excint .excinrule{color:var(--mut)!important;font-size:11px!important}
+.excint .excinrule b{color:var(--ink)!important}
+@media(max-width:520px){.excint{padding:8px 9px 9px!important;font-size:11.5px!important}}
 @media(max-width:520px){
   .refblock .rbbrow{display:block!important}
   .refblock .rbbk{display:block!important;flex:none!important;padding:3px 0 0!important}
