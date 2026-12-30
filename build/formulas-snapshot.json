@@ -6865,9 +6865,12 @@
    "s-cn7frchtzr",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-park2010xx",
+   "s-krishn2010",
+   "s-boerse2015"
   ],
-  "sol": "Practically insoluble in water (about 0.02 mg/mL at pH 7). It is a weak acid with a pKa about 4.7, so it only dissolves above pH 6.5 and absorption depends on intestinal pH.",
+  "sol": "Practically insoluble in water, and the pH dependence is the supported part: it is a weak acid that dissolves better as pH rises. The figures this record used to carry - about 0.02 mg/mL at pH 7, a pKa of 4.7, and dissolving only above pH 6.5 - are not sourced in this set, so they are not stated here as measurements.",
   "coatName": "No coat: the patent prints no coating step for Example 3",
   "capsule": {
    "refs": [],
@@ -7279,15 +7282,19 @@
    "s-lohodu332l",
    "s-cq23znjdtn",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-charoo2022",
+   "s-gumien2019",
+   "s-kelleh2020"
   ],
   "sol": "Freely soluble in water; solubility is pH-independent between pH 2 and 9.",
   "basis": "Excipient list from the sitagliptin phosphate tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 100 mg sitagliptin tablet is published - EP 3 102 187 B1, Examples 5-7, printed in milligrams per tablet - and it is built on sitagliptin hydrochloride monohydrate, 108.95 mg for the 100 mg dose, while this record is the phosphate monohydrate at 128.5 mg, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "cautions": [
    "Dibasic calcium phosphate anhydrous is the reference filler; the dihydrate carries water into the tablet, so use the anhydrous grade.",
    "A biowaiver is allowed for this product, which means dissolution is the only quality attribute separating a good batch from a bad one.",
-   "Do not wet granulate: the phosphate salt plus water plus heat is a hydrolysis route you do not need.",
-   "The film coat is thin (about 2-3%): a heavy coat adds weight and nothing else at this drug load."
+   "Do not wet granulate. The mechanism is this record's inference rather than a measured finding: no paper here shows the phosphate salt hydrolysing inside a tablet, and what is documented is fast degradation in strong acid and alkali (Gumieniczek et al. 2019).",
+   "The film coat is thin (about 2-3%): a heavy coat adds weight and nothing else at this drug load.",
+   "The filler choice is documented: sitagliptin reacts with lactose, mannitol, fumaric acid and magnesium stearate, some of them without stress (Gumieniczek et al. 2019). Dibasic calcium phosphate anhydrous with microcrystalline cellulose avoids all four, which is why this formula uses them."
   ],
   "bandUnits": {
    "Sodium stearyl fumarate": "%",
@@ -10172,7 +10179,7 @@
    "تلميسارتان",
    "ميكارديس"
   ],
-  "ph": "Stable as the free acid. Dissolution, not stability, is the pH-sensitive step.",
+  "ph": "Stable as the free acid. Dissolution, not stability, is the pH-sensitive step. The record states no polymorph, and telmisartan has at least three crystalline modifications (Dinnebier et al. 2000); that paper was reachable at title level only here, so it is a pointer rather than a finding.",
   "_meta": {
    "order": 40,
    "revision": 2,
@@ -10183,7 +10190,10 @@
   },
   "refs": [
    "s-x5ag5mqzy5",
-   "s-32zlmy7dhr"
+   "s-32zlmy7dhr",
+   "s-marasi2013",
+   "s-ruizpi2018",
+   "s-dinneb2000"
   ],
   "bandUnits": {
    "Magnesium stearate USP-NF": "mg",
@@ -12223,12 +12233,13 @@
    "The patent states “150 mg of the homogenous mixture is compressed into tablets”. It never uses the words tablet weight, and this card says so wherever it reports the figure. The rows sum to the same 150.0 mg.",
    "The patent prints each amount and each percentage; the amounts add to exactly 150.0 mg and the printed percentages add to 99.9%, because the document rounds each to one decimal. Both are printed here and neither is corrected.",
    "Example 1’s tablets are not coated: the film coat is Example 1a’s and is not part of this composition. The tablets Example 1 reports measure 10.0-10.2 mm by 5.2-5.4 mm by 3.3-3.9 mm.",
-   "The bands on the rows are the patent’s own preferred ranges for this combination, quoted on each row; every row sits inside its own band."
+   "The bands on the rows are the patent’s own preferred ranges for this combination, quoted on each row; every row sits inside its own band.",
+   "The crospovidone is the defensible superdisintegrant here: it keeps its swelling in acid where croscarmellose sodium does not (Zhao et al. 2005)."
   ],
   "twCompressed": "150 mg of the homogenous mixture is compressed into tablets using ovaloid punches (10×5.2 mm)",
   "cls": "Angiotensin II receptor blocker + thiazide diuretic",
   "dose": "One tablet of Example 1: valsartan 80.0 mg with hydrochlorothiazide 12.5 mg",
-  "ph": "Not stated in this document.",
+  "ph": "Not stated in the patent for this example. What is known: hydrochlorothiazide hydrolyses (Mollica et al. 1969), and ARB/thiazide tablets are moisture-sensitive enough to be packed in an aluminium blister - that evidence is on losartan rather than valsartan (Lusina et al. 2005), so it is an extension to this record.",
   "challenge": "Valsartan is of low density and bulky, so a tablet of a practical size needs roller compaction of the blend before compression (the patent's own method).",
   "bandUnits": {
    "Crospovidone (polyvinylpyrrolidone)": "%",
@@ -12239,10 +12250,14 @@
   "tw": 150,
   "basis": "Published formula, exactly as Example 1 of US 6,485,745 B1 states it for a 150.0 mg tablet",
   "refs": [
-   "s-7orhao5hwv"
+   "s-7orhao5hwv",
+   "s-gupta2023x",
+   "s-zhao2005xx",
+   "s-lusina2005",
+   "s-mollic1969"
   ],
   "id": "valsartan-hctz",
-  "sol": "Not stated in this document.",
+  "sol": "Not stated in the patent for this example. Hydrochlorothiazide hydrolyses (Mollica et al. 1969) and valsartan is a weak acid whose solubility rises with pH, so the two actives are pH-sensitive in different directions; no measured solubility for this composition is recorded.",
   "factor": 1,
   "process": "Roller compaction: blend, sieve, pre-blend, compact at 25-65 kN and 1.3-7.5 rpm, sieve again, add the remaining magnesium stearate, final blend, compress 150 mg with ovaloid punches 10 x 5.2 mm",
   "_meta": {

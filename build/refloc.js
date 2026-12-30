@@ -666,7 +666,11 @@ var REFLOC_MORE13={
    "loc": "p.7, Example 1",
    "what": "Example 1 on printed page 7, the 150.0 mg tablet: valsartan 80.0 mg (53.3%), hydrochlorothiazide 12.5 mg (8.3%), colloidal anhydrous silica 1.5 mg (1.0%), microcrystalline cellulose 31.5 mg (21.0%), crospovidone 20.0 mg (13.3%), magnesium stearate 4.5 mg (3.0%), with the 300.0 mg tablet of Example 2 beside it",
    "read": "2026-12-29"
-  }
+  },
+  "s-gupta2023x": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for process: valsartan powder has an angle of repose above 40 degrees and needs granulation before tabletting"},
+  "s-zhao2005xx": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for Crospovidone row: sodium starch glycolate and croscarmellose lose swelling in acid, crospovidone does not because it is nonionic"},
+  "s-lusina2005": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for a moisture statement the card lacks: ARB/thiazide tablets were moisture-sensitive and needed OPA/Al/PVC//Al blisters"},
+  "s-mollic1969": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the chemistry behind the blank ph field: hydrochlorothiazide hydrolyses"}
  }
 };
 (function(){for(var k in REFLOC_MORE13){REFLOC[k]=REFLOC[k]||{};for(var s13 in REFLOC_MORE13[k]){REFLOC[k][s13]=REFLOC_MORE13[k][s13];}}})();
@@ -756,7 +760,9 @@ var REFLOC_MORE16={
    "loc": "Table 1, row 343",
    "what": "row 343 of Table 1, the table of 382 products: telmisartan, trade name Micardis, BCS class 2",
    "read": "2026-12-29"
-  }
+  },
+  "s-marasi2013": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, Arginine row: alkalizer screening is what fixed telmisartan solubility and dissolution"},
+  "s-ruizpi2018": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for bcs II confirmed from measured solubility and permeability, dissolution-method caution: two generics failed BE and dissolution separated them"}
  }
 };
 (function(){for(var k in REFLOC_MORE16){REFLOC[k]=REFLOC[k]||{};for(var s16 in REFLOC_MORE16[k]){REFLOC[k][s16]=REFLOC_MORE16[k][s16];}}})();
@@ -1309,14 +1315,20 @@ var REFLOC_MORE38={
    "loc": "the valsartan product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's valsartan records, among them TAREG, ADWIVALSAR, IDISARTAN, PRESSVAL, LASAROMEP, DISARTAN, CARDOVALDON and SARANGIOT, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-park2010xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for sol: untreated valsartan dissolves poorly at low pH; only a 1:5 poloxamer dispersion gave release across pH 1.2-6.8"},
+  "s-krishn2010": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for ph: significant degradation under acid and oxidative stress, seven impurities separated"},
+  "s-boerse2015": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line, cautions[0]: ribbon and granule properties shift with API concentration at high drug load"}
  },
  "sitagliptin": {
   "s-3vxk4jownd": {
    "loc": "the sitagliptin product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's sitagliptin records, among them JANUVIA, JANAGLIP, DIBACURE, GLAPTIVIA, GLIPTADALO and PHARMABETIC, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-charoo2022": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the BCS class, the second caution"},
+  "s-gumien2019": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line, new caution: lactose, mannitol, fumaric acid and magnesium stearate all react with sitagliptin"},
+  "s-kelleh2020": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for process: a sitagliptin phosphate combination granulated by melt, no water"}
  },
  "empagliflozin": {
   "s-3vxk4jownd": {

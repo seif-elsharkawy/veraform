@@ -400,7 +400,8 @@
    "sol": [["Practically insoluble in water; solubility rises with pH, which is why the formulation carries arginine.", "ls", "s-x5ag5mqzy5"]],
    "ph": [
     ["Stable as the free acid.", "ec"],
-    ["Dissolution, not stability, is the pH-sensitive step.", "mi"]
+    ["Dissolution, not stability, is the pH-sensitive step.", "mi"],
+    ["The record states no polymorph, and telmisartan has at least three crystalline modifications (Dinnebier et al. 2000); that paper was reachable at title level only here, so it is a pointer rather than a finding.", "ls", "s-dinneb2000"]
    ],
    "challenge": [["A 10% drug load on a 200 mg tablet with an API that barely dissolves, needs an alkaline micro-environment, and tastes bitter enough to need masking in a tablet that dissolves in the mouth.", "ls", "s-x5ag5mqzy5"]],
    "process": [["Dry granulation (the paper's method A), or direct compression", "ls", "s-x5ag5mqzy5"]]
@@ -610,8 +611,8 @@
    "cls": [["Angiotensin II receptor blocker + thiazide diuretic", "ec"]],
    "bcs": [["not stated in this document", null]],
    "dose": [["One tablet of Example 1: valsartan 80.0 mg with hydrochlorothiazide 12.5 mg", "ls", "s-7orhao5hwv"]],
-   "sol": [["Not stated in this document.", null]],
-   "ph": [["Not stated in this document.", null]],
+   "sol": [["Not stated in the patent for this example.", null], ["Hydrochlorothiazide hydrolyses (Mollica et al. 1969) and valsartan is a weak acid whose solubility rises with pH, so the two actives are pH-sensitive in different directions; no measured solubility for this composition is recorded.", "ls", "s-mollic1969"]],
+   "ph": [["Not stated in the patent for this example.", null], ["What is known: hydrochlorothiazide hydrolyses (Mollica et al. 1969), and ARB/thiazide tablets are moisture-sensitive enough to be packed in an aluminium blister - that evidence is on losartan rather than valsartan (Lusina et al. 2005), so it is an extension to this record.", "ls", "s-mollic1969"]],
    "challenge": [["Valsartan is of low density and bulky, so a tablet of a practical size needs roller compaction of the blend before compression (the patent's own method).", "ls", "s-7orhao5hwv"]],
    "process": [["Roller compaction: blend, sieve, pre-blend, compact at 25-65 kN and 1.3-7.5 rpm, sieve again, add the remaining magnesium stearate, final blend, compress 150 mg with ovaloid punches 10 x 5.2 mm", "ls", "s-7orhao5hwv"]]
   },
