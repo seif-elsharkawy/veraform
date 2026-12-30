@@ -1194,3 +1194,178 @@ test.describe('the trial manager', () => {
     await expect(row).toContainText('hazy');
   });
 });
+
+// ---------------------------------------------------------------------------
+// the versions of one composition
+// ---------------------------------------------------------------------------
+
+// A record carries one composition at a time; a saved trial carries the copy it
+// was run on. Comparing those is the other half of item 8, and four promises are
+// tested here by doing the thing and reading what the page did:
+//
+//   * the composition the record carries now and the copy a trial was run on are
+//     set side by side, and the rows that moved, appeared or went are marked;
+//   * the comparison reads stored data on both sides - the record's own
+//     composition is not rewritten by looking at it, and no new figure is
+//     printed;
+//   * a trial saved before the tool copied the composition into a trial reads as
+//     "not recorded" on every row, and is never treated as equal;
+//   * the sentence that names a next variable is labelled a recommendation and
+//     carries the reason it is being made.
+
+const VER_RECORD = 'paracetamol';
+
+// The trial seeds are built from the record's own composition as the page holds
+// it, so the comparison is against real rows rather than a fixture that could
+// drift away from the record it claims to be about.
+async function seedVersionTrials(page) {
+  await page.goto(`${BASE_URL}${APP}#api=${VER_RECORD}`);
+  await expect(card(page)).toBeVisible();
+  await page.evaluate((id) => {
+    const rec = (window.DATA || []).find((x) => x.id === id);
+    const rows = ((rec && rec.formula) || []).map((r) => ({
+      name: String(r[0]),
+      pct: r[2] == null ? null : Number(r[2]),
+    }));
+    const snap = rows
+      .filter((r) => r.name !== 'Copovidone (Kollidon VA 64)')
+      .map((r) => (r.name.indexOf('Microcrystalline') === 0 ? { name: r.name, pct: 22 } : r));
+    snap.push({ name: 'Pregelatinised starch', pct: 3.5 });
+    const readings = [{ test: 'Dissolution, single (30 min)', limit: 'Q 80%', value: 88, verdict: 'pass' }];
+    const t1 = {
+      n: 1,
+      id: 'e-verone-aaaa',
+      trialId: 'T-verone-aaaa',
+      savedAt: '2026-12-28 10:12 (+02:00 local)',
+      formulaAtTrial: { v: 'f-1a2b3c4d', rows: snap },
+      batch: snap,
+      readings,
+      result: { status: 'readings', readings, judged: ['Dissolution, single (30 min)'], outside: [], verdicts: [] },
+      cloud: 'local',
+    };
+    const t2 = {
+      n: 2,
+      id: 'e-vertwo-bbbb',
+      trialId: 'T-vertwo-bbbb',
+      savedAt: '2026-12-23 09:40 (+02:00 local)',
+      readings,
+      result: { status: 'readings', readings, judged: ['Dissolution, single (30 min)'], outside: [], verdicts: [] },
+      cloud: 'local',
+    };
+    localStorage.setItem('veraform.trials.v1', JSON.stringify({ [id]: [t1, t2] }));
+  }, VER_RECORD);
+}
+
+test.describe('the versions of one composition', () => {
+  test('the record now and the copy a trial was run on are compared row by row, and the rows that moved are marked', async ({
+    page,
+    context,
+  }) => {
+    await routePage(context);
+    await seedVersionTrials(page);
+    await openTrialsTab(page, VER_RECORD);
+
+    // the record's own composition, before anything is compared
+    const before = await page.evaluate(
+      (id) => JSON.stringify(((window.DATA || []).find((x) => x.id === id) || {}).formula || []),
+      VER_RECORD,
+    );
+
+    await card(page).locator('.tmgrdet > summary').first().click();
+    await card(page).locator('[data-vsnow="T-verone-aaaa"]').click();
+
+    const block = card(page).locator('[data-verout] [data-vercmp]');
+    await expect(block).toBeVisible();
+    await expect(block).toContainText('Versions of this composition');
+
+    // one row per component, and the three kinds of change are each marked
+    const moved = block.locator('[data-verrow]', { hasText: 'Microcrystalline cellulose' }).first();
+    await expect(moved).toHaveClass(/vchg/);
+    await expect(moved).toContainText('19.57%');
+    await expect(moved).toContainText('22.00%');
+    await expect(moved.locator('.vtag')).toHaveText(/moved/i);
+
+    const went = block.locator('[data-verrow]', { hasText: 'Copovidone (Kollidon VA 64)' }).first();
+    await expect(went).toHaveClass(/vchg/);
+    await expect(went.locator('.vtag')).toHaveText(/went/i);
+
+    const appeared = block.locator('[data-verrow]', { hasText: 'Pregelatinised starch' }).first();
+    await expect(appeared).toHaveClass(/vchg/);
+    await expect(appeared.locator('.vtag')).toHaveText(/appeared/i);
+
+    // a row that did not move is not marked
+    const same = block.locator('[data-verrow]', { hasText: 'Magnesium stearate' }).first();
+    await expect(same).not.toHaveClass(/vchg/);
+
+    // the change is also said in words, with both stored levels and no computed
+    // distance between them
+    const changes = block.locator('[data-verchange]');
+    await expect(changes).toHaveCount(3);
+    await expect(changes.first()).toContainText('19.57%');
+    await expect(changes.first()).toContainText('22.00%');
+
+    // the next variable is labelled a recommendation and says why
+    const rec = block.locator('[data-recommendation]');
+    await expect(rec).toContainText(/recommendation, not a finding/i);
+    await expect(rec).toContainText(/change one level at a time|change only/i);
+    await expect(rec.locator('[data-why]')).toContainText(/why this is suggested/i);
+
+    // and looking at the comparison changed nothing on the record
+    const after = await page.evaluate(
+      (id) => JSON.stringify(((window.DATA || []).find((x) => x.id === id) || {}).formula || []),
+      VER_RECORD,
+    );
+    expect(after, 'the comparison rewrote the record it was reading').toBe(before);
+  });
+
+  test('two trials and the record are compared as three versions', async ({ page, context }) => {
+    await routePage(context);
+    await seedVersionTrials(page);
+    await openTrialsTab(page, VER_RECORD);
+
+    const picks = card(page).locator('[data-cmp-pick]');
+    await expect(picks).toHaveCount(2);
+    await picks.nth(0).check();
+    await picks.nth(1).check();
+    await card(page).locator('[data-ver-run]').click();
+
+    const block = card(page).locator('[data-verout] [data-vercmp]');
+    await expect(block).toBeVisible();
+    await expect(block.locator('.vverhead')).toContainText('The record now');
+    await expect(block.locator('.vverhead')).toContainText('Trial 1');
+    await expect(block.locator('.vverhead')).toContainText('Trial 2');
+    // the third column carries no composition, and says so in its own head
+    await expect(block.locator('.vverhead')).toContainText('composition not recorded with this trial');
+  });
+
+  test('a trial with no composition snapshot reads as not recorded, and is not compared as equal', async ({
+    page,
+    context,
+  }) => {
+    await routePage(context);
+    await seedVersionTrials(page);
+    await openTrialsTab(page, VER_RECORD);
+
+    await card(page).locator('.tmgrdet > summary').nth(1).click();
+    await card(page).locator('[data-vsnow="T-vertwo-bbbb"]').click();
+
+    const block = card(page).locator('[data-verout] [data-vercmp]');
+    await expect(block).toBeVisible();
+    // every row of that column reads as not recorded
+    const rows = block.locator('[data-verrow]');
+    const n = await rows.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await expect(rows.nth(i)).toContainText('not recorded');
+    }
+    await expect(block).toContainText('composition not recorded with this trial');
+    // it is not called unchanged, and no level is claimed to be the same
+    await expect(block).not.toContainText('At the same level in every version');
+    await expect(block.locator('[data-verchange]')).toHaveCount(0);
+    // and no next variable is recommended from a comparison with one side
+    const rec = block.locator('[data-recommendation]');
+    await expect(rec).toContainText(/recommendation, not a finding/i);
+    await expect(rec).toContainText(/only one version here carries a composition/i);
+    await expect(rec.locator('[data-why]')).toContainText(/why this is suggested/i);
+  });
+});

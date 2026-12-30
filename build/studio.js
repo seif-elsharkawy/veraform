@@ -3756,7 +3756,220 @@ function trialCompareHTML(a,e1,e2){
   } else {
     sugg='the composition as made is the same in both trials, so a difference between the readings is not a composition change. Whether it is the batch, the process or the measurement is not recorded here.';
   }
-  h+='<div class="trow" data-suggestion="1"><b>Suggestion, not a finding:</b> '+esc(sugg)+'</div>';
+  var why;
+  if(moved.length===1&&changes.length===1) why='it is the only composition level that differs between these two trials';
+  else if(changes.length) why='the two batches differ in '+changes.length+' composition levels at once, so no reading here can be attributed to any one of them';
+  else why='the composition as made is the same in both trials, so there is no composition change to test';
+  h+='<div class="trow" data-suggestion="1" data-recommendation="1"><b>Suggestion, not a finding (a recommendation for the next trial):</b> '+esc(sugg)+' <span class="tcite" data-why="1">Why this is suggested: '+esc(why)+'.</span></div>';
+  h+='</div>';
+  return h;
+}
+/* ---- versions of one composition ----------------------------------------
+   A record carries one composition at a time, and a saved trial carries the
+   copy of it that the trial was run on. Those copies are the versions this
+   block compares: the composition the record carries now is one column, and a
+   trial's copy is another, so two or more of them can be read side by side
+   without storing anything new and without inventing a version number the
+   record never had.
+
+   What it does, and what it refuses to do:
+
+   * Both sides are read, never derived. No percentage, mass or verdict is
+     recomputed here: a level that moved is printed as the two levels that were
+     stored, not as a difference this code worked out, because a difference is
+     a new number and this page does not print numbers it made up.
+   * A trial with no copy is not treated as equal. A trial saved before the
+     tool copied the composition into the entry has nothing to compare, and its
+     column says so on every row instead of reading as unchanged.
+   * Components are matched by name and by nothing else. Two versions that name
+     one substance differently print as one row gone and one row appeared, and
+     the block says that is what it is rather than claiming the two names are
+     one substance.
+   * The one sentence that suggests a next variable is labelled a
+     recommendation and carries the reason it is being made. It is not a
+     finding: nothing here turns a difference into a cause.
+*/
+var _VER_CMP={};
+function verColumnOfRecord(a){
+  var v=formulaVersionOf(a)||{}, rows=v.rows||[];
+  return {kind:'record',id:'now',label:'The record now',sub:v.v||null,rows:rows,state:(rows.length?'rows':'empty'),entry:null};
+}
+function verColumnOfTrial(e){
+  var fv=(e&&e.formulaAtTrial)||null, rows=(fv&&fv.rows)||null;
+  return {kind:'trial',id:trialIdOf(e),label:'Trial '+((e&&e.n!=null)?String(e.n):''),sub:(fv&&fv.v)||null,
+          rows:rows||[],state:(!fv?'none':(((rows||[]).length)?'rows':'empty')),entry:e||null};
+}
+function verNameOf(c){
+  if(!c) return '';
+  if(c.kind==='record') return 'the record now';
+  return 'trial '+String((c.entry&&c.entry.n)!=null?c.entry.n:'')+' ('+c.id+')';
+}
+function verKeyOf(n){
+  return (typeof cmpKey==='function')?cmpKey(n):String(n||'').toLowerCase().replace(/\s+/g,' ').trim();
+}
+/* every component any version carries, in the order the versions print them,
+   so a row keeps the place the record gives it */
+function verRowNames(cols){
+  var order=[], seen={}, names={};
+  cols.forEach(function(c){
+    if(c.state!=='rows') return;
+    (c.rows||[]).forEach(function(r){
+      var k=verKeyOf(r&&r.name); if(!k) return;
+      if(!seen[k]){ seen[k]=1; order.push(k); names[k]=String((r&&r.name)||''); }
+      else if(String((r&&r.name)||'').length>names[k].length) names[k]=String((r&&r.name)||'');
+    });
+  });
+  return order.map(function(k){ return {k:k,name:names[k]}; });
+}
+/* one cell: whether that version carries the component at all, and the level it
+   prints. A version that does not carry a component, one that carries it with
+   no percentage, and one that recorded nothing at all are three different
+   absences, and they are printed differently. */
+function verCellOf(c,k){
+  if(!c||c.state!=='rows') return {present:false,nr:true,pct:null};
+  var hit={present:false,nr:false,pct:null};
+  (c.rows||[]).forEach(function(r){
+    if(verKeyOf(r&&r.name)!==k) return;
+    hit.present=true;
+    hit.pct=(r.pct==null||!isFinite(Number(r.pct)))?null:Number(r.pct);
+  });
+  return hit;
+}
+/* the column the others are read against: the first one that carries a
+   composition. It is the record now whenever the record prints one. */
+function verBaseIndex(cols){
+  for(var i=0;i<cols.length;i++){ if(cols[i].state==='rows') return i; }
+  return -1;
+}
+function verRelation(base,cell){
+  if(cell.nr) return 'nr';
+  if(base.present&&!cell.present) return 'went';
+  if(!base.present&&cell.present) return 'appeared';
+  if(base.present&&cell.present&&base.pct!==cell.pct) return 'moved';
+  return 'same';
+}
+function verPctText(cell){
+  if(!cell||!cell.present) return '';
+  return (cell.pct==null)?'no percentage printed':(f2(cell.pct)+'%');
+}
+/* one change, in words. The two stored levels are printed; the distance between
+   them is not, because that distance would be a number this code computed. */
+function verChangeText(ch,noName){
+  var b=verPctText(ch.base), c=verPctText(ch.cell), bn=verNameOf(ch.baseCol), cn=verNameOf(ch.col);
+  var lead=noName?'':(ch.name+': ');
+  if(ch.kind==='appeared') return lead+'not in '+bn+', '+c+' in '+cn+'.';
+  if(ch.kind==='went') return lead+b+' in '+bn+', not in '+cn+'.';
+  return lead+b+' in '+bn+', '+c+' in '+cn+'.';
+}
+function verPickNote(ids){
+  ids=ids||[];
+  if(!ids.length) return 'Pick one or two trials to set beside the record\u2019s composition now.';
+  return 'Set beside the record now: '+ids.join(' and ')+'.';
+}
+/* the sentence that names a next variable. It says what it is, and it says why
+   it is being said: a recommendation with no reason is a finding wearing a
+   different word. */
+function verRecommendation(cols,rows,changes,baseIdx,skipped){
+  var h='<div class="trow" data-recommendation="1"><b>Recommendation, not a finding:</b> ';
+  var body='', why='', caveat='';
+  if(!rows.length||baseIdx<0){
+    body='none from this comparison, because no version here carries a composition.';
+    why='a next variable is chosen from what differs between two compositions, and there is no composition on either side to read a difference from.';
+  } else if(cols.filter(function(c){ return c.state==='rows'; }).length<2){
+    body='none from this comparison: only one version here carries a composition, so there is nothing to read a difference against.';
+    why='a difference is read between two compositions, and one side of this comparison holds none.';
+  } else if(!changes.length){
+    body='none from this comparison: the compositions are the same in every column that carries one. A difference in readings between these trials is therefore not a composition change.';
+    why='every component sits at the same level in every version, so there is no composition change for a next trial to make.';
+  } else if(changes.length===1){
+    var ch=changes[0];
+    if(ch.kind==='appeared') body='in the next trial add '+ch.name+' at '+verPctText(ch.cell)+', and hold every other level where it is.';
+    else if(ch.kind==='went') body='in the next trial leave '+ch.name+' out, as '+verNameOf(ch.col)+' does, and hold every other level where it is.';
+    else body='in the next trial change only '+ch.name+', from '+verPctText(ch.base)+' to '+verPctText(ch.cell)+', and hold every other level where it is.';
+    why='it is the only component that differs between these versions, so a trial that changes only it is the one that would show its effect. This tool has measured nothing here.';
+  } else {
+    body='change one level at a time. In the order the composition prints them, the first of the '+changes.length+' differences is '+changes[0].name+': '+verChangeText(changes[0],true);
+    why='these versions differ in '+changes.length+' components at once, so no reading can be attributed to any one of them, and nothing here ranks them; the order above is the order the composition itself prints.';
+  }
+  h+=esc(body);
+  h+='<div class="tcite" data-why="1">Why this is suggested: '+esc(why)+'</div>';
+  if(skipped.length){
+    caveat='This reads only the versions that carry a composition: '+skipped.map(function(c){ return c.label+' ('+c.id+')'; }).join(', ')+' '+(skipped.length===1?'carries':'carry')+' none, and '+(skipped.length===1?'is':'are')+' not read as unchanged.';
+    h+='<div class="tcite">'+esc(caveat)+'</div>';
+  }
+  h+='</div>';
+  return h;
+}
+/* the block: one column per version, one row per component, the rows that
+   differ marked, and the changes listed in words underneath. */
+function versionCompareHTML(a,cols){
+  cols=(cols||[]).filter(function(c){ return !!c; });
+  var h='<div class="vver" data-vercmp="1">';
+  h+='<div class="tvt">Versions of this composition</div>';
+  if(cols.length<2){
+    h+='<div class="trow">Two versions are needed to compare. Pick a trial above, or open one in the list and press its own comparison.</div></div>';
+    return h;
+  }
+  var bi=verBaseIndex(cols);
+  h+='<div class="tcite">Each column is the composition one version carries, read as it is stored: the record as it stands now, and the copy each trial was saved with. Nothing here is recalculated, and no level is adjusted to make the columns line up. Levels are compared as % w/w, the figure a trial\u2019s copy holds; the mass follows the batch that trial recorded and is not compared here.</div>';
+  var rows=verRowNames(cols), skipped=[], changes=[], same=[];
+  cols.forEach(function(c,i){ if(i!==bi&&c.state!=='rows') skipped.push(c); });
+  var cls='vver-'+((cols.length>3)?3:cols.length);
+  h+='<div class="vvergrid">';
+  h+='<div class="vverrow vverhead '+cls+'"><span class="vverlab">Component</span>';
+  cols.forEach(function(c){
+    var s='<span><b>'+esc(c.label)+'</b>';
+    if(c.sub) s+='<span class="vverhash">'+esc(c.sub)+'</span>';
+    if(c.state==='none') s+='<span class="vverhash">composition not recorded with this trial</span>';
+    else if(c.state==='empty') s+='<span class="vverhash">no composition rows recorded</span>';
+    s+='</span>';
+    h+=s;
+  });
+  h+='</div>';
+  rows.forEach(function(r){
+    var cells=cols.map(function(c){ return verCellOf(c,r.k); });
+    var marked=false;
+    if(bi>=0) cells.forEach(function(cell,i){
+      if(i===bi) return;
+      var rel=verRelation(cells[bi],cell);
+      if(rel!=='same'&&rel!=='nr') marked=true;
+    });
+    h+='<div class="vverrow '+cls+(marked?' vchg':'')+'" data-verrow="'+esc(r.k)+'">';
+    h+='<span class="vverlab">'+esc(r.name)+'</span>';
+    cells.forEach(function(cell,i){
+      var c=cols[i], rel=(bi>=0&&i!==bi)?verRelation(cells[bi],cell):'base';
+      var txt;
+      if(cell.nr) txt='<span class="vmiss">not recorded</span>';
+      else if(!cell.present) txt='<span class="vmiss">not in this version</span>';
+      else txt=(cell.pct==null)?'<span class="vmiss">no percentage printed</span>':('<b>'+f2(cell.pct)+'%</b>');
+      var tag=(rel==='moved')?'moved':((rel==='appeared')?'appeared':((rel==='went')?'went':''));
+      h+='<span class="vverval"><b class="vvercolid">'+esc(c.label)+'</b> '+txt+(tag?(' <b class="vtag">'+tag+'</b>'):'')+'</span>';
+      if(bi>=0&&i!==bi){
+        if(rel==='same'){ if(same.indexOf(r.name)<0) same.push(r.name); }
+        else if(rel!=='nr') changes.push({name:r.name,kind:rel,base:cells[bi],cell:cell,baseCol:cols[bi],col:c});
+      }
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="tsub">What changed</div>';
+  if(changes.length){
+    h+='<ul class="blist">'+changes.map(function(ch){ return '<li data-verchange="'+esc(ch.kind)+'">'+esc(verChangeText(ch))+'</li>'; }).join('')+'</ul>';
+  } else if(cols.filter(function(c){ return c.state==='rows'; }).length<2){
+    h+='<div class="trow">Only one version here carries a composition, so there is nothing to line up against it.</div>';
+  } else {
+    h+='<div class="trow">No component differs between the versions that carry a composition.</div>';
+  }
+  if(same.length) h+='<div class="tcite">At the same level in every version: '+esc(same.join(', '))+'.</div>';
+  if(skipped.length){
+    h+='<ul class="blist">'+skipped.map(function(c){
+      var why=(c.state==='none')
+        ? 'it was saved before the tool copied the composition into a trial, so it carries no composition'
+        : ((c.kind==='record')?'the record prints no composition rows':'it carries a composition with no rows');
+      return '<li>'+esc(c.label)+' ('+esc(c.id)+'): '+esc(why)+'. Nothing is compared for it, and it is not read as unchanged.</li>';
+    }).join('')+'</ul>';
+  }
+  h+=verRecommendation(cols,rows,changes,bi,skipped);
   h+='</div>';
   return h;
 }
@@ -3796,6 +4009,11 @@ function trialManagerRow(a,e,cur,picks){
   if(!fv&&!e.operator&&!trialBatchText(e)&&!e.conclusion){
     h+='<div class="tcite">This trial was saved before the manager existed: the formula version, the batch size, the operator and the conclusion were not recorded with it, and nothing is filled in for it now.</div>';
   }
+  /* the version half of the comparison, one click from the trial it is about:
+     the composition this record carries now against the copy this trial was
+     run on. It prints into the manager's own versions box, above the list, so
+     the two compositions are read together instead of one inside a row. */
+  h+='<div class="tbtns" style="margin:6px 0 2px"><button type="button" class="btn" data-vsnow="'+esc(id)+'">Composition now vs this trial</button><span class="small" style="align-self:center">Sets the composition this record carries now beside the one this trial was run on.</span></div>';
   /* the batch as made, and the composition the trial was run on */
   if(e.batch&&e.batch.length){
     h+='<div class="tsub">The batch as made</div><table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w</th></tr></thead><tbody>';
@@ -3820,11 +4038,13 @@ function trialManager(a,list){
   var cur=formulaVersionOf(a), picks=trialPicks(id);
   var h='<div class="trialmgr" data-trialmgr="1">';
   h+='<div class="tmgrt">Trial Manager</div>';
-  h+='<p class="small" style="margin:2px 0 8px">Every trial saved on this record, with the id it was saved under and the version of the composition it was run on. Pick two and compare them: the comparison prints what each one recorded and what differs between them, and it does not judge either.</p>';
+  h+='<p class="small" style="margin:2px 0 8px">Every trial saved on this record, with the id it was saved under and the version of the composition it was run on. Pick two and compare the trials, or set a trial\u2019s composition beside the one the record carries now: each comparison prints what was stored, and neither judges it.</p>';
   var note=(picks.length===2)?('Two picked: '+picks.join(' and ')+'.'):('Pick two trials: '+picks.length+' picked.');
   h+='<div class="tmgrbar"><button type="button" class="btn" data-cmp-run="1">Compare two trials</button><span class="small" data-cmpnote="1">'+esc(note)+'</span></div>';
+  h+='<div class="tmgrbar"><button type="button" class="btn" data-ver-run="1">Compare versions</button><span class="small" data-vernote="1">'+esc(verPickNote(picks))+'</span></div>';
   list.forEach(function(e){ h+=trialManagerRow(a,e,cur,picks); });
   h+='<div data-cmpout="1">'+((id&&_TRIAL_CMP[id])?_TRIAL_CMP[id]:'')+'</div>';
+  h+='<div data-verout="1">'+((id&&_VER_CMP[id])?_VER_CMP[id]:'')+'</div>';
   h+='</div>';
   return h;
 }
@@ -4032,6 +4252,13 @@ document.addEventListener('change',function(ev){
     var out=mgr.querySelector('[data-cmpout]');
     if(out) out.innerHTML='';
     if(rid) delete _TRIAL_CMP[rid];
+    /* the versions comparison belongs to the picks it was run for, the same
+       way the trial comparison does */
+    var vout=mgr.querySelector('[data-verout]');
+    if(vout) vout.innerHTML='';
+    if(rid) delete _VER_CMP[rid];
+    var vnote=mgr.querySelector('[data-vernote]');
+    if(vnote) vnote.textContent=verPickNote(ids);
   }
 });
 document.addEventListener('click',function(ev){
@@ -4070,6 +4297,38 @@ document.addEventListener('click',function(ev){
     if(typeof window.startTrialFromHead==='function') window.startTrialFromHead();
     var tn=document.getElementById('t_num');
     if(tn&&tn.focus){ try{ tn.focus({preventScroll:true}); }catch(e){ try{ tn.focus(); }catch(e2){} } }
+    return;
+  }
+  /* COMPARE VERSIONS: the composition the record carries now, beside the copy
+     each picked trial was saved with, or beside the one trial whose own button
+     was pressed. Both sides are stored data; nothing is recomputed. */
+  if(t.getAttribute('data-ver-run')||t.getAttribute('data-vsnow')){
+    if(ev.preventDefault) ev.preventDefault();
+    var vmgr=t.closest?t.closest('.trialmgr'):null; if(!vmgr) return;
+    var vrid=(window.S&&window.S.id)||null; if(!vrid) return;
+    var vrec=(window.byId&&window.byId[vrid])||((window.DATA||[]).filter(function(x){return x.id===vrid;})[0]);
+    if(!vrec) return;
+    var vlist=trialsFor(vrec.id), vcols=[verColumnOfRecord(vrec)];
+    var vnote2=vmgr.querySelector('[data-vernote]');
+    var vonly=t.getAttribute('data-vsnow');
+    if(vonly){
+      var vone=vlist.filter(function(x){return trialIdOf(x)===vonly;})[0];
+      if(vone) vcols.push(verColumnOfTrial(vone));
+    } else {
+      var vids=(_TRIAL_PICKS[vrid]||[]).slice();
+      if(!vids.length){ if(vnote2) vnote2.textContent='Pick at least one trial to set beside the record\u2019s composition: none picked.'; return; }
+      vids.forEach(function(w){ var e=vlist.filter(function(x){return trialIdOf(x)===w;})[0]; if(e) vcols.push(verColumnOfTrial(e)); });
+    }
+    if(vcols.length<2){ if(vnote2) vnote2.textContent='That trial is no longer on this record.'; return; }
+    var vhtml=versionCompareHTML(vrec,vcols);
+    _VER_CMP[vrec.id]=vhtml;
+    var vout2=vmgr.querySelector('[data-verout]');
+    if(vout2){
+      vout2.innerHTML=vhtml;
+      if(vnote2) vnote2.textContent='Compared '+vcols.length+' versions: '+vcols.map(function(c){ return c.label; }).join(' and ')+'.';
+      var voff=((typeof stackH==='function')?(stackH()||0):0)+10;
+      if(typeof _scrollToEl==='function') _scrollToEl(vout2.firstChild||vout2,voff);
+    }
     return;
   }
   /* COMPARE TWO SAVED TRIALS. The comparison is built from the entries as they

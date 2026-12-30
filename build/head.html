@@ -994,6 +994,37 @@ arriving as one grid. */
 .tcmp2 .tverdict{margin-top:0}
 @media screen and (max-width:600px){.tcmp2{grid-template-columns:1fr}}
 @media print{.tmgrrow{break-inside:avoid}}
+/* ---- versions of one composition -------------------------------------------
+   Two or more compositions of one record set side by side: the record as it
+   stands now, and the copy each saved trial was run on. A row is marked when a
+   column differs from the baseline, and the mark is a bar down the left edge
+   rather than a colour that reads as good or bad: a changed level is a fact,
+   not a verdict. Every row is its own grid with the same column template, so
+   the columns line up down the block; on a phone the row stacks and each value
+   carries the name of the column it came from, because a stacked value with no
+   column name says nothing about which version it belongs to. */
+.vver{margin:12px 0 0}
+.vvergrid{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.vverrow{display:grid;gap:4px 10px;padding:6px 10px;border-bottom:1px solid #f1f4f2;font-size:13px;line-height:1.45}
+.vverrow:last-child{border-bottom:0}
+.vverrow>*{min-width:0;word-break:break-word}
+.vverrow.vverhead{background:#f5f8fb;font-size:11.5px;color:var(--muted);font-weight:600;padding:7px 10px}
+.vver-2{grid-template-columns:minmax(130px,1.15fr) repeat(2,minmax(0,1fr))}
+.vver-3{grid-template-columns:minmax(130px,1.15fr) repeat(3,minmax(0,1fr))}
+.vverrow.vchg{background:#f4f8fb;box-shadow:inset 3px 0 0 var(--acc)}
+.vverrow.vchg .vverlab{font-weight:700;color:var(--ink)}
+.vverlab{color:var(--muted);font-size:12px}
+.vverhash{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.35;margin-top:1px}
+.vverval{font-variant-numeric:tabular-nums}
+.vverval .vmiss{color:var(--muted);font-style:italic;font-size:12px}
+.vverval .vtag{display:inline-block;margin-left:5px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--acc);background:var(--acc2);border-radius:999px;padding:1px 6px;vertical-align:1px}
+.vvercolid{display:none;font-size:11px;color:var(--muted);font-weight:600}
+@media screen and (max-width:600px){
+  .vverrow,.vverrow.vver-2,.vverrow.vver-3{grid-template-columns:1fr;gap:1px;padding:6px 9px}
+  .vverrow.vverhead{display:none}
+  .vvercolid{display:inline}
+}
+@media print{.vverrow{break-inside:avoid}}
 .rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
 .rely[hidden]{display:none!important}
 /* ON A PHONE THE SECTION BAR WRAPS. It used to be one scrolling row 719px wide
