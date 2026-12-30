@@ -1034,3 +1034,163 @@ test('no originator anywhere: the card says so, and names no product', async ({ 
 // The help page also says "This message goes to the person who maintains this
 // tool, who answers when he can." The send is tested; "who answers when he can"
 // is about a person, not the page.
+
+// ---------------------------------------------------------------------------
+// the trial manager
+// ---------------------------------------------------------------------------
+
+// A trial is a record of one batch. Three things about it are promises, and each
+// is tested here by doing the thing and reading what the page did:
+//
+//   * a saved trial is known by an id that does not move, carries the version of
+//     the composition it was run on, and the batch size, the operator and the
+//     reader's own conclusion - and none of those four is uploaded, because the
+//     rules cap a trial document at the nineteen keys cfPayload sends;
+//   * two saved trials can be read side by side, and every value in the
+//     comparison says which trial it came from;
+//   * a trial saved before any of this existed opens with what it recorded and
+//     with the fields it never had left empty, not filled in after the fact.
+
+const SEED_OLD_GEL = {
+  n: 1,
+  batch: [{ name: 'Aescin', pct: 1 }, { name: 'Diethylamine salicylate', pct: 5 }],
+  gelFormed: 'no', ph: 5.2, visc: 1200, spindle: 'RV sp 6', speed: 20, temp: 25,
+  appearance: 'hazy', separation: 'no', notes: 'stayed liquid at pH 5.2',
+  savedAt: '2026-12-23 09:14 (+02:00 local)',
+  result: {
+    status: 'evaluated', missing: [],
+    verdicts: [{ state: 'survives', text: 'The batch was never brought to the target pH.', basis: 'doc', cite: 'Measured pH 5.20.' }],
+    next: null,
+  },
+  cloud: 'local',
+};
+
+async function openTrialsTab(page, id) {
+  await openRecord(page, id);
+  await page.locator('#card .secbar .secbtn:text-is("Trials")').click();
+  await expect(card(page).locator('[data-trialentry]').first()).toBeVisible();
+}
+
+test.describe('the trial manager', () => {
+  test('a saved trial keeps its id, the composition it was run on and its batch, and none of it is uploaded', async ({
+    page,
+    context,
+  }) => {
+    const writes = [];
+    await routePage(context, {
+      on: async (url, route) => {
+        if (await ANSWER_SIGN_IN(url, route)) return true;
+        if (url.includes('firestore.googleapis.com') && route.request().method() === 'POST') {
+          writes.push(route.request().postData() || '');
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ name: 'projects/test/databases/(default)/documents/trials/t1' }),
+          });
+          return true;
+        }
+        return false;
+      },
+    });
+
+    await openTrialsTab(page, 'azithromycin');
+    const entry = card(page).locator('[data-trialentry]').first();
+    await entry.locator('input.tin.rd').first().fill('12.5');
+    await entry.locator('#t_batchqty').fill('500');
+    await entry.locator('#t_batchunit').selectOption('g');
+    await entry.locator('#t_operator').fill('R. Farouk');
+    await entry.locator('#t_conclusion').fill('One reading, one batch.');
+    await entry.locator('#t_confirm').check();
+    await entry.locator('[data-trialsave]').click();
+
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('veraform.trials.v1') || '{}').azithromycin.length))
+      .toBeGreaterThan(0);
+    const saved = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('veraform.trials.v1')).azithromycin.slice(-1)[0],
+    );
+    expect(saved.trialId, 'the trial was saved with no id of its own').toMatch(/^T-/);
+    expect(saved.formulaAtTrial && saved.formulaAtTrial.v, 'no formula version was recorded').toMatch(/^f-[0-9a-f]{8}$/);
+    expect((saved.formulaAtTrial.rows || []).length, 'the composition was not copied into the trial').toBeGreaterThan(0);
+    expect(saved.batchQty).toBe(500);
+    expect(saved.batchUnit).toBe('g');
+    expect(saved.operator).toBe('R. Farouk');
+    expect(saved.conclusion).toBe('One reading, one batch.');
+
+    // the manager prints the id it was saved under
+    await expect(card(page).locator('[data-trialmgr]')).toContainText(saved.trialId);
+
+    // and none of the four reaches the database
+    await expect.poll(() => writes.length).toBeGreaterThan(0);
+    const fields = firestoreFields(writes[0]);
+    for (const forbidden of ['trialId', 'formulaAtTrial', 'batchQty', 'batchUnit', 'operator', 'conclusion']) {
+      expect(fields, `the trial upload carries a "${forbidden}" field`).not.toContain(forbidden);
+    }
+    expect(writes[0]).not.toContain('R. Farouk');
+    expect(writes[0]).not.toContain('One reading, one batch.');
+  });
+
+  test('two saved trials are compared, and every value says which trial it came from', async ({ page, context }) => {
+    await routePage(context);
+    const trials = [
+      {
+        n: 1, id: 'e-testone-aaaa', savedAt: '2026-12-29 10:00 (+02:00 local)',
+        batch: [{ name: 'Azithromycin dihydrate', pct: 66.2 }],
+        readings: [{ test: 'Dissolution, single (30 min)', limit: 'Q 80%', value: 88, verdict: 'pass' }],
+        result: { status: 'readings', readings: [{ test: 'Dissolution, single (30 min)', limit: 'Q 80%', value: 88, verdict: 'pass' }], judged: [], outside: [], verdicts: [] },
+        cloud: 'local',
+      },
+      {
+        n: 2, id: 'e-testtwo-bbbb', savedAt: '2026-12-30 10:00 (+02:00 local)',
+        batch: [{ name: 'Azithromycin dihydrate', pct: 66.2 }],
+        readings: [{ test: 'Dissolution, single (30 min)', limit: 'Q 80%', value: 71, verdict: 'fail' }],
+        result: { status: 'readings', readings: [{ test: 'Dissolution, single (30 min)', limit: 'Q 80%', value: 71, verdict: 'fail' }], judged: [], outside: [], verdicts: [] },
+        cloud: 'local',
+      },
+    ];
+    await page.goto(`${BASE_URL}${APP}`);
+    await page.evaluate((t) => {
+      localStorage.setItem('veraform.trials.v1', JSON.stringify({ azithromycin: t }));
+    }, trials);
+
+    await openTrialsTab(page, 'azithromycin');
+    const picks = card(page).locator('[data-cmp-pick]');
+    await expect(picks).toHaveCount(2);
+    await picks.nth(0).check();
+    await picks.nth(1).check();
+    await card(page).locator('[data-cmp-run]').click();
+
+    const cmp = card(page).locator('[data-cmpout]');
+    await expect(cmp).toBeVisible();
+    await expect(cmp).toContainText('T-testone-aaaa');
+    await expect(cmp).toContainText('T-testtwo-bbbb');
+    await expect(cmp).toContainText('88');
+    await expect(cmp).toContainText('71');
+    // the suggestion is labelled as one
+    await expect(cmp.locator('[data-suggestion]')).toContainText(/suggestion, not a finding/i);
+  });
+
+  test('a trial saved before the manager existed opens with what it recorded and nothing filled in', async ({
+    page,
+    context,
+  }) => {
+    await routePage(context);
+    await page.goto(`${BASE_URL}${APP}`);
+    await page.evaluate((e) => {
+      localStorage.setItem('veraform.trials.v1', JSON.stringify({ 'aescin-deas-gel': [e] }));
+    }, SEED_OLD_GEL);
+
+    await openTrialsTab(page, 'aescin-deas-gel');
+    await card(page).locator('.tmgrdet > summary').first().click();
+    const row = card(page).locator('[data-trialrow]').first();
+    await expect(row).toContainText('Trial ID');
+    // the id is derived from the entry, and it is there
+    await expect(row.locator('.tid')).toHaveText(/^T-[0-9a-f]{8}$/);
+    // the fields the entry never had say so, and are not invented
+    await expect(row).toContainText('saved before the manager existed');
+    // and the entry prints the line it printed when it was saved
+    await expect(row).toContainText('pH 5.2');
+    await expect(row).toContainText('gel did not form');
+    await expect(row).toContainText('hazy');
+  });
+});

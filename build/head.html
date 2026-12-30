@@ -951,6 +951,49 @@ arriving as one grid. */
 /* the choice that decides whether a copy is sent, sitting under the sentence it changes */
 .tkeep{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:var(--mute);margin:0 0 10px}
 .tkeep input{margin-top:2px}
+/* ---- the trial manager ------------------------------------------------------
+   The saved trials, one row each. The pick box sits OUTSIDE the row's own
+   toggle: a checkbox inside a summary ticks and opens the row in one click, and
+   a reader choosing two trials to compare does not want both of them opened
+   under them. The comparison is a three-column table with fixed widths so it
+   wraps its words instead of pushing the card sideways on a phone, and the two
+   verdicts sit in one column each until there is no room for two. */
+.trialmgr{margin-top:10px}
+.tmgrt{font-weight:600;font-size:13.5px;margin:0 0 4px}
+.tmgrbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.tmgrbar .small{margin:0}
+.tmgrrow{display:flex;gap:8px;align-items:flex-start;border-top:1px dashed var(--line);padding:6px 0 2px}
+.tmgrrow:first-of-type{border-top:0;padding-top:0}
+.tmpick{flex:0 0 auto;display:flex;gap:5px;align-items:center;font-size:11.5px;color:var(--mute);padding-top:2px;cursor:pointer}
+.tmpick input{margin:0}
+.tmgrdet{flex:1 1 auto;min-width:0}
+.tmgrdet>summary{cursor:pointer;font-size:13px;line-height:1.45;padding:2px 0}
+.tmgrsum{display:block;min-width:0;flex:1 1 auto}
+.tmgrline{display:block}
+.tmgrline .tid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.tmgrline.tmeta2{color:var(--mute);font-size:12px}
+.tmgrbody{padding:6px 0 2px}
+.tmgrbody>.tentry{margin-top:8px}
+.tbt.tcmp{table-layout:fixed}
+/* one comparison row: a label and the two trials' values. The two ids sit in a
+   header row while there is room for three columns; on a phone the header goes
+   and each value carries its own id, because a stacked table on a narrow screen
+   prints values with nothing to say which trial they belong to. */
+.vtcmp-row{display:grid;grid-template-columns:30% 1fr 1fr;gap:4px 10px;border-bottom:1px solid #f1f4f2;padding:5px 0;font-size:13px;line-height:1.45}
+.vtcmp-row>*{min-width:0;word-break:break-word}
+.vtcmp-row.vtcmp-head{border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mute);font-weight:600}
+.vtcmp-lab{color:var(--mute);font-size:12px}
+.vtcmp-id{display:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--mute);font-weight:600}
+@media screen and (max-width:600px){
+  .vtcmp-row{grid-template-columns:1fr;gap:1px}
+  .vtcmp-row.vtcmp-head{display:none}
+  .vtcmp-id{display:inline}
+}
+.tcmp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.tcmp2>*{min-width:0}
+.tcmp2 .tverdict{margin-top:0}
+@media screen and (max-width:600px){.tcmp2{grid-template-columns:1fr}}
+@media print{.tmgrrow{break-inside:avoid}}
 .rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
 .rely[hidden]{display:none!important}
 /* ON A PHONE THE SECTION BAR WRAPS. It used to be one scrolling row 719px wide
@@ -1239,9 +1282,9 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
 .rhead .firststrip li{font-size:11.5px;color:var(--ink);line-height:1.45;margin:0 0 3px}
 .rhead .firststrip li:last-child{margin-bottom:0}
 .cmpwrap{padding:10px 14px 18px}
-.cmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
-.cmphead b{font-size:15px;color:var(--navy)}
-.cmphead.cmpgap{margin-top:22px}
+.tcmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
+.tcmphead b{font-size:15px;color:var(--navy)}
+.tcmphead.cmpgap{margin-top:22px}
 .cmpnote{font-size:11.5px;color:var(--muted);line-height:1.45;max-width:900px}
 .cmpscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 table.cmpt{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
@@ -1254,7 +1297,7 @@ table.cmpt .cmprowh b{font-size:12.5px;color:var(--ink)}
 .cmpcol{width:auto}
 .cmpname{display:block;font-weight:700;font-size:12.5px;color:var(--navy)}
 .cmpstr,.cmpbadge,.cmpsrc{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
-.cmpval{display:block;font-weight:600}
+.tcmpval{display:block;font-weight:600}
 .cmpmg{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .cmpabsent{font-style:italic;color:#8a97a2;font-weight:400}
 /* the two rows a record does not state as figures: computed here, and marked */

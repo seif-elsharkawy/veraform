@@ -951,6 +951,49 @@ arriving as one grid. */
 /* the choice that decides whether a copy is sent, sitting under the sentence it changes */
 .tkeep{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:var(--mute);margin:0 0 10px}
 .tkeep input{margin-top:2px}
+/* ---- the trial manager ------------------------------------------------------
+   The saved trials, one row each. The pick box sits OUTSIDE the row's own
+   toggle: a checkbox inside a summary ticks and opens the row in one click, and
+   a reader choosing two trials to compare does not want both of them opened
+   under them. The comparison is a three-column table with fixed widths so it
+   wraps its words instead of pushing the card sideways on a phone, and the two
+   verdicts sit in one column each until there is no room for two. */
+.trialmgr{margin-top:10px}
+.tmgrt{font-weight:600;font-size:13.5px;margin:0 0 4px}
+.tmgrbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.tmgrbar .small{margin:0}
+.tmgrrow{display:flex;gap:8px;align-items:flex-start;border-top:1px dashed var(--line);padding:6px 0 2px}
+.tmgrrow:first-of-type{border-top:0;padding-top:0}
+.tmpick{flex:0 0 auto;display:flex;gap:5px;align-items:center;font-size:11.5px;color:var(--mute);padding-top:2px;cursor:pointer}
+.tmpick input{margin:0}
+.tmgrdet{flex:1 1 auto;min-width:0}
+.tmgrdet>summary{cursor:pointer;font-size:13px;line-height:1.45;padding:2px 0}
+.tmgrsum{display:block;min-width:0;flex:1 1 auto}
+.tmgrline{display:block}
+.tmgrline .tid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.tmgrline.tmeta2{color:var(--mute);font-size:12px}
+.tmgrbody{padding:6px 0 2px}
+.tmgrbody>.tentry{margin-top:8px}
+.tbt.tcmp{table-layout:fixed}
+/* one comparison row: a label and the two trials' values. The two ids sit in a
+   header row while there is room for three columns; on a phone the header goes
+   and each value carries its own id, because a stacked table on a narrow screen
+   prints values with nothing to say which trial they belong to. */
+.vtcmp-row{display:grid;grid-template-columns:30% 1fr 1fr;gap:4px 10px;border-bottom:1px solid #f1f4f2;padding:5px 0;font-size:13px;line-height:1.45}
+.vtcmp-row>*{min-width:0;word-break:break-word}
+.vtcmp-row.vtcmp-head{border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mute);font-weight:600}
+.vtcmp-lab{color:var(--mute);font-size:12px}
+.vtcmp-id{display:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--mute);font-weight:600}
+@media screen and (max-width:600px){
+  .vtcmp-row{grid-template-columns:1fr;gap:1px}
+  .vtcmp-row.vtcmp-head{display:none}
+  .vtcmp-id{display:inline}
+}
+.tcmp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.tcmp2>*{min-width:0}
+.tcmp2 .tverdict{margin-top:0}
+@media screen and (max-width:600px){.tcmp2{grid-template-columns:1fr}}
+@media print{.tmgrrow{break-inside:avoid}}
 .rely{margin:10px 0 2px;border:1px solid #d9c9a8;border-radius:12px;background:#fdf8ee;padding:10px 12px}
 .rely[hidden]{display:none!important}
 /* ON A PHONE THE SECTION BAR WRAPS. It used to be one scrolling row 719px wide
@@ -1239,9 +1282,9 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
 .rhead .firststrip li{font-size:11.5px;color:var(--ink);line-height:1.45;margin:0 0 3px}
 .rhead .firststrip li:last-child{margin-bottom:0}
 .cmpwrap{padding:10px 14px 18px}
-.cmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
-.cmphead b{font-size:15px;color:var(--navy)}
-.cmphead.cmpgap{margin-top:22px}
+.tcmphead{display:flex;flex-direction:column;gap:3px;margin:2px 0 10px}
+.tcmphead b{font-size:15px;color:var(--navy)}
+.tcmphead.cmpgap{margin-top:22px}
 .cmpnote{font-size:11.5px;color:var(--muted);line-height:1.45;max-width:900px}
 .cmpscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 table.cmpt{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
@@ -1254,7 +1297,7 @@ table.cmpt .cmprowh b{font-size:12.5px;color:var(--ink)}
 .cmpcol{width:auto}
 .cmpname{display:block;font-weight:700;font-size:12.5px;color:var(--navy)}
 .cmpstr,.cmpbadge,.cmpsrc{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
-.cmpval{display:block;font-weight:600}
+.tcmpval{display:block;font-weight:600}
 .cmpmg{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .cmpabsent{font-style:italic;color:#8a97a2;font-weight:400}
 /* the two rows a record does not state as figures: computed here, and marked */
@@ -22090,8 +22133,23 @@ function vfTrialFormHead(a,list){
   h+='</tbody></table>';
   return h;
 }
-function vfTrialFormFoot(list,confirmText,entriesHtml){
+function vfTrialFormFoot(a,list,confirmText,entriesHtml){
   var h='';
+  /* THE BATCH, AND WHO RAN IT. Three things a trial is compared on and the
+     engine never reads: how big the batch was, who made it, and what the
+     person who made it concluded. They are recorded with the trial, printed
+     with it in the manager, and written to the export; they are not in the
+     copy sent to the database, because firestore.rules caps that document at
+     the nineteen keys cfPayload sends and none of these is one of them. The
+     trial cannot be edited after it is saved, so this is where they are said. */
+  var _defBatch=(a&&a.gel&&a.gel.batch!=null)?String(a.gel.batch):'';
+  h+='<div class="tsub">The batch, and who ran it</div><div class="tgrid">';
+  h+='<label>Batch size<input id="t_batchqty" class="tin" value="'+esc(_defBatch)+'" placeholder="e.g. 500"></label>';
+  h+='<label>Batch size unit<select id="t_batchunit"><option value="">-</option><option value="g">g</option><option value="kg">kg</option><option value="tablets">tablets</option><option value="capsules">capsules</option><option value="mL">mL</option><option value="L">L</option></select></label>';
+  h+='<label class="wide">Operator<input id="t_operator" class="tin" placeholder="who ran the batch"></label>';
+  h+='<label class="wide">Your conclusion<input id="t_conclusion" class="tin" placeholder="what you concluded from this batch, in your own words"></label>';
+  h+='</div>';
+  h+='<div class="tcite">The batch size, the operator and your conclusion are kept on this device and written to the export. They are not in the copy sent to the database, and they are not read by the engine: the verdict is the engine\u2019s, the conclusion is yours.</div>';
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
   /* the confirmation carries the cloud clause in its own span: with the box
      ticked nothing is sent, so the clause is not true of that trial and goes */
@@ -24202,9 +24260,15 @@ function phTargetBlock(a){
 function trial1Block(a){
   /* trial 1 was written out in full here and again on Development Trials. It
      lives there now, once; this is the pointer, so the Composition tab still
-     tells the reader the trial exists and where it is. */
+     tells the reader the trial exists and where it is - and, since the trial
+     loop is what the rest of the card is for, it can start the trial from
+     here. The control presses the tab the card already draws and puts the
+     reader at the form that tab already contains: it builds no second form,
+     so the two ways in cannot drift apart. */
   return '<div class="wg" data-trial1pointer="1"><div class="wgh">The first trial</div>'
-    +'<div class="wgi"><div class="wgd">Trial 1 is written out in full in the section below, with the composition it holds, what to measure, and what each reading is for.</div></div></div>';
+    +'<div class="wgi"><div class="wgd">Trial 1 is written out in full in the section below, with the composition it holds, what to measure, and what each reading is for.</div>'
+    +'<div class="tbtns"><button type="button" class="btn" data-starttrial1="1">Start this trial</button>'
+    +'<span class="small" style="align-self:center">Opens the trial form on this tab with the composition above already in it, and leaves the caret in the trial number.</span></div></div></div>';
 }
 function trial1BlockOld(a){
   var g=a.gel||{}, target=(g.ph!=null?f2(g.ph):'7.00');
@@ -25349,7 +25413,7 @@ function trialFormGeneral(a){
     h+='<p class="tintro">This record prints no test limits, so a reading here is recorded as measured and judged against nothing.</p>';
     h+='<div class="trow"><b>Measured result</b> <input class="tin rd" data-test="measured result" data-limit="" placeholder="what you measured"></div>';
   }
-  h+=vfTrialFormFoot(list,'I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'.');
+  h+=vfTrialFormFoot(a,list,'I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'.',trialManager(a,list));
   return h+'</div>';
 }
 /* ---- what the record's own method asks to be measured -------------------
@@ -25422,6 +25486,335 @@ function trialEntryDetail(e){
   if(sep.length) out+='<div class="tcite">Separation: '+sep.join(' &middot; ')+'</div>';
   return out;
 }
+/* ---- the trial manager ---------------------------------------------------
+   A saved trial was a paragraph in a list: its readings, its verdict and its
+   upload state, in the order it was saved, with nothing that let one trial be
+   pointed at or set beside another. This block gives every trial an identity,
+   and the three facts a bench record needs before two of them can be read
+   together: the version of the composition it was run on, the batch it was
+   made in, and who ran it. It also holds the reader's own conclusion, in their
+   own words, kept apart from the engine's verdict.
+
+   Three rules, and they are why this block is written the way it is.
+
+   * Nothing here judges. The comparison reads what the entries stored. It
+     never calls evalTrial, never re-scores a reading against a limit, and
+     never turns a difference between two trials into a cause. Where it names
+     a next variable, the sentence says it is a suggestion and not a finding.
+   * A trial is fixed at the moment it is saved. The composition it was run on
+     is copied into the entry as it stood then, so a later change to the
+     record's formula cannot rewrite a trial that has already been made. The
+     manager prints the record's current formula version beside the stored one
+     and says when they differ; it never migrates an entry to the new one, and
+     an entry saved before any of this existed shows those fields as not
+     recorded rather than being filled in after the fact.
+   * The new fields are not uploaded. firestore.rules caps a trial document at
+     the nineteen keys cfPayload() sends, and the batch size, the operator, the
+     conclusion and the formula version are not among them: they stay on this
+     device and in the export.
+*/
+var _TRIAL_PICKS={}, _TRIAL_CMP={};
+/* a 32-bit FNV-1a over the composition: the version of a formula, in eight
+   characters. It is a fingerprint, not a checksum anyone should trust beyond
+   telling two versions of one record's composition apart. */
+function trialHash(s){
+  var h=2166136261>>>0; s=String(s==null?'':s);
+  for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=(h*16777619)>>>0; }
+  return ('0000000'+h.toString(16)).slice(-8);
+}
+/* the record's composition as a version: the fingerprint and the rows it was
+   taken over, so a trial can carry the composition it was run on. */
+function formulaVersionOf(a){
+  var rows=((a&&a.formula)||[]).map(function(r){ return {name:String(r[0]),pct:(r[2]==null?null:Number(r[2]))}; });
+  var key=rows.map(function(r){ return r.name+'='+(r.pct==null?'':r.pct); }).join('|');
+  return {v:'f-'+trialHash(key),rows:rows};
+}
+/* the id a trial is known by. An entry saved since ids were written into the
+   entry carries its own; one saved before that derives the same id from the
+   entry id it already had, or - with no id at all - from its own stamp and
+   number, which are the only stable things it carries. Either way the id never
+   moves, and nothing is written back into an entry that cannot be edited. */
+function trialIdOf(e){
+  if(!e) return '';
+  if(e.trialId) return String(e.trialId);
+  if(e.id) return 'T-'+String(e.id).replace(/^e-/,'');
+  return 'T-'+trialHash(String(e.savedAt||'')+'|'+String(e.savedAtISO||'')+'|'+String(e.n==null?'':e.n));
+}
+function trialBatchText(e){
+  if(!e||e.batchQty==null||e.batchQty==='') return null;
+  var q=Number(e.batchQty); if(!isFinite(q)) return null;
+  return String(q)+(e.batchUnit?(' '+e.batchUnit):'');
+}
+/* the verdict in one line, counted from what the entry stored: no reading is
+   re-judged here, the states the engine returned are only counted. */
+function trialVerdictLine(e){
+  var r=(e&&e.result)||null;
+  if(!r) return 'no verdict recorded';
+  if(r.status==='readings'){
+    var n=(r.readings||[]).length, out=(r.outside||[]).length;
+    if(!n) return 'no reading recorded';
+    return n+' reading'+(n===1?'':'s')+': '+(n-out)+' inside the limit'+(out?(', '+out+' outside'):'');
+  }
+  if(r.status==='evaluated'){
+    var c={'survives':0,'ruled out':0,'open':0};
+    (r.verdicts||[]).forEach(function(v){ if(c[v.state]!=null) c[v.state]++; });
+    var parts=[];
+    if(c.survives) parts.push(c.survives+' survives');
+    if(c['ruled out']) parts.push(c['ruled out']+' ruled out');
+    if(c.open) parts.push(c.open+' open');
+    return parts.length?parts.join(', '):'no verdict returned';
+  }
+  if(r.status==='incomplete') return 'not evaluated: the readings were incomplete';
+  return r.status;
+}
+/* the entry as the list has always printed it. This is the one renderer: the
+   trial list and the manager both call it, so a trial cannot read one way in
+   the list and another way in the manager. */
+function trialEntryBody(e){
+  var out='';
+  out+=trialEntryReadings(e);
+  out+=trialEntryDetail(e);
+  if(e.notes) out+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
+  var cs=e.cloud||'local';
+  var ctxt=(cs==='localonly')?'Kept on this device only: you chose not to send a copy to the tool\u2019s database':
+           (cs==='sent')?'Upload: sent to the maintainer':
+           (cs==='queued')?'Upload: queued, will retry':
+           (cs==='failed')?'Upload refused - this trial is on this device only until it goes through. Reason: '+(e.cloudError?e.cloudError.slice(0,120):'no reason given'):
+           (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
+  out+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
+  if(e.result) out+=trialVerdictHTML(e.result,e);
+  return out;
+}
+function trialEntryHTML(e){
+  return '<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>'+trialEntryBody(e)+'</div>';
+}
+function trialPicks(id){ return (id&&_TRIAL_PICKS[id])?(_TRIAL_PICKS[id].slice()):[]; }
+function trialRowsOf(e){
+  /* the readings one entry recorded, in the order the entry records them. A
+     tablet trial records the record's own tests; a gel trial records the
+     readings the gel form asks for. Neither list is derived here: each row is
+     read from the entry, and a field the entry never carried stays absent. */
+  var out=[];
+  if(e&&e.readings&&e.readings.length){
+    e.readings.forEach(function(r){
+      var v=(r.value==null||r.value==='')?null:(String(r.value)+(r.verdict?(' ('+(r.verdict==='pass'?'inside the limit':(r.verdict==='fail'?'outside the limit':'verdict not given'))+')'):''));
+      out.push({k:'rd:'+r.test,label:r.test,val:v});
+    });
+    return out;
+  }
+  TRIAL_CMP_GEL.forEach(function(d){ var v=d[2](e||{}); out.push({k:d[0],label:d[1],val:(v==null||v==='')?null:String(v)}); });
+  return out;
+}
+var TRIAL_CMP_GEL=[
+  ['gelFormed','Gel formed',function(e){ return e.gelFormed==='yes'?'formed':(e.gelFormed==='no'?'did not form':null); }],
+  ['ph','pH',function(e){ return e.ph; }],
+  ['method','pH method',function(e){ return e.method; }],
+  ['adjust','pH adjustment record',function(e){ return e.adjust; }],
+  ['visc','Viscosity (mPa.s)',function(e){ return e.visc; }],
+  ['viscModel','Viscometer',function(e){ return e.viscModel; }],
+  ['spindle','Spindle',function(e){ return e.spindle; }],
+  ['speed','Speed (rpm)',function(e){ return e.speed; }],
+  ['temp','Temperature (C)',function(e){ return e.temp; }],
+  ['viscTime','Measurement time',function(e){ return e.viscTime; }],
+  ['viscPrep','Sample preparation',function(e){ return e.viscPrep; }],
+  ['clarity','Clarity',function(e){ return e.clarity; }],
+  ['texture','Texture',function(e){ return e.texture; }],
+  /* the single appearance grade was replaced by clarity and texture, and an
+     entry saved before that has only the old one: it is printed as recorded
+     under its own name, and it is not turned into a clarity or a texture */
+  ['appearance','Appearance (the single grade recorded before clarity and texture)',function(e){ return (e.clarity||e.texture)?null:e.appearance; }],
+  ['colour','Colour',function(e){ return e.colour; }],
+  ['homogeneity','Homogeneity',function(e){ return e.homogeneity; }],
+  ['odour','Odour',function(e){ return e.odour; }],
+  ['syneresis','Syneresis',function(e){ return e.syneresis; }],
+  ['separation','Phases separated',function(e){ return e.separation==='yes'?'separated':(e.separation==='no'?'no separation':null); }],
+  ['sepType','Separation type',function(e){ return e.sepType; }],
+  ['sepTime','Separation seen after',function(e){ return e.sepTime; }],
+  ['sepStorage','Storage conditions',function(e){ return e.sepStorage; }],
+  ['sepReversed','Reversed on mixing',function(e){ return e.sepReversed; }],
+  ['centrifuge','Centrifugation conditions',function(e){ return e.centrifuge; }],
+  ['notes','Notes (recorded, not read by the engine)',function(e){ return e.notes; }]
+];
+/* what differs between the two batches as made: which levels moved, which
+   appeared and which went. Read from the entries; nothing is recomputed. */
+function trialBatchChanges(e1,e2){
+  var a=(e1&&e1.batch)||[], b=(e2&&e2.batch)||[], seen={}, names=[];
+  a.concat(b).forEach(function(r){ if(r&&r.name&&!seen[r.name]){ seen[r.name]=1; names.push(r.name); } });
+  var out=[];
+  names.forEach(function(n){
+    var p1=null,p2=null;
+    a.forEach(function(r){ if(r.name===n&&r.pct!=null&&isFinite(r.pct)) p1=Number(r.pct); });
+    b.forEach(function(r){ if(r.name===n&&r.pct!=null&&isFinite(r.pct)) p2=Number(r.pct); });
+    if(p1==null&&p2==null) return;
+    /* a level that did not move is not a change: it is the ground the two
+       trials were run on, and listing it would bury the one that moved */
+    if(p1!=null&&p2!=null&&Math.abs(p1-p2)<=1e-9) return;
+    out.push({name:n,p1:p1,p2:p2});
+  });
+  return out;
+}
+function trialChangeText(ch){
+  if(ch.p1==null) return ch.name+': not in the first trial, '+f2(ch.p2)+'% in the second';
+  if(ch.p2==null) return ch.name+': '+f2(ch.p1)+'% in the first trial, not in the second';
+  return ch.name+': '+f2(ch.p1)+'% to '+f2(ch.p2)+'%';
+}
+/* one row of the comparison: a label and the two trials' values. On a wide
+   screen the two ids are in the header and each cell holds only the value; on a
+   narrow one the header is hidden and every value carries its own trial id, so a
+   value is never left standing without the trial it belongs to. */
+function cmpHead(id1,id2,label){
+  return '<div class="vtcmp-row vtcmp-head"><span class="vtcmp-lab">'+esc(label||'')+'</span>'+
+         '<span class="vtcmp-val">'+esc(id1)+'</span><span class="vtcmp-val">'+esc(id2)+'</span></div>';
+}
+function cmpRow(id1,id2,label,v1,v2){
+  function cell(id,v){ return '<span class="vtcmp-val"><b class="vtcmp-id">'+esc(id)+'</b> '+(v?esc(String(v)):'<span class="muted">not recorded</span>')+'</span>'; }
+  return '<div class="vtcmp-row"><span class="vtcmp-lab">'+esc(label)+'</span>'+cell(id1,v1)+cell(id2,v2)+'</div>';
+}
+/* two trials, side by side. Everything printed here was stored with the entry
+   that recorded it; the only sentence this block writes of its own is the last
+   one, and it says what it is. */
+function trialCompareHTML(a,e1,e2){
+  var id1=trialIdOf(e1), id2=trialIdOf(e2);
+  var h='<div class="tcmp" data-cmp="1">';
+  h+='<div class="tvt">Two trials, side by side</div>';
+  h+='<div class="tcite">Trial '+esc(e1.n)+' ('+esc(id1)+') and trial '+esc(e2.n)+' ('+esc(id2)+'), as each was saved. Nothing below is recalculated or re-judged: every figure is the figure its entry holds.</div>';
+  /* the facts each trial was saved with. Two columns and a label, laid out as a
+     grid rather than a table: a three-column table collapses into stacked cells
+     on a phone, and a stacked cell does not say which trial it belongs to. Here
+     each value carries its trial id on a narrow screen, so the pair can still be
+     read on the bench a phone is standing on. */
+  h+=cmpHead(id1,id2,'Saved with the trial');
+  h+=cmpRow(id1,id2,'Saved',e1.savedAt,e2.savedAt);
+  h+=cmpRow(id1,id2,'Operator',e1.operator,e2.operator);
+  h+=cmpRow(id1,id2,'Batch size',trialBatchText(e1),trialBatchText(e2));
+  h+=cmpRow(id1,id2,'Formula version',(e1.formulaAtTrial&&e1.formulaAtTrial.v)||null,(e2.formulaAtTrial&&e2.formulaAtTrial.v)||null);
+  h+=cmpRow(id1,id2,'Conclusion',e1.conclusion,e2.conclusion);
+  /* the readings: the ones that differ, then the ones that do not */
+  var r1=trialRowsOf(e1), r2=trialRowsOf(e2), byKey={}, order=[];
+  r1.concat(r2).forEach(function(x){ if(!byKey[x.k]){ byKey[x.k]=1; order.push(x.k); } });
+  var diff=[], same=[];
+  order.forEach(function(k){
+    var x1=r1.filter(function(y){return y.k===k;})[0], x2=r2.filter(function(y){return y.k===k;})[0];
+    var v1=x1?x1.val:null, v2=x2?x2.val:null;
+    var label=(x1||x2).label;
+    if(v1==null&&v2==null) return;
+    if(v1!=null&&v2!=null&&v1===v2){ same.push(label); return; }
+    diff.push({label:label,v1:v1,v2:v2});
+  });
+  h+='<div class="tsub">The readings that differ</div>';
+  if(diff.length){
+    h+=cmpHead(id1,id2,'Reading');
+    diff.forEach(function(d){ h+=cmpRow(id1,id2,d.label,d.v1,d.v2); });
+  } else {
+    h+='<div class="trow">No reading differs between these two trials, or none was recorded in either. There is nothing here that separates them.</div>';
+  }
+  if(same.length) h+='<div class="tcite">Recorded the same in both: '+esc(same.join(', '))+'.</div>';
+  /* what changed between them */
+  var changes=trialBatchChanges(e1,e2);
+  var moved=changes.filter(function(c){ return c.p1!=null&&c.p2!=null; });
+  h+='<div class="tsub">What changed between them</div>';
+  if(changes.length){
+    h+='<ul class="blist">'+changes.map(function(c){ return '<li>'+esc(trialChangeText(c))+'</li>'; }).join('')+'</ul>';
+  } else {
+    h+='<div class="trow">The composition as made is the same in both trials: neither batch changed a level.</div>';
+  }
+  var other=[];
+  if(trialBatchText(e1)!==trialBatchText(e2)) other.push('Batch size: '+(trialBatchText(e1)||'not recorded')+' to '+(trialBatchText(e2)||'not recorded')+'.');
+  if((e1.operator||'')!==(e2.operator||'')) other.push('Operator: '+(e1.operator||'not recorded')+' to '+(e2.operator||'not recorded')+'.');
+  var f1=(e1.formulaAtTrial&&e1.formulaAtTrial.v)||null, f2v=(e2.formulaAtTrial&&e2.formulaAtTrial.v)||null;
+  if(f1&&f2v&&f1!==f2v) other.push('The record\u2019s own composition was a different version when each trial was saved ('+f1+' and '+f2v+'). Each trial keeps the composition it was run on; neither is rewritten to the other.');
+  if(other.length) h+='<ul class="blist">'+other.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ul>';
+  /* the verdict each one returned, exactly as the entry holds it */
+  h+='<div class="tsub">The verdict each trial returned</div>';
+  h+='<div class="tcmp2">';
+  [[id1,e1],[id2,e2]].forEach(function(p){
+    h+='<div>';
+    h+='<div class="tvt">'+esc(p[0])+' &middot; trial '+esc(p[1].n)+'</div>';
+    h+=p[1].result?trialVerdictHTML(p[1].result,p[1]):'<div class="trow">No verdict is stored with this trial.</div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  /* the one sentence this block writes itself, and it says what it is */
+  var sugg;
+  if(moved.length===1&&changes.length===1){
+    sugg='one level differs between these two trials ('+moved[0].name+'). A trial that changes only that level, with everything else held where it was, is what would separate its effect. This tool has measured nothing here.';
+  } else if(changes.length){
+    sugg=changes.length+' composition level'+(changes.length===1?'':'s')+' differ'+(changes.length===1?'s':'')+' between these two trials. Nothing here attributes a reading to any one of them; changing one level at a time is what makes the next pair comparable.';
+  } else {
+    sugg='the composition as made is the same in both trials, so a difference between the readings is not a composition change. Whether it is the batch, the process or the measurement is not recorded here.';
+  }
+  h+='<div class="trow" data-suggestion="1"><b>Suggestion, not a finding:</b> '+esc(sugg)+'</div>';
+  h+='</div>';
+  return h;
+}
+function trialManagerRow(a,e,cur,picks){
+  var id=trialIdOf(e), on=picks.indexOf(id)>=0;
+  var fv=(e.formulaAtTrial&&e.formulaAtTrial.v)||null;
+  var changed=!!(fv&&cur&&cur.v&&fv!==cur.v);
+  var bits=[];
+  bits.push(esc(fv?('formula '+fv):'formula version not recorded'));
+  if(trialBatchText(e)) bits.push(esc('batch '+trialBatchText(e)));
+  if(e.operator) bits.push(esc(e.operator));
+  bits.push(esc(trialVerdictLine(e)));
+  var h='<div class="tmgrrow" data-trialrow="'+esc(id)+'">';
+  /* the pick control sits outside the row's own toggle: a box inside a summary
+     opens the trial as well as ticking it, and a reader picking two trials to
+     compare does not want both of them opened under them */
+  h+='<label class="tmpick" title="Pick this trial for the comparison"><input type="checkbox" data-cmp-pick="'+esc(id)+'"'+(on?' checked':'')+' aria-label="Pick trial '+esc(e.n)+' for the comparison"><span>pick</span></label>';
+  /* the summary is a flex row on this page (the disclosure marker sits at its
+     right), so the two lines are wrapped in one child: unwrapped they became two
+     columns and the row read as two half-sentences side by side */
+  h+='<details class="tmgrdet"><summary><span class="tmgrsum">';
+  h+='<span class="tmgrline"><b>Trial '+esc(e.n)+'</b> <span class="tid">'+esc(id)+'</span> &middot; '+esc(e.savedAt||'date not recorded')+'</span>';
+  h+='<span class="tmgrline tmeta2">'+bits.join(' &middot; ')+(changed?' &middot; <b>the record\u2019s composition has changed since this trial</b>':'')+'</span>';
+  h+='</span></summary><div class="tmgrbody">';
+  /* what the trial was saved with */
+  h+='<table class="tbt"><tbody>';
+  function mrow(label,val,note){
+    h+='<tr><td class="nm">'+esc(label)+'</td><td>'+(val?esc(String(val)):'<span class="muted">not recorded</span>')+(note?(' <span class="tcite" style="display:inline">'+note+'</span>'):'')+'</td></tr>';
+  }
+  mrow('Trial ID',id);
+  mrow('Saved',e.savedAt||null);
+  mrow('Formula version',fv,(changed?('the record\u2019s composition is now '+esc(cur.v)+'; this trial keeps '+esc(fv)):''));
+  mrow('Batch size',trialBatchText(e));
+  mrow('Operator',e.operator);
+  mrow('Conclusion',e.conclusion);
+  h+='</tbody></table>';
+  if(!fv&&!e.operator&&!trialBatchText(e)&&!e.conclusion){
+    h+='<div class="tcite">This trial was saved before the manager existed: the formula version, the batch size, the operator and the conclusion were not recorded with it, and nothing is filled in for it now.</div>';
+  }
+  /* the batch as made, and the composition the trial was run on */
+  if(e.batch&&e.batch.length){
+    h+='<div class="tsub">The batch as made</div><table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w</th></tr></thead><tbody>';
+    e.batch.forEach(function(r){ h+='<tr><td class="nm">'+esc(r.name)+'</td><td class="num">'+(r.pct==null?'-':f2(r.pct))+'</td></tr>'; });
+    h+='</tbody></table>';
+  }
+  if(e.formulaAtTrial&&e.formulaAtTrial.rows&&e.formulaAtTrial.rows.length){
+    h+='<details><summary>The composition this trial was run on ('+esc(fv||'')+')</summary>';
+    h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w</th></tr></thead><tbody>';
+    e.formulaAtTrial.rows.forEach(function(r){ h+='<tr><td class="nm">'+esc(r.name)+'</td><td class="num">'+(r.pct==null?'-':f2(r.pct))+'</td></tr>'; });
+    h+='</tbody></table>';
+    h+='<div class="tcite">Copied from the record when this trial was saved. A later change to the record\u2019s composition does not change this trial.</div></details>';
+  }
+  h+=trialEntryHTML(e);
+  h+='</div></details></div>';
+  return h;
+}
+function trialManager(a,list){
+  list=list||trialsFor(a&&a.id);
+  if(!list||!list.length) return '';
+  var id=(a&&a.id)||'';
+  var cur=formulaVersionOf(a), picks=trialPicks(id);
+  var h='<div class="trialmgr" data-trialmgr="1">';
+  h+='<div class="tmgrt">Trial Manager</div>';
+  h+='<p class="small" style="margin:2px 0 8px">Every trial saved on this record, with the id it was saved under and the version of the composition it was run on. Pick two and compare them: the comparison prints what each one recorded and what differs between them, and it does not judge either.</p>';
+  var note=(picks.length===2)?('Two picked: '+picks.join(' and ')+'.'):('Pick two trials: '+picks.length+' picked.');
+  h+='<div class="tmgrbar"><button type="button" class="btn" data-cmp-run="1">Compare two trials</button><span class="small" data-cmpnote="1">'+esc(note)+'</span></div>';
+  list.forEach(function(e){ h+=trialManagerRow(a,e,cur,picks); });
+  h+='<div data-cmpout="1">'+((id&&_TRIAL_CMP[id])?_TRIAL_CMP[id]:'')+'</div>';
+  h+='</div>';
+  return h;
+}
 function trialFormGel(a){
   var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
   var h=vfTrialFormHead(a,list);
@@ -25468,23 +25861,10 @@ function trialFormGel(a){
     h+='<div class="tgrid"><label>Centrifugation conditions<input id="t_centrif" class="tin" placeholder="e.g. 3000 rpm, 15 min"></label></div>';
     h+='<div class="tcite">This record\u2019s own method calls for centrifugation, so the conditions it was run under are recorded with the reading.</div>';
   }
-  var _entries='';
-  (list||[]).forEach(function(e){
-      _entries+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
-      _entries+=trialEntryReadings(e);
-      _entries+=trialEntryDetail(e);
-      if(e.notes) _entries+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
-      var cs=e.cloud||'local';
-      var ctxt=(cs==='localonly')?'Kept on this device only: you chose not to send a copy to the tool\u2019s database':
-               (cs==='sent')?'Upload: sent to the maintainer':
-               (cs==='queued')?'Upload: queued, will retry':
-               (cs==='failed')?'Upload refused - this trial is on this device only until it goes through. Reason: '+(e.cloudError?e.cloudError.slice(0,120):'no reason given'):
-               (cs==='local')?'Upload: kept on this device only (no project configured)':'Upload: '+cs;
-      _entries+='<div class="tcite" data-cloud="'+esc(cs)+'">'+esc(ctxt)+'</div>';
-      if(e.result) _entries+=trialVerdictHTML(e.result,e);
-      _entries+='</div>';
-  });
-  h+=vfTrialFormFoot(list,'I have checked these readings.',_entries);
+  /* the saved trials are the manager's to print: one renderer for the entry,
+     so a trial reads the same in the list and in the manager, and two of them
+     can be set side by side */
+  h+=vfTrialFormFoot(a,list,'I have checked these readings.',trialManager(a,list));
   h+='</div>';
   return h;
 }
@@ -25527,6 +25907,15 @@ function trialReadForm(a){
           sepType:sepd?txt('t_septype'):null,sepTime:sepd?txt('t_septime'):null,
           sepStorage:sepd?txt('t_sepstore'):null,sepReversed:sepd?(q('t_seprev')||null):null,
           centrifuge:txt('t_centrif'),
+          /* the batch it was made in, who made it, and what they concluded.
+             Read here so both forms record the same four things; nothing in
+             evalTrial ever looks at them. */
+          batchQty:tNum(q('t_batchqty')),batchUnit:(q('t_batchunit')||null),
+          operator:txt('t_operator'),conclusion:txt('t_conclusion'),
+          /* the version of the record's composition this trial was run on,
+             copied in as it stands now: a later change to the formula cannot
+             rewrite a trial that has already been made */
+          formulaAtTrial:formulaVersionOf(a),
           notes:q('t_notes').trim()||'',
           savedAt:trialStamp()};
   /* a tablet or capsule trial records the record's own specification tests, each
@@ -25559,6 +25948,11 @@ function trialSaveClick(a){
   if(!e.n) e.n=list.length+1;
   e.id='e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   e.savedAtISO=new Date().toISOString();
+  /* the id the manager and the export know this trial by. It is derived from
+     the entry id the save already minted, so it is unique, it never changes,
+     and an entry saved before the manager existed gets the same shape of id
+     from the id it already carries. */
+  e.trialId='T-'+String(e.id).replace(/^e-/,'');
   /* the control is read here, at the moment of saving, not at the moment the
      form was drawn: a box ticked after the form rendered is still the answer */
   var keepLocal=false;
@@ -25605,6 +25999,27 @@ document.addEventListener('change',function(ev){
     var sd=document.querySelector('[data-sepdetail]');
     if(sd) sd.hidden=(t.value!=='yes');
   }
+  /* picking the two trials to compare. Two, not three: the comparison is a pair,
+     and a third tick pushes the earliest one out rather than growing a list
+     nobody asked for. The picks are remembered per record, so opening another
+     tab and coming back does not silently empty the pair. */
+  if(t&&t.getAttribute&&t.getAttribute('data-cmp-pick')){
+    var mgr=t.closest?t.closest('.trialmgr'):null;
+    if(!mgr) return;
+    var boxes=Array.prototype.slice.call(mgr.querySelectorAll('[data-cmp-pick]'));
+    var on=boxes.filter(function(x){ return x.checked; });
+    while(on.length>2){ on.shift().checked=false; }
+    var rid=(window.S&&window.S.id)||'';
+    var ids=on.map(function(x){ return x.getAttribute('data-cmp-pick'); });
+    if(rid) _TRIAL_PICKS[rid]=ids;
+    var note=mgr.querySelector('[data-cmpnote]');
+    if(note) note.textContent=(ids.length===2)?('Two picked: '+ids.join(' and ')+'.'):('Pick two trials: '+ids.length+' picked.');
+    /* a comparison on screen belongs to the pair it was run for: once the pair
+       changes it is not this pair's comparison any more, so it goes */
+    var out=mgr.querySelector('[data-cmpout]');
+    if(out) out.innerHTML='';
+    if(rid) delete _TRIAL_CMP[rid];
+  }
 });
 document.addEventListener('click',function(ev){
   var t=ev.target;
@@ -25631,6 +26046,46 @@ document.addEventListener('click',function(ev){
     if(_box) _box.innerHTML='<div class="small" style="margin:8px 0 0">Wrote <b>veraform-trials-'+esc(a2.id)+'.json</b> to your downloads: '+
       _n+' trial'+(_n===1?'':'s')+' for this record'+
       (_n?', each with the composition it was run on.':'. Nothing is saved for this record yet, so the file carries the composition and no trials.')+'</div>';
+    return;
+  }
+  /* START THE TRIAL FROM THE FIRST-TRIAL SECTION. The way in is the one the card
+     already has: press the tab, land on the form, put the caret in its first
+     field. This adds no second form and no second route to the save. */
+  if(t.getAttribute('data-starttrial1')){
+    if(ev.preventDefault) ev.preventDefault();
+    if(ev.stopPropagation) ev.stopPropagation();
+    if(typeof window.startTrialFromHead==='function') window.startTrialFromHead();
+    var tn=document.getElementById('t_num');
+    if(tn&&tn.focus){ try{ tn.focus({preventScroll:true}); }catch(e){ try{ tn.focus(); }catch(e2){} } }
+    return;
+  }
+  /* COMPARE TWO SAVED TRIALS. The comparison is built from the entries as they
+     are stored and printed into this manager's own output box; the card is not
+     redrawn, so the pair the reader picked stays picked. */
+  if(t.getAttribute('data-cmp-run')){
+    if(ev.preventDefault) ev.preventDefault();
+    var mgr=t.closest?t.closest('.trialmgr'):null; if(!mgr) return;
+    var rid=(window.S&&window.S.id)||null; if(!rid) return;
+    var rec=(window.byId&&window.byId[rid])||((window.DATA||[]).filter(function(x){return x.id===rid;})[0]);
+    if(!rec) return;
+    var ids=(_TRIAL_PICKS[rid]||[]).slice();
+    var note=mgr.querySelector('[data-cmpnote]');
+    if(ids.length!==2){ if(note) note.textContent='Pick exactly two trials: '+ids.length+' picked.'; return; }
+    var list=trialsFor(rec.id);
+    var e1=list.filter(function(x){return trialIdOf(x)===ids[0];})[0];
+    var e2=list.filter(function(x){return trialIdOf(x)===ids[1];})[0];
+    if(!e1||!e2){ if(note) note.textContent='One of the two picked trials is no longer on this record.'; return; }
+    var html=trialCompareHTML(rec,e1,e2);
+    _TRIAL_CMP[rec.id]=html;
+    var out=mgr.querySelector('[data-cmpout]');
+    if(out){
+      out.innerHTML=html;
+      if(note) note.textContent='Compared: '+ids.join(' and ')+'.';
+      var off=((typeof stackH==='function')?(stackH()||0):0)+10;
+      var box=out.firstChild||out;
+      if(typeof _scrollToEl==='function') _scrollToEl(box,off);
+    }
+    return;
   }
 });
 
