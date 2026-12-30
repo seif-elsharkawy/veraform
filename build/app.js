@@ -5452,7 +5452,8 @@ function search(){
       (onList
         ? 'This name is on your list of searches that found nothing, on this device only. It is not sent anywhere.'
         : 'Press Enter to put this name on the list of searches that found nothing, kept on this device only. Nothing is sent anywhere.')+
-      ' <button type="button" class="btn ghost" data-ask="'+esc(typed)+'">Ask about it</button></div></div>';
+      ' <button type="button" class="btn ghost" data-ask="'+esc(typed)+'">Ask about it</button>'+
+      ' <button type="button" class="btn ghost" data-apireq="'+esc(typed)+'">Request this API</button></div></div>';
     ctl.innerHTML='';
   }
 }
@@ -5474,6 +5475,13 @@ document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest('[data-ask]'):null;
   if(!t) return;
   if(window.askOpen) askOpen(t.getAttribute('data-ask'),(window.S&&S.id)||null);
+});
+/* the same empty search offers the second thing a person may want: ask for the
+   record itself, with an address only if they choose to leave one */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-apireq]'):null;
+  if(!t) return;
+  if(window.apiRequestOpen) apiRequestOpen(t.getAttribute('data-apireq'));
 });
 q.addEventListener('keydown',function(e){
   if(e.key!=='Enter') return;

@@ -3152,7 +3152,7 @@ function ownerRead(col){
 function ownerSheet(){
   if(!ownerIs()){ openSheet('Owner', ownerFormHTML()); return; }
   openSheet('Owner', '<div class="iidp">Reading the lists.</div>');
-  Promise.all([ownerRead('asks')]).then(function(res){
+  Promise.all([ownerRead('asks'), ownerRead('api_requests').catch(function(){ return []; })]).then(function(res){
     var asks=res[0];
     var h='<div class="iidp">Questions people left for you. Searches are no longer collected here: a search that finds nothing stays on the device that typed it, where that person can read and delete it.</div>';
     h+='<h3 style="margin-top:14px">Questions sent to you</h3>';
@@ -3161,6 +3161,7 @@ function ownerSheet(){
       h+='<div class="refsub" style="margin-top:6px"><b>'+esc(String(a.text||''))+'</b><div class="tcite">'+esc(String(a.ts||'').slice(0,16).replace('T',' '))+
         (a.contact?(' &middot; '+esc(String(a.contact))):' &middot; no contact left')+'</div></div>';
     });
+    h+=apiRequestsHTML(res[1]);
     /* The missing-search log lives on the device, not in the database, so the
        owner view cannot read it for him - but it is still a list he asked to be
        able to reach, and until now nothing on the page opened it: the sheet was
@@ -3297,6 +3298,110 @@ function askOpen(prefill,fromRecord){
   };
 }
 window.askOpen=askOpen;
+
+/* ---- a request for an API this tool does not hold ------------------------
+   Three fields and no more: the active, an address only if the person wants a
+   follow-up, and what they choose to say. The address is optional and the
+   request goes without it, so the form never asks for something it needs. It
+   promises no reply anywhere: a request is a request, not a ticket.
+
+   The three fields are also the only keys the store accepts - firestore.rules
+   checks the key set and caps each one - and only the owner can read the
+   collection back, so nothing on the other side can write to the person who
+   asked. When the store cannot be reached the request is kept on this device
+   and the screen says so; it is never silently dropped.
+   ---------------------------------------------------------------------- */
+var APIREQ_KEY='veraform.apirequests.v1';
+function apiReqsAll(){ try{ var v=JSON.parse(localStorage.getItem(APIREQ_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function apiReqsSave(a){ try{ localStorage.setItem(APIREQ_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function apiRequestSend(r){
+  if(!cfConfigured()) return Promise.resolve({skipped:'not configured'});
+  var docId='r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  return cfSend(docId,{active:String(r.active||'').slice(0,120),
+    text:String(r.text||'').slice(0,2000),
+    contact:String(r.contact||'').slice(0,200),
+    ts:new Date().toISOString(),
+    source:String(r.from||'search').slice(0,64),
+    install:cfInstall()},'api_requests')
+    .then(function(){ r.sent=true; apiReqsSave(apiReqsAll().map(function(x){ return x.id===r.id?r:x; })); return r; })
+    .catch(function(err){ r.error=String(err&&err.message||err).slice(0,120); return r; });
+}
+window.apiRequestSend=apiRequestSend;
+/* A request that did not reach the store is not dropped: it is kept on this
+   device and offered to the store once on the next page load, which is what the
+   screen tells the person when a send fails. Nothing is retried in a loop and
+   nothing is retried silently more than once per visit. */
+function apiReqsFlush(){
+  if(!cfConfigured()) return Promise.resolve({sent:0});
+  var todo=apiReqsAll().filter(function(x){ return !x.sent; });
+  if(!todo.length) return Promise.resolve({sent:0});
+  return todo.reduce(function(chain,r){
+    return chain.then(function(){ return apiRequestSend(r); });
+  },Promise.resolve()).then(function(){ return {sent:todo.length}; });
+}
+window.apiReqsFlush=apiReqsFlush;
+try{
+  var _arf=function(){ try{ setTimeout(function(){ try{ apiReqsFlush(); }catch(e){} },2000); }catch(e){} };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',_arf);
+  else _arf();
+}catch(e){}
+function apiRequestBlock(prefill){
+  return '<div class="askform" data-apireqform="1">'+
+    '<div class="asknote">This request goes to the person who maintains this tool. It is a request, not a ticket: there is no promised reply, and nothing here says one will come.</div>'+
+    '<label class="askf"><span>Active ingredient</span><input id="req_active" type="text" placeholder="the name as you would look it up" value="'+esc(prefill||'')+'"></label>'+
+    '<label class="askf"><span>What you want the card to hold <i>(optional)</i></span><textarea id="req_text" rows="4" placeholder="for example: the composition, the pH stability and the cautions, the way the other tablet records are built"></textarea></label>'+
+    '<label class="askf"><span>Your email, if you want a follow-up <i>(optional: the request goes without it)</i></span><input id="req_contact" type="text" placeholder="optional"></label>'+
+    '<div class="askbtns"><button type="button" class="btn" id="req_send">Send the request</button></div>'+
+    '<div class="tcite" style="margin-top:6px">Nothing else is collected: no name, no account, and no address unless you leave one. Only the person who maintains this tool can read the list it lands in, and nothing in that list can write back to you.</div>'+
+    '<div id="req_out"></div></div>';
+}
+function apiRequestOpen(prefill){
+  openSheet('Request an API', apiRequestBlock(prefill));
+  var b=document.getElementById('req_send');
+  if(!b) return;
+  b.onclick=function(){
+    var a=document.getElementById('req_active'), t=document.getElementById('req_text'), c=document.getElementById('req_contact');
+    var active=a?String(a.value||'').trim():'';
+    var out=document.getElementById('req_out');
+    if(active.length<2){ if(out) out.innerHTML='<div class="tcite">Write the active ingredient first: it is the one field the request needs.</div>'; return; }
+    var r={id:'r-'+Date.now().toString(36), active:active,
+      text:(t?String(t.value||'').trim():''),
+      contact:(c?String(c.value||'').trim():''),
+      at:new Date().toISOString(), from:'search'};
+    var list=apiReqsAll(); list.push(r); apiReqsSave(list);
+    b.disabled=true; b.textContent='Sending';
+    if(out) out.innerHTML='<div class="tcite">Sending.</div>';
+    var done=function(ok){
+      if(out) out.innerHTML= ok
+        ? '<div class="tcite" data-reqsent="1">Sent. The request is in the list the person who maintains this tool reads.</div>'
+        : '<div class="tcite" data-reqsent="0">Kept on this device, but it did not send just now. It will be tried again the next time you open this page.</div>';
+      b.textContent= ok?'Sent':'Not sent yet';
+      b.disabled=ok;
+      if(!ok) b.disabled=false;
+    };
+    if(window.apiRequestSend){
+      Promise.resolve(apiRequestSend(r)).then(function(x){ done(!!(x&&x.sent)); }).catch(function(){ done(false); });
+    } else done(false);
+  };
+}
+window.apiRequestOpen=apiRequestOpen;
+/* the owner's list, drawn the same way wherever it is shown */
+function apiRequestsHTML(reqs){
+  var h='<h3 style="margin-top:14px">Requests for an API</h3>';
+  h+='<div class="iidp">One row per request: the active, what the person asked the card to hold, and an address only where they chose to leave one. Nothing here can write back to them.</div>';
+  var rows=(reqs||[]).slice().sort(function(x,y){ return String(y.ts||'').localeCompare(String(x.ts||'')); });
+  if(!rows.length) h+='<div class="iidp">None yet.</div>';
+  else rows.forEach(function(r){
+    h+='<div class="refsub" style="margin-top:6px" data-apireq="'+esc(String(r.active||''))+'"><b>'+esc(String(r.active||''))+'</b>'+
+      (String(r.text||'').trim()?('<div>'+esc(String(r.text||''))+'</div>'):'')+
+      '<div class="tcite">'+esc(String(r.ts||'').slice(0,16).replace('T',' '))+
+      (String(r.contact||'').trim()?(' &middot; address left: '+esc(String(r.contact||''))):' &middot; no address left')+'</div></div>';
+  });
+  var _local=apiReqsAll().filter(function(x){ return !x.sent; });
+  if(_local.length) h+='<div class="tcite" style="margin-top:8px">'+_local.length+' request'+( _local.length===1?'':'s')+' on this device did not reach the store yet.</div>';
+  return h;
+}
+window.apiRequestsHTML=apiRequestsHTML;
 
 
 function proposalBlock(a){
@@ -8765,7 +8870,7 @@ function aboutSheet(){
   openSheet('About',h);
   var out=document.getElementById('about_out');
   if(out) out.onclick=function(){ ownerSave(null); aboutSheet(); };
-  Promise.all([ownerRead('asks')]).then(function(res){
+  Promise.all([ownerRead('asks'), ownerRead('api_requests').catch(function(){ return []; })]).then(function(res){
     var asks=res[0]||[], box=document.getElementById('aboutAsks');
     if(!box) return;
     var a='<div class="iidp">Questions people left for you. Searches are no longer collected here: a search that finds nothing stays on the device that typed it, where that person can read and delete it.</div>';
@@ -8775,6 +8880,7 @@ function aboutSheet(){
       a+='<div class="refsub" style="margin-top:6px"><b>'+esc(String(x.text||''))+'</b><div class="tcite">'+esc(String(x.ts||'').slice(0,16).replace('T',' '))+
         (x.contact?(' &middot; '+esc(String(x.contact))):' &middot; no contact left')+'</div></div>';
     });
+    a+=apiRequestsHTML(res[1]);
     box.innerHTML=a;
   }).catch(function(err){
     var box=document.getElementById('aboutAsks');

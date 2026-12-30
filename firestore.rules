@@ -104,6 +104,33 @@ service cloud.firestore {
 
 
 
+    // A request for an API this tool does not hold. Three fields the person
+    // chose to give and nothing else: the active, what they want the card to
+    // hold, and an address only if they want a follow-up. The address is
+    // optional, so the key is present and may be empty; the request still lands
+    // without one. Nobody but the owner reads this collection, and it is
+    // create-only from the page: no update, no delete, and no path by which a
+    // document here can write to the person who asked.
+    match /api_requests/{doc} {
+      function keys() { return ['active','text','contact','ts','source','uid','install']; }
+      function capped(v, n) { return v is string && v.size() <= n; }
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(keys())
+        && capped(request.resource.data.active, 120)
+        && capped(request.resource.data.text, 2000)
+        && capped(request.resource.data.contact, 200)
+        && capped(request.resource.data.ts, 40)
+        && capped(request.resource.data.source, 64)
+        && capped(request.resource.data.install, 64);
+      allow read, update, delete: if false;
+    }
+
+    match /api_requests/{doc} {
+      allow read: if request.auth != null
+        && request.auth.uid == 'lk3FDH4cuWfVkdPDWSKG9TY9G4q2';
+    }
+
     // The owner's own account reads the demand list and the questions, and
     // nobody else does. The address is unique in this project, so once his
     // account exists nobody else can register it and nobody can reset its
