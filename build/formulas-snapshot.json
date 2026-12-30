@@ -711,7 +711,10 @@
    "s-5jugy2vjw3",
    "s-nph3a7xgna",
    "s-5rwx27exur",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-robert2003",
+   "s-hooper2017",
+   "s-matji2019x"
   ],
   "brands": {
    "capsule": [
@@ -803,7 +806,7 @@
    "Low melting point: granulation and coating temperatures must stay well below 60 C, and milling generates heat.",
    "Magnesium stearate is a poor choice here - it drops crushing strength and slows dissolution.",
    "400 mg and 600 mg strengths need granulation or roller compaction; direct compression stops working.",
-   "Sticking/picking on punches is the usual scale-up failure; monitor punch temperature."
+   "Sticking/picking on punches is the usual scale-up failure; monitor punch temperature. Sticking is as much crystal habit as punch condition: habit varies with the supplier's crystallisation route, and punch roughness and plating matter too (Hooper et al. 2017; Roberts et al. 2003)."
   ],
   "cls": "NSAID (propionic acid derivative)",
   "tw": 360,
@@ -3209,7 +3212,7 @@
   "cautions": [
    "Lactose is a reducing sugar and the cited DSC study (Molecules 2014;19:16824) reports an interaction with HCTZ: if you must use lactose, prove stability with a 40 C/75% RH study.",
    "12.5 mg is half of this 25 mg tablet; the marketed 12.5 mg tablet is a different product and would need its own formula.",
-   "Dissolution is the release-limiting test; a 1% lubricant change can move it.",
+   "Dissolution is the release-limiting test; a 1% lubricant change can move it. The disintegrant matters in the medium that is used: croscarmellose sodium swells less in 0.1 N HCl where crospovidone does not lose its swelling (Zhao et al. 2005), and the grade of hydroxypropyl cellulose alone moves hydrochlorothiazide dissolution at a fixed composition (Desai et al. 2006).",
    "The reference product does contain lactose - which is why stability data, not the excipient list alone, decides."
   ],
   "basis": "Reference product excipients and the documented lactose/mannitol incompatibility; formula is a typical starting range built to avoid that interaction. The 25 mg tablet and its inactive ingredients are from the DailyMed label named in the reference list; that label is the source for this strength. The DailyMed label for this product lists dibasic calcium phosphate, lactose, pregelatinised starch, sodium starch glycolate and magnesium stearate. This record is built without lactose on purpose - the documented lactose/mannitol incompatibility is why - so its rows differ from that list by design, and the difference is this tool’s, not the label’s.",
@@ -3224,7 +3227,10 @@
    "s-57tfcgqjs5",
    "s-mlyjbnie7u",
    "s-32zlmy7dhr",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-zhao2005xx",
+   "s-desai2006x",
+   "s-elgiza2015"
   ],
   "id": "hctz"
  },
@@ -7681,7 +7687,7 @@
  {
   "process": "Direct compression with a dense filler, or wet granulation for the 100 mg strength; film coat for light protection",
   "cautions": [
-   "Light: ketoprofen degrades to 3-benzoylbenzophenone. Amber blister, opaque HDPE, and a pigmented film if the pack is clear.",
+   "Light: ketoprofen degrades to 3-benzoylbenzophenone. Amber blister, opaque HDPE, and a pigmented film if the pack is clear. The benzophenone route is supported at the photochemistry level, but no dosage-form photostability study identifying it is cited in this record, so the packaging advice is prudence rather than a measured finding.",
    "Low melting point (about 94 C): keep drying and coating temperatures well below it, and expect picking if the bed runs hot.",
    "Do not use magnesium stearate above 1%: this is a soft, waxy API and over-lubrication shows up immediately as a dissolution drop.",
    "The Egyptian market has both immediate-release capsules and sustained-release pellets; the formula here is the immediate-release tablet."
@@ -7800,7 +7806,10 @@
    "s-ynj6jlxktm",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-tita2011xx",
+   "s-bagher2000",
+   "s-vergot2001"
   ],
   "bcs": "II - low solubility, high permeability (biowaiver monograph)",
   "bandUnits": {
@@ -10283,7 +10292,10 @@
   "process": "Direct compression; wet granulation with PVP K-30 in isopropyl alcohol where flow was poor",
   "refs": [
    "s-wy4k7jvmgg",
-   "s-6m7kblso4k"
+   "s-6m7kblso4k",
+   "s-krogel1999",
+   "s-pawar2011x",
+   "s-eberle2014"
   ],
   "cautions": [
    "The source table prints the API as 'Locosamide'. That is the paper's spelling, not the drug's name.",
@@ -10437,7 +10449,10 @@
   "cls": "Antiepileptic (functionalised amino acid)",
   "refs": [
    "s-lqrd46eoue",
-   "s-6m7kblso4k"
+   "s-6m7kblso4k",
+   "s-agrawa2003",
+   "s-khan2007xx",
+   "s-desai2001x"
   ],
   "methods": {
    "tablet": {
@@ -10514,7 +10529,7 @@
   ],
   "cautions": [
    "Ethylcellulose std 7 is absent in this formulation. The table shows a dash, not a zero, and the row says absent rather than printing 0 mg as though it were a weighed amount.",
-   "Ethylcellulose std 7 FP is the only rate-control polymer here, so the release profile rests on 35 mg of it; the other strengths change both the grade and the amount.",
+   "Ethylcellulose std 7 FP is the only rate-control polymer here, so the release profile rests on 35 mg of it; the other strengths change both the grade and the amount. Fine-particle ethylcellulose is a rate controller at 35 mg and a binder at 5 to 25% in an immediate-release tablet, so the grade and the process are what to hold.",
    "Opadry 03B52165 is quoted as the paper prints it. The code is a colour code; what colour it is is not stated here.",
    "The paper measured release in water and at pH 1.2, 4.0 and 6.8; the record does not claim which medium matters for a given patient."
   ],

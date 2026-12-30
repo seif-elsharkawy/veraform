@@ -516,7 +516,10 @@ var REFLOC_MORE5={
    "loc": "section BCS Classification (Discussion)",
    "what": "the sentence that ibuprofen is a BCS class II drug with high permeability and pH-dependent solubility, and Table 1 with the solubility data at 20 and 37 C",
    "read": "2026-12-29"
-  }
+  },
+  "s-robert2003": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, cautions[3]"},
+  "s-hooper2017": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"},
+  "s-matji2019x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the third caution"}
  },
  "ciprofloxacin": {
   "s-3ekoz547kj": {
@@ -1013,7 +1016,10 @@ var REFLOC_MORE26={
    "loc": "section DESCRIPTION",
    "what": "the paragraph that gives the 12.5, 25 and 50 mg tablets and then the inactive ingredients: dibasic calcium phosphate dihydrate, FD&C yellow, lactose monohydrate, magnesium stearate, pregelatinized starch (starch 1500) and sodium starch glycolate",
    "read": "2026-12-29"
-  }
+  },
+  "s-zhao2005xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the third caution"},
+  "s-desai2006x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line"},
+  "s-elgiza2015": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  }
 };
 (function(){for(var k in REFLOC_MORE26){REFLOC[k]=REFLOC[k]||{};for(var s26 in REFLOC_MORE26[k]){REFLOC[k][s26]=REFLOC_MORE26[k][s26];}}})();
@@ -1113,14 +1119,20 @@ var REFLOC_MORE32={
    "loc": "p.8",
    "what": "the sentence on printed page 8, in the executive summary: lacosamide is a BCS Class I drug substance, in the paragraph on its physicochemical properties",
    "read": "2026-12-29"
-  }
+  },
+  "s-krogel1999": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"},
+  "s-pawar2011x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"},
+  "s-eberle2014": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the third caution"}
  },
  "lacosamide-sr": {
   "s-6m7kblso4k": {
    "loc": "p.8",
    "what": "the sentence on printed page 8, in the executive summary: lacosamide is a BCS Class I drug substance, in the paragraph on its physicochemical properties",
    "read": "2026-12-29"
-  }
+  },
+  "s-agrawa2003": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the second caution"},
+  "s-khan2007xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the second caution"},
+  "s-desai2001x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line"}
  }
 };
 (function(){for(var k in REFLOC_MORE32){REFLOC[k]=REFLOC[k]||{};for(var s32 in REFLOC_MORE32[k]){REFLOC[k][s32]=REFLOC_MORE32[k][s32];}}})();
@@ -1292,7 +1304,10 @@ var REFLOC_MORE38={
    "loc": "the ketoprofen product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's ketoprofen records, among them PROFENID, ALCOFAN, FLAMIBRU, GESIKET, BI-PROFENID, BI-ALCOFAN and BI-KETOGESIC, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-tita2011xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-bagher2000": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line, the first caution"},
+  "s-vergot2001": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  },
  "celecoxib": {
   "s-3vxk4jownd": {
