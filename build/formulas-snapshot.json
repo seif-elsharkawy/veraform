@@ -4735,7 +4735,7 @@
   "cautions": [
    "Dissolution, not assay, is what fails on cefixime: fix the MCC grade and the compression force, and check the profile at pH 6.8.",
    "Keep the granule or blend at or below 2% LOD and dry below 50 C; the beta-lactam ring opens with heat and moisture.",
-   "Avoid strongly acidic excipients (citric acid, stearic acid): acid-catalysed hydrolysis of the beta-lactam.",
+   "Avoid strongly acidic excipients (citric acid, stearic acid): acid-catalysed hydrolysis of the beta-lactam is real in solution, but treat the pH 2 to 7 window as prudence rather than a measured solid-state limit - the flat part of the data is pH 4 to 7 (Namiki et al. 1987; Mallick et al. 2008).",
    "The 400 mg strength is a capsule in Egypt; a 400 mg tablet would carry about 450 mg of API substance and weigh about 640 mg."
   ],
   "brands": {
@@ -4864,9 +4864,13 @@
    "s-gwgiwhi3hb",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-namiki1987",
+   "s-mallic2008",
+   "s-obaida2019",
+   "s-remya2010x"
   ],
-  "ph": "Stable as a solid between pH 2 and 7; hydrolyses in strong acid and in alkaline solution. The beta-lactam ring is the weak point, and moisture plus heat drive the penicilloic acid impurities.",
+  "ph": "The pH-rate work behind this record is solution data, and its flat part is pH 4 to 7; below pH 4 the rate climbs, so pH 2 sits on the slope rather than inside a stable window (Namiki et al. 1987; Mallick et al. 2008). Hydrolysis is fastest in strong acid and in alkaline solution. The beta-lactam ring is the weak point, and moisture plus heat drive the penicilloic acid impurities.",
   "bandUnits": {
    "MCC PH102": "%",
    "Mannitol": "%",
@@ -5008,7 +5012,7 @@
    "زينكس"
   ],
   "refDose": 250,
-  "sol": "Practically insoluble in water. The ester is amorphous and poorly soluble, and it crystallises into a less soluble form if it picks up solvent.",
+  "sol": "Practically insoluble in water. The ester is used in an amorphous form and is poorly soluble; a crystalline form exists and is less soluble, which is why this record watches for it, but no paper in this set measures a conversion from one to the other.",
   "formula": [
    [
     "Cefuroxime axetil",
@@ -5164,12 +5168,12 @@
    "Magnesium stearate": "%"
   },
   "process": "Wet granulation or roller compaction, then film coat; keep the drying temperature at or below 50 C",
-  "ph": "Stable dry; the ester hydrolyses to cefuroxime in water, and the amorphous form converts to crystalline on exposure to moisture and heat.",
+  "ph": "Stable dry; the ester hydrolyses to cefuroxime in water. The solid-state work on this ester is chemical, not crystallographic: the diastereomers degrade by a reversible first-order route at 0% RH and an autocatalytic one above 25 to 50% RH (Jelinska et al. 2006; Zajac et al. 2003), so the variable to hold is relative humidity, not only temperature.",
   "basis": "Excipient list from the cefuroxime axetil tablet label (FDA, openFDA), which prints names and no amounts. A quantitative composition for a 500 mg cefuroxime axetil tablet is published - EP 1 231 903 B1, Example 1, printed in milligrams per tablet - and it is for the 500 mg strength, not this 250 mg record, so it is not the composition on this card: the percentages here are still this tool's proposal.",
   "cautions": [
-   "Keep the amorphous form amorphous: no water in the granulation if you can avoid it, and dry at 50 C or below. A crystalline fraction shows up as a dissolution drop.",
+   "Keep the amorphous form amorphous: no water in the granulation if you can avoid it. The 50 C drying limit is this tool's practice, not a published number - the solid-state papers work in relative-humidity terms, where degradation turns autocatalytic above 25 to 50% RH (Jelinska et al. 2006; Zajac et al. 2003).",
    "The coat is functional: below 2% weight gain the bitterness comes through and patients reject the tablet.",
-   "Do not use alkaline excipients: the ester hydrolyses faster as pH rises.",
+   "Do not use alkaline excipients: the ester hydrolyses faster as pH rises, and its stability maximum sits at pH 3.5 to 5.5 (Nguyen et al. 1991).",
    "The tablet is taken after food; the label states bioavailability is about 37% fasting and 52% with food, so the food instruction is part of the therapy, not a convenience."
   ],
   "cls": "Second-generation cephalosporin antibiotic (acetoxyethyl ester prodrug)",
@@ -5179,7 +5183,12 @@
    "s-qgcrauwz67",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-jelins2006",
+   "s-zajac2003x",
+   "s-nguyen1991",
+   "s-sommer1984",
+   "s-actapol16x"
   ],
   "doseMode": "scale",
   "capsule": {
@@ -7919,12 +7928,14 @@
  },
  {
   "capsule": {
-   "factor": 1,
-   "size": "0",
    "state": "full",
    "kind": "Hard capsule",
+   "size": "0",
+   "fill": 450.0,
+   "refDose": 200,
+   "factor": 1.0,
+   "process": "Wet granulate with SLS in the granulating liquid, dry, blend with lubricant, fill 450 mg per capsule Wet granulation is the route the comparison supports: He et al. (2008) found it dispersed the drug better than direct compression, with SLS ahead of polysorbate 80.",
    "reason": "Celecoxib is a capsule in Egypt and in the reference product. The fill weight is calculated from the reference excipient list, not quoted from a published formula.",
-   "fill": 450,
    "refs": [
     "s-wojgvfbb2o"
    ],
@@ -7933,47 +7944,45 @@
      "Celecoxib",
      "Active",
      44.4,
-     200,
+     200.0,
      "The label claim."
     ],
     [
      "Lactose monohydrate",
      "Diluent",
-     40,
-     180,
+     40.0,
+     180.0,
      "The reference filler; also the carrier for the granulating liquid."
     ],
     [
      "Croscarmellose sodium",
      "Disintegrant",
      6.7,
-     30,
+     30.0,
      "The reference disintegrant."
     ],
     [
      "Povidone K30",
      "Binder",
      5.6,
-     25,
+     25.0,
      "The reference binder for the granulation."
     ],
     [
      "Sodium lauryl sulfate",
      "Wetting agent",
      2.2,
-     10,
+     10.0,
      "The reference wetting agent."
     ],
     [
      "Magnesium stearate",
      "Lubricant",
      1.1,
-     5,
+     5.0,
      "Ejection and dosator aid."
     ]
-   ],
-   "process": "Wet granulate with SLS in the granulating liquid, dry, blend with lubricant, fill 450 mg per capsule",
-   "refDose": 200
+   ]
   },
   "factor": 1,
   "ph": "Chemically stable with no pH-dependent degradation; the problem is purely dissolution.",
@@ -7990,12 +7999,16 @@
   "brandNote": "",
   "challenge": "A 45-50% drug load of a molecule that does not wet: sodium lauryl sulfate is in the reference capsule as a wetting agent, and the dissolution method is the specification that matters.",
   "coatType": "cosmetic",
-  "process": "Wet granulation with SLS in the granulating liquid, or direct compression with a surfactant in the blend",
+  "process": "Wet granulation with SLS in the granulating liquid; direct compression with a surfactant in the blend is the fallback. He et al. (2008) measured the comparison and wet granulation dispersed the drug better than dry granulation or direct compression, SLS beat polysorbate 80, and crospovidone beat sodium starch glycolate.",
   "refs": [
    "s-kydlwba4gs",
    "s-wojgvfbb2o",
    "s-32zlmy7dhr",
-   "s-3vxk4jownd"
+   "s-3vxk4jownd",
+   "s-he2008xxxx",
+   "s-dun2018xxx",
+   "s-shono2009x",
+   "s-chawla2003"
   ],
   "cls": "Selective COX-2 inhibitor (NSAID)",
   "methods": {
@@ -8066,7 +8079,7 @@
    ]
   },
   "cautions": [
-   "Wetting: without a surfactant the powder floats and the dissolution profile is flat. SLS at 1-2% is the reference approach.",
+   "Wetting: without a surfactant the powder floats and the dissolution profile is flat. SLS at 1-2% is the reference approach, and in the measured comparison SLS beat polysorbate 80 (He et al. 2008).",
    "The capsule is the marketed form in Egypt (Celebrex, Celeborg); the single tablet product, Eurocox, has no published formula.",
    "Lactose monohydrate is the reference filler; the API is a sulfonamide rather than an amine, so the Maillard risk is low.",
    "Do not over-granulate: dense granules of a hydrophobic API dissolve slower, not faster."
@@ -8091,7 +8104,7 @@
    "state": "none"
   },
   "cautions": [
-   "Wetting: without a surfactant the powder floats and the dissolution profile is flat. SLS at 1-2% is the reference approach.",
+   "Wetting: without a surfactant the powder floats and the dissolution profile is flat. SLS at 1-2% is the reference approach, and in the measured comparison SLS beat polysorbate 80 (He et al. 2008).",
    "The capsule is the marketed form in Egypt (Celebrex, Celeborg); the single tablet product, Eurocox, has no published formula.",
    "Lactose monohydrate is the reference filler; the API is a sulfonamide rather than an amine, so the Maillard risk is low.",
    "Do not over-granulate: dense granules of a hydrophobic API dissolve slower, not faster."
@@ -8137,14 +8150,18 @@
    "order": 33.5
   },
   "doseMode": "scale",
-  "process": "Wet granulation with SLS in the granulating liquid, or direct compression with a surfactant in the blend",
+  "process": "Wet granulation with SLS in the granulating liquid; direct compression with a surfactant in the blend is the fallback. He et al. (2008) measured the comparison and wet granulation dispersed the drug better than dry granulation or direct compression, SLS beat polysorbate 80, and crospovidone beat sodium starch glycolate.",
   "refs": [
    "s-kydlwba4gs",
    "s-wojgvfbb2o",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-he2008xxxx",
+   "s-dun2018xxx",
+   "s-shono2009x",
+   "s-chawla2003"
   ],
   "factor": 1,
   "coatType": "cosmetic",
@@ -9511,7 +9528,10 @@
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-dyakon2010",
+   "s-likar2005x",
+   "s-sharma2014"
   ],
   "formula": [
    [
@@ -9634,7 +9654,7 @@
    "schemaName": "veraform.formula-record",
    "order": 38
   },
-  "ph": "Forced degradation shows cetirizine is not inert: acid and basic hydrolysis both give degradation peaks, oxidative stress degrades it heavily and light degrades it too (stress-induced degradation study, PMC4276092). Those are forced conditions and they do not say the tablet degrades in normal storage; they say no pathway should be ruled out. Prove stability in this formulation rather than assume it.",
+  "ph": "Forced degradation shows cetirizine is not inert: acid and basic hydrolysis both give degradation peaks, oxidative stress degrades it heavily and light degrades it too (stress-induced degradation study, PMC4276092). Those are forced conditions and they do not say the tablet degrades in normal storage; they say no pathway should be ruled out. Prove stability in this formulation rather than assume it. The oxidation route was identified in a PEG-containing formulation (Dyakonov et al. 2010); this formula carries no PEG, so that route is not established here.",
   "sol": "Freely soluble in water; no solubility limitation.",
   "doseUnit": "mg",
   "doseMode": "scale",

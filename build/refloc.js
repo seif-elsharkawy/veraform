@@ -325,7 +325,8 @@ var REFLOC_MORE={
    "loc": "section 2 Dosage and Administration",
    "what": "the 250 mg and 500 mg twice daily dosing",
    "read": "2026-12-29"
-  }
+  },
+  "s-actapol16x": {"loc": "title and PubMed record only; no DOI and no abstract read", "what": "the paper this record cites for the pH line"}
  },
  "clarithromycin": {
   "s-oviapzrmw2": {
@@ -1180,14 +1181,22 @@ var REFLOC_MORE38={
    "loc": "the cefixime product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's cefixime records, among them CEFABRUM, CEFALOTRIGENEX, SUPRAX, HEBIXIME, WIDEPREX and VIODRILNEX, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-namiki1987": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-mallic2008": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-obaida2019": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"},
+  "s-remya2010x": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the process line"}
  },
  "cefuroxime": {
   "s-3vxk4jownd": {
    "loc": "the cefuroxime axetil product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's cefuroxime axetil records, among them ZINACEF, CEROXIM, ZIMOCEFOX, HEBIUROXIME and HIGHCEF, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-jelins2006": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-zajac2003x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-nguyen1991": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the third caution, the pH line"},
+  "s-sommer1984": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for cautions[3]"}
  },
  "levofloxacin": {
   "s-3vxk4jownd": {
@@ -1265,14 +1274,22 @@ var REFLOC_MORE38={
    "loc": "the celecoxib 200 mg capsules product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's celecoxib 200 mg capsules records, among them CELEBREX, CELEBORG, CELECOX, ARYTHREX and EUROCOX, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-he2008xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, the first caution, the process line"},
+  "s-dun2018xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-shono2009x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, methods"},
+  "s-chawla2003": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the pH line"}
  },
  "celecoxib-200-tablet": {
   "s-3vxk4jownd": {
    "loc": "the celecoxib 200 mg tablets product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's celecoxib 200 mg tablets records; this card carries no brand table, so no brand is named here",
    "read": "2026-12-29"
-  }
+  },
+  "s-he2008xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, the first caution, the process line"},
+  "s-dun2018xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-shono2009x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"},
+  "s-chawla2003": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line, the pH line"}
  },
  "esomeprazole": {
   "s-3vxk4jownd": {
@@ -1307,7 +1324,10 @@ var REFLOC_MORE38={
    "loc": "the cetirizine hydrochloride product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's cetirizine hydrochloride records, among them ZYRTEC, ALERID, CETRAK, ALLEAR and ALLEVO, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-dyakon2010": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-likar2005x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for methods"},
+  "s-sharma2014": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for the process line"}
  },
  "desloratadine": {
   "s-3vxk4jownd": {
