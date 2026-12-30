@@ -5722,7 +5722,7 @@
   "name": "Doxycycline hyclate 100 mg capsule",
   "challenge": "Soluble but strongly acidic and hygroscopic. The capsule is the classic form for this API; a capsule filled with a hygroscopic blend needs a desiccant in the pack.",
   "brandNote": "The capsule is the form this record covers.",
-  "ph": "Stable in acid and unstable in alkali; epimerisation to 4-epi-doxycycline is the main impurity and it is pH- and temperature-driven. Moisture accelerates it.",
+  "ph": "Stable in acid and unstable in alkali. The epimer the degradation literature names is 6-epidoxycycline, with metacycline alongside it, and both are pH- and temperature-driven (Injac et al. 2007; Skulason et al. 2003); 4-epi-doxycycline is a different related substance and not the degradant these studies track. Moisture accelerates it.",
   "cls": "Tetracycline antibiotic",
   "aliases": [
    "doxycycline",
@@ -5797,7 +5797,10 @@
    "Light-sensitive: amber blister or opaque HDPE."
   ],
   "refs": [
-   "s-yxc7piyvpc"
+   "s-yxc7piyvpc",
+   "s-kogawa2014",
+   "s-skulas2003",
+   "s-injac2007x"
   ],
   "bcs": "I/III at 100 mg (WHO TRS 1044 Annex 11)",
   "methods": {
@@ -6612,7 +6615,7 @@
   "dose": "5-20 mg once daily (up to 40 mg/day in two doses)",
   "cautions": [
    "Enalapril diketopiperazine is the impurity to control: keep LOD below 1%, use no water in the process, and check it at 40 C/75% RH for 6 months.",
-   "Sodium bicarbonate at about 5% is in the reference product for a reason: it buffers the micro-environment away from acid. Do not replace it with an acid filler.",
+   "Sodium bicarbonate at about 5% is in the reference product, but the mechanism is unresolved here: a basic matrix degraded more than an acidic one in the head-to-head study (Al-Omari et al. 2001), and a basic polymer accelerated diketopiperazine formation (Wang et al. 2004). Keep it because the reference product has it; do not claim the reason.",
    "Lactose is the reference filler; the API carries no primary amine, so the Maillard risk is low, but the moisture risk is not.",
    "Low dose: 10 mg in 150 mg, so blend and content uniformity both need validation."
   ],
@@ -6655,13 +6658,16 @@
   },
   "doseMode": "scale",
   "doseUnit": "mg",
-  "ph": "Hydrolyses to the diketopiperazine in the presence of moisture, faster with heat and with acidic excipients. Sodium bicarbonate is in the reference tablet to hold the micro-environment away from acid.",
+  "ph": "Hydrolyses to the diketopiperazine in the presence of moisture, faster with heat. What the sodium bicarbonate does in the reference tablet is not established: Al-Omari et al. (2001) compared a basic and an acidic matrix head to head and the basic matrix degraded significantly more, with enalaprilat as its degradant while the acidic matrix gave the diketopiperazine; Wang et al. (2004) found the basic polymer Eudragit E accelerated diketopiperazine formation. The bicarbonate is in the marketed tablet, but this record cannot say why.",
   "refs": [
    "s-cv2mtdbvbe",
    "s-ero2r7rrzs",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-alomar2001",
+   "s-lin2002xxx",
+   "s-wang2004xx"
   ],
   "capsule": {
    "reason": "Enalapril is sold as tablets in Egypt; no capsule product was found in the market snapshot.",
@@ -6966,7 +6972,7 @@
   "bcs": "II - low solubility, high permeability",
   "cautions": [
    "At a 1.7% drug load the blend is a low-dose blend by any definition. Validate uniformity, and consider a common blend across 1/2/3/4 mg with a coloured coat to tell strengths apart.",
-   "Micronised API dissolves faster but flows worse; that trade-off is the whole development.",
+   "Micronised API dissolves faster but flows worse; that trade-off is the whole development. Which form is being micronised matters as much: form II is the more soluble of the two (Bonfilio et al. 2012).",
    "Lactose is the reference filler; the API is a sulfonylurea with an acidic NH, so run a 40 C/75% RH check for browning.",
    "Do not over-lubricate: at 1.3% magnesium stearate the dissolution of a 2 mg tablet is already at risk."
   ],
@@ -7054,9 +7060,12 @@
    "s-3vxk4jownd",
    "s-hudejup2ht",
    "s-xqaapx2x5e",
-   "s-cn10143352"
+   "s-cn10143352",
+   "s-ning2011xx",
+   "s-bonfil2012",
+   "s-ammar2006x"
   ],
-  "process": "Direct compression; micronise the API and use a validated geometric dilution",
+  "process": "Direct compression; micronise the API and use a validated geometric dilution. The polymorph is not stated: glimepiride has forms I and II, form II is the more soluble, and a discriminating dissolution method exists to tell them apart (Bonfilio et al. 2012).",
   "coatType": "none",
   "formula": [
    [
@@ -7454,7 +7463,10 @@
    "s-qdbugoqrhk",
    "s-3vxk4jownd",
    "s-hudejup2ht",
-   "s-xqaapx2x5e"
+   "s-xqaapx2x5e",
+   "s-abdelg2018",
+   "s-vankal2021",
+   "s-li2020xxxx"
   ],
   "brandNote": "The metformin combinations (Synjardy, Andoflozin XR) are a different product and are in the Combinations sheet.",
   "coatName": "Opadry (HPMC) 2-3% weight gain, yellow",
@@ -7664,7 +7676,7 @@
    "Content uniformity at 7%: sieve and geometrically dilute; the 25 mg strength uses the same blend at a higher API share.",
    "The tablet is small (about 145 mg); keep the coat at 2-3% or the weight gain starts to dominate the unit."
   ],
-  "ph": "Stable as a solid with no pH-dependent degradation route. It is a glucoside, so acid hydrolysis is the theoretical route, but it does not bite in the solid state."
+  "ph": "Stable as a solid with no pH-dependent degradation route in normal storage. The forced-degradation work finds alkaline hydrolysis to be the major pathway, not acid hydrolysis (Vankalapati et al. 2021; Abdel-Ghany et al. 2018)."
  },
  {
   "process": "Direct compression with a dense filler, or wet granulation for the 100 mg strength; film coat for light protection",
@@ -8300,7 +8312,10 @@
    "s-aga6p3bhfo",
    "s-3vxk4jownd",
    "s-32zlmy7dhr",
-   "s-hudejup2ht"
+   "s-hudejup2ht",
+   "s-vanngu2017",
+   "s-riedel2005",
+   "s-turkog2004"
   ],
   "bandUnits": {
    "Triethyl citrate": "%",

@@ -346,7 +346,10 @@ var REFLOC_MORE={
    "loc": "the Dosage and Administration section",
    "what": "the usual adult dose of 100 mg every 12 hours on day one, then 100 mg daily",
    "read": "2026-12-29"
-  }
+  },
+  "s-kogawa2014": {"loc": "abstract read; the article is open access", "what": "the paper this record cites for cautions[3]"},
+  "s-skulas2003": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-injac2007x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "bisoprolol": {
   "s-vul6svlkqe": {
@@ -1081,7 +1084,10 @@ var REFLOC_MORE30={
    "loc": "section 2 Dosage and Administration",
    "what": "the recommended starting dose of 1 or 2 mg once daily, increases of 1 or 2 mg no more often than every 1 to 2 weeks, a maximum of 8 mg once daily, and administration with breakfast or the first meal of the day",
    "read": "2026-12-29"
-  }
+  },
+  "s-ning2011xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line, the second caution"},
+  "s-bonfil2012": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for solid form"},
+  "s-ammar2006x": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  }
 };
 (function(){for(var k in REFLOC_MORE30){REFLOC[k]=REFLOC[k]||{};for(var s30 in REFLOC_MORE30[k]){REFLOC[k][s30]=REFLOC_MORE30[k][s30];}}})();
@@ -1252,7 +1258,10 @@ var REFLOC_MORE38={
    "loc": "the enalapril maleate product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's enalapril maleate records, among them RENITEC, ENALAP, ACAPRIL, PRES, PRESSLIGHT and EZAPRIL, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-alomar2001": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-lin2002xxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-wang2004xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"}
  },
  "valsartan": {
   "s-3vxk4jownd": {
@@ -1273,7 +1282,10 @@ var REFLOC_MORE38={
    "loc": "the empagliflozin product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's empagliflozin records, among them JARDIANCE, ATCOGLIFLOZIN, DIACURIMAP, EMPABETES, EMPACOZA and GLIMPACARE, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-abdelg2018": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line, the third caution"},
+  "s-vankal2021": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line"},
+  "s-li2020xxxx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the solubility line"}
  },
  "ketoprofen": {
   "s-3vxk4jownd": {
@@ -1309,7 +1321,10 @@ var REFLOC_MORE38={
    "loc": "the esomeprazole 20 mg product records in the public data file, data/egyptian-drugs.json",
    "what": "the file's esomeprazole 20 mg records, among them NEXIUM, ESMOPUMP, ESOMEPEX, ESOMEPRAZOLE-EVA and BIORAZO, the products the card's brand table names",
    "read": "2026-12-29"
-  }
+  },
+  "s-vanngu2017": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the pH line, formula:Magnesium carbonate"},
+  "s-riedel2005": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the first caution"},
+  "s-turkog2004": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the process line"}
  },
  "pantoprazole": {
   "s-3vxk4jownd": {
