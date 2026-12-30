@@ -1344,8 +1344,12 @@ header h1 .wordmark{color:#fff!important;font-size:17px!important}
 .rhead .mdid .startcmp,.rhead .startcmp:hover{border-color:var(--acc);color:var(--acc)}
 /* OPEN ON THIS RECORD: the record's own unresolved points, on the face, quiet
    enough that it reads as a note rather than an alert */
-.rhead .firststrip{margin:10px 0 4px;border:1px solid var(--line);border-left:3px solid var(--acc);
-  background:#f7fbfa;border-radius:8px;padding:8px 11px;max-width:760px}
+/* the strip takes a line of its own in the head's flex row and wraps inside it:
+   as a shrink-to-fit item its sentence ran past the box and was cut */
+.rhead .firststrip{flex:1 0 100%;min-width:0;max-width:none;box-sizing:border-box;overflow:visible;
+  margin:10px 0 4px;border:1px solid var(--line);border-left:3px solid var(--acc);
+  background:#f7fbfa;border-radius:8px;padding:8px 11px;white-space:normal}
+.rhead .firststrip li,.rhead .firststrip .fsh span{white-space:normal;overflow-wrap:anywhere}
 .rhead .firststrip .fsh{display:flex;flex-direction:column;gap:2px;margin:0 0 5px}
 .rhead .firststrip .fsh b{font-size:12px;color:var(--navy)}
 .rhead .firststrip .fsh span{font-size:10.5px;color:var(--muted)}
@@ -1477,7 +1481,11 @@ th,table.mbt th{background:#f4f7f8!important;border-bottom:1px solid var(--line)
 td,table.mbt td{border-bottom:1px solid var(--line2)!important;padding:5px 6px!important;line-height:1.4!important}
 table.mbt tbody tr.main{cursor:pointer!important}
 table.mbt tbody tr.main:hover td{background:#f7fafb!important}
-table.mbt tbody tr.main>td:first-child::after{content:"+";float:right!important;color:var(--mut)!important;font-weight:700!important;margin-left:6px}
+/* the expander glyph is drawn inside the name cell and centred in the row: as a
+   float it landed on the row divider, and on a wrapped row it dropped onto a
+   line of its own below the component text */
+table.mbt tbody tr.main>td:first-child{position:relative!important;padding-right:22px!important}
+table.mbt tbody tr.main>td:first-child::after{content:"+";position:absolute!important;right:7px!important;top:50%!important;transform:translateY(-50%)!important;float:none!important;margin:0!important;color:var(--mut)!important;font-weight:700!important;line-height:1!important}
 table.mbt tbody tr.main.rowopen>td:first-child::after{content:"\2212"}
 table.mbt tbody tr.main.rowopen td{background:#f4f7f8!important}
 table.mbt tbody tr.det{display:none!important}
