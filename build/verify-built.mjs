@@ -1,13 +1,14 @@
 /* Post-build gate: the page that ships must be the minified one.
 
    A stray `assemble.py` run after the minify step leaves index.html at roughly
-   2.86 MB over ~29,400 lines instead of ~2.38 MB over ~160. Nothing downstream
+   3.87 MB over ~29,400 lines instead of ~3.01 MB over ~160. Nothing downstream
    complained, so an unminified page reached a bundle and was caught at the
    pusher instead. This script runs last in the build and exits non-zero, loudly,
    if the page is not the minified build.
 
    Two limits, both measured from the built page, not from a target:
-     bytes  - a minified page is about 2.38 MB; the unminified one 2.86 MB
+     bytes  - a minified page is about 3.01 MB; the unminified one about 3.87 MB,
+              so the 3.4 MB limit sits between the two
      lines  - a minified page is a few hundred lines; the unminified one ~29,400
 
    Usage: node build/verify-built.mjs [path]                                   */
@@ -19,7 +20,7 @@ const html = readFileSync(path, 'utf8');
 const bytes = Buffer.byteLength(html, 'utf8');
 const lines = html.split('\n').length;
 
-const MAX_BYTES = 2_600_000;
+const MAX_BYTES = 3_400_000;
 const MAX_LINES = 800;
 
 let prev = null;
