@@ -157,7 +157,7 @@
     "Paracetamol, crystalline",
     "Active",
     71.43,
-    500,
+    500.0,
     "The formula's active, printed as 500 mg.",
     null,
     null,
@@ -170,38 +170,38 @@
     "Microcrystalline cellulose (Avicel PH102)",
     "Diluent",
     19.57,
-    137,
+    137.0,
     "Printed as 137 mg: the compression aid that makes a 71% drug load tablettable by direct compression.",
     null,
     null,
     0,
-    "no band for this row - Generic Drug Formulations (BASF, 2nd ed. 1998), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Copovidone (Kollidon VA 64)",
     "Dry binder",
-    5,
-    35,
+    5.0,
+    35.0,
     "Printed as 35 mg. No. 2 of the same document uses 20 mg of the same binder - see the comparison above.",
     null,
     null,
     0,
-    "no band for this row - Generic Drug Formulations (BASF, 2nd ed. 1998), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Crospovidone (Kollidon CL)",
     "Disintegrant",
-    3,
-    21,
+    3.0,
+    21.0,
     "Printed as 21 mg. No. 2 uses 15 mg and adds 15 mg of PEG 6000.",
     null,
     null,
     0,
-    "no band for this row - Generic Drug Formulations (BASF, 2nd ed. 1998), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
     null,
     null
    ],
@@ -209,12 +209,12 @@
     "Magnesium stearate",
     "Lubricant",
     0.43,
-    3,
+    3.0,
     "Printed as 3 mg, 0.43%: low enough not to slow disintegration.",
     null,
     null,
     0,
-    "no band for this row - Generic Drug Formulations (BASF, 2nd ed. 1998), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
     null,
     null
    ],
@@ -222,12 +222,12 @@
     "Colloidal silicon dioxide (Aerosil 200)",
     "Glidant",
     0.57,
-    4,
+    4.0,
     "Printed as 4 mg, 0.57%.",
     null,
     null,
     0,
-    "no band for this row - Generic Drug Formulations (BASF, 2nd ed. 1998), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
+    "no band for this row - Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg prints one figure for it and states no range.",
     null,
     null
    ]
@@ -235,7 +235,7 @@
  },
  {
   "name": "Metformin hydrochloride",
-  "totalNote": "The paper’s Table 1 rows (2009) add to 643.75 mg and its text states a 650 mg tablet. The 6.25 mg difference is the document’s own: its table and its text do not agree, and both are printed here as it gives them.",
+  "totalNote": "The paper’s Table 1 rows add to 643.75 mg and its text states a 650 mg tablet. The 6.25 mg difference is the document’s own: its table and its text do not agree, and both are printed here as it gives them.",
   "coatName": "HPMC film coat 2-3% (the reference product is film coated)",
   "ph": "Stable across pH 3-9; no pH-dependent degradation route. The risk is moisture pickup during granulation, not hydrolysis.",
   "aliases": [
@@ -1445,8 +1445,8 @@
    [
     "Metronidazole",
     "Active",
-    40,
-    200,
+    40.0,
+    200.0,
     "The document's active, printed as 200 mg per tablet.",
     null,
     null,
@@ -1458,65 +1458,65 @@
    [
     "Lactose",
     "Diluent",
-    40,
-    200,
+    40.0,
+    200.0,
     "Printed as 200 mg - the bulk of the tablet.",
     null,
     null,
     0,
-    "no band for this row - Ars Pharmaceutica (2019), Table 1 prints one figure for it and states no range.",
+    "no band for this row - Ars Pharmaceutica, Table 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Maize starch",
     "Disintegrant",
-    10,
-    50,
+    10.0,
+    50.0,
     "Printed as 50 mg. In this paper the starch is the variable being studied.",
     null,
     null,
     0,
-    "no band for this row - Ars Pharmaceutica (2019), Table 1 prints one figure for it and states no range.",
+    "no band for this row - Ars Pharmaceutica, Table 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Acacia",
     "Binder",
-    5,
-    25,
+    5.0,
+    25.0,
     "Printed as 25 mg.",
     null,
     null,
     0,
-    "no band for this row - Ars Pharmaceutica (2019), Table 1 prints one figure for it and states no range.",
+    "no band for this row - Ars Pharmaceutica, Table 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Colloidal silicon dioxide",
     "Glidant",
-    4,
-    20,
+    4.0,
+    20.0,
     "Printed as 20 mg - a high glidant level, and the document's own figure.",
     null,
     null,
     0,
-    "no band for this row - Ars Pharmaceutica (2019), Table 1 prints one figure for it and states no range.",
+    "no band for this row - Ars Pharmaceutica, Table 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Sodium stearyl fumarate",
     "Lubricant",
-    1,
-    5,
+    1.0,
+    5.0,
     "Printed as 5 mg.",
     null,
     null,
     0,
-    "no band for this row - Ars Pharmaceutica (2019), Table 1 prints one figure for it and states no range.",
+    "no band for this row - Ars Pharmaceutica, Table 1 prints one figure for it and states no range.",
     null,
     null
    ]
@@ -3469,7 +3469,7 @@
     "Amoxicillin trihydrate (574 mg delivers 500 mg amoxicillin base)",
     "Active",
     78.52,
-    574,
+    574.0,
     "574 mg of trihydrate delivers 500 mg amoxicillin base.",
     null,
     null,
@@ -3482,7 +3482,7 @@
     "MCC PH102",
     "Diluent",
     8.07,
-    59,
+    59.0,
     "Compressibility with the least water carried into the granule.",
     20,
     90,
@@ -3492,9 +3492,9 @@
     null,
     [
      {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
+      "lo": 10,
       "hi": 90,
-      "lo": 10
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration."
      }
     ]
    ],
@@ -3502,7 +3502,7 @@
     "Lactose monohydrate",
     "Diluent",
     6.16,
-    45,
+    45.0,
     "Soluble filler for a high-load, high-solubility drug.",
     10,
     90,
@@ -3515,10 +3515,10 @@
     "Croscarmellose sodium",
     "Disintegrant",
     3.42,
-    25,
+    25.0,
     "Fast break-up; the monograph lists it among the acceptable excipients.",
     0.5,
-    5,
+    5.0,
     0,
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.206: disintegrant in tablets 0.5-5.0% (Table column headed Concentration (%), which does not restate the w/w basis).",
     null,
@@ -3528,7 +3528,7 @@
     "Povidone K30",
     "Binder",
     2.05,
-    15,
+    15.0,
     "Granule strength at a low addition level.",
     0.5,
     5,
@@ -3538,9 +3538,9 @@
     null,
     [
      {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration).",
       "lo": 0.5,
-      "hi": 5
+      "hi": 5.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): povidone K30 as binder 0.5-5% (a tablet share, not a granulating-solution concentration)."
      }
     ]
    ],
@@ -3548,19 +3548,19 @@
     "Talc",
     "Glidant",
     0.82,
-    6,
+    6.0,
     "Flow and anti-sticking.",
     0.4,
-    1,
+    1.0,
     0,
-    "the paper this record cites (IISTJ, 2026) prints talc at 0.4-1.0% of the tablet; its own 0.8% sits inside that range (the Handbook of Pharmaceutical Excipients 6th ed. gives 1.0-10.0% for talc as a glidant and lubricant, which this level is below - both are printed, and the row follows the paper's own range)",
+    "the paper this record cites prints talc at 0.4-1.0% of the tablet; its own 0.8% sits inside that range (the Handbook of Pharmaceutical Excipients 6th ed. gives 1.0-10.0% for talc as a glidant and lubricant, which this level is below - both are printed, and the row follows the paper's own range)",
     null,
     null,
     [
      {
-      "lo": 1,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%.",
-      "hi": 5
+      "lo": 1.0,
+      "hi": 5.0,
+      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): talc as glidant 1.0-5.0%."
      }
     ]
    ],
@@ -3568,24 +3568,24 @@
     "Magnesium stearate",
     "Lubricant",
     0.96,
-    7,
+    7.0,
     "Ejection aid.",
     0.25,
-    5,
+    5.0,
     0,
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404: capsule and tablet lubricant 0.25-5.0% w/w (the monograph states it in prose as % w/w).",
     null,
     null,
     [
      {
-      "hi": 2,
-      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%.",
-      "lo": 0.5
+      "lo": 0.5,
+      "hi": 2.0,
+      "src": "Pharmaceutical Dosage Forms: Tablets, 2nd ed. (1989), Vol. 1, Bandelin, pp.174-178 (tables): metal stearates as tablet lubricant 0.5-2%."
      },
      {
       "lo": 0.2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5
+      "hi": 5.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level."
      }
     ]
    ]
@@ -4177,7 +4177,7 @@
     "Berberine HCl (the 100 mg is the salt, not the base)",
     "Active",
     67.3,
-    100,
+    100.0,
     "Dose; the patent unit is 0.1 g. The 100 mg is berberine hydrochloride, the salt the patent weighs; no conversion to berberine base has been applied.",
     null,
     null,
@@ -4190,19 +4190,19 @@
     "MCC PH101",
     "Diluent / disintegrant",
     17.5,
-    26,
+    26.0,
     "Compressibility plus a secondary disintegration mechanism.",
     15,
     35,
     0,
-    "CN1682720A claim 2: 15-35% by weight (2005)",
+    "CN1682720A claim 2: 15-35% by weight",
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.131 gives 20-90% for a tablet binder/diluent. This row's band, 15-35%, is the patent's and starts below that range.",
     null,
     [
      {
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration.",
       "lo": 10,
-      "hi": 90
+      "hi": 90,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28), section 1.3.3: microcrystalline cellulose as diluent 10-90% concentration."
      }
     ]
    ],
@@ -4210,12 +4210,12 @@
     "Sodium carboxymethyl starch (CMS-Na)",
     "Disintegrant",
     10.1,
-    15,
+    15.0,
     "The patent's own disintegrant: claim 1 gives 6-35% by weight, claim 2 narrows it to 10-15%, and Embodiment 1 / Table 1 formula 5 uses 15 g per 100 g of berberine. Crospovidone appears only in the patent's screening formulas 2 and 3, not in this one.",
     10,
     15,
     0,
-    "CN1682720A claim 2: 10-15% by weight (claim 1: 6-35%) (2005)",
+    "CN1682720A claim 2: 10-15% by weight (claim 1: 6-35%)",
     null,
     null
    ],
@@ -4228,14 +4228,14 @@
     1,
     5,
     0,
-    "CN1682720A claim 2: 1-5% by weight (2005)",
+    "CN1682720A claim 2: 1-5% by weight",
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.186 gives 0.1-1.0% for a glidant. This row's band, 1-5%, is the patent's and sits above that range.",
     null,
     [
      {
       "lo": 0.1,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%.",
-      "hi": 1
+      "hi": 1.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): colloidal silicon dioxide as glidant 0.1-1%."
      }
     ]
    ],
@@ -4248,14 +4248,14 @@
     0.5,
     2,
     0,
-    "CN1682720A claim 2: 0.5-2% by weight (2005)",
+    "CN1682720A claim 2: 0.5-2% by weight",
     "Handbook of Pharmaceutical Excipients, 6th ed. (2009), p.404 gives 0.25-5.0% w/w for a capsule and tablet lubricant. This row's band, 0.5-2%, is the patent's and sits inside that range.",
     null,
     [
      {
       "lo": 0.2,
-      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level.",
-      "hi": 5
+      "hi": 5.0,
+      "src": "Reynir Eyjolfsson, Design and Manufacture of Pharmaceutical Tablets, 1st ed. (Academic Press/Elsevier, 2015), Chapter One (pp.1-28): magnesium stearate as lubricant 0.2-5%, with 0.5% called the most common level."
      }
     ]
    ],
@@ -4264,11 +4264,11 @@
     "Coating",
     2.44,
     3.6225,
-    "Covers the bitter taste and the yellow colour. The patent's weight gain is 2.5-3.5% of the plain tablet and it selects 2.5%; this row's percentage is the coat's share of the coated tablet, so 3.6225 mg is 2.5% of the 145 mg plain tablet and 2.44% of the 148.52 mg coated one.",
+    "Covers the bitter taste and the yellow colour. The range is the patent's own weight gain on the plain tablet (Table 3): 2.5% chosen, disintegration lengthening above 3.5%.",
     2.5,
     3.5,
     1,
-    "CN1682720A: 2.5-3.5% by weight of coating powder on the plain tablet, 2.5% selected (2005)",
+    "CN1682720A Table 3: 1.5-3.5% of the plain tablet (claim 4: 2.5%)",
     null,
     null
    ]
@@ -4827,8 +4827,8 @@
     "Cefixime trihydrate (224 mg delivers 200 mg cefixime, anhydrous)",
     "Active",
     69.57,
-    224,
-    "Section 2 of the SmPC (Suprax, 2026) states 200 mg cefixime, anhydrous, per tablet. The record carries the trihydrate, so the substance weight is the 224 mg that delivers that 200 mg; the conversion is this tool’s, not the SmPC’s.",
+    224.0,
+    "Section 2 of the SmPC states 200 mg cefixime, anhydrous, per tablet. The record carries the trihydrate, so the substance weight is the 224 mg that delivers that 200 mg; the conversion is this tool’s, not the SmPC’s.",
     null,
     null,
     0,
@@ -4840,7 +4840,7 @@
     "Microcrystalline cellulose",
     "Diluent / dry binder",
     17.08,
-    55,
+    55.0,
     "Section 6.1 lists it in the tablet core. The SmPC states no amount, so this level is this tool’s proposal, not the product’s.",
     20,
     90,
@@ -4853,12 +4853,12 @@
     "Calcium hydrogen phosphate dihydrate",
     "Diluent",
     7.76,
-    25,
+    25.0,
     "Section 6.1 lists it in the tablet core. The SmPC states no amount, so this level is this tool’s proposal.",
     null,
     null,
     0,
-    "no band for this row - the SmPC (2026) section 6.1 lists this ingredient and states no amount for it; the level is this tool's proposal",
+    "no band for this row - the SmPC section 6.1 lists this ingredient and states no amount for it; the level is this tool's proposal",
     null,
     null
    ],
@@ -4866,12 +4866,12 @@
     "Pregelatinised starch",
     "Binder / disintegrant",
     4.66,
-    15,
+    15.0,
     "Section 6.1 lists it in the tablet core. The SmPC states no amount, so this level is this tool’s proposal.",
     null,
     null,
     0,
-    "no band for this row - the SmPC (2026) section 6.1 lists this ingredient and states no amount for it; the level is this tool's proposal",
+    "no band for this row - the SmPC section 6.1 lists this ingredient and states no amount for it; the level is this tool's proposal",
     null,
     null
    ],
@@ -4879,7 +4879,7 @@
     "Magnesium stearate",
     "Lubricant",
     0.93,
-    3,
+    3.0,
     "Section 6.1 lists it in the tablet core. The SmPC states no amount; the level is this tool’s proposal and sits inside the Handbook’s lubricant band.",
     0.25,
     5,
@@ -11240,49 +11240,89 @@
   "doseUnit": "mg",
   "id": "semaglutide",
   "docgap": {
-   "blocks": [
+   "badge": "Documented composition, gap published",
+   "what": "The document lists the excipients, publishes amounts for the peptide and for the enhancer only, publishes no quantitative composition for the product, and this tool proposes none.",
+   "whyNoFormula": "What makes this tablet work is an absorption system, not the proportions of its excipients, so any formula this tool printed would look right and mean something wrong.",
+   "noPercent": "No percentage column is shown, and no tablet weight is given: a percentage needs a tablet weight, and no tablet weight is published for this product. Printing one would invent the denominator.",
+   "rows": [
     {
-     "s": "Clinical Pharmacokinetics 2021;60(10):1335-1348, PMC8505367, Results",
-     "kind": "paper",
-     "t": "How much of the dose actually gets in",
-     "d": "Using the recommended dosing conditions (30 minutes post-dose fasting, taken with no more than 120 mL of water), mean bioavailability was estimated at approximately 0.8% (0.795%, 95% confidence interval 0.736 to 0.864). Most of the dose never reaches circulation, which is why 300 mg of enhancer travels with 3 to 14 mg of peptide.",
-     "flag": ""
+     "name": "Semaglutide",
+     "role": "Active peptide",
+     "amount": "3, 7 or 14 mg per tablet",
+     "src": "EMA assessment report (EMA/95374/2020), p.16: formulations with semaglutide contents from 2.5 to 40 mg per tablet were tested in clinical trials and the amounts of 3, 7 and 14 mg were selected for further development",
+     "kind": "guideline"
     },
     {
-     "s": "Rybelsus SmPC, section 5.2 (2026)",
-     "kind": "guideline",
-     "flag": "",
-     "d": "The Rybelsus SmPC, section 5.2, states that the estimated bioavailability of semaglutide is approximately 1-2% following oral administration. The two figures are kept apart here: neither is averaged, and neither is chosen over the other. They are not the same measurement, and this tool cannot tell from the documents which condition each was estimated under.",
-     "t": "A second document gives a different figure"
+     "name": "SNAC (salcaprozate sodium)",
+     "role": "Absorption enhancer",
+     "amount": "300 mg per tablet, the same at every strength",
+     "src": "EMA assessment report (EMA/95374/2020), p.39: oral semaglutide was formulated in clinical studies using tablets with 300 mg SNAC, and the amount of SNAC is independent of the strength (3, 7 or 14 mg). p.15: a fixed quantity of salcaprozate sodium per tablet was selected, irrespective of the semaglutide dose",
+     "kind": "guideline"
     },
     {
-     "s": "EMA assessment report (EMA/95374/2020), p.39",
-     "kind": "guideline",
-     "flag": "",
-     "t": "Where absorption happens",
-     "d": "The tablet disintegrates in the stomach and absorption occurs only in very close proximity of the disintegrating tablet. That is a statement about position and timing, not about a blend: it is why no trial sheet is offered for this product."
+     "name": "Microcrystalline cellulose",
+     "role": "Diluent",
+     "amount": "amount not published",
+     "src": "Named in the Rybelsus SmPC section 6.1 and in the EMA assessment report p.15. Neither document publishes its amount, and none is printed here",
+     "kind": "named"
     },
     {
-     "s": "EMA assessment report (EMA/95374/2020), p.15-16",
-     "t": "What drove the formulation",
-     "flag": "",
-     "kind": "guideline",
-     "d": "The formulation design of the tablet was primarily driven by optimising the semaglutide bioavailability using salcaprozate sodium as an absorption enhancer. Formulations with different semaglutide to salcaprozate sodium ratios were tested in early phase 1 trials, and a fixed quantity of salcaprozate sodium per tablet was selected irrespective of the semaglutide dose."
+     "name": "Povidone K90",
+     "role": "Binder",
+     "amount": "amount not published",
+     "src": "Named in the Rybelsus SmPC section 6.1 and in the EMA assessment report p.15. Neither document publishes its amount, and none is printed here",
+     "kind": "named"
     },
     {
-     "d": "The absorption mechanism is described in the paper that named SNAC as the enhancer that buffers the local pH and allows transcellular absorption. This paper was not opened in full: only its abstract was read, and the abstract says the same thing this card says. The full text needs a subscription. It is listed here as the source the requester named rather than one this tool verified, so it keeps its unverified mark.",
-     "t": "The mechanism paper",
-     "kind": "paper",
-     "flag": "Unverified / Requires confirmation",
-     "s": "Science Translational Medicine 2018, doi 10.1126/scitranslmed.aar7047"
+     "name": "Magnesium stearate",
+     "role": "Lubricant",
+     "amount": "amount not published",
+     "src": "Named in the Rybelsus SmPC section 6.1 and in the EMA assessment report p.15. Neither document publishes its amount, and none is printed here",
+     "kind": "named"
     }
    ],
-   "noFormulaLabel": "The composition is partly printed: two amounts, and three excipients named without amounts.",
+   "blocks": [
+    {
+     "t": "How much of the dose actually gets in",
+     "d": "Using the recommended dosing conditions (30 minutes post-dose fasting, taken with no more than 120 mL of water), mean bioavailability was estimated at approximately 0.8% (0.795%, 95% confidence interval 0.736 to 0.864). Most of the dose never reaches circulation, which is why 300 mg of enhancer travels with 3 to 14 mg of peptide.",
+     "s": "Clinical Pharmacokinetics 2021;60(10):1335-1348, PMC8505367, Results",
+     "flag": "",
+     "kind": "paper"
+    },
+    {
+     "t": "A second document gives a different figure",
+     "d": "The Rybelsus SmPC, section 5.2, states that the estimated bioavailability of semaglutide is approximately 1-2% following oral administration. The two figures are kept apart here: neither is averaged, and neither is chosen over the other. They are not the same measurement, and this tool cannot tell from the documents which condition each was estimated under.",
+     "s": "Rybelsus SmPC, section 5.2",
+     "flag": "",
+     "kind": "guideline"
+    },
+    {
+     "t": "Where absorption happens",
+     "d": "The tablet disintegrates in the stomach and absorption occurs only in very close proximity of the disintegrating tablet. That is a statement about position and timing, not about a blend: it is why no trial sheet is offered for this product.",
+     "s": "EMA assessment report (EMA/95374/2020), p.39",
+     "flag": "",
+     "kind": "guideline"
+    },
+    {
+     "t": "What drove the formulation",
+     "d": "The formulation design of the tablet was primarily driven by optimising the semaglutide bioavailability using salcaprozate sodium as an absorption enhancer. Formulations with different semaglutide to salcaprozate sodium ratios were tested in early phase 1 trials, and a fixed quantity of salcaprozate sodium per tablet was selected irrespective of the semaglutide dose.",
+     "s": "EMA assessment report (EMA/95374/2020), p.15-16",
+     "flag": "",
+     "kind": "guideline"
+    },
+    {
+     "t": "The mechanism paper",
+     "d": "The absorption mechanism is described in the paper that named SNAC as the enhancer that buffers the local pH and allows transcellular absorption. This paper was not opened in full: only its abstract was read, and the abstract says the same thing this card says. The full text needs a subscription. It is listed here as the source the requester named rather than one this tool verified, so it keeps its unverified mark.",
+     "s": "Science Translational Medicine 2018, doi 10.1126/scitranslmed.aar7047",
+     "flag": "Unverified / Requires confirmation",
+     "kind": "paper"
+    }
+   ],
    "noTrial": "What varies between failures here is where and when the tablet disintegrates, not a proportion, so there is nothing for the trial loop to turn.",
    "refs": [
     {
-     "note": "opened: pages 15, 16 and 39 quoted above",
-     "name": "EMA assessment report, Rybelsus (EMA/95374/2020)"
+     "name": "EMA assessment report, Rybelsus (EMA/95374/2020)",
+     "note": "opened: pages 15, 16 and 39 quoted above"
     },
     {
      "name": "Rybelsus summary of product characteristics (SmPC), sections 5.2 and 6.1",
@@ -11293,63 +11333,23 @@
      "note": "opened"
     },
     {
-     "flag": "Unverified / Requires confirmation",
      "name": "Science Translational Medicine 2018, doi 10.1126/scitranslmed.aar7047",
-     "note": "not opened here"
-    }
-   ],
-   "what": "The document lists the excipients, publishes amounts for the peptide and for the enhancer only, publishes no quantitative composition for the product, and this tool proposes none.",
-   "noPercent": "No percentage column is shown, and no tablet weight is given: a percentage needs a tablet weight, and no tablet weight is published for this product. Printing one would invent the denominator.",
-   "whyNoFormula": "What makes this tablet work is an absorption system, not the proportions of its excipients, so any formula this tool printed would look right and mean something wrong.",
-   "badge": "Documented composition, gap published",
-   "rows": [
-    {
-     "name": "Semaglutide",
-     "src": "EMA assessment report (EMA/95374/2020), p.16: formulations with semaglutide contents from 2.5 to 40 mg per tablet were tested in clinical trials and the amounts of 3, 7 and 14 mg were selected for further development",
-     "role": "Active peptide",
-     "amount": "3, 7 or 14 mg per tablet",
-     "kind": "guideline"
-    },
-    {
-     "amount": "300 mg per tablet, the same at every strength",
-     "name": "SNAC (salcaprozate sodium)",
-     "role": "Absorption enhancer",
-     "src": "EMA assessment report (EMA/95374/2020), p.39: oral semaglutide was formulated in clinical studies using tablets with 300 mg SNAC, and the amount of SNAC is independent of the strength (3, 7 or 14 mg). p.15: a fixed quantity of salcaprozate sodium per tablet was selected, irrespective of the semaglutide dose",
-     "kind": "guideline"
-    },
-    {
-     "name": "Microcrystalline cellulose",
-     "role": "Diluent",
-     "amount": "amount not published",
-     "kind": "named",
-     "src": "Named in the Rybelsus SmPC section 6.1 (2026) and in the EMA assessment report p.15 (2020). Neither document publishes its amount, and none is printed here"
-    },
-    {
-     "amount": "amount not published",
-     "role": "Binder",
-     "name": "Povidone K90",
-     "src": "Named in the Rybelsus SmPC section 6.1 (2026) and in the EMA assessment report p.15 (2020). Neither document publishes its amount, and none is printed here",
-     "kind": "named"
-    },
-    {
-     "src": "Named in the Rybelsus SmPC section 6.1 (2026) and in the EMA assessment report p.15 (2020). Neither document publishes its amount, and none is printed here",
-     "kind": "named",
-     "amount": "amount not published",
-     "role": "Lubricant",
-     "name": "Magnesium stearate"
+     "note": "not opened here",
+     "flag": "Unverified / Requires confirmation"
     }
    ],
    "suggest": {
+    "label": "Tool suggestion, not published",
     "close": {
      "t": "What would close the gap",
      "d": "The missing amounts would come from a document that has to state them. A granted patent claiming this formulation would give a full composition, because a patent describes the embodiment it claims in amounts. A supplier's specification sheet would not close it: a specification is not a published document, and a figure taken from one could not be cited on this card. No such document is claimed here to exist for this product; this says only where an amount would come from if one is published."
     },
-    "label": "Tool suggestion, not published",
     "measure": {
-     "d": "While the amount is unknown, these can be worked on and are worth recording: the disintegration time of the tablet under the conditions the label sets out; the local pH the tablet produces as it dissolves; and dissolution in a biorelevant medium at the gastric pH the product is taken at. None of them replaces the missing amount. The amount must not be copied from anywhere, because there is no amount to copy.",
-     "t": "What can be measured instead"
+     "t": "What can be measured instead",
+     "d": "While the amount is unknown, these can be worked on and are worth recording: the disintegration time of the tablet under the conditions the label sets out; the local pH the tablet produces as it dissolves; and dissolution in a biorelevant medium at the gastric pH the product is taken at. None of them replaces the missing amount. The amount must not be copied from anywhere, because there is no amount to copy."
     }
-   }
+   },
+   "noFormulaLabel": "The composition is partly printed: two amounts, and three excipients named without amounts."
   },
   "brands": []
  },
@@ -11495,7 +11495,7 @@
    "The disintegrant appears twice in the document: 18.00 mg in Table 1, which is what its own 900.0 mg core adds up to, and 9 mg in the description and in Example 5's comparative table, which the patent says is not part of the invention. Both are printed above; the row carries the table's figure.",
    "No dissolution specification and no stability data are given for this example."
   ],
-  "totalNote": "The printed masses add to 936 mg, the coated tablet weight, so the masses account for the whole tablet."
+  "totalNote": "The printed rows add to 936 mg, the coated tablet weight, so the masses account for the whole tablet. The printed percentages add to 99.99 because each is its row's mass on the 936 mg coated tablet rounded to two decimals, and the document states the croscarmellose row as 2.0% of the 900 mg core: that row is carried as 1.92%, the same 18.00 mg on the 936 mg tablet."
  },
  {
   "bandUnits": {},
@@ -11531,7 +11531,7 @@
     "Berberine hydrochloride (the 100 mg is the salt, not the base)",
     "Active",
     67.16,
-    100,
+    100.0,
     "The label's active, printed as 100 mg per tablet.",
     null,
     null,
@@ -11549,7 +11549,7 @@
     null,
     null,
     0,
-    "no band for this row - the approved label (国药准字 H44021349, 2020) prints one figure for it and states no range.",
+    "no band for this row - the approved label (国药准字 H44021349) prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11562,7 +11562,7 @@
     null,
     null,
     0,
-    "no band for this row - the approved label (国药准字 H44021349, 2020) prints one figure for it and states no range.",
+    "no band for this row - the approved label (国药准字 H44021349) prints one figure for it and states no range.",
     null,
     null
    ]
@@ -11600,7 +11600,7 @@
     "Berberine hydrochloride",
     "Active",
     77.96,
-    300,
+    300.0,
     "Printed as 300 g per batch of 1000 tablets.",
     null,
     null,
@@ -11613,12 +11613,12 @@
     "Starch",
     "Filler",
     5.2,
-    20,
+    20.0,
     "Printed as 20 g per batch.",
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11626,12 +11626,12 @@
     "Microcrystalline cellulose",
     "Filler",
     6.5,
-    25,
+    25.0,
     "Printed as 25 g per batch.",
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11639,12 +11639,12 @@
     "Crospovidone (PVPP)",
     "Disintegrant",
     3.9,
-    15,
+    15.0,
     "Printed as 15 g per batch. The patent uses crospovidone, not an anionic disintegrant - the safer choice for a permanently charged cation.",
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11657,7 +11657,7 @@
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11665,12 +11665,12 @@
     "Magnesium stearate",
     "Lubricant",
     1.04,
-    4,
+    4.0,
     "Printed as 4 g per batch.",
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11678,12 +11678,12 @@
     "Opadry",
     "Coating",
     4.68,
-    18,
+    18.0,
     "Printed as 18 g per batch, on the finished core.",
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11696,7 +11696,7 @@
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11709,7 +11709,7 @@
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
@@ -11722,7 +11722,7 @@
     null,
     null,
     0,
-    "no band for this row - CN 103301084 B (2015), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 103301084 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ]
@@ -12045,7 +12045,7 @@
    [
     "Letrozole",
     "Active",
-    1,
+    1.0,
     2.5,
     "The patent's active, 1.0% w/w; 2.5 mg is arithmetic at the 250 mg tablet.",
     null,
@@ -12058,65 +12058,65 @@
    [
     "Silicified microcrystalline cellulose (SMCC)",
     "Diluent / carrier",
-    20,
-    50,
+    20.0,
+    50.0,
     "20% w/w as printed: the carrier that lets a 1% drug load flow and compress.",
     null,
     null,
     0,
-    "no band for this row - CN 107737112 B (2020), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 107737112 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Lactose monohydrate",
     "Filler",
-    70,
-    175,
+    70.0,
+    175.0,
     "70% w/w as printed - the bulk of the tablet.",
     null,
     null,
     0,
-    "no band for this row - CN 107737112 B (2020), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 107737112 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Pregelatinised starch",
     "Binder",
-    5,
+    5.0,
     12.5,
     "5% w/w as printed.",
     null,
     null,
     0,
-    "no band for this row - CN 107737112 B (2020), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 107737112 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Sodium carboxymethyl starch (CMS-Na)",
     "Disintegrant",
-    2,
-    5,
+    2.0,
+    5.0,
     "2% w/w as printed, the bottom of the patent's own 2-8% range.",
     null,
     null,
     0,
-    "no band for this row - CN 107737112 B (2020), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 107737112 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ],
    [
     "Magnesium stearate",
     "Lubricant",
-    2,
-    5,
+    2.0,
+    5.0,
     "2% w/w as printed.",
     null,
     null,
     0,
-    "no band for this row - CN 107737112 B (2020), Example 1 prints one figure for it and states no range.",
+    "no band for this row - CN 107737112 B, Example 1 prints one figure for it and states no range.",
     null,
     null
    ]
