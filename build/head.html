@@ -925,6 +925,26 @@ table th.num,table th.n{text-align:right}
 .thist{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
 .tentry{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .tentry .tt{font-size:13.5px}
+/* the gel trial form is read in groups, the way a bench sheet is written: what
+the batch did, how the viscosity was measured, how the pH was measured, what it
+looked like, and whether it held together. The group heading is small and quiet:
+the fields are the content, the heading is only there to stop twenty boxes
+arriving as one grid. */
+.tsub{font-weight:600;font-size:13px;color:var(--ink);margin:12px 0 2px}
+.tgrid[hidden]{display:none}
+/* a reading that is a sentence, not a number: the method, the adjustment, the
+   sample preparation, the separation type and the storage conditions are wider
+   than one cell, and a box that cuts its own value cannot be checked. Only where
+   the grid has more than one column: on a phone every field is full width. */
+@media screen and (max-width:720px){
+  /* one column on a phone, so the box takes the column: a 120px box in a
+     full-width cell cuts the reading it was widened for */
+  .tgrid .tin{width:auto}
+}
+@media screen and (min-width:721px){.tgrid label.wide{grid-column:span 2}
+  /* and the box fills the two columns: a wider cell with a 120px box in it
+     clips the same sentence it was widened for */
+  .tgrid label.wide .tin{width:auto}}
 .tshare{margin:0 0 10px;padding:9px 11px;border:1px solid #d9c9a8;border-radius:10px;background:#fdf8ee;font-size:12.8px;color:#5b4a2a}
 .tconfirm{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:#5b4a2a;margin:8px 0 2px}
 .tconfirm input{margin-top:2px}

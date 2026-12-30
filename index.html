@@ -925,6 +925,26 @@ table th.num,table th.n{text-align:right}
 .thist{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
 .tentry{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .tentry .tt{font-size:13.5px}
+/* the gel trial form is read in groups, the way a bench sheet is written: what
+the batch did, how the viscosity was measured, how the pH was measured, what it
+looked like, and whether it held together. The group heading is small and quiet:
+the fields are the content, the heading is only there to stop twenty boxes
+arriving as one grid. */
+.tsub{font-weight:600;font-size:13px;color:var(--ink);margin:12px 0 2px}
+.tgrid[hidden]{display:none}
+/* a reading that is a sentence, not a number: the method, the adjustment, the
+   sample preparation, the separation type and the storage conditions are wider
+   than one cell, and a box that cuts its own value cannot be checked. Only where
+   the grid has more than one column: on a phone every field is full width. */
+@media screen and (max-width:720px){
+  /* one column on a phone, so the box takes the column: a 120px box in a
+     full-width cell cuts the reading it was widened for */
+  .tgrid .tin{width:auto}
+}
+@media screen and (min-width:721px){.tgrid label.wide{grid-column:span 2}
+  /* and the box fills the two columns: a wider cell with a 120px box in it
+     clips the same sentence it was widened for */
+  .tgrid label.wide .tin{width:auto}}
 .tshare{margin:0 0 10px;padding:9px 11px;border:1px solid #d9c9a8;border-radius:10px;background:#fdf8ee;font-size:12.8px;color:#5b4a2a}
 .tconfirm{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;color:#5b4a2a;margin:8px 0 2px}
 .tconfirm input{margin-top:2px}
@@ -25332,25 +25352,127 @@ function trialFormGeneral(a){
   h+=vfTrialFormFoot(list,'I have checked these readings: trial '+(list.length+1)+' on '+esc(a.name)+', the batch above, and '+rd.length+' reading'+(rd.length===1?'':'s')+'.');
   return h+'</div>';
 }
+/* ---- what the record's own method asks to be measured -------------------
+   A reading is only put on the form when the record's own method asks for it.
+   Centrifugation is the one condition this decides today: no gel record in
+   this build names it, so the field is drawn on a record whose method does and
+   is absent from a record whose method stays silent. Nothing here invents a
+   condition, and the field is a record of what was done, not a limit. */
+function recordAsksCentrifuge(a){
+  var hit=false;
+  var scan=function(s){ if(/centrifug/i.test(String(s==null?'':s))) hit=true; };
+  try{ (a&&a.spec&&a.spec.rows||[]).forEach(function(r){ scan(r.test); scan(r.limit); }); }catch(e){}
+  try{
+    var t=(a&&a.trial)||{};
+    (t.order||[]).forEach(function(o){
+      (o.measure||[]).forEach(function(x){ scan(x.what); scan(x.how); });
+    });
+  }catch(e){}
+  return hit;
+}
+window.recordAsksCentrifuge=recordAsksCentrifuge;
+
+/* the readings an entry recorded, in the line this list has always printed.
+   An entry saved before the form carried the viscometer model, the measurement
+   time, the sample preparation, the clarity and texture split, the colour, the
+   homogeneity, the odour, the syneresis and the separation detail has none of
+   those keys. It prints exactly the line it printed when it was saved, word
+   for word and dash for dash, and the fields it never had are simply absent:
+   nothing is back-filled, and nothing is guessed for a trial nobody can edit. */
+function trialEntryReadings(e){
+  var fresh=!!(e.clarity||e.texture||e.viscModel||e.viscTime||e.viscPrep||e.colour||e.homogeneity||e.odour||e.syneresis||e.sepType||e.sepTime||e.sepStorage||e.sepReversed||e.centrifuge);
+  if(!fresh){
+    return '<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
+  }
+  /* the viscosity reading keeps its conditions beside it, because a viscosity
+     without them is not a number anyone can compare: the model, the spindle,
+     the speed, the temperature and how long it was read for */
+  var vparts=[];
+  if(e.viscModel) vparts.push(esc(e.viscModel));
+  vparts.push(esc(e.spindle||'-'));
+  vparts.push(esc(e.speed==null?'-':e.speed)+' rpm');
+  vparts.push(esc(e.temp==null?'-':e.temp)+' C');
+  if(e.viscTime) vparts.push('read after '+esc(e.viscTime));
+  /* clarity and texture are two readings, so they are printed as two */
+  var look=[];
+  if(e.clarity) look.push('clarity '+esc(e.clarity));
+  if(e.texture) look.push('texture '+esc(e.texture));
+  var appr=look.length?look.join(' &middot; '):esc(e.appearance||'-');
+  return '<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+vparts.join(', ')+') &middot; '+appr+' &middot; separation '+esc(e.separation||'-')+'</div>';
+}
+/* the readings that sit under that line: how the sample for the viscosity was
+   prepared, what the gel looked like beyond its clarity and its texture, and
+   what the separation was like when there was one. A field that was not filled
+   in is not printed, so a trial records what was read and nothing else. */
+function trialEntryDetail(e){
+  var parts=[];
+  if(e.viscPrep) parts.push('sample preparation '+esc(e.viscPrep));
+  if(e.colour) parts.push('colour '+esc(e.colour));
+  if(e.homogeneity) parts.push('homogeneity '+esc(e.homogeneity));
+  if(e.odour) parts.push('odour '+esc(e.odour));
+  if(e.syneresis) parts.push('syneresis '+esc(e.syneresis));
+  var sep=[];
+  if(e.sepType) sep.push('type '+esc(e.sepType));
+  if(e.sepTime) sep.push('seen '+esc(e.sepTime)+' after preparation');
+  if(e.sepStorage) sep.push('stored '+esc(e.sepStorage));
+  if(e.sepReversed) sep.push('reversed on mixing '+esc(e.sepReversed));
+  if(e.centrifuge) sep.push('centrifugation '+esc(e.centrifuge));
+  var out='';
+  if(parts.length) out+='<div class="tcite">'+parts.join(' &middot; ')+'</div>';
+  if(sep.length) out+='<div class="tcite">Separation: '+sep.join(' &middot; ')+'</div>';
+  return out;
+}
 function trialFormGel(a){
   var list=trialsFor(a.id), last=list.length?list[list.length-1]:null;
   var h=vfTrialFormHead(a,list);
-  h+='<div class="tgrid">';
+  h+='<div class="tsub">The batch</div><div class="tgrid">';
   h+='<label>Did the batch form a gel?<select id="t_gel"><option value="">-</option><option value="yes">yes, it held its shape</option><option value="no">no, it stayed liquid</option></select></label>';
   h+='<label>Measured pH<input id="t_ph" class="tin" placeholder="e.g. 5.20"></label>';
+  h+='<label class="wide">pH method<input id="t_phmethod" class="tin" placeholder="e.g. meter, buffers 4.0/7.0/10.0"></label>';
+  h+='<label class="wide">pH adjustment record<input id="t_phadj" class="tin" placeholder="e.g. tris in 3 portions, final 7.02"></label>';
+  h+='</div>';
+  h+='<div class="tsub">Viscosity</div><div class="tgrid">';
   h+='<label>Viscosity (mPa.s)<input id="t_visc" class="tin" placeholder="reading"></label>';
+  h+='<label>Viscometer model<input id="t_viscmodel" class="tin" placeholder="e.g. Brookfield DV2T"></label>';
   h+='<label>Spindle<input id="t_spindle" class="tin" placeholder="e.g. RV sp 5"></label>';
   h+='<label>Speed (rpm)<input id="t_speed" class="tin" placeholder="e.g. 20"></label>';
   h+='<label>Temperature (C)<input id="t_temp" class="tin" placeholder="e.g. 25"></label>';
-  h+='<label>pH method<input id="t_phmethod" class="tin" placeholder="e.g. meter, buffers 4.0/7.0/10.0"></label>';
-  h+='<label>pH adjustment record<input id="t_phadj" class="tin" placeholder="e.g. tris in 3 portions, final 7.02"></label>';
-  h+='<label>Appearance<select id="t_app"><option value="">-</option><option value="transparent">transparent</option><option value="hazy">hazy</option><option value="opaque">opaque</option><option value="grit">grit visible</option></select></label>';
+  h+='<label>Measurement time<input id="t_vistime" class="tin" placeholder="e.g. 60 s"></label>';
+  h+='<label class="wide">Sample preparation<input id="t_viscprep" class="tin" placeholder="e.g. undiluted, 24 h at 25 C"></label>';
+  h+='</div>';
+  h+='<div class="tcite">The temperature is the one both readings were taken at.</div>';
+  /* clarity and texture are two different readings, so they are two fields: a
+     batch can be transparent and gritty, and the old single list could not say
+     so. The four clarity grades and the four texture grades are the ones the
+     trial sheet asks for. */
+  h+='<div class="tsub">Appearance: clarity and texture, recorded separately</div><div class="tgrid">';
+  h+='<label>Clarity<select id="t_clarity"><option value="">-</option><option value="transparent">transparent</option><option value="translucent">translucent</option><option value="hazy">hazy</option><option value="opaque">opaque</option></select></label>';
+  h+='<label>Texture<select id="t_texture"><option value="">-</option><option value="smooth">smooth</option><option value="slightly gritty">slightly gritty</option><option value="gritty">gritty</option><option value="visible particles">visible particles</option></select></label>';
+  h+='<label>Colour<input id="t_colour" class="tin" placeholder="e.g. off-white"></label>';
+  h+='<label class="wide">Homogeneity<input id="t_homog" class="tin" placeholder="e.g. uniform, no lumps"></label>';
+  h+='<label>Odour<input id="t_odour" class="tin" placeholder="e.g. faint amine"></label>';
+  h+='<label>Syneresis (liquid expressed)<select id="t_syn"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
+  h+='</div>';
+  h+='<div class="tsub">Separation</div><div class="tgrid">';
   h+='<label>Phases separated?<select id="t_sep"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
   h+='</div>';
+  /* the detail of a separation is only a reading when there was one: the block
+     opens with the answer and closes again when the answer changes */
+  h+='<div data-sepdetail="1" hidden><div class="tgrid">';
+  h+='<label class="wide">Separation type<input id="t_septype" class="tin" placeholder="e.g. clear layer at the top"></label>';
+  h+='<label>Time after preparation<input id="t_septime" class="tin" placeholder="e.g. 24 h"></label>';
+  h+='<label class="wide">Storage conditions<input id="t_sepstore" class="tin" placeholder="e.g. 25 C/60% RH, upright, closed"></label>';
+  h+='<label>Reversed on mixing?<select id="t_seprev"><option value="">-</option><option value="yes">yes</option><option value="no">no</option></select></label>';
+  h+='</div></div>';
+  if(recordAsksCentrifuge(a)){
+    h+='<div class="tgrid"><label>Centrifugation conditions<input id="t_centrif" class="tin" placeholder="e.g. 3000 rpm, 15 min"></label></div>';
+    h+='<div class="tcite">This record\u2019s own method calls for centrifugation, so the conditions it was run under are recorded with the reading.</div>';
+  }
   var _entries='';
   (list||[]).forEach(function(e){
       _entries+='<div class="tentry"><div class="tt">Trial '+esc(e.n)+' &middot; '+esc(e.savedAt||'')+'</div>';
-      _entries+='<div class="trow">pH '+esc(e.ph==null?'-':e.ph)+' &middot; method '+esc(e.method||'-')+' &middot; temperature '+esc(e.temp==null?'-':e.temp+' C')+' &middot; adjustment '+esc(e.adjust||'-')+' &middot; gel '+(e.gelFormed==='yes'?'formed':'did not form')+' &middot; viscosity '+esc(e.visc==null?'-':e.visc)+' ('+esc(e.spindle||'-')+', '+esc(e.speed==null?'-':e.speed)+' rpm, '+esc(e.temp==null?'-':e.temp)+' C) &middot; '+esc(e.appearance||'-')+' &middot; separation '+esc(e.separation||'-')+'</div>';
+      _entries+=trialEntryReadings(e);
+      _entries+=trialEntryDetail(e);
       if(e.notes) _entries+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
       var cs=e.cloud||'local';
       var ctxt=(cs==='localonly')?'Kept on this device only: you chose not to send a copy to the tool\u2019s database':
@@ -25377,14 +25499,35 @@ function trialStamp(){
 }
 function trialReadForm(a){
   var q=function(id){ var e=document.getElementById(id); return e?e.value:''; };
+  var txt=function(id){ var v=q(id); return String(v==null?'':v).trim()||null; };
   var batch=[];
   Array.prototype.forEach.call(document.querySelectorAll('input.pct[data-i]'),function(inp){
     batch.push({name:inp.getAttribute('data-name'),pct:tNum(inp.value)});
   });
+  var clarity=q('t_clarity'), texture=q('t_texture'), sep=q('t_sep');
+  /* the separation detail is only a reading when the phases separated: with the
+     answer at no, the boxes behind it are not on the form and nothing they
+     still hold is stored */
+  var sepd=(sep==='yes');
   var out={n:tNum(q('t_num')),batch:batch,gelFormed:q('t_gel'),ph:tNum(q('t_ph')),visc:tNum(q('t_visc')),
           spindle:q('t_spindle').trim()||null,speed:tNum(q('t_speed')),temp:tNum(q('t_temp')),
+          viscModel:txt('t_viscmodel'),viscTime:txt('t_vistime'),viscPrep:txt('t_viscprep'),
           method:q('t_phmethod').trim()||null,adjust:q('t_phadj').trim()||null,
-          appearance:q('t_app'),separation:q('t_sep'),notes:q('t_notes').trim()||'',
+          /* clarity and texture are stored as they were read, and the field the
+             engine reads is reproduced from the two of them: the old form's
+             four-way appearance scale, where a visible grit was its own grade
+             and every other grade was a clarity grade. So evalTrial and the
+             proposal result see exactly the values that form produced, and no
+             judgement moves with the new fields. */
+          clarity:clarity||null,texture:texture||null,
+          appearance:((texture==='gritty'||texture==='visible particles')?'grit':clarity),
+          colour:txt('t_colour'),homogeneity:txt('t_homog'),odour:txt('t_odour'),
+          syneresis:q('t_syn')||null,
+          separation:sep,
+          sepType:sepd?txt('t_septype'):null,sepTime:sepd?txt('t_septime'):null,
+          sepStorage:sepd?txt('t_sepstore'):null,sepReversed:sepd?(q('t_seprev')||null):null,
+          centrifuge:txt('t_centrif'),
+          notes:q('t_notes').trim()||'',
           savedAt:trialStamp()};
   /* a tablet or capsule trial records the record's own specification tests, each
      as a value and a verdict against the limit the record already prints */
@@ -25454,6 +25597,13 @@ document.addEventListener('change',function(ev){
     if(sn) sn.textContent=keep?TRIAL_SHARE_LOCAL:TRIAL_SHARE_SENT;
     var cc=document.querySelector('[data-tcloudclause]');
     if(cc) cc.hidden=keep;
+  }
+  /* the separation detail opens with the answer and closes when it changes:
+     the four boxes are readings of a separation, and there is no separation to
+     describe while the answer is no */
+  if(t&&t.id==='t_sep'){
+    var sd=document.querySelector('[data-sepdetail]');
+    if(sd) sd.hidden=(t.value!=='yes');
   }
 });
 document.addEventListener('click',function(ev){
