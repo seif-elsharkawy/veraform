@@ -1931,13 +1931,21 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
    nothing below it; the inner box is the name the reader sees */
 .namestrip{display:none!important;position:sticky!important;top:0!important;height:0!important;
   z-index:43!important;margin:0!important;padding:0!important}
-.namestrip .nsbox{height:56px;display:flex!important;align-items:center!important;
+/* the box is a block, not a flex row: a flex container turns its text into an
+   anonymous item, and text-overflow does not reach that item, so a long name
+   was cut with no ellipsis. A block line of the same height ellipsises it. */
+.namestrip .nsbox{height:56px;display:block!important;line-height:56px!important;
   flex:1 1 auto!important;width:100%!important;min-width:0!important;
   padding:0 12px!important;box-sizing:border-box!important;background:#fff!important;
   border-bottom:1px solid var(--line)!important;font-size:21px!important;font-weight:750!important;
   letter-spacing:-.02em!important;line-height:1.15!important;color:var(--ink);
   white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .namestrip.on{display:flex!important}
+/* one line, one height: the name is set on a 56px line and cut with an ellipsis.
+   Restated after the block above so no later line-height or height wins. */
+.namestrip .nsbox{display:block!important;height:56px!important;max-height:56px!important;min-height:0!important;
+  line-height:56px!important;padding:0 12px!important;box-sizing:border-box!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 /* the strip is a label, not a control: it never takes a click, and the form
    picker keeps its place above the pinned bar so it can still be opened when
    the card is scrolled to it */
