@@ -1621,6 +1621,11 @@ function _src(e){
   if(e.d&&e.d.length){var d=String(e.d[0]); if(d&&!/^https?:/i.test(d)&&d.length<110&&d.toLowerCase()!==String((e.s||[])[0]||'').toLowerCase()) s+=' \u00b7 '+d;}
   return s;
 }
+/* the spread, said once under the values it belongs to: where two named sources
+   disagree, a reader is owed the range and not only the first number */
+function _spread(t){
+  return t?('<div class="src spread">'+esc(t)+'</div>'):'';
+}
 function _val(list,apiName,baseName){
   if(!list||!list.length) return '';
   var h='';
@@ -1876,11 +1881,14 @@ function chemBlock(a){
   /* a factor of 1 is not a conversion: printing it on a salt whose 1 mg holds 0.654 mg
      of the acid reads as one */
   if(applied!=null&&Math.abs(Number(applied)-1)>0.0005) h+=_row('Salt / hydrate factor',fac);
-  h+=_row('pKa',_val(c.pka));
+  h+=_row('pKa',_val(c.pka)+_spread(c.pkaSpread));
   /* a substance whose entry carries no ionisation record must leave a named
      gap, not throw and take the whole self-check sheet with it */
   h+=_row('Ionisation across the GI pH range',(c.ion&&c.ion.txt)?('<div class="val">'+esc(c.ion.txt)+'</div>'):'<div class="val na">No ionisation record is held for this substance in this build.</div>');
-  h+=_row('logP',_val(c.logp));
+  h+=_row('logP',_val(c.logp)+_spread(c.logpSpread));
+  /* XLogP3 is a computed value and prints as one: it never stands in for a
+     measured log P, so it gets its own row and says what computed it */
+  if(c.xlogp3) h+=_row('XLogP3 (computed)',('<div class="val">'+esc(c.xlogp3.v)+'</div><div class="src">'+esc((c.xlogp3.s||[])[0]||'computed')+'</div>'));
   h+=_row('logD at a stated pH','');
   h+=_row('Melting point',_val(c.mp));
   h+=_row('Polymorphic forms',_val(c.poly));
