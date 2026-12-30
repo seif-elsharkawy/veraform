@@ -6354,13 +6354,56 @@ function methodsBlock(a){
     var _semi=/^(gel|cream|ointment)$/.test(form);
     var _fw=({gel:'a gel',cream:'a cream',ointment:'an ointment'})[form]||('a '+form);
     if(_semi){
-      return '<div class="msg ok" style="margin:0 0 10px"><b>This record is '+esc(_fw)+', a semi-solid for topical use, so a dissolution method does not apply to it and none is missing.</b> '+
-        'Dissolution is the test for a solid oral form that must disintegrate and release its drug in the gut. '+
-        'The performance tests for a semi-solid are in-vitro release testing (IVRT) on diffusion cells, and skin-permeation testing: '+
-        'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests covers creams, gels, ointments, pastes, suspensions, lotions and foams, and the FDA '+
-        '<b>draft</b> guidance In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs (FDA-2022-D-1859, published October 2022) sets out the IVRT approach for a topical product in an ANDA; that document states its own status as draft and non-binding. '+
+      /* HIS §11, AS A TABLE RATHER THAN A PARAGRAPH.
+         He asked for the performance tests of a topical semisolid in a structured
+         table with five columns - test, applicability, rationale, the USP/FDA
+         reference, and whether it is general guidance or product-specific - and
+         for a general chapter never to read as a product-specific requirement or
+         acceptance criterion. The prose that stood here said the same things in
+         one paragraph; it is now one row per test, so a reader can see at a glance
+         which rows have a document behind them and which do not.
+         NOTHING IS BORROWED BETWEEN ROWS. This record holds USP <1724> and FDA's
+         draft IVRT guidance, both for in-vitro release; it holds no reference for
+         permeation, physical characterisation or rheology, and those rows say so
+         instead of citing the release documents for them. Where a row has no
+         document, its kind says "not sourced in this record" rather than choosing
+         one of his four categories, because calling something guidance or a
+         recommendation without a document behind it is the claim his §15 forbids. */
+      var _rows=[
+        {t:'In-vitro release (IVRT), diffusion cell',
+         a:'This is the performance test for a semi-solid, and the one a topical product is compared on.',
+         w:'The rate at which the drug leaves the gel through a membrane, run on diffusion cells and plotted against the square root of time.',
+         r:'USP &lt;1724&gt; Semisolid Drug Products &mdash; Performance Tests (a method chapter: equipment and parameters, no limit for any product), and FDA draft guidance FDA-2022-D-1859, October 2022, which states its own status as draft and non-binding.',
+         k:'General guidance'},
+        {t:'Skin permeation (IVPT)',
+         a:'Only where a claim is made about what crosses the skin; it is a different question from how fast the drug leaves the vehicle.',
+         w:'Permeation across skin, measured on skin rather than on a synthetic membrane, and not interchangeable with a release rate.',
+         r:'No IVPT method or reference is held for this record, and none is taken from the release documents above.',
+         k:'Not sourced in this record'},
+        {t:'Physical characterisation',
+         a:'Appearance, clarity, homogeneity and pH are attributes of this product and are recorded on its own tests and trial form.',
+         w:'What the product looks and measures like, as the record\u2019s own tests state it.',
+         r:'No reference for a physical-characterisation method is held for this record.',
+         k:'Not sourced in this record'},
+        {t:'Rheological testing',
+         a:'Viscosity is what makes a gel a gel, and this record\u2019s trial form records a viscosity reading and the conditions it was taken under.',
+         w:'How the gel flows and recovers: viscosity and yield behaviour, measured on a viscometer or rheometer.',
+         r:'No reference for a rheological method is held for this record.',
+         k:'Not sourced in this record'}
+      ];
+      var h2='<div class="msg ok" style="margin:0 0 10px"><b>This record is '+esc(_fw)+', a semi-solid for topical use, so a dissolution method does not apply to it and none is missing.</b> '+
+        'Dissolution is the test for a solid oral form that must disintegrate and release its drug in the gut. The performance tests for a semi-solid are below, one row each. '+
         'This tool carries no IVRT method, no release rate, no permeation figure and no acceptance criterion for this product, and none should be read into this card.'+
-        '<p class="small">Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt;</a> and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. Neither is a method for this product and neither carries a limit for it. It was read on 24 December 2026 and could not be reached again on 26 December 2026, so what this card says about it is one reading.</p></div>';
+        '<div class="perfwrap"><table class="perftab"><thead><tr><th>Test</th><th>Applies to this record</th><th>What it is, and why</th><th>USP / FDA reference held</th><th>What kind of information</th></tr></thead><tbody>'+
+        _rows.map(function(r){
+          var kc=/general guidance/i.test(r.k)?'gen':(/not sourced/i.test(r.k)?'uns':'pro');
+          return '<tr><td class="pt">'+r.t+'</td><td>'+r.a+'</td><td>'+r.w+'</td><td>'+r.r+'</td>'+
+                 '<td><span class="pk '+kc+'">'+esc(r.k)+'</span></td></tr>';
+        }).join('')+
+        '</tbody></table></div>'+
+        '<p class="small">No row above is a product-specific requirement or an acceptance criterion: the two documents held for this record are general, and the rows with no document say so rather than borrowing one. Published product specifications and product-specific validated methods are held for none of these tests on this card, and no Veraform recommendation is made here beyond naming the tests that apply to the form. '+
+        'Sources for the principle: <a href="https://doi.usp.org/USPNF/USPNF_M5695_02_01.html" target="_blank" rel="noopener">USP &lt;1724&gt;</a> and <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/in-vitro-release-test-studies-topical-drug-products-submitted-andas" target="_blank" rel="noopener">FDA, In Vitro Release Test Studies for Topical Drug Products Submitted in ANDAs</a>. Neither is a method for this product and neither carries a limit for it. It was read on 24 December 2026 and could not be reached again on 26 December 2026, so what this card says about it is one reading.</p></div>';
+      return h2;
     }
     return '<div class="msg warn" style="margin:0 0 10px"><b>This tool carries no performance tests for a '+esc(form)+'.</b> '+
       'The tests that apply to it depend on the form and on the route, and this build holds none of them for this form. '+
