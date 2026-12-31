@@ -8850,14 +8850,26 @@ function excipientCompatBlock(a){
   }
   /* one line per excipient: the cautions that name it, by number, or the honest
      absence. A name that no caution carries is not "clear": it is unrecorded. */
-  h+='<div class="exclimrows" data-exclimrows="1">';
-  exc.forEach(function(nm){
-    var nums=cauNums(nm);
-    h+='<div class="exclimrow"><b>'+esc(nm)+'</b>'+(nums.length
-      ? (' limitation stated in caution'+((nums.length>1)?'s ':' ')+nums.map(function(n){ return n; }).join(', ')+' above, this record\u2019s own')
-      : (' no limitation is recorded for this excipient in this record\u2019s sources'))+'</div>';
-  });
-  h+='</div>';
+  /* ONE RULE, TWO SHAPES. When every excipient would print the same absence,
+     the block says it once for the record instead of nine times in a row: nine
+     identical lines read as a wall and stop being read at all. The moment one
+     excipient carries a limitation, every row prints, so a reader can see which
+     one differs from the rest. The same rule will govern the alternatives lines
+     when they arrive. */
+  var lim=exc.map(function(nm){ return {nm:nm,nums:cauNums(nm)}; });
+  var anyLim=lim.some(function(x){ return x.nums.length; });
+  if(!anyLim){
+    h+='<div class="exclimrows" data-exclimrows="1" data-exclimall="1"><div class="exclimrow">'
+      +'No limitation is recorded for any of this record\u2019s excipients in the sources it holds. That is a statement about this record\u2019s sources, not a finding that none exists.</div></div>';
+  } else {
+    h+='<div class="exclimrows" data-exclimrows="1">';
+    lim.forEach(function(x){
+      h+='<div class="exclimrow"><b>'+esc(x.nm)+'</b>'+(x.nums.length
+        ? (' limitation stated in caution'+((x.nums.length>1)?'s ':' ')+x.nums.join(', ')+' above, this record\u2019s own')
+        : (' no limitation is recorded for this excipient in this record\u2019s sources'))+'</div>';
+    });
+    h+='</div>';
+  }
   h+='<p class="excinrule">This tool keeps three things apart and does not merge them: a <b>documented incompatibility</b>, where a source states one; a <b>potential compatibility risk</b>, where a source states an effect to measure rather than an incompatibility; and <b>no evidence found</b>, which is what the second line above reports. An excipient no source names is not cleared here, and nothing in this block is a compatibility study: this tool holds no measured interaction data for this record, and no alternative-excipient list. Where a row\u2019s own note names a substitution, that note says so on the row.</p>';
   h+='</div>';
   return h;
