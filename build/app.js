@@ -8794,6 +8794,37 @@ function excipientCompatBlock(a){
   });
   var h='<div class="excint" data-excint="1">';
   h+='<div class="excinth">Compatibility, per excipient</div>';
+  /* THE LIMITATIONS LINE, one per excipient, sourced or said to be absent.
+     His §5 asks every excipient for its known limitations. A limitation this
+     tool may print is one a source states, and the only place a record states
+     one is its own cautions, which print in full above in this same tab. So the
+     line points at the caution by number rather than restating it, which keeps
+     the citation with the sentence it belongs to, and an excipient no caution
+     names says plainly that no limitation is recorded for it here - not that
+     none exists. */
+  var cauList=(a.cautions||[]).map(function(c){ return String(c||''); });
+  function cauNums(nm){
+    /* "Lactose, anhydrous" is lactose: a name that carries its grade after a
+       comma has to be matched on what comes before the comma as well, or the
+       line says no limitation is recorded for an excipient a caution names by
+       name. */
+    var base=String(nm).split(',')[0].trim();
+    var out=[], parts=base.split(/[\s\/]+/).filter(Boolean), head=parts[0]||'';
+    var tail=parts.slice(1).join(' '), grade=tail&&(/\d/.test(tail)||/[A-Z]{2,}/.test(tail));
+    cauList.forEach(function(c,i){
+      var hit=false;
+      try{
+        if(base.length>3&&new RegExp('\\b'+esc1(base)+'\\b','i').test(c)) hit=true;
+        else if(grade&&head.length>2&&new RegExp('\\b'+esc1(head)+'\\b','i').test(c)) hit=true;
+      }catch(e){}
+      if(hit) out.push(i+1);
+    });
+    return out;
+  }
+  h+='<div class="exclim" data-exclim="1"><b>Limitations, per excipient.</b> ';
+  h+='A limitation prints here only where this record\u2019s own cautions state one for that excipient, and the line points at the caution rather than repeating it, so the citation stays with the sentence. ';
+  h+='Where a row says nothing is recorded, that is a statement about this record\u2019s sources, not a finding that no limitation exists.';
+  h+='</div>';
   if(named.length){
     h+='<p><b>Named in this record\u2019s own cautions:</b> '+named.map(function(x){ return esc(x); }).join(', ')+
        '. The cautions themselves are printed above, in full, and this block does not restate them.</p>';
@@ -8803,6 +8834,16 @@ function excipientCompatBlock(a){
        rest.map(function(x){ return esc(x); }).join(', ')+
        '. That is not a finding that none exists.</p>';
   }
+  /* one line per excipient: the cautions that name it, by number, or the honest
+     absence. A name that no caution carries is not "clear": it is unrecorded. */
+  h+='<div class="exclimrows" data-exclimrows="1">';
+  exc.forEach(function(nm){
+    var nums=cauNums(nm);
+    h+='<div class="exclimrow"><b>'+esc(nm)+'</b>'+(nums.length
+      ? (' limitation stated in caution'+((nums.length>1)?'s ':' ')+nums.map(function(n){ return n; }).join(', ')+' above, this record\u2019s own')
+      : (' no limitation is recorded for this excipient in this record\u2019s sources'))+'</div>';
+  });
+  h+='</div>';
   h+='<p class="excinrule">This tool keeps three things apart and does not merge them: a <b>documented incompatibility</b>, where a source states one; a <b>potential compatibility risk</b>, where a source states an effect to measure rather than an incompatibility; and <b>no evidence found</b>, which is what the second line above reports. An excipient no source names is not cleared here, and nothing in this block is a compatibility study: this tool holds no measured interaction data for this record, and no alternative-excipient list. Where a row\u2019s own note names a substitution, that note says so on the row.</p>';
   h+='</div>';
   return h;
