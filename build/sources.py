@@ -170,9 +170,13 @@ def cmd_add(title, url):
         if e["title"].strip().lower() == title.strip().lower():
             print("already in the registry as %s at position %d: %s" % (e["id"], i, e["title"]))
             return 0
+        # One document, two citations: two records that quote the same label under
+        # their own product and strength are two entries, not one. Only an entry
+        # that repeats a title already present is refused; a repeated URL is noted
+        # and added, because the registry matches a citation by the opening of its
+        # title, and two citations that open differently need two titles.
         if url and e.get("url") and e["url"].strip() == url.strip():
-            print("that URL is already in the registry as %s at position %d: %s" % (e["id"], i, e["title"]))
-            return 0
+            print("note: that URL is already in the registry as %s at position %d (%s); adding it again under this title" % (e["id"], i, e["title"]))
     import base64
     import hashlib
     pos = len(src)

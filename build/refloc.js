@@ -1569,7 +1569,12 @@ var REFLOC_READ_DESLORATADINE_20261231={
    description it prints. */
 var REFLOC_READ_DAILYMED_20261231={
  "atorvastatin":{"s-jvm43m232k":{loc:"set id a60cc18b-0631-4cf0-b021-9f52224ece65: dosage form TABLET, FILM COATED, route ORAL, and the 20 mg tablet described as white, elliptical, debossed 20 and VLE 156",read:"2026-12-31"}},
- "letrozole":{"s-qgch5wgxno":{loc:"set id 82b77d74-085f-45ac-a7dd-1f5c038bf406: dosage form TABLET, FILM COATED, route ORAL, and the 2.5 mg tablet described as dark yellow, round, biconvex, imprinted FV",read:"2026-12-31"}}
+ "letrozole":{"s-qgch5wgxno":{loc:"set id 82b77d74-085f-45ac-a7dd-1f5c038bf406: dosage form TABLET, FILM COATED, route ORAL, and the 2.5 mg tablet described as dark yellow, round, biconvex, imprinted FV",read:"2026-12-31"}},
+ "atorvastatin-80":{"s-c5d3wkgs6j":{loc:"set id a60cc18b-0631-4cf0-b021-9f52224ece65: dosage form TABLET, FILM COATED, route ORAL, and the 80 mg tablet described as white, elliptical, debossed 80 and VLE 158",read:"2026-12-31"}},
+ "simvastatin":{"s-hhnr7aru54":{loc:"set id 8f55d5de-5a4f-4a39-8c84-c53976dd6af9: dosage form TABLET, FILM COATED, route ORAL, the 20 mg tablet described as tan, oval, marked MSD 740 on one side and plain on the other, and the how-supplied row giving unit-of-use bottles of 30 (NDC 78206-181-01) and 90",read:"2026-12-31"}},
+ "lacosamide-gr":{"s-ks6npp2zee":{loc:"set id 9e79b42c-38a3-4b2c-a196-a5a1948250e2: dosage form TABLET, FILM COATED, route ORAL, and the 100 mg tablet described as dark yellow, oval, film-coated, debossed SP on one side and 100 on the other, supplied in bottles of 60 (NDC 0131-2478-35) and unit-dose cartons of 60 (NDC 0131-2478-60)",read:"2026-12-31"}},
+ "valsartan":{"s-e3mcsfdie5":{loc:"set id 5ddba454-f3e6-43c2-a7a6-58365d297213: dosage form TABLET, route ORAL, and the 80 mg tablet described as pale red almond shaped film-coated, in bottles of 30 and 90",read:"2026-12-31"}},
+ "enalapril":{"s-th3sr3zu36":{loc:"set id 39631f1f-5d19-43c1-b504-bf56d991ed97: dosage form TABLET, route ORAL, and the how-supplied table giving bottles of 30 and 90 with desiccant for each strength",read:"2026-12-31"}}
 };
 (function(){
   for(var k in REFLOC_READ_DAILYMED_20261231){

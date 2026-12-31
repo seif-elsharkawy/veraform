@@ -9415,7 +9415,7 @@ function vfRefStateOf(recId, e){
   try{
     var ST=window.SRCREC_STATE;
     if(!ST||!e) return null;
-    var st=ST.refState(recId, ST.srcIdForUrl(e.url), e.text);
+    var st=ST.refState(recId, ST.srcIdForUrl(e.url, e.text), e.text);
     if(!st) return null;
     st.key=vfRefKeyOf(e.text);
     st.text0=String(e.text||'');

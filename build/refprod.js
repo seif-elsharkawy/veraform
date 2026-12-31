@@ -812,7 +812,7 @@ var REFPROD={
    },
    "dailymed--enalapril": {
     "type": "product label (SPL)",
-    "name": "DailyMed. As this record records it: form and route Tablet, oral; packaging US: bottles of 30 and 90 with desiccant, per the how-supplied table; composition Lactose, Magnesium stearate, Sodium bicarbonate, Starch, Iron oxides (10 mg and 20 mg tablets only)",
+    "name": "DailyMed, VASOTEC. As this record records it: form and route Tablet, oral; packaging US: bottles of 30 and 90 with desiccant, per the how-supplied table; composition Lactose, Magnesium stearate, Sodium bicarbonate, Starch, Iron oxides (10 mg and 20 mg tablets only)",
     "url": "per record, see label.url",
     "retrieved": ""
    },
@@ -830,7 +830,7 @@ var REFPROD={
    },
    "dailymed--valsartan": {
     "type": "product label (SPL)",
-    "name": "DailyMed. As this record records it: form and route Tablet, oral; physical description 80 mg: pale red, almond-shaped film-coated tablet; packaging US: bottles of 30 and 90; composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl methylcellulose (hypromellose), Iron oxides (yellow, black and/or red), Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol 8000, Titanium dioxide",
+    "name": "DailyMed, DIOVAN 80 mg. As this record records it: form and route Tablet, oral; physical description 80 mg: pale red, almond-shaped film-coated tablet; packaging US: bottles of 30 and 90; composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl methylcellulose (hypromellose), Iron oxides (yellow, black and/or red), Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol 8000, Titanium dioxide",
     "url": "per record, see label.url",
     "retrieved": ""
    },
@@ -998,7 +998,7 @@ var REFPROD={
    },
    "dailymed--simvastatin": {
     "type": "product label (SPL)",
-    "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral; physical description 20 mg: tan, oval tablet marked MSD 740 on one side and plain on the other; packaging US: unit-of-use bottles of 30 (NDC 78206-181-01) and 90; composition Ascorbic acid, Citric acid, Hydroxypropyl cellulose, Hypromellose, Iron oxides, Lactose, Magnesium stearate, Microcrystalline cellulose, Starch, Talc, Titanium dioxide, Butylated hydroxyanisole (preservative)",
+    "name": "DailyMed, ZOCOR 20 mg. As this record records it: form and route Film-coated tablet, oral; physical description 20 mg: tan, oval tablet marked MSD 740 on one side and plain on the other; packaging US: unit-of-use bottles of 30 (NDC 78206-181-01) and 90; composition Ascorbic acid, Citric acid, Hydroxypropyl cellulose, Hypromellose, Iron oxides, Lactose, Magnesium stearate, Microcrystalline cellulose, Starch, Talc, Titanium dioxide, Butylated hydroxyanisole (preservative)",
     "url": "per record, see label.url",
     "retrieved": ""
    },
@@ -1072,7 +1072,7 @@ var REFPROD={
    },
    "dailymed--lacosamide-gr": {
     "type": "product label (SPL)",
-    "name": "DailyMed. As this record records it: form and route Film-coated tablet, oral (the registered form in both markets; no gastro-retentive form is registered anywhere in this data); physical description 100 mg: dark yellow, oval, film-coated tablet debossed SP on one side and 100 on the other; packaging US: bottles of 60 and unit-dose cartons of 60 (NDC 0131-2478-35 and -60); composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl cellulose, Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol, Polyvinyl alcohol, Talc, Titanium dioxide, Yellow iron oxide (100 mg tablet)",
+    "name": "DailyMed, VIMPAT 100 mg. As this record records it: form and route Film-coated tablet, oral (the registered form in both markets; no gastro-retentive form is registered anywhere in this data); physical description 100 mg: dark yellow, oval, film-coated tablet debossed SP on one side and 100 on the other; packaging US: bottles of 60 and unit-dose cartons of 60 (NDC 0131-2478-35 and -60); composition Colloidal silicon dioxide, Crospovidone, Hydroxypropyl cellulose, Magnesium stearate, Microcrystalline cellulose, Polyethylene glycol, Polyvinyl alcohol, Talc, Titanium dioxide, Yellow iron oxide (100 mg tablet)",
     "url": "per record, see label.url",
     "retrieved": ""
    },

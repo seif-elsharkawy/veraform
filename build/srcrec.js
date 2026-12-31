@@ -42,10 +42,28 @@ function longDate(iso){
 function srcUrlIndex(){
   if(window.__vfSrcUrlIdx) return window.__vfSrcUrlIdx;
   var ix={};
-  try{ if(typeof SRC!=='undefined'&&SRC) SRC.forEach(function(s){ if(s&&s.url&&!ix[s.url]) ix[s.url]=s.id; }); }catch(e){}
+  try{ if(typeof SRC!=='undefined'&&SRC) SRC.forEach(function(s){ if(s&&s.url) (ix[s.url]=ix[s.url]||[]).push(s); }); }catch(e){}
   window.__vfSrcUrlIdx=ix; return ix;
 }
-function srcIdForUrl(u){ var ix=srcUrlIndex(); return (u&&ix[String(u)])||''; }
+/* One document can be cited by two records under two titles: atorvastatin and
+   atorvastatin-80 both quote the Lipitor label, and each has its own registry
+   line so each citation opens the document under the words it uses. The URL
+   alone therefore no longer names one entry, so the citation's own text picks
+   between them: the entry whose title opening the citation contains, exactly as
+   the citation was matched to its URL. Where one URL has one entry - every
+   entry before this change - the answer is the same as it always was. */
+function srcIdForUrl(u, text){
+  var ix=srcUrlIndex(), list=(u&&ix[String(u)])||[];
+  if(!list.length) return '';
+  if(text&&list.length>1){
+    var t=String(text).toLowerCase();
+    for(var i=0;i<list.length;i++){
+      var full=String(list[i].title||'').slice(0,26).toLowerCase().replace(/\s+$/,'');
+      if(full.length>=18&&t.indexOf(full)>=0) return list[i].id;
+    }
+  }
+  return list[0].id;
+}
 /* one source's state on one record. The date and the word are the same fact:
    a source is Extracted when the record holds the day it was read at a place in
    it, and Not yet verified when the record holds no such day. Nothing here is
