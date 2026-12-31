@@ -31,7 +31,7 @@ const TABS = [
   { label: 'Composition', panel: 'Composition' },
   // the calculation blocks left Composition for their own tab: the mass balance
   // and the steps that reach it are what a reader opens the card to check
-  { label: 'Calculation', panel: 'Calculation & Traceability' },
+  { label: 'Calculation & trace', panel: 'Calculation & Traceability' },
   { label: 'Risk assessment', panel: 'Risk Assessment' },
   { label: 'Trials', panel: 'Development Trials' },
   { label: 'Finished-product tests', panel: 'Finished-product tests' },
@@ -318,7 +318,7 @@ test('the six tests print once, and only on their own tab, on a documented-compo
   await expect(tests).toBeVisible();
   await expect(tests).toContainText('Six tests, always in this order');
 
-  // the first tab on this record is labelled "What this record has", not
+  // the first tab on this record is labelled "Documented composition", not
   // "Composition": the label follows the record, the panel name does not
   for (const label of ['Risk assessment', 'Trials', 'Sources']) {
     await card(page).locator(`.secbar .secbtn:text-is("${label}")`).click();

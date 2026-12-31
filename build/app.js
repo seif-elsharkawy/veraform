@@ -9020,7 +9020,7 @@ function sweepLoose(host){
      margin problem. Every loose child that is not part of the head, the bar or
      the print sheet is put into the tab it belongs to. */
   try{
-    var keep=['rhead','secbar','stickstack','namestrip','stubline','sumline','refnoline','mdid','backlist','draftrec'];
+    var keep=['rhead','secbar','stickstack','namestrip','stubline','sumline','refnoline','mdid','backlist','draftrec','cardlegend'];
     Array.prototype.forEach.call(Array.prototype.slice.call(host.children),function(c){
       if(!c.classList) return;
       if(c.classList.contains('mdpanel')) return;
@@ -9195,10 +9195,32 @@ window.leaveCardToList=leaveCardToList;
 /* the sentence the print-brief control carries, the same words the card's own
    bar used to show under it (build/studio.js, briefBar) */
 var MDBRIEFNOTE='The record on one A4 sheet, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.';
-var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','Properties':'properties','References & Source Records':'sources'};
+var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation & trace','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','Properties':'properties','References & Source Records':'sources'};
+/* ONE LINE ABOVE THE TABS, on every record: what this card is, and how to read a
+   row. The second half is the card's own legend word for word, from the paragraph
+   inside Formula Summary, so the card does not explain itself in two vocabularies.
+   It sits outside the sticky stack: the tabs pin, the sentence does not. */
+function mdLegend(host){
+  try{
+    host=host||document.querySelector('#card .card'); if(!host) return;
+    var bar=host.querySelector('.secbar'); if(!bar) return;
+    var lg=host.querySelector('.cardlegend');
+    if(!lg){ lg=document.createElement('p'); lg.className='cardlegend'; lg.setAttribute('data-legend','1'); }
+    lg.textContent='This card is one record: what the product contains, what its figures rest on, and what can be checked on it. How to read these lines: a reference number means a document on this card states it; a grey label means it is this tool\u2019s reasoning, a proposal, a test still to be run, or an absence the record is stating; with neither, it is established chemistry, or the card describing its own numbers.';
+    var p=bar.parentNode; if(!p||!p.insertBefore) return;
+    var ref=(p.classList&&p.classList.contains('stickstack'))?p:bar;
+    if(lg.parentNode!==ref.parentNode||lg.nextSibling!==ref) ref.parentNode.insertBefore(lg,ref);
+  }catch(e){}
+}
+window.mdLegend=mdLegend;
 function mdPrintLabel(name){
   var b=document.getElementById('mdPrint'); if(!b) return;
   var w=MDPRINTNAME[name]||'';
+  /* the print control carries the name of the tab it prints, and on a record
+     with no formula that tab is called Documented composition, not Composition */
+  try{
+    if(name==='Composition'&&window.S&&window.S.id&&window.byId&&window.byId[window.S.id]&&window.byId[window.S.id].kind==='docgap') w='documented composition';
+  }catch(e){}
   var l=b.querySelector('.mdprint-lbl');
   if(l) l.textContent=w?('Print '+w):'Print this tab';
   var aria=w?('Print the '+w+' tab as it looks'):'Print this tab as it looks';
@@ -10703,7 +10725,7 @@ function mergedUI(a){
      the rationale and the trial pointer. Nothing moves between tabs that was
      not already routed to Calculation & Traceability. */
   var order=['Composition','Calculation & Traceability','Risk Assessment','Development Trials','Finished-product tests','Properties','References & Source Records'];
-  var TABLABEL={'Calculation & Traceability':'Calculation','Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','Properties':'Properties','References & Source Records':'Sources'};
+  var TABLABEL={'Calculation & Traceability':'Calculation & trace','Risk Assessment':'Risk assessment','Development Trials':'Trials','Finished-product tests':'Finished-product tests','Properties':'Properties','References & Source Records':'Sources'};
   var skipList=[head,sumline,host.querySelector('.refnoline'),host.querySelector('.stubline'),host.querySelector('#comboState'),host.querySelector('.stickstack'),host.querySelector('.namestrip'),host.querySelector('.secbar'),host.querySelector('#mdPrintHead'),host.querySelector('#mdPrint')];
   var skip=function(n){ return skipList.indexOf(n)>-1; };
   var bar=host.querySelector('.secbar');
@@ -10969,7 +10991,7 @@ function mergedUI(a){
     b.type='button'; b.className='secbtn'+(name===active?' on':'');
     /* a record with no formula has no composition to show: the tab keeps its
        place in the card but says what is actually behind it */
-    b.textContent=(name==='Composition'&&a&&a.kind==='docgap')?'What this record has':(TABLABEL[name]||name);
+    b.textContent=(name==='Composition'&&a&&a.kind==='docgap')?'Documented composition':(TABLABEL[name]||name);
     b.onclick=function(ev){
       /* the click must not reach a handler on the card: on the records drawn by
          their own renderer that handler re-drew the card and reset the tab to
@@ -10991,6 +11013,7 @@ function mergedUI(a){
   mdRefHome(host);
   if(cov&&cov.nextElementSibling!==bar) host.insertBefore(bar,cov.nextSibling);
   else if(!cov&&anchorEl.nextElementSibling!==bar) host.insertBefore(bar,anchorEl.nextSibling);
+  try{ mdLegend(host); }catch(e){}
   /* a print control on every tab, and a print-only masthead carrying the mark,
      the record, the tab and the date, so a sheet on a bench can be traced back
      to a record and a moment. Neither prints the chrome around it. */
@@ -11168,6 +11191,6 @@ function mergedUI(a){
   try{ if(window.trialKindFill) trialKindFill(); }catch(e){}
   /* the numbered reference list is re-homed later in this render than the pass
      above, so the trim runs once more when the card has settled */
-  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
+  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ mdLegend(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
 }
 window.mergedUI=mergedUI;

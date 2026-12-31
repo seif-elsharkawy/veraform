@@ -2697,6 +2697,11 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
   #exrGrid{grid-template-columns:minmax(0,1fr)!important}
   #exrGrid>div:first-child{max-height:34vh!important}
 }
+/* one line above the tabs: what the card is and how to read a row. Screen only:
+   the brief is a sheet and carries no legend. */
+#card .card .cardlegend{margin:12px 0 2px;max-width:1000px;font-size:11.5px;line-height:1.55;color:var(--mut)}
+@media (max-width:600px){#card .card .cardlegend{margin:8px 0 0;font-size:10.5px;line-height:1.42}}
+@media print{.cardlegend{display:none!important}}
 </style>
 </head>
 <body>
