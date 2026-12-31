@@ -22903,8 +22903,13 @@ function vfTrialFormHead(a,list){
      engine's own rows - so recomputing here would be a second thing to be
      wrong. A component the composition table does not carry, or carries with no
      kind, gets nothing under its input. */
+  /* a capsule record keeps its formula in the capsule block, not in a.formula:
+     this table read only a.formula, so the three records whose formula lives
+     there opened a trial form with an empty batch and nothing to work from.
+     Same rows, same columns (name, role, percentage). */
+  var rows=(a.formula&&a.formula.length)?a.formula:((a.capsule&&a.capsule.formula)||[]);
   h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
-  (a.formula||[]).forEach(function(r,i){
+  rows.forEach(function(r,i){
     h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
        '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'">'+
        '<div class="refsub" data-tkslot="1" style="margin-top:3px"></div></td></tr>';
