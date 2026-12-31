@@ -7090,19 +7090,16 @@ function mdEnsurePrint(){
           _bbtn.type='button'; _bbtn.id='mdBrief'; _bbtn.className='mdprint mdbrief';
           _bbtn.setAttribute('data-brief','1');
           _bbtn.textContent='Print the record brief';
-          _bbtn.title=MDBRIEFNOTE;
+          /* what the two controls print, carried by the controls themselves: a
+             grey line standing beside them on every record told a reader who had
+             already found the button something they no longer needed */
+          _bbtn.title=MDBRIEFNOTE+' '+MDROWNOTE;
+          _bbtn.setAttribute('aria-label','Print the record brief. '+MDBRIEFNOTE+' '+MDROWNOTE);
         }
-        var _bn=_row.querySelector('.mdbriefnote');
-        if(!_bn){
-          _bn=document.createElement('span');
-          _bn.className='small mdbriefnote';
-          /* TWO CONTROLS SIT IN THIS ROW AND THEY PRINT DIFFERENT THINGS: the brief
-             prints the whole record, the one beside it prints the tab the reader is
-             on. One sentence promising the formula under both was false under the
-             second, so the note says which is which and the long description of the
-             brief stays on the brief button's own title. */
-          _bn.textContent='The brief prints the whole record on one A4 sheet; the control beside it prints the tab you are reading.';
-        }
+        /* the sentence lives on the buttons now: any note an earlier render left
+           standing in the row comes off */
+        var _bnOld=_row.querySelector('.mdbriefnote');
+        if(_bnOld&&_bnOld.parentNode) _bnOld.parentNode.removeChild(_bnOld);
         /* THE FOUR NAMED SHEETS. His spec asks for the formula sheet, the
            development trial sheet, the scientific evidence report and the
            formula comparison report as separate exports, each reachable on its
@@ -7124,7 +7121,6 @@ function mdEnsurePrint(){
         _row.appendChild(_bbtn);
         if(_mp) _row.appendChild(_mp);
         _row.appendChild(_ex);
-        _row.appendChild(_bn);
       }
     }catch(e){}
     /* the dosage-form picker rides the title line, beside the print control */
@@ -9195,6 +9191,8 @@ window.leaveCardToList=leaveCardToList;
 /* the sentence the print-brief control carries, the same words the card's own
    bar used to show under it (build/studio.js, briefBar) */
 var MDBRIEFNOTE='The record on one A4 sheet, black and white: the formula with each level\u2019s basis, the checks, the cautions and the references, plus what this tool does not claim.';
+/* what the two print controls print, said on the controls and not in a line beside them */
+var MDROWNOTE='The brief prints the whole record on one A4 sheet; the control beside it prints the tab you are reading.';
 var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calculation & trace','Risk Assessment':'risk assessment','Development Trials':'trials','Finished-product tests':'tests','Properties':'properties','References & Source Records':'sources'};
 /* ONE LINE ABOVE THE TABS, on every record: what this card is, and how to read a
    row. The second half is the card's own legend word for word, from the paragraph
@@ -9276,6 +9274,7 @@ function mdPrintLabel(name){
   var l=b.querySelector('.mdprint-lbl');
   if(l) l.textContent=w?('Print '+w):'Print this tab';
   var aria=w?('Print the '+w+' tab as it looks'):'Print this tab as it looks';
+  aria=aria+'. The brief beside it prints the whole record on one A4 sheet.';
   b.setAttribute('aria-label',aria); b.title=aria;
 }
 window.mdPrintLabel=mdPrintLabel;
