@@ -86,9 +86,9 @@ var REFPROD={
    },
    "openfda": {
     "type": "regulatory database (public listing)",
-    "name": "openFDA drug listing (NDC directory), queried 26 December 2026 for generic_name escin, generic_name aescin and substance_name escin, with no product found for any of the three",
-    "url": "https://api.fda.gov/drug/ndc.json?search=generic_name:%22escin%22",
-    "note": "the listing that would have shown a US product if one existed; the query returned no match for escin or aescin",
+    "name": "openFDA drug listing (NDC directory), searched on 26 December 2026 at api.fda.gov/drug/ndc.json for generic_name \"escin\", generic_name \"aescin\" and substance_name \"escin\"; no product was found for any of the three",
+    "url": "",
+    "note": "the database was searched and returned no product, so this row states the search rather than linking to a query that lands on \"no matches found\"; the search strings are printed so anyone can run them again",
     "retrieved": "2026-12-26"
    },
    "eda-leaflet": {
