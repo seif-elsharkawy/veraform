@@ -968,7 +968,7 @@ var MONOSPEC={
    },
    {
     "test": "Organic impurities",
-    "limit": "sitagliptin acid not more than 0.2%; N-succinyl sitagliptin, if present, not more than 0.2%; sitagliptin triazecine analog not more than 0.2%; any unspecified degradation product not more than 0.2%; total degradation products not more than 0.6%; the reporting threshold is 0.1%",
+    "limit": "sitagliptin acid not more than 0.2%; N-succinyl sitagliptin, if present, not more than 0.2%; sitagliptin triazecine analog not more than 0.2%; sitagliptin phenylcrotonyl analog not more than 0.2%; sitagliptin styrylacetyl analog not more than 0.2%; any unspecified degradation product not more than 0.2%; total degradation products not more than 0.6%; the reporting threshold is 0.1%",
     "src": "USP-NF, Sitagliptin Tablets monograph. Currently official as of 1 Apr 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
     "tool": "no",
     "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
@@ -1001,7 +1001,7 @@ var MONOSPEC={
    },
    {
     "test": "Organic impurities",
-    "limit": "any unspecified degradation product not more than 0.2%; total degradation products not more than 3.6%, the table naming rosuvastatin related compound A and the other specified impurities with their own limits; the reporting threshold is 0.1%",
+    "limit": "any unspecified degradation product not more than 0.2%; total degradation products not more than 3.6%; the table names rosuvastatin related compound A as a process impurity provided for information only, with no limit of its own, not calculated, not reported and not included in the total, and the other specified impurities carry their own limits; the reporting threshold is 0.1%",
     "src": "USP-NF, Rosuvastatin Tablets monograph. Currently official as of 1 Aug 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 2.",
     "tool": "no",
     "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
@@ -1034,7 +1034,7 @@ var MONOSPEC={
    },
    {
     "test": "Organic impurities",
-    "limit": "cetirizine lactose ester not more than 0.5%; any unspecified degradation product not more than 0.2%; total impurities not more than 1.0%",
+    "limit": "cetirizine lactose ester not more than 0.5%; cetirizine ethanol not more than 0.4%; any unspecified degradation product not more than 0.2%; total impurities not more than 1.0%",
     "src": "USP-NF, Cetirizine Hydrochloride Tablets monograph. Currently official as of 1 Oct 2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). Section: Impurities, Organic Impurities, Table 1.",
     "tool": "no",
     "say": "Impurity is a measurement of the batch. Nothing in the composition arithmetic says anything about it, and this tool does not predict it."
@@ -1373,7 +1373,7 @@ var MONOSPEC={
   }
  },
  "metronidazole-50ec": {
-  "doc": "USP-NF, Metronidazole Capsules monograph (immediate release), currently official as of 1 Aug 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not describe an enteric-coated pellet capsule.",
+  "doc": "USP-NF, Metronidazole Capsules monograph (immediate release), official as of 01-Jun-2024. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not describe an enteric-coated pellet capsule.",
   "rows": [],
   "absent": {
    "assay": "The monograph read is Metronidazole Capsules, an immediate-release capsule test with one 30-minute acid-stage dissolution test and no acid-resistance stage. This record is an enteric-coated pellet capsule, so the monograph sets no limit for this record.",
