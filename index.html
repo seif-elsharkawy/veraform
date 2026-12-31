@@ -192,6 +192,9 @@ ol.refs a{color:#0b5347}
 /* the place inside the document the record's figures were read from, printed
    beside the entry a reader clicks: a quiet chip, not a second link */
 ol.refs .refloc{display:inline-block;margin-left:4px;padding:0 5px;border-radius:3px;background:#eef3f1;color:#3d5c54;font-size:11px;font-weight:600;white-space:nowrap}
+/* a note about what a link is (the publisher's page, not the full text) is a
+   note: its own line under the link, smaller and muted, never run on as body */
+ol.refs .refurlnote,.disurlnote{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--muted);font-weight:400}
 .small{font-size:12.5px;color:var(--muted)}
 /* the empty-state card. Scoped away from buttons: an A-Z chip for a letter
    with no records carries .empty too, and a 12 px top margin on it shifted the
