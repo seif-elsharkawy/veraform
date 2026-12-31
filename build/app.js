@@ -940,7 +940,7 @@ function srcList(ids,rec){
        to stop */
     if(!s){ refMissing(ref); h+='<li class="refmissing" style="color:#b00020">reference not in this build: '+esc(String(ref))+'</li>'; return; }
     var loc=refLocatorFor(rec,ref);
-    h+='<li>'+esc(s.title)+(loc?' <span class="refloc" title="where in this document the record\u2019s figures were read">'+esc(loc)+'</span>':'')+(s.url?'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a>':'')+'</li>';
+    h+='<li>'+esc(s.title)+(loc?' <span class="refloc" title="where in this document the record\u2019s figures were read">'+esc(loc)+'</span>':'')+(s.url?'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.url)+'</a>'+(s.urlNote?' <span class="refurlnote">'+esc(s.urlNote)+'</span>':''):'')+'</li>';
   });
   return h+'</ol>';
 }

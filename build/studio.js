@@ -8042,7 +8042,7 @@ function vfDisagreeTable(a){
         return '<div class="disagpair"><div class="dissrc">'+esc(vfSrcLabel(id))+'</div>'+
           '<div class="disval">'+body+'</div>'+
           '<div class="dissrcline">'+
-            (url?('<a class="dissrclink" href="'+esc(url)+'" target="_blank" rel="noopener">View original source<span class="disarw">\u2197</span></a>')
+            (url?('<a class="dissrclink" href="'+esc(url)+'" target="_blank" rel="noopener">View original source<span class="disarw">\u2197</span></a>'+(e.urlNote?' <span class="disurlnote">'+esc(e.urlNote)+'</span>':''))
                 :'<span class="disno">No document link stored for this source</span>')+
             '<span class="disdot">\u00b7</span><span>'+(loc?esc(loc):'section or page not recorded')+'</span>'+
             '<span class="disdot">\u00b7</span><span>'+(rd?('Read on '+esc(rd)):
