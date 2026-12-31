@@ -1713,6 +1713,20 @@ var REFLOC_READ_USP_20261231B={
     }
   }
 })();
+var REFLOC_READ_PAPERS_20261231={
+ "amoxicillin":{"s-g6lklncjn4":{loc:"Table 1, Formulation Table of Amoxicillin Immediate Release Tablets: amoxicillin trihydrate is 375 mg in all nine formulations, the total tablet weight is 500 mg in each, and talc is 5, 5, 4, 5, 2, 3, 3, 5 and 3 mg per tablet, which is 0.4% to 1.0% of the 500 mg tablet",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_PAPERS_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var s in REFLOC_READ_PAPERS_20261231[k]){
+      var add=REFLOC_READ_PAPERS_20261231[k][s], cur=REFLOC[k][s]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][s]=cur;
+    }
+  }
+})();
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
