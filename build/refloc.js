@@ -1561,6 +1561,27 @@ var REFLOC_READ_DESLORATADINE_20261231={
     }
   }
 })();
+/* TWO DAILYMED LABELS NOW IN THE REGISTRY, READ 31 DECEMBER 2026.
+   Each of these entries named a DailyMed label without a link, so a reader could
+   not open it and nothing could be dated against it. The label is now in the
+   source registry with its set id, and the entry is dated against what its own
+   sentence claims: the dosage form and route the label carries, and the tablet
+   description it prints. */
+var REFLOC_READ_DAILYMED_20261231={
+ "atorvastatin":{"s-jvm43m232k":{loc:"set id a60cc18b-0631-4cf0-b021-9f52224ece65: dosage form TABLET, FILM COATED, route ORAL, and the 20 mg tablet described as white, elliptical, debossed 20 and VLE 156",read:"2026-12-31"}},
+ "letrozole":{"s-qgch5wgxno":{loc:"set id 82b77d74-085f-45ac-a7dd-1f5c038bf406: dosage form TABLET, FILM COATED, route ORAL, and the 2.5 mg tablet described as dark yellow, round, biconvex, imprinted FV",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_DAILYMED_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var sid in REFLOC_READ_DAILYMED_20261231[k]){
+      var add=REFLOC_READ_DAILYMED_20261231[k][sid], cur=REFLOC[k][sid]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][sid]=cur;
+    }
+  }
+})();
 (function(){
   for(var k in REFLOC_READ_PATENTS_20261231){
     REFLOC[k]=REFLOC[k]||{};
