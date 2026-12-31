@@ -1666,6 +1666,21 @@ var REFLOC_READ_USP_20261231={
   }
 })();
 
+var REFLOC_READ_PATENTS_20261231B={
+ "losartan-100":{"s-zyxkzjwid4":{loc:"Table 1, per tablet in mg: losartan potassium 100.00, lactose monohydrate 51, pregelatinized starch 41.90, microcrystalline cellulose 105, magnesium stearate 2.10, TOTAL (CORE) 300.00; coating hydroxypropylmethylcellulose 3.60, hydroxypropylcellulose 3.60, deionized water 111.00, titanium dioxide 1.80, micronized carnauba wax 0.05, TOTAL (TABLET) 309.05",read:"2026-12-31"}},
+ "atorvastatin":{"s-7ahvdnzfta":{loc:"the degradation passage: the lactone is formed by internal condensation (loss of water) of the alcohol and carboxylic acid, and is the major degradant of atorvastatin found upon wet granulation and tablet formation, especially in the absence of alkaline earth metal salts; the abstract states a wet granulated composition with less than about 5 weight % of an alkaline earth metal salt additive gives not more than about 3% atorvastatin lactone",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_PATENTS_20261231B){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var sid in REFLOC_READ_PATENTS_20261231B[k]){
+      var add=REFLOC_READ_PATENTS_20261231B[k][sid], cur=REFLOC[k][sid]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][sid]=cur;
+    }
+  }
+})();
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
