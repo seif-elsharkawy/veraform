@@ -19888,6 +19888,46 @@ var REFLOC_READ_FDA_20261231={
   }
 })();
 
+/* THE BERRERINE PATENTS, READ AT THEIR OWN EXAMPLES, 31 DECEMBER 2026.
+   Three patent documents carry most of the berberine citations, so each was
+   read once and every record that cites it was checked against the same
+   passage: WO 2019/024949 A1 Example 1 Table 1 (500 mg), CN 103301084 B (300 mg
+   per tablet, stated in the summary and in claim 1) and EP 3117825 A1 Example 1
+   (320 mg with three other actives). CN 1682720 A is not dated: its text states
+   no strength and its example table is an image, so the 100 mg the card names
+   is not something this reading established. */
+var REFLOC_READ_PATENTS_20261231={
+ "berberine":{
+   "s-3exoj7dlkj":{loc:"WO 2019/024949 A1, Example 1, Table 1: berberine 500.00 mg, silicified microcrystalline cellulose 332.5 mg, colloidal anhydrous silica 27.00 mg, croscarmellose sodium 18.00 mg, magnesium stearate 22.50 mg, core 900.0 mg",read:"2026-12-31"},
+   "s-mlrj2zrqvk":{loc:"EP 3117825 A1, Example 1 (tablets for oral use): berberine chloride 320 mg with red yeast rice 30 mg, Morus alba 300 mg and policosanol 5.5 mg, total 900 mg",read:"2026-12-31"},
+   "s-rgsrmmkxx6":{loc:"CN 103301084 B: every tablet contains berberine hydrochloride 300 mg (summary and claim 1)",read:"2026-12-31"}},
+ "berberine-100-marketed":{
+   "s-3exoj7dlkj":{loc:"WO 2019/024949 A1, Example 1, Table 1: berberine 500.00 mg, silicified microcrystalline cellulose 332.5 mg, colloidal anhydrous silica 27.00 mg, croscarmellose sodium 18.00 mg, magnesium stearate 22.50 mg, core 900.0 mg",read:"2026-12-31"},
+   "s-mlrj2zrqvk":{loc:"EP 3117825 A1, Example 1 (tablets for oral use): berberine chloride 320 mg with red yeast rice 30 mg, Morus alba 300 mg and policosanol 5.5 mg, total 900 mg",read:"2026-12-31"},
+   "s-rgsrmmkxx6":{loc:"CN 103301084 B: every tablet contains berberine hydrochloride 300 mg (summary and claim 1)",read:"2026-12-31"}},
+ "berberine-300":{
+   "s-3exoj7dlkj":{loc:"WO 2019/024949 A1, Example 1, Table 1: berberine 500.00 mg, silicified microcrystalline cellulose 332.5 mg, colloidal anhydrous silica 27.00 mg, croscarmellose sodium 18.00 mg, magnesium stearate 22.50 mg, core 900.0 mg",read:"2026-12-31"},
+   "s-mlrj2zrqvk":{loc:"EP 3117825 A1, Example 1 (tablets for oral use): berberine chloride 320 mg with red yeast rice 30 mg, Morus alba 300 mg and policosanol 5.5 mg, total 900 mg",read:"2026-12-31"},
+   "s-rgsrmmkxx6":{loc:"CN 103301084 B: every tablet contains berberine hydrochloride 300 mg (summary and claim 1)",read:"2026-12-31"}},
+ "berberine-500":{
+   "s-mlrj2zrqvk":{loc:"EP 3117825 A1, Example 1 (tablets for oral use): berberine chloride 320 mg with red yeast rice 30 mg, Morus alba 300 mg and policosanol 5.5 mg, total 900 mg",read:"2026-12-31"},
+   "s-rgsrmmkxx6":{loc:"CN 103301084 B: every tablet contains berberine hydrochloride 300 mg (summary and claim 1)",read:"2026-12-31"}},
+ "berberine-combo":{
+   "s-3exoj7dlkj":{loc:"WO 2019/024949 A1, Example 1, Table 1: berberine 500.00 mg, silicified microcrystalline cellulose 332.5 mg, colloidal anhydrous silica 27.00 mg, croscarmellose sodium 18.00 mg, magnesium stearate 22.50 mg, core 900.0 mg",read:"2026-12-31"},
+   "s-rgsrmmkxx6":{loc:"CN 103301084 B: every tablet contains berberine hydrochloride 300 mg (summary and claim 1)",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_PATENTS_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var sid in REFLOC_READ_PATENTS_20261231[k]){
+      var add=REFLOC_READ_PATENTS_20261231[k][sid], cur=REFLOC[k][sid]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][sid]=cur;
+    }
+  }
+})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
