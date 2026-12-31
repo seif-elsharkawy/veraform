@@ -1541,6 +1541,26 @@ var REFLOC_READ_PATENTS_20261231={
    "s-3exoj7dlkj":{loc:"WO 2019/024949 A1, Example 1, Table 1: berberine 500.00 mg, silicified microcrystalline cellulose 332.5 mg, colloidal anhydrous silica 27.00 mg, croscarmellose sodium 18.00 mg, magnesium stearate 22.50 mg, core 900.0 mg",read:"2026-12-31"},
    "s-rgsrmmkxx6":{loc:"CN 103301084 B: every tablet contains berberine hydrochloride 300 mg (summary and claim 1)",read:"2026-12-31"}}
 };
+/* DESLORATADINE, BOTH FDA ROWS READ, 31 DECEMBER 2026.
+   The card now prints the database's two desloratadine rows, each named for the
+   dosage form it belongs to: the plain tablet's, which defers to the 2018
+   guidance, and the orally disintegrating tablet's, which states the 900 mL
+   conditions. Both were read in the database's own export, so the entry is
+   dated against them. */
+var REFLOC_READ_DESLORATADINE_20261231={
+ "desloratadine":{"s-vqy7wkxnkp":{loc:"Desloratadine, Tablet: the row says \u201cRefer to FDA's Dissolution Guidance, 2018\u201d, updated 07/02/2020; and Desloratadine, Tablet (Orally Disintegrating): 900 mL 0.1 N HCl at 50 rpm, 3, 6, 10 and 15 minutes, updated 06/18/2007",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_DESLORATADINE_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var sid in REFLOC_READ_DESLORATADINE_20261231[k]){
+      var add=REFLOC_READ_DESLORATADINE_20261231[k][sid], cur=REFLOC[k][sid]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][sid]=cur;
+    }
+  }
+})();
 (function(){
   for(var k in REFLOC_READ_PATENTS_20261231){
     REFLOC[k]=REFLOC[k]||{};

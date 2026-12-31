@@ -6824,7 +6824,18 @@ function dissolutionCite(a){
   if(m.fda){
     if(m.fda.rows&&m.fda.rows.length){
       var _u=m.fda.rows[0]&&m.fda.rows[0].upd;
-      out.push('FDA Dissolution Methods Database, '+m.fda.rows.map(function(r){ return [r.n,r.form].map(function(x){ return String(x==null?'':x).trim(); }).filter(Boolean).join(', '); }).join('; ')+(_u?(' (row updated '+String(_u)+')'):''));
+      /* A RECORD WITH MORE THAN ONE FDA ROW CARRIES EACH ROW'S OWN DATE. The
+         database carries a row per dosage form, and a card can now print two of
+         them: the plain tablet's, which defers to the guidance, and the orally
+         disintegrating tablet's, which states conditions. One date at the end of
+         a sentence naming both rows would read as one row's date covering the
+         other. Where the dates differ, each row carries its own. */
+      var _multi=m.fda.rows.some(function(r){ return String(r.upd||'')!==String(_u||''); });
+      out.push('FDA Dissolution Methods Database, '+m.fda.rows.map(function(r){
+        var _lab=[r.n,r.form].map(function(x){ return String(x==null?'':x).trim(); }).filter(Boolean).join(', ');
+        var _ru=String(r.upd||'').trim();
+        return _lab+((_multi&&_ru)?(' (row updated '+_ru+')'):'');
+      }).join('; ')+((!_multi&&_u)?(' (row updated '+String(_u)+')'):''));
     } else {
       out.push('FDA Dissolution Methods Database (1,717 rows, recommended methods only, no acceptance criteria for any drug; no conditions for this product)');
     }

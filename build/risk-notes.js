@@ -634,12 +634,12 @@ var RISKNOTES={
  ]
 },
  "desloratadine": {
- "lead": "This record's monograph and the FDA database disagree on the volume for the same drug, and the FDA row is filed for a different dosage form.",
+ "lead": "The FDA database carries two rows for this product and only one of them is this tablet's; the card prints both, each named for the dosage form it belongs to.",
  "items": [
   {
-   "t": "The two databases give one volume for the monograph and another for the FDA row, which is written for the orodispersible tablet",
-   "d": "USP-NF's Desloratadine Tablets sets one test: 0.1 N hydrochloric acid 500 mL, paddle at 50 rpm, 45 minutes, Q 80%, and the USP Dissolution Methods Database row names the same conditions. The FDA Dissolution Methods Database row, updated 18 June 2007, is filed for the tablet as an orally disintegrating form and gives 900 mL of 0.1 N hydrochloric acid at 50 rpm with readings at 3, 6, 10 and 15 minutes. This card is the conventional film-coated tablet, which the record's own caution line says is not the common form in Egypt. <i>What this does not establish:</i> that either row is wrong; they describe different products, and the card's tests tab follows the monograph rather than the FDA row.",
-   "s": "USP-NF, Desloratadine Tablets, currently official as of 1 May 2018 — Performance Tests, Dissolution <711>; FDA Dissolution Methods Database, row updated 18 Jun 2007."
+   "t": "The FDA row that states conditions is the orally disintegrating tablet's, not this tablet's",
+   "d": "USP-NF's Desloratadine Tablets sets one test: 0.1 N hydrochloric acid 500 mL, paddle at 50 rpm, 45 minutes, Q 80%, and the USP Dissolution Methods Database row names the same conditions. The FDA Dissolution Methods Database carries two desloratadine tablet rows. The plain tablet's row gives no conditions of its own: it says \u201cRefer to FDA's Dissolution Guidance, 2018\u201d (row updated 07/02/2020). The row that gives 900 mL of 0.1 N hydrochloric acid at 50 rpm with readings at 3, 6, 10 and 15 minutes is the orally disintegrating tablet's (row updated 06/18/2007), and the card prints it named for that form. This card is the conventional film-coated tablet, which the record's own caution line says is not the common form in Egypt. <i>What this does not establish:</i> that the monograph's test is the one FDA expects for a generic of this form; the plain tablet's row defers to the guidance, and this card does not read the guidance.",
+   "s": "USP-NF, Desloratadine Tablets, currently official as of 1 May 2018 — Performance Tests, Dissolution <711>; FDA Dissolution Methods Database, Desloratadine Tablet row updated 07/02/2020 and Desloratadine Tablet (Orally Disintegrating) row updated 06/18/2007."
   },
   {
    "t": "At a 3.1% drug load and no published composition, every level on this card is the tool's proposal",

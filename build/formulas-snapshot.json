@@ -9873,22 +9873,7 @@
   },
   "methods": {
    "tablet": {
-    "fda": {
-     "note": "The FDA database publishes recommended methods, not requirements, and carries no acceptance criteria for any drug. The row was updated 06/18/2007.",
-     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
-     "rows": [
-      {
-       "n": "Desloratadine",
-       "t": "3, 6, 10, 15",
-       "upd": "06/18/2007",
-       "app": "II (Paddle)",
-       "vol": "900",
-       "form": "Tablet (Orally Disintegrating)",
-       "speed": "50",
-       "med": "0.1 N HCl"
-      }
-     ]
-    },
+    "fda": {"rows": [{"n": "Desloratadine", "form": "Tablet", "med": "Refer to FDA's Dissolution Guidance, 2018", "upd": "07/02/2020"}, {"n": "Desloratadine", "form": "Tablet (Orally Disintegrating)", "app": "II (Paddle)", "speed": "50", "med": "0.1 N HCl", "vol": "900", "t": "3, 6, 10, 15", "upd": "06/18/2007"}], "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug", "note": "The FDA database carries two rows for this product. The plain tablet\u2019s row gives no conditions of its own: it says \u201cRefer to FDA's Dissolution Guidance, 2018\u201d (row updated 07/02/2020). The 0.1 N HCl, 900 mL, 50 rpm conditions with readings at 3, 6, 10 and 15 minutes are the row for the orally disintegrating tablet (row updated 06/18/2007), and they belong to that form, not to the plain tablet this card is."},
     "usp": {
      "rows": [
       {
