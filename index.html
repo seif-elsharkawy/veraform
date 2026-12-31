@@ -22816,10 +22816,21 @@ function vfTrialFormHead(a,list){
   h+='<h3>Record your trial</h3>';
   h+='<p class="tintro">The batch as made, pre-filled from the composition above. Change only what you changed at the bench: one variable per trial, so the result can be attributed.</p>';
   h+='<div class="trow"><b>Trial number</b> <input id="t_num" class="tin num" value="'+(list.length+1)+'"></div>';
+  /* the pre-filled number is only half of what a reader needs: Composition
+     marks every row with the kind of source its level is, and this table was
+     showing the same levels with no kind at all, so a reader could not tell a
+     document's figure from this tool's proposal in the one place they are about
+     to be copied onto a batch sheet. The chip is the composition table's own
+     chip, built from the same row basis by the same two functions, so the two
+     tables cannot disagree, and it prints: the print sheet keeps the chip's
+     word and its border, so a black-and-white copy still says which rows are
+     proposals. */
   h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
   (a.formula||[]).forEach(function(r,i){
+    var k=srcKind(r[8]);
     h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
-       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'"></td></tr>';
+       '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'">'+
+       '<div class="refsub" data-tbasis="'+esc(k)+'" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span></div></td></tr>';
   });
   h+='</tbody></table>';
   return h;
