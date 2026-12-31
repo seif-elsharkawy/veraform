@@ -1767,6 +1767,23 @@ var REFLOC_READ_EDA_20261231={
     }
   }
 })();
+var REFLOC_READ_IIID_20261231={
+ "ibuprofen":{"s-fm5xltfqer":{loc:"the IIID's own entries for this record's like-for-like comparisons: SODIUM STARCH GLYCOLATE TYPE A, route ORAL, dosage form TABLET, maximum potency per unit dose 876 mg; and TALC, route ORAL, dosage form TABLET, maximum potency per unit dose 1000 mg, both read on 31 December 2026",read:"2026-12-31"}},
+ "desloratadine":{"s-fm5xltfqer":{loc:"the IIID's own entry ZINC STEARATE, route ORAL, dosage form TABLET, FILM COATED, maximum potency per unit dose 15.2 mg, read on 31 December 2026",read:"2026-12-31"}},
+ "amlodipine-10":{"s-fm5xltfqer":{loc:"the IIID's own entry SODIUM STARCH GLYCOLATE TYPE A, the name the IIID carries for sodium carboxymethyl starch, route ORAL, dosage form TABLET, maximum potency per unit dose 876 mg, read on 31 December 2026",read:"2026-12-31"}},
+ "aescin-deas-gel":{"s-fm5xltfqer":{loc:"the IIID's own entry CARBOMER HOMOPOLYMER, route TOPICAL, dosage form GEL, maximum potency per unit dose 0.7 %w/w, read on 31 December 2026. The Handbook gives a usual range of 0.5-2.0% w/w for a gelling agent and the FDA gives a maximum that has appeared in an approved product, so the upper end of this proposal is above anything registered",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_IIID_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var s in REFLOC_READ_IIID_20261231[k]){
+      var add=REFLOC_READ_IIID_20261231[k][s], cur=REFLOC[k][s]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][s]=cur;
+    }
+  }
+})();
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
