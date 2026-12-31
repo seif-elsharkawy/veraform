@@ -34254,7 +34254,12 @@ function renderCard(){
       (typeof dissolutionCite==='function'?dissolutionCite(a):'')+
       ((window.trialForm)?window.trialForm(a):'')+
       ((window.unknownsBlock)?window.unknownsBlock(a):'')+
-      ((window.riskNotesBlock)?window.riskNotesBlock(a):'');
+      ((window.riskNotesBlock)?window.riskNotesBlock(a):'')+
+      /* the per-excipient block was never drawn on this card: it is built by
+         the formula renderer, and a documented composition draws its own body.
+         Its rows come from the docgap table (see excipientCompatBlock), so the
+         limitation and alternative lines now print here too. */
+      ((typeof excipientCompatBlock==='function')?excipientCompatBlock(a):'');
     card.innerHTML=((typeof docGapCard==='function')?docGapCard(a,{stub:_stub,extra:_extra}):('<div class="card docgap"><h2>'+esc(a.name)+'</h2><p class="stubline" data-stubline="1">'+esc(_stub)+'</p>'+_extra+'</div>'));
     try{ if(typeof numberReferences==='function') numberReferences(card); }catch(e){}
     try{ mergedUI(a); }catch(e){}
@@ -40338,6 +40343,15 @@ function trimRefLines(panel){
 function excipientCompatBlock(a){
   if(!a) return '';
   var rows=((typeof S!=='undefined'&&S.form==='capsule'&&a.capsule&&a.capsule.formula)?a.capsule.formula:(a.formula||[]))||[];
+  /* A DOCUMENTED COMPOSITION HAS NO `formula`: its rows live in the docgap
+     table, which prints name, role and amount. This block returned nothing on
+     those records, so their Risk tab had no per-excipient line at all - the
+     same gap that had already shown up on the Properties tab and on Brands.
+     The docgap rows are read here into the shape the block already walks, and
+     the active row is skipped by the same rule that skips it everywhere. */
+  if(!rows.length&&a.docgap&&a.docgap.rows&&a.docgap.rows.length){
+    rows=a.docgap.rows.map(function(r){ return [r.name,r.role,r.amount]; });
+  }
   var exc=[], seen={};
   rows.forEach(function(r){
     if(!r||!r[0]) return;
