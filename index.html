@@ -19841,6 +19841,53 @@ var REFLOC_READ_20261231={
   }
 })();
 
+/* THE FDA DISSOLUTION METHODS DATABASE, READ ROW BY ROW, 31 DECEMBER 2026.
+   The whole table was read from the database's own full export
+   (dsp_getallData.cfm, 1,717 rows), and each of these records was checked
+   against the row its card quotes: the row's own statement, its conditions and
+   its update date. Where the card's figure is an absence - a product the
+   database carries no row for - the absence was checked in the same table.
+   One entry was left undated because the row it quotes is another dosage
+   form's: desloratadine. That one is reported, not dated. */
+var REFLOC_READ_FDA_20261231={
+ "metformin":{"s-vqy7wkxnkp":{loc:"Metformin HCl, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "ibuprofen":{"s-vqy7wkxnkp":{loc:"Ibuprofen, Tablet: the row says \"Refer to USP\", updated 07/25/2007",read:"2026-12-31"}},
+ "diclofenac":{"s-vqy7wkxnkp":{loc:"Diclofenac, Tablet (Delayed Release) and Tablet (Extended Release): both say \"Refer to USP\", updated 06/10/2009",read:"2026-12-31"}},
+ "metronidazole":{"s-vqy7wkxnkp":{loc:"Metronidazole, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "metronidazole-200":{"s-vqy7wkxnkp":{loc:"Metronidazole, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "losartan":{"s-vqy7wkxnkp":{loc:"Losartan Potassium, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "losartan-100":{"s-vqy7wkxnkp":{loc:"Losartan Potassium, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "hctz":{"s-vqy7wkxnkp":{loc:"Hydrochlorothiazide, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "ciprofloxacin":{"s-vqy7wkxnkp":{loc:"Ciprofloxacin, Tablet: the row says \"Refer to USP\", updated 09/02/2010",read:"2026-12-31"}},
+ "amoxicillin":{"s-vqy7wkxnkp":{loc:"Amoxicillin, Capsule and Tablet: both rows say \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "azithromycin":{"s-vqy7wkxnkp":{loc:"Azithromycin, Tablet: the row says \"Refer to USP\", updated 12/22/2016",read:"2026-12-31"}},
+ "cefuroxime":{"s-vqy7wkxnkp":{loc:"Cefuroxime Axetil, Tablet: the row says \"Refer to USP\", updated 07/25/2007",read:"2026-12-31"}},
+ "levofloxacin":{"s-vqy7wkxnkp":{loc:"Levofloxacin, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "clarithromycin":{"s-vqy7wkxnkp":{loc:"Clarithromycin, Tablet: the row says \"Refer to USP\", updated 07/25/2007",read:"2026-12-31"}},
+ "doxycycline":{"s-vqy7wkxnkp":{loc:"Doxycycline Hyclate, Capsule: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "empagliflozin":{"s-vqy7wkxnkp":{loc:"Empagliflozin, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "letrozole":{"s-vqy7wkxnkp":{loc:"Letrozole, Tablet: the row says \"Refer to FDA's Dissolution Guidance, 2018\", updated 07/02/2020",read:"2026-12-31"}},
+ "atorvastatin":{"s-vqy7wkxnkp":{loc:"Atorvastatin Calcium, Tablet: II (Paddle) 75 rpm, 0.05 M phosphate buffer pH 6.8, 900 mL, 5, 10, 15 and 30 minutes, updated 01/15/2004",read:"2026-12-31"}},
+ "atorvastatin-80":{"s-vqy7wkxnkp":{loc:"Atorvastatin Calcium, Tablet: II (Paddle) 75 rpm, 0.05 M phosphate buffer pH 6.8, 900 mL, 5, 10, 15 and 30 minutes, updated 01/15/2004",read:"2026-12-31"}},
+ "ketoprofen":{"s-vqy7wkxnkp":{loc:"Ketoprofen, Tablet: II (Paddle) 50 rpm, SIF buffer without enzyme pH 7.4, 900 mL, 10, 20, 30, 45 and 60 minutes, updated 02/05/2004; and Capsule: II (Paddle with sinker) 50 rpm, 0.05 M potassium phosphate buffer pH 7.4, 1000 mL, 10, 20 and 30 minutes, updated 02/09/2023",read:"2026-12-31"}},
+ "celecoxib":{"s-vqy7wkxnkp":{loc:"Celecoxib, Capsule: II (Paddle), 50, 100 and 200 mg at 50 rpm and 400 mg at 75 rpm, Tier 1 1000 mL 0.04 M tribasic sodium phosphate pH 12 with 1% SLS, sampling 10, 20, 30, 45 and 60 minutes, updated 07/01/2010",read:"2026-12-31"}},
+ "celecoxib-200-tablet":{"s-vqy7wkxnkp":{loc:"no celecoxib tablet row exists in the database: the only celecoxib row is the Capsule row updated 07/01/2010, and the one tablet row is celecoxib with tramadol",read:"2026-12-31"}},
+ "semaglutide":{"s-vqy7wkxnkp":{loc:"Semaglutide, Tablet: II (Paddle) 70 rpm, 500 mL 50 mM phosphate buffer with 0.05% Brij 35 pH 6.8, 10 to 75 minutes, updated 08/19/2021; and Semaglutide (1.5, 4, 9 and 25 mg), Tablet: I (Basket) 75 rpm, 500 mL, updated 03/25/2026",read:"2026-12-31"}},
+ "berberine":{"s-vqy7wkxnkp":{loc:"the database carries no berberine row at all: every berberine record on this tool cites it for that absence",read:"2026-12-31"}},
+ "berberine-300":{"s-vqy7wkxnkp":{loc:"the database carries no berberine row at all: every berberine record on this tool cites it for that absence",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_FDA_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var sid in REFLOC_READ_FDA_20261231[k]){
+      var add=REFLOC_READ_FDA_20261231[k][sid], cur=REFLOC[k][sid]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][sid]=cur;
+    }
+  }
+})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
