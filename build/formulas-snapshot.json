@@ -899,7 +899,7 @@
   "cautions": [
    "In the published study a 7% and a 10% enteric coat both failed the acid stage; only 15% weight gain passed. Do not go below 12% without acid-stage data.",
    "Subcoat first: direct contact between the acid core and the enteric polymer degrades the film.",
-   "USP <711> acid stage for delayed-release: not more than 10% released in 2 h at pH 1.2, then not less than 80% at pH 6.8 in 45 min.",
+   "USP <711> acid stage for delayed-release: 0.1 N hydrochloric acid for 2 h, with no unit more than 10% dissolved. Buffer stage at pH 6.8 for 45 min. The Q of 75% is the monograph's, not the chapter's, and the chapter's stages are set around it.",
    "Check coating adhesion and core friability before coating; a dusty core gives a porous film."
   ],
   "twSource": "document",
