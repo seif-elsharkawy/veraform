@@ -1441,7 +1441,10 @@ function gelCard(a){
     var k=srcKind(r[8]);
     var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>'+
       (_noAmt.test(String(r[8]||''))
-        ? '<span class="rstat none" data-noamt="1" title="'+esc(String(r[8]||''))+' \u00b7 EDA-approved Reparil-Gel N leaflet, section 6.1, read 25 December 2026">no amount in the leaflet, \u00a76.1 \u00b7 this tool\u2019s proposal, no band</span>'
+        /* the reason is the table's, not the row's: the caption above says once
+           that the leaflet names these excipients and prints no level for any of
+           them. The row keeps its own word for its own level. */
+        ? '<span class="rstat none" data-noamt="1" title="'+esc(String(r[8]||''))+' \u00b7 EDA-approved Reparil-Gel N leaflet, section 6.1, read 25 December 2026">no band claimed</span>'
         : (function(){
             /* A published citation belongs on the References tab, which carries it
                in full. Reprinting the whole sentence under a composition row puts

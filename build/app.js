@@ -9020,7 +9020,7 @@ function sweepLoose(host){
      margin problem. Every loose child that is not part of the head, the bar or
      the print sheet is put into the tab it belongs to. */
   try{
-    var keep=['rhead','secbar','stickstack','namestrip','stubline','sumline','refnoline','mdid','backlist','draftrec','cardlegend'];
+    var keep=['rhead','secbar','stickstack','namestrip','stubline','sumline','refnoline','mdid','backlist','draftrec','cardlegend','tabhint'];
     Array.prototype.forEach.call(Array.prototype.slice.call(host.children),function(c){
       if(!c.classList) return;
       if(c.classList.contains('mdpanel')) return;
@@ -9206,6 +9206,37 @@ var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calcu
    Information on the Composition tab. That section stays closed - it is register
    data and 1,261 px of it - so the tab says where the fields are instead of the
    card opening them under the formula. A pointer, not a claim about this record. */
+/* ONE LINE UNDER THE TABS: what the tab in front of the reader answers, in a
+   formulator's words. It follows the tab, it adds no claim the tab does not
+   already make, and it is navigation, so it does not print. */
+function tabHint(){
+  try{
+    var host=document.querySelector('#card .card');
+    if(!host) return;
+    var bar=host.querySelector('.secbar'); if(!bar) return;
+    var on=bar.querySelector('.secbtn.on');
+    var name=on?String(on.textContent||'').trim():'';
+    var H={
+      'Composition':'What the product contains, and what each figure rests on.',
+      'Documented composition':'What the document states the product contains, and where each line comes from.',
+      'Calculation & trace':'The mass balance, and the steps that reach every number.',
+      'Risk assessment':'What the checks say, what to watch, and what this tool does not know.',
+      'Trials':'The trial this tool proposes, and any trial recorded against it.',
+      'Finished-product tests':'The tests this form takes, and where each limit comes from.',
+      'Properties':'What the active is like, and the brands registered in Egypt.',
+      'Sources':'Every document this record cites, and where each one stands.'
+    };
+    var txt=H[name]||'';
+    var el=host.querySelector('.tabhint');
+    if(!txt){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
+    if(!el){ el=document.createElement('p'); el.className='small tabhint'; el.setAttribute('data-tabhint','1'); }
+    el.textContent=txt;
+    var st=host.querySelector('.stickstack');
+    var ref=st||bar;
+    if(el.previousElementSibling!==ref||el.parentNode!==host) host.insertBefore(el,ref.nextSibling);
+  }catch(e){}
+}
+window.tabHint=tabHint;
 function propsPointer(){
   try{
     /* it goes at the top of the Properties section's own body, which is the
@@ -11031,6 +11062,7 @@ function mergedUI(a){
       if(_narrow&&b.classList.contains('on')&&!bar.classList.contains('open')){ bar.classList.add('open'); return false; }
       S.mdtab=name; host.setAttribute('data-mdtab',name);
       bar.classList.remove('open');
+      try{ tabHint(); }catch(e){}
       mergedUI(a); _mdShowPanel(name);
       try{ mdPrintLabel(name); }catch(e){}
       return false;
@@ -11218,6 +11250,6 @@ function mergedUI(a){
   try{ if(window.trialKindFill) trialKindFill(); }catch(e){}
   /* the numbered reference list is re-homed later in this render than the pass
      above, so the trim runs once more when the card has settled */
-  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ mdLegend(); }catch(e){} try{ propsPointer(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
+  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ mdLegend(); }catch(e){} try{ tabHint(); }catch(e){} try{ propsPointer(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
 }
 window.mergedUI=mergedUI;
