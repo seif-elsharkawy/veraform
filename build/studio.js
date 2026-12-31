@@ -5322,16 +5322,73 @@ function docGapCard(a,o){
   h+='</div>';
 
   h+='<h3>What the documents state</h3>';
+  /* WHAT EVERY ROW OF THIS TABLE SHARES. Each row carried the same document
+     sentence with only the trailing parenthetical, or a row's own extra note,
+     changing. The part every row shares prints once under the table; the part
+     that is a row's own stays on that row. The document id is what each row
+     cites by number. */
+  var _docCommon={};
+  try{
+    var _dmap={};
+    (d.rows||[]).forEach(function(r){
+      var k=r.kind||'none';
+      if(!/^(patent|spc|document|label|leaflet|paper|register|monograph)$/i.test(String(k||''))) return;
+      var raw=String(r.src==null?'':r.src), sent=raw, m=raw.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+      if(m&&m[1]) sent=m[1];
+      var c=sent.indexOf(',');
+      var doc=(c>0?sent.slice(0,c):sent).trim();
+      var rest=(c>0?sent.slice(c+1):'').trim();
+      (_dmap[doc]=_dmap[doc]||[]).push(rest);
+    });
+    Object.keys(_dmap).forEach(function(doc){
+      var arr=_dmap[doc], pre=arr[0]||'';
+      arr.forEach(function(t){ var i=0; while(i<pre.length&&i<t.length&&pre.charAt(i)===t.charAt(i)) i++; pre=pre.slice(0,i); });
+      _docCommon[doc]=pre.replace(/[\s,:;]+$/,'');
+    });
+  }catch(e){}
+  var docSays={};
   var _pc=d.percentColumn||null;
   h+='<table class="mbt dgtab"><thead><tr><th>Component</th><th>Amount</th>'+(_pc?'<th class="num">'+esc(_pc.heading||'% w/w (computed)')+'</th>':'')+'</tr></thead><tbody>';
   (d.rows||[]).forEach(function(r){
     var k=r.kind||'none';
     h+='<tr><td class="nm">'+esc(r.name)+'<div class="small">'+esc(r.role)+'</div></td>';
     h+='<td>'+esc(r.amount)+'<div class="refsub" style="margin-top:4px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>';
-    h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-src="1">source: '+esc(r.src)+'</span></div></td>'+(_pc?'<td class="num">'+esc(r.pct==null?'\u2014':r.pct)+'</td>':'')+'</tr>';
+    /* ONE SENTENCE PER DOCUMENT, ONE NUMBER ON EVERY ROW. The source sentence
+       used to print under every ingredient: ten copies of it on omeprazole, with
+       only the trailing parenthetical changing. The row now carries the
+       document's number and the layer the ingredient belongs to, and the
+       sentence itself prints once, under the table, against its document. The
+       parenthetical stays in the row because on that record it is not
+       decoration: it names the layer. */
+    var _srcRaw=String(r.src==null?'':r.src);
+    var _layer='', _sent=_srcRaw, _mm=_srcRaw.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if(_mm&&_mm[1]){ _sent=_mm[1]; _layer=_mm[2]; }
+    var _isDoc=/^(patent|spc|document|label|leaflet|paper|register|monograph)$/i.test(String(k||''));
+    var _doc='', _own='';
+    if(_isDoc){
+      var _c=_sent.indexOf(',');
+      _doc=(_c>0?_sent.slice(0,_c):_sent).trim();
+      var _rest=(_c>0?_sent.slice(_c+1):'').trim();
+      var _com=_docCommon[_doc]||'';
+      _own=_rest.indexOf(_com)===0?_rest.slice(_com.length).replace(/^[\s,:;]+/,''):_rest;
+      if(_doc) docSays[_doc]=_com;
+    }
+    h+='<span class="rstat '+(k==='none'?'none':'src')+'" data-docgap-src="1">source: '+(_isDoc?('<span class="cite" data-cite="'+esc(_doc)+'">'+esc(_doc)+'</span>'):esc(_srcRaw))+(_layer?' <span class="rlay">('+esc(_layer)+')</span>':'')+(_own?' <span class="rlay">'+esc(_own)+'</span>':'')+'</span></div></td>'+(_pc?'<td class="num">'+esc(r.pct==null?'\u2014':r.pct)+'</td>':'')+'</tr>';
   });
-  if(_pc&&_pc.total){ h+='</tbody><tfoot><tr><td class="nm">'+esc(_pc.total.label)+'</td><td>'+esc(_pc.total.amount)+'</td><td class="num">'+esc(_pc.total.pct)+'</td></tr></tfoot></table>'; } else { h+='</tbody></table>'; }
+  /* WHAT THE DOCUMENT IS, ONCE, INSIDE THE TABLE. The sentence every row used to
+     repeat is attached here to the document it describes: it rides in the table's
+     own foot so it cannot be grouped into another section and folded away, which
+     is what happened when it was a paragraph after the table. */
+  var _noteRows='';
+  Object.keys(docSays).forEach(function(dn){
+    _noteRows+='<tr class="docnote"><td colspan="'+(_pc?3:2)+'" data-docsay="1">The figures above are <span class="cite" data-cite="'+esc(dn)+'">'+esc(dn)+'</span>'+esc(docSays[dn]?', '+docSays[dn]:'')+'.</td></tr>';
+  });
+  if(_pc&&_pc.total){ h+='</tbody><tfoot><tr><td class="nm">'+esc(_pc.total.label)+'</td><td>'+esc(_pc.total.amount)+'</td><td class="num">'+esc(_pc.total.pct)+'</td></tr>'+_noteRows+'</tfoot></table>'; }
+  else if(_noteRows){ h+='</tbody><tfoot>'+_noteRows+'</tfoot></table>'; }
+  else { h+='</tbody></table>'; }
+
   if(_pc&&_pc.note) h+='<p class="small" data-pct-note="1">'+esc(_pc.note)+'</p>';
+
   /* the record's own properties, in the block every other card prints them in:
      the coat and the pH sentence that used to sit here, at the foot of the
      references, now print with the dose and the process they belong beside */
