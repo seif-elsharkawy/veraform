@@ -1319,7 +1319,6 @@
   "doseMode": "scale",
   "refs": [
    "s-7b53schmql",
-   "s-zbs5tf2fgp",
    "s-sld4omjxkb",
    "s-hudejup2ht",
    "s-xqaapx2x5e",
@@ -4901,7 +4900,6 @@
   "refs": [
    "s-x7jsdjiyar",
    "s-gwgiwhi3hb",
-   "s-32zlmy7dhr",
    "s-3vxk4jownd",
    "s-hudejup2ht",
    "s-namiki1987",
@@ -5226,8 +5224,7 @@
    "s-jelins2006",
    "s-zajac2003x",
    "s-nguyen1991",
-   "s-sommer1984",
-   "s-actapol16x"
+   "s-sommer1984"
   ],
   "doseMode": "scale",
   "capsule": {
@@ -5493,7 +5490,6 @@
    "s-lgw7npliae",
    "s-oviapzrmw2",
    "s-3vxk4jownd",
-   "s-32zlmy7dhr",
    "s-clr2014a01",
    "s-clr1992cpb",
    "s-hudejup2ht",
@@ -6160,7 +6156,6 @@
    }
   },
   "refs": [
-   "s-wa5pdpuo42",
    "s-vul6svlkqe",
    "s-3vxk4jownd",
    "s-hudejup2ht",
@@ -6692,7 +6687,6 @@
   "doseUnit": "mg",
   "ph": "Hydrolyses to the diketopiperazine in the presence of moisture, faster with heat. What the sodium bicarbonate does in the reference tablet is not established: Al-Omari et al. (2001) compared a basic and an acidic matrix head to head and the basic matrix degraded significantly more, with enalaprilat as its degradant while the acidic matrix gave the diketopiperazine; Wang et al. (2004) found the basic polymer Eudragit E accelerated diketopiperazine formation. The bicarbonate is in the marketed tablet, but this record cannot say why.",
   "refs": [
-   "s-cv2mtdbvbe",
    "s-ero2r7rrzs",
    "s-3vxk4jownd",
    "s-hudejup2ht",
@@ -6861,7 +6855,6 @@
   "bcs": "II - low solubility, high permeability (some recent work assigns IV)",
   "refs": [
    "s-valsartn03",
-   "s-pr7sewujrt",
    "s-cn7frchtzr",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
@@ -7497,7 +7490,6 @@
   },
   "id": "empagliflozin",
   "refs": [
-   "s-ysfgvpxugd",
    "s-tbvyyiafhz",
    "s-qdbugoqrhk",
    "s-3vxk4jownd",
@@ -7835,7 +7827,6 @@
    ]
   },
   "refs": [
-   "s-47zzgnri2o",
    "s-ynj6jlxktm",
    "s-3vxk4jownd",
    "s-hudejup2ht",
@@ -8351,7 +8342,6 @@
  {
   "refs": [
    "s-i6yqebijdh",
-   "s-aga6p3bhfo",
    "s-3vxk4jownd",
    "s-32zlmy7dhr",
    "s-hudejup2ht",
@@ -8646,7 +8636,6 @@
   "refs": [
    "s-pantoex001",
    "s-ezfwhawo4u",
-   "s-aga6p3bhfo",
    "s-32zlmy7dhr",
    "s-3vxk4jownd",
    "s-hudejup2ht",
@@ -8994,7 +8983,6 @@
    "s-hudejup2ht",
    "s-xqaapx2x5e",
    "s-butt2019xx",
-   "s-inam2022xx",
    "s-macwan2012"
   ],
   "tw": 171.8,
@@ -9873,7 +9861,28 @@
   },
   "methods": {
    "tablet": {
-    "fda": {"rows": [{"n": "Desloratadine", "form": "Tablet", "med": "Refer to FDA's Dissolution Guidance, 2018", "upd": "07/02/2020"}, {"n": "Desloratadine", "form": "Tablet (Orally Disintegrating)", "app": "II (Paddle)", "speed": "50", "med": "0.1 N HCl", "vol": "900", "t": "3, 6, 10, 15", "upd": "06/18/2007"}], "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug", "note": "The FDA database carries two rows for this product. The plain tablet\u2019s row gives no conditions of its own: it says \u201cRefer to FDA's Dissolution Guidance, 2018\u201d (row updated 07/02/2020). The 0.1 N HCl, 900 mL, 50 rpm conditions with readings at 3, 6, 10 and 15 minutes are the row for the orally disintegrating tablet (row updated 06/18/2007), and they belong to that form, not to the plain tablet this card is."},
+    "fda": {
+     "rows": [
+      {
+       "n": "Desloratadine",
+       "form": "Tablet",
+       "med": "Refer to FDA's Dissolution Guidance, 2018",
+       "upd": "07/02/2020"
+      },
+      {
+       "n": "Desloratadine",
+       "form": "Tablet (Orally Disintegrating)",
+       "app": "II (Paddle)",
+       "speed": "50",
+       "med": "0.1 N HCl",
+       "vol": "900",
+       "t": "3, 6, 10, 15",
+       "upd": "06/18/2007"
+      }
+     ],
+     "src": "FDA Dissolution Methods Database, fda.gov (dsp_getallData.cfm): 1,717 rows, recommended methods only, nonbinding, and no acceptance criteria for any drug",
+     "note": "The FDA database carries two rows for this product. The plain tablet’s row gives no conditions of its own: it says “Refer to FDA's Dissolution Guidance, 2018” (row updated 07/02/2020). The 0.1 N HCl, 900 mL, 50 rpm conditions with readings at 3, 6, 10 and 15 minutes are the row for the orally disintegrating tablet (row updated 06/18/2007), and they belong to that form, not to the plain tablet this card is."
+    },
     "usp": {
      "rows": [
       {
@@ -11352,7 +11361,6 @@
    "s-arauks3xxe",
    "s-battu2010x",
    "s-muraka2023",
-   "s-cui2018xxx",
    "s-hu2013xxxx",
    "s-sen2017xxx"
   ],
@@ -11753,9 +11761,7 @@
   "ph": "Stable as the salt; a permanently charged cation that ion-pairs with anionic excipients.",
   "refs": [
    "s-rgsrmmkxx6",
-   "s-32zlmy7dhr",
    "s-arauks3xxe",
-   "s-battu2010x",
    "s-lu2019xxxx",
    "s-hu2013xxxx",
    "s-muraka2023"
@@ -11808,7 +11814,6 @@
   "bcs": "Not applicable: four actives, and the document classifies none of them",
   "refs": [
    "s-mlrj2zrqvk",
-   "s-battu2010x",
    "s-muraka2023",
    "s-sen2017xxx",
    "s-gordon2010"
@@ -12481,7 +12486,6 @@
   "refs": [
    "s-c6mvt3n4ep",
    "s-kim2018xxx",
-   "s-lamich2019",
    "s-chew2014xx"
   ],
   "srcRec": {
