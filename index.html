@@ -19810,6 +19810,37 @@ var REFLOC_MORE38={
 };
 (function(){for(var k in REFLOC_MORE38){REFLOC[k]=REFLOC[k]||{};for(var s38 in REFLOC_MORE38[k]){REFLOC[k][s38]=REFLOC_MORE38[k][s38];}}})();
 
+/* READ DATES TAKEN FROM THE DOCUMENTS THEMSELVES, 31 DECEMBER 2026.
+   Seven sources were opened and the figure or statement the record cites was
+   found at the place named here, so the entry carries the day it was read. The
+   place is what was actually seen in the document, not a page invented to look
+   finished: where the document has no page number, the section or the table is
+   named instead. Nothing here changes a figure, a band or a claim; it records
+   that the document was read and where.
+   Each entry is merged over whatever the record already holds, so a locator
+   that was there before is kept. */
+var REFLOC_READ_20261231={
+ "berberine":{"s-kges2yjj2n":{loc:"abstract: decreased solubility with the ionic surfactants sodium lauryl sulfate and cetyl trimethyl ammonium bromide",read:"2026-12-31"}},
+ "cefixime":{"s-gwgiwhi3hb":{loc:"introduction: cefixime is BCS class IV, poor water solubility and less permeability",read:"2026-12-31"}},
+ "aescin-deas-gel":{"s-nus5czwazd":{loc:"abstract: cmc 0.38 ± 0.09 mM at 10 °C and 0.32 ± 0.13 mM at 50 °C",read:"2026-12-31"}},
+ "atorvastatin-80":{
+   "s-32zlmy7dhr":{loc:"the BCS class table, row 26: atorvastatin calcium, Lipitor, class 2",read:"2026-12-31"},
+   "s-birbp7b2ph":{loc:"How Supplied: 10, 20, 40 and 80 mg atorvastatin tablets",read:"2026-12-31"}},
+ "atorvastatin":{"s-tho5fnqiie":{loc:"Example 1, formulation I: atorvastatin calcium 82.9 mg, total 392.9 mg",read:"2026-12-31"}},
+ "metronidazole-200":{"s-le4q6j5fsf":{loc:"Example 1, prescription table: metronidazole 50 kg, white sugar 9 kg, dextrin 2.5 kg per 250,000 tablets",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var sid in REFLOC_READ_20261231[k]){
+      var add=REFLOC_READ_20261231[k][sid], cur=REFLOC[k][sid]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][sid]=cur;
+    }
+  }
+})();
+
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
