@@ -1356,7 +1356,7 @@ var REFPROD={
    "form": "Film Coated Tablets",
    "applicant": "Viatris Egypt",
    "licensor": [
-    "Pfizer PFE Switzerland GmbH"
+    "Viatris Pharma GmbH, Lutticher strasse 5, 53842 Trostdorf"
    ],
    "reg": "21800",
    "regType": "Under License",
@@ -1400,7 +1400,7 @@ var REFPROD={
      "route": "Oral",
      "manufacturer": "Viatris Egypt",
      "licensor": [
-      "Pfizer PFE Switzerland GmbH"
+      "Viatris Pharma GmbH, Lutticher strasse 5, 53842 Trostdorf"
      ],
      "country": "Egypt",
      "regType": "Under License",
