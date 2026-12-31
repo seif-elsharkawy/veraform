@@ -11160,8 +11160,14 @@ function mergedUI(a){
     }
   }catch(e){}
   try{ tidyTabs(); }catch(e){}
+  /* the trial table's pre-filled rows carry the kind the composition table
+     prints for the same component, copied from the composition row that is now
+     in the page. It runs here because this is the one pass every card shape
+     reaches after its markup is in the document, and again on the next frame
+     for a shape that draws its composition table after this point. */
+  try{ if(window.trialKindFill) trialKindFill(); }catch(e){}
   /* the numbered reference list is re-homed later in this render than the pass
      above, so the trim runs once more when the card has settled */
-  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} },0);
+  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
 }
 window.mergedUI=mergedUI;

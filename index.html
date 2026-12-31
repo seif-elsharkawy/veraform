@@ -22809,6 +22809,82 @@ function vfCautionsItems(a,o){
    itself on the one question the reader has to get right. */
 var TRIAL_SHARE_SENT='This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.';
 var TRIAL_SHARE_LOCAL='This trial is saved in this browser only, and nothing is sent to this tool\u2019s database: no copy leaves this device.';
+/* ---- the kind each pre-filled trial row carries -------------------------
+   The trial table pre-fills the batch from the formula, and the reader's
+   question at that moment is the one Composition answers row by row: is this
+   number a document's, or this tool's proposal? The answer is taken from the
+   composition table as it stands in the page, not recomputed from the formula:
+   a gel's composition table is built from the record's stored formula and a
+   tablet's from the engine's own rows, in a different order and with rows the
+   other does not carry, so a second computation would be a second thing to
+   disagree with the card. Components are matched by the name a reader reads,
+   never by position. Two rules:
+     - a component the composition table does not carry, or carries with no
+       kind, gets nothing under its input. A fallback ("No source", "No band for
+       this row") is not a kind and is never printed here;
+     - the chip is the composition row's own element, class and word, so the two
+       tables cannot be styled or worded apart, and it prints the way that chip
+       already prints. */
+function trialKindFill(){
+  try{
+    var card=document.querySelector('#card .card')||document.querySelector('#card');
+    if(!card) return 0;
+    var tbl=card.querySelector('[data-trialentry] table.tbt');
+    if(!tbl) return 0;
+    var norm=function(s){
+      return String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase()
+        .replace(/\s*\([^)]*\)$/,'').trim();
+    };
+    /* the component's name is the first text the cell prints, before any tag,
+       trace button, marker or note: a cell also carries "this tool's arithmetic",
+       a calculation line and a band note, and a name assembled by stripping
+       classes picked up those words and stopped matching the trial row. */
+    var nameOf=function(td){
+      var out='';
+      Array.prototype.forEach.call(td.childNodes,function(n){
+        if(out) return;
+        if(n.nodeType===3){ var t=String(n.nodeValue||'').replace(/\s+/g,' ').trim(); if(t) out=t; }
+      });
+      if(!out) out=td.textContent.replace(/\s+/g,' ').trim();
+      return out;
+    };
+    /* one entry per component: the marker the composition row prints for it */
+    var map={};
+    Array.prototype.forEach.call(card.querySelectorAll('table.mbt tbody tr'),function(tr){
+      var td=tr.querySelector('td.nm')||tr.querySelector('td');
+      if(!td) return;
+      var pm=td.querySelector('.pmk[data-rowstate]');
+      var rk=tr.querySelector('.rkind[data-kind]');
+      var kind=pm?String(pm.getAttribute('data-rowstate')||''):(rk?String(rk.getAttribute('data-kind')||''):'');
+      if(!kind||/^(none|noband)$/i.test(kind)) return;
+      var el=pm||rk;
+      var label=String(el.textContent||'').replace(/\s+/g,' ').trim();
+      if(!label) return;
+      var nm=norm(nameOf(td));
+      if(!nm||map[nm]) return;
+      map[nm]={kind:kind,label:label,cls:String(el.className||'').trim()};
+    });
+    var filled=0;
+    Array.prototype.forEach.call(tbl.querySelectorAll('tbody tr'),function(tr){
+      var inp=tr.querySelector('input.pct[data-name]');
+      var slot=tr.querySelector('[data-tkslot]');
+      if(!inp||!slot) return;
+      slot.innerHTML='';
+      slot.removeAttribute('data-tkind');
+      var hit=map[norm(inp.getAttribute('data-name'))];
+      if(!hit) return;
+      var s=document.createElement('span');
+      s.className=hit.cls;
+      s.setAttribute('data-kind',hit.kind);
+      s.textContent=hit.label;
+      slot.appendChild(s);
+      slot.setAttribute('data-tkind',hit.kind);
+      filled++;
+    });
+    return filled;
+  }catch(e){ return 0; }
+}
+window.trialKindFill=trialKindFill;
 function vfTrialFormHead(a,list){
   var h='<div class="trialentry" data-trialentry="1">';
   h+='<p class="tshare" data-sharenotice="1">'+TRIAL_SHARE_SENT+'</p>';
@@ -22820,17 +22896,18 @@ function vfTrialFormHead(a,list){
      marks every row with the kind of source its level is, and this table was
      showing the same levels with no kind at all, so a reader could not tell a
      document's figure from this tool's proposal in the one place they are about
-     to be copied onto a batch sheet. The chip is the composition table's own
-     chip, built from the same row basis by the same two functions, so the two
-     tables cannot disagree, and it prints: the print sheet keeps the chip's
-     word and its border, so a black-and-white copy still says which rows are
-     proposals. */
+     to be copied onto a batch sheet. The slot below each input is filled after
+     the card is in the page, from the composition table's own row for that
+     component (trialKindFill): the two tables are built from different data on
+     different shapes - a gel from its stored formula, a tablet from the
+     engine's own rows - so recomputing here would be a second thing to be
+     wrong. A component the composition table does not carry, or carries with no
+     kind, gets nothing under its input. */
   h+='<table class="tbt"><thead><tr><th>Component</th><th class="num">% w/w as made</th></tr></thead><tbody>';
   (a.formula||[]).forEach(function(r,i){
-    var k=srcKind(r[8]);
     h+='<tr><td class="nm">'+esc(r[0])+'<div class="refsub">'+esc(r[1]||'')+'</div></td>'+
        '<td class="num"><input class="tin pct" data-i="'+i+'" data-name="'+esc(r[0])+'" value="'+f2(r[2])+'">'+
-       '<div class="refsub" data-tbasis="'+esc(k)+'" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span></div></td></tr>';
+       '<div class="refsub" data-tkslot="1" style="margin-top:3px"></div></td></tr>';
   });
   h+='</tbody></table>';
   return h;
@@ -42754,9 +42831,15 @@ function mergedUI(a){
     }
   }catch(e){}
   try{ tidyTabs(); }catch(e){}
+  /* the trial table's pre-filled rows carry the kind the composition table
+     prints for the same component, copied from the composition row that is now
+     in the page. It runs here because this is the one pass every card shape
+     reaches after its markup is in the document, and again on the next frame
+     for a shape that draws its composition table after this point. */
+  try{ if(window.trialKindFill) trialKindFill(); }catch(e){}
   /* the numbered reference list is re-homed later in this render than the pass
      above, so the trim runs once more when the card has settled */
-  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} },0);
+  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
 }
 window.mergedUI=mergedUI;
 
