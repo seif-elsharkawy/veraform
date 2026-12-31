@@ -6785,9 +6785,13 @@ function dissolutionCite(a){
    limit would come from. */
 var FT_ORDER=[['dissolution','Dissolution'],['assay','Assay'],['uniformity','Uniformity of content'],
               ['hardness','Hardness'],['friability','Friability'],['water','Water content']];
-function ftNotApplicable(test,form){
+function ftNotApplicable(test,form,a){
   if(test==='friability'||test==='hardness'){
-    return 'Not applicable to this form: '+test+' is a tablet test, and this record is a '+form+'.';
+    /* the record's own form, not the one this tool is set to compute: a record
+       that states no form must not be told it is one */
+    var sf=(a&&a.form!=null)?String(a.form).trim():'';
+    return sf?('Not applicable to this form: '+test+' is a tablet test, and the record states its form as '+sf+'.')
+             :('Not applicable to this form: '+test+' is a tablet test, and this record states no dosage form.');
   }
   return '';
 }
@@ -6855,7 +6859,7 @@ function ftExtraKey(r){
 }
 function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow" data-test="'+esc(test)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
   h+='<div style="font-weight:600;margin-bottom:4px">'+esc(label)+'</div>';
-  var na=solid?'':ftNotApplicable(test,form);
+  var na=solid?'':ftNotApplicable(test,form,a);
   /* a chapter that is not written for this form explains itself, and the row
      does not also claim a limit is missing: on a gel the two sentences would
      contradict each other. */
@@ -6921,13 +6925,19 @@ function finishedTestsBlock(a){
      the article is one the formula might become and nobody has made, so the
      limits are introduced as the target the formula would have to meet, never as
      a result it has. A published record keeps its own sentence. */
+  var _proposal=false;
   if(fromMono){
     var _cls=''; try{ _cls=(basisInfo(a)||{}).cls||''; }catch(e){ _cls=''; }
-    if(_cls!=='published'&&_cls!=='docgap'){
+    _proposal=(_cls!=='published'&&_cls!=='docgap');
+    if(_proposal){
       h+='<p class="small" data-monolabel="1">This record is a starting formula, not a marketed product. The limits below are the monograph\u2019s for the marketed article this formula would have to become, and nothing on this card says the formula meets them. They are printed so the target is visible, not as a result.</p>';
     }
   }
-  if(!any){
+  /* one caveat, not two: the proposal sentence above already says the limits are a
+     target and not a result, and the paragraph at the top of the tab already says
+     a chapter's own criterion is the chapter's. The box below is for the records
+     that get neither, so it does not print on top of the proposal sentence. */
+  if(!any&&!_proposal){
     h+='<div class="msg warn" style="margin:0 0 10px">This record holds no finished-product limit of its own. Each of the six tests is listed below with the general chapter that governs it and what that chapter states. Nothing printed here is this product\u2019s specification: a limit labelled as the chapter\u2019s own criterion belongs to the chapter and to the test in general, and this product\u2019s limit comes from its monograph or from your SOP.</div>';
   }
   FT_ORDER.forEach(function(p){ h+=ftRowHtml(p[0],p[1],by[p[0]],form,solid,a,absent[p[0]]||''); });

@@ -1175,16 +1175,16 @@ var MONOSPEC={
   }
  },
  "atorvastatin": {
-  "doc": "USP-NF, Atorvastatin Calcium Tablets monograph, currently official as of 1 Sep 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). It does not cover the capsule form this record carries.",
+  "doc": "USP-NF, Atorvastatin Calcium Tablets monograph, currently official as of 1 Sep 2023. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026). The record states no dosage form, so the monograph\u2019s limits are printed as the monograph states them and are not applied here as this product\u2019s specification.",
   "rows": [],
   "absent": {
-   "assay": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
-   "uniformity": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
-   "hardness": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
-   "friability": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
-   "water": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
-   "disintegration": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record.",
-   "dissolution": "The monograph read is for Atorvastatin Calcium Tablets, and this record is a capsule, so the monograph sets no limit for this record."
+   "assay": "The monograph\u2019s assay limit belongs to the tablet article, and this record states no dosage form, so it is not applied here.",
+   "uniformity": "The monograph\u2019s uniformity criteria belong to the tablet article, and this record states no dosage form, so they are not applied here.",
+   "hardness": "Breaking force is a tablet measurement, and this record states no dosage form, so the monograph\u2019s limit is printed and not applied.",
+   "friability": "Friability is a tablet test, and this record states no dosage form, so the monograph\u2019s limit is printed and not applied.",
+   "water": "The monograph\u2019s water limit belongs to the tablet article, and this record states no dosage form, so it is not applied here.",
+   "disintegration": "Disintegration is form-dependent, and this record states no dosage form, so the monograph\u2019s limit is printed and not applied.",
+   "dissolution": "The dissolution conditions belong to the tablet article, and this record states no dosage form, so the monograph\u2019s limit is not applied here."
   }
  },
  "empagliflozin": {
