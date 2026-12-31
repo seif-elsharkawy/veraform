@@ -1681,6 +1681,38 @@ var REFLOC_READ_PATENTS_20261231B={
     }
   }
 })();
+var REFLOC_READ_LABELS_20261231={
+ "losartan":{"s-3e3dmpqpm7":{loc:"set id 9949448f-c3b9-44ee-94ed-c1aca8c90f39: dosage forms and strengths - 50 mg white oval film-coated with code 952 on one side and scored on the other, 100 mg white teardrop-shaped with code 960 on one side; how supplied - bottles of 30 and 90, NDC 78206-122-01 and -02 for 50 mg, 78206-123-01 and -02 for 100 mg; store at 25 C with excursions permitted to 15-30 C, keep the container tightly closed, protect from light; inactive ingredients - microcrystalline cellulose, lactose hydrous, pregelatinized starch, magnesium stearate, hydroxypropyl cellulose, hypromellose and titanium dioxide, and the tablets may also contain carnauba wax",read:"2026-12-31"}},
+ "losartan-100":{"s-5o4rclmwoq":{loc:"set id 9949448f-c3b9-44ee-94ed-c1aca8c90f39: dosage forms and strengths - 50 mg white oval film-coated with code 952 on one side and scored on the other, 100 mg white teardrop-shaped with code 960 on one side; how supplied - bottles of 30 and 90, NDC 78206-122-01 and -02 for 50 mg, 78206-123-01 and -02 for 100 mg; store at 25 C with excursions permitted to 15-30 C, keep the container tightly closed, protect from light; inactive ingredients - microcrystalline cellulose, lactose hydrous, pregelatinized starch, magnesium stearate, hydroxypropyl cellulose, hypromellose and titanium dioxide, and the tablets may also contain carnauba wax",read:"2026-12-31"}},
+ "amlodipine":{"s-lvuyyn2kie":{loc:"set id 7367289c-b0b0-466a-83e2-558e2985c29f: inactive ingredients - microcrystalline cellulose, dibasic calcium phosphate anhydrous, sodium starch glycolate and magnesium stearate",read:"2026-12-31"}},
+ "celecoxib":{"s-ze2lgaydrj":{loc:"set id 2d6675e4-5859-4be2-8037-a20ce9f707aa: inactive ingredients - croscarmellose sodium, edible inks, gelatin, lactose monohydrate, magnesium stearate, povidone and sodium lauryl sulfate; the 200 mg capsule is white with reverse printed white on a gold band, marked 7767 on the cap and 200 on the body",read:"2026-12-31"}},
+ "esomeprazole":{"s-cv7zmrch3d":{loc:"set id f4853677-1622-4037-688b-fdf533a11d96: how supplied - the 20 mg capsule is an opaque, hard gelatin, amethyst coloured capsule with two radial bars in yellow on the cap and NEXIUM 20 mg in yellow on the body, NDC 0186-5020-31 unit of use bottles of 30 and NDC 0186-5020-54 bottles of 90; inactive ingredients - glyceryl monostearate 40-55, hydroxypropyl cellulose, hypromellose, magnesium stearate, methacrylic acid copolymer type C, polysorbate 80, sugar spheres, talc and triethyl citrate, with the capsule shell's own ingredients stated separately",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_LABELS_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var s in REFLOC_READ_LABELS_20261231[k]){
+      var add=REFLOC_READ_LABELS_20261231[k][s], cur=REFLOC[k][s]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][s]=cur;
+    }
+  }
+})();
+var REFLOC_READ_USP_20261231B={
+ "metformin":{"s-7vsmllnkju":{loc:"official 1 Oct 2026: a basket-rack assembly in the immersion fluid at 37 +/- 2 degrees, raised and lowered 29 to 32 times a minute through 53 to 57 mm, in usually 700 mL of fluid, and the sentence that if 1 or 2 units fail the test is repeated on 12 more",read:"2026-12-31"}}
+};
+(function(){
+  for(var k in REFLOC_READ_USP_20261231B){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var s in REFLOC_READ_USP_20261231B[k]){
+      var add=REFLOC_READ_USP_20261231B[k][s], cur=REFLOC[k][s]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      REFLOC[k][s]=cur;
+    }
+  }
+})();
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},
