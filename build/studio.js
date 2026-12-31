@@ -147,6 +147,31 @@ var TRIAL_SHARE_LOCAL='This trial is saved in this browser only, and nothing is 
      - the chip is the composition row's own element, class and word, so the two
        tables cannot be styled or worded apart, and it prints the way that chip
        already prints. */
+/* The one word each kind is printed with, wherever a kind chip is drawn from a
+   record's own table. Finer words win where a record carries them (SPC, Monograph,
+   Guideline, Manufacturer, Patent, Paper), because a formulator reading the trial
+   sheet needs to know what kind of document the number came from; DOCUMENT and
+   DERIVED stand only where the record carries nothing finer, and the derived word
+   does not name a document type at all: the card's own source-naming pass rewrites
+   the word "document" to the record's noun ("derived from the patent" on a patent
+   record), so a label that named one would print differently on every record.
+   Sentence case here,
+   and the chip's own CSS uppercases it, so the screen and the print sheet read
+   the same. */
+var KIND_ONE_WORD={
+  leaflet:'SPC', monograph:'Monograph', guideline:'Guideline', manufacturer:'Manufacturer',
+  patent:'Patent', paper:'Paper', proposal:'This tool\u2019s proposal', remainder:'Remainder',
+  document:'Document', derived:'Derived'
+};
+/* the word a composition marker prints, mapped back to the kind it names. The
+   marker's data attribute is coarser than its word - a tablet's row read from a
+   patent carries data-rowstate="document" and prints PATENT - so the word is read
+   first and the attribute is only the fallback. */
+var KIND_FROM_WORD={
+  document:'document', proposal:'proposal', derived:'derived', patent:'patent', paper:'paper',
+  spc:'leaflet', monograph:'monograph', 'handbook monograph':'monograph', guideline:'guideline',
+  manufacturer:'manufacturer', remainder:'remainder'
+};
 function trialKindFill(){
   try{
     var card=document.querySelector('#card .card')||document.querySelector('#card');
@@ -177,14 +202,17 @@ function trialKindFill(){
       if(!td) return;
       var pm=td.querySelector('.pmk[data-rowstate]');
       var rk=tr.querySelector('.rkind[data-kind]');
-      var kind=pm?String(pm.getAttribute('data-rowstate')||''):(rk?String(rk.getAttribute('data-kind')||''):'');
-      if(!kind||/^(none|noband)$/i.test(kind)) return;
       var el=pm||rk;
-      var label=String(el.textContent||'').replace(/\s+/g,' ').trim();
+      if(!el) return;
+      var word=String(el.textContent||'').replace(/\s+/g,' ').trim();
+      var kind=KIND_FROM_WORD[word.toLowerCase()]||
+               String(el.getAttribute('data-kind')||el.getAttribute('data-rowstate')||'').toLowerCase();
+      if(!kind||/^(none|noband|named|label)$/.test(kind)) return;
+      var label=KIND_ONE_WORD[kind];
       if(!label) return;
       var nm=norm(nameOf(td));
       if(!nm||map[nm]) return;
-      map[nm]={kind:kind,label:label,cls:String(el.className||'').trim()};
+      map[nm]={kind:kind,label:label};
     });
     var filled=0;
     Array.prototype.forEach.call(tbl.querySelectorAll('tbody tr'),function(tr){
@@ -196,7 +224,10 @@ function trialKindFill(){
       var hit=map[norm(inp.getAttribute('data-name'))];
       if(!hit) return;
       var s=document.createElement('span');
-      s.className=hit.cls;
+      /* one class, so one text-transform: the chip CSS uppercases every kind on
+         screen and the print sheet keeps the chip's border and word, whichever
+         table the kind came from */
+      s.className='rkind '+hit.kind;
       s.setAttribute('data-kind',hit.kind);
       s.textContent=hit.label;
       slot.appendChild(s);
