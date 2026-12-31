@@ -10871,6 +10871,10 @@
       "hi": 3,
       "src": "Lubrizol Life Science Health, Excipient Formulation and Processing Guide for Oral Liquid and Topical Dosage Forms, document 20-237402 (2020), Table 1 'Typical Usage Levels for Carbopol Polymers': topical gels, lotions and creams 0.5-3.0%",
       "lo": 0.5
+     },
+     {
+      "hi": 0.7,
+      "src": "FDA Inactive Ingredient Database (IIID), carbomer homopolymer, TOPICAL GEL: maximum potency per unit dose 0.7 %w/w, read 31 December 2026. The Handbook gives a usual range of 0.5-2.0% w/w for a gelling agent and the FDA gives a maximum that has appeared in an approved product, so the upper end of this proposal is above anything registered."
      }
     ]
    ],

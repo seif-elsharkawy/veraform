@@ -1487,9 +1487,16 @@ function gelCard(a){
       _nAll++;
       stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+ak+'" data-kind="'+ak+'">'+esc(kindLabel(ak,(al&&al.src)||'',a))+'</span>'+
         '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+((String(al.src||'').length>90)?('<span class="cite" data-cite="'+esc(al.src)+'">'+esc(citeLabel(al.src))+'</span>'):esc(al.src))+'</span>'+
-        '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></div>';
+        /* a cited figure with no floor is a maximum, not a band: there is no
+           band for this proposal to sit inside or outside of, so the row prints
+           the figure and passes no verdict on it */
+        (al.lo==null ? '' : '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span>')+'</div>';
     });
-    if((r[11]||[]).length && r[5]!=null){
+    /* a cited ceiling is not a range: counting a level "inside N of them" while
+       one of the N is a maximum treats the ceiling as a band with a floor, so a
+       row that carries a floor-less figure prints its bands and no count */
+    var _hasCeil=(r[11]||[]).some(function(al){return al.lo==null;});
+    if((r[11]||[]).length && r[5]!=null && !_hasCeil){
       var _inP=(pct>=r[5]-1e-9&&pct<=r[6]+1e-9);
       var _insTot=(_inP?1:0)+_ins;
       if(_insTot>0 && _insTot<_nAll){
@@ -5558,12 +5565,17 @@ function kindLabel(k,rsrc,a){
      carbomer's second band is the polymer maker's guide, and calling it a
      summary of product characteristics because the record is one is the wrong
      word in the place a reader checks */
-  if(/Lubrizol|technical guide|technical data sheet|TDS-|Gattefosse|Eastman/i.test(R)) w='manufacturer';
+  /* the IIID band is not a summary of product characteristics: its own source
+     says FDA inactive-ingredient database, and the card prints that word rather
+     than borrowing the record's document */
+  if(/Inactive Ingredient Database|\bIIID\b/i.test(R)) w='iiid';
+  else if(/Lubrizol|technical guide|technical data sheet|TDS-|Gattefosse|Eastman/i.test(R)) w='manufacturer';
   else if(/^Handbook of Pharmaceutical Excipients|monograph/i.test(R)) w='monograph';
   else if(/summary of product characteristics|\bSPC\b/i.test(R)) w='leaflet';
   if(!w){ try{ w=srcKindOf(R)||''; }catch(e){ w=''; } }
   if(!w){ try{ w=srcWord(a||{}); }catch(e){ w='document'; } }
   if(w==='manufacturer') return 'Derived from the manufacturer\u2019s guide';
+  if(w==='iiid') return 'Derived from the FDA inactive-ingredient database';
   if(w==='monograph') return 'Derived from the handbook monograph';
   return 'Derived from the '+srcNoun(w);
 }
@@ -6126,11 +6138,15 @@ function mbTable(res,label,a){
         var _ak=srcKind(al.src);
         stat+='<div class="refsub srcgroup" style="margin-top:3px" data-alt="1"><span class="chkpair"><span class="rkind '+_ak+'" data-kind="'+_ak+'">'+esc(kindLabel(_ak,(al&&al.src)||'',a))+'</span>'+
           '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+((String(al.src||'').length>90)?('<span class="cite" data-cite="'+esc(al.src)+'">'+esc(citeLabel((_adp?'the document\'s band, ':'')+al.src))+'</span>'):esc((_adp?'the document\'s band, ':'')+al.src))+'</span></span>'+
-          '<span class="chkpair"><span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></span></div>';
+          /* a cited figure with no floor is a maximum, not a band, so there is
+             nothing to be inside of: the row prints the figure and says nothing
+             about whether this proposal clears it */
+          (al.lo==null ? '' : '<span class="chkpair"><span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span></span>')+'</div>';
       });
       /* the references disagree about this row's figure: say so once, as a
          fact to read. None of them wins and none is merged into another. */
-      if((r.alts||[]).length && ((_inP&&_outs.length)||(!_inP&&_ins.length))){
+      var _hasCeil2=(r.alts||[]).some(function(al){return al.lo==null;});
+      if((r.alts||[]).length && !_hasCeil2 && ((_inP&&_outs.length)||(!_inP&&_ins.length))){
         var _nAll=1+(r.alts||[]).length;
         stat+='<div class="refsub" data-twobands="1" style="margin-top:3px">The '+_nAll+' cited bands for this excipient do not agree about this row\'s level, and it is inside '+
           ((_inP?_ins.length+1:_ins.length))+' of them. That is a fact to read, not a defect: none of the bands has been merged into another, none has been widened, and nothing has been corrected.</div>';
