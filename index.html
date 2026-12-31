@@ -38766,7 +38766,10 @@ function mdPrintFoot(){
     var q=function(t){ return '"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; };
     var face='font:7.5pt/1.2 Helvetica,Arial,sans-serif;color:#33424c;vertical-align:top;padding-top:2mm;border-top:.4pt solid #9aa8b2;width:100%';
     st.textContent='@media print{@page{'
-      +'@bottom-left{content:'+q(nm+' \u00b7 printed '+date)+';'+face+'}'
+      /* the date is not printed: he asked for the sheet to carry none, and it
+         goes back only if one is ever needed. The footer keeps the record's
+         name, which is what tells two sheets apart on a bench. */
+      +'@bottom-left{content:'+q(nm)+';'+face+'}'
       +'@bottom-right{content:"Page " counter(page) " of " counter(pages);'+face+';text-align:right}'
       +'}}';
   }catch(e){}
