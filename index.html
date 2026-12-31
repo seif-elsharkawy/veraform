@@ -2705,6 +2705,10 @@ table.mbt tbody tr.calcopen td.nm>div.refsub:first-of-type::after{content:" \221
 /* the layer a documented composition's ingredient belongs to: it stays in the
    row now that the sentence it used to ride in has become a pointer */
 .rlay{color:var(--mut)}
+/* the pointer at the top of the Properties tab: screen only, the brief is a sheet */
+#card .card .propspointer{margin:10px 0 8px;max-width:980px;font-size:11.5px;line-height:1.5;color:var(--mut)}
+@media (max-width:600px){#card .card .propspointer{font-size:10.5px;line-height:1.42}}
+@media print{#card .card .propspointer{display:none!important}}
 </style>
 </head>
 <body>
@@ -40982,6 +40986,27 @@ var MDPRINTNAME={'Composition':'Composition','Calculation & Traceability':'calcu
    row. The second half is the card's own legend word for word, from the paragraph
    inside Formula Summary, so the card does not explain itself in two vocabularies.
    It sits outside the sticky stack: the tabs pin, the sentence does not. */
+/* WHERE THE PACKAGING AND THE SHELF LIFE PRINT. The Properties tab held the BCS
+   class and the brands, and the packaging, the storage and the shelf life the card
+   carries are the reference product's registered data, printed in Product & Market
+   Information on the Composition tab. That section stays closed - it is register
+   data and 1,261 px of it - so the tab says where the fields are instead of the
+   card opening them under the formula. A pointer, not a claim about this record. */
+function propsPointer(){
+  try{
+    /* it goes at the top of the Properties section's own body, which is the
+       section that now opens: left loose in the panel, the card's section pass
+       swept it into a heading of its own and the tab grew an empty section */
+    var body=document.querySelector('.mdpanel[data-tab="Properties"] details.csect[data-csect="Properties"] .csectbody')
+          || document.querySelector('.mdpanel[data-tab="Properties"]');
+    if(!body) return;
+    var el=body.querySelector('[data-propspointer]');
+    if(!el){ el=document.createElement('p'); el.className='small propspointer'; el.setAttribute('data-propspointer','1'); }
+    el.textContent='Packaging, storage and shelf life print in Product & Market Information on the Composition tab: they are the registered reference product\u2019s data, not this record\u2019s own figures.';
+    if(body.firstChild!==el) body.insertBefore(el,body.firstChild);
+  }catch(e){}
+}
+window.propsPointer=propsPointer;
 function mdLegend(host){
   try{
     host=host||document.querySelector('#card .card'); if(!host) return;
@@ -42176,7 +42201,10 @@ function mergedUI(a){
      wraps what the classifier already put in the panel. */
   function tabSectionNames(tab){
     if(tab==='Calculation & Traceability') return [['Mass balance',true],['Calculation steps',false]];
-    if(tab==='Properties') return [['Product and market',true],['Properties',false],['Brands in Egypt',false]];
+    /* the tab opened to two closed rows and read as blank: its own section now
+       opens, so the BCS class and the physical form are in front of the reader.
+       Brands in Egypt stays closed, and Product and market keeps its own flag. */
+    if(tab==='Properties') return [['Product and market',true],['Properties',true],['Brands in Egypt',false]];
     if(tab==='Risk Assessment') return [['What the checks say',true],['Cautions',false],['What this tool does not know',false],['Your own composition',false]];
     /* the trial record is the one section on this tab that is a form to fill in:
        it stays open, because a control behind a closed section is a control a
@@ -42205,6 +42233,9 @@ function mergedUI(a){
       return 'Mass balance';
     }
     if(tab==='Properties'){
+      /* the pointer line at the top of the tab belongs to no section: swept into
+         one, it made an empty 'Product and market' heading above the tab's own */
+      if(el.hasAttribute&&el.hasAttribute('data-propspointer')) return null;
       if(/^properties/i.test(sum||txt)) return 'Properties';
       if(/^brands/i.test(sum||txt)) return 'Brands in Egypt';
       return 'Product and market';
@@ -42973,7 +43004,7 @@ function mergedUI(a){
   try{ if(window.trialKindFill) trialKindFill(); }catch(e){}
   /* the numbered reference list is re-homed later in this render than the pass
      above, so the trim runs once more when the card has settled */
-  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ mdLegend(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
+  setTimeout(function(){ try{ trimRefLines(); }catch(e){} try{ tidyTabs(); }catch(e){} try{ mdLegend(); }catch(e){} try{ propsPointer(); }catch(e){} try{ if(window.trialKindFill) trialKindFill(); }catch(e){} },0);
 }
 window.mergedUI=mergedUI;
 
