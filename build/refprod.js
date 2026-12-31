@@ -1388,7 +1388,7 @@ var REFPROD={
    "excipNote": "Both language versions are printed in this leaflet: the English PIL lists inactive ingredients and the Arabic PIL lists المواد غير الفعالة. Both copied verbatim.",
    "leaflet": "http://196.46.22.218/dicomstorage/Attachments/76427624_612147332025369.pdf",
    "retrieved": "2026-12-24",
-   "caution": "Storage Conditions field renders on the EDA page as \" °C\" (the value is missing from the page itself, not from this record). Registration status \"Applied for Re-Registration\". Licensor Holder is Pfizer PFE Switzerland GmbH.",
+   "caution": "Storage Conditions field renders on the EDA page as \" °C\" (the value is missing from the page itself, not from this record). Registration status \"Applied for Re-Registration\". Licensor Holder is Viatris Pharma GmbH, Lutticher strasse 5, 53842 Trostdorf (Germany).",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {
@@ -1596,7 +1596,7 @@ var REFPROD={
    "excipNote": "Both language versions are printed in this leaflet: the English PIL lists inactive ingredients and the Arabic PIL lists المواد غير الفعالة. Both copied verbatim.",
    "leaflet": "http://196.46.22.218/dicomstorage/Attachments/147830304_612149272025425.pdf",
    "retrieved": "2026-12-24",
-   "caution": "Licensor Holder is Viatris Pharma GmbH (Switzerland); all four other company roles are Viatris Egypt. Registration status \"Applied for Re-Registration\". Pack is 1 or 2 blisters of 7 in Al/(OPA-film/PVC).",
+   "caution": "Licensor Holder is Viatris Pharma GmbH (Germany); all four other company roles are Viatris Egypt. Registration status \"Applied for Re-Registration\". Pack is 1 or 2 blisters of 7 in Al/(OPA-film/PVC).",
    "ref": {
     "retrieved": "2026-12-24",
     "eda": {

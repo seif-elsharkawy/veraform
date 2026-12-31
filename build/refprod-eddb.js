@@ -33,8 +33,8 @@ var REFPROD_EDDB={
    "chain": [
     {
      "role": "Licensor Holder",
-     "name": "Pfizer PFE Switzerland GmbH-8052 Zurich",
-     "country": "SWITZERLAND"
+     "name": "Viatris Pharma GmbH, Lutticher strasse 5, 53842 Trostdorf",
+     "country": "GERMANY"
     },
     {
      "role": "Manufacturer",
@@ -62,8 +62,8 @@ var REFPROD_EDDB={
    "pack": "Strip A carton box containing opaque aluminum PVC / aluminum foil blisters + insert each of 7 film coated tablets",
    "orig": {
     "verdict": "originator",
-    "licensor": "Pfizer PFE Switzerland GmbH-8052 Zurich",
-    "why": "Registration type Under License, and the licensor holder named on the record is Pfizer PFE Switzerland GmbH, the company that holds the Lipitor brand."
+    "licensor": "Viatris Pharma GmbH, Lutticher strasse 5, 53842 Trostdorf",
+    "why": "Registration type Under License, and the licensor holder named on the record is Viatris Pharma GmbH, Germany, the company the Lipitor brand now sits with; the 80 mg record names the same company as licensor, so the two records agree."
    }
   },
   "atorvastatin-80": {
@@ -72,7 +72,7 @@ var REFPROD_EDDB={
     {
      "role": "Licensor Holder",
      "name": "Viatris Pharma GmbH, Turmstrasse 24, 6312 Stienhausen",
-     "country": "SWITZERLAND"
+     "country": "GERMANY"
     },
     {
      "role": "Manufacturer",

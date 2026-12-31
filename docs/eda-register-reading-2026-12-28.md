@@ -10,8 +10,8 @@ No EDA database carries a dissolution method, so the dissolution line in the blo
 
 | # | Block record (API, trade, strength) | EDDB trade | Reg no | Reg type | Shelf life | Storage on EDDB record | Chain (countries) |
 |---|---|---|---|---|---|---|---|
-| 1 | Atorvastatin, LIPITOR, 20 mg | LIPITOR | 21800 | Under License | 24 Month(s) | not stated | Licensor Holder (SWITZERLAND); Manufacturer (EGYPT) |
-| 2 | Atorvastatin, Lipitor * 80 mg | Lipitor * 80 mg | 25106 | Under License | 24 Month(s) | Store at a temperature not exceeding 30 °C, in a dry place. | Licensor Holder (SWITZERLAND); Manufacturer (EGYPT); Packager (EGYPT); Batch Releaser (EGYPT); Storage Site (EGYPT) |
+| 1 | Atorvastatin, LIPITOR, 20 mg | LIPITOR | 21800 | Under License | 24 Month(s) | not stated | Licensor Holder (GERMANY); Manufacturer (EGYPT) |
+| 2 | Atorvastatin, Lipitor * 80 mg | Lipitor * 80 mg | 25106 | Under License | 24 Month(s) | Store at a temperature not exceeding 30 °C, in a dry place. | Licensor Holder (GERMANY); Manufacturer (EGYPT); Packager (EGYPT); Batch Releaser (EGYPT); Storage Site (EGYPT) |
 | 3 | Losartan, COZAAR 50 mg | COZAAR 50 mg | 19460 | Imported | 36 Month(s) | Store at temperature or below 30°C | Licensor Holder (The Netherlands); Manufacturer (UNITED KINGDOM); Packager (The Netherlands); Storage Site (EGYPT); Storage Site (EGYPT) |
 | 4 | Losartan, Cozaar, 100 mg | Cozaar | 194 | Secondary Bulk | 36 Month(s) | Store at temperature not exceeding 30°C, store in original package to protect from light & moisture | Licensor Holder (The Netherlands); Manufacturer (UNITED KINGDOM); Storage Site (EGYPT) |
 | 5 | Letrozole, Femara, 2.5 mg | Femara | 19964 | Imported | 36 Month(s) | Store at temperature not exceeding 30°C, Protect from Moisture. | Licensor Holder (SWITZERLAND); Manufacturer (SWITZERLAND); Manufacturer (ITALY); Packager (SWITZERLAND); Batch Releaser (SWITZERLAND); Batch Releaser (ITALY); Storage Site (EGYPT) |
@@ -51,7 +51,7 @@ No EDA database carries a dissolution method, so the dissolution line in the blo
 - Storage (EDDB record): not stated, the field on the record prints only "°C" with no value.
 - Physical description (EDDB): "White Elliptical film coated tablet debossed “20” on one side and “VLE 156” on the other side"
 - Registration chain (EDDB):
-    - Licensor Holder: Pfizer PFE Switzerland GmbH-8052 Zurich (SWITZERLAND)
+    - Licensor Holder: Viatris Pharma GmbH, Lutticher strasse 5, 53842 Trostdorf (GERMANY)
     - Manufacturer: Viatris Egypt (EGYPT)
 - Pack (EDDB): "Strip A carton box containing opaque aluminum PVC / aluminum foil blisters + insert each of 7 film coated tablets"
 - Attachments on the EDDB record: 6
@@ -65,7 +65,7 @@ No EDA database carries a dissolution method, so the dissolution line in the blo
 - Storage (EDDB record): "Store at a temperature not exceeding 30 °C, in a dry place."
 - Physical description (EDDB): "White, elliptical film coated tablet debossed “80” on one side and “VLE 158” on the other side."
 - Registration chain (EDDB):
-    - Licensor Holder: Viatris Pharma GmbH, Turmstrasse 24, 6312 Stienhausen (SWITZERLAND)
+    - Licensor Holder: Viatris Pharma GmbH, Turmstrasse 24, 6312 Stienhausen (GERMANY)
     - Manufacturer: Viatris Egypt (EGYPT)
     - Packager: Viatris Egypt (EGYPT)
     - Batch Releaser: Viatris Egypt (EGYPT)
