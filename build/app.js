@@ -8856,6 +8856,100 @@ function excipientCompatBlock(a){
      excipient carries a limitation, every row prints, so a reader can see which
      one differs from the rest. The same rule will govern the alternatives lines
      when they arrive. */
+  /* ---------- alternatives, one line per excipient ----------
+     His §5 asks every excipient for alternatives. Three states, and the rule
+     that decides between them is his own, in four parts:
+       - where a source this record holds names a substitution, that is printed
+         with its citation, and only then;
+       - where the function is one where a like-for-like swap is routine, this
+         tool proposes one and says in words that it is this tool's proposal,
+         that no source here names it, and that it needs its own trial;
+       - where a swap would move release, stability or a specification the
+         record already sets, no name is offered at all: the line says a
+         substitution there needs its own trial;
+       - where the record's own cautions already name the excipient as a risk,
+         nothing is proposed either, because a confident swap on top of a
+         recorded risk is the one thing that could mislead.
+     A proposal never carries a citation, and it is styled apart from a sourced
+     line, the way a proposed formula already is on these cards. */
+  var ALT_PROP={
+    'lubricant':'sodium stearyl fumarate',
+    'diluent':'mannitol, or dibasic calcium phosphate anhydrous where this record\u2019s own compatibility note does not rule it out',
+    'filler':'mannitol, or dibasic calcium phosphate anhydrous where this record\u2019s own compatibility note does not rule it out',
+    'diluent / dry binder':'mannitol, or dibasic calcium phosphate anhydrous where this record\u2019s own compatibility note does not rule it out',
+    'diluent / binder':'mannitol, or dibasic calcium phosphate anhydrous where this record\u2019s own compatibility note does not rule it out',
+    'disintegrant':'croscarmellose sodium, sodium starch glycolate or crospovidone',
+    'binder':'hypromellose or povidone',
+    'dry binder':'hypromellose or povidone',
+    'binder / disintegrant':'hypromellose, or crospovidone where the row is doing the disintegrant work',
+    'glidant':'talc',
+    'glidant / antiadherent':'talc',
+    'glidant / anti-tacking':'talc'
+  };
+  /* a swap here is not a like-for-like change: it moves where or how fast the
+     dose is released, or how stable the unit is, so no name is offered */
+  var ALT_TRIAL=/enteric|release-controlling|rate-controlling|subcoat|coating|film coat|plasticis|wetting|buffer|alkalinis|alkalis|antioxidant|perfume|solubility enhancer|separating layer|pellet core/i;
+  function roleOf(nm){
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i]; if(!r||!r[0]) continue;
+      if(String(r[0]).replace(/\s*\([^)]*\)\s*$/,'').trim()===nm) return String(r[1]||'');
+    }
+    return '';
+  }
+  function altOf(nm){
+    var role=roleOf(nm), rl=role.toLowerCase();
+    /* the only place a substitution can be sourced: the row's own note, where
+       a document behind that row names one. Five rows in the whole tool do. */
+    var note='';
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i]; if(!r||!r[0]) continue;
+      var rn=String(r[0]).replace(/\s*\([^)]*\)\s*$/,'').trim();
+      if(rn!==nm) continue;
+      for(var j=2;j<r.length;j++){
+        var v=r[j];
+        if(typeof v!=='string') continue;
+        /* only a note where a source this record holds names a substitute
+           counts; notes about this tool's own level move are stripped of that
+           prefix and must still say a named source names one */
+        var t=String(v).replace(/^This (card carries one|tool\u2019s) substitution:\s*/i,'');
+        if(/names\b[^.;]{0,80}\b(as|for)\b/i.test(t) && /(label|monograph|chapter|source|patent|record|pharmacopoeia|handbook)/i.test(t)){
+          note=t; break;
+        }
+      }
+      if(note) break;
+    }
+    if(!note){
+      /* a substitution the card states in its own basis sentence: the source
+         names one excipient and the record's row uses another */
+      var bs=String(a.basis||'')+' '+String(a.sub||'');
+      if(/substitut/i.test(bs) && /names\b[^.;]{0,90}\b(as|for)\b/i.test(bs)){
+        var mrow=bs.match(/and this row is ([^,.;]+)/i);
+        var who=mrow?mrow[1].trim().toLowerCase():'';
+        if(who && (who===nm.toLowerCase() || nm.toLowerCase().indexOf(who)===0)){
+          note=bs.replace(/^This (card carries one|tool\u2019s) substitution:\s*/i,'');
+        }
+      }
+    }
+    if(note) return {kind:'sourced',text:note};
+    /* a row a caution already limits gets no proposal, and no absence claim
+       either: the limitations block above already says what the record holds */
+    if(cauNums(nm).length) return {kind:'none',why:'none-named'};
+    if(ALT_TRIAL.test(rl)) return {kind:'trial'};
+    var key=Object.keys(ALT_PROP).filter(function(k){ return rl===k||rl.indexOf(k)===0; })[0];
+    if(key){
+      /* a substitute has to be a different excipient: drop the row's own name
+         from the list, and if nothing is left there is no name to give */
+      var self=nm.toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').trim();
+      var keep=String(ALT_PROP[key]).split(', ').filter(function(t){
+        var w=t.toLowerCase().replace(/^or /,'').trim();
+        if(w.indexOf(' where ')>0) w=w.split(' where ')[0].trim();
+        return w!==self && self.indexOf(w)!==0 && w.indexOf(self)!==0;
+      });
+      if(!keep.length) return {kind:'none',why:'none-left'};
+      return {kind:'proposal',text:keep.join(', '),role:role};
+    }
+    return {kind:'none',why:'no-role'};
+  }
   var lim=exc.map(function(nm){ return {nm:nm,nums:cauNums(nm)}; });
   var anyLim=lim.some(function(x){ return x.nums.length; });
   if(!anyLim){
@@ -8870,6 +8964,27 @@ function excipientCompatBlock(a){
     });
     h+='</div>';
   }
+  /* the alternatives lines, under the same one-rule-two-shapes collapse */
+  var alts=exc.map(function(nm){ var x=altOf(nm); x.nm=nm; return x; });
+  var anyAlt=alts.some(function(x){ return x.kind==='sourced'||x.kind==='proposal'||x.kind==='trial'; });
+  h+='<div class="excalts" data-excalts="1"><div class="excaltsh">Alternatives, per excipient</div>';
+  h+='<div class="tcite" style="margin:0 0 6px">A line here is one of three things, and the card says which: a substitution a source this record holds names (with that source); this tool\u2019s proposal, which no source names and which needs its own trial; or, where a swap would move release, stability or a specification this record sets, the statement that a substitution there needs its own trial rather than a name.</div>';
+  if(!anyAlt){
+    h+='<div class="excaltr" data-excaltrall="1">No alternative is named in the sources this record holds for any of its excipients, and this tool proposes none here.</div>';
+  } else {
+    alts.forEach(function(x){
+      if(x.kind==='sourced'){
+        h+='<div class="excaltr src" style="margin:3px 0;padding-left:8px;border-left:2px solid #0d6e6e"><b>'+esc(x.nm)+'</b> a source this record holds names a substitution: '+esc(x.text)+'</div>';
+      } else if(x.kind==='proposal'){
+        h+='<div class="excaltr prop" style="margin:3px 0;padding:5px 8px;border-left:2px dashed #8a6d3b;background:#fdf8ec;font-style:italic"><b>'+esc(x.nm)+'</b> <span style="font-style:normal;font-weight:600;color:#8a6d3b">this tool\u2019s proposal, not from any source this record holds:</span> '+esc(x.text)+', of the same function ('+esc(x.role||'same role')+'). It needs its own trial; nothing here says it works.</div>';
+      } else if(x.kind==='trial'){
+        h+='<div class="excaltr trial" style="margin:3px 0;padding-left:8px;border-left:2px solid #bbb"><b>'+esc(x.nm)+'</b> a substitution here would move release, stability or a specification this record sets, so it needs its own trial rather than a name.</div>';
+      } else {
+        h+='<div class="excaltr" style="margin:3px 0;padding-left:8px;border-left:2px solid #ddd"><b>'+esc(x.nm)+'</b> no alternative is named in the sources this record holds, and this tool proposes none for this row.</div>';
+      }
+    });
+  }
+  h+='</div>';
   h+='<p class="excinrule">This tool keeps three things apart and does not merge them: a <b>documented incompatibility</b>, where a source states one; a <b>potential compatibility risk</b>, where a source states an effect to measure rather than an incompatibility; and <b>no evidence found</b>, which is what the second line above reports. An excipient no source names is not cleared here, and nothing in this block is a compatibility study: this tool holds no measured interaction data for this record, and no alternative-excipient list. Where a row\u2019s own note names a substitution, that note says so on the row.</p>';
   h+='</div>';
   return h;
@@ -8882,7 +8997,10 @@ function placeExcipCompat(){
     var pan=host.querySelector('.mdpanel[data-tab="Risk Assessment"]'); if(!pan) return;
     var a=(window.S&&S.id)?((window.byId&&byId[S.id])||((window.DATA||[]).filter(function(x){return x.id===S.id;})[0]||null)):null;
     if(!a) return;
-    var old=pan.querySelector('[data-excint]'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    /* every stale copy, not just the first: a tab rebuild can leave the block
+       behind in a section the reader later opens, and two copies of the same
+       block on one card is the one thing this must never do */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-excint]'),function(o){ if(o&&o.parentNode) o.parentNode.removeChild(o); });
     var html=excipientCompatBlock(a); if(!html) return;
     var sec=null;
     Array.prototype.forEach.call(pan.querySelectorAll('details.csect'),function(d){
