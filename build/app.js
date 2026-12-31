@@ -9617,6 +9617,77 @@ function cmpStrength(a){
 function cmpBadge(a){
   try{ var b=basisInfo(a); return (b&&b.meta&&b.meta.label)||''; }catch(e){ return ''; }
 }
+/* ---- WHAT TO TEST NEXT, AT THE FOOT OF A COMPARISON ----
+   A recommendation, in words, of the one variable a trial could move next. It
+   is derived from what actually moved between the two compositions and from
+   nothing else: no verdict on either formula, no claim that a difference
+   matters. The choice is made by one of two stated bases - the movement that is
+   largest, or the movement the records' own data explains least (no caution in
+   either record names the component) - and the line says which basis it used.
+   Where nothing a trial could test moved, it says that instead of naming one. */
+function cmpNextVariable(recs,order,seen,byRec){
+  function num(v){ var x=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return (v==null||v===''||!isFinite(x))?null:x; }
+  function cautioned(a,nm){
+    var first=String(nm||'').toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').split(/[\s,]+/)[0];
+    if(!first||first.length<4) return true; /* too short to match safely: treat as possibly explained */
+    var list=(a&&a.cautions)||[];
+    for(var i=0;i<list.length;i++){ if(String(list[i]).toLowerCase().indexOf(first)>=0) return true; }
+    return false;
+  }
+  var movers=[], only=[];
+  order.forEach(function(k){
+    var present=[], idxs=[];
+    byRec.forEach(function(m,i){ if(m[k]){ present.push(m[k]); idxs.push(i); } });
+    if(present.length===recs.length){
+      var p=present.map(function(r){ return num(r[2]); });
+      if(p.length===2 && p[0]!=null && p[1]!=null && Math.abs(p[0]-p[1])>0.004){
+        var caut=false;
+        present.forEach(function(r,i){ if(cautioned(recs[idxs[i]],r[0])) caut=true; });
+        movers.push({k:k,label:seen[k].name,delta:Math.abs(p[0]-p[1]),pct:p,caut:caut,who:idxs});
+      }
+    } else if(present.length===1){
+      only.push({k:k,label:seen[k].name,who:recs[idxs[0]].name||recs[idxs[0]].id});
+    }
+  });
+  function fig(x){ return (typeof f2==='function')?f2(x):String(x); }
+  var nm=function(a){ return esc(a.name||a.id); };
+  var out='';
+  if(recs.length!==2){
+    out='<div class="cmphead cmpgap"><b>What to test next</b> <span class="cmpnote">A recommendation from this comparison, not a verdict on either formula.</span></div>'+
+      '<div class="cmpnext" data-cmpnext="1"><p class="cmpnote" style="margin:0">A next variable is named for a pair of records. With '+recs.length+' records on the screen this names none, because the movement it would have to weigh is between more than two formulas.</p></div>';
+    return out;
+  }
+  if(!movers.length && !only.length){
+    /* two records with no composition to read are not two compositions that
+       agree: the block says which of the two it is looking at */
+    var rows=0;
+    recs.forEach(function(a){ rows+=((a.formula||[]).length); });
+    var body=(rows===0)
+      ? 'Neither of these records carries a composition of its own, so there is nothing here for a trial to move. No next variable is named, and none is invented.'
+      : 'These two compositions differ in nothing a trial could test on this reading: no component they both carry prints a different percentage, and neither carries a component the other lacks. No next variable is named here, and none is invented.';
+    return '<div class="cmphead cmpgap"><b>What to test next</b> <span class="cmpnote">A recommendation from this comparison, not a verdict on either formula.</span></div>'+
+      '<div class="cmpnext" data-cmpnext="1" data-cmpnextbasis="'+(rows===0?'no composition':'nothing moved')+'"><p style="margin:0 0 6px">'+body+'</p></div>';
+  }
+  var pick=null, basis='';
+  var unex=movers.filter(function(m){ return !m.caut; }).sort(function(a,b){ return b.delta-a.delta; });
+  var big=movers.slice().sort(function(a,b){ return b.delta-a.delta; });
+  if(unex.length){ pick=unex[0]; basis='least explained'; }
+  else if(big.length){ pick=big[0]; basis='largest movement'; }
+  if(!pick){
+    var o=only[0];
+    return '<div class="cmphead cmpgap"><b>What to test next</b> <span class="cmpnote">A recommendation from this comparison, not a verdict on either formula.</span></div>'+
+      '<div class="cmpnext" data-cmpnext="1" data-cmpnextbasis="only difference"><p style="margin:0 0 6px"><b>Recommendation: test whether '+esc(o.label)+' belongs in the formula at all.</b> It is the only difference between the two that a trial could move: '+esc(o.label)+' is in '+esc(o.who)+' and not in the other record.</p>'+
+      '<p class="cmpnote" style="margin:0">This is a recommendation, chosen because it is the only difference a trial could test. Nothing here says either composition is wrong, and nothing here says the difference matters.</p></div>';
+  }
+  var a=recs[pick.who[0]], b=recs[pick.who[1]];
+  var moved='from '+fig(pick.pct[0])+'% w/w in '+nm(a)+' to '+fig(pick.pct[1])+'% w/w in '+nm(b);
+  var why=(basis==='least explained')
+    ? 'It is the one that moved between the two and that the records\u2019 own data explains least: no caution in either record names it, and its level moved '+moved+'.'
+    : 'It is the one that moved most between the two: its level moved '+moved+'.';
+  return '<div class="cmphead cmpgap"><b>What to test next</b> <span class="cmpnote">A recommendation from this comparison, not a verdict on either formula.</span></div>'+
+    '<div class="cmpnext" data-cmpnext="1" data-cmpnextbasis="'+esc(basis)+'"><p style="margin:0 0 6px"><b>Recommendation: test the level of '+esc(pick.label)+' next.</b> '+why+'</p>'+
+    '<p class="cmpnote" style="margin:0">This is a recommendation: it was chosen because it is the '+esc(basis==='least explained'?'least explained of what moved':'largest movement')+' between these two compositions. Nothing here says either record\u2019s level is wrong, and nothing here says the difference matters.</p></div>';
+}
 function compareView(ids){
   /* a comparison opened from a link has no card on the page yet: the list view
      draws none until a record is opened, so the comparison makes the surface it
@@ -9784,6 +9855,8 @@ function compareView(ids){
   } else {
     h+='<div class="cmphead cmpgap"><b>Checks</b> <span class="cmpnote">None of these records prints a finished-product test limit, so there is nothing to line up here.</span></div>';
   }
+  /* the recommendation sits at the foot, under the two tables it is drawn from */
+  try{ h+=cmpNextVariable(recs,order,seen,byRec); }catch(e){}
   h+='<div class="cmpfoot"><button type="button" class="cmplink" data-cmpopen="'+esc(recs[0].id)+'">Open '+esc(recs[0].name||recs[0].id)+'</button>'+
      /* the comparison prints as its own A4 report from here: the record\u2019s
         print row is not on this screen, so without this the report would have
