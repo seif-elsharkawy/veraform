@@ -31252,7 +31252,10 @@ function numberReferences(root){
           /* a row's own proposal is not a reference: the card says in the row
              that the level is this tool's, and a numbered reference list entry
              that begins "this tool's proposal" cites nothing a reader can open */
-          if(kv!=='proposal'&&kv!=='none'&&kv!=='remainder') texts.push({t:raw,k:kv});
+          /* only a documented composition's own source line takes the marker: a
+             row's note is not a document, and the fallback also catches notes */
+          var _dg=x.querySelector('[data-docgap-src]');
+          if(kv!=='proposal'&&kv!=='none'&&kv!=='remainder') texts.push({t:raw,k:kv,el:_dg?x:null});
         }
       });
     }
@@ -31283,6 +31286,24 @@ function numberReferences(root){
       var es=addRefs(o.t,null,src?null:o.k);
       o.ns=es.map(function(e){return e.n;});
       o.ns.forEach(function(n){ if(nums.indexOf(n)<0) nums.push(n); });
+    });
+    /* A ROW WHOSE CITATION SITS IN ITS OWN SOURCE LINE CARRIES THE NUMBER THERE.
+       The fallback above reads a documented composition's "source:" line, which
+       is a span and not a chip, so the number was minted and the list gained
+       the entry while the row printed nothing to point at it. The orphan pass
+       then removed those entries from the list, and the document stayed named
+       in the row with no entry and no state anywhere on the card. That is what
+       happened to the EMA assessment report and the Rybelsus SmPC on
+       semaglutide. The number goes where the citation is, on the same rule the
+       chips below follow. */
+    texts.forEach(function(o){
+      if(!o.el||!o.ns||!o.ns.length) return;
+      if(o.el.querySelector&&o.el.querySelector('sup.rn')) return;
+      /* one sentence can cite two places in one document ("p.39: ... p.15: ..."),
+         and both numbers are minted from it: the row carries both, or the
+         second entry prints in the list with nothing pointing at it */
+      o.el.appendChild(document.createTextNode(' '));
+      o.el.insertAdjacentHTML('beforeend',sups(o.ns));
     });
     if(adapted&&!cell.querySelector('.chipadapt')){
       var ch=document.createElement('span'); ch.className='chipadapt'; ch.textContent='adapted by this tool'; cell.appendChild(ch);
