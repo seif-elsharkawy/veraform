@@ -5014,7 +5014,7 @@ function renderChips(list){
      masses itself at another strength: it is badged adapted, so it is not in
      the published count, and the line says where it went */
   var _massRecs=DATA.filter(function(a){ var r=(window.SRCREC&&window.SRCREC.get)?window.SRCREC.get(a.id):null; return !!(r&&r.massesFromTool); }).length;
-  var _massNote=_massRecs?(' '+(1===_massRecs?'One more record prints':'Further records print')+' a published formula\'s percentages but computes the masses at a strength the document does not print, so '+(1===_massRecs?'it is':'they are')+' badged adapted rather than published.'):'';
+  var _massNote=_massRecs?(' '+(1===_massRecs?('One of those '+pub+' records prints'):(_massRecs+' of those '+pub+' records print'))+' a published formula\'s percentages but computes the masses at a strength the document does not print, and it is counted among those '+pub+' at its own dose.'):'';
   var _dg=docGapCount();
   var _dgLine=_dg?((_dg===1?'1 further record is':'')+(_dg>1?(_dg+' further records are'):'')+' a documented composition that is not built here and prints no formula.'):'';
   var _counts=_dg?(all+' records built on this tool, and '+_dg+' documented composition'+(_dg>1?'s':'')+' that ' + (_dg>1?'are':'is') + ' not built here.'):'';

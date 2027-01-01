@@ -63,12 +63,17 @@ function vfCalcLine(o){
        between them. */
     var _w=(o.weightLabel||'tablet weight');
     var _tw=fmt(o.tw)+' mg';
+    /* A weight this tool summed from the quantified rows is not a tablet weight
+       the document prints, and a row must not call it one: the phrase says what
+       the number is, so the basis line and the card's own statement that the
+       tablet weight is unknown cannot disagree. */
+    var _over=o.twPhrase||('its '+_tw+' '+_w);
     if(o.isRemainder){
       line='q.s.: the difference to the '+_tw+' '+_w+' = '+fmt(o.amount)+' mg \u00b7 basis: the remainder, computed from the rows above it, not typed';
     } else if(o.mismatch){
       line=f2(o.pct)+'% and '+fmt(o.amount)+' mg, as the document prints both \u00b7 basis: the document\u2019s two figures at its '+_tw+' '+_w+' \u00b7 the Check column says how far apart they are';
     } else if(o.owner==='arith'){
-      line=fmt(o.amount)+' mg \u00f7 '+_tw+' \u00d7 100 = '+f2(o.pct)+'% \u00b7 basis: the record\u2019s mass over its '+_tw+' '+_w+', divided here \u00b7 conversion: none';
+      line=fmt(o.amount)+' mg \u00f7 '+_tw+' \u00d7 100 = '+f2(o.pct)+'% \u00b7 basis: the record\u2019s mass over '+_over+', divided here \u00b7 conversion: none';
     } else {
       /* the product is shown at two decimals and the figure the row prints is
          named beside it when the two differ: the columns are printed at the
@@ -81,7 +86,7 @@ function vfCalcLine(o){
          reader would have to reconcile. A row whose two printed figures really
          disagree is not this branch: it is the mismatch branch above, which
          points at the Check column where the gap is stated. */
-      line=f2(o.pct)+'% \u00d7 '+_tw+' \u00f7 100 = '+fmt(o.amount)+' mg \u00b7 basis: the percentage '+(o.owner==='user'?'you entered':'the document prints')+', over its '+_tw+' '+_w+' \u00b7 conversion: none';
+      line=f2(o.pct)+'% \u00d7 '+_tw+' \u00f7 100 = '+fmt(o.amount)+' mg \u00b7 basis: the percentage '+(o.owner==='user'?'you entered':'the document prints')+', over '+_over+' \u00b7 conversion: none';
     }
   } else return '';
   return '<div class="refsub calc" data-calc="1">'+esc(line)+'</div>';
@@ -1287,7 +1292,7 @@ function mbBlock(res,label,a){
     var sent;
     if(diff<=allow+1e-9){
       sent=(diff<1e-9)
-        ? ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is the tablet weight of '+fmtMg(tw,res.mgDec)+' mg, and the displayed percentages add up to '+f2(sp)+'%.')
+        ? ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg, which is '+((a&&a.totalExcludes)?('the sum of the quantified rows and not a tablet weight the document prints'):('the tablet weight of '+fmtMg(tw,res.mgDec)+' mg'))+', and the displayed percentages add up to '+f2(sp)+'%.')
         : ('the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg that is within rounding ('+_allowTxt(a)+'), and the displayed percentages add up to '+f2(sp)+'%.');
     } else {
       sent=('<span class="badmark">the rounded component masses in the table add up to '+fmtMg(sm,res.mgDec)+' mg against a tablet weight of '+fmtMg(tw,res.mgDec)+' mg, a difference of '+fmtMg(diff,res.mgDec)+' mg that rounding cannot account for ('+_allowTxt(a)+'). That difference is reported here as a finding, not explained away.</span> and the displayed percentages add up to '+f2(sp)+'%.');
@@ -6272,6 +6277,7 @@ function mbTable(res,label,a){
          the card text stay exactly what they were. */
       nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a,_stR2),
       calc:vfCalcLine({basis:'tablet',tw:_twR,pct:dpCol,amount:dm,weightLabel:label,
+        twPhrase:((a&&a.totalExcludes)?('the '+fmt(_twR)+' mg sum of the quantified rows, which is not the tablet weight the document prints'):null),
         owner:_colPct,isRemainder:(srcKind(r.rsrc)==='remainder'),mismatch:_mis}),
       cells:[{cls:'num '+_colPct,html:_pbMark+f2(dpCol)},{cls:'num '+_colMg,html:fmtMg(dm,res.mgDec)}],
       tail:chk
