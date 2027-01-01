@@ -71,6 +71,21 @@ function srcIdForUrl(u, text){
         var f0=String(s.title||'').slice(0,26).toLowerCase().replace(/\s+$/,'');
         if(f0.length>=18&&t0.indexOf(f0)>=0) hit0=String(s.id);
       });
+      /* A CITATION THE ENTRY WAS RENAMED UNDER STILL NAMES IT.
+         The citation text on the card is the title the record was read under; a
+         registry entry renamed since then carries that wording as an alias. A
+         linked entry is matched here too, on its title or any alias, so a rename
+         cannot leave a citation pointing at nothing. */
+      if(!hit0&&typeof SRC!=='undefined'&&SRC) SRC.forEach(function(s){
+        if(hit0||!s||!s.id) return;
+        var f0=String(s.title||'').slice(0,26).toLowerCase().replace(/\s+$/,'');
+        if(f0.length>=18&&t0.indexOf(f0)>=0){ hit0=String(s.id); return; }
+        var ak0=s.aka||[];
+        for(var i=0;i<ak0.length;i++){
+          var a0=String(ak0[i]||'').toLowerCase().replace(/\s+$/,'');
+          if(a0&&t0.indexOf(a0)===0){ hit0=String(s.id); return; }
+        }
+      });
     }catch(e){}
     return hit0;
   }
@@ -130,7 +145,13 @@ function recordWord(rec){
   if(rec.verification==='self-checked') return 'extracted';
   return 'unverified';
 }
-window.SRCREC_STATE={VWORD:VWORD,VMEAN:VMEAN,refState:refState,recordWord:recordWord,srcIdForUrl:srcIdForUrl,longDate:longDate};
+/* every source id that answers one address: two registry entries can describe
+   one document (one set id, two links), and the record's read is filed under
+   whichever of the two ids it was recorded against. */
+function srcIdsForUrl(u){
+  try{ var ix=srcUrlIndex(), list=(u&&ix[String(u)])||[]; return list.map(function(x){return x.id;}); }catch(e){ return []; }
+}
+window.SRCREC_STATE={VWORD:VWORD,VMEAN:VMEAN,refState:refState,recordWord:recordWord,srcIdForUrl:srcIdForUrl,srcIdsForUrl:srcIdsForUrl,longDate:longDate};
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 

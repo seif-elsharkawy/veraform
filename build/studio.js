@@ -8587,8 +8587,21 @@ function numberReferences(root){
     if(typeof SRC==='undefined') return '';
     SRC.forEach(function(src){
       if(hit||!src||!src.title||!src.url) return;
+      /* a citation is written with the title the record was read under. An entry
+         renamed since then keeps the old wording as an alias, so the citation
+         still resolves to its link: without this, renaming a title turned its
+         entry into one with no address and no read. */
       var full=String(src.title).slice(0,26).toLowerCase().replace(/\s+$/,'');
-      if(full.length>=18&&t.indexOf(full)>=0) hit=String(src.url);
+      if(full.length>=18&&t.indexOf(full)>=0){ hit=String(src.url); return; }
+      /* an alias is a whole earlier title of this entry. The citation on the
+         card is that title at the start of the entry, so an alias is matched
+         only there: anywhere else it would claim citations of other documents
+         that happen to begin the same way. */
+      var ak=src.aka||[];
+      for(var i=0;i<ak.length;i++){
+        var a=String(ak[i]||'').toLowerCase().replace(/\s+$/,'');
+        if(a&&t.indexOf(a)===0){ hit=String(src.url); return; }
+      }
     });
     return hit;
   }
@@ -9113,6 +9126,11 @@ function numberReferences(root){
            registry record for the same label are different things and must not
            print under one heading */
         owner.note=(owner.note?owner.note+' ':'')+(NOTE_OWNER[k][2]||'The note on this row: ')+String(e.text).trim();
+        /* the folded entry's own address travels with it: the record's read of
+           that document is filed against the address it was read at, and the
+           merged entry has to be able to find it (build/app.js, one document
+           one state) */
+        if(e.url) owner.altUrls=(owner.altUrls||[]).concat([String(e.url)]);
         /* A PAIR MAY CARRY THE FOLDED ENTRY'S CLAIMS AND ITS NUMBER. Folding is
            about which entry a document is printed in, not about what it
            supports, so a pair that carries claims takes the folded entry's with

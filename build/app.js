@@ -9557,6 +9557,23 @@ function vfRefStateOf(recId, e){
     var ST=window.SRCREC_STATE;
     if(!ST||!e) return null;
     var st=ST.refState(recId, ST.srcIdForUrl(e.url, e.text), e.text, e.locator);
+    /* ONE DOCUMENT, ONE STATE. Two registry entries can describe one document -
+       one set id, two addresses - and the record's read is filed under whichever
+       id it was recorded against. An entry that resolves to an id holding no read
+       tries every id its own address and its folded addresses answer to, and
+       takes the first that holds one, so renaming an entry's title or folding a
+       duplicate citation cannot turn a read document into an unread one. */
+    if(st&&st.word==='unverified'){
+      var _c=[];
+      try{ _c=ST.srcIdsForUrl?ST.srcIdsForUrl(e.url):[]; }catch(_x){ _c=[]; }
+      (e.altUrls||[]).forEach(function(u){ try{ _c=_c.concat(ST.srcIdsForUrl(u)); }catch(_x){} });
+      for(var _i=0;_i<_c.length;_i++){
+        if(!_c[_i]) continue;
+        var _alt=null;
+        try{ _alt=ST.refState(recId,_c[_i],e.text,e.locator); }catch(_x){ _alt=null; }
+        if(_alt&&_alt.word!=='unverified'){ st=_alt; break; }
+      }
+    }
     if(!st) return null;
     st.key=vfRefKeyOf(e.text);
     st.text0=String(e.text||'');
