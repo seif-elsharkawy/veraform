@@ -1267,7 +1267,45 @@ function fnForForm(name,labelFn,solid){
 }
 /* a group with a heading and nothing under it promises something and delivers
    nothing: the refusal state left two of them on the card */
+/* His §5 material for every excipient is printed inside the Cautions
+   disclosure, and a shut section is a door with no writing on it: a reader who
+   opened the Risk tab saw a summary line and nothing else. It is not opened
+   here - opening it would push the tab down on every card, which is the
+   crowding he objects to - it is labelled: the door says what is behind it, and
+   the tab carries one line naming it. Every section keeps the state it had. */
+function markExcintSection(root){
+  try{
+    var r=root||document;
+    Array.prototype.forEach.call(r.querySelectorAll('[data-excint]'),function(el){
+      var total=el.getAttribute('data-exc-total'), lim=el.getAttribute('data-exc-lim');
+      if(total==null||lim==null) return;
+      var words=total+' excipient'+(total==='1'?'':'s')+', '+lim+' with a limitation stated in this record\u2019s sources';
+      var d=el.closest?el.closest('details'):null;
+      var sum=d?d.querySelector('summary'):null;
+      if(sum&&!sum.querySelector('[data-excsum]')){
+        var sp=document.createElement('span');
+        sp.setAttribute('data-excsum','1');
+        sp.className='excsum';
+        sp.textContent=' \u2014 Compatibility, per excipient: '+words;
+        sum.appendChild(sp);
+      }
+      var panel=el.closest?el.closest('.mdpanel'):null;
+      if(panel&&!panel.querySelector('[data-excintro]')){
+        var intro=document.createElement('div');
+        intro.setAttribute('data-excintro','1');
+        intro.className='excintro';
+        intro.innerHTML='This tab carries <b>compatibility, per excipient</b> for all '+total+' of them, '+lim+
+          ' with a limitation stated in this record\u2019s sources: '+
+          '<a class="jump" href="#excint" data-jump="excint">open it in Cautions below</a>. '+
+          'A documented incompatibility, a potential compatibility risk and no evidence found are kept apart, and absence of a reported incompatibility is not evidence of compatibility.';
+        panel.insertBefore(intro,panel.firstChild);
+      }
+    });
+  }catch(e){}
+}
+window.markExcintSection=markExcintSection;
 function sweepEmptyGroups(root){
+  try{ markExcintSection(root); }catch(e){}
   try{ dropEmptyGroups(root); }catch(e){}
   try{ setTimeout(function(){ dropEmptyGroups(root); },0); }catch(e){}
   try{ setTimeout(function(){ dropEmptyGroups(root); },450); }catch(e){}
@@ -8931,7 +8969,7 @@ function excipientCompatBlock(a){
     }catch(e){ hit=false; }
     (hit?named:rest).push(nm);
   });
-  var h='<div class="excint" data-excint="1">';
+  var h='<div class="excint" id="excint" data-excint="1" data-exc-total="'+exc.length+'" data-exc-lim="'+named.length+'">';
   h+='<div class="excinth">Compatibility, per excipient</div>';
   /* THE LIMITATIONS LINE, one per excipient, sourced or said to be absent.
      His §5 asks every excipient for its known limitations. A limitation this
