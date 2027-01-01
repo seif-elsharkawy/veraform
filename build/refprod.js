@@ -2627,7 +2627,7 @@ var REFPROD={
        }
       ],
       "src": "hpra--metronidazole",
-      "note": "Section 6.1 of the HPRA SmPC for Flagyl 400mg Tablets. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
+      "note": "Section 6.1 of the HPRA SmPC for Flagyl 400mg Tablets. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. Each excipient's monograph in the Handbook of Pharmaceutical Excipients, 6th ed. (Pharmaceutical Press, London, Chicago, 2009) was read for this list, at these printed pages: 96 (calcium hydrogen phosphate dihydrate); 685 (maize starch); 581 (povidone); 404 (magnesium stearate); 326 (hypromellose); 517 (macrogol 400); 728 (talc). The function label beside each row is the tool's own excipient-reference entry, not a quotation of the monograph."
      },
      "physical": {
       "v": {
@@ -2944,7 +2944,7 @@ var REFPROD={
        }
       ],
       "src": "emc--omeprazole",
-      "note": "Section 6.1 of the Losec Capsules 20mg SmPC, kept in the three groups the SmPC prints (capsule contents, capsule shell, printing ink). Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
+      "note": "Section 6.1 of the Losec Capsules 20mg SmPC, kept in the three groups the SmPC prints (capsule contents, capsule shell, printing ink). Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. Each excipient's monograph in the Handbook of Pharmaceutical Excipients, 6th ed. (Pharmaceutical Press, London, Chicago, 2009) was read for this list, at these printed pages: 656 (disodium hydrogen phosphate dihydrate); 322 (low-substituted hydroxypropylcellulose); 326 (hypromellose); 404 (magnesium stearate); 424 (mannitol); 526 (methacrylic acid-ethyl acrylate copolymer (the Polymethacrylates monograph)); 129 (microcrystalline cellulose); 517 (macrogol (polyethylene glycol 400)); 651 (sodium laurilsulfate); 741 (titanium dioxide); 278 (gelatine); 576 (potassium hydroxide); 592 (propylene glycol); 385 (lecithin); 185 (colloidal silicon dioxide); 445 (liquid paraffin). The function label beside each row is the tool's own excipient-reference entry, not a quotation of the monograph."
      },
      "physical": {
       "v": {
@@ -3132,7 +3132,7 @@ var REFPROD={
        }
       ],
       "src": "dailymed--ciprofloxacin",
-      "note": "DailyMed section 11, names only, from Bayer’s own label. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
+      "note": "DailyMed section 11, names only, from Bayer’s own label. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. Each excipient's monograph in the Handbook of Pharmaceutical Excipients, 6th ed. (Pharmaceutical Press, London, Chicago, 2009) was read for this list, at these printed pages: 208 (crospovidone); 326 (hypromellose); 404 (magnesium stearate); 129 (microcrystalline cellulose); 185 (silicon dioxide (the Colloidal Silicon Dioxide monograph)); 741 (titanium dioxide). The function label beside each row is the tool's own excipient-reference entry, not a quotation of the monograph."
      },
      "physical": {
       "v": {
@@ -3326,7 +3326,7 @@ var REFPROD={
        }
       ],
       "src": "ema--amoxicillin",
-      "note": "Section 6.1 of the harmonised SmPC (EMA Annex III), kept in the groups it prints. The Irish SmPC (HPRA) prints the same list. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. The Handbook of Pharmaceutical Excipients could not be read in this environment, so no edition or monograph citation is claimed for these functions."
+      "note": "Section 6.1 of the harmonised SmPC (EMA Annex III), kept in the groups it prints. The Irish SmPC (HPRA) prints the same list. Names only, no quantities. Functions are the tool’s own excipient-reference entries, all functions kept and joined. Each excipient's monograph in the Handbook of Pharmaceutical Excipients, 6th ed. (Pharmaceutical Press, London, Chicago, 2009) was read for this list, at these printed pages: 404 (magnesium stearate); 278 (gelatin); 741 (titanium dioxide). The function label beside each row is the tool's own excipient-reference entry, not a quotation of the monograph."
      },
      "physical": {
       "v": {

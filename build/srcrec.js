@@ -54,7 +54,26 @@ function srcUrlIndex(){
    entry before this change - the answer is the same as it always was. */
 function srcIdForUrl(u, text){
   var ix=srcUrlIndex(), list=(u&&ix[String(u)])||[];
-  if(!list.length) return '';
+  if(!list.length){
+    /* A DOCUMENT THE BUILD HOLDS NO LINK FOR STILL HAS AN ID.
+       A book, a scan or a paper registered without a url resolves no citation
+       through a link, so every entry that cited it shared one nameless key, and
+       a place recorded for one of those entries printed against every other
+       entry on the card that also resolved to nothing. The citation's own
+       opening names the document instead, on the same 26-character rule the
+       linked entries use, and a citation that opens with none of them keeps
+       the empty answer it had. */
+    if(!text) return '';
+    var t0=String(text).toLowerCase(), hit0='';
+    try{
+      if(typeof SRC!=='undefined'&&SRC) SRC.forEach(function(s){
+        if(hit0||!s||!s.id||s.url) return;
+        var f0=String(s.title||'').slice(0,26).toLowerCase().replace(/\s+$/,'');
+        if(f0.length>=18&&t0.indexOf(f0)>=0) hit0=String(s.id);
+      });
+    }catch(e){}
+    return hit0;
+  }
   if(text&&list.length>1){
     var t=String(text).toLowerCase();
     for(var i=0;i<list.length;i++){
@@ -68,12 +87,25 @@ function srcIdForUrl(u, text){
    a source is Extracted when the record holds the day it was read at a place in
    it, and Not yet verified when the record holds no such day. Nothing here is
    filled in because a source "should" have been read. */
-function refState(recId, srcId, entryText){
+function refState(recId, srcId, entryText, entryLoc){
   var rec=get(recId), loc='', read='';
   try{
     var byRec=(typeof REFLOC!=='undefined'&&REFLOC)?REFLOC[String(recId)]:null;
     var e=byRec?byRec[String(srcId)]:null;
-    if(e){ loc=String(e.loc||'').trim(); read=String(e.read||'').trim(); }
+    if(e&&e.locs){
+      /* ONE DOCUMENT, ONE PLACE PER ENTRY. A book cited at five pages of one
+         record is five entries on that card, because each entry has to carry
+         the page its own sentence names. The locator file therefore holds one
+         place per printed page, keyed by the page the entry cites, and this
+         reads the one that belongs to the entry. An entry whose page is not in
+         it keeps no date: nothing here is filled in. */
+      var k=String(entryLoc||'').trim().toLowerCase().replace(/\s+/g,''), sub=null;
+      if(k){
+        if(e.locs[k]) sub=e.locs[k];
+        else for(var kk in e.locs){ if(String(kk).trim().toLowerCase().replace(/\s+/g,'')===k){ sub=e.locs[kk]; break; } }
+      }
+      if(sub){ loc=String(sub.loc||'').trim(); read=String(sub.read||'').trim(); }
+    } else if(e){ loc=String(e.loc||'').trim(); read=String(e.read||'').trim(); }
   }catch(x){}
   if(!read&&entryText){
     /* the entry's own sentence can carry the day it was read ("read on

@@ -70,6 +70,38 @@ var REFLOC={
   }
  },
  "metformin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 206, 404, 582, 686",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications; p.582 Table II, Uses of povidone; p.686 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.582": {
+     "loc": "p.582",
+     "what": "Table II, Uses of povidone: tablet binder, tablet diluent, or coating agent 0.5-5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.686": {
+     "loc": "p.686",
+     "what": "section 7, Applications: starch paste as a binder at 3-20% w/w (usually 5-10%), and as a disintegrant at 3-25% w/w (typical 15%)",
+     "read": "2027-01-01"
+    }
+   }
+  },
   "s-ml3q7axxqm": {
    "loc": "Table 1, p.19",
    "what": "Table 1 - Composition (mg/tablet) of 500 mg metformin HCl, formulations F1-F4; croscarmellose sodium 12.5 mg and magnesium stearate 6.25 mg on the F1 column",
@@ -85,6 +117,33 @@ var REFLOC={
   "s-kang2020xx": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line"}
  },
  "ibuprofen": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 663, 667, 728",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.663 section 7, Applications; p.667 section 7, Applications; p.728 Table I, Uses of talc",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.663": {
+     "loc": "p.663",
+     "what": "section 7, Applications: the usual concentration is between 2% and 8%, with the optimum concentration about 4%",
+     "read": "2027-01-01"
+    },
+    "p.667": {
+     "loc": "p.667",
+     "what": "section 7, Applications: used as a lubricant in capsule and tablet formulations at 0.5-2.0% w/w concentration",
+     "read": "2027-01-01"
+    },
+    "p.728": {
+     "loc": "p.728",
+     "what": "Table I, Uses of talc: glidant and tablet lubricant 1.0-10.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  },
   "s-nph3a7xgna": {
    "loc": "p.1, Formulation table",
    "what": "the formulation table on page 1 of sheet 4282-013: 200.0 / 148.0 / 6.0 / 4.0 / 2.0 mg and 55.5 / 41.2 / 1.6 / 1.1 / 0.6 %, 360.0 mg total",
@@ -92,6 +151,18 @@ var REFLOC={
   }
  },
  "vitamind3": {
+  "s-hudejup2ht": {
+   "loc": "p.131",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  },
   "s-ogvatiwatz": {
    "loc": "p.1, Formulation table",
    "what": "the formulation table on page 1 of sheet 4282-068 (PROSOLV EASYtab Nutra direct compression)",
@@ -131,6 +202,33 @@ var REFLOC={
   }
  },
  "losartan": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  },
   "s-32zlmy7dhr": {
    "loc": "Table 1, the losartan potassium (Cozaar) row",
    "what": "Table 1, the BCS classification of the 382 products: the losartan potassium row",
@@ -161,6 +259,28 @@ var REFLOC={
   }
  },
  "diclofenac": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 404, 663",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.404 section 7, Applications; p.663 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.663": {
+     "loc": "p.663",
+     "what": "section 7, Applications: the usual concentration is between 2% and 8%, with the optimum concentration about 4%",
+     "read": "2027-01-01"
+    }
+   }
+  },
   "s-dxs3zfop6g": {
    "loc": "p.1 and Tables 1 and 2",
    "what": "p.1: diclofenac potassium and sodium are each BCS class II; Tables 1 and 2: the products listed at 25 and 50 mg of diclofenac salt",
@@ -306,10 +426,597 @@ var REFLOC={
   "s-gordon2010": {"loc": "abstract read; the publisher's version is paywalled", "what": "the paper this record cites for the challenge line, the third caution"}
  },
  "amlodipine-10": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 404, 663",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.404 section 7, Applications; p.663 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.663": {
+     "loc": "p.663",
+     "what": "section 7, Applications: the usual concentration is between 2% and 8%, with the optimum concentration about 4%",
+     "read": "2027-01-01"
+    }
+   }
+  },
   "s-aml4583840": {
    "loc": "Example 1",
    "what": "Example 1, the batch of 100,000 tablets printed in kilograms, compressed to 280 mg tablets",
    "read": "2026-12-29"
+  }
+ },
+ "aescin-deas-gel": {
+  "s-hudejup2ht": {
+   "loc": "p.110",
+   "what": "the Handbook monographs behind this record's excipient rows: p.110 Table I, Uses of carbomers",
+   "read": "2027-01-01",
+   "locs": {
+    "p.110": {
+     "loc": "p.110",
+     "what": "Table I, Uses of carbomers: gelling agent 0.5-2.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "amoxicillin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 206, 404, 582, 728",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications; p.582 Table II, Uses of povidone; p.728 Table I, Uses of talc",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.582": {
+     "loc": "p.582",
+     "what": "Table II, Uses of povidone: tablet binder, tablet diluent, or coating agent 0.5-5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.728": {
+     "loc": "p.728",
+     "what": "Table I, Uses of talc: glidant and tablet lubricant 1.0-10.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "atorvastatin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 318, 404, 663",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.318 section 7, Applications; p.404 section 7, Applications; p.663 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.318": {
+     "loc": "p.318",
+     "what": "section 7, Applications: concentrations of 2-6% w/w may be used as a binder in wet-granulation or dry, direct-compression tableting",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.663": {
+     "loc": "p.663",
+     "what": "section 7, Applications: the usual concentration is between 2% and 8%, with the optimum concentration about 4%",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "azithromycin": {
+  "s-hudejup2ht": {
+   "loc": "pp.206, 692",
+   "what": "the Handbook monographs behind this record's excipient rows: p.206 Table I, Uses of croscarmellose sodium; p.692 Table I, Uses of pregelatinized starch",
+   "read": "2027-01-01",
+   "locs": {
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.692": {
+     "loc": "p.692",
+     "what": "Table I, Uses of pregelatinized starch: tablet binder (direct compression) 5-20 and tablet binder (wet granulation) 5-10",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "bisoprolol": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 208, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.208 section 7, Applications; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.208": {
+     "loc": "p.208",
+     "what": "section 7, Applications: a water-insoluble tablet disintegrant and dissolution agent used at 2-5% concentration",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "carvedilol": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 208, 404, 582",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.208 section 7, Applications; p.404 section 7, Applications; p.582 Table II, Uses of povidone",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.208": {
+     "loc": "p.208",
+     "what": "section 7, Applications: a water-insoluble tablet disintegrant and dissolution agent used at 2-5% concentration",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.582": {
+     "loc": "p.582",
+     "what": "Table II, Uses of povidone: tablet binder, tablet diluent, or coating agent 0.5-5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "cefixime": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "cefuroxime": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 404, 651",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications; p.651 Table I, Uses of sodium lauryl sulfate",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.651": {
+     "loc": "p.651",
+     "what": "Table I, Uses of sodium lauryl sulfate: tablet lubricant 1.0-2.0 and wetting agent in dentrifices 1.0-2.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "celecoxib-200-tablet": {
+  "s-hudejup2ht": {
+   "loc": "pp.206, 404, 582, 651",
+   "what": "the Handbook monographs behind this record's excipient rows: p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications; p.582 Table II, Uses of povidone; p.651 Table I, Uses of sodium lauryl sulfate",
+   "read": "2027-01-01",
+   "locs": {
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.582": {
+     "loc": "p.582",
+     "what": "Table II, Uses of povidone: tablet binder, tablet diluent, or coating agent 0.5-5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.651": {
+     "loc": "p.651",
+     "what": "Table I, Uses of sodium lauryl sulfate: tablet lubricant 1.0-2.0 and wetting agent in dentrifices 1.0-2.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "cetirizine": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 404, 582, 686",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.404 section 7, Applications; p.582 Table II, Uses of povidone; p.686 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.582": {
+     "loc": "p.582",
+     "what": "Table II, Uses of povidone: tablet binder, tablet diluent, or coating agent 0.5-5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.686": {
+     "loc": "p.686",
+     "what": "section 7, Applications: starch paste as a binder at 3-20% w/w (usually 5-10%), and as a disintegrant at 3-25% w/w (typical 15%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "clarithromycin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 404, 582, 728",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications; p.582 Table II, Uses of povidone; p.728 Table I, Uses of talc",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.582": {
+     "loc": "p.582",
+     "what": "Table II, Uses of povidone: tablet binder, tablet diluent, or coating agent 0.5-5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.728": {
+     "loc": "p.728",
+     "what": "Table I, Uses of talc: glidant and tablet lubricant 1.0-10.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "desloratadine": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 206, 728, 793",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.206 Table I, Uses of croscarmellose sodium; p.728 Table I, Uses of talc; p.793 Table I, Uses of zinc stearate",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.728": {
+     "loc": "p.728",
+     "what": "Table I, Uses of talc: glidant and tablet lubricant 1.0-10.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.793": {
+     "loc": "p.793",
+     "what": "Table I, Uses of zinc stearate: tablet lubricant 0.5-1.5, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "empagliflozin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 318, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.318 section 7, Applications; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.318": {
+     "loc": "p.318",
+     "what": "section 7, Applications: concentrations of 2-6% w/w may be used as a binder in wet-granulation or dry, direct-compression tableting",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "enalapril": {
+  "s-hudejup2ht": {
+   "loc": "pp.404, 630",
+   "what": "the Handbook monographs behind this record's excipient rows: p.404 section 7, Applications; p.630 Table I, Uses of sodium bicarbonate",
+   "read": "2027-01-01",
+   "locs": {
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.630": {
+     "loc": "p.630",
+     "what": "Table I, Uses of sodium bicarbonate: buffer in tablets 10-40, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "esomeprazole": {
+  "s-hudejup2ht": {
+   "loc": "pp.326, 728",
+   "what": "the Handbook monographs behind this record's excipient rows: p.326 section 7, Applications; p.728 Table I, Uses of talc",
+   "read": "2027-01-01",
+   "locs": {
+    "p.326": {
+     "loc": "p.326",
+     "what": "section 7, Applications: concentrations between 2% and 5% w/w may be used as a binder in wet- or dry-granulation processes",
+     "read": "2027-01-01"
+    },
+    "p.728": {
+     "loc": "p.728",
+     "what": "Table I, Uses of talc: glidant and tablet lubricant 1.0-10.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "hctz": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "ketoprofen": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "metronidazole": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 206, 404, 686",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.206 Table I, Uses of croscarmellose sodium; p.404 section 7, Applications; p.686 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    },
+    "p.686": {
+     "loc": "p.686",
+     "what": "section 7, Applications: starch paste as a binder at 3-20% w/w (usually 5-10%), and as a disintegrant at 3-25% w/w (typical 15%)",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "rosuvastatin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 208, 404",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.208 section 7, Applications; p.404 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.208": {
+     "loc": "p.208",
+     "what": "section 7, Applications: a water-insoluble tablet disintegrant and dissolution agent used at 2-5% concentration",
+     "read": "2027-01-01"
+    },
+    "p.404": {
+     "loc": "p.404",
+     "what": "section 7, Applications: a lubricant in capsule and tablet manufacture at concentrations between 0.25% and 5.0% w/w",
+     "read": "2027-01-01"
+    }
+   }
+  }
+ },
+ "sitagliptin": {
+  "s-hudejup2ht": {
+   "loc": "pp.131, 186, 206, 323, 667",
+   "what": "the Handbook monographs behind this record's excipient rows: p.131 Table I, Uses of microcrystalline cellulose; p.186 Table I, Uses of colloidal silicon dioxide; p.206 Table I, Uses of croscarmellose sodium; p.323 section 7, Applications; p.667 section 7, Applications",
+   "read": "2027-01-01",
+   "locs": {
+    "p.131": {
+     "loc": "p.131",
+     "what": "Table I, Uses of microcrystalline cellulose: tablet binder/diluent 20-90, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.186": {
+     "loc": "p.186",
+     "what": "Table I, Uses of colloidal silicon dioxide: glidant 0.1-1.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.206": {
+     "loc": "p.206",
+     "what": "Table I, Uses of croscarmellose sodium: disintegrant in tablets 0.5-5.0, in the column headed Concentration (%)",
+     "read": "2027-01-01"
+    },
+    "p.323": {
+     "loc": "p.323",
+     "what": "section 7, Applications: the typical content of low-substituted hydroxypropyl cellulose in a formulation is approximately 5-50%",
+     "read": "2027-01-01"
+    },
+    "p.667": {
+     "loc": "p.667",
+     "what": "section 7, Applications: used as a lubricant in capsule and tablet formulations at 0.5-2.0% w/w concentration",
+     "read": "2027-01-01"
+    }
+   }
   }
  }
 };
