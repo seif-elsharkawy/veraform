@@ -1571,6 +1571,13 @@ function gelCard(a){
      escaping name path, so its marker is markup and not printed as text */
   var _nameCell=esc(r[0])+'<div class="refsub">'+esc(r[1])+(_n4?' &middot; '+esc(_n4):'')+'</div>'+
     (_isWater?'<span class="computedmark" data-computed="water">this tool\u2019s arithmetic</span>':'');
+  /* A reader on the neutraliser row cannot see the reasoning behind its level:
+     it lives in Scientific Rationale, and that section is shut until it is
+     opened. The row points at it, and the pointer opens the section, because a
+     sentence nobody meets is a sentence that is not on the card. */
+  if(/trometamol/i.test(String(r[0]||''))&&(a.formula||[]).some(function(x){ return /carbomer/i.test(String(x[0]||'')); })){
+    _nameCell+='<div class="refsub"><a class="jump" href="#neutraliser" data-jump="neutraliser">The ratio behind this level, the arithmetic, and what stoichiometry says: Scientific Rationale, \u201cThe neutraliser\u201d</a></div>';
+  }
   h+=vfCompRow({nameHtml:_nameCell,calc:'<span class="calcline">'+calcLine+'</span>',
       cells:[_cellPct,{cls:'num',html:'<span data-grams="'+_rowI+'">'+f2(grams)+'</span>'}],tailCls:'basis',tail:stat,
       attrs:_isWater?'data-water="1"':''});
@@ -2792,6 +2799,19 @@ function riskNotesBlock(a){
   return h;
 }
 window.riskNotesBlock=riskNotesBlock;
+/* a pointer from a row to a block inside a shut section opens that section
+   before it scrolls: a link that lands on a closed box is a link that did
+   nothing */
+document.addEventListener('click',function(ev){
+  var a=ev.target&&ev.target.closest?ev.target.closest('a[data-jump]'):null;
+  if(!a) return;
+  var id=a.getAttribute('data-jump'); if(!id) return;
+  var el=document.getElementById(id); if(!el) return;
+  ev.preventDefault();
+  var d=el.closest?el.closest('details'):null;
+  if(d&&!d.open) d.open=true;
+  try{ el.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){ el.scrollIntoView(); }
+});
 
 /* ---- the neutraliser, read against its own source ----------------------
    The ratio on the Trometamol row is a chart figure. This block sets it beside
@@ -2807,9 +2827,9 @@ function neutraliserBlock(a){
   if(!isFinite(tp)||!isFinite(cp)||cp<=0) return '';
   var chart=cp*1.32;                 /* 3.3 parts of a 40% solution per part polymer */
   var stoichLo=cp*(1/80)*121.14, stoichHi=cp*(1/76)*121.14;
-  var h='<div class="wg" data-neutraliser="1"><div class="wgh">The neutraliser: the chart\u2019s ratio, what stoichiometry says, and why '+f2(tp)+'% is a starting point</div>';
+  var h='<div class="wg" id="neutraliser" data-neutraliser="1"><div class="wgh">The neutraliser: the chart\u2019s ratio, what stoichiometry says, and why '+f2(tp)+'% is a starting point</div>';
   h+='<div class="wgi"><div class="wgd">'+
-     '<span class="rkind manufacturer" data-kind="manufacturer">manufacturer</span> Lubrizol technical data sheet TDS-237, <i>Neutralizing Carbopol and Pemulen in Aqueous and Hydroalcoholic Systems</i>, edition 16 September 2009, Figure 4 (the neutralisation ratio chart): <b>3.3 parts of a 40% tromethamine solution per 1.0 part Carbopol polymer, for exact neutralisation at pH 7.0</b>. The 40% is part of the figure, not a detail of it: 3.3 parts of solution carries about 1.32 parts of tromethamine itself per part of polymer, which at this record\u2019s '+f2(cp)+'% carbomer is <b>about '+f2(chart)+'% tromethamine</b>.</div></div>';
+     '<span class="rkind manufacturer" data-kind="manufacturer">manufacturer</span> Lubrizol technical data sheet TDS-237, <i>Neutralizing Carbopol and Pemulen in Aqueous and Hydroalcoholic Systems</i>, edition 16 September 2009, Figure 4 (the neutralisation ratio chart): <b>3.3 parts of a 40% tromethamine solution per 1.0 part Carbopol polymer, for exact neutralisation at pH 7.0</b>. The 40% is part of the figure, not a detail of it: 3.3 parts of solution carries about 1.32 parts of tromethamine itself per part of polymer, which at this record\u2019s '+f2(cp)+'% carbomer is <b>about '+f2(chart)+'% tromethamine</b>. The chain, printed: <b>3.3 \u00d7 0.40 = '+f2(1.32)+' g tromethamine per g of polymer; 1.32 \u00d7 '+f2(cp)+'% carbomer = '+f2(chart)+'% of the batch</b>. The 0.40 is what makes the arithmetic work: a chart read as 3.3 parts of pure tromethamine would give '+f2(3.3*cp)+'%, two and a half times as much.</div></div>';
   h+='<div class="wgi"><div class="wgd">'+
      '<span class="rkind derived" data-kind="derived">derived</span> The chart is a practical recommendation, not a stoichiometric equivalence, and the gap is worth printing. The same data sheet states that these polymers share an equivalent weight of 76 \u00b1 4 g/eq, and tromethamine is 121.14 g/mol, so full neutralisation of 1 g of polymer takes about 1.51-1.59 g of tromethamine: at '+f2(cp)+'% carbomer, <b>about '+f2(stoichLo)+' to '+f2(stoichHi)+'%</b>, against the chart\u2019s '+f2(chart)+'%. The chart\u2019s other rows sit below strict stoichiometry in the same way (sodium hydroxide at 2.3 parts of an 18% solution per part polymer works out at about 0.010 equivalents per gram, against 0.013 at that equivalent weight). <b>Neither number is a final neutralisation amount for this formula.</b></div></div>';
   h+='<div class="wgi"><div class="wgd">'+
