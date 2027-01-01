@@ -738,6 +738,15 @@ function exTable(parsed){
          the more discoverable of the two. */
       +' <span class="small">'+esc(_d.badge)+' \u00b7 '+_d.checks.filter(function(c){return c.ok;}).length+' of '+_d.checks.length+' required fields present'
       +(window.SRCREC.get(a.id).verification?' \u00b7 '+(window.SRCREC.get(a.id).verification==='self-checked'?'self-checked':'not reviewed'):'')+'</span></div>';
+  } else {
+    /* A RECORD WITH NO SOURCE RECORD SAYS SO IN THE SAME PLACE. The line above
+       is computed from the record's source record, and one published record
+       (pregabalin) has none, so the block was simply absent there while every
+       other published record printed its field count and self-check. Nothing is
+       invented to fill the gap: the sentence states which check is not
+       computed and why, and the record's own mark stays the record's. */
+    h+='<div class="bd" data-nosrcrec="1"><a class="mini srgo" href="how-a-record-is-built.html">How a record is built</a>'
+      +' <span class="small">No source record is held for this record, so the required-field count and the self-check line that the other published records print are not computed for it.</span></div>';
   }
   h+='</div>';
   return h;
@@ -6065,6 +6074,15 @@ function mbTable(res,label,a){
        weight do not give, the column follows the mass, the printed figure is
        said in words on the row, and the check cell flags it in colour. */
     var _twR=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
+    /* A CAPSULE'S ROWS ARE TAKEN OVER THE FILL WEIGHT. res.tw is the tablet
+       weight and it is 0 on a capsule, so the row's own calculation line divided
+       by nothing: "44.40% x 0 mg / 100 = 200 mg", with the right answer beside a
+       divisor that was not the basis at all. The fill weight the calculation
+       steps already print is that basis, and it is used here for the line only:
+       the columns, the check and the derived percentage keep the basis they had,
+       so no printed figure moves. */
+    var _calcTw=_twR;
+    if(!(_calcTw>0)&&label==='fill weight'&&res.fill!=null&&isFinite(Number(res.fill))) _calcTw=Number(res.fill);
     var _derPct=(_twR>0&&dm!=null&&isFinite(Number(dm)))?(Math.round(Number(dm)/_twR*10000)/100):null;
     /* a printed mass is rounded to the places it is printed with, so a figure
        that is 0.05 mg off on a 120 mg tablet is not a disagreement: the check's
@@ -6294,7 +6312,7 @@ function mbTable(res,label,a){
          balance. Nothing is taken out of the markup, so the printed brief and
          the card text stay exactly what they were. */
       nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a,_stR2),
-      calc:vfCalcLine({basis:'tablet',tw:_twR,pct:dpCol,amount:dm,weightLabel:label,
+      calc:vfCalcLine({basis:'tablet',tw:_calcTw,pct:dpCol,amount:dm,weightLabel:label,
         twPhrase:((a&&a.totalExcludes)?('the '+fmt(_twR)+' mg sum of the quantified rows, which is not the tablet weight the document prints'):null),
         owner:_colPct,isRemainder:(srcKind(r.rsrc)==='remainder'),mismatch:_mis}),
       cells:[{cls:'num '+_colPct,html:_pbMark+f2(dpCol)},{cls:'num '+_colMg,html:fmtMg(dm,res.mgDec)}],

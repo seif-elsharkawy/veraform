@@ -1788,6 +1788,11 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      printed before this line existed, and the date it would add is a claim
      about the screen copy, not about the sheet that was already approved */
   #card .rhead .srccheck{display:none!important}
+  /* the caption over the card's first strip is a screen control's label: it says
+     where the reader is, not what the sheet holds, and on paper it read as a
+     heading over the sentence that follows it. The sentence stays; the caption
+     goes, like every other control on this sheet. */
+  #card .rhead .firststrip .fsh b{display:none!important}
   td.act,th.act{display:none!important}
   /* the expander and the fold marker are drawn as ::after content, so they are
      switched off here rather than removed from the DOM */
@@ -22149,7 +22154,7 @@ var RISKNOTES={
     "s": "USP-NF, Acetaminophen Tablets, currently official as of 1 Oct 2021 — Impurities, Organic Impurities, Table 3. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026)."
    },
    {
-    "t": "The document’s ten-minute release figures cannot be set against the monograph’s thirty-minute Q",
+    "t": "The document’s ten-minute release figures cannot be set against the monograph’s thirty-minute Q of 80%",
     "d": "This record’s caution prints the document’s own results: formula No. 1 releases 84% at ten minutes, and No. 2, with the binder at 20 mg instead of 35 mg, the disintegrant at 15 mg instead of 21 mg and 15 mg of PEG 6000 added, releases 73%. The monograph for this dosage form sets its dissolution criterion as not less than 80% (Q) at 30 min, in pH 5.8 phosphate buffer 900 mL, Apparatus 2 at 50 rpm. The times differ, and the document’s ten-minute figure is printed on this card without its medium, so 84% cannot be read as passing the compendial criterion and 73% cannot be read as failing it. <i>What this does not claim:</i> that this formula passes, or that the document measured under the compendial conditions.",
     "s": "Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg, formulae No. 1 and No. 2 (2nd ed. 1998); USP-NF, Acetaminophen Tablets, currently official as of 1 Oct 2021 — Performance Tests, Dissolution <711>."
    },
@@ -24033,6 +24038,15 @@ function exTable(parsed){
          the more discoverable of the two. */
       +' <span class="small">'+esc(_d.badge)+' \u00b7 '+_d.checks.filter(function(c){return c.ok;}).length+' of '+_d.checks.length+' required fields present'
       +(window.SRCREC.get(a.id).verification?' \u00b7 '+(window.SRCREC.get(a.id).verification==='self-checked'?'self-checked':'not reviewed'):'')+'</span></div>';
+  } else {
+    /* A RECORD WITH NO SOURCE RECORD SAYS SO IN THE SAME PLACE. The line above
+       is computed from the record's source record, and one published record
+       (pregabalin) has none, so the block was simply absent there while every
+       other published record printed its field count and self-check. Nothing is
+       invented to fill the gap: the sentence states which check is not
+       computed and why, and the record's own mark stays the record's. */
+    h+='<div class="bd" data-nosrcrec="1"><a class="mini srgo" href="how-a-record-is-built.html">How a record is built</a>'
+      +' <span class="small">No source record is held for this record, so the required-field count and the self-check line that the other published records print are not computed for it.</span></div>';
   }
   h+='</div>';
   return h;
@@ -29360,6 +29374,15 @@ function mbTable(res,label,a){
        weight do not give, the column follows the mass, the printed figure is
        said in words on the row, and the check cell flags it in colour. */
     var _twR=(r.tw!=null?Number(r.tw):(res.tw!=null?Number(res.tw):0));
+    /* A CAPSULE'S ROWS ARE TAKEN OVER THE FILL WEIGHT. res.tw is the tablet
+       weight and it is 0 on a capsule, so the row's own calculation line divided
+       by nothing: "44.40% x 0 mg / 100 = 200 mg", with the right answer beside a
+       divisor that was not the basis at all. The fill weight the calculation
+       steps already print is that basis, and it is used here for the line only:
+       the columns, the check and the derived percentage keep the basis they had,
+       so no printed figure moves. */
+    var _calcTw=_twR;
+    if(!(_calcTw>0)&&label==='fill weight'&&res.fill!=null&&isFinite(Number(res.fill))) _calcTw=Number(res.fill);
     var _derPct=(_twR>0&&dm!=null&&isFinite(Number(dm)))?(Math.round(Number(dm)/_twR*10000)/100):null;
     /* a printed mass is rounded to the places it is printed with, so a figure
        that is 0.05 mg off on a 120 mg tablet is not a disagreement: the check's
@@ -29589,7 +29612,7 @@ function mbTable(res,label,a){
          balance. Nothing is taken out of the markup, so the printed brief and
          the card text stay exactly what they were. */
       nameHtml:roleTag(r.fn,r.kind)+rowTrace(a,r.kind==='api'?'api':'balance')+esc(_disp)+rowStateChip(_stTag,a,_stR2),
-      calc:vfCalcLine({basis:'tablet',tw:_twR,pct:dpCol,amount:dm,weightLabel:label,
+      calc:vfCalcLine({basis:'tablet',tw:_calcTw,pct:dpCol,amount:dm,weightLabel:label,
         twPhrase:((a&&a.totalExcludes)?('the '+fmt(_twR)+' mg sum of the quantified rows, which is not the tablet weight the document prints'):null),
         owner:_colPct,isRemainder:(srcKind(r.rsrc)==='remainder'),mismatch:_mis}),
       cells:[{cls:'num '+_colPct,html:_pbMark+f2(dpCol)},{cls:'num '+_colMg,html:fmtMg(dm,res.mgDec)}],
@@ -33200,7 +33223,9 @@ function renderControls(){
     var _nComp=_okForms.filter(function(f){ var d=(FORMS[a.id]||{})[f[0]]; return !(d&&d.ings&&d.ings.length); }).length;
     var _pickLine;
     if(_nComp===nforms) _pickLine=nforms+' forms with a composition for this record.';
-    else if(_nComp>0) _pickLine=_nComp+' of '+nforms+' forms carries a published composition; the other '+(nforms-_nComp===1?'one carries':'ones carry')+' the label\u2019s ingredient list only.';
+    /* the count and its verb have to agree: it read "2 of 5 forms carries a
+       published composition" on every record with more than one form left */
+    else if(_nComp>0) _pickLine=_nComp+' of '+nforms+' forms '+(_nComp===1?'carries':'carry')+' a published composition; the other '+(nforms-_nComp===1?'one carries':'ones carry')+' the label\u2019s ingredient list only.';
     else _pickLine='No form on this record carries a published composition; each carries the label\u2019s ingredient list.';
     h+='<div class="small" style="margin:0 0 8px">'+_pickLine+'</div>';
     h+='<div class="formgrid" id="formGrid">';
@@ -37324,6 +37349,17 @@ function groupLibrary(){
         if(rest){
           if(!strEl){ strEl=document.createElement('span'); strEl.className='idxstr'; r.insertBefore(strEl, r.querySelector('.idxst')); }
           strEl.textContent=rest;
+          /* THE STRENGTH IS PRINTED ONCE IN A GROUPED ITEM. The name line is
+             hidden here (the heading names the substance) and the line under it
+             is the row's visible label, but the name still carried the strength
+             too, so the row's own text read it twice: "Amlodipine besylate 10 mg
+             (patent example)" over "10 mg (patent example)". The hidden name is
+             left as the substance the heading already names, and the visible
+             label keeps the strength and the qualifier that tell this record
+             from its neighbours, so the two together still read the record's
+             name once. A record the reader added keeps its own markup. */
+          var _nmEl=r.querySelector('.idxnme');
+          if(_nmEl&&!_nmEl.querySelector('.mine')&&String(_nmEl.textContent||'').trim()!==k) _nmEl.textContent=k;
         }
         items.appendChild(r);
       });
@@ -37839,11 +37875,14 @@ function renderChips(list){
         : idxStrength(openRec);
       /* the record's own name often already carries the strength and the form
          ("Celecoxib 200 mg capsule"), and idxStrength prints them again for a
-         capsule: printing both put "200 mg capsule" on the row twice */
+         capsule: printing both put "200 mg capsule" on the row twice. Where the
+         name carries the strength, the row prints it once, in the name, and the
+         second line is not drawn at all: an empty <span> still held its grid row
+         and left a blank line in the row (three records read that way). */
       var _nmRaw=String(openRec.name||'');
       if(strTxt&&_nmRaw.toLowerCase().indexOf(String(strTxt).toLowerCase())>=0) strTxt='';
       b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
-                  '<span class="idxstr">'+esc(strTxt)+'</span>'+
+                  (strTxt?('<span class="idxstr">'+esc(strTxt)+'</span>'):'')+
                   '<span class="idxst">'+esc(apiStatus(sib))+'</span>';
       b.onclick=function(){ select(openRec.id); };
       wrap.appendChild(b);
@@ -40425,6 +40464,36 @@ function rbText(v){
   }
   return esc(String(v));
 }
+/* ONE TEMPERATURE, PRINTED ONE WAY.
+   The storage lines come from different documents and different readings: the
+   EDA register's own field, the record's line, a US label. The figure is each
+   document's and does not move here; what moves is the glyph. The same 30 °C
+   was printing as "30 C", "30°C", "30 °c" and, where the register's own field
+   prints the degree sign broken, "30?" and "30 ?C". A reader comparing two
+   cards should not have to work out that these are one temperature. Only the
+   unit is rewritten: no number is added, changed or widened. */
+function normTemp(s){
+  return String(s)
+    .replace(/(\d)\s*\?\s*[cC]\b/g, '$1 \u00b0C')
+    .replace(/(\d)\s*\?/g, '$1 \u00b0C')
+    .replace(/(\d)\s*\u00b0\s*[cC]\b/g, '$1 \u00b0C')
+    .replace(/(\d)\s*[cC]\b/g, '$1 \u00b0C')
+    .replace(/(\d)\s*\u00b0\s*[fF]\b/g, '$1 \u00b0F')
+    .replace(/(\d)\s*[fF]\b/g, '$1 \u00b0F');
+}
+window.normTemp=normTemp;
+/* a storage field, printed with that one form: the field is copied, so the
+   stored record is untouched and only what the page prints is normalised */
+function rbStorageField(label,f){
+  if(!f) return '';
+  var v=f.v;
+  if(v==null) return rbField(label,f);
+  var c={};
+  Object.keys(f).forEach(function(k){ c[k]=f[k]; });
+  c.v=Array.isArray(v)?v.map(function(x){ return (typeof x==='string')?normTemp(x):x; })
+                      :((typeof v==='string')?normTemp(v):v);
+  return rbField(label,c);
+}
 function rbField(label, f){
   if(!f) return '';
   var v=f.v;
@@ -40787,7 +40856,7 @@ function rbEdaSection(a,p,isOrig){
   h+=rbChainRows(p.chain);
   if(p.mkt&&p.mkt.length) h+=rbRow('Marketing status',esc(p.mkt.join(' \u00b7 ')));
   if(p.shelf) h+=rbRow('Shelf life',esc(p.shelf));
-  h+=rbField('Storage, the product\u2019s own record',{v:p.storage?p.storage.v:null,
+  h+=rbStorageField('Storage, the product\u2019s own record',{v:p.storage?p.storage.v:null,
     reason:p.storage?p.storage.reason:'the register record prints no storage field'});
   if(p.physical) h+=rbRow('Physical',esc(p.physical));
   if(p.pack) h+=rbRow('Packaging',esc(p.pack));
@@ -40849,8 +40918,8 @@ function rbBrandCard(a,p,f){
   /* storage: the product's own record first, then the record's line, each
      saying which of the two it is */
   var st='',sn='';
-  if(p.storage&&p.storage.v){ st=esc(String(p.storage.v)); sn='the register record\u2019s own line'; }
-  else if(f.storage&&f.storage.v){ st=esc(String(f.storage.v)); sn='as this record holds it'; }
+  if(p.storage&&p.storage.v){ st=esc(normTemp(String(p.storage.v))); sn='the register record\u2019s own line'; }
+  else if(f.storage&&f.storage.v){ st=esc(normTemp(String(f.storage.v))); sn='as this record holds it'; }
   else st='<span class="rbnull">Not established. '+esc((p.storage&&p.storage.reason)||(f.storage&&f.storage.reason)||'no source states it')+'</span>';
   rows.push({k:'Storage',v:st,n:sn});
   /* the dissolution method: the record's, and where it holds none the block's
@@ -41113,7 +41182,7 @@ function refBlock(a){
       h+=rbField('Strengths',ff.availableStrengths);
       h+=rbField('Packaging',ff.packaging);
       h+=rbField('Shelf life',ff.shelfLife);
-      h+=rbField('Storage',ff.storage);
+      h+=rbStorageField('Storage',ff.storage);
       h+=rbField('Dissolution',ff.dissolution);
       if(ff.labData&&ff.labData.v!=null) h+=rbField('Lab data',ff.labData);
       h+='</div></details>';
@@ -41201,7 +41270,7 @@ is no EDA record number to name as the card's source. */
     h+=rbField('Packaging',f.packaging);
     h+=rbField('Shelf life',f.shelfLife);
   }
-  h+=rbField('Storage, as this record holds it',f.storage);
+  h+=rbStorageField('Storage, as this record holds it',f.storage);
   h+=rbField('Dissolution, as this record holds it',f.dissolution);
   if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
@@ -42941,6 +43010,19 @@ function mergedUI(a){
   /* 3. unwrap the one wrapper the card's sections were built inside */
   var mb=host.querySelector(':scope > .mbline');
   if(mb){
+    /* THE LABEL AND THE SENTENCE IT INTRODUCES ARE ONE LINE, so they are
+       wrapped together and travel to the same tab. Moved out on its own, the
+       <b>Mass balance check:</b> label was read by the tab classifier as a bare
+       <b> beginning "mass balance" and sent to Calculation & trace, while the
+       sentence after it stayed in Composition: the calc tab printed a label with
+       nothing after it, on screen and on the sheet, and Composition printed the
+       sentence starting mid-thought. */
+    var _lb=mb.firstChild;
+    if(_lb&&_lb.nodeType===1&&_lb.tagName==='B'&&/^mass balance/i.test(String(_lb.textContent||''))&&_lb.nextSibling&&_lb.nextSibling.nodeType===3){
+      var _sn=_lb.nextSibling, _pair=document.createElement('span'); _pair.className='mdtxt';
+      mb.insertBefore(_pair,_lb);
+      _pair.appendChild(_lb); _pair.appendChild(_sn);
+    }
     while(mb.firstChild){
       var n=mb.firstChild;
       /* a bare text node would fall outside every panel and read as an

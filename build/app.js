@@ -633,7 +633,9 @@ function renderControls(){
     var _nComp=_okForms.filter(function(f){ var d=(FORMS[a.id]||{})[f[0]]; return !(d&&d.ings&&d.ings.length); }).length;
     var _pickLine;
     if(_nComp===nforms) _pickLine=nforms+' forms with a composition for this record.';
-    else if(_nComp>0) _pickLine=_nComp+' of '+nforms+' forms carries a published composition; the other '+(nforms-_nComp===1?'one carries':'ones carry')+' the label\u2019s ingredient list only.';
+    /* the count and its verb have to agree: it read "2 of 5 forms carries a
+       published composition" on every record with more than one form left */
+    else if(_nComp>0) _pickLine=_nComp+' of '+nforms+' forms '+(_nComp===1?'carries':'carry')+' a published composition; the other '+(nforms-_nComp===1?'one carries':'ones carry')+' the label\u2019s ingredient list only.';
     else _pickLine='No form on this record carries a published composition; each carries the label\u2019s ingredient list.';
     h+='<div class="small" style="margin:0 0 8px">'+_pickLine+'</div>';
     h+='<div class="formgrid" id="formGrid">';
@@ -4757,6 +4759,17 @@ function groupLibrary(){
         if(rest){
           if(!strEl){ strEl=document.createElement('span'); strEl.className='idxstr'; r.insertBefore(strEl, r.querySelector('.idxst')); }
           strEl.textContent=rest;
+          /* THE STRENGTH IS PRINTED ONCE IN A GROUPED ITEM. The name line is
+             hidden here (the heading names the substance) and the line under it
+             is the row's visible label, but the name still carried the strength
+             too, so the row's own text read it twice: "Amlodipine besylate 10 mg
+             (patent example)" over "10 mg (patent example)". The hidden name is
+             left as the substance the heading already names, and the visible
+             label keeps the strength and the qualifier that tell this record
+             from its neighbours, so the two together still read the record's
+             name once. A record the reader added keeps its own markup. */
+          var _nmEl=r.querySelector('.idxnme');
+          if(_nmEl&&!_nmEl.querySelector('.mine')&&String(_nmEl.textContent||'').trim()!==k) _nmEl.textContent=k;
         }
         items.appendChild(r);
       });
@@ -5272,11 +5285,14 @@ function renderChips(list){
         : idxStrength(openRec);
       /* the record's own name often already carries the strength and the form
          ("Celecoxib 200 mg capsule"), and idxStrength prints them again for a
-         capsule: printing both put "200 mg capsule" on the row twice */
+         capsule: printing both put "200 mg capsule" on the row twice. Where the
+         name carries the strength, the row prints it once, in the name, and the
+         second line is not drawn at all: an empty <span> still held its grid row
+         and left a blank line in the row (three records read that way). */
       var _nmRaw=String(openRec.name||'');
       if(strTxt&&_nmRaw.toLowerCase().indexOf(String(strTxt).toLowerCase())>=0) strTxt='';
       b.innerHTML='<span class="idxnme">'+nm+(openRec.user?'<i class="mine">yours</i>':'')+'</span>'+
-                  '<span class="idxstr">'+esc(strTxt)+'</span>'+
+                  (strTxt?('<span class="idxstr">'+esc(strTxt)+'</span>'):'')+
                   '<span class="idxst">'+esc(apiStatus(sib))+'</span>';
       b.onclick=function(){ select(openRec.id); };
       wrap.appendChild(b);
@@ -7858,6 +7874,36 @@ function rbText(v){
   }
   return esc(String(v));
 }
+/* ONE TEMPERATURE, PRINTED ONE WAY.
+   The storage lines come from different documents and different readings: the
+   EDA register's own field, the record's line, a US label. The figure is each
+   document's and does not move here; what moves is the glyph. The same 30 °C
+   was printing as "30 C", "30°C", "30 °c" and, where the register's own field
+   prints the degree sign broken, "30?" and "30 ?C". A reader comparing two
+   cards should not have to work out that these are one temperature. Only the
+   unit is rewritten: no number is added, changed or widened. */
+function normTemp(s){
+  return String(s)
+    .replace(/(\d)\s*\?\s*[cC]\b/g, '$1 \u00b0C')
+    .replace(/(\d)\s*\?/g, '$1 \u00b0C')
+    .replace(/(\d)\s*\u00b0\s*[cC]\b/g, '$1 \u00b0C')
+    .replace(/(\d)\s*[cC]\b/g, '$1 \u00b0C')
+    .replace(/(\d)\s*\u00b0\s*[fF]\b/g, '$1 \u00b0F')
+    .replace(/(\d)\s*[fF]\b/g, '$1 \u00b0F');
+}
+window.normTemp=normTemp;
+/* a storage field, printed with that one form: the field is copied, so the
+   stored record is untouched and only what the page prints is normalised */
+function rbStorageField(label,f){
+  if(!f) return '';
+  var v=f.v;
+  if(v==null) return rbField(label,f);
+  var c={};
+  Object.keys(f).forEach(function(k){ c[k]=f[k]; });
+  c.v=Array.isArray(v)?v.map(function(x){ return (typeof x==='string')?normTemp(x):x; })
+                      :((typeof v==='string')?normTemp(v):v);
+  return rbField(label,c);
+}
 function rbField(label, f){
   if(!f) return '';
   var v=f.v;
@@ -8220,7 +8266,7 @@ function rbEdaSection(a,p,isOrig){
   h+=rbChainRows(p.chain);
   if(p.mkt&&p.mkt.length) h+=rbRow('Marketing status',esc(p.mkt.join(' \u00b7 ')));
   if(p.shelf) h+=rbRow('Shelf life',esc(p.shelf));
-  h+=rbField('Storage, the product\u2019s own record',{v:p.storage?p.storage.v:null,
+  h+=rbStorageField('Storage, the product\u2019s own record',{v:p.storage?p.storage.v:null,
     reason:p.storage?p.storage.reason:'the register record prints no storage field'});
   if(p.physical) h+=rbRow('Physical',esc(p.physical));
   if(p.pack) h+=rbRow('Packaging',esc(p.pack));
@@ -8282,8 +8328,8 @@ function rbBrandCard(a,p,f){
   /* storage: the product's own record first, then the record's line, each
      saying which of the two it is */
   var st='',sn='';
-  if(p.storage&&p.storage.v){ st=esc(String(p.storage.v)); sn='the register record\u2019s own line'; }
-  else if(f.storage&&f.storage.v){ st=esc(String(f.storage.v)); sn='as this record holds it'; }
+  if(p.storage&&p.storage.v){ st=esc(normTemp(String(p.storage.v))); sn='the register record\u2019s own line'; }
+  else if(f.storage&&f.storage.v){ st=esc(normTemp(String(f.storage.v))); sn='as this record holds it'; }
   else st='<span class="rbnull">Not established. '+esc((p.storage&&p.storage.reason)||(f.storage&&f.storage.reason)||'no source states it')+'</span>';
   rows.push({k:'Storage',v:st,n:sn});
   /* the dissolution method: the record's, and where it holds none the block's
@@ -8546,7 +8592,7 @@ function refBlock(a){
       h+=rbField('Strengths',ff.availableStrengths);
       h+=rbField('Packaging',ff.packaging);
       h+=rbField('Shelf life',ff.shelfLife);
-      h+=rbField('Storage',ff.storage);
+      h+=rbStorageField('Storage',ff.storage);
       h+=rbField('Dissolution',ff.dissolution);
       if(ff.labData&&ff.labData.v!=null) h+=rbField('Lab data',ff.labData);
       h+='</div></details>';
@@ -8634,7 +8680,7 @@ is no EDA record number to name as the card's source. */
     h+=rbField('Packaging',f.packaging);
     h+=rbField('Shelf life',f.shelfLife);
   }
-  h+=rbField('Storage, as this record holds it',f.storage);
+  h+=rbStorageField('Storage, as this record holds it',f.storage);
   h+=rbField('Dissolution, as this record holds it',f.dissolution);
   if(f.labData&&f.labData.v!=null) h+=rbField('Lab data',f.labData);
   h+='</div>';
@@ -10374,6 +10420,19 @@ function mergedUI(a){
   /* 3. unwrap the one wrapper the card's sections were built inside */
   var mb=host.querySelector(':scope > .mbline');
   if(mb){
+    /* THE LABEL AND THE SENTENCE IT INTRODUCES ARE ONE LINE, so they are
+       wrapped together and travel to the same tab. Moved out on its own, the
+       <b>Mass balance check:</b> label was read by the tab classifier as a bare
+       <b> beginning "mass balance" and sent to Calculation & trace, while the
+       sentence after it stayed in Composition: the calc tab printed a label with
+       nothing after it, on screen and on the sheet, and Composition printed the
+       sentence starting mid-thought. */
+    var _lb=mb.firstChild;
+    if(_lb&&_lb.nodeType===1&&_lb.tagName==='B'&&/^mass balance/i.test(String(_lb.textContent||''))&&_lb.nextSibling&&_lb.nextSibling.nodeType===3){
+      var _sn=_lb.nextSibling, _pair=document.createElement('span'); _pair.className='mdtxt';
+      mb.insertBefore(_pair,_lb);
+      _pair.appendChild(_lb); _pair.appendChild(_sn);
+    }
     while(mb.firstChild){
       var n=mb.firstChild;
       /* a bare text node would fall outside every panel and read as an

@@ -1788,6 +1788,11 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      printed before this line existed, and the date it would add is a claim
      about the screen copy, not about the sheet that was already approved */
   #card .rhead .srccheck{display:none!important}
+  /* the caption over the card's first strip is a screen control's label: it says
+     where the reader is, not what the sheet holds, and on paper it read as a
+     heading over the sentence that follows it. The sentence stays; the caption
+     goes, like every other control on this sheet. */
+  #card .rhead .firststrip .fsh b{display:none!important}
   td.act,th.act{display:none!important}
   /* the expander and the fold marker are drawn as ::after content, so they are
      switched off here rather than removed from the DOM */

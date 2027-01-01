@@ -16,7 +16,7 @@ var RISKNOTES={
     "s": "USP-NF, Acetaminophen Tablets, currently official as of 1 Oct 2021 — Impurities, Organic Impurities, Table 3. USP-NF Online, USPNF 2026 Issue 6 (published 29 May 2026)."
    },
    {
-    "t": "The document’s ten-minute release figures cannot be set against the monograph’s thirty-minute Q",
+    "t": "The document’s ten-minute release figures cannot be set against the monograph’s thirty-minute Q of 80%",
     "d": "This record’s caution prints the document’s own results: formula No. 1 releases 84% at ten minutes, and No. 2, with the binder at 20 mg instead of 35 mg, the disintegrant at 15 mg instead of 21 mg and 15 mg of PEG 6000 added, releases 73%. The monograph for this dosage form sets its dissolution criterion as not less than 80% (Q) at 30 min, in pH 5.8 phosphate buffer 900 mL, Apparatus 2 at 50 rpm. The times differ, and the document’s ten-minute figure is printed on this card without its medium, so 84% cannot be read as passing the compendial criterion and 73% cannot be read as failing it. <i>What this does not claim:</i> that this formula passes, or that the document measured under the compendial conditions.",
     "s": "Generic Drug Formulations (BASF), Paracetamol Tablets 500 mg, formulae No. 1 and No. 2 (2nd ed. 1998); USP-NF, Acetaminophen Tablets, currently official as of 1 Oct 2021 — Performance Tests, Dissolution <711>."
    },
