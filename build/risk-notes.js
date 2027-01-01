@@ -133,12 +133,12 @@ var RISKNOTES={
   ]
  },
  "ciprofloxacin": {
-  "lead": "The composition is EP 1 207 857 B1, Example 4, Table IX, the 500 mg column, printed in milligrams per tablet and used as printed.",
+  "lead": "The composition is EP 1 207 857 B1, Example 6, Table IX, the 500 mg column, printed in milligrams per tablet and used as printed.",
   "items": [
    {
     "t": "The composition carries no polyvalent-metal filler, and that is the point of the entry",
     "d": "Ciprofloxacin chelates calcium, magnesium, iron and aluminium, and the record’s caution says a calcium phosphate filler or a talc carrying metal traces can quietly reduce the absorbed fraction. The rows here are the hydrochloride monohydrate, sodium carboxymethyl starch, maltodextrin, silicon dioxide, magnesium stearate and an Opadry coat: the lubricant’s 6 mg is a lubricant level, not a filler, and the caution draws that line itself. <i>What this does not claim:</i> that this composition avoids chelation in a patient.",
-    "s": "EP 1 207 857 B1, Example 4, Table IX, 500 mg column (the composition); this record’s caution and its pH-stability field."
+    "s": "EP 1 207 857 B1, Example 6, Table IX, 500 mg column (the composition); this record’s caution and its pH-stability field."
    },
    {
     "t": "The monograph’s dissolution medium is the one where this drug dissolves most easily",
@@ -360,7 +360,7 @@ var RISKNOTES={
   {
    "t": "The only dissolution result the document reports is the acid stage: 6% at 120 minutes against a limit of 10%",
    "d": "The document reports one test at pH 1.0 (0.1 N HCl) on the capsules, mean of six, 6% released after 120 minutes against a maximum of 10% after 120 minutes (Ph. Eur.). That is the enteric film holding in acid. <i>What this does not establish:</i> the release in buffer after the acid stage, which is where an enteric capsule has to deliver the dose; no such figure is in the document or on this card.",
-   "s": "WO 2013/186191 A1, Example 1 — the single dissolution test the document reports."
+   "s": "WO 2013/186191 A1, Example 2 — the single dissolution test the document reports."
   },
   {
    "t": "The fill weight is printed as 187.5 g, not mg, and the card prints it as the document gives it",

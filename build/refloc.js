@@ -1784,6 +1784,484 @@ var REFLOC_READ_IIID_20261231={
     }
   }
 })();
+var REFLOC_READ_OPEN_SET_20261231={
+ "ibuprofen": {
+  "s-5rwx27exur": {
+   "loc": "",
+   "what": "openFDA set 00653b7c is Ibuprofen Dye Free, Drug Facts, ibuprofen USP 200 mg per tablet.",
+   "read": "2026-12-31"
+  },
+  "s-918aedb8af": {
+   "loc": "Table 1",
+   "what": "Header 01-Dec-2016; assay 90.0%-110.0% and Table 1 (related compound J 0.2, related compound C 0.25, unspecified 0.2, total 1.5) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "metronidazole": {
+  "s-4mp5patpjf": {
+   "loc": "",
+   "what": "Patent number and subject are right; the patent's own title is \"Formulations of metronidazole for the treatment of pouchitis\".",
+   "read": "2026-12-31"
+  },
+  "s-c97f554ff4": {
+   "loc": "",
+   "what": "HPRA Flagyl 400 mg Tablets SmPC prints the description, packaging, three-year shelf life, storage sentence and seven excipients as the card has them.",
+   "read": "2026-12-31"
+  },
+  "s-77f2ca684c": {
+   "loc": "Table 1",
+   "what": "Same Metronidazole Tablets document as the metronidazole-200 card, header 01-Aug-2023; assay and Table 1 match.",
+   "read": "2026-12-31"
+  }
+ },
+ "metronidazole-200": {
+  "s-zbs5tf2fgp": {
+   "loc": "Table 1",
+   "what": "Table 1 prints maize starch as single figures (30 g at 40%, 7.5 g at 10%, 3.75 g at 5% for batch I) with no ranges.",
+   "read": "2026-12-31"
+  },
+  "s-4mp5patpjf": {
+   "loc": "",
+   "what": "Same document as entry 10: number right, card labels it by subject rather than by title.",
+   "read": "2026-12-31"
+  },
+  "s-77f2ca684c": {
+   "loc": "Table 1",
+   "what": "Header 01-Aug-2023; assay 90.0%-110.0% and Table 1 names Tinidazole related compound A 0.5 with total 2.0, so the card's tinidazole wording is the monograph's own.",
+   "read": "2026-12-31"
+  }
+ },
+ "omeprazole": {
+  "s-eb35edc289": {
+   "loc": "",
+   "what": "The profile is Losec 20 mg hard gastro-resistant capsules, PL 45043/0101, with the bottle, blister, three-year and 30 C sentences the card quotes.",
+   "read": "2026-12-31"
+  },
+  "s-35aa598899": {
+   "loc": "Table 3",
+   "what": "Header reads Official Prior to 2013; assay 90.0%-110.0% and Table 3 (F and G 0.5, 5-methoxy-1H-benzimidazole-2-thiol 0.5, other individual 0.5, total 2.0) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "atorvastatin-80": {
+  "s-7ahvdnzfta": {
+   "loc": "",
+   "what": "Title and the 2010 publication date (2010-09-07) are as printed.",
+   "read": "2026-12-31"
+  },
+  "s-d5387d9902": {
+   "loc": "Table 4",
+   "what": "Header 01-Sep-2023; assay 94.5%-105.0% and Table 4's eight limits, total 4.0, all match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "losartan": {
+  "s-zyxkzjwid4": {
+   "loc": "Example 1",
+   "what": "Example 1 is \"Formulations of Losartan Potassium Tablets (100 mg)\" and Table 1 prints that tablet.",
+   "read": "2026-12-31"
+  },
+  "s-491dab8811": {
+   "loc": "Table 4",
+   "what": "Header 01-Aug-2023; assay 95.0%-105.0% and Table 4 (1H-dimer 0.5, 2H-dimer 0.5, total 1.0) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "amoxicillin": {
+  "s-0625c1d726": {
+   "loc": "",
+   "what": "EMA Article 30 Annex III prints the 500 mg capsule packaging list, three-year shelf life, 25 C storage and the excipients the card carries.",
+   "read": "2026-12-31"
+  },
+  "s-96f0a9c97f": {
+   "loc": "",
+   "what": "Header 01-Nov-2021; assay 90.0%-120.0% and the microbial limits 10^3 cfu/g and 10^2 cfu/g match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "vitamind3": {
+  "s-nph3a7xgna": {
+   "loc": "",
+   "what": "JRS Pharma formulation handbook 4282-068 is Vitamin D3 direct compression and the PDF prints no date.",
+   "read": "2026-12-31"
+  },
+  "s-a98adee4c2": {
+   "loc": "",
+   "what": "Header 01-Aug-2018; assay Acceptance criteria 90.0%-115.0%, the card's unusual upper limit.",
+   "read": "2026-12-31"
+  }
+ },
+ "amlodipine-10": {
+  "s-22eb749932": {
+   "loc": "Example 1",
+   "what": "Example 1 batch gives the six percentages the card carries (4.96, 29.86, 0.54, 60.71, 2.86, 1.07).",
+   "read": "2026-12-31"
+  },
+  "s-db48944890": {
+   "loc": "Table 1",
+   "what": "Header 01-May-2021; assay 90%-110% and Table 1 (A 1.0, lactose adduct 0.5, glucose/galactose adduct 0.5, unspecified 0.2, total 1.5, counterion excluded) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "cefuroxime": {
+  "s-6aaccc65a3": {
+   "loc": "section 11",
+   "what": "CEFTIN NDA 050605 label section 11 prints the eleven inactive ingredients and section 16 the 250 mg, 20-tablet bottle, NDC 0173-0387-00 and 15-30 C storage.",
+   "read": "2026-12-31"
+  },
+  "s-e8d6fd18bc": {
+   "loc": "Example 1",
+   "what": "Example 1 A prints the 500 mg core composition the card says the record does not print.",
+   "read": "2026-12-31"
+  },
+  "s-e5fec6d681": {
+   "loc": "Table 4",
+   "what": "Header 01-Aug-2017; assay 90.0%-110.0% and Table 4 (cefuroxime 0.70, lactone 0.30, delta-3 1.20, E-isomers 1.0, other individual 0.30, total 3.0) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "clarithromycin": {
+  "s-3885d7c3c6": {
+   "loc": "Example 1",
+   "what": "Example 1 is the clarithromycin matrix and the patent describes that matrix as controlling release over 24 hours.",
+   "read": "2026-12-31"
+  },
+  "s-11e6c8e600": {
+   "loc": "",
+   "what": "Header 01-Aug-2016; assay 90.0%-110.0%, the organic impurities criteria and Loss on Drying NMT 6.0% all match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "sitagliptin": {
+  "s-3aa57b7441": {
+   "loc": "Example 9",
+   "what": "Examples 5-7 are compositions 5-7 and Example 9 synthesises sitagliptin hydrochloride monohydrate; the composition tables themselves were not read.",
+   "read": "2026-12-31"
+  },
+  "s-0085f2cae0": {
+   "loc": "Table 2",
+   "what": "Header 01-Apr-2024; assay 95.0%-105.0% and Table 2 confirm the four limits the card prints, though the table also names phenylcrotonyl analog 0.2% and styrylacetyl analog 0.2% which the card omits.",
+   "read": "2026-12-31"
+  }
+ },
+ "ketoprofen": {
+  "s-6c05ef53cd": {
+   "loc": "",
+   "what": "ANM Romania RCP 6448 prints the \"100\"-marked film-coated tablet, the eight excipients, three years, no special storage conditions and 2 PVC/Al blisters of 15.",
+   "read": "2026-12-31"
+  }
+ },
+ "esomeprazole": {
+  "s-6e373b62ec": {
+   "loc": "",
+   "what": "Examples 1 and 2 print esomeprazole 40 and 20 mg as the free acid.",
+   "read": "2026-12-31"
+  },
+  "s-2dcbe110b0": {
+   "loc": "",
+   "what": "Header 01-Nov-2026; assay 90.0%-110.0% matches, and the card claims nothing else from this monograph.",
+   "read": "2026-12-31"
+  }
+ },
+ "pantoprazole": {
+  "s-ced2d794a1": {
+   "loc": "",
+   "what": "Tablets I core prints 10.0, 42.7, 50.0, 4.0 and 3.2 mg as the card carries them.",
+   "read": "2026-12-31"
+  },
+  "s-2d8117dcbe": {
+   "loc": "Table 2",
+   "what": "Header 01-Oct-2025; assay 90.0%-110.0% and Table 2 (D and F 0.5, A 0.5, B 0.3, other individual 0.2, total 1.0, threshold 0.1%) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "rosuvastatin": {
+  "s-4a1bbd2b7d": {
+   "loc": "",
+   "what": "Examples 9, 10 and 11 are each a w/w percentage composition table.",
+   "read": "2026-12-31"
+  },
+  "s-b394ae89c7": {
+   "loc": "Table 2",
+   "what": "Header 01-Aug-2024; unspecified 0.2%, total 3.6% and threshold 0.1% are right, but related compound A carries no limit in Table 2 (footnote b: information only, not in the total).",
+   "read": "2026-12-31"
+  }
+ },
+ "simvastatin": {
+  "s-j7rov4k52a": {
+   "loc": "Table IV",
+   "what": "The citation matches and the paper has the Stability study section and Table IV.",
+   "read": "2026-12-31"
+  },
+  "s-0cfeb3e58d": {
+   "loc": "Table 2",
+   "what": "Header 01-Dec-2019; assay 90.0%-110.0% and Table 2 (tenivastatin 1.0, individual unspecified 0.5, total 2.0) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "lacosamide-gr": {
+  "s-d246ec4ddb": {
+   "loc": "Table 1",
+   "what": "Table 1 prints MCC 40-90 mg (LGT8 75), povidone K-30 15 mg in all nine, HPMC K15M 50-70, Kollidon SR 50-60, bicarbonate 35-55, citric acid 5 and stearate 5 in all nine.",
+   "read": "2026-12-31"
+  },
+  "s-80df2caff8": {
+   "loc": "",
+   "what": "Header 01-Oct-2022; it is the plain Lacosamide Tablets monograph (assay 90.0%-105.0%, dissolution in 0.1 N HCl), so it does not describe a gastro-retentive tablet.",
+   "read": "2026-12-31"
+  }
+ },
+ "aescin-deas-gel": {
+  "s-8856125170": {
+   "loc": "",
+   "what": "CosIng 39780 prints LAVANDULA ANGUSTIFOLIA HERB OIL with the function PERFUMING.",
+   "read": "2026-12-31"
+  },
+  "s-ccea0e0322": {
+   "loc": "",
+   "what": "The Gattefossé page prints the card sentence word for word and is the macrogol-8 grade.",
+   "read": "2026-12-31"
+  },
+  "s-9bdcb48a3c": {
+   "loc": "section 5.1",
+   "what": "EMA/CHMP/CVMP/QWP/496873/2018 section 5.1 prints \"Water is the most commonly used excipient in medicinal products\".",
+   "read": "2026-12-31"
+  },
+  "s-aa1eaac48f": {
+   "loc": "",
+   "what": "The FDA draft guidance of that title is dated October 2022 and marked DRAFT GUIDANCE.",
+   "read": "2026-12-31"
+  },
+  "s-2f7d544ab2": {
+   "loc": "",
+   "what": "PubChem CID 338 prints pKa 2.97 with no temperature and a second entry gives 2.98 at 20 C.",
+   "read": "2026-12-31"
+  },
+  "s-05698ba77a": {
+   "loc": "",
+   "what": "PubChem CID 8021 prints 55.5 C from the Merck Index with no pressure and 131.9 F at 760 mmHg from the NTP 1992 record.",
+   "read": "2026-12-31"
+  }
+ },
+ "semaglutide": {
+  "s-04f1862c2b": {
+   "loc": "p.16",
+   "what": "Page 16 prints the 2.5 to 40 mg range tested and the 3, 7 and 14 mg amounts selected.",
+   "read": "2026-12-31"
+  },
+  "s-dbfc418381": {
+   "loc": "section 6.1",
+   "what": "Rybelsus SmPC section 6.1 lists salcaprozate sodium and magnesium stearate.",
+   "read": "2026-12-31"
+  }
+ },
+ "berberine-500": {
+  "s-mbwdqc2ys2": {
+   "loc": "",
+   "what": "Title, 2005 publication and the dispersible-tablet subject are as printed.",
+   "read": "2026-12-31"
+  }
+ },
+ "berberine-100-marketed": {
+  "s-mbwdqc2ys2": {
+   "loc": "",
+   "what": "Same document: title, 2005 publication and subject are as printed.",
+   "read": "2026-12-31"
+  }
+ },
+ "berberine-300": {
+  "s-mbwdqc2ys2": {
+   "loc": "",
+   "what": "Same document: title, 2005 publication and subject are as printed.",
+   "read": "2026-12-31"
+  }
+ },
+ "berberine-combo": {
+  "s-mbwdqc2ys2": {
+   "loc": "",
+   "what": "Same document: title, 2005 publication and subject are as printed.",
+   "read": "2026-12-31"
+  }
+ },
+ "paracetamol": {
+  "s-dffa7794bc": {
+   "loc": "Table 3",
+   "what": "Header reads Official as of 01-Oct-2021; assay Acceptance criteria 90.0%-110.0% and Table 3 (4-aminophenol 0.15, any unspecified 0.15, total 0.60) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "diclofenac": {
+  "s-530beaa4bd": {
+   "loc": "Table 2",
+   "what": "Header 01-May-2016; assay 90.0%-110.0% and Dissolution Tolerances NLT 75% (Q), which is the 75% the card now prints.",
+   "read": "2026-12-31"
+  }
+ },
+ "ciprofloxacin": {
+  "s-1004df54a7": {
+   "loc": "Table 1",
+   "what": "Header 01-Aug-2017; assay 90.0%-110.0% and Table 1 (ethylenediamine analog 0.5, 7-chloro-6-piperazinyl analog 0.3, chlorociprofloxacin 0.3, unspecified 0.2, total 1.0) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "azithromycin-250": {
+  "s-92461fa694": {
+   "loc": "",
+   "what": "Header reads Official Prior to 2013; assay 90.0%-110.0% and Water Determination Method I NMT 5.0% under Specific Tests match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "glimepiride": {
+  "s-4d956acc48": {
+   "loc": "Table 1",
+   "what": "Header 01-May-2018; assay 90.0%-110.0% and Table 1 (B 2.5, C 0.5, other individual 0.5, total excluding B 1.0, including B 3.5, threshold 0.1%) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "telmisartan": {
+  "s-cf27600e83": {
+   "loc": "",
+   "what": "Header 01-Nov-2023; assay 90.0%-110.0% and the organic impurities criterion NMT 0.2% of any individual impurity match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "levofloxacin": {
+  "s-3f278dc8ad": {
+   "loc": "Table 2",
+   "what": "Header 01-May-2021; assay 90.0%-110.0% and Table 2's six limits (0.3, 0.7, 0.3, 0.7, 0.2, total 1.0) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "valsartan": {
+  "s-b708e5e227": {
+   "loc": "Table 1",
+   "what": "Header 01-May-2023; assay 95.0%-105.0% and Table 1 (unspecified 0.2, total 0.4) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "valsartan-hctz": {
+  "s-53665ac999": {
+   "loc": "",
+   "what": "Header 01-Aug-2023; assay 90.0%-110.0% and the organic impurities sentence (1.0% benzothiadiazine related compound A, 0.2% any other, 1.3% total) match.",
+   "read": "2026-12-31"
+  }
+ },
+ "losartan-100": {
+  "s-491dab8811": {
+   "loc": "Table 4",
+   "what": "Same Losartan Potassium Tablets document as the losartan card, header 01-Aug-2023; assay 95.0%-105.0% and Table 4 match.",
+   "read": "2026-12-31"
+  }
+ },
+ "lacosamide-sr": {
+  "s-80df2caff8": {
+   "loc": "",
+   "what": "Same Lacosamide Tablets document, header 01-Oct-2022, with no sustained-release procedure, so it does not describe this record.",
+   "read": "2026-12-31"
+  }
+ },
+ "hctz": {
+  "s-4ee1f466ba": {
+   "loc": "",
+   "what": "Header reads Official Prior to 2013; assay 90.0%-110.0% and the single organic impurities criterion NMT 1.0% against Benzothiadiazine Related Compound A match.",
+   "read": "2026-12-31"
+  }
+ },
+ "azithromycin": {
+  "s-f20231d0f2": {
+   "loc": "Table 2",
+   "what": "Header 01-Apr-2025; assay 90.0%-110.0% and Table 2's nine limits with total 5.0 and threshold 0.1% match the card.",
+   "read": "2026-12-31"
+  },
+  "s-92461fa694": {
+   "loc": "",
+   "what": "Azithromycin Capsules is official prior to 2013 and carries a Performance Tests Dissolution <711> section with a pH 6.0 phosphate buffer method, as this entry states.",
+   "read": "2026-12-31"
+  }
+ },
+ "bisoprolol": {
+  "s-a9ba2d41ab": {
+   "loc": "",
+   "what": "Header 01-Apr-2026; assay 90.0%-105.0% matches the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "doxycycline": {
+  "s-57218cf131": {
+   "loc": "Table 2",
+   "what": "Header 01-Jul-2022; assay 90.0%-120.0% and Table 2 (4-epidoxycycline 1.0, unspecified 0.5, total 2.0) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "cetirizine": {
+  "s-d9d0bb7503": {
+   "loc": "Table 1",
+   "what": "Header 01-Oct-2024; assay 90.0%-110.0% and Table 1 (lactose ester 0.5, unspecified 0.2, total 1.0) match, though the table also lists cetirizine ethanol 0.4% which the card omits.",
+   "read": "2026-12-31"
+  }
+ },
+ "desloratadine": {
+  "s-5b1280b267": {
+   "loc": "Table 2",
+   "what": "Header 01-May-2018; assay 93.0%-105.0% and Table 2 (related compound F 0.30, unspecified 0.2, total 0.50, disregard below 0.05%) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "enalapril": {
+  "s-59a0ab2044": {
+   "loc": "",
+   "what": "Header 01-Oct-2026; assay 90.0%-110.0% and the criterion NMT 5.0% for the sum of all impurities including enalaprilat and enalapril diketopiperazine match.",
+   "read": "2026-12-31"
+  }
+ },
+ "carvedilol": {
+  "s-061484d228": {
+   "loc": "",
+   "what": "Header 01-Feb-2024; assay 90.0%-110.0% and the organic impurities criteria (individual 0.2%, total 1.0%) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "atorvastatin": {
+  "s-d5387d9902": {
+   "loc": "",
+   "what": "Same Atorvastatin Calcium Tablets document, header 01-Sep-2023, which is the date this entry states.",
+   "read": "2026-12-31"
+  }
+ },
+ "letrozole": {
+  "s-d2c63a2163": {
+   "loc": "Table 2",
+   "what": "Header 01-May-2016; assay 95.0%-105.0% and Table 2 (unspecified 0.1, total unspecified 0.3, disregard below 0.05%) match the card.",
+   "read": "2026-12-31"
+  }
+ },
+ "amlodipine": {
+  "s-db48944890": {
+   "loc": "Table 1",
+   "what": "Same Amlodipine Besylate Tablets document as the amlodipine-10 card, header 01-May-2021; assay and Table 1 match.",
+   "read": "2026-12-31"
+  }
+ },
+ "metformin": {
+  "s-w3eujyjuwj": {
+   "loc": "",
+   "what": "Header 01-May-2020; assay 95.0%-105.0%, Any individual impurity NMT 0.1% and Total impurities NMT 0.6% all match the card.",
+   "read": "2026-12-31"
+  }
+ }
+};
+(function(){
+  for(var k in REFLOC_READ_OPEN_SET_20261231){
+    REFLOC[k]=REFLOC[k]||{};
+    for(var s in REFLOC_READ_OPEN_SET_20261231[k]){
+      var add=REFLOC_READ_OPEN_SET_20261231[k][s], cur=REFLOC[k][s]||{};
+      cur.read=add.read;
+      if(!cur.loc) cur.loc=add.loc;
+      if(!cur.what) cur.what=add.what;
+      REFLOC[k][s]=cur;
+    }
+  }
+})();
 var REFLOC_MISSING=[
  {"record": "losartan", "id": "s-5bjtwe76lg",
   "why": "opened in the browser: it is a dissolution-method validation study for 50 mg losartan capsules, and no figure on the card is taken from it (the card's dissolution conditions come from the USP database), so no locator was recorded"},

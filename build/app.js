@@ -9299,6 +9299,18 @@ function srcCheckedText(id){
     var docs=(rec.document?[rec.document]:[]).concat(rec.documents||[]);
     var best='';
     docs.forEach(function(d){ var v=d&&d.accessed; if(v&&String(v)>best) best=String(v); });
+    /* A document that was opened and checked after it was downloaded was read
+       on the day of the check, so the header may not claim the sources were
+       last retrieved before the dates printed under it. The verification dates
+       are the record's own (build/refloc.js, and the day an entry's sentence
+       records); the header takes the newest of them when it is later than the
+       newest retrieval date. The per-document `accessed` is left as it is: it
+       says when the file was downloaded, a different fact, and the source
+       panel prints it as such. */
+    try{
+      var loc=(typeof REFLOC!=='undefined'&&REFLOC)?REFLOC[String(id)]:null;
+      if(loc) for(var s in loc){ var r=loc[s]&&loc[s].read; if(r&&String(r)>best) best=String(r); }
+    }catch(e){}
     if(!best) return none;
     return {date:best, text:'Sources last retrieved '+vfLongDate(best)+'.'};
   }catch(e){ return none; }
