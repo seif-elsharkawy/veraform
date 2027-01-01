@@ -87,3 +87,6 @@ The chips sit in each row's detail row (`tr.det`), which is `display:none` until
     node build/measure-conflicts.mjs [--out /tmp/conflicts.json] [--shots DIR] [--ids a,b,c]
 
 Opens every record, reads the reference block on the card, and prints how many records carry a reference state, how many render a reference block, how many render the conflict block that names the sources, and every record that draws no conflict block, with its reference state - so a record that simply carries no conflict entries is visible next to one that lost its heading. The per-record JSON holds each block's state, heading and entries in order, which is what makes a before-and-after comparison a list of records rather than a number.
+
+## Build cross-check
+A clean build of 2d30af5 here reproduces the pusher's md5 exactly (ccf2b7ad05bab788ae901514e1817603), so the two toolchains agree; the 1 Jan divergence came from my working copy differing from the commit, not from terser or node. Rebuild from a clean checkout of the commit before comparing hashes.

@@ -9403,12 +9403,30 @@ function tabHint(){
        inside the Cautions disclosure, and a reader who never opens it does not
        learn it is there. The counts come from the block's own computation, so
        this line cannot claim a number the block does not print. */
+    /* THE TRIALS TAB SAYS WHAT A READER CAN DO. Comparing two saved trials side
+       by side is built, but the manager that offers it draws nothing until a
+       trial is saved, so a reader with none never learns it is there. This is
+       text on the tab's own line, written by every render: not a node put into
+       the panel afterwards, which the section pass sweeps into a section and a
+       re-render throws away. The count is read from this record's own stored
+       trials, so it cannot carry another record's number, and the sentence
+       leads with the capability rather than with an absence. */
+    if(name==='Trials'){
+      try{
+        var tid=(window.S&&window.S.id)?String(window.S.id):'';
+        var tn=0; if(tid&&typeof trialsFor==='function') tn=(trialsFor(tid)||[]).length;
+        var tail=(tn===0)?'none saved on this record yet.'
+                :(tn===1)?'1 saved on this record, and a second one makes the comparison.'
+                :(tn+' saved on this record.');
+        txt+=' Two saved trials can be compared side by side here, each shown with the version of the composition it was run on; '+tail;
+      }catch(e){}
+    }
     if(name==='Risk assessment'){
       try{
         var c=window.__excintCounts, cur=(window.S&&window.S.id)?String(window.S.id):'';
         if(c&&c.total&&(!cur||c.id===cur)){
-          txt+=' Compatibility, per excipient for all '+c.total+' of them, '+c.lim+
-               ' with a limitation stated in this record\u2019s sources, is inside Cautions.';
+          txt+=' Compatibility, per excipient for all '+c.total+' of them ('+c.lim+
+               ' with a limitation), is inside Cautions.';
         }
       }catch(e){}
     }
@@ -9419,6 +9437,20 @@ function tabHint(){
     var st=host.querySelector('.stickstack');
     var ref=st||bar;
     if(el.previousElementSibling!==ref||el.parentNode!==host) host.insertBefore(el,ref.nextSibling);
+    /* THE LINE MUST NOT LAND BEHIND THE BAR. The tab bar is sticky and a tab
+       switch scrolls the pane, so the first line under the bar ends up under it:
+       present in the DOM, invisible to the reader, its top sliced off. Nudge the
+       pane by the overlap so the sentence sits clear of the bar. It only fires
+       when the pane is already scrolled and the line is inside the bar, so a
+       reader at the top of a tab is never moved. */
+    try{
+      var pr=host.closest?host.closest('.paneR'):null;
+      if(pr&&pr.scrollTop>0){
+        var br=bar.getBoundingClientRect(), hr=el.getBoundingClientRect();
+        var gap=hr.top-br.bottom;
+        if(gap<6) pr.scrollTop=Math.max(0,pr.scrollTop-(6-gap));
+      }
+    }catch(e){}
   }catch(e){}
 }
 window.tabHint=tabHint;
