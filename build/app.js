@@ -1994,7 +1994,7 @@ function chemBlock(a){
   h+=_row('logP',_val(c.logp)+_spread(c.logpSpread));
   /* XLogP3 is a computed value and prints as one: it never stands in for a
      measured log P, so it gets its own row and says what computed it */
-  if(c.xlogp3) h+=_row('XLogP3 (computed)',('<div class="val">'+esc(c.xlogp3.v)+'</div><div class="src">'+esc((c.xlogp3.s||[])[0]||'computed')+'</div>'));
+  if(c.xlogp3) h+=_row('XLogP3 (computed)',('<div class="val">'+esc(c.xlogp3.v)+'</div><div class="src">'+esc((c.xlogp3.s||[])[0]||'computed')+' \u2014 the version number in that source is the model\u2019s version, not a second value.</div>'));
   h+=_row('logD at a stated pH','');
   h+=_row('Melting point',_val(c.mp));
   h+=_row('Polymorphic forms',_val(c.poly));
@@ -2914,6 +2914,78 @@ function renderCard(){
        a value; it exists but is empty and says which kind of empty; or it does
        not apply to this dosage form and is not rendered at all. BCS is an oral
        solid's classification, so a gel does not show the field. */
+/* ---- his point nine: the active's own properties, in Properties ----------
+   The chemical record already exists on this card - formula, molecular weight,
+   pKa, logP, XLogP3, melting point, polymorphic forms, solubility - and it prints
+   in the chemical-properties block on the Sources tab. The Properties tab showed
+   the dose, the solubility in words, the pH, the challenge and the process, and
+   none of the numbers, which is exactly the complaint his point nine makes. These
+   rows are read from the same record with the same source strings, not retyped:
+   a value that disagrees with the Sources block would be a second version of the
+   same fact, and this card already has one of those too many. */
+function propsChemRows(a){
+  var out='';
+  try{
+    var rows0=(a.formula&&a.formula.length)?a.formula:((a.capsule&&a.capsule.formula)||[]);
+    var act=rows0.filter(function(r){ return /^active/i.test(String(r[1]||'')); });
+    var keys=act.map(function(r){ return chemSlug(r[0]); });
+    if(!keys.length) keys.push(chemSlug(String(a.name||'').split(/\s+(?:\d|\()/)[0]));
+    var seen={};
+    keys.forEach(function(k,i){
+      var e=(typeof chemLookup==='function')?chemLookup(k):null;
+      if(!e) return;
+      var key=String(e.cid||e.name||k);
+      if(seen[key]) return; seen[key]=1;
+      var nm=String(e.name||(act[i]?act[i][0]:k));
+      out+='<div><b>Molecular weight, '+esc(nm)+'</b>'+
+           ((e.formula||e.mw)?('<div class="val">'+esc((e.formula||'-')+' \u00b7 '+(e.mw||'-')+' g/mol')+'</div><div class="src">PubChem CID '+esc(String(e.cid||'-'))+', computed formula and molecular weight</div>'):'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+      /* A pKa PRINTED UNDER THE WRONG SUBSTANCE'S NAME IS A NUMBER SOMEBODY ACTS
+         ON. The aescin entry carries salicylic acid's pKa with a note that says
+         PubChem holds none for aescin; printed in one row, a skimmer reads 2.97
+         as aescin's. So a value that names another substance is split: the
+         active's row says there is none and quotes the note, and the other
+         substance gets its own row with its own label. */
+      var pkaOut='', pkaOther='';
+      (e.pka||[]).forEach(function(it){
+        var v=String(it.v||'');
+        if(v.indexOf(';')>0){
+          var left=v.slice(0,v.indexOf(';')), note=v.slice(v.indexOf(';')+1).trim();
+          var cut=left.lastIndexOf(', ');
+          var val=(cut>0)?left.slice(0,cut):left, sub=(cut>0)?left.slice(cut+2):'';
+          pkaOut+='<div class="val">Not stated in the sources consulted. '+esc(note)+'</div>';
+          if(sub) pkaOther+='<div class="val">'+esc(val)+'</div><div class="src">'+esc(sub)+(it.s&&it.s[0]?(', '+esc(it.s[0])):'')+'</div>';
+        } else {
+          pkaOut+='<div class="val">'+esc(v)+'</div><div class="src">'+esc(_src(it))+'</div>';
+        }
+      });
+      out+='<div><b>pKa, '+esc(nm)+'</b>'+(pkaOut||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+      if(pkaOther) out+='<div><b>pKa, the acid this record\u2019s counter-ion comes from</b>'+pkaOther+'</div>';
+      out+='<div><b>logP, '+esc(nm)+'</b>'+(_val(e.logp)||'<div class="na">Not stated in the sources consulted.</div>')+
+           ((e.xlogp3&&e.xlogp3.v)?('<div class="val">XLogP3 (computed) '+esc(e.xlogp3.v)+'</div><div class="src">'+esc((e.xlogp3.s||[])[0]||'computed')+' \u2014 the version number in that source is the model\u2019s version, not a second value.</div>'):'')+'</div>';
+      out+='<div><b>Melting point, '+esc(nm)+'</b>'+(_val(e.mp)||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+      out+='<div><b>Polymorphic forms, '+esc(nm)+'</b>'+(_val(e.poly)||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+    });
+    /* the salt is a property of the row this record carries, not of the
+       substance: it prints as the row names it, with the row as its source */
+    if(act.length){
+      var salt='';
+      act.forEach(function(r){
+        salt+='<div class="val">'+esc(String(r[0]))+'</div><div class="src">The active as this record\u2019s own composition row names it.</div>';
+      });
+      out+='<div><b>Salt or form carried</b>'+salt+'</div>';
+    }
+    /* incompatibilities are not a property of the substance alone: they are what
+       this record\u2019s sources say about it in this formula, and they are written
+       out in Risk assessment. The count is read from the record, not typed. */
+    var nca=0;
+    try{ nca=(a.cautions||[]).length; }catch(e){ nca=0; }
+    out+='<div><b>Incompatibilities</b><div class="val">'+
+      (nca?('This record carries '+nca+' caution'+(nca===1?'':'s')+' about the excipients and the vehicle; the per-excipient compatibility block is inside Cautions on the Risk assessment tab.')
+          :'This record carries no cautions, so nothing here is claimed either way.')+
+      '</div><div class="src">Read from this record\u2019s own cautions, not from a compatibility study: this tool holds no measured interaction data for this record.</div></div>';
+  }catch(err){}
+  return out;
+}
     var _props=[['Usual dose',a.dose],['Solubility',a.sol],[S.form==='gel'?'pH target':'pH stability',(S.form==='gel'&&typeof window.phTargetSentence==='function')?(window.phTargetSentence(a)||a.ph):a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
     if(S.form!=='gel') _props.unshift(['BCS class',a.bcs]);
     _props.forEach(function(x){
@@ -2930,6 +3002,7 @@ function renderCard(){
       var _isPH=(x[0]==='pH target'||x[0]==='pH stability');
       h+='<div><b>'+esc(x[0])+'</b>'+((_isPH&&window.phSentenceHtml)?window.phSentenceHtml(a,_val):esc(_val))+'</div>';
     });
+    h+=propsChemRows(a);
     h+='</div></div></details>';
     /* the gel card prints these same cautions, open, a few blocks above in this
        tab: the record whose own card carries them does not get a second copy
