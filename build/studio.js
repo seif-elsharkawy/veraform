@@ -2570,6 +2570,12 @@ function trialSheetHTML(){
       var t=sheetText(x); if(t) saved+='<p>'+esc(t)+'</p>';
     });
     Array.prototype.forEach.call(row.querySelectorAll('.tcite'),function(x){
+      /* the batch line is printed once for the whole sheet, at the section
+         level below: printing it inside every trial's block repeats the same
+         sentence down the page, and a reader with four trials reads it five
+         times. The card's own verdict block keeps it, where one trial is in
+         front of the reader and once is the right number. */
+      if(x.hasAttribute('data-batchline')) return;
       var t=sheetText(x); if(t) saved+='<p class="sub">'+esc(t)+'</p>';
     });
     Array.prototype.forEach.call(row.querySelectorAll('table.tbt'),function(t){
