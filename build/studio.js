@@ -601,8 +601,11 @@ function basisBlock(a){
     h+=b.docs.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+')</span>':''); }).join('; ');
     h+='</div>';
   } else if(b.cited&&b.cited.length){
-    h+='<div class="bd"><b>References this record cites:</b> ';
-    h+=b.cited.map(function(d){ return (d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+(d.patentNote?' - '+esc(d.patentNote):'')+')</span>':''); }).join('; ');
+    /* each document is wrapped so the sentence can be put in number order once
+       the numbers exist: the record's own reference list is not the order the
+       card numbers them in, and a reader met [2], [3], [4] and only then [1] */
+    h+='<div class="bd" data-citedrefs="1"><b>References this record cites:</b> ';
+    h+=b.cited.map(function(d){ return '<span data-citeditem="1">'+(d.url?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.name)+'</a>':esc(d.name))+(d.status?' <span class="small">('+esc(d.status)+(d.patentNote?' - '+esc(d.patentNote):'')+')</span>':'')+'</span>'; }).join('; ');
     h+='</div><div class="bd"><span class="small">The basis sentence names its document in words; the whole list of references is shown rather than one picked from it.</span></div>';
   } else if(!a.user){
     h+='<div class="bd"><span class="small">No document is named in the record\'s basis sentence.</span></div>';
@@ -5639,6 +5642,46 @@ function kindLabel(k,rsrc,a){
   if(w==='monograph') return 'Derived from the handbook monograph';
   return 'Derived from the '+srcNoun(w);
 }
+/* A BAND PRINTS WITH THE PRECISION THE DOCUMENT PRINTS IT.
+   The stored endpoints are numbers and fmt() shows one decimal place at most,
+   so the Handbook's magnesium stearate band, "0.25% to 5.0% w/w", printed as
+   "0.3-5%" - a band the document does not state. The row's own band sentence is
+   the document's words and carries the figures as printed, so an endpoint is
+   taken from that sentence when it is the band's own; otherwise the stored
+   number is printed with the decimals it holds. No stored figure is changed:
+   this decides how a band is printed, and nothing else on the card moves. */
+/* A SOURCE THAT CANNOT BE OPENED SAYS SO WHERE IT IS CITED.
+   The registry entry carries a urlNote when the link is known not to open; it
+   prints beside the link in the numbered list, so a reader is not sent to a
+   dead address without being told, and the entry is not deleted to hide it. */
+function srcUrlNote(url){
+  try{
+    if(typeof SRC==='undefined'||!url) return '';
+    for(var i=0;i<SRC.length;i++){ if(SRC[i]&&SRC[i].url===url&&SRC[i].urlNote) return String(SRC[i].urlNote); }
+  }catch(e){}
+  return '';
+}
+function bandRangeText(text){
+  var t=String(text||''), re=/(\d+(?:\.\d+)?)\s*(?:-|\u2013|\u2014|to)\s*(\d+(?:\.\d+)?)\s*%/g, m, out=[];
+  while((m=re.exec(t))) out.push({lo:parseFloat(m[1]),hi:parseFloat(m[2]),loTxt:m[1],hiTxt:m[2]});
+  return out;
+}
+function bandEnd(v,text,lo,hi){
+  if(v==null||!isFinite(v)) return fmt(v);
+  var pairs=bandRangeText(text);
+  for(var i=0;i<pairs.length;i++){
+    var p=pairs[i];
+    if(lo!=null&&hi!=null&&Math.abs(p.lo-Number(lo))<1e-9&&Math.abs(p.hi-Number(hi))<1e-9){
+      if(Math.abs(Number(v)-p.lo)<1e-9) return p.loTxt;
+      if(Math.abs(Number(v)-p.hi)<1e-9) return p.hiTxt;
+    }
+  }
+  var s=String(v);
+  if(!/^-?\d+(\.\d+)?$/.test(s)) s=String(Math.round(v*1000)/1000);
+  return s;
+}
+function bandLo(r){ return bandEnd(r&&r.lo,r&&r.rsrc,r&&r.lo,r&&r.hi); }
+function bandHi(r){ return bandEnd(r&&r.hi,r&&r.rsrc,r&&r.lo,r&&r.hi); }
 function bandLabel(r){
   var k=srcKind(r.rsrc);
   if(k==='guideline') return 'the band this guideline gives for the use';
@@ -6140,17 +6183,17 @@ function mbTable(res,label,a){
           (single?('stored as a single '+fmt(r.wgLo)+'% weight gain ('+f2(r.lo)+'% of the finished tablet)')
                  :('stored as '+fmt(r.wgLo)+'-'+fmt(r.wgHi)+'% weight gain ('+f2(r.lo)+'-'+f2(r.hi)+'% of the finished tablet)'));
     } else if(r.useNote){
-      sub='stored range '+fmt(r.lo)+'-'+fmt(r.hi)+'% &middot; the row below says why it is not measured against it';
+      sub='stored range '+bandLo(r)+'-'+bandHi(r)+'% &middot; the row below says why it is not measured against it';
     } else if(r.refOut){
       /* the stored value and the cited range, side by side, on the row */
-      sub='this row\'s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'%'+_propMark(r,a)+' against '+fmt(r.lo)+'-'+fmt(r.hi)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
+      sub='this row\'s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'%'+_propMark(r,a)+' against '+bandLo(r)+'-'+bandHi(r)+'% ('+bandLabel(r)+') &middot; '+(r.refPct>r.hi?'above it':'below it');
     } else if(r.bandMgLo!=null){
       /* the document gives milligrams per tablet; the row shows its figure and
          the share of this tablet it works out to, so the two can be read together */
       var _bl=fmt(r.bandMgLo), _bh=fmt(r.bandMgHi);
       sub='stored band '+(_bl===_bh?_bl:_bl+'-'+_bh)+' mg on this '+fmt(r.tw)+' mg tablet ('+f2(r.lo)+'-'+f2(r.hi)+'%)';
     } else if(r.lo!=null){
-      var rl=fmt(r.lo), rh=fmt(r.hi);
+      var rl=bandLo(r), rh=bandHi(r);
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
     } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
       var _kn0=srcKind(r.rsrc);
@@ -6250,7 +6293,7 @@ function mbTable(res,label,a){
     }
     if(/this level is this tool\'s proposal/i.test(String(r.rsrc||''))) chk='<span class="badmark">proposed level, no document</span>';
     var bandNote='';
-    if(r.levelFrom&&!_lvOne) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+fmt(r.lo)+'-'+fmt(r.hi)+'% '+bandLabel(r):'')+'.</div>';
+    if(r.levelFrom&&!_lvOne) bandNote+='<div class="refsub" data-levelfrom="1" style="margin-top:3px">level from: '+esc(r.levelFrom)+(r.refOut?' &middot; this sits '+(r.pct>r.hi?'above':'below')+' the '+bandLo(r)+'-'+bandHi(r)+'% '+bandLabel(r):'')+'.</div>';
     if(r.refBand) bandNote='<div class="refsub" data-refband="1" style="margin-top:3px;color:#44535d">'+esc(bandPointer(r.refBand))+'</div>';
     if(r.useNote) bandNote+='<div class="refsub" data-usenote="1" style="margin-top:3px">'+esc(r.useNote)+'</div>';
     /* the numbers keep their columns; everything the row explains about its own
@@ -9043,7 +9086,15 @@ function numberReferences(root){
        the record's own basis sentence names the paper by its authors and title.
        The rows' citation is the same document as the titled one, so it is
        carried on it rather than printed beside it. */
-    ['world journal of pharmaceutical research 15(2) 2026','sen, maurya et al','Also cited as: ',true]
+    ['world journal of pharmaceutical research 15(2) 2026','sen, maurya et al','Also cited as: ',true],
+    /* ONE LABEL, TWO REGISTRY ENTRIES: ONE SET ID.
+       The openFDA record and the DailyMed page carry the same DailyMed set id,
+       so they are one document and the DailyMed citation is carried on the
+       entry rather than numbered beside it. Same for the two DailyMed titles
+       the Lipitor and Cozaar labels are cited under. */
+    ['dailymed, diovan 80 mg','fda label, diovan (valsartan) tablets','Also cited as: '],
+    ['dailymed, lipitor * 80 mg','dailymed, lipitor','Also cited as: '],
+    ['dailymed, cozaar. as this record','dailymed, cozaar 50 mg','Also cited as: ']
   ];
   (function(){
     var foldMap={}, folded=0;
@@ -9196,7 +9247,8 @@ function numberReferences(root){
         }
       }catch(_x){}
     }
-    li.innerHTML=esc(_et)+_more+(e.note?' <span class="refnote">'+esc(String(e.note))+'</span>':'')+(((KIND_WORD[e.kind]||'')&&!statesKind(_et,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
+    var _un=srcUrlNote(e.url);
+    li.innerHTML=esc(_et)+_more+(e.note?' <span class="refnote">'+esc(String(e.note))+'</span>':'')+(_un?' <span class="refurlnote">'+esc(_un)+'</span>':'')+(((KIND_WORD[e.kind]||'')&&!statesKind(_et,e.kind))?' <span class="rk">('+esc(KIND_WORD[e.kind])+')</span>':'')+(e.unv?'<span class="unv">unverified / requires confirmation</span>':'');
     /* the entry's own number, so the source's state and last-verification date
        can be printed beside it once the list is final (build/app.js) */
     li.setAttribute('data-ref',String(e.n));
@@ -9246,6 +9298,41 @@ function numberReferences(root){
      A pass over a card that is still being built may find a mismatch and say so;
      the last pass is the one that counts, and it clears the mark when the two
      sides agree. */
+  /* THE SENTENCE THAT INTRODUCES THE REFERENCES PRINTS THEM IN NUMBER ORDER.
+     The sentence is written from the record's own reference list, and that is
+     not the order the card numbers the documents in: the reader met [2], [3],
+     [4] and only then [1]. The items are wrapped where the sentence is built,
+     so they are sorted here, after the numbers exist and before the sheet is
+     printed or exported. An item with no number keeps its place after the
+     numbered ones. */
+  try{
+    Array.prototype.forEach.call(root.querySelectorAll('[data-citedrefs]'),function(box){
+      var items=Array.prototype.slice.call(box.querySelectorAll('[data-citeditem]'));
+      if(items.length<2) return;
+      var keyed=items.map(function(it,i){
+        var s=it.querySelector('sup.rn[data-ref]');
+        var n=s?Number(s.getAttribute('data-ref')):NaN;
+        return {it:it,n:isFinite(n)?n:null,i:i};
+      });
+      var sorted=keyed.slice().sort(function(x,y){
+        if(x.n==null&&y.n==null) return x.i-y.i;
+        if(x.n==null) return 1;
+        if(y.n==null) return -1;
+        return x.n-y.n;
+      });
+      var same=true;
+      for(var i=0;i<sorted.length;i++){ if(sorted[i]!==keyed[i]){ same=false; break; } }
+      if(same) return;
+      Array.prototype.slice.call(box.childNodes).forEach(function(n){
+        if(n.nodeType===3||(n.nodeType===1&&n.getAttribute&&n.getAttribute('data-citeditem'))) box.removeChild(n);
+      });
+      box.appendChild(document.createTextNode(' '));
+      sorted.forEach(function(k,i){
+        if(i) box.appendChild(document.createTextNode('; '));
+        box.appendChild(k.it);
+      });
+    });
+  }catch(e){}
   try{
     var _au=refAudit(root);
     window.__refAudit=_au;

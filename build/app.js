@@ -2191,8 +2191,8 @@ function openExcToRecords(selKey){
          that one figure, with the unit the record holds */
       var band;
       if(x.lo==null||x.hi==null) band='<span class="muted">no range held</span>';
-      else if(Number(x.lo)===Number(x.hi)) band=fmt(x.lo)+(x.unit==='%'?'%':' '+esc(x.unit))+' (one figure)';
-      else band=fmt(x.lo)+'\u2013'+fmt(x.hi)+(x.unit==='%'?'%':' '+esc(x.unit));
+      else if(Number(x.lo)===Number(x.hi)) band=bandEnd(x.lo,x.cite,x.lo,x.hi)+(x.unit==='%'?'%':' '+esc(x.unit))+' (one figure)';
+      else band=bandEnd(x.lo,x.cite,x.lo,x.hi)+'\u2013'+bandEnd(x.hi,x.cite,x.lo,x.hi)+(x.unit==='%'?'%':' '+esc(x.unit));
       var src=x.cite?x.cite.split(':')[0]:'';
       if(src.length>90) src=src.slice(0,90)+'\u2026';
       t+='<tr><td><a href="#api='+esc(x.rec.id)+'" data-exopen="'+esc(x.rec.id)+'">'+esc(x.rec.name||x.rec.id)+'</a></td>'+
@@ -8620,7 +8620,13 @@ function refBlock(a){
   var comp=(f.qualitativeComposition&&f.qualitativeComposition.v)||null;
   var nExc=Array.isArray(comp)?comp.length:0;
 
-  h+='<div class="rbhead"><span class="rblab">'+(isOrig?'Reference product':'Reference product: not established')+'</span><span class="rbsrc">'+headSrc+'</span></div>';
+  /* THE HEADING AGREES WITH THE BLOCK UNDER IT. A block that names a product at
+     this strength and heads itself "not established" reads as two statements
+     about one record: the originator check can fail while the register still
+     holds a product at this strength, and then the heading says which of the
+     two it is rather than denying both. */
+  var _rbHasProduct=!!(p.trade||p.register);
+  h+='<div class="rbhead"><span class="rblab">'+(isOrig?'Reference product':(_rbHasProduct?'Reference product: originator not confirmed in Egypt':'Reference product: not established'))+'</span><span class="rbsrc">'+headSrc+'</span></div>';
   /* the originator claim, and where it comes from: two fields of the register
      record, never the trade name. A record that fails it says so before the
      product is named, so the name cannot be read as the claim. */
@@ -8664,6 +8670,11 @@ is no EDA record number to name as the card's source. */
      (nExc?('<span class="rbsep">\u00b7</span><span class="rbmore">'+nExc+' excipients named</span>'):'')+
      '</span><button type="button" class="rbopen" aria-expanded="false" aria-controls="rbContains">What it contains</button></div>';
   h+=rbBrandCard(a,p,f);
+  /* A PRODUCT NOTE THE BLOCK CARRIES: what the register holds at this strength
+     when it is not the product this card's composition comes from. Printed
+     under the product line, so the name cannot be read as the record's own
+     product without the sentence that says which product it is. */
+  if(r&&r.productNote) h+='<div class="rbnote" data-productnote="1">'+esc(r.productNote)+'</div>';
   h+='<div class="rbsec" id="rbContains" hidden>';
   h+=rbField('Composition',f.qualitativeComposition);
   h+='</div>';

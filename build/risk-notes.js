@@ -272,7 +272,7 @@ var RISKNOTES={
   "items": [
    {
     "t": "A 3.1% drug load is a low-dose blend, and the caution says so in its own terms",
-    "d": "The record’s caution calls a 1.7% load a low-dose blend by any definition and asks for validated uniformity and a common blend across strengths; this card’s load is 3.1%, from the patent’s own percentages, so the uniformity question applies with the same force. Nothing on the card computes a blend uniformity, and the monograph’s uniformity test is a measurement on the batch. <i>What this does not do:</i> predict content uniformity.",
+    "d": "The record’s caution calls a 3.1% load a low-dose blend by any definition and asks for validated uniformity and a common blend across strengths; 3.1% is the load this card computes, from the patent’s own percentages, so the caution and the card agree. Nothing on the card computes a blend uniformity, and the monograph’s uniformity test is a measurement on the batch. <i>What this does not do:</i> predict content uniformity.",
     "s": "This record’s basis (CN 101433524 A Example 2) and cautions; USP-NF, Glimepiride Tablets, currently official as of 1 May 2018, Uniformity of Dosage Units."
    },
    {
@@ -805,17 +805,22 @@ var RISKNOTES={
 }
 ,
  "cefixime": {
- "lead": "This record is a film-coated tablet whose card carries no dissolution criterion, and the reason recorded for that does not match the form the record describes.",
+ "lead": "This record is a film-coated tablet, the EDA register's product at this strength is a capsule, and the card prints no dissolution Q for the tablet.",
  "items": [
   {
-   "t": "The card says no monograph exists for this dosage form, on the grounds that the record is a capsule",
-   "d": "The monograph block on this card records that no Cefixime Capsules monograph exists, that the Cefixime Tablets monograph is a different form, and that its Q is not carried across because the record is a capsule. This record's own basis describes a film-coated tablet from the Suprax 200 mg Tablets summary of product characteristics, section 3, and the card is built as a tablet with a 322 mg weight. So the card prints that no monograph exists for its dosage form while a Cefixime Tablets monograph does exist, and the two statements cannot both be about the same record. <i>What this does not establish:</i> which of the two is right; this record carries the disagreement, and the card holds no Q for the tablet either way.",
-   "s": "this card's own basis sentence, which names the Suprax 200 mg Tablets summary of product characteristics and its section 3"
+   "t": "The reference product at this strength is the Egyptian capsule, and this record's composition is the UK film-coated tablet",
+   "d": "The EDA register holds SUPRAX 200 mg as a hard gelatin capsule (registration 18264), and the reference block prints that capsule and its leaflet's ingredient list. The composition on this card is a different product: the UK Suprax 200 mg Tablets SmPC (PL 12762/0684), section 6.1, which describes a film-coated tablet, and the card is built as that tablet at a 322 mg core weight. The two are not the same product, and the card says so in the reference block rather than presenting the capsule as this tablet. <i>What this does not establish:</i> that the Egyptian capsule and the UK tablet hold the same amounts; the capsule's leaflet states no amounts at all.",
+   "s": "this card's own basis sentence (Suprax 200 mg Tablets SmPC, UK) and the EDA register record printed in the reference block (SUPRAX 200 mg, hard gelatin capsule)"
   },
   {
    "t": "Section 6.1 prints the excipient names and no amounts, and they are one UK product's list",
    "d": "The excipients are the ones section 6.1 lists for Suprax 200 mg Tablets: microcrystalline cellulose, pregelatinised starch, calcium hydrogen phosphate dihydrate and magnesium stearate in the core, hypromellose, Macrogol 6000 and titanium dioxide in the coat. Section 6.1 states no amount for any of them, so every level on this card is this tool's proposal for a 200 mg tablet, and the product is a UK one, which makes even the ingredient list that product's rather than a generic tablet's. <i>What this does not establish:</i> that a marketed 200 mg cefixime tablet elsewhere is made to these levels; no source read for this record prints a composition with amounts.",
    "s": "this card's own basis sentence, which says section 6.1 states no amounts"
+  },
+  {
+   "t": "No Q is printed for this tablet, because the monograph's acceptance criterion was not recorded",
+   "d": "The Cefixime Tablets monograph is the one that covers this record's form, and the dissolution test this card holds for it was read: Apparatus 1 at 100 rpm, potassium phosphate buffer pH 7.2, 900 mL, 45 min, UV. Its acceptance criterion was not recorded in this pass, so the card prints the method and no Q rather than a figure carried over from another form or assumed. <i>What this does not establish:</i> what the monograph's Q is; it says only that this card does not hold it.",
+   "s": "this card's reference block (dissolution, as this record holds it); USP-NF 2026 Issue 6, Cefixime Tablets."
   }
  ]
 },

@@ -1793,6 +1793,14 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
      heading over the sentence that follows it. The sentence stays; the caption
      goes, like every other control on this sheet. */
   #card .rhead .firststrip .fsh b{display:none!important}
+  /* THE SHEET OPENS WITH THE TAB IT WAS PRINTED FROM. The first strip (what the
+     risk assessment leaves open on this record) and the Form control are
+     composition material, and they print only on the two tabs they belong to:
+     on the Sources, Trials, Finished-product tests, Properties and Calculation
+     & trace sheets they opened the page with a warning block and a form box
+     before the tab's own content. */
+  #card .card:not([data-mdtab="Composition"]):not([data-mdtab="Risk Assessment"]) .rhead .firststrip,
+  #card .card:not([data-mdtab="Composition"]):not([data-mdtab="Risk Assessment"]) .rhead #formCtl{display:none!important}
   td.act,th.act{display:none!important}
   /* the expander and the fold marker are drawn as ::after content, so they are
      switched off here rather than removed from the DOM */

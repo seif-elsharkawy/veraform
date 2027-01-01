@@ -6663,6 +6663,7 @@ var REFPROD={
    "api": "Cefixime",
    "strengthRequested": "200 mg",
    "trade": "SUPRAX 200 mg",
+   "productNote": "The register holds this product at 200 mg as a hard gelatin capsule. The composition on this card is a different product, the UK Suprax 200 mg film-coated tablet (SmPC PL 12762/0684), so the capsule printed here is what Egypt registers at this strength and not the tablet this card carries.",
    "strength": "200.000 mg",
    "form": "Hard Gelatin Capsules",
    "applicant": "HIKMA SPECIALIZED PHARMACEUTICALS",
@@ -6835,7 +6836,7 @@ var REFPROD={
        "usp": "Cefixime Tablets: Apparatus 1 at 100 rpm, potassium phosphate buffer pH 7.2, 900 mL, 45 min, UV; no USP row for the capsule"
       },
       "src": "usp-diss",
-      "note": "The USP row is for tablets. This record is a capsule, so the tablet method is context, not a method for it."
+      "note": "The USP row is for Cefixime Tablets, which is this record's form. The FDA database row is for the capsule the EDA registers, which is the product in this reference block, not this card."
      },
      "labData": {
       "v": null,
@@ -6844,7 +6845,7 @@ var REFPROD={
     },
     "conflictState": "disagree",
     "conflicts": [
-     "Form mismatch across markets: Egypt's 200 mg cefixime is a capsule, the US 200 mg was a tablet and is discontinued. The composition recorded is the one printed for the 400 mg capsule in both markets.",
+     "Form mismatch across markets: Egypt's 200 mg cefixime is a hard capsule, the US 200 mg was a tablet and is discontinued. The composition on this card is the UK Suprax 200 mg film-coated tablet's (SmPC PL 12762/0684, section 6.1), a different product from the Egyptian capsule this block names.",
      "Register data error: the licensor's country is printed as JAPAN for a Jordanian company."
     ],
     "saltBasis": {
