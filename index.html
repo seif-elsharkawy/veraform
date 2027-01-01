@@ -24753,7 +24753,8 @@ function gelCard(a){
     var pct=r[2]||0, grams=pct*batch/100;
     sum+=pct; sumg+=grams;
     var k=srcKind(r[8]);
-    var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a))+'</span>'+
+    var _chip=kindLabel(k,(r&&(r[8]||r.rsrc||r.src))||'',a);
+    var stat='<div class="refsub" style="margin-top:3px"><span class="rkind '+k+'" data-kind="'+k+'">'+esc(_chip)+'</span>'+
       (_noAmt.test(String(r[8]||''))
         /* the reason is the table's, not the row's: the caption above says once
            that the leaflet names these excipients and prints no level for any of
@@ -24774,8 +24775,21 @@ function gelCard(a){
                remainder names no document and stays printed whole. */
             var _isCite=/summary of product characteristics|handbook of pharmaceutical excipients|\bmonograph\b|retrieved \d{4}-\d{2}-\d{2}|document \d{3,}|\bTDS-?\d+|\btechnical (guide|data sheet)\b|\bproduct page\b|\bCosIng\b/i.test(_full);
             if(_isCite&&_full.length>100){
-              var _m=_full.match(/^([^:;.]{6,80})[,:;]/);
-              var _name=_m?_m[1].replace(/\s+$/,''):_full.slice(0,60);
+              /* the note names the source and stops at its first comma: the
+                 chip already carries the kind of document ("SPC"), so the note
+                 does not spell the kind out again in words ("Reparil-Gel N,
+                 summary of product characteristics") */
+              var _name=citeLabel(_full)||_full.slice(0,60);
+              /* THE NOTE SAYS ONLY WHAT THE CHIP DOES NOT. The chip beside it
+                 already names the kind of source, so a note that repeats the
+                 chip's own words ("THIS TOOL'S PROPOSAL" over "this tool's
+                 proposal [5]") said one thing twice and pushed the column wide.
+                 Where the short label is the chip's label, the note keeps the
+                 pointer and drops the words: the numbered entry in References
+                 is still there and still resolves. A label that names the
+                 document ("Reparil-Gel N") is not the chip's words and stays. */
+              var _mn=function(t){ return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim(); };
+              if(_name&&_mn(_name)===_mn(_chip)) _name='';
               /* The row's source takes a number where it is cited and the full
                  entry lives in the Sources tab, like every other reference on the
                  card. The words "full citation in References" said where the
@@ -24786,12 +24800,14 @@ function gelCard(a){
             }
             return '<span class="rstat none">'+esc(_full+neutraliserNoteExtra(a,r))+'</span>';
           })())+'</div>';
-    /* rule 4, the same fix on this card: the sentence counts the primary band,
-       so the primary band prints its own verdict */
-    if((r[11]||[]).length&&r[5]!=null&&r[6]!=null){
-      var _inP0=(pct>=r[5]-1e-9&&pct<=r[6]+1e-9);
-      stat=stat.replace(/<\/div>$/,'<span class="rstat '+(_inP0?'src':'none')+'" data-primarycmp="'+(_inP0?'inside':'outside')+'">this row\u2019s level is '+(_inP0?'inside':'outside')+' it</span></div>');
-    }
+    /* THE VERDICT ON THIS ROW'S LEVEL IS SAID ONCE, NOT ONCE PER SOURCE. It used
+       to hang off each band in turn, so a row with three cited bands printed
+       "this row's level is inside it" three times in one cell. The count is made
+       here and printed once, under the sources it is about, by the block after
+       the alternative bands. Nothing is dropped: every band keeps its chip, its
+       range and its citation. */
+    var _insideN=0, _bandN=1, _hasCeil=false;
+    if(r[5]!=null&&r[6]!=null&&pct>=r[5]-1e-9&&pct<=r[6]+1e-9) _insideN++;
     /* a second published band for the same row: its own kind, its own citation,
        and its own comparison. One reference never stands in for the other. */
     var _ins=0,_nAll=1;
@@ -24800,22 +24816,34 @@ function gelCard(a){
       var inA=(pct>=al.lo-1e-9&&pct<=al.hi+1e-9); if(inA) _ins++;
       _nAll++;
       stat+='<div class="refsub" style="margin-top:3px" data-alt="1"><span class="rkind '+ak+'" data-kind="'+ak+'">'+esc(kindLabel(ak,(al&&al.src)||'',a))+'</span>'+
-        '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+((String(al.src||'').length>90)?('<span class="cite" data-cite="'+esc(al.src)+'">'+esc(citeLabel(al.src))+'</span>'):esc(al.src))+'</span>'+
-        /* a cited figure with no floor is a maximum, not a band: there is no
-           band for this proposal to sit inside or outside of, so the row prints
-           the figure and passes no verdict on it */
-        (al.lo==null ? '' : '<span class="rstat '+(inA?'src':'none')+'" data-altcmp="'+(inA?'inside':'outside')+'">this row\'s level is '+(inA?'inside':'outside')+' it</span>')+'</div>';
+        '<span class="rstat src" data-altrange="'+esc(fmt(al.lo)+'-'+fmt(al.hi))+'">range: '+((String(al.src||'').length>90)?('<span class="cite" data-cite="'+esc(al.src)+'">'+esc(citeLabel(al.src))+'</span>'):esc(al.src))+'</span></div>';
+      _bandN++;
+      /* a cited figure with no floor is a maximum, not a band: there is no band
+         for this proposal to sit inside or outside of, so the row prints the
+         figure and passes no verdict on it */
+      if(al.lo==null) _hasCeil=true;
+      else if(pct>=al.lo-1e-9&&pct<=al.hi+1e-9) _insideN++;
     });
     /* a cited ceiling is not a range: counting a level "inside N of them" while
        one of the N is a maximum treats the ceiling as a band with a floor, so a
        row that carries a floor-less figure prints its bands and no count */
     var _hasCeil=(r[11]||[]).some(function(al){return al.lo==null;});
-    if((r[11]||[]).length && r[5]!=null && !_hasCeil){
+    if((r[11]||[]).length && r[5]!=null){
       var _inP=(pct>=r[5]-1e-9&&pct<=r[6]+1e-9);
       var _insTot=(_inP?1:0)+_ins;
-      if(_insTot>0 && _insTot<_nAll){
+      if(_hasCeil){
+        /* one of the cited figures is a ceiling, not a band, so the row cannot
+           be counted in or out of "all of them": the primary band's verdict is
+           printed once and no count is claimed */
+        stat+='<div class="refsub" data-rowband="'+( _inP?'inside':'outside')+'" style="margin-top:3px">this row\u2019s level is '+(_inP?'inside':'outside')+' its cited band</div>';
+      } else if(_insTot>0 && _insTot<_nAll){
         stat+='<div class="refsub" data-twobands="1" style="margin-top:3px">The '+_nAll+' cited bands for this excipient do not agree about this row\'s level, and it is inside '+
           _insTot+' of them. That is a fact to read, not a defect: none of the bands has been merged into another, none has been widened, and nothing has been corrected.</div>';
+      } else if(_insTot===_nAll){
+        /* one sentence for the row, under every source it is about */
+        stat+='<div class="refsub" data-rowband="inside" style="margin-top:3px">this row\u2019s level is inside all '+_nAll+' cited bands</div>';
+      } else if(_insTot===0){
+        stat+='<div class="refsub" data-rowband="outside" style="margin-top:3px">this row\u2019s level is outside all '+_nAll+' cited bands</div>';
       }
     }
     /* what this row's quantity is and how it was reached: the input, the basis,
