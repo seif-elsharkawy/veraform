@@ -3672,6 +3672,13 @@ function proposalTabletBlock(a,res){
   var docTxt=String(act[8]||'').trim();
   var documented=!!docTxt && !/^this tool's proposal/i.test(docTxt) && !/^remainder/i.test(docTxt);
   var sameDose=(a.refDose!=null&&isFinite(dose)&&Math.abs(dose-Number(a.refDose))<1e-6);
+  /* THE STRENGTH'S DOCUMENT IS THE ONE THE ACTIVE ROW CITES, NOT THE RECORD'S
+     FIRST REFERENCE. On seven records the first reference is a biowaiver or a
+     BCS classification paper, and the card was calling it the label or the
+     patent behind a strength those papers never state. Where the active row
+     cites no document, no document on the record is cited for the strength, and
+     the card says so rather than borrowing the first reference. */
+  if(!documented){ strDoc=''; strDocSpan=''; }
   /* what the division gives, so the two figures on this row can be told apart
      rather than one being printed as if it were the other */
   var arith=(isFinite(dm)&&isFinite(tw)&&tw>0)?(dm/tw*100):null;
@@ -3738,11 +3745,22 @@ function proposalTabletBlock(a,res){
 
   /* 3. the trial as a whole: neither a document\u2019s formula nor the tool\u2019s invention */
   h+='<div class="wgi" data-propstate="trial"><div class="wgt">The trial as a whole</div><div class="wgd">';
+  /* THE EXCIPIENT CLAUSE IS READ OFF THE ROWS, NOT ASSERTED. This said "with
+     excipient levels this tool proposes" on every record, including records
+     whose every excipient row is stamped DOCUMENT in the table above and whose
+     composition tab prints the document's own figures. The count is the same
+     rowStateTag the chips and the excipient block above use. */
+  var _excClause=(!_nDoc)
+    ? 'with excipient levels this tool proposes'
+    : ((!_nProp)
+      ? 'with the document\u2019s own excipient levels'
+      : ('with '+_nDoc+' excipient level'+(_nDoc===1?'':'s')+' from the document and '+_nProp+' this tool proposes'));
+  var _excSplit=(!_nDoc||!_nProp)?'':', so this is neither a document\u2019s formula nor the tool\u2019s invention: the trial is what says whether they work';
   h+='<div class="ownline">'+(documented
-      ? 'Built on a level this document states, with excipient levels this tool proposes.'
+      ? ('Built on a level this document states, '+_excClause+'.'+(_excSplit?(' The strength is the document\u2019s'+_excSplit+'.'):''))
       : (sameDose
-        ? 'Built on a documented strength, with excipient levels this tool proposes. The strength is the document\u2019s and the excipients are a starting range, so this is neither a document\u2019s formula nor the tool\u2019s invention: the trial is what says whether they work at this weight.'
-        : 'Built on a strength you entered, which nothing on this record describes, with excipient levels this tool proposes. Both parts are the tool\u2019s working figures, and the trial is what says whether they work.'))+'</div>';
+        ? ('Built on the strength this record is written at, '+_excClause+'. The strength is the record\u2019s own'+(_excSplit||', and no document on this record is cited for it')+'.')
+        : ('Built on a strength you entered, which nothing on this record describes, '+_excClause+'. Both parts are the tool\u2019s working figures, and the trial is what says whether they work.')))+'</div>';
   h+='<div class="ownline"><b>What a trial at these figures would be expected to show.</b> A tablet that compresses at this weight without capping or sticking and, once you have measured them, sits where your specification puts hardness, friability, disintegration and dissolution. '+
      'Those are measurements, not predictions: this tool models none of them, it prints no limit of its own for any of them, and it does not say the batch will pass.</div>';
   h+='<div class="ownline"><b>What would prove this proposal wrong.</b> A batch at these figures that caps or laminates, fails weight uniformity, crumbles in the friabilator, or releases outside the specification. '+
