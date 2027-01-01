@@ -1010,6 +1010,7 @@ function coatBlock(a,core){
   h+='</tbody></table><p class="small">Starting ranges from the film-coating study (ref 37) and the Colorcon sheet (ref 36). Set them on your own pan.</p></div></details>';
   return h;
 }
+var EDA_REG_URL='https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx';
 function brandsBlock(a,form,opts){
   opts=opts||{};
   /* the market list is filed by dosage form, and a delayed-release, sustained-
@@ -1055,6 +1056,14 @@ function brandsBlock(a,form,opts){
     +'<div class="sline"><span class="slab">Manufacturer</span><span class="sval">'+esc(b[2])+'</span></div>'
     +(b[3]?('<div class="sline"><span class="slab">Registration</span><span class="sval">EDA '+esc(b[3])+'</span></div>'):'')
     +(b[4]?('<div class="sline"><span class="slab">Status</span><span class="sval">'+esc(b[4])+'</span></div>'):'')
+    /* HIS §10, THE THREE FIELDS THE LIST DID NOT CARRY: the pack, the source each
+       row was read from, and the day it was read. They print only where the
+       brand's own register record states them - nothing here is inferred from
+       the strength, from a leaflet or from another brand - and a row without
+       them prints nothing for them rather than a blank that reads as "checked
+       and absent". */
+    +(b[5]?('<div class="sline"><span class="slab">Pack size</span><span class="sval">'+esc(b[5])+'</span></div>'):'')
+    +(b[6]?('<div class="sline"><span class="slab">Source</span><span class="sval"><a href="'+EDA_REG_URL+'" target="_blank" rel="noopener">Egyptian Drug Authority register</a>, registration '+esc(b[3]||'')+', read '+esc(vfLongDate(b[6]))+'</span></div>'):'')
     +'</div>'; });
   h+='</div>';
   if(a.brandNote) h+='<p class="small" style="margin-top:8px">'+esc(a.brandNote)+'</p>';
@@ -1075,12 +1084,16 @@ function brandsBlock(a,form,opts){
      its list was read off the EDA register, or the snapshot's own date. */
   var _dated=String(a.brandNote||'').match(/\b\d{1,2}\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b/);
   var _regs=list.filter(function(b){ return b&&b[4]; }).length;
+  /* the counts under the list are counted from the rows, so a list where every
+     row was read and a list where none was cannot print the same sentence */
+  var _packs=list.filter(function(b){ return b&&b[5]; }).length;
+  var _read=list.filter(function(b){ return b&&b[6]; }).length;
   h+='<div class="brandmeta">';
   h+='<div class="sline"><span class="slab">Registration status</span><span class="sval">'+
-     (_regs?(esc(String(_regs))+' of '+esc(String(list.length))+' products in this list carry it; the rest are recorded by name, strength and applicant only'):'searched and absent: the register lists name, strength and applicant only, and no product in this list carries it')+'</span></div>';
-  h+='<div class="sline"><span class="slab">Pack size</span><span class="sval">searched and absent: the register this list was read from carries no pack size for any product</span></div>';
+     (_regs?(esc(String(_regs))+' of '+esc(String(list.length))+' products in this list carry it'+(list.length>_regs?'; the rest are recorded by name, strength and applicant only':'')):'searched and absent: the register lists name, strength and applicant only, and no product in this list carries it')+'</span></div>';
+  h+='<div class="sline"><span class="slab">Pack size</span><span class="sval">'+(_packs?(esc(String(_packs))+' of '+esc(String(list.length))+' products in this list carry the pack their own register record states'+(list.length>_packs?'; the rest carry none, and none is inferred':'')):'searched and absent: the register this list was read from carries no pack size for any product')+'</span></div>';
   h+='<div class="sline"><span class="slab">Last verification</span><span class="sval">'+
-     (_dated?('the record\u2019s own reading of the register, '+esc(_dated[0])):'the snapshot\u2019s own date, June 2026; no per-product reading is recorded for this list')+'</span></div>';
+     (_read?('each row carries the day its own register record was read'+(list.length>_read?(', on '+esc(String(_read))+' of the '+esc(String(list.length))+' products in this list'):'')):(_dated?('the record\u2019s own reading of the register, '+esc(_dated[0])):'the snapshot\u2019s own date, June 2026; no per-product reading is recorded for this list'))+'</span></div>';
   h+='</div>';
   h+='<p class="small">This list is names, strengths and applicants. No quantitative formulation is published for these products, and this tool holds none for them: a registered product\u2019s complete composition is not public, so nothing here is offered as one.</p>';
   return h;
