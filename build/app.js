@@ -1289,17 +1289,6 @@ function markExcintSection(root){
         sp.textContent=' \u2014 Compatibility, per excipient: '+words;
         sum.appendChild(sp);
       }
-      var panel=el.closest?el.closest('.mdpanel'):null;
-      if(panel&&!panel.querySelector('[data-excintro]')){
-        var intro=document.createElement('div');
-        intro.setAttribute('data-excintro','1');
-        intro.className='excintro';
-        intro.innerHTML='This tab carries <b>compatibility, per excipient</b> for all '+total+' of them, '+lim+
-          ' with a limitation stated in this record\u2019s sources: '+
-          '<a class="jump" href="#excint" data-jump="excint">open it in Cautions below</a>. '+
-          'A documented incompatibility, a potential compatibility risk and no evidence found are kept apart, and absence of a reported incompatibility is not evidence of compatibility.';
-        panel.insertBefore(intro,panel.firstChild);
-      }
     });
   }catch(e){}
 }
@@ -8969,6 +8958,14 @@ function excipientCompatBlock(a){
     }catch(e){ hit=false; }
     (hit?named:rest).push(nm);
   });
+  /* THE COUNT, WRITTEN ONCE AND READ BY TWO SURFACES. The tab's one line above
+     the sections cannot be a node inserted after the render: the tab's own
+     section pass sweeps a loose child into a section, and a re-render wipes it
+     entirely, which is what happened to the first attempt. It is set as text on
+     the tab hint instead, which every render rebuilds. The counts are computed
+     here, in the block, and left where the hint can read them, so the hint and
+     the block's own attributes can never disagree. */
+  window.__excintCounts={id:String((a&&a.id)||''),total:exc.length,lim:named.length};
   var h='<div class="excint" id="excint" data-excint="1" data-exc-total="'+exc.length+'" data-exc-lim="'+named.length+'">';
   h+='<div class="excinth">Compatibility, per excipient</div>';
   /* THE LIMITATIONS LINE, one per excipient, sourced or said to be absent.
@@ -9173,6 +9170,16 @@ function placeExcipCompat(){
     var box=sec?(sec.querySelector('.csectbody')||sec):null;
     if(!box) return;
     box.insertAdjacentHTML('beforeend',html);
+    /* THE MARKING RUNS HERE, WHERE THE BLOCK LANDS.
+       markExcintSection was called from sweepEmptyGroups, which runs before this
+       block is placed, so it looked for a block that was not in the page yet and
+       wrote nothing: the code computed the counts correctly and the header never
+       carried them. The sweep call stays for a block already in the page; this
+       call is the one that fires on the render that creates it. */
+    try{ markExcintSection(document); }catch(e){}
+    /* the tab's own line is rebuilt from the counts just written, so the line and
+       the header carry the same numbers in the same render */
+    try{ if(window.tabHint) window.tabHint(); }catch(e){}
   }catch(e){}
 }
 window.excipientCompatBlock=excipientCompatBlock;
@@ -9392,6 +9399,19 @@ function tabHint(){
       'Sources':'Every document this record cites, and where each one stands.'
     };
     var txt=H[name]||'';
+    /* THE TAB SAYS WHAT IT CARRIES. The per-excipient compatibility block is
+       inside the Cautions disclosure, and a reader who never opens it does not
+       learn it is there. The counts come from the block's own computation, so
+       this line cannot claim a number the block does not print. */
+    if(name==='Risk assessment'){
+      try{
+        var c=window.__excintCounts, cur=(window.S&&window.S.id)?String(window.S.id):'';
+        if(c&&c.total&&(!cur||c.id===cur)){
+          txt+=' Compatibility, per excipient for all '+c.total+' of them, '+c.lim+
+               ' with a limitation stated in this record\u2019s sources, is inside Cautions.';
+        }
+      }catch(e){}
+    }
     var el=host.querySelector('.tabhint');
     if(!txt){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
     if(!el){ el=document.createElement('p'); el.className='small tabhint'; el.setAttribute('data-tabhint','1'); }
