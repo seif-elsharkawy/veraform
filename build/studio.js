@@ -293,6 +293,13 @@ function vfTrialFormFoot(a,list,confirmText,entriesHtml){
   h+='</div>';
   h+='<div class="tcite">The batch size, the operator and your conclusion are kept on this device and written to the export. They are not in the copy sent to the database, and they are not read by the engine: the verdict is the engine\u2019s, the conclusion is yours.</div>';
   h+='<label class="tnotes">Notes<input id="t_notes" placeholder="what you saw at the bench"><div class="tcite">Stored and printed with the entry. The engine does not read this field: nothing here is interpreted as a cause.</div></label>';
+  /* HIS POINT SEVEN NAMES MANUFACTURING OBSERVATIONS SEPARATELY FROM NOTES.
+     Notes holds what the reader thinks; this holds what the batch did while it
+     was being made - the order things went in, what the mixing looked like, what
+     changed at which step - which is what a second person needs to repeat the
+     batch or to explain a difference between two of them. Recorded and printed,
+     never read by the engine, and not in the copy sent to the database. */
+  h+='<label class="tnotes">Manufacturing observations<input id="t_mfgobs" placeholder="what the batch did while it was being made: the order of addition, the mixing, what it looked like at each step"><div class="tcite">Stored and printed with the entry, like Notes. The engine does not read this field, and it is not in the copy sent to the database.</div></label>';
   /* the confirmation carries the cloud clause in its own span: with the box
      ticked nothing is sent, so the clause is not true of that trial and goes */
   /* the sentence is one span: the label is a flex row for the box, and a bare
@@ -4349,6 +4356,7 @@ function trialEntryBody(e){
   out+=trialEntryReadings(e);
   out+=trialEntryDetail(e);
   if(e.notes) out+='<div class="tcite">Notes (not read by the engine): '+esc(e.notes)+'</div>';
+  if(e.mfgobs) out+='<div class="tcite">Manufacturing observations (not read by the engine): '+esc(e.mfgobs)+'</div>';
   var cs=e.cloud||'local';
   var ctxt=(cs==='localonly')?'Kept on this device only: you chose not to send a copy to the tool\u2019s database':
            (cs==='sent')?'Upload: sent to the maintainer':
@@ -4407,7 +4415,8 @@ var TRIAL_CMP_GEL=[
   ['sepStorage','Storage conditions',function(e){ return e.sepStorage; }],
   ['sepReversed','Reversed on mixing',function(e){ return e.sepReversed; }],
   ['centrifuge','Centrifugation conditions',function(e){ return e.centrifuge; }],
-  ['notes','Notes (recorded, not read by the engine)',function(e){ return e.notes; }]
+  ['notes','Notes (recorded, not read by the engine)',function(e){ return e.notes; }],
+  ['mfgobs','Manufacturing observations (recorded, not read by the engine)',function(e){ return e.mfgobs; }]
 ];
 /* what differs between the two batches as made: which levels moved, which
    appeared and which went. Read from the entries; nothing is recomputed. */
@@ -4911,6 +4920,7 @@ function trialReadForm(a){
              rewrite a trial that has already been made */
           formulaAtTrial:formulaVersionOf(a),
           notes:q('t_notes').trim()||'',
+          mfgobs:q('t_mfgobs').trim()||'',
           savedAt:trialStamp()};
   /* a tablet or capsule trial records the record's own specification tests, each
      as a value and a verdict against the limit the record already prints */
