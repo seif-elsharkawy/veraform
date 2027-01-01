@@ -481,7 +481,7 @@ function _updateDl(a){
       if(note) note.textContent='No dose entered, so there is no drug load to state.';
       return;
     }
-    var list=(S.form==='tablet')?others():[];
+    var list=(isTabletForm(S.form))?others():[];
     var res=calcTablet(a,S.dose,list,null);
     if(!res||!res.ok){
       el.textContent='\u2013';
@@ -566,7 +566,7 @@ function renderControls(){
      for it. The merged "Change the dose or the tablet weight" box is gone: two
      controls doing one job is the duplication he objects to everywhere else, and
      its caption is the row note under the four cells. */
-  var otherFormCtl=(S.form!=='tablet'&&S.form!=='capsule');
+  var otherFormCtl=(!isTabletForm(S.form)&&S.form!=='capsule');
   if(!otherFormCtl){
   h+='<div class="ctl edit"><div class="lab">Dose</div><div class="doserow">';
   var noCapFormula=(S.form==='capsule'&&c.state!=='full');
@@ -579,21 +579,21 @@ function renderControls(){
   /* the target tablet weight, which the refusal messages point at. The record's
      own weight is the default; a weight the person types is theirs, and the
      composition is then this tool's refit at that weight. */
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+  if(isTabletForm(S.form)&&a.tw!=null&&a.doseMode!=='fixed'){
     h+='<div class="ctl edit"><div class="lab">Drug load at another tablet weight</div><div class="doserow">';
     var _twSame=(S.tw==null||Math.abs(Number(S.tw)-Number(a.tw))<=0.05);
     h+='<input id="tw" type="text" inputmode="decimal" autocomplete="off" dir="ltr"'+(_twSame?' class="same"':'')+' value="'+esc((function(v){var n=Number(v);return isFinite(n)?String(Math.round(n*10)/10):String(v);})(S.tw!=null?S.tw:a.tw))+'"><span class="unit">mg</span></div>';
     h+='<div class="small" id="twCap">Record\u2019s own tablet weight: <b>'+fmt(a.tw)+' mg</b></div>';
     h+='</div>';
   }
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+  if(isTabletForm(S.form)&&a.tw!=null&&a.doseMode!=='fixed'){
     h+='<div class="ctl read dlcell"><div class="lab">Drug load at this dose</div>'+
        '<div class="dlread"><b id="dlRead">\u2013</b></div>'+
        '<div class="small" id="dlNote">The card prints this for this dose.</div></div>';
   }
   /* coating last, at the right edge: the standing instruction, raised again
      tonight to check it had not been lost */
-  if(S.form==='tablet'){
+  if(isTabletForm(S.form)){
     h+='<div class="ctl edit"><div class="lab">Coating</div>'+
        '<div class="seg" id="segcoat">'+segBtn('ready',S.coat,'Ready-mix','',false)+segBtn('inhouse',S.coat,'In-house','',false)+'</div>'+
        '<div class="small">'+(S.coat==='inhouse'?'In-house coat, made on the line.':'Ready-mix coat, bought as a powder.')+'</div></div>';
@@ -601,7 +601,7 @@ function renderControls(){
   }
   /* the row note under all four: the caption the merged box used to carry, then
      the readout's own note and the way back to the record's weight */
-  if(S.form==='tablet'&&a.tw!=null&&a.doseMode!=='fixed'){
+  if(isTabletForm(S.form)&&a.tw!=null&&a.doseMode!=='fixed'){
     h+='<div class="ctlrowNote" style="grid-column:1/-1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word">';
     h+='<div class="small" style="white-space:normal;overflow-wrap:anywhere">'+(isPublished(a)?'This record prints the composition a document states, at that document\u2019s own dose. Another tablet weight is this tool\u2019s arithmetic on it; another dose is refused, because there is no document to print at a dose this one was not written for.':'Change the dose or the tablet weight and this tool recomputes the formula. The record\u2019s own figures stay as printed.')+'</div>';
     h+='<div class="small" id="twNote" style="margin-top:6px">'+twReadout(a)+twMgTable(a)+'</div>';
@@ -1010,7 +1010,13 @@ function coatBlock(a,core){
 }
 function brandsBlock(a,form,opts){
   opts=opts||{};
-  var list=(a.brands&&a.brands[form])||[];
+  /* the market list is filed by dosage form, and a delayed-release, sustained-
+     release or floating tablet is a tablet in it: the record's own tablet list
+     is the list these products are in, and asking for a key the data has no
+     list under printed "no brand for this form" over a list that exists */
+  var _bk=form;
+  if(!(a.brands&&a.brands[form])&&isTabletForm(form)) _bk='tablet';
+  var list=(a.brands&&a.brands[_bk])||[];
   var h='';
   /* The capsule-state warning says why this record's capsule form is not a
      full formula. That belongs on a card that builds one; in a brands block it
@@ -1032,10 +1038,14 @@ function brandsBlock(a,form,opts){
      statement about every product in that list. A form the record does not name
      prints nothing rather than a guess, and the record's own note still carries
      the cases where a list mixes release types (metformin's does, and says so). */
-  var FORMWORD={tablet:'Tablet',tablet_er:'Tablet, extended release',capsule:'Capsule',softgel:'Softgel',
+  var FORMWORD={tablet:'Tablet',tablet_er:'Tablet, extended release',tablet_ec:'Tablet, enteric-coated (delayed release)',tablet_sr:'Tablet, sustained release',tablet_gr:'Tablet, gastro-retentive (floating)',capsule:'Capsule',softgel:'Softgel',
     sachet:'Sachet / granules',suspension:'Oral suspension',syrup:'Syrup / oral solution',gel:'Gel',
     cream:'Cream',ointment:'Ointment',suppository:'Suppository',injection:'Injection'};
-  var formWord=FORMWORD[form]||'';
+  /* the word comes from the list the product is filed under, not from the form
+     the card is set to: diclofenac's tablet list holds dispersible tablets and
+     one enteric product, so labelling every row with the card's release form
+     would say something about a marketed product that nothing supports */
+  var formWord=FORMWORD[_bk]||'';
   h+='<div class="stack">';
   list.forEach(function(b){ h+='<div class="sitem"><div class="sname">'+esc(b[0])+'</div>'
     +'<div class="sline"><span class="slab">Strength</span><span class="sval">'+esc(b[1]||'-')+'</span></div>'
@@ -1077,6 +1087,13 @@ function brandsBlock(a,form,opts){
 /* ---------- v7: dosage forms, US regulatory ---------- */
 var FORMSEL=[
  ['tablet','Tablet, immediate release'],
+ /* the three release forms the picker had no name for. Each one is a tablet and
+    each is computed from the record's own tablet composition: what the form
+    changes is the name the record carries and the tests the form takes, never
+    the arithmetic. */
+ ['tablet_ec','Tablet, enteric-coated (delayed release)'],
+ ['tablet_sr','Tablet, sustained release'],
+ ['tablet_gr','Tablet, gastro-retentive (floating)'],
  ['tablet_er','Tablet, extended release'],
  ['capsule','Hard capsule'],
  ['softgel','Softgel'],
@@ -1137,8 +1154,56 @@ var FMETA={
    ctrl:['Sterility and bacterial endotoxin','pH and tonicity','Particulate matter and clarity','Assay and related substances','Container closure integrity'],
    notes:['No preservative in a single-dose presentation','The pH and the buffer decide both stability and injection-site tolerance']}
 };
+/* ---- the record's own release form --------------------------------------
+   A record whose product is enteric-coated, sustained-release or
+   gastro-retentive was described and computed as a plain immediate-release
+   tablet: the picker had no name for those forms, so the card said "Tablet,
+   immediate release" over a delayed-release composition and gave it the six
+   tests of an immediate-release tablet. The four records that state such a form
+   are named here, and the card opens on it.
+
+   Two places, on purpose. `formKey` is the record's own field, written into the
+   data so the statement travels with the record. The map below is the same
+   statement kept in the code, because the live page reads its records from
+   Firestore: a field that has not been written to the database yet would leave
+   the record described as an immediate-release tablet again. The record's own
+   field wins where it is present.
+   ------------------------------------------------------------------------ */
+var TABFORMS={tablet:1,tablet_ec:1,tablet_sr:1,tablet_gr:1};
+/* is this form a tablet, for the purposes of the tablet card and its controls */
+function isTabletForm(k){ return !!TABFORMS[String(k||'')]; }
+/* Each entry is what the record itself says, not a form assigned to it: the
+   name reads "(delayed release)" and the coat is filed as enteric on the two
+   that are enteric-coated, the name reads "(sustained release)" on the one that
+   is, and the name reads "(gastro-retentive)" on the floating tablet whose own
+   challenge is that it has to rise and stay up. */
+var RECFORM={'diclofenac':'tablet_ec','pantoprazole':'tablet_ec',
+             'lacosamide-sr':'tablet_sr','lacosamide-gr':'tablet_gr'};
+function formKeyOf(a){
+  if(!a) return '';
+  var k=String(a.formKey||RECFORM[a.id]||'');
+  return TABFORMS[k]?k:'';
+}
+/* the form a record opens on: its own stated release form, else the form its
+   composition is in */
+function ownForm(a){
+  var k=formKeyOf(a);
+  if(k) return k;
+  if(a&&a.gel) return 'gel';
+  var c=(a&&a.capsule)||{};
+  return (c.primary||c.state==='full')?'capsule':'tablet';
+}
 function formAvailable(a,k){
   if(a.gel) return (k==='gel');
+  /* a record that states its own release form is offered that form and not the
+     plain tablet this tool would otherwise compute it as: an enteric-coated
+     tablet is not an immediate-release one, and a button that renamed it back
+     would restore the label this change exists to remove */
+  var _own=formKeyOf(a);
+  if(_own&&_own!=='tablet'){
+    if(k===_own) return true;
+    if(k==='tablet') return false;
+  }
   /* a tablet form is offered only where the record actually holds a tablet
      composition: a capsule record whose tablet half was removed has no tablet
      to show, and a button that opens an empty card is not a form */
@@ -1155,6 +1220,11 @@ function formLabel(k){ for(var i=0;i<FORMSEL.length;i++){ if(FORMSEL[i][0]===k) 
    trilayer tablet. */
 function statedForm(a){
   var f=(a&&a.form!=null)?String(a.form).trim():'';
+  /* a record that states its release form by key states it just as plainly as
+     one that states it in words: the badge and the Form line print the name the
+     key resolves to, and neither prints "form not stated" over a record that
+     has said which form it is */
+  if(!f){ var k=formKeyOf(a); if(k&&k!=='tablet') f=formLabel(k); }
   return f;
 }
 function statedFormLine(a){
@@ -2719,8 +2789,8 @@ function renderCard(){
       return;
     }
   }catch(e){}
-  var otherForm=(S.form!=='tablet'&&S.form!=='capsule');
-  var list=(S.form==='tablet')?others():[];
+  var otherForm=(!isTabletForm(S.form)&&S.form!=='capsule');
+  var list=(isTabletForm(S.form))?others():[];
   /* a linked API is a proposal, never an ingredient: this record's own formula
      and its own figures are computed on their own, and the other API is shown
      as its own formula beside it. Adding two formulas together would be
@@ -3020,7 +3090,7 @@ function renderCard(){
   /* the stored composition here is the tablet formula's, at the record's own
      tablet weight. On a capsule card it is a different composition entirely, so
      it is not rendered at all rather than rendered out of sight. */
-  if(S.form==='tablet'){
+  if(isTabletForm(S.form)){
   var _bi=basisInfo(a);
   var _title=a.user?'The formula you entered':(_bi.cls==='starting'?'Stored composition':'Published formula');
   /* a combination states every active's strength: printing the record's own
@@ -4135,8 +4205,8 @@ function uspBlock(a){
        strength, so this decides three cards and leaves the other fifty-one
        exactly as they were. */
     var _rf=((window.S&&S&&S.id===a.id&&S.form)?S.form:recForm(a));
-    var _rfFam=(_rf==='softgel')?'capsule':((_rf==='tablet_er')?'tablet':_rf);
-    var _rfName=({tablet:'tablet',tablet_er:'extended-release tablet',capsule:'capsule',softgel:'softgel',gel:'gel',docgap:'documented composition'})[_rf]||_rf;
+    var _rfFam=(_rf==='softgel')?'capsule':((_rf==='tablet_er'||isTabletForm(_rf))?'tablet':_rf);
+    var _rfName=({tablet:'tablet',tablet_er:'extended-release tablet',tablet_ec:'enteric-coated tablet',tablet_sr:'sustained-release tablet',tablet_gr:'gastro-retentive tablet',capsule:'capsule',softgel:'softgel',gel:'gel',docgap:'documented composition'})[_rf]||_rf;
     var _rstr=null;
     try{ var _rd=Number(formDefaultDose(a,_rf)); if(isFinite(_rd)&&_rd>0) _rstr=_rd; }catch(_rde){}
     var _rowForm=function(t){
@@ -5360,7 +5430,9 @@ function select(id,opts){
     var _pl=document.querySelector('.paneL'); if(_pl&&_phone) _pl.style.display='none';
     if(location.hash!=='#api='+id) history.pushState({api:id},'','#api='+id);
   }catch(e){}
-  S.id=id; S.tw=null; S.form=a.gel?'gel':((_cap.primary||_cap.state==='full')?'capsule':'tablet'); S.dose=formDefaultDose(a,S.form); S.coat='ready';
+  /* the card opens on the form the record is in: ownForm() reads the record's
+     own stated release form first, so a delayed-release tablet opens as one */
+  S.id=id; S.tw=null; S.form=ownForm(a); S.dose=formDefaultDose(a,S.form); S.coat='ready';
   S.api2=null; S.dose2=null; S.api3=null; S.dose3=null;
   q.value='';
   renderChips(DATA); renderControls(); renderCard();
@@ -5546,8 +5618,8 @@ q.addEventListener('keydown',function(e){
     if(f&&FORMSEL.some(function(x){return x[0]===f[1];})&&formAvailable(byId[m[1]],f[1])) S.form=f[1];
     else { /* a bare link names the record, not the form: open the form the
               record's own document describes, the same way a click does */
-      var _rc=byId[m[1]], _cp=_rc.capsule||{};
-      S.form=_rc.gel?'gel':((_cp.primary||_cp.state==='full')?'capsule':'tablet');
+      var _rc=byId[m[1]];
+      S.form=ownForm(_rc);
     }
     if(c&&(c[1]==='ready'||c[1]==='inhouse')) S.coat=c[1];
     /* a link may still carry a second API. The tool no longer assembles one, so
@@ -6227,7 +6299,7 @@ function openBatchSheet(id){
   }
   var key=id+'|'+S.form+'|'+S.dose+'|'+(S.api2||'')+'|'+(S.dose2||'')+'|'+(S.api3||'')+'|'+(S.dose3||'')+'|'+S.coat;
   if(!BS||BS.key!==key){
-    var list=(S.form==='tablet')?others():[];
+    var list=(isTabletForm(S.form))?others():[];
     var res=(S.form==='capsule')?calcCapsule(a,S.dose):calcTablet(a,S.dose,list);
     var tw=(S.form==='capsule')?res.fill:res.tw;
     var ri=bsRouteInfo(a,S.form);

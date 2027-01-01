@@ -6737,7 +6737,20 @@ function methodsBlock(a){
   var all=(a&&a.methods)||{};
   var form=String((window.S&&S.form)||'tablet');
   var m=all[form];
-  var _solidForm=/^(tablet|capsule)$/.test(form);
+  /* A RELEASE FORM THE DATABASES HAVE NO ROW FOR. They hold one row per product,
+     and the row they hold for an enteric-coated, sustained-release or floating
+     tablet is usually the plain immediate-release product's. Deleting that row
+     would hide that a method exists; printing it bare would hand a single time
+     point to a two-stage or multi-point test. So it is printed, it says what it
+     is, and the form's own test replaces it. */
+  var _fromIR='';
+  if(!m&&form!=='tablet'&&typeof isTabletForm==='function'&&isTabletForm(form)&&all.tablet){
+    m=all.tablet;
+    /* the row is this form's method only when its own product name says so */
+    var _rn=ftRowProductName(m);
+    if(!_rn||(typeof releaseOfText==='function'&&releaseOfText(_rn)!==ftFormRelease(form))) _fromIR=form;
+  }
+  var _solidForm=(/^capsule$/.test(form))||(typeof isTabletForm==='function'&&isTabletForm(form));
   if(!m) m={none:'No method for this product and this dosage form was found in either database in this build. That is a statement about what this build matched, not a claim that none exists.'};
   if(m.none&&!_solidForm){
     var _semi=/^(gel|cream|ointment)$/.test(form);
@@ -6827,6 +6840,11 @@ function methodsBlock(a){
       h+='<div class="ftsub"><div class="ftsubhead">Reference method (FDA Dissolution Methods Database)</div><p class="small">'+esc(f.note)+'</p></div>';
     }
   }
+  if(_fromIR){
+    var _fn=(typeof formLabel==='function')?formLabel(_fromIR):_fromIR;
+    h='<p class="small" data-formmethod="1" style="margin:0 0 10px"><b>The method below is the immediate-release product\u2019s, not this form\u2019s.</b> '+
+      'The databases hold one row per product, and the row they hold for this active is the immediate-release tablet\u2019s method. It is printed because it is what they hold and because removing it would hide that a method exists, and it is named for what it is: '+esc(_fn)+' is judged on the tests in the block at the top of this tab, and none of these conditions is a criterion for it.</p>'+h;
+  }
   return h;
 }
 /* the method the record's own document used, labelled as not binding, and only
@@ -6856,6 +6874,16 @@ function dissolutionCite(a){
   var all=(a&&a.methods)||{};
   var form=String((window.S&&S.form)||'tablet');
   var m=all[form];
+  /* the citation for a release form whose own row the databases do not hold:
+     the immediate-release product's row, cited as that row and not as this
+     form's (the conditions themselves are in methodsBlock, with the sentence
+     that says whose they are) */
+  var _fromIR=false;
+  if(!m&&form!=='tablet'&&typeof isTabletForm==='function'&&isTabletForm(form)&&all.tablet){
+    m=all.tablet;
+    var _rn=ftRowProductName(m);
+    _fromIR=!(!_rn||(typeof releaseOfText==='function'&&releaseOfText(_rn)===ftFormRelease(form)));
+  }
   if(!m) return '';
   var out=[];
   if(m.usp&&m.usp.rows&&m.usp.rows.length){
@@ -6881,7 +6909,7 @@ function dissolutionCite(a){
     }
   }
   if(!out.length) return '';
-  return '<p class="small" data-disscite="1">Dissolution method, as cited: '+out.map(esc).join('. ')+'.</p>';
+  return '<p class="small" data-disscite="1">Dissolution method, as cited'+(_fromIR?', the immediate-release product\u2019s row and not this form\u2019s':'')+': '+out.map(esc).join('. ')+'.</p>';
 }
 /* ---- the sixth tab: finished-product tests ----
    A dissolution method is a test, not a source record, so it does not live with
@@ -6944,7 +6972,7 @@ function ftChapterHtml(test,form,ownLimit){
   var h='<div class="ftchap" data-chapter="'+esc(c.num||'none')+'" style="margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line)">';
   if(!c.num){
     h+='<p class="small" style="margin:0 0 4px">'+esc(c.states)+'</p>';
-  } else if((c.forms||[]).indexOf(form)<0){
+  } else if((c.forms||[]).indexOf((typeof isTabletForm==='function'&&isTabletForm(form))?'tablet':form)<0){
     h+='<p class="small" style="margin:0 0 4px"><b>'+_ftdoc+'</b> <span class="muted">('+esc(c.kind)+')</span> '+esc(c.outside)+'</p>';
     return h+'</div>';
   } else {
@@ -6975,7 +7003,11 @@ function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow
      does not also claim a limit is missing: on a gel the two sentences would
      contradict each other. */
   var _ch=ftChapterEntry(test);
-  var _outOfForm=!!(_ch&&_ch.num&&(_ch.forms||[]).indexOf(form)<0);
+  /* the chapters name "tablet" and "capsule"; an enteric-coated, sustained-
+     release or floating tablet is the tablet they are written for, so it reads
+     the chapter rather than being told the chapter does not apply to it */
+  var _fam=(typeof isTabletForm==='function'&&isTabletForm(form))?'tablet':form;
+  var _outOfForm=!!(_ch&&_ch.num&&(_ch.forms||[]).indexOf(_fam)<0);
   if(na){
     h+='<p class="small" style="margin:0">'+esc(na)+'</p>';
   } else if(!r){
@@ -7001,9 +7033,71 @@ function ftRowHtml(test,label,r,form,solid,a,absence){  var h='<div class="ftrow
   }
   return h+'</div>';
 }
+/* What release a form is, and what release a database row's product name says
+   it is. The two are compared before the tab calls a row "the immediate-release
+   product's": on diclofenac the row the database holds IS the delayed-release
+   product's, and saying otherwise would contradict the row printed beside it. */
+function ftFormRelease(form){
+  if(form==='tablet_ec') return 'delayed';
+  if(form==='tablet_sr'||form==='tablet_er') return 'extended';
+  if(form==='tablet_gr') return 'gastro-retentive';
+  return 'immediate';
+}
+function ftRowProductName(m){
+  try{
+    if(!m) return '';
+    var r=(m.usp&&m.usp.rows&&m.usp.rows[0])||(m.fda&&m.fda.rows&&m.fda.rows[0])||null;
+    if(r&&r.n) return String(r.n);
+    if(r&&r.form) return String(r.form);
+  }catch(e){}
+  return '';
+}
+/* ---- the tests this release form adds -----------------------------------
+   FT_FORM (build/finished-tests.js) holds the rows each release form adds to the
+   six every solid oral form takes. This prints them, and it decides one thing
+   per row: whether the record's own document already states that test. Where it
+   does, the row prints the document's position and says the form adds no
+   criterion to it - a form default never overwrites a documented figure, and the
+   row says why rather than going quiet. Where it does not, the row says where
+   the limit would come from and supplies none.
+
+   The test is documented when the monograph's Q is printed elsewhere on this tab
+   and the record's own dissolution row is not itself the sentence that says the
+   monograph does not describe this form. That is the same fact the rows above
+   are built from, read once, so the two cannot disagree. */
+function ftFormTestsHtml(a,form,by){
+  var f=(typeof FT_FORM!=='undefined'&&FT_FORM)?FT_FORM[form]:null;
+  if(!f||!f.rows||!f.rows.length) return '';
+  var _docDiss=false;
+  try{
+    _docDiss=ftUspLimitElsewhere(a)&&!/sets no limit for this record/i.test(String((by&&by.dissolution&&by.dissolution.limit)||''));
+  }catch(e){ _docDiss=false; }
+  var h='<div class="ftform" data-formtests="'+esc(form)+'" style="margin:0 0 16px;padding:0 0 12px;border-bottom:2px solid var(--line)">';
+  /* the heading says what this block is for this record, not only what it is:
+     "Tests this form adds" under a form name told a reader nothing about why
+     these rows and not the six below matter here */
+  h+='<div style="font-weight:600;margin-bottom:4px">'+esc(f.head)+'</div>';
+  h+='<p class="small" style="margin:0 0 10px"><b>'+esc(f.label)+'.</b> '+esc(f.intro)+'</p>';
+  if(_docDiss){
+    h+='<p class="small" data-docwins="1" style="margin:0 0 10px"><b>This record\u2019s own document states the dissolution test for this form, so the form adds no criterion to it.</b> '+
+       'The stages and the Q the monograph prints are in the dissolution row below and in the dissolution block at the foot of this tab, exactly as the document gives them. Nothing here replaces a figure the document states, and no form default is applied over one.</p>';
+  }
+  f.rows.forEach(function(r){
+    h+='<div class="ftrow" data-formtest="'+esc(r.key)+'" style="padding:10px 0;border-top:1px solid var(--line)">';
+    h+='<div style="font-weight:600;margin-bottom:4px">'+esc(r.label)+'</div>';
+    h+='<div>'+esc(r.method)+'</div>';
+    if(!(r.docKey==='dissolution'&&_docDiss)) h+='<p class="small" style="margin:4px 0 0">'+esc(r.limitFrom)+'</p>';
+    h+='</div>';
+  });
+  return h+'</div>';
+}
 function finishedTestsBlock(a){
   var form=String((window.S&&S.form)||'tablet');
-  var solid=/^(tablet|capsule)$/.test(form);
+  /* a tablet is a tablet whatever its release: the six tests, the tablet rows
+     and the chapters written for a tablet all still apply, and ftNotApplicable
+     must not call hardness and friability "not applicable" on an enteric-coated
+     or a matrix tablet */
+  var solid=(/^capsule$/.test(form))||(typeof isTabletForm==='function'&&isTabletForm(form));
   var sp=(a&&a.spec)||{}, rows=sp.rows||[], absent={};
   /* the record's own specification wins where it holds one; otherwise the
      monograph rows read for this record (build/monograph-specs.js), with the
@@ -7031,6 +7125,13 @@ function finishedTestsBlock(a){
   }
   var any=FT_ORDER.some(function(p){ return by[p[0]]; });
   var h='<div class="ftblock" data-tests="1">';
+  /* THE FORM'S OWN TESTS COME FIRST. On a sustained-release or a floating
+     tablet they are the tests the record is actually judged on, and at the foot
+     of this tab they sat under the six shared rows, the dissolution block, the
+     monograph references and the assay: the tab said "sustained release" and
+     then put the sustained-release tests out of sight. They sit directly under
+     the intro sentence now, and the six shared rows follow in their own order. */
+  h+=ftFormTestsHtml(a,form,by);
   h+='<p class="small">Six tests, always in this order. Each row reads as a test, its limit, and where that limit comes from. A row whose record holds no limit says so, and under it the general chapter that governs the test is printed with what the chapter itself states: where the chapter states a criterion it is printed and labelled as the chapter\u2019s criterion for the test in general, not as this product\u2019s specification, and where the chapter gives only the method the row prints the method and leaves the limit to the monograph for this product or to your SOP. A method is what a laboratory runs and a limit is what a specification sets, so the method sits under Dissolution and the limit sits in the row; this tool computes the mass balance and the drug load, not a release figure.</p>';
   /* A monograph belongs to a marketed article. On a record that is a proposal,
      the article is one the formula might become and nobody has made, so the
@@ -7297,7 +7398,7 @@ function capsuleResultHTML(res,a){
 var STU=null;
 
 function studioInit(a){
-  var list=(S.form==='tablet')?others():[];
+  var list=(typeof isTabletForm==='function'&&isTabletForm(S.form))?others():[];
   var combo=list.length>0;
   return {
     api:a.id, kind:(S.form==='capsule'?'capsule':'tablet'),
@@ -7400,7 +7501,7 @@ function stSnapshot(){
   }catch(e){ return null; }
 }
 function studioEngineInput(a){
-  var list=(S.form==='tablet')?others():[];
+  var list=(typeof isTabletForm==='function'&&isTabletForm(S.form))?others():[];
   /* The studio opens on the record it was opened from. Handing the engine the
      bands alone let it move the record's own rows - levofloxacin's MCC 13.70%
      became 20.00% and croscarmellose 3.80% became 0.94% - and refused records

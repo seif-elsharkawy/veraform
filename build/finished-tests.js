@@ -141,3 +141,73 @@ var FT_CHAPTER={
   outside:''
  }
 };
+
+/* ---- the tests a release form adds ---------------------------------------
+   The six rows above are the tests every solid oral form takes. A form whose
+   release is engineered takes more, and the six rows are not where that shows:
+   an enteric coat is judged on an acid stage a plain tablet never sees, a matrix
+   is judged on a profile rather than on one time point, and a floating tablet is
+   judged on staying in the stomach. So each form adds its own rows, and each row
+   says two things and only two: what the test is, and where its limit comes
+   from.
+
+   NO NUMBER IS INTRODUCED HERE. The only figures in these rows are the ones
+   <711> already states on this tab - 0.1 N hydrochloric acid, 2 h, pH 6.8 +
+   0.05, 45 min - and they are written as the chapter states them, in the same
+   words the dissolution row above uses. Nothing is recalled, inferred or
+   widened: where a test has a limit, the row says where that limit comes from
+   and does not supply it.
+
+   A DOCUMENTED FIGURE WINS. Where the record's own document states the test,
+   the block prints the document's position and says the form adds no criterion
+   to it, so a form default never overwrites a printed figure. */
+var FT_FORM={
+ tablet_ec:{
+  head:'The coat is what the test is about: the acid stage first, then the buffer stage',
+  label:'Tablet, enteric-coated (delayed release)',
+  intro:'An enteric-coated tablet is not judged on an immediate-release dissolution limit. The coat is what the test is about, so the test runs in two stages and the criterion belongs to the second one.',
+  rows:[
+   {key:'acid',docKey:'dissolution',label:'Acid-resistance stage',
+    method:'The tablet is held in 0.1 N hydrochloric acid before the buffer stage, and the stage is passed only if the units keep their content in it. USP-NF <711> states the medium and the time for a delayed-release product itself: 0.1 N hydrochloric acid for 2 h, and no buffer before it.',
+    limitFrom:'The acid-stage limit is <711> Table 3\u2019s, and the monograph prints the one this product must meet. This record holds no acid-stage limit of its own unless it prints one.'},
+   {key:'buffer',docKey:'dissolution',label:'Buffer stage, and the criterion for the whole test',
+    method:'The medium is brought to pH 6.8 \u00b1 0.05 after the acid stage and the test continues for 45 min or the time the monograph gives. Q belongs to the buffer stage and counts the active dissolved across both stages, so one figure describes the whole test.',
+    limitFrom:'Q comes from the monograph for this product, or from the company\u2019s SOP. The chapter\u2019s own default for a delayed-release buffer stage is printed with the dissolution row above and is not repeated here as this product\u2019s limit.'}
+  ]
+ },
+ tablet_sr:{
+  head:'Release is judged per time point, and the matrix makes two more tests part of the specification',
+  label:'Tablet, sustained release',
+  intro:'A sustained-release tablet is judged on a profile rather than on one time point, and the polymer that carries the release makes two further tests part of the specification.',
+  rows:[
+   {key:'profile',docKey:'dissolution',label:'Dissolution profile, per time point',
+    method:'Release is measured at several time points across the profile, and each time point carries its own criterion; a single end-point reading does not describe a release that is meant to last. This tool computes the mass balance and the drug load, not a release figure.',
+    limitFrom:'The time points and their criteria come from the monograph for this product or from the company\u2019s SOP, and none is held on this record unless its own document prints them.'},
+   {key:'hardness',docKey:'hardness',label:'Breaking force (matrix hardness)',
+    method:'On a matrix tablet the breaking force is not cosmetic: it sets the porosity and the erosion that carry the release, so it is measured on the batch and held inside a band the development work sets.',
+    limitFrom:'The band is set by the development work, by the monograph or by the company\u2019s SOP.'},
+   {key:'alcohol',label:'Alcohol-induced dose dumping',
+    method:'A release-controlling matrix can give up its dose at once in alcohol. The test runs the profile in the alcohol concentrations the guidance in force names and compares it with the aqueous profile, and the comparison decides rather than one reading.',
+    limitFrom:'No alcohol study and no limit for one are held on this record; the comparison is set by the development work and the guidance in force.'}
+  ]
+ },
+ tablet_gr:{
+  head:'Staying in the stomach is the test: the float, the residence and the fed state',
+  label:'Tablet, gastro-retentive (floating)',
+  intro:'A gastro-retentive tablet is judged on staying in the stomach and on releasing there, so the float, the residence and the fed state belong to the tests rather than to the notes about the design.',
+  rows:[
+   {key:'float',label:'Floating behaviour: lag time and total floating time',
+    method:'The tablet is placed in the medium and two times are measured: the time until it rises, and the time it stays up. Both are recorded per unit and reported for the batch, and neither is a single observation.',
+    limitFrom:'This record holds no floating limit. Its own paper reports the floating lag time of the batch it optimised, and a result on one batch is not a criterion for a batch you make.'},
+   {key:'profile',docKey:'dissolution',label:'Release profile, per time point',
+    method:'Release is measured at several time points across the intended residence, each with its own criterion, in the medium the tablet sits in.',
+    limitFrom:'The time points and their criteria come from the monograph or from the SOP; none is held on this record.'},
+   {key:'residence',label:'Gastric residence',
+    method:'The design only works if the tablet is still in the stomach hours after it is swallowed. Residence is measured in vivo by the method the study names, and no in-vitro float stands in for it.',
+    limitFrom:'No residence study and no limit for one are held on this record.'},
+   {key:'fed',label:'Fed-state dissolution comparison',
+    method:'The same profile is run in the fed state and compared with the fasted one, because a meal changes the gastric volume, the pH and the emptying the tablet depends on.',
+    limitFrom:'No fed-state study and no limit for one are held on this record; the comparison is set by the development work and the guidance in force.'}
+  ]
+ }
+};
