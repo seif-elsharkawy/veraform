@@ -2745,6 +2745,103 @@ function srcWatch(a){
     _srcObs.observe(host,{childList:true,subtree:true,characterData:true});
   }catch(e){}
 }
+function propsChemRows(a,opts){
+  return propsChemRowsOf(a,opts).html;
+}
+/* THE SAME ROWS, AND WHAT THEY COVERED. The gel card prints them as they come.
+   The tablet card prints them too, and it must not then print its own "not
+   recorded in this record" line for a property the rows above it have just
+   stated - so the builder also reports which properties it filled, and the
+   caller decides the gaps it still has to name. */
+function propsChemRowsOf(a,opts){
+  opts=opts||{};
+  var out='';
+  var got={mw:false,pka:false,logp:false,salt:false,incomp:false};
+  try{
+    var rows0=(a.formula&&a.formula.length)?a.formula:((a.capsule&&a.capsule.formula)||[]);
+    var act=rows0.filter(function(r){ return /^active/i.test(String(r[1]||'')); });
+    var keys=act.map(function(r){ return chemSlug(r[0]); });
+    if(!keys.length) keys.push(chemSlug(String(a.name||'').split(/\s+(?:\d|\()/)[0]));
+    var seen={};
+    keys.forEach(function(k,i){
+      var e=(typeof chemLookup==='function')?chemLookup(k):null;
+      if(!e) return;
+      var key=String(e.cid||e.name||k);
+      if(seen[key]) return; seen[key]=1;
+      var nm=String(e.name||(act[i]?act[i][0]:k));
+      out+='<div><b>Molecular weight, '+esc(nm)+'</b>'+
+           ((e.formula||e.mw)?('<div class="val">'+esc((e.formula||'-')+' \u00b7 '+(e.mw||'-')+' g/mol')+'</div><div class="src">PubChem CID '+esc(String(e.cid||'-'))+', computed formula and molecular weight</div>'):'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+      if(e.formula||e.mw) got.mw=true;
+      /* A pKa PRINTED UNDER THE WRONG SUBSTANCE'S NAME IS A NUMBER SOMEBODY ACTS
+         ON. The aescin entry carries salicylic acid's pKa with a note that says
+         PubChem holds none for aescin; printed in one row, a skimmer reads 2.97
+         as aescin's. So a value that names another substance is split: the
+         active's row says there is none and quotes the note, and the other
+         substance gets its own row with its own label.
+
+         THE SPLIT IS DECIDED BY WHAT THE VALUE SAYS, NOT BY ITS PUNCTUATION.
+         It used to trigger on any semicolon, which is not the same thing: a
+         substance's own pKa1 and pKa2 are written with a semicolon too
+         ("pKa1 = 9.27 (secondary amine); pKa2 = 14.09 (alcohol)"), and on those
+         the old test printed "Not stated in the sources consulted. pKa2 = 14.09"
+         and lost the first value. A value is another substance's only when the
+         second clause says the source holds no value for this one, and a value
+         that opens with pKa1 or pKa2 is a pair of this substance's own values
+         and never splits. */
+      var pkaOut='', pkaOther='';
+      (e.pka||[]).forEach(function(it){
+        var v=String(it.v||'');
+        var _semi=v.indexOf(';');
+        var _left=(_semi>0)?v.slice(0,_semi):'';
+        var _tail=(_semi>0)?v.slice(_semi+1).trim():'';
+        var _pair=/^\s*pka\s*\d/i.test(_left);
+        var _namesOther=(_semi>0&&!_pair&&/\bno\s+pka\b|records no|holds no|states no|carries no/i.test(_tail));
+        if(_namesOther){
+          var note=_tail;
+          var cut=_left.lastIndexOf(', ');
+          var val=(cut>0)?_left.slice(0,cut):_left, sub=(cut>0)?_left.slice(cut+2):'';
+          pkaOut+='<div class="val">Not stated in the sources consulted. '+esc(note)+'</div>';
+          if(sub) pkaOther+='<div class="val">'+esc(val)+'</div><div class="src">'+esc(sub)+(it.s&&it.s[0]?(', '+esc(it.s[0])):'')+'</div>';
+        } else {
+          pkaOut+='<div class="val">'+esc(v)+'</div><div class="src">'+esc(_src(it))+'</div>';
+          got.pka=true;
+        }
+      });
+      out+='<div><b>pKa, '+esc(nm)+'</b>'+(pkaOut||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+      if(pkaOther) out+='<div><b>pKa, the acid this record\u2019s counter-ion comes from</b>'+pkaOther+'</div>';
+      out+='<div><b>logP, '+esc(nm)+'</b>'+(_val(e.logp)||'<div class="na">Not stated in the sources consulted.</div>')+
+           ((e.xlogp3&&e.xlogp3.v)?('<div class="val">XLogP3 (computed) '+esc(e.xlogp3.v)+'</div><div class="src">'+esc((e.xlogp3.s||[])[0]||'computed')+' \u2014 the version number in that source is the model\u2019s version, not a second value.</div>'):'')+'</div>';
+      if(_val(e.logp)||(e.xlogp3&&e.xlogp3.v)) got.logp=true;
+      out+='<div><b>Melting point, '+esc(nm)+'</b>'+(_val(e.mp)||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+      out+='<div><b>Polymorphic forms, '+esc(nm)+'</b>'+(_val(e.poly)||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
+    });
+    /* the salt is a property of the row this record carries, not of the
+       substance: it prints as the row names it, with the row as its source */
+    if(act.length&&!opts.skipSalt){
+      var salt='';
+      act.forEach(function(r){
+        salt+='<div class="val">'+esc(String(r[0]))+'</div><div class="src">The active as this record\u2019s own composition row names it.</div>';
+      });
+      out+='<div><b>Salt or form carried</b>'+salt+'</div>';
+      got.salt=true;
+    }
+    /* incompatibilities are not a property of the substance alone: they are what
+       this record\u2019s sources say about it in this formula, and they are written
+       out in Risk assessment. The count is read from the record, not typed. */
+    var nca=0;
+    try{ nca=(a.cautions||[]).length; }catch(e){ nca=0; }
+    if(!opts.skipIncompat){
+      out+='<div><b>Incompatibilities</b><div class="val">'+
+        (nca?('This record carries '+nca+' caution'+(nca===1?'':'s')+' about the excipients and the vehicle; the per-excipient compatibility block is inside Cautions on the Risk assessment tab.')
+            :'This record carries no cautions, so nothing here is claimed either way.')+
+        '</div><div class="src">Read from this record\u2019s own cautions, not from a compatibility study: this tool holds no measured interaction data for this record.</div></div>';
+      got.incomp=true;
+    }
+  }catch(err){}
+  return {html:out, mw:got.mw, pka:got.pka, logp:got.logp, salt:got.salt, incomp:got.incomp};
+}
+try{window.propsChemRowsOf=propsChemRowsOf;window.chemLookupDbg=chemLookup;}catch(e){}
+
 function renderCard(){
   var a=byId[S.id]; if(!a){card.innerHTML='';return;}
   if(a.kind==='docgap'){
@@ -2923,69 +3020,6 @@ function renderCard(){
    rows are read from the same record with the same source strings, not retyped:
    a value that disagrees with the Sources block would be a second version of the
    same fact, and this card already has one of those too many. */
-function propsChemRows(a){
-  var out='';
-  try{
-    var rows0=(a.formula&&a.formula.length)?a.formula:((a.capsule&&a.capsule.formula)||[]);
-    var act=rows0.filter(function(r){ return /^active/i.test(String(r[1]||'')); });
-    var keys=act.map(function(r){ return chemSlug(r[0]); });
-    if(!keys.length) keys.push(chemSlug(String(a.name||'').split(/\s+(?:\d|\()/)[0]));
-    var seen={};
-    keys.forEach(function(k,i){
-      var e=(typeof chemLookup==='function')?chemLookup(k):null;
-      if(!e) return;
-      var key=String(e.cid||e.name||k);
-      if(seen[key]) return; seen[key]=1;
-      var nm=String(e.name||(act[i]?act[i][0]:k));
-      out+='<div><b>Molecular weight, '+esc(nm)+'</b>'+
-           ((e.formula||e.mw)?('<div class="val">'+esc((e.formula||'-')+' \u00b7 '+(e.mw||'-')+' g/mol')+'</div><div class="src">PubChem CID '+esc(String(e.cid||'-'))+', computed formula and molecular weight</div>'):'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
-      /* A pKa PRINTED UNDER THE WRONG SUBSTANCE'S NAME IS A NUMBER SOMEBODY ACTS
-         ON. The aescin entry carries salicylic acid's pKa with a note that says
-         PubChem holds none for aescin; printed in one row, a skimmer reads 2.97
-         as aescin's. So a value that names another substance is split: the
-         active's row says there is none and quotes the note, and the other
-         substance gets its own row with its own label. */
-      var pkaOut='', pkaOther='';
-      (e.pka||[]).forEach(function(it){
-        var v=String(it.v||'');
-        if(v.indexOf(';')>0){
-          var left=v.slice(0,v.indexOf(';')), note=v.slice(v.indexOf(';')+1).trim();
-          var cut=left.lastIndexOf(', ');
-          var val=(cut>0)?left.slice(0,cut):left, sub=(cut>0)?left.slice(cut+2):'';
-          pkaOut+='<div class="val">Not stated in the sources consulted. '+esc(note)+'</div>';
-          if(sub) pkaOther+='<div class="val">'+esc(val)+'</div><div class="src">'+esc(sub)+(it.s&&it.s[0]?(', '+esc(it.s[0])):'')+'</div>';
-        } else {
-          pkaOut+='<div class="val">'+esc(v)+'</div><div class="src">'+esc(_src(it))+'</div>';
-        }
-      });
-      out+='<div><b>pKa, '+esc(nm)+'</b>'+(pkaOut||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
-      if(pkaOther) out+='<div><b>pKa, the acid this record\u2019s counter-ion comes from</b>'+pkaOther+'</div>';
-      out+='<div><b>logP, '+esc(nm)+'</b>'+(_val(e.logp)||'<div class="na">Not stated in the sources consulted.</div>')+
-           ((e.xlogp3&&e.xlogp3.v)?('<div class="val">XLogP3 (computed) '+esc(e.xlogp3.v)+'</div><div class="src">'+esc((e.xlogp3.s||[])[0]||'computed')+' \u2014 the version number in that source is the model\u2019s version, not a second value.</div>'):'')+'</div>';
-      out+='<div><b>Melting point, '+esc(nm)+'</b>'+(_val(e.mp)||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
-      out+='<div><b>Polymorphic forms, '+esc(nm)+'</b>'+(_val(e.poly)||'<div class="na">Not stated in the sources consulted.</div>')+'</div>';
-    });
-    /* the salt is a property of the row this record carries, not of the
-       substance: it prints as the row names it, with the row as its source */
-    if(act.length){
-      var salt='';
-      act.forEach(function(r){
-        salt+='<div class="val">'+esc(String(r[0]))+'</div><div class="src">The active as this record\u2019s own composition row names it.</div>';
-      });
-      out+='<div><b>Salt or form carried</b>'+salt+'</div>';
-    }
-    /* incompatibilities are not a property of the substance alone: they are what
-       this record\u2019s sources say about it in this formula, and they are written
-       out in Risk assessment. The count is read from the record, not typed. */
-    var nca=0;
-    try{ nca=(a.cautions||[]).length; }catch(e){ nca=0; }
-    out+='<div><b>Incompatibilities</b><div class="val">'+
-      (nca?('This record carries '+nca+' caution'+(nca===1?'':'s')+' about the excipients and the vehicle; the per-excipient compatibility block is inside Cautions on the Risk assessment tab.')
-          :'This record carries no cautions, so nothing here is claimed either way.')+
-      '</div><div class="src">Read from this record\u2019s own cautions, not from a compatibility study: this tool holds no measured interaction data for this record.</div></div>';
-  }catch(err){}
-  return out;
-}
     var _props=[['Usual dose',a.dose],['Solubility',a.sol],[S.form==='gel'?'pH target':'pH stability',(S.form==='gel'&&typeof window.phTargetSentence==='function')?(window.phTargetSentence(a)||a.ph):a.ph],['Main challenge',a.challenge],[(S.form==='gel'?'Process for the gel form':(S.form==='capsule'?'Process for the capsule form':'Process for the tablet form')),a.process]];
     if(S.form!=='gel') _props.unshift(['BCS class',a.bcs]);
     _props.forEach(function(x){
@@ -3129,6 +3163,16 @@ function propsChemRows(a){
      their own tab, and this block does not mix the two. */
   var _salt=(a.saltBasis&&String(a.saltBasis).trim())||'';
   var _converts=(a.factor&&Math.abs(Number(a.factor)-1)>0.0005);
+  /* HIS §9 ON A TABLET, NOT ONLY ON THE GEL. The chemical record was read into
+     the Properties tab on the gel card and nowhere else, so every tablet said
+     "pKa and log P - not recorded as a property of this API in this record"
+     while the real values sat one tab away in Chemical data. The rows below are
+     the same builder the gel uses, read from the same record with the same
+     source strings, so the tab and the Sources block cannot print two versions
+     of one fact. The salt and incompatibility sentences stay the tablet's own:
+     they are about this record's basis sentence and this record's cautions. */
+  var _chem={html:'',mw:false,pka:false,logp:false,salt:false,incomp:false};
+  try{ _chem=propsChemRowsOf(a,{skipSalt:true,skipIncompat:true}); }catch(e){}
   h+='<div class="propmeta">';
   /* A SALT IS ONLY CALLED A SALT WHERE THE RECORD SAYS SO.
      A conversion factor is not evidence of a salt: amoxicillin trihydrate is a
@@ -3139,10 +3183,11 @@ function propsChemRows(a){
   h+='<div><b>Salt form</b>'+(_salt?'the active on this card is the salt. The composition row\u2019s own basis sentence says which salt it is and how the claim converts to it, and that sentence carries its source.'
     :(_converts?'the active on this card is not the same mass as the claim. The composition row\u2019s own basis sentence says what the form is and how the claim converts to it; this record does not state a salt form as such, and none is assumed here.'
     :'the record states no salt form for this active, and this tool does not assume one.'))+'</div>';
-  h+='<div><b>Molecular weight, formula and structure</b>print in Chemical data on the Sources tab where the record holds them. Nothing is copied here, so the two cannot disagree.</div>';
-  h+='<div><b>pKa and log P</b>not recorded as a property of this API in this record. This tool does not infer either, so both are left as gaps rather than filled from a nearby value.</div>';
+  if(!_chem.mw) h+='<div><b>Molecular weight, formula and structure</b>print in Chemical data on the Sources tab where the record holds them. Nothing is copied here, so the two cannot disagree.</div>';
+  if(!_chem.pka) h+='<div><b>pKa and log P</b>not recorded as a property of this API in this record. This tool does not infer either, so both are left as gaps rather than filled from a nearby value.</div>';
   h+='<div><b>Relevant incompatibilities</b>Compatibility, per excipient, on the Risk assessment tab: which excipients this record\u2019s own cautions name, and which ones nothing is recorded for.</div>';
   h+='</div>';
+  h+=_chem.html;
   h+='</div></div></details>';
   h+=solConflictBlock(a);
 
@@ -9401,6 +9446,20 @@ function tidySourcesPanel(panel){
      the list is re-homed later in the render than this pass - so the list is
      put at the top and everything else keeps the order it already had. */
   if(wrap.querySelector('ol')) panel.insertBefore(wrap, panel.firstChild);
+  /* HIS POINT 15, ON THIS TAB AND NOWHERE ELSE: the corrections a record's own
+     figures have been through, one line each, printed by the tab's own render
+     pass. A node inserted after the render is wiped by the card's section pass -
+     three attempts on 1 January ended that way - so the block is drawn here,
+     where the tab is being built, and the tab's print carries it with no second
+     code path. A record with no corrections appends nothing at all. */
+  try{
+    var _ca=null;
+    try{ _ca=(window.byId&&typeof S!=='undefined'&&S&&S.id)?byId[S.id]:null; }catch(e){ _ca=null; }
+    var _oldc=panel.querySelector('[data-srcsec="corrections"]');
+    if(_oldc&&_oldc.parentNode) _oldc.parentNode.removeChild(_oldc);
+    var _cb=(typeof correctionsBlock==='function')?correctionsBlock(_ca):'';
+    if(_cb) panel.insertAdjacentHTML('beforeend',_cb);
+  }catch(e){}
 }
 window.refBlock=refBlock;
 /* leaving the card on a phone: close it, clear the hash and put the list back.
@@ -10789,7 +10848,11 @@ function mergedUI(a){
        reader has to hunt for */
     if(tab==='Development Trials') return [['The trial this tool proposes',true],['Batch and process',false],['Formula studio',false],['First Development Trial',false],['Trial record',true]];
     if(tab==='Finished-product tests') return [['Tests and limits',true],['USP dissolution',false]];
-    if(tab==='References & Source Records') return [['How to read this section',false],['Regulatory listing',true],['Chemical data',false],['Source records',false],['The fields, source by source',false],['Coverage',false],['References',false],['Extracted and verified',false]];
+    /* the corrections open the tab: a reader who opens this tab to see where a
+       figure came from is also the reader who needs to know the figure was
+       changed, and the block prints nothing at all on a record with none, so the
+       section is drawn only where there is something in it */
+    if(tab==='References & Source Records') return [['Corrections to this record',true],['How to read this section',false],['Regulatory listing',true],['Chemical data',false],['Source records',false],['The fields, source by source',false],['Coverage',false],['References',false],['Extracted and verified',false]];
     return null;
   }
   /* Which section a block opens. The block's own words decide it, so the
@@ -10837,6 +10900,11 @@ function mergedUI(a){
       return 'Tests and limits';
     }
     if(tab==='References & Source Records'){
+      /* the corrections block is its own section, and it says so here rather
+         than being swept into Source records, which is shut by default: a
+         correction a reader has to open a drawer to find is a correction the
+         card did not make */
+      if(el.getAttribute&&el.getAttribute('data-srcsec')==='corrections') return 'Corrections to this record';
       if(c.indexOf('reftabwrap')>=0) return 'Extracted and verified';
       if(c.indexOf('disagwrap')>=0) return 'The fields, source by source';
       if(c.indexOf('regbox')>=0) return 'Regulatory listing';
@@ -11015,6 +11083,10 @@ function mergedUI(a){
     if(el.hasAttribute&&el.hasAttribute('data-proposal')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-briefbar')) return 'Composition';
     if(el.hasAttribute&&el.hasAttribute('data-compnote')) return 'Composition';
+    /* the unit note under the table is the table's own footnote: without a rule
+       it fell to the p.small rule below and printed at the top of the Sources
+       tab, which is the same fault the legend and the row count had */
+    if(el.hasAttribute&&el.hasAttribute('data-wvnote')) return 'Composition';
     /* the line that counts what the composition rows are made of belongs to the
        composition: without this it fell through to the p.small rule below and
        printed at the top of the Sources tab, above the references it counts */

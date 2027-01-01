@@ -181,6 +181,9 @@ def main():
         "if(typeof module!=='undefined'&&module.exports) module.exports=ENG;\n", "")
     calc = read("calcapi.js")
     studio = read("studio.js")
+    # the corrections a record's own figures have been through: data and its one
+    # renderer, read by the Sources tab's pass in app.js
+    corr = read("corrections.js")
     app = read("app.js")
     trace = read("trace.js")
     srcp = read("srcrec.js")
@@ -237,6 +240,7 @@ def main():
         + "<script>\n" + riskn + "\n</script>\n"
         + "<script>\n" + calc + "\n</script>\n"
         + "<script>\n" + ev + "\n</script>\n"
+        + "<script>\n" + corr + "\n</script>\n"
         + "<script>\n" + studio + "\n</script>\n"
         + '<script id="appsrc" type="text/plain">' + app_js + "</script>\n"
         + "<script>\n" + loader + "\n</script>\n"

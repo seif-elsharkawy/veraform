@@ -134,6 +134,12 @@ function vfCautionsItems(a,o){
    of the two is about to happen, and it follows the control: a notice that says
    a copy is sent while the box says nothing is sent is the page contradicting
    itself on the one question the reader has to get right. */
+/* HIS §15, THE SECOND HALF: a reading is a reading of one batch. The sentence
+   prints wherever a trial result is displayed - the live verdict under the form,
+   every saved trial in the manager, the two-trial comparison, and the printed
+   trial sheet - and it is one string so the four cannot drift apart. */
+var TRIAL_BATCH_LINE='These are measurements of this batch, not a prediction for another one.';
+function trialBatchLineHTML(){ return '<div class="tcite" data-batchline="1">'+TRIAL_BATCH_LINE+'</div>'; }
 var TRIAL_SHARE_SENT='This trial is saved in this browser, and a copy goes to this tool\u2019s database in Google Cloud: the record, the batch, your readings and the verdict, without your name, your email or your notes.';
 var TRIAL_SHARE_LOCAL='This trial is saved in this browser only, and nothing is sent to this tool\u2019s database: no copy leaves this device.';
 /* ---- the kind each pre-filled trial row carries -------------------------
@@ -1593,6 +1599,15 @@ function gelCard(a){
   h+='</tbody></table></div>';
   h+='<p class="small" data-compnote="1">'+(Math.abs(sum-100)<1e-6?'<span class="okmark">the percentages close on 100.00</span>':'<span class="badmark">the percentages do not close: '+f2(sum)+'</span>')+
     '. Every row is a weight percentage of the batch, so its grams are that percentage of the batch and nothing else: grams = % w/w &times; '+fmt(batch)+' g &divide; 100. The actives\u2019 rows also print the same level in mg/g, which is that one number converted, not a second figure. Water is the remainder: it is what the other rows leave of 100.00%, so it is computed and never typed.</p>';
+  /* HIS §2, THE UNIT THAT IS NOT PRINTED. The table states % w/w and, on the
+     actives' rows, mg/g - two units that need no density, because both are
+     ratios of masses. % w/v is a mass per volume and cannot be computed from
+     either without the density of the finished gel, which no document this
+     record holds states. So the column is not drawn and the parameter is named
+     here, at the foot of the table, with the arithmetic a reader would use once
+     the density is measured: nothing is printed in a unit the record cannot
+     support, and the gap is named rather than left for the reader to notice. */
+  h+='<p class="small" data-wvnote="1"><b>% w/v is not printed here, and this is why.</b> % w/w and mg/g are both ratios of masses and need no density. % w/v is a mass per volume, so it needs the density of the finished gel, and no document this record holds states one (the micelle check above uses about 1 g/mL as a stated assumption, not a measurement). Once a density is measured, the conversion is one multiplication: % w/v = % w/w \u00d7 density in g/mL, so at 1.00 g/mL a row at 1.00% w/w is 1.00% w/v and at 1.05 g/mL it is 1.05% w/v. The batch table above states every figure as a weight percentage of the batch, and no active mass is mixed with a solution volume anywhere on this card.</p>';
   h+=neutraliserBlock(a);
   /* checks */
   var apis=(g.apis||[]).map(function(x){
@@ -2573,6 +2588,9 @@ function trialSheetHTML(){
     saved+='</div>';
   });
   body+='<h2>Trials saved on this device</h2>'+(saved||('<p class="prov">No trial is saved on this device for this record yet. A trial is recorded on the card\u2019s Development Trials tab, and every trial saved there prints here.</p>'));
+  /* a printed trial sheet is the page where a reading is most likely to be read
+     on its own, months later, by someone who never saw the card */
+  if(saved) body+='<p class="prov">'+esc(TRIAL_BATCH_LINE)+'</p>';
   body+='<div class="foot">The tool does not say a trial succeeded: it prints the number, the band and the difference, and the judgement stays with the reader.</div>';
   return sheetDoc({title:(a.name||'')+' \u2014 '+kicker, css:sheetCSS(foot)+sheetExtraCSS(), body:sheetHead(a,cov,kicker)+body});
 }
@@ -4129,6 +4147,7 @@ function trialVerdictHTML(res,entry){
     h+='</tbody></table>';
     h+='<div class="tcite">'+(res.judged.length?('Measured against the limits printed on this record: '+res.judged.length+' of '+res.readings.length+' readings judged, '+res.outside.length+' outside the limit.'):'No reading here has a limit on this record to be judged against; the values are recorded as measured.')+'</div>';
     h+='<div class="tcite">A trial is a report of what one batch did. It is not a validation, a release or a transfer approval.</div>';
+    h+=trialBatchLineHTML();
     return h+'</div>';
   }
   if(res.status==='incomplete'){
@@ -4145,6 +4164,7 @@ function trialVerdictHTML(res,entry){
   if(res.next){
     h+='<div class="trow tnext" data-nexttrial="1"><b>Next trial:</b> '+esc(res.next.to)+' '+tChip(res.next.basis)+'<div class="tcite">'+tCite(res.next.cite)+'</div></div>';
   }
+  h+=trialBatchLineHTML();
   h+='</div>';
   return h;
 }
@@ -6227,7 +6247,11 @@ function mbTable(res,label,a){
       sub=zero?('stored as a single value, '+rl+'%'):('stored range '+(rl===rh?rl:rl+'-'+rh)+'%');
     } else if(r.lo==null&&(srcKind(r.rsrc)==='remainder'||srcKind(r.rsrc)==='noband')){
       var _kn0=srcKind(r.rsrc);
-      sub=(r.refPct!=null?'this row\u2019s level '+f2(r.dispPct!=null?r.dispPct:r.refPct)+'% &middot; ':'')+
+      /* the level this line quotes is the figure the column prints, not a stored
+         display copy of it: after the document's printed 2.0% was restored on
+         berberine 500, this line still read 1.92% while the row above it read
+         2.00%, which is two versions of one row's level on one screen */
+      sub=(r.refPct!=null?'this row\u2019s level '+f2(dpCol!=null?dpCol:(r.dispPct!=null?r.dispPct:r.refPct))+'% &middot; ':'')+
           (_kn0==='remainder'?'balancing row: it absorbs the difference to the record\u2019s tablet weight, and no band is claimed for it':'no band is claimed for this row');
     }
     else if(r.kind==='api'){ sub=''; }

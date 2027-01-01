@@ -1900,6 +1900,16 @@ header .disc{max-width:62ch;margin:0!important;text-align:left!important;font-si
 .csectbody>.tblwrap,.csectbody>table{margin:0 0 10px!important}
 .csectbody>*:last-child{margin-bottom:0!important}
 @media(max-width:520px){.csects{margin:8px 10px 10px!important}.csectbody{padding:9px 11px 11px}}
+/* ---- the corrections a record's own figures have been through ---------------
+   One line per correction on the Sources tab: the date first, because the list
+   is newest-first, then the figure and the two values. It prints, so it is
+   black on white and it does not rely on colour to separate the fields. */
+.corrline{font-size:12px;line-height:1.55;padding:7px 0;border-bottom:1px solid var(--line)}
+.corrline:last-of-type{border-bottom:0}
+.corrdate{font-weight:700;white-space:nowrap}
+.corrfig{font-weight:700}
+.corrsrc{color:#4a4a4a}
+@media print{.corrline{font-size:9pt;color:#000}.corrsrc{color:#000}}
 /* ---- the same sections on the other four tabs -------------------------------
    One component for the whole card: the chevron the pilot never drew, and the
    card's own block styling flattened inside a section so a section does not

@@ -13,6 +13,8 @@ build/srcrec.js        the source records
 build/prov.js          data status and provenance
 build/app.js           the list, the card, the forms
 build/drafts.js        the Drafts button and sheet
+build/corrections.js   the corrections a record's own figures have been through, and
+                       the block the Sources tab prints them in
 ```
 
 Rebuild after any change to the sources or after a lookup writes a draft:
