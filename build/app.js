@@ -1064,6 +1064,11 @@ function brandsBlock(a,form,opts){
        and absent". */
     +(b[5]?('<div class="sline"><span class="slab">Pack size</span><span class="sval">'+esc(b[5])+'</span></div>'):'')
     +(b[6]?('<div class="sline"><span class="slab">Source</span><span class="sval"><a href="'+EDA_REG_URL+'" target="_blank" rel="noopener">Egyptian Drug Authority register</a>, registration '+esc(b[3]||'')+', read '+esc(vfLongDate(b[6]))+'</span></div>'):'')
+    /* A ROW THE REGISTER DID NOT RETURN SAYS SO, WITH THE SEARCHES THAT WERE RUN.
+       A row with no pack and no register entry looks the same whether nobody
+       looked or the register has nothing under that name, and deleting a product
+       that may exist under another name loses what he cannot get back. */
+    +(b[7]?('<div class="sline"><span class="slab">Register check</span><span class="sval">'+esc(b[7])+'</span></div>'):'')
     +'</div>'; });
   h+='</div>';
   if(a.brandNote) h+='<p class="small" style="margin-top:8px">'+esc(a.brandNote)+'</p>';
@@ -3051,6 +3056,14 @@ function renderCard(){
     });
     h+=propsChemRows(a);
     h+='</div></div></details>';
+    /* A FORM WITH NO FORMULA STILL HAS A MARKET LIST.
+       The softgel tab rendered no Brands in Egypt block at all, so a reader who
+       opened only that tab could not see the rows the register had been read
+       for. This is the same block the tablet and capsule paths draw, drawn only
+       where the record actually holds a list for this form. */
+    if(a.brands&&a.brands[S.form]&&a.brands[S.form].length){
+      h+='<details><summary>Brands in Egypt</summary><div class="body">'+brandsBlock(a,S.form)+'</div></details>';
+    }
     /* the gel card prints these same cautions, open, a few blocks above in this
        tab: the record whose own card carries them does not get a second copy
        here, and a record whose card does not still gets this one */
